@@ -653,8 +653,10 @@ def candidate(raw, evidence, excluded, *, allow_payer_route=False):
     if "standing_cost_contract" in raw:
         p["standing_cost_contract"]=validate_standing_terms(raw["standing_cost_contract"])
     if "payer_route_contract" in raw:
-        if p["customer_prepay"] or any(k in raw for k in ("batch_contract","recurring_contract","delivery_contract","pilot_design_contract","owner_labor_contract","preproof_work_contract")):
-            raise ValueError("payer route diagnostic supports one-off nonprepaid cash only; no overlapping work, delivery, batch, renewal or fixed-pilot model")
+        if p["customer_prepay"] or any(k in raw for k in ("batch_contract","recurring_contract","owner_labor_contract","preproof_work_contract")):
+            raise ValueError("payer route diagnostic supports one-off nonprepaid cash only; no overlapping work, batch or renewal model")
+        if "pilot_design_contract" in raw and ("delivery_contract" not in p or "acquisition_cost_per_contact" not in p):
+            raise ValueError("fixed payer-route pilot requires explicit delivery and distinct eligible-contact costs")
         p["payer_route_contract"]=payer_route_terms(raw["payer_route_contract"])
     return p
 
@@ -802,7 +804,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
     """
     route=p.get("payer_route_contract")
     borne,advance=payer_route_cash_terms(p)
-    if route and (allow_assumed_proof_release or p["customer_prepay"] or p.get("delivery_contract")):
+    if route and (allow_assumed_proof_release or p["customer_prepay"]):
         raise ValueError("routed cash only under no-proof-release, nonprepaid independent cash diagnostic")
     if reimbursement_failure and not advance:
         raise ValueError("reimbursement failure sensitivity requires an explicit advance")
@@ -847,6 +849,12 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
                 events[-1].update(principal_reimbursement_delta=str(principal),
                     vendor_advance_disbursed=str(advance*booked),principal_reimbursed=str(reimbursed),
                     principal_outstanding=str(advance*booked-reimbursed))
+                # A joint delivery route exposes actual modeled booking
+                # components separately, never a second expense posting.
+                if delivery:
+                    events[-1].update(vendor_payment_delta=str((borne+advance)*bookings),
+                        vendor_payment_authority="COMPONENT_OF_BOOK_SPEND_NOT_ADDITIONAL_COST",
+                        vendor_outside_operator_cash=route["route"]=="BUYER_PAYS_VENDOR_DIRECT")
     def reimburse(day,count):
         nonlocal reimbursed,reimbursement_failed
         if count:
@@ -1032,12 +1040,12 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
     return output
 
 
-def payer_route_audit(p,L,peak_terms=None):
+def payer_route_audit(p,L,peak_terms=None,*,pilot=None):
     """Separate own earnings from pass-through principal; no proof or authorization."""
     r=p["payer_route_contract"]
     is_advance=r["route"]=="COORDINATOR_ADVANCES_REIMBURSED"
-    def path(q, failure=False):
-        v=read(q,L,trace=True,allow_assumed_proof_release=False,reimbursement_failure=failure)
+    def path(q, failure=False, delay=0):
+        v=read(q,L,trace=True,allow_assumed_proof_release=False,reimbursement_failure=failure,clearance_delay=delay)
         v["peak_funding_check"]=None if peak_terms is None else peak_funding_path_check(peak_terms,v["peak_working_cash"])
         return v
     base=path(p)
@@ -1051,7 +1059,7 @@ def payer_route_audit(p,L,peak_terms=None):
             "measured demand, acquisition, delivery/acceptance, owner time, obligations, fixed pilot and downside",
             "authenticated independent whole-plan review and separate execution authorization"]
     if is_advance:proofs.insert(2,"actual advance authority, principal clearance, collection costs and nonreimbursement exposure")
-    return {"contract":r,"supplied_terms":{k:str(v) if isinstance(v,D) else v for k,v in p.items()},
+    out={"contract":r,"supplied_terms":{k:str(v) if isinstance(v,D) else v for k,v in p.items()},
             "objective_limits":{"target":str(L["target"]),"target_kind":L["mode"],"deadline_days":L["deadline"],
                                 "starting_cash":str(L["cash"]),"cap":str(L["cap"]),"preproof_cap":str(L["preproof"])},
             "authority":"DECLARED_CONDITIONAL_PAYER_ROUTE_ONLY_NOT_FIT_OR_AUTHORITY",
@@ -1062,6 +1070,21 @@ def payer_route_audit(p,L,peak_terms=None):
             "base_booked_cohort_no_reimbursement_net_if_all_base_commitments_incurred":str(D(base["collected_cash"])-D(base["committed_spend"])) if is_advance else None,
             "sensitivity_basis":"Declared scenarios, not probabilities; missed reimbursement stops new commitments at due time without reversing existing costs/fees. Fixed base exposure is arithmetic, not a feasible replay with future cash withheld.",
             "missing_whole_plan_proofs":proofs,"execution_authorized":False}
+    if "delivery_contract" in p:
+        late=path(p,False,p["delivery_contract"]["late_clearance_sensitivity_days"])
+        out["late_fee_clearance_no_proof_release"]=late
+        if late["peak_funding_check"] is not None and not late["peak_funding_check"]["fits"]:
+            out["failed_peak_paths"].append("late_fee_clearance")
+        if not late["meets_target"] or out["failed_peak_paths"]:
+            out["status"]="HOLD_DECLARED_PATH_MISSES_GOAL_OR_PEAK_LIMIT"
+        if pilot is not None:
+            fixed=pilot_design_audit(p,L,pilot)
+            out["fixed_pilot_design_audit"]=fixed
+            if not fixed["fits"]:
+                out["status"]="HOLD_FIXED_PAYER_ROUTE_PILOT_REQUIRES_REVISION"
+        if is_advance and D(base["principal_outstanding"])>ZERO:
+            out["status"]="HOLD_VENDOR_PRINCIPAL_OUTSTANDING_AT_DEADLINE"
+    return out
 
 
 
@@ -2045,15 +2068,25 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     n=canonical["sample_size"];k=canonical["minimum_paid_delivered_cleared"]
     review=canonical["review_day"];rate=Fraction(D(canonical["conversion_floor"]))
     lag=p["sales_days"];clear=p["collection_days"];adverse=p["delivery_contract"]["late_clearance_sensitivity_days"]
-    delay=lag+clear+adverse
-    direct=p["cost_per_sale"]+p["price"]*p["fee_rate"];contact=p["acquisition_cost_per_contact"]
+    route=p.get("payer_route_contract")
+    borne,advance=payer_route_cash_terms(p)
+    principal_lag=route["reimbursement_lag_days"] if advance else 0
+    # Conservatively keep the entire cohort reservation until BOTH earned
+    # fee clearance and any promised vendor-principal clearance. Separate
+    # dates remain visible; no credit for a faster unproven partial receipt.
+    delay=lag+max(clear+adverse,principal_lag)
+    direct=p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance;contact=p["acquisition_cost_per_contact"]
     envelope=direct+contact
     # Setup, all standing commitments and all pilot contacts charged once.
     # At review, only the declared threshold paid units are modeled cleared.
-    committed=zero+k*direct;received=k*p["price"]
+    committed=zero+k*direct;received=k*p["price"];principal_recovered=k*advance
     pilot={"eligible_contacts":n,"conditional_cleared_units":k,"committed_expense":str(committed),
            "cleared_receipts":str(received),"full_envelope_reserved_before_review":str(gross),
-           "net_cash":str(received-committed),"review_day":review}
+           "net_cash":str(received+principal_recovered-committed),"review_day":review}
+    if route:
+        pilot.update(cleared_vendor_principal=str(principal_recovered),
+                     vendor_principal_advanced=str(k*advance),
+                     principal_not_earned_revenue=True)
     reserved=ZERO;peak=gross;scale_contacts=cleared=pending_success=0;pending={};schedule=[]
     peak_contract=L.get("peak_funding") or {}
     limit=L["cash"]
@@ -2061,44 +2094,53 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                         ("rolling_seven_day_new_peak_ceiling","existing_recent_inflight_peak_funding")):
         if peak_contract.get(field) is not None:
             limit=min(limit,D(peak_contract[field])-D(peak_contract[prior]))
-    def metric(cash,expense):
-        return cash if L["mode"]=="collected_cash" else cash-expense
+    def metric(cash,expense,principal=ZERO):
+        return cash if L["mode"]=="collected_cash" else cash+principal-expense
     def reconcile(day):
-        nonlocal reserved,committed,received,cleared,pending_success
+        nonlocal reserved,committed,received,cleared,pending_success,principal_recovered
         for row in pending.pop(day,[]):
             c,b=row["contacts"],row["conditional_cleared_units"]
             reserved-=c*direct;committed+=b*direct;received+=b*p["price"];cleared+=b;pending_success-=b
+            principal_recovered+=b*advance
     # Conservative distinct cohort allocation: reserve market/fulfillment
     # slots for all possible orders, including all original pilot contacts.
     for day in range(review+1,L["deadline"]+1):
         reconcile(day)
-        if metric(received+pending_success*p["price"],committed+pending_success*direct)>=L["target"]:continue
+        if metric(received+pending_success*p["price"],committed+pending_success*direct,
+                  principal_recovered+pending_success*advance)>=L["target"]:continue
         if day+delay>L["deadline"]:continue
         count=min(p["contacts_per_day"],p["capacity_per_day"],max(0,p["market_sales"]-n-scale_contacts))
         # All reserved future costs count toward cumulative cap and the
         # same single allocation's peak; do not reuse unsettled receipts.
-        room=min(L["cap"]-committed-reserved,L["cash"]+received-committed-reserved,
-                 limit+received-committed-reserved)
+        room=min(L["cap"]-committed-reserved,L["cash"]+received+principal_recovered-committed-reserved,
+                 limit+received+principal_recovered-committed-reserved)
         if room<0:count=0
         elif envelope>0:count=min(count,max(0,floor(room/envelope)))
         if not count:continue
         before=scale_contacts;scale_contacts+=count
         success=rational_floor(rate*scale_contacts)-rational_floor(rate*before)
         committed+=count*contact;reserved+=count*direct
-        peak=max(peak,committed+reserved-received)
+        peak=max(peak,committed+reserved-received-principal_recovered)
         row={"contact_day":day,"contacts":count,"booking_day":day+lag,
              "acceptance_day":day+lag+p["delivery_contract"]["acceptance_lag_days"],
-             "adverse_clearance_day":day+delay,"conditional_cleared_units":success,
+             "adverse_clearance_day":day+lag+clear+adverse,"conditional_cleared_units":success,
              "full_incremental_cost_reserved":str(count*envelope),
              "cumulative_expense_and_reservation":str(committed+reserved),
-             "cash_backed_available":str(L["cash"]+received-committed-reserved)}
+             "cash_backed_available":str(L["cash"]+received+principal_recovered-committed-reserved)}
+        if route:
+            row.update(vendor_principal_clearance_day=day+lag+principal_lag if advance else None,
+                       reconciliation_day=day+delay,
+                       vendor_principal_advanced_if_completed=str(success*advance),
+                       conditional_earned_fee_receipt=str(success*p["price"]),
+                       conditional_vendor_principal_receipt=str(success*advance),
+                       cumulative_vendor_principal_already_recovered=str(principal_recovered))
         schedule.append(row);pending.setdefault(day+delay,[]).append(row);pending_success+=success
         if not delay:reconcile(day)
     failure=[]
     if pending or reserved:failure.append("UNRECONCILED_SCALE_COMMITMENTS")
-    if metric(received,committed)<L["target"]:failure.append("TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY")
+    if metric(received,committed,principal_recovered)<L["target"]:failure.append("TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY")
     if committed>L["cap"] or peak>limit:failure.append("JOINED_FUNDING_ENVELOPE_EXCEEDED")
-    if received<committed:failure.append("JOINED_LOSS_MAKING_COLLECTIONS")
+    if received+principal_recovered<committed:failure.append("JOINED_LOSS_MAKING_COLLECTIONS")
     rows=canonical["contact_schedule"]+[{"day":r["contact_day"],"contacts":r["contacts"]} for r in schedule]
     owner=fixed_cohort_owner_envelope(L,p,rows,budget,labor)
     if owner is not None and not owner["fits"]:failure.append("JOINED_OWNER_TIME_ENVELOPE")
@@ -2111,7 +2153,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     settled_index=0;stress_rows=[];stress_peak=gross
     for row in schedule:
         day=row["contact_day"]
-        while settled_index<len(schedule) and schedule[settled_index]["adverse_clearance_day"]<=day:
+        while settled_index<len(schedule) and schedule[settled_index].get("reconciliation_day",schedule[settled_index]["adverse_clearance_day"])<=day:
             settled=schedule[settled_index]
             failed_cost+=(settled["contacts"]-settled["conditional_cleared_units"])*direct
             settled_index+=1
@@ -2128,22 +2170,43 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
             "peak_own_funding_required":str(max(ZERO,peak_needed)),"breached_constraints":breaches})
     first_unsafe=next((row["contact_day"] for row in stress_rows if row["breached_constraints"]),None)
     all_cost=committed+(n-k+scale_contacts-cleared)*direct
-    stress_target=metric(received,all_cost)>=L["target"]
+    stress_target=metric(received,all_cost,principal_recovered)>=L["target"]
     stress_ok=first_unsafe is None and all_cost<=L["cap"] and stress_peak<=limit
-    return {"authority":"CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+    out={"authority":"CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
             "fits":not failure,"failures":failure,"pilot":pilot,"scale_contact_schedule":schedule,
             "scale_contacts":scale_contacts,"scale_cleared_units":cleared,"cleared_units":k+cleared,
-            "cleared_receipts":str(received),"committed_expense":str(committed),"net_cash":str(received-committed),
-            "target_metric":str(metric(received,committed)),"peak_full_reservation_exposure":str(peak),
+            "cleared_receipts":str(received),"committed_expense":str(committed),"net_cash":str(received+principal_recovered-committed),
+            "target_metric":str(metric(received,committed,principal_recovered)),"peak_full_reservation_exposure":str(peak),
             "owner_time":owner,"all_contact_unit_cost_sensitivity":{"committed_expense":str(all_cost),
-                "net_cash":str(received-all_cost),"fits_cumulative_cap":all_cost<=L["cap"],
+                "net_cash":str(received+principal_recovered-all_cost),"fits_cumulative_cap":all_cost<=L["cap"],
                 "meets_target":stress_target,"scale_commitment_stress":stress_rows,
                 "first_unsafe_commitment_day":first_unsafe,"chronological_commitment_fits":stress_ok,
                 "peak_full_reservation_exposure":str(stress_peak),
-                "decision":"HOLD_RECONCILE_FAILED_COSTS_OR_REVISE" if not stress_ok or not stress_target or all_cost>received else "LIMITED_STRESS_PASSES_UNVERIFIED",
+                "decision":"HOLD_RECONCILE_FAILED_COSTS_OR_REVISE" if not stress_ok or not stress_target or all_cost>received+principal_recovered else "LIMITED_STRESS_PASSES_UNVERIFIED",
                 "authority":"FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS."},
             "limitations":"No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
             "proof_released":False,"execution_authorized":False,"observations_verified":False}
+    if route:
+        out.update(cleared_vendor_principal=str(principal_recovered),
+                   reconciliation_policy="CASH_AND_CAP_BACKED_FULL_ENVELOPE_UNTIL_BOTH_MODELED_CLEARANCES; PRINCIPAL_EXCLUDED_FROM_EARNED_RECEIPTS",
+                   target_collection_basis="OWN_EARNED_FEE_ONLY")
+        if advance:
+            # No principal recovery is NOT permission to scale the same
+            # hypothetical schedule with less cash. Stop before review/scale;
+            # show the threshold cohort's incurred expenses and loss, plus
+            # conservative all-order exposure. No substitution of a paid count
+            # for matched fee, vendor, acceptance and recovery receipts.
+            out["reimbursement_failure_at_pilot_review"]={
+                "decision":"STOP_NEW_COMMITMENTS_NO_REIMBURSEMENT_PROOF",
+                "conditional_earned_fee_receipts":pilot["cleared_receipts"],
+                "conditional_vendor_principal_received":"0",
+                "outstanding_vendor_principal":str(k*advance),
+                "committed_expense":pilot["committed_expense"],
+                "net_cash":str(k*p["price"]-D(pilot["committed_expense"])),
+                "all_contact_cost_exposure_net_cash":str(k*p["price"]-gross),
+                "scale_authorized":False,"execution_authorized":False,
+                "authority":"FIXED_THRESHOLD_COHORT_EXPOSURE_ONLY_NOT_A_NEW_REACHABLE_SCHEDULE"}
+    return out
 
 
 def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
@@ -2180,6 +2243,8 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
         "conversion_floor":str(floor_rate),"one_sided_alpha":str(alpha),"design_alternative_rate":str(alt),"minimum_power":str(power)}
     delivery=p["delivery_contract"];lag=p["sales_days"];clear=p["collection_days"]
     adverse=delivery["late_clearance_sensitivity_days"]
+    borne,advance=payer_route_cash_terms(p)
+    joint_delay=max(clear+adverse,p["payer_route_contract"]["reimbursement_lag_days"] if advance else 0)
     failures=[]
     if rows[0]["day"]<p["setup_days"]:failures.append("CONTACT_BEFORE_SETUP")
     if any(r["contacts"]>p["contacts_per_day"] for r in rows):failures.append("DAILY_CONTACT_CAPACITY")
@@ -2187,12 +2252,12 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     # Never truncate that denominator or discard a paid order to make it fit.
     if any(r["contacts"]>p["capacity_per_day"] for r in rows) or n>p["market_sales"]:
         failures.append("ALL_CONVERSION_FULFILLMENT_OR_MARKET_BOUND")
-    if last+lag+clear+adverse>cutoff:failures.append("CUTOFF_CENSORS_ADVERSE_CLEARANCE")
-    first_new_clear=review+1+lag+clear
+    if last+lag+joint_delay>cutoff:failures.append("CUTOFF_CENSORS_ADVERSE_CLEARANCE")
+    first_new_clear=review+1+lag+max(clear,p["payer_route_contract"]["reimbursement_lag_days"] if advance else 0)
     if first_new_clear>L["deadline"]:failures.append("NO_POST_REVIEW_SCALE_WINDOW")
     standing=StandingFlow(p,L).total
     zero=p["setup_cost"]+standing+n*p["acquisition_cost_per_contact"]
-    gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"])
+    gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance)
     if gross>min(cap,L["preproof"],L["cap"]):failures.append("ALL_CONVERSION_COMMITMENT_CAP")
     if gross>L["cash"]:failures.append("ALL_CONVERSION_CASH_BACKING_WITHOUT_RECEIPTS")
     # Reserve the full envelope once, even if there are zero or delayed
@@ -2211,9 +2276,11 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     if owner is not None and not owner["fits"]:failures.append("PILOT_OWNER_TIME_ENVELOPE")
     # The minimum rate must at least address the original objective's actual
     # arithmetic lower bound. It is necessary, never sufficient after pilot.
-    available=max(0,L["deadline"]-p["setup_days"]-lag-clear+1)*p["contacts_per_day"]
+    available=max(0,L["deadline"]-p["setup_days"]-lag-max(clear,p["payer_route_contract"]["reimbursement_lag_days"] if advance else 0)+1)*p["contacts_per_day"]
     required=ceil(L["target"]/p["price"])
-    lower=conversion_threshold(p,L,{"required_settled_sales":required},available)
+    # For net-cash objectives, the necessary bound uses earned fee less
+    # actual borne vendor expense; recovered principal is never revenue.
+    lower=conversion_threshold(dict(p,cost_per_sale=p["cost_per_sale"]+borne),L,{"required_settled_sales":required},available)
     if lower is None or Fraction(floor_rate)<lower:failures.append("CONVERSION_FLOOR_BELOW_OBJECTIVE_NECESSITY")
     null=binomial_upper_tail(n,k,floor_rate);alternative=binomial_upper_tail(n,k,alt)
     alpha_fits=null<=Fraction(alpha);power_fits=alternative>=Fraction(power)
@@ -2227,7 +2294,7 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     return {"contract":canonical,"status":"CONDITIONAL_ONLY_NOT_AUTHORIZED","fits":not failures,"failures":failures,
         "sample_size":n,"maximum_all_outcome_commitment":str(gross),"zero_conversion_commitment":str(zero),
         "funding_basis":"FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
-        "peak_funding_checks":peak_checks,"owner_time":owner,"joined_threshold_path":joined,"last_adverse_clearance_day":last+lag+clear+adverse,
+        "peak_funding_checks":peak_checks,"owner_time":owner,"joined_threshold_path":joined,"last_adverse_clearance_day":last+lag+joint_delay,
         "first_possible_post_review_clearance_day":first_new_clear,
         "objective_conversion_necessary_fraction":None if lower is None else {"numerator":lower.numerator,"denominator":lower.denominator},
         "statistical_rule":{"minimum_completed_paid_units":k,"null_upper_tail_approx":displayed(null),
@@ -3127,8 +3194,10 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 if time_budget is not None:
                     raise ValueError("payer route diagnostic does not model dated owner time; require joint contract before reliance")
                 p=candidate(raw,evidence,excluded,allow_payer_route=True)
+                if "pilot_design_contract" in raw and raw["pilot_design_contract"] is None:
+                    raise ValueError("fixed payer route pilot must be explicit, not null")
                 one.update(verdict="PAYER_ROUTE_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
-                           conditional_payer_route_audit=payer_route_audit(p,L,peak_terms),
+                           conditional_payer_route_audit=payer_route_audit(p,L,peak_terms,pilot=raw.get("pilot_design_contract")),
                            plan_defensibility={"status":"NOT_PROVEN","independent_review":"NOT_ESTABLISHED","numeric_evidence_binding":"NOT_ESTABLISHED"})
                 result["proposals"].append(one);continue
             labor=None
