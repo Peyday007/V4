@@ -60,6 +60,10 @@ def scope_key(state,row):
     if not isinstance(candidate,dict):return None
     prior=inv.compatible_dossiers(candidate,book.get('dossiers',{}).get(name,[]))
     frame=prior[-1].get('frame') if prior else None
+    if frame is None and not book.get('dossiers',{}).get(name):
+        from native_frame_replay import resolve
+        working=resolve(state,row)
+        if working:frame=working['frame']
     if not isinstance(frame,dict) or not all(isinstance(frame.get(k),str) and frame[k].strip()
                                            for k in ('business','customer','job')):
         return None

@@ -129,12 +129,16 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
         if direct:
             q=direct['query']
             scoped=direct['scope_status']=='EXACT_RETAINED_FRAME_HYPOTHESIS'
+            if direct.get('working_frame_receipt_id'):
+                # Exact source-bound working hypothesis; never a dossier or fact.
+                c=dict(c,frame=direct['frame'])
         if not direct and ('web',phrase.lower()) in inv.completed_search_keys(prior):
             rows.append({'candidate':name,'task_id':task['decision_id'],'status':'ALREADY_RESEARCHED_HOLD'})
             continue
         c=dict(c,queries=[q]+[a for a in c['queries'] if (a.get('kind'),a.get('phrase','').lower())!=(q['kind'],phrase.lower())],
                native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':direct['scope_status'] if direct else ('EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'),
-                                     **({'direct_source':direct['direct_source'],'lead_id':direct['lead_id']} if direct else {})})
+                                     **({'direct_source':direct['direct_source'],'lead_id':direct['lead_id']} if direct else {}),
+                                     **({'working_frame_receipt_id':direct['working_frame_receipt_id']} if direct and direct.get('working_frame_receipt_id') else {})})
         front.append(c)
         rows.append({'candidate':name,'task_id':task['decision_id'],'status':'RETAINED_DIRECT_TRANSPORT' if direct else ('SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY')})
     return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows

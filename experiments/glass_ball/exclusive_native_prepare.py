@@ -84,6 +84,15 @@ def _select(ledger, bundle, rows, summary):
         prior=book.get('dossiers',{}).get(name,[])
         valid=inv.compatible_dossiers(book['candidates'][name],prior)
         frame=valid[-1].get('frame') if valid else None
+        if task.get('working_frame_receipt_id'):
+            from native_frame_replay import resolve
+            lead=ledger.get('public_discovery_leads',{}).get(task.get('lead_id'),{})
+            working=resolve(ledger,lead.get('row',{}))
+            _require(row['status']==DIRECT and not prior and working is not None
+                     and working['receipt_id']==task['working_frame_receipt_id']
+                     and lead.get('row',{}).get('url')==task.get('direct_source',{}).get('url'),
+                     'native working frame receipt no longer matches exact source and scope')
+            frame=working['frame']
         _require(isinstance(frame,dict) and frame==candidate.get('frame')
                  and all(isinstance(frame.get(k),str) and frame[k].strip() for k in ('customer','job','business')),
                  'native task does not match exact retained frame')

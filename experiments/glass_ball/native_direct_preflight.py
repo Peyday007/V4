@@ -69,6 +69,11 @@ def retained_direct_task(state, task, catalog, *, constraint_context=False):
     prior=book.get('dossiers',{}).get(name,[])
     compatible=investigation.compatible_dossiers(candidate,prior)
     frame=(compatible[-1].get('frame') or None) if compatible else None
+    working=None
+    if constraint_context and frame is None and not prior:
+        from native_frame_replay import resolve
+        working=resolve(state,lead['row'])
+        if working:frame=working['frame']
     scoped=bool(isinstance(frame,dict) and all(isinstance(frame.get(k),str) and frame[k].strip()
                                              for k in ('customer','job','business')))
     phrase=' '.join(request['query'].split())
@@ -91,4 +96,5 @@ def retained_direct_task(state, task, catalog, *, constraint_context=False):
             'scope_status':status,
             'query':q,'direct_source':{'kind':kind,'url':url,'title':lead['title']},
             'lead_id':key,'frame':dict(frame) if scoped else None,
+            **({'working_frame_receipt_id':working['receipt_id']} if working else {}),
             'authority':'UNVERIFIED_NATIVE_DIRECT_TRANSPORT_ONLY','search_required':False}
