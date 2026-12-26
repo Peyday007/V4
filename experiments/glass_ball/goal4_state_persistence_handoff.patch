@@ -1,0 +1,124 @@
+diff --git a/experiments/glass_ball/runtime.py b/experiments/glass_ball/runtime.py
+index 11981f6..a437183 100644
+--- a/experiments/glass_ball/runtime.py
++++ b/experiments/glass_ball/runtime.py
+@@ -3,6 +3,7 @@ No provider API, secrets, paid calls, or production dependencies. A working
+ llama.cpp CLI and model are explicit prerequisites. Private goal/state stay local.
+ """
+ import argparse, hashlib, json, os, re, subprocess, sys, tempfile, time
++from itertools import islice
+ from decimal import Decimal, ROUND_CEILING
+ from datetime import datetime, timezone
+ from html.parser import HTMLParser
+@@ -1109,9 +1110,7 @@ def review_due_candidate(args,sources,target=None):
+                        'model':args.model,'review':review,'ready_to_compare':validate_candidate_review(packet,review),
+                        'numeric_authority':'exact_source_quotes_only','independent_provider_verification':False}
+         # Retain evidence and the review result; it is analysis, not a source fact.
+-        fd,tmp=tempfile.mkstemp(dir=str(Path(args.state).resolve().parent))
+-        with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-        os.replace(tmp,args.state)
++        persist_state(args.state,state)
+         return True
+     return False
+ 
+@@ -1388,9 +1387,7 @@ def review_priority_due(args,sources,target=None):
+         screen={'error':str(exc)[:180]}
+     screens[name]={'fingerprint':packet['fingerprint'],'screen':screen,'attempts':attempts+1,
+                    'last_cycle':len(state['cycles']),'authority':'UNVERIFIED_RESEARCH_PRIORITY_ONLY'}
+-    fd,tmp=tempfile.mkstemp(dir=str(Path(args.state).resolve().parent))
+-    with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-    os.replace(tmp,args.state)
++    persist_state(args.state,state)
+     return True
+ 
+ FACET_DIMENSIONS={
+@@ -1434,9 +1431,25 @@ def reuse_eligible(name,facet,c):
+     return candidate_facet_matches({'business_model':name,'mechanism':facet},c)
+ 
+ def persist_state(path,state):
++    # Keep the exact existing JSON encoding, indentation and insertion order.
++    # json.dump writes every encoder chunk individually; on a retained ledger
++    # this means over a million Python write calls per durable snapshot.
++    # Coalesce at most 1024 chunks per write, without materializing the whole
++    # encoded document or batching away any durable research checkpoint.
+     fd,tmp=tempfile.mkstemp(dir=str(Path(path).resolve().parent))
+-    with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-    os.replace(tmp,path)
++    try:
++        with os.fdopen(fd,'w') as f:
++            chunks=json.JSONEncoder(indent=2).iterencode(state)
++            for first in chunks:
++                f.write(first+''.join(islice(chunks,1023)))
++            f.flush();os.fsync(f.fileno())
++        os.replace(tmp,path)
++    except BaseException:
++        # No partial snapshot can replace the original. Remove our own
++        # unpublished temporary file on encoding/write/sync/rename failure.
++        try:os.unlink(tmp)
++        except OSError:pass
++        raise
+ 
+ def reuse_scope(args,name,facet,cid,sources):
+     state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
+diff --git a/experiments/glass_ball/test_goal4_state_persistence.py b/experiments/glass_ball/test_goal4_state_persistence.py
+new file mode 100644
+index 0000000..b9751ce
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_state_persistence.py
+@@ -0,0 +1,56 @@
++"""Offline exact state serialization and durability boundary; no market claims."""
++import hashlib
++import io
++import json
++import os
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++import runtime
++
++class StatePersistence(unittest.TestCase):
++    def test_exact_bytes_and_bounded_write_calls(self):
++        # Include order, Unicode, escaping, nested structures and zero/float semantics.
++        state={'z':[{'key':i,'text':'a\n\t\\"é😀','v':[None,False,-0.0,0.125]} for i in range(400)],'a':[]}
++        expected=json.dumps(state,indent=2).encode()
++        with TemporaryDirectory() as d:
++            path=Path(d)/'ledger.json';original=os.fdopen;calls=[]
++            class Counting:
++                def __init__(self,f):self.f=f
++                def __enter__(self):return self
++                def __exit__(self,*args):return self.f.__exit__(*args)
++                def write(self,chunk):calls.append(len(chunk));return self.f.write(chunk)
++                def flush(self):return self.f.flush()
++                def fileno(self):return self.f.fileno()
++            with patch.object(runtime.os,'fdopen',side_effect=lambda *a,**k:Counting(original(*a,**k))):
++                runtime.persist_state(path,state)
++            self.assertEqual(path.read_bytes(),expected)
++            self.assertEqual(json.loads(path.read_bytes()),state)
++            self.assertGreater(len(expected),40000)
++            self.assertLess(len(calls),100)
++            self.assertEqual(list(Path(d).iterdir()),[path])
++
++    def test_failed_encoder_or_fsync_keeps_previous_ledger_and_no_partial_file(self):
++        with TemporaryDirectory() as d:
++            path=Path(d)/'ledger.json';path.write_bytes(b'{"prior":true}')
++            for state,fail_sync in [({'bad':object()},False),({'new':1},True)]:
++                with self.subTest(fail_sync=fail_sync):
++                    sync=(patch.object(runtime.os,'fsync',side_effect=OSError('controlled fsync failure')) if fail_sync else patch.object(runtime.os,'fsync',wraps=os.fsync))
++                    with sync,self.assertRaises((TypeError,OSError)):runtime.persist_state(path,state)
++                    self.assertEqual(path.read_bytes(),b'{"prior":true}')
++                    self.assertEqual(list(Path(d).iterdir()),[path])
++            with patch.object(runtime.os,'replace',side_effect=OSError('controlled rename failure')),self.assertRaises(OSError):
++                runtime.persist_state(path,{'new':1})
++            self.assertEqual(path.read_bytes(),b'{"prior":true}')
++            self.assertEqual(list(Path(d).iterdir()),[path])
++
++    @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'immutable actual ledger required')
++    def test_exact_retained_real_ledger_roundtrip(self):
++        raw=Path(os.environ['GOAL2_REAL_LEDGER']).read_bytes();state=json.loads(raw)
++        with TemporaryDirectory() as d:
++            path=Path(d)/'state.json';runtime.persist_state(path,state)
++            expected=json.dumps(state,indent=2).encode()
++            self.assertEqual(hashlib.sha256(path.read_bytes()).digest(),hashlib.sha256(expected).digest())
++            self.assertEqual(json.loads(path.read_bytes()),state)
++            self.assertEqual(hashlib.sha256(Path(os.environ['GOAL2_REAL_LEDGER']).read_bytes()).digest(),hashlib.sha256(raw).digest())

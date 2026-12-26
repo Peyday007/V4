@@ -1,0 +1,247 @@
+{
+  "baseline_profile": {
+    "full_timing_log_sha256": "1f45529edd2e829ccda06d559e73119a801a5d1f7bedad24203f5cc27f090b51",
+    "largest_module_seconds": [
+      [
+        "test_acceptance",
+        8.307976849988336
+      ],
+      [
+        "test_money",
+        4.948938398985774
+      ],
+      [
+        "test_unit_economics",
+        2.7495672880031634
+      ],
+      [
+        "test_exclusive_native_runner",
+        0.8584494360038661
+      ],
+      [
+        "test_batch_owner_time",
+        0.8490656039866735
+      ],
+      [
+        "test_fixed_recurring_pilot",
+        0.7860499180023908
+      ],
+      [
+        "test_workload_cli_regression",
+        0.7759195170001476
+      ],
+      [
+        "test_recurring_service_rejection",
+        0.6206559399943217
+      ],
+      [
+        "test_objective_scope",
+        0.6133997610086226
+      ],
+      [
+        "test_review_local_context_integrity",
+        0.5631034629841452
+      ],
+      [
+        "test_plan_review_dossier",
+        0.5605025539989583
+      ],
+      [
+        "test_recurring_owner_time",
+        0.544870630998048
+      ],
+      [
+        "test_recurring_cash",
+        0.5328090850016451
+      ],
+      [
+        "test_acquisition_cash",
+        0.4970750920037972
+      ],
+      [
+        "test_source_contract_coherence",
+        0.4896761400013929
+      ],
+      [
+        "test_peak_funding_windows",
+        0.4830560419941321
+      ],
+      [
+        "test_fixed_batch_pilot",
+        0.48043783100001747
+      ],
+      [
+        "test_objective_funding",
+        0.4745490159984911
+      ],
+      [
+        "test_fixed_pilot_design",
+        0.4673849939790671
+      ],
+      [
+        "test_complex_review_recompute",
+        0.44980403299996397
+      ]
+    ],
+    "largest_test_seconds": [
+      [
+        "test_unit_economics.Loop.test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate",
+        2.7302531269961037
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_collections_are_not_net_cash",
+        2.650923248998879
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_timing_and_working_cash_gates",
+        1.4381396419994417
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_missing_invalid_and_unmodeled_terms_do_not_pass",
+        1.2551340559948585
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_rapid_cash_capacity_authority_grid",
+        1.1478891910010134
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_conditional_brokerage_cash_and_shortfall",
+        1.1426853559969459
+      ],
+      [
+        "test_exclusive_native_runner.PrivateRunnerTests.test_cli_stdout_is_public_only_and_failed_payload_is_not_echoed",
+        0.8278693999964162
+      ],
+      [
+        "test_workload_cli_regression.WorkloadCLI.test_real_cli_preserves_exact_source_count_but_never_admits_hard_task",
+        0.7759195170001476
+      ],
+      [
+        "test_acceptance.RepresentativeWorkload.test_objective_only_real_target_shape",
+        0.6674763069968321
+      ],
+      [
+        "test_money.MoneyTest.test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims",
+        0.5601123129963526
+      ],
+      [
+        "test_recurring_service_rejection.RecurringServiceRejection.test_actual_generator_and_boiler_inputs_remain_unknown",
+        0.518917337001767
+      ],
+      [
+        "test_objective_scope.ScopedObjective.test_actual_gateway_context_stale_scope_not_review_proof",
+        0.42682076599885477
+      ],
+      [
+        "test_acquisition_cash.AcquisitionCash.test_actual_junk_removal_cost_formula_not_flattened_or_qualified",
+        0.3889595270011341
+      ],
+      [
+        "test_money.MoneyTest.test_reviewer_transport_failure_cannot_erase_successful_claims",
+        0.3736726049974095
+      ],
+      [
+        "test_money.MoneyTest.test_exact_scoped_source_skips_extraction_but_requires_review",
+        0.369725175005442
+      ],
+      [
+        "test_money.MoneyTest.test_rapid_multiple_fresh_successes_share_operating_tick",
+        0.36972040299588116
+      ],
+      [
+        "test_batch_owner_time.JointBatchOwnerTime.test_bounded_exhaustive_workload_oracle",
+        0.3672296880031354
+      ],
+      [
+        "test_complex_review_recompute.ComplexReviewRecompute.test_all_complex_paths_refuse_rehashed_outer_audit_changes",
+        0.3565856019995408
+      ],
+      [
+        "test_money.MoneyTest.test_rapid_fresh_sources_get_multiple_attempts_before_incumbent",
+        0.34890012400137493
+      ],
+      [
+        "test_money.MoneyTest.test_word_number_ambiguity_uses_source_not_model_quantity",
+        0.33173980100400513
+      ],
+      [
+        "test_source_contract_coherence.SourceContractCoherence.test_actual_mixed_venue_contract_preserved_without_qualification",
+        0.31728836100228364
+      ],
+      [
+        "test_money.MoneyTest.test_operating_bad_source_does_not_block_next_root_or_erase_state",
+        0.3025855009982479
+      ],
+      [
+        "test_review_local_context_integrity.ReviewLocalContextIntegrity.test_actual_gateway_quote_cannot_be_reported_as_matching_number",
+        0.3019280379958218
+      ],
+      [
+        "test_fixed_recurring_pilot.FixedRecurringPilot.test_real_periodic_open_dossier_cannot_fill_price_or_renewal",
+        0.3004920149978716
+      ],
+      [
+        "test_plan_integration.PlanIntegration.test_actual_live_ledger_never_promotes_an_unqualified_candidate",
+        0.2989739939948777
+      ]
+    ],
+    "passed": 968,
+    "skips": 0,
+    "test_log_sha256": "35c5ebafc0111c70624cbd9f5b5f3b7d320e4a4271763f358272c0cd1f304c0a",
+    "tests": 968,
+    "wall_s": 40.407738483001594
+  },
+  "bundled_controlled_loop_state_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "compatibility": [
+    {
+      "base": "11981f6f0690c316e4cf6200f3201bc6bb27e056",
+      "result": "a4371839a31aea589eda9944c2c77334311aac34",
+      "scope": "generic preview",
+      "verified": "exact apply and full suite"
+    },
+    {
+      "base": "d1211743f298ba32414542bf34c8a9d19cded40e",
+      "result": "d53f95cdd2f77bf1d4c0e69584007c4f5b4da1f7",
+      "scope": "G1 current operating",
+      "verified": "local patch apply only; owner review required"
+    },
+    {
+      "base": "95e70526d2912414fc257dc5e81425688e922dc8",
+      "result": "12c615256c330ce8e743eac5a64f6fcfafdc3ecc",
+      "scope": "G2 current",
+      "verified": "local patch apply only; owner review required"
+    }
+  ],
+  "cprofile": {
+    "classification": "Instrumentation overhead is large: cannot equate profiled seconds with ordinary wall time; controlled loop over retained bundled state with mocked model/search. Actual local uninstrumented test duration 2.730253s.",
+    "cprofile_sha256": "31b5abb37b5f2dca688a90e9bbb3d100f419eab131296b9147bfbe5ca9d98f75",
+    "encoder_chunks": 3637173,
+    "json_dump_cumulative_profile_s": 17.203,
+    "persist_calls": 3,
+    "persist_cumulative_profile_s": 17.207,
+    "test": "test_unit_economics.Loop.test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate",
+    "total_profiled_s": 21.355,
+    "write_calls": 3637181,
+    "write_profile_s": 1.487
+  },
+  "exact_preview": "6fe807cd6e9ad021f848eaee89d1c4b9a0b8437e",
+  "final_focused_s": 5.018,
+  "final_focused_tests": 27,
+  "final_full_s": 40.497,
+  "final_full_tests": 971,
+  "full_final_log_sha256": "03cf2a2b9fa9851b5f39511dbfbca219b408112021caf02c346e17996596907f",
+  "green_log_sha256": "7155ed181d2d2f0e9586054008b3f711bb8ff8e05dd78d4d7970f56a9a3ba78e",
+  "limits": [
+    "Profile and benchmark not hosted performance or GPU spend reductions.",
+    "Prior normal full test execution is not paired timing against new one; new test count differs.",
+    "Old/new writer byte equality on three retained actual ledgers and exact fsync/replace count; no reduced evidence or checkpoint frequency.",
+    "Write-call reduction is not OS syscall count. Batch count bounded, individual encoded string may be large. No new model/provider call, outreach or commercial authority."
+  ],
+  "patch_sha256": "258b15bc708ee34d8bf8a6eb6e56f4030efeeb91a93eca936fc2ed9c149428bc",
+  "protocol": "goal4_state_persistence_profile_v1",
+  "real_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "red_log_sha256": "f0a35282d9f382b368b481f18e6883099c8ce579166ff819cf28fad71fde6ccc",
+  "replay_sha256": "10338a587d22c93a63b1a292446f6be5d39978cc19a1a6568c88cec0dc8d795f",
+  "runtime_base_blob": "11981f6f0690c316e4cf6200f3201bc6bb27e056",
+  "test_dedup_patch_sha256": "ac4226eb3a53760233b23dd58c09ee444c0f5c0d7d55fad2ed94f23965b27301"
+}
