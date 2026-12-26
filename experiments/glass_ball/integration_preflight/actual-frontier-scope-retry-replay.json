@@ -1,0 +1,61 @@
+{
+  "source_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "original_decision_id": "ef6ca06f83388dbaf22fbb79",
+  "original_fingerprint": "6cb18afa89243d5476394614bcb2283a2d11d18bb3e561b793f62be559c33b87",
+  "original_error": "formula and inputs differ: service_fee_revenue_max",
+  "original_elapsed_seconds": 113.549,
+  "original_selected_kind": "unit_economics",
+  "patched_selected": [
+    {
+      "model": "last_mile_delivery_services",
+      "kind": "source_search",
+      "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+      "decision_id": "1735235e27395ceed716e688"
+    },
+    {
+      "model": "prepaid_event_access",
+      "kind": "direct_deep",
+      "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "decision_id": "eb455913eca8c2ddbd924e85"
+    }
+  ],
+  "evidence_gap": {
+    "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+    "search_terms": "direct cost price last mile courier delivery operator per service",
+    "authority": "SCOPE_MATCHED_ECONOMICS_EVIDENCE_REQUEST_NOT_A_VERDICT"
+  },
+  "unchanged_model_dispatch_refused_before_ask": true,
+  "controlled_source_search_route_for_no_new_evidence": true,
+  "claim_and_decision_history_preserved": true,
+  "new_paid_or_qualified": false,
+  "authority": "ACTUAL_RETAINED_PACKET_REPLAY_WITH_CONTROLLED_NO_NETWORK_SEARCH_ONLY",
+  "base_commit": "0e3c19985af4b8eb35fe7b7fd42f2e382c8bc031",
+  "integrated_after_selected": [
+    {
+      "model": "prepaid_event_access",
+      "kind": "candidate_review",
+      "decision_id": "e667c85c656525f294ceecea"
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "kind": "source_search",
+      "decision_id": "1735235e27395ceed716e688"
+    }
+  ],
+  "removed_wrong_current_anchor_claim": "source-fd44aa1fcf93a039",
+  "source_scope_failure": {
+    "decision_id": "d2e0c8c0523364c7f93b6676",
+    "elapsed_seconds": 36.717,
+    "known_false_cross_footnote_passage_refused": true,
+    "not_all_sec_passages_rejected": true
+  },
+  "composed_focused_tests": 139,
+  "qualification_claim": false,
+  "system_live_dispatch": false,
+  "files": {
+    "runtime.py": "1d88fb5e73d5cd4c3a05e27daf7bc5a1c7bc024e",
+    "test_live_economics_refusal_gap.py": "cb4a4041e9349f7dc7362240dbceeba78926e345",
+    "test_native_sec_footnote_scope.py": "0ac9d238b6efa6389f66c0d7a6468e57732f7be9",
+    "test_goal1_prepaid_membership_scope.py": "4a4cb8e422b85fd81def2e2b1e806de446916461"
+  }
+}

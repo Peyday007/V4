@@ -250,6 +250,8 @@ def evidence_passages(text, question=None, limit=10, required_source_terms=None,
     term=re.compile(r'\b(?:fee\w*|cost\w*|pric\w*|charg\w*|payment\w*|payout\w*|settle\w*|revenue|commission\w*|margin\w*|profit\w*|refund\w*|fund\w*|inventory|cash|rate\w*)\b|[$€£%]',re.I)
     spans={}
     code_blocks=[m.span() for m in re.finditer(r"```.*?(?:```|\Z)",text,re.S)]
+    # A contiguous quote must not manufacture topic relevance across distinct numbered footnotes.
+    item_boundaries=[m.end() for m in re.finditer(r"(?<=[.!?])\s+(?=\(\d+\)\s)",text)]
     def add(lo,hi,priority=0):
         q=text[lo:hi].strip()
         if topic_groups is not None and not public_discovery.matches_topic(q,topic_groups):return
@@ -258,6 +260,7 @@ def evidence_passages(text, question=None, limit=10, required_source_terms=None,
         lo=text.find(q,lo,hi)
         if lo<0:return
         hi=lo+len(q)
+        if topic_groups is not None and any(lo < b < hi for b in item_boundaries):return
         if any(lo<end and begin<hi for begin,end in code_blocks):return
         overlap=len(target&words(q))
         # When seeking a required actor action, favor an explicit
@@ -853,6 +856,16 @@ def candidate_facet_matches(row,claim):
             or public_discovery.reference_trivia(claim.get('url',''))
             or not public_discovery.matches_topic(claim.get('quote',''),row.get('topic_groups',()))):return False
     facet=row['mechanism']
+    # For the existing event-admission transaction, a filing's separate
+    # recurring membership price is not a ticket receipt merely because
+    # it mentions a promotional event in the same quoted window. Keep
+    # the quote in the ledger and withhold only this mismatched anchor.
+    # A ticket/admission or relevant venue/capacity unit in a mixed quote
+    # is still eligible for the normal downstream scoped evidence review.
+    if (row.get('business_model')=='prepaid_event_access' and facet=='service_unit_economics'
+            and re.search(r'\b(?:annual|monthly|yearly)\s+membership\w*\b|\bmembership\w*\s+(?:per|each)\s+(?:year|month)\b',str(claim.get('quote','')),re.I)
+            and not public_discovery.matches_topic(claim.get('quote',''),(('ticket','admission','attendee','attendance','venue','shelter'),))):
+        return False
     if row.get('business_model') in ESTABLISHED_MODELS or row.get('business_model')=='general_business_economics':
         return True
     dim=claim.get('semantic_review',{}).get('dimension')
@@ -1101,14 +1114,40 @@ def economics_of(state,name,m):
     try:return unit_economics.assess(record.get('model'),evidence) # recomputed on every read, never trusted from storage
     except (ValueError,TypeError,KeyError):return None
 
+def economics_refusal_gap(state,name,m,evidence=None):
+    # A retained failed range-only model is NOT evidence of a loss. On the
+    # exact same one-quote packet, a second reasoner call cannot supply absent
+    # matched costs. Reopen the evidence question instead; changed evidence
+    # releases the hold. This is deliberately narrower than a cost keyword
+    # classifier for all packets, and is never a commercial verdict.
+    record=state.get('unit_economics',{}).get(name,{})
+    if not record.get('error') or record.get('result') is not None:return None
+    evidence=economics_evidence(state,name,m) if evidence is None else evidence
+    if len(evidence)!=1 or record.get('fingerprint')!=unit_economics.fingerprint(evidence):return None
+    model=record.get('model');rows=model.get('inputs') if isinstance(model,dict) else None
+    if not isinstance(rows,list) or len(rows)<2:return None
+    cid,quote=next(iter(evidence.items()))
+    if not all(isinstance(r,dict) and r.get('role')=='revenue' and r.get('evidence_id')==cid and type(r.get('value')) in (int,float) and unit_economics.states(quote,r['value']) for r in rows):return None
+    if len({r['value'] for r in rows})<2:return None
+    # Require literally reported dollar range + revenue, no cost/expense
+    # cue. A single quote that *also* describes costs remains retryable.
+    if not re.search(r'\$[\d,.]+\s*(?:to|[-–—])\s*\$[\d,.]+',quote,re.I) or not re.search(r'\brevenue\b',quote,re.I) or re.search(r'\b(?:costs?|expenses?|labou?r|wages?|payroll|refunds?|insurance|commissions?|overhead|payouts?|paid|paying|net margin)\b',quote,re.I):return None
+    topic,_=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
+    return {'question':f'What price does an independent {topic} operator collect, and what direct costs apply to that same specific service, payer and unit?',
+            'search_terms':f'direct cost price {topic} operator per service','authority':'SCOPE_MATCHED_ECONOMICS_EVIDENCE_REQUEST_NOT_A_VERDICT'}
+
+
 def decisive_question(state,name,m):
     result=economics_of(state,name,m)
-    return result.get('question') if result and result['verdict']=='UNRESOLVED' else None
+    if result and result['verdict']=='UNRESOLVED':return result.get('question')
+    gap=economics_refusal_gap(state,name,m)
+    return gap.get('question') if gap else None
 
 def model_economics(args,sources,target):
     state=state_at(args.state);m=commercial_model_maps(state,sources).get(target)
     if not m:raise ValueError('unknown economics target')
     evidence=economics_evidence(state,target,m);mark=unit_economics.fingerprint(evidence)
+    if economics_refusal_gap(state,target,m,evidence):raise ValueError('unchanged revenue-only range: scoped economic evidence missing; re-open on new evidence')
     records=state.setdefault('unit_economics',{});old=records.get(target,{})
     packet={'mechanism':target,'evidence':[{'evidence_id':k,'quote':v} for k,v in evidence.items()]}
     error=None;model=None
@@ -1390,7 +1429,8 @@ def search_decisive_action(args,name,sources):
     """Look for the one number the candidate turns on, not for its category of evidence."""
     state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
     result=economics_of(state,name,m) if m else None
-    if not result or result['verdict']!='UNRESOLVED':raise ValueError('no decisive unknown to search for')
+    if not result or result['verdict']!='UNRESOLVED':result=economics_refusal_gap(state,name,m) if m else None
+    if not result:raise ValueError('no decisive unknown to search for')
     facet=next(f for f in ('brokerage_spread','service_unit_economics') if f in m['facets'])
     topic,groups=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
     known=set()
@@ -1579,6 +1619,8 @@ def mechanism_frontier(state, sources, *, autonomous=False):
     phases={name:candidate_lifecycle(state,name,m) for name,m in maps.items()}
     economics={name:economics_of(state,name,m) for name,m in maps.items()} if autonomous else {}
     deciding={name:e['question'] for name,e in economics.items() if e and e['verdict']=='UNRESOLVED'}
+    refusal_gaps={name:gap for name,m in maps.items() if autonomous and economics.get(name) is None and (gap:=economics_refusal_gap(state,name,m))}
+    deciding.update({name:gap['question'] for name,gap in refusal_gaps.items()})
     abandoned={name for name,e in economics.items() if e and e['verdict']=='LOSES_MONEY_ON_PUBLISHED_FIGURES' and name not in ESTABLISHED_MODELS}
     def decides(r):return r.get('question') is not None and deciding.get(r.get('business_model'))==r['question']
     def available(r):
@@ -1710,7 +1752,7 @@ def mechanism_frontier(state, sources, *, autonomous=False):
                         required_evidence=FACET_REVIEW_CRITERIA[row['mechanism']],method='bounded_deeper_recheck',
                         lane='FOCUS',targets_gap=True))
                     break
-            if anchored and economics.get(name) is None:
+            if anchored and economics.get(name) is None and name not in refusal_gaps:
                 # Before any further facet: does one unit make money, and which missing number decides it?
                 mark=unit_economics.fingerprint(economics_evidence(state,name,m));tried_model=state.get('unit_economics',{}).get(name,{})
                 if tried_model.get('fingerprint')!=mark or tried_model.get('attempts',0)<2:
