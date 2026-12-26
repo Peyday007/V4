@@ -1,5 +1,6 @@
 """Controlled replay checks; no external transport or commercial authority."""
 import json
+import research_preflight as pre
 import unittest
 from unittest.mock import patch
 
@@ -46,6 +47,28 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'exact retained inputs'):
             replay.bind(original,prior,cat,json.dumps(altered).encode(),'https://github.com/Peyday007/V4/issues/2#issuecomment-456')
 
+
+    def test_reconstruct_exact_original_effective_bytes_and_refuse_changed_pins(self):
+        f,original,prior,cat,raw=self.fixture()
+        checkpoint='https://github.com/Peyday007/V4/issues/2#issuecomment-456'
+        data=dict(canonical=original,prior=prior,catalog=cat,envelope=raw)
+        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[f.task]})),patch.object(runtime,'decisive_source_request',return_value=f.request):
+            merged,rebound,_=replay.bind(original,prior,cat,raw,checkpoint)
+            merged_bytes=(json.dumps(merged,indent=2,ensure_ascii=False)+'\n').encode()
+            effective,_=connector.import_targeted_connector_leads(merged_bytes,cat,rebound)
+            pins={k:replay.sha(v) for k,v in data.items()};pins['merged']=replay.sha(merged_bytes)
+            rebuilt,receipt=replay.reconstruct(data,pins,checkpoint,pre.fingerprint(effective))
+            self.assertEqual(rebuilt,effective)
+            self.assertEqual(rebuilt['claims'],f.state['claims'])
+            self.assertEqual(len(receipt['new_lead_ids']),1)
+            for key in pins:
+                with self.subTest(key=key):
+                    bad=dict(pins,**{key:'0'*64})
+                    with self.assertRaises(ValueError):replay.reconstruct(data,bad,checkpoint,pre.fingerprint(effective))
+            with self.assertRaisesRegex(ValueError,'authenticated original'):
+                replay.reconstruct(data,pins,checkpoint,'0'*64)
+            with self.assertRaisesRegex(ValueError,'authenticated original'):
+                replay.reconstruct(data,pins,'https://github.com/Peyday007/V4/issues/2#issuecomment-789',pre.fingerprint(effective))
 
 if __name__=='__main__':
     unittest.main()
