@@ -1,0 +1,79 @@
+{
+  "actual_research_time_measured": false,
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "case": "optical-pattern-cutouts",
+      "matched": true,
+      "mode": "ACTIVE_COMPETING_ORIGINAL",
+      "original_waves_preserved": true,
+      "other_query_associations_unchanged": true,
+      "predeclared_indexed_checklist": {
+        "query_target": false,
+        "retained_target": true
+      },
+      "prior_search_calls": 3,
+      "workbench": {
+        "query_target": false,
+        "retained_target": true
+      },
+      "workbench_search_calls": 2
+    },
+    {
+      "case": "thermal-sample-insert-kits",
+      "matched": true,
+      "mode": "EXPIRED_NEWER_ORIGINAL",
+      "original_waves_preserved": true,
+      "other_query_associations_unchanged": true,
+      "predeclared_indexed_checklist": {
+        "query_target": true,
+        "retained_target": false
+      },
+      "prior_search_calls": 4,
+      "workbench": {
+        "query_target": true,
+        "retained_target": false
+      },
+      "workbench_search_calls": 4
+    },
+    {
+      "case": "group-cue-sequence-handoff",
+      "matched": true,
+      "mode": "EXPLICIT_ANCHORED_QUERY",
+      "original_waves_preserved": true,
+      "other_query_associations_unchanged": true,
+      "predeclared_indexed_checklist": {
+        "query_target": true,
+        "retained_target": true
+      },
+      "prior_search_calls": 3,
+      "workbench": {
+        "query_target": true,
+        "retained_target": true
+      },
+      "workbench_search_calls": 3
+    },
+    {
+      "case": "loop-return-capsule-exchange",
+      "matched": true,
+      "mode": "POST_FAILURE_ORIGINAL",
+      "original_waves_preserved": true,
+      "other_query_associations_unchanged": true,
+      "predeclared_indexed_checklist": {
+        "query_target": false,
+        "retained_target": true
+      },
+      "prior_search_calls": 3,
+      "workbench": {
+        "query_target": false,
+        "retained_target": true
+      },
+      "workbench_search_calls": 2
+    }
+  ],
+  "execution_authorized": false,
+  "matched_cases": 4,
+  "prior_search_calls": 13,
+  "protocol": "goal5_heldout_query_reuse_fixture_v1",
+  "workbench_search_calls": 11
+}

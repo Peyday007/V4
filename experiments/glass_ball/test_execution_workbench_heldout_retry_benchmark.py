@@ -43,7 +43,7 @@ class RetryBenchmark(unittest.TestCase):
         self.assertCountEqual(held['fresh_source_urls'],[A,B])
         self.assertFalse(held['execution_authorized'])
 
-    def test_automatic_search_does_not_hide_changed_cross_task_body(self):
+    def test_automatic_search_routes_retained_body_before_unanchored_query(self):
         from execution_workbench_round import start, complete, preview
         from execution_workbench_sources import collect
         from execution_workbench_heldout_context_benchmark import OPTS, ts
@@ -60,12 +60,33 @@ class RetryBenchmark(unittest.TestCase):
             intact=preview(later,old['waves'],[],**opts)
             self.assertIn(assoc,intact['query_plan']['skip_associations'])
             changed=preview(later,[*old['waves'],wf],[],**opts)
-            self.assertNotIn(assoc,changed['query_plan']['skip_associations'])
-            # No actual query or reader is invoked by preview; every
-            # association either receives a query or an explicit deferral.
-            listed=[v for query in changed['query_plan']['queries'] for v in query['associations']]+changed['query_plan']['deferred_associations']
-            self.assertTrue(any(all(v[k]==assoc[k] for k in assoc) for v in listed))
-            self.assertFalse(changed['execution_authorized'])
+            self.assertIn(assoc,changed['query_plan']['skip_associations'])
+            self.assertTrue(any(r.get("reason")=="QUERY_RETAINED_REVIEW_REQUIRED"
+                                and all(r[k]==assoc[k] for k in assoc) for r in changed["unresolved"]))
+            self.assertTrue(any(all(d[k]==assoc[k] for k in assoc) for batch in changed["retained_review_plan"]["batches"]
+                                for d in batch["directives"]))
+            # Competent previous planner knows the association is changed
+            # but would perform another query before reviewing saved bytes.
+            from execution_workbench_queries import plan
+            from test_execution_workbench_queries import Search
+            qplan=changed["query_plan"]
+            baseline=plan(changed["active_request"],max_queries=opts["max_queries"],anchors=[],
+                skip_associations=[x for x in qplan["skip_associations"] if x!=assoc],
+                query_policy=qplan.get("query_policy","ORDERED"))
+            self.assertEqual(len(baseline["queries"]),len(qplan["queries"])+1)
+            non_target=lambda p:{(x["task_id"],x["alternative"]) for q in p["queries"] for x in q["associations"]}-{(a["task_id"],a["alternative"])}
+            self.assertEqual(non_target(baseline),non_target(qplan))
+            reader=Search()
+            ran=start(later,[*old["waves"],wf],[],**opts,search_reader=reader)
+            self.assertEqual(len(reader.calls),len(qplan["queries"]))
+            self.assertEqual(ran["retained_review_plan"],changed["retained_review_plan"])
+            # Explicit focused query still runs, even on a retained body.
+            anchor=dict(**assoc,scope_anchor=q["scope"]["business"],alternative_anchor=a["alternative"],intent="operator access")
+            anchored=preview(later,[*old["waves"],wf],[],**dict(opts,anchors=[anchor]))
+            self.assertNotIn(assoc,anchored["query_plan"]["skip_associations"])
+            self.assertTrue(any(all(x[k]==assoc[k] for k in assoc) for query in anchored["query_plan"]["queries"] for x in query["associations"]))
+            self.assertTrue(anchored["retained_review_plan"]["batches"])
+            self.assertFalse(changed["execution_authorized"])
 
     def test_ready_task_reopened_by_later_unreviewed_shared_version(self):
         from execution_workbench_round import preview
