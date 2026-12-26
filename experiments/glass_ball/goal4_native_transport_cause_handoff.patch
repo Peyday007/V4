@@ -1,0 +1,239 @@
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+index 2afc52c..2afe986 100644
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
+ from collections import OrderedDict
+ from concurrent.futures import Future, ThreadPoolExecutor
+ from pathlib import Path
++from urllib.error import URLError
+ from urllib.parse import urlencode, urlsplit
+ from urllib.request import Request, build_opener
+ 
+@@ -298,9 +299,18 @@ class Sources:
+         # One confirmed robots policy per host/session, not one HTTP request
+         # per simultaneously scheduled URL. Waiters still test their own path.
+         self._robots_inflight = {}
++        self._robots_policy_holds = {}
+         self._robots_metrics = {'rule_fetches':0,'cache_hits':0,'coalesced_waits':0,
+                                 'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
+                                 'coalesced_wait_seconds':0.0}
++        # A guide cache counter cannot explain a failed native web read.
++        # Count actual live read attempts once (including policy holds), with
++        # bounded exact URL hashes and fixed cause labels only. No source text,
++        # exception message, credentials or query string leaves this side channel.
++        self._transport_sources = {}
++        self._transport_totals = {'attempts':0,'page_fetch_attempts':0,'outcomes':{},
++                                  'policy_attempt_seconds':0.,'page_fetch_seconds':0.,
++                                  'parse_seconds':0.,'unattributed_attempts':0}
+         self.prepared_pages = {}
+         self.reviewed = reviewed
+         # Read-only price-guide body snapshots for THIS Sources instance (one
+@@ -397,16 +407,20 @@ class Sources:
+                     self._robots_metrics['coalesced_wait_seconds'] += time.monotonic()-started
+         try:
+             rules = urllib.robotparser.RobotFileParser()
++            policy_hold = None
+             try:
+                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
+             except web.HTTPError as exc:
+                 # Preserve the existing explicit absent/denied HTTP policy.
+                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
++                if exc.code not in (404,410):
++                    policy_hold = self._transport_error('POLICY',exc)
+             # An unobserved policy (timeout, invalid/blocked URL, etc.) is
+             # not an empty allow-all file. Let the existing transport error
+             # path hold each caller, without caching a permissive guess.
+             with self.lock:
+                 self.robots[host] = rules
++                if policy_hold:self._robots_policy_holds[host]=policy_hold
+             pending.set_result(rules)
+             return rules.can_fetch(web.CLIENT, url)
+         except BaseException as exc:
+@@ -419,13 +433,101 @@ class Sources:
+                 self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
+                 self._robots_inflight.pop(host,None)
+ 
++    @staticmethod
++    def _transport_error(phase, exc):
++        # Only typed status/cause, never guess from arbitrary provider text.
++        if isinstance(exc,web.HTTPError):
++            suffix=('HTTP_RATE_LIMIT' if exc.code==429 else
++                    'HTTP_ACCESS' if exc.code in (401,403) else
++                    'HTTP_NOT_FOUND' if exc.code in (404,410) else
++                    'HTTP_SERVER' if 500<=exc.code<600 else 'HTTP_OTHER')
++        elif isinstance(exc,TimeoutError) or (isinstance(exc,URLError) and
++                                               isinstance(exc.reason,TimeoutError)):
++            suffix='TIMEOUT'
++        elif isinstance(exc,OSError):
++            suffix='IO_ERROR'
++        elif isinstance(exc,ValueError):
++            suffix='VALIDATION_ERROR'
++        else:
++            suffix='UNCLASSIFIED_ERROR'
++        return phase+'_'+suffix
++
++    def _note_transport(self,item,outcome,phases,fetch_attempt):
++        kind=item.get('kind')
++        if kind not in ('web','guide','filing','contracts','wage'):kind='other'
++        try:
++            key=(kind,hashlib.sha256(item['url'].encode()).hexdigest())
++        except (KeyError,AttributeError,UnicodeError):
++            key=None
++        with self.lock:
++            total=self._transport_totals
++            total['attempts']+=1
++            total['page_fetch_attempts']+=fetch_attempt
++            total['outcomes'][outcome]=total['outcomes'].get(outcome,0)+1
++            for phase,duration in phases.items():total[phase]+=duration
++            if key is None or (key not in self._transport_sources and len(self._transport_sources)>=512):
++                total['unattributed_attempts']+=1
++                return
++            row=self._transport_sources.setdefault(key,{'attempts':0,'page_fetch_attempts':0,
++                                                        'outcomes':{},**{k:0. for k in phases}})
++            row['attempts']+=1
++            row['page_fetch_attempts']+=fetch_attempt
++            row['outcomes'][outcome]=row['outcomes'].get(outcome,0)+1
++            for phase,duration in phases.items():row[phase]+=duration
++
++    def transport_attempt_metrics(self):
++        def format_row(row):
++            return {k:dict(v) if isinstance(v,dict) else round(v,6) if isinstance(v,float) else v
++                    for k,v in row.items()}
++        with self.lock:
++            return {**format_row(self._transport_totals),
++                    'sources':[{'kind':kind,'url_sha256':digest,**format_row(row)}
++                               for (kind,digest),row in sorted(self._transport_sources.items())],
++                    'authority':'LIVE_READ_ATTEMPTS_ONLY_OVERLAPPING_PHASE_SECONDS_NOT_EVIDENCE'}
++
+     def _retrieve(self, item, parse):
+-        if not self.allowed(item['url']):
+-            raise ValueError('the site asks automated readers not to read this page')
+-        text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+-        if len(text) < 400:
+-            raise ValueError('the page has no readable text')
+-        return text
++        phases={'policy_attempt_seconds':0.,'page_fetch_seconds':0.,'parse_seconds':0.}
++        outcome='UNCLASSIFIED_ERROR'
++        fetch_attempt=0
++        try:
++            started=time.monotonic()
++            try:
++                allowed=self.allowed(item['url'])
++            except Exception as exc:
++                outcome=self._transport_error('POLICY',exc)
++                raise
++            finally:
++                phases['policy_attempt_seconds']=time.monotonic()-started
++            if not allowed:
++                with self.lock:
++                    outcome=self._robots_policy_holds.get(urlsplit(item['url']).hostname,'POLICY_PATH_DENIED')
++                # Same fail-closed access behavior. Do not label a mere HTTP
++                # failure as an observed publisher rule in the cause receipt.
++                raise ValueError('the site asks automated readers not to read this page')
++            fetch_attempt=1
++            started=time.monotonic()
++            try:
++                raw=self.fetch(item['url'], timeout=45, source=True)
++            except Exception as exc:
++                outcome=self._transport_error('PAGE',exc)
++                raise
++            finally:
++                phases['page_fetch_seconds']=time.monotonic()-started
++            started=time.monotonic()
++            try:
++                text=parse(raw.decode('utf8','replace'))
++                if len(text)<400:
++                    outcome='PAGE_SHORT_BODY'
++                    raise ValueError('the page has no readable text')
++            except Exception:
++                if outcome!='PAGE_SHORT_BODY':outcome='PAGE_PARSE_ERROR'
++                raise
++            finally:
++                phases['parse_seconds']=time.monotonic()-started
++            outcome='READABLE'
++            return text
++        finally:
++            self._note_transport(item,outcome,phases,fetch_attempt)
+ 
+     def read_snapshot_metrics(self):
+         with self.lock:
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 0842d1c..2b74939 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -661,7 +661,8 @@ def main():
+                               'source_init_wall_seconds':round(source_init_seconds,6),
+                               'collect_wall_seconds':round(collect_seconds,6),
+                               'generic_index':source_client.index_snapshot_metrics(),
+-                              'robots':source_client.robots_snapshot_metrics()}))
++                              'robots':source_client.robots_snapshot_metrics(),
++                              'source_attempts':source_client.transport_attempt_metrics()}))
+         else:
+             result=plan
+     args.output.parent.mkdir(parents=True,exist_ok=True)
+diff --git a/experiments/glass_ball/test_goal4_source_snapshots.py b/experiments/glass_ball/test_goal4_source_snapshots.py
+index 4b8b15c..1f8afa3 100644
+--- a/experiments/glass_ball/test_goal4_source_snapshots.py
++++ b/experiments/glass_ball/test_goal4_source_snapshots.py
+@@ -187,6 +187,60 @@ class Sessions(unittest.TestCase):
+             self.assertGreaterEqual(timing[0]['source_init_wall_seconds'],0)
+             self.assertEqual(timing[0]['generic_index']['completed_build_sitemap_requests'],0)
+             self.assertEqual(timing[0]['robots']['rule_fetches'],0)
++            self.assertEqual(timing[0]['source_attempts']['attempts'],0)
++
++class ExactTransportCause(unittest.TestCase):
++    # Captured Run22 exact retained URLs, controlled response faults only.
++    FAILED='https://www.flowgilelogistics.com/pricing/'
++    PERMIT='https://www.cityofmadison.com/parks/special-events/parks/park-event-permit'
++    def transport(self, error):
++        calls=[]
++        def fetch(url,**kw):
++            calls.append(url)
++            if url.endswith('/robots.txt'):
++                if 'flowgile' in url and error=='policy_http':
++                    raise m.web.HTTPError(url,429,'PRIVATE marker',None,None)
++                if 'flowgile' in url and error=='policy_timeout':
++                    raise TimeoutError('PRIVATE marker')
++                if 'flowgile' in url and error=='policy_denied':
++                    return b'User-agent: *\nDisallow: /pricing/'
++                return b'User-agent: *\nAllow: /'
++            if url==self.FAILED:
++                if error=='page_timeout':raise TimeoutError('PRIVATE marker')
++                if error=='page_http':raise m.web.HTTPError(url,503,'PRIVATE marker',None,None)
++                if error=='short_body':return b'short'
++            return BODY.encode()
++        return m.Sources(fetch=fetch),calls
++
++    def test_native_web_causes_distinct_and_not_changing_policy_behavior(self):
++        controls={'policy_http':'POLICY_HTTP_RATE_LIMIT','policy_timeout':'POLICY_TIMEOUT',
++                  'policy_denied':'POLICY_PATH_DENIED','page_timeout':'PAGE_TIMEOUT',
++                  'page_http':'PAGE_HTTP_SERVER','short_body':'PAGE_SHORT_BODY'}
++        for control,reason in controls.items():
++            with self.subTest(control=control):
++                source,calls=self.transport(control)
++                with self.assertRaises((OSError,ValueError)):
++                    source.read({'kind':'web','url':self.FAILED},str)
++                self.assertEqual(source.read({'kind':'web','url':self.PERMIT},str),BODY)
++                metrics=source.transport_attempt_metrics()
++                self.assertEqual(metrics['attempts'],2)
++                by={row['url_sha256']:row for row in metrics['sources']}
++                failed=by[hashlib.sha256(self.FAILED.encode()).hexdigest()]
++                self.assertEqual(failed['outcomes'],{reason:1})
++                self.assertEqual(by[hashlib.sha256(self.PERMIT.encode()).hexdigest()]['outcomes'],{'READABLE':1})
++                self.assertNotIn('PRIVATE',str(metrics))
++                self.assertNotIn(self.FAILED,str(metrics))
++                self.assertNotIn(self.PERMIT,str(metrics))
++                self.assertEqual(self.FAILED in calls,not control.startswith('policy'))
++                self.assertEqual(metrics['page_fetch_attempts'],1+int(not control.startswith('policy')))
++
++    def test_reuse_not_counted_as_page_attempt(self):
++        source,_=self.transport('page_timeout')
++        item={'kind':'guide','url':self.PERMIT}
++        self.assertEqual(source.read(item,str),BODY)
++        self.assertEqual(source.read(item,str),BODY)
++        self.assertEqual(source.transport_attempt_metrics()['attempts'],1)
++        self.assertEqual(source.transport_attempt_metrics()['page_fetch_attempts'],1)
+ 
+ class LazyIndex(unittest.TestCase):
+     def test_exact_direct_reads_do_not_initialize_unrelated_guide_index(self):
