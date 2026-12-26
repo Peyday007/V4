@@ -9,6 +9,7 @@ import base64
 import binascii
 import hashlib
 import json
+import math
 import re
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -29,6 +30,36 @@ BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_resp
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
         allow_nan=False, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def strict_plan_json(raw):
+    """Decode one exact UTF-8 planning document, with no silent JSON aliases.
+
+    The downstream model and fingerprints use ordinary Python JSON values
+    and Decimal(str(value)). A numeric token which rounds/underflows during
+    decoding is therefore not the supplied number: refuse it rather than
+    reinterpret it. Use an exact decimal string where the contract permits.
+    No normalization of duplicate object members, nonfinite values or
+    invalid Unicode scalar strings, even within an otherwise ignored field.
+    """
+    from acquisition_cohort import unique_json
+    def finite_decimal_token(token):
+        try:
+            value=float(token)
+            if not math.isfinite(value) or Decimal(token)!=Decimal(str(value)):
+                raise ValueError('JSON numeric token loses precision')
+            return value
+        except (InvalidOperation,OverflowError) as exc:
+            raise ValueError('invalid JSON numeric token') from exc
+    def nonfinite(_):raise ValueError('nonfinite JSON')
+    text=raw.decode('utf-8')
+    result=json.loads(text,object_pairs_hook=unique_json,parse_float=finite_decimal_token,parse_constant=nonfinite)
+    # Raw UTF-8 is already strict. Only escaped surrogate code units can
+    # introduce invalid Unicode; paired escapes and literal backslashes
+    # remain valid. Refuse any invalid scalar before fingerprinting/review.
+    if re.search(r'\\u[dD][89a-fA-F][0-9a-fA-F]{2}',text):
+        json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8')
+    return result
 
 
 def ledger_proposals(proposals):
@@ -2189,12 +2220,11 @@ RECOVERY_MANIFEST_BYTES=90*1024*1024
 
 def read_recovery_manifest(path):
     """Explicit coordinator-local input only: no URL or receipt-defined path IO."""
-    from acquisition_cohort import unique_json
     try:
         with open(path,'rb') as stream:
             raw=stream.read(RECOVERY_MANIFEST_BYTES+1)
         if len(raw)>RECOVERY_MANIFEST_BYTES:return {}
-        doc=json.loads(raw,object_pairs_hook=unique_json)
+        doc=strict_plan_json(raw)
         # Distinguish explicit malformed/null input from absent CLI option.
         return doc if isinstance(doc,dict) else {}
     except (OSError,ValueError,UnicodeError,RecursionError):

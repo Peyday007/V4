@@ -640,18 +640,25 @@ def gb2(args):
     return receipt
 
 def gb1(args):
-    goal=json.loads(Path(args.goal).read_text())
+    from planning import structural_guidance
+    from plan_integration import attach, ledger_proposals, read_recovery_manifest, strict_plan_json
+    def exact_input(raw,label,kind):
+        try:
+            value=strict_plan_json(raw)
+            if not isinstance(value,kind):raise ValueError('wrong document type')
+            return value
+        except (ValueError,UnicodeError,TypeError,OverflowError,RecursionError) as exc:
+            raise ValueError('invalid or ambiguous GB1 '+label+' JSON') from exc
+    goal=exact_input(Path(args.goal).read_bytes(),'objective',dict)
     for key in ('objective','target','cap','deadline_days'):
         if key not in goal:raise ValueError('missing goal field '+key)
-    from planning import structural_guidance
-    from plan_integration import attach, ledger_proposals, read_recovery_manifest
     # Keep GB2 discovery independent. The exact supplied ledger is read even
     # without proposals, to expose its recomputed, unapproved review queue.
     proposal_path=getattr(args,'proposals',None)
-    proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
+    proposals=exact_input(Path(proposal_path).read_bytes(),'proposals',list) if proposal_path else None
     state_path=getattr(args,'state',None)
     ledger_bytes=Path(state_path).read_bytes() if state_path else None
-    state=json.loads(ledger_bytes) if ledger_bytes is not None else {'claims':{},'cycles':[]}
+    state=exact_input(ledger_bytes,'ledger',dict) if ledger_bytes is not None else {'claims':{},'cycles':[]}
     ledger_sha256=hashlib.sha256(ledger_bytes).hexdigest() if ledger_bytes is not None else None
     claims=state['claims']
     # The existing source handoff owns provenance. Merely finding an ID in a

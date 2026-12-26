@@ -7,12 +7,11 @@ and independent semantic lineage. This is a current-input byte/content gate.
 import base64
 import binascii
 import hashlib
-import json
 from datetime import datetime
 import re
 
-from acquisition_cohort import canonical, unique_json
-from plan_integration import fingerprint, RECOVERY_TOTAL_BYTES, RECOVERY_PROTOCOL as RECOVERY_PROTOCOL_PRIOR
+from acquisition_cohort import canonical
+from plan_integration import fingerprint, strict_plan_json, RECOVERY_TOTAL_BYTES, RECOVERY_PROTOCOL as RECOVERY_PROTOCOL_PRIOR
 import whole_plan_review as review
 
 TASK_PROTOCOL=review.TASK_PROTOCOL
@@ -43,8 +42,7 @@ def response_document(response):
 
 
 def _strict_json(raw):
-    def nonfinite(_):raise ValueError('nonfinite JSON')
-    return json.loads(raw.decode('utf-8'),object_pairs_hook=unique_json,parse_constant=nonfinite)
+    return strict_plan_json(raw)
 
 
 def _decode(row):

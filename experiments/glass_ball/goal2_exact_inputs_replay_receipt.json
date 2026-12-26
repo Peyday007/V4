@@ -1,0 +1,170 @@
+{
+  "after": {
+    "actual": [
+      {
+        "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "5e36dcdcdc4fc02f14f42954c5e0a0fe989e276ca6f9d5c0978cc70780d3ce3b",
+        "execution_authorized": false,
+        "ledger_sha256": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+        "execution_authorized": false,
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      }
+    ],
+    "actual_aggregate_sha256": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+    "actual_duplicate_member_negative": {
+      "accepted": false,
+      "controlled_mutation_sha256": "0a7c6738b556d039fe64898f5377ff41372ac7c86f2808907c164195f3140066",
+      "default_decode_equals_clean": true,
+      "error": "invalid or ambiguous GB1 ledger JSON",
+      "execution_authorized": false,
+      "immutable_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+    },
+    "controlled_complete_envelope": "747388d5012cb0701a231a4c6ce68f4dd0a7e16cd0c236a2bbb94b63823e8b82",
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+    "controlled_original_count": 47,
+    "raw_aliases": [
+      {
+        "accepted": false,
+        "case": "goal_duplicate_target",
+        "commercial_authority": false,
+        "default_decode_equals_clean": true,
+        "error": "invalid or ambiguous GB1 objective JSON",
+        "raw_sha256": "f6d6476025178112479a97141b7e606cbc01d0617163e27e999367487be18647"
+      },
+      {
+        "accepted": false,
+        "case": "proposal_duplicate_price",
+        "commercial_authority": false,
+        "default_decode_equals_clean": true,
+        "error": "invalid or ambiguous GB1 proposals JSON",
+        "raw_sha256": "0e78a92e26049cf89347ede3fc762e7d6386055813246ea3e1cad06083d6e53a"
+      },
+      {
+        "accepted": false,
+        "case": "proposal_precision_alias",
+        "commercial_authority": false,
+        "default_decode_equals_clean": true,
+        "error": "invalid or ambiguous GB1 proposals JSON",
+        "raw_sha256": "a22246223f1039c8ca1c2d9e243706b503b861dfece47c964be23b84949d8668"
+      },
+      {
+        "accepted": false,
+        "case": "goal_duplicate_deadline",
+        "commercial_authority": false,
+        "default_decode_equals_clean": true,
+        "error": "invalid or ambiguous GB1 objective JSON",
+        "raw_sha256": "fdde40ce633ebe4814abaf6fa9e793aeb9ea23c01a5f197d3940eaa2a1cf623a"
+      }
+    ],
+    "rehashed_task_precision_alias": {
+      "content_matches_current_document": false,
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "raw_sha256": "819d47a0ebba4c7a541989c1c524c0eaa27398a2a036f2a6f3464d0a7463ab14",
+      "status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+    }
+  },
+  "before": {
+    "actual": [],
+    "actual_duplicate_member_negative": {
+      "accepted": true,
+      "controlled_mutation_sha256": "0a7c6738b556d039fe64898f5377ff41372ac7c86f2808907c164195f3140066",
+      "default_decode_equals_clean": true,
+      "execution_authorized": false,
+      "immutable_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0
+    },
+    "controlled_complete_envelope": "747388d5012cb0701a231a4c6ce68f4dd0a7e16cd0c236a2bbb94b63823e8b82",
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+    "controlled_original_count": 47,
+    "raw_aliases": [
+      {
+        "accepted": true,
+        "case": "goal_duplicate_target",
+        "commercial_authority": false,
+        "complete_current_result_sha256": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+        "controlled_original_bytes_matched": true,
+        "current_request_sha256": "9d8aabca5d6130d2dce2f719ab777caa49f78bca33ccad1c3fafc2570f3b4345",
+        "default_decode_equals_clean": true,
+        "raw_sha256": "f6d6476025178112479a97141b7e606cbc01d0617163e27e999367487be18647"
+      },
+      {
+        "accepted": true,
+        "case": "proposal_duplicate_price",
+        "commercial_authority": false,
+        "complete_current_result_sha256": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+        "controlled_original_bytes_matched": true,
+        "current_request_sha256": "9d8aabca5d6130d2dce2f719ab777caa49f78bca33ccad1c3fafc2570f3b4345",
+        "default_decode_equals_clean": true,
+        "raw_sha256": "0e78a92e26049cf89347ede3fc762e7d6386055813246ea3e1cad06083d6e53a"
+      },
+      {
+        "accepted": true,
+        "case": "proposal_precision_alias",
+        "commercial_authority": false,
+        "complete_current_result_sha256": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+        "controlled_original_bytes_matched": true,
+        "current_request_sha256": "9d8aabca5d6130d2dce2f719ab777caa49f78bca33ccad1c3fafc2570f3b4345",
+        "default_decode_equals_clean": true,
+        "raw_sha256": "a22246223f1039c8ca1c2d9e243706b503b861dfece47c964be23b84949d8668"
+      },
+      {
+        "accepted": true,
+        "case": "goal_duplicate_deadline",
+        "commercial_authority": false,
+        "complete_current_result_sha256": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+        "controlled_original_bytes_matched": true,
+        "current_request_sha256": "9d8aabca5d6130d2dce2f719ab777caa49f78bca33ccad1c3fafc2570f3b4345",
+        "default_decode_equals_clean": true,
+        "raw_sha256": "fdde40ce633ebe4814abaf6fa9e793aeb9ea23c01a5f197d3940eaa2a1cf623a"
+      }
+    ],
+    "rehashed_task_precision_alias": {
+      "content_matches_current_document": true,
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "raw_sha256": "819d47a0ebba4c7a541989c1c524c0eaa27398a2a036f2a6f3464d0a7463ab14",
+      "status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+    }
+  },
+  "classification": "Controlled ambiguous input mutations and same-decoded original task are negative diagnostics. Immutable real historical unqualified ledgers and actual aggregate retain exact prior result hashes, no independent qualification or authority. Prospective Run23 reconstruction is not a live admitted ledger.",
+  "parent": {
+    "plan_integration.py": "308feedaf9960ee4338b3d2b3dde8b0b344dca5c",
+    "runtime.py": "fdabe4b5beba999253fc2b0c267a9d36db9ff35e",
+    "whole_plan_originals.py": "6b894a58d90ca2845ecd755d4a9dbbb46805f0ba"
+  },
+  "prior_receipt_sha256": "0aa73ca696e08ac078537311b012c5a78677fa00bef219a174c2c797910f637b",
+  "protocol": "goal2_exact_input_alias_replay_v1"
+}

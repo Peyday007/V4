@@ -90,11 +90,17 @@ class PayerReceiptBinding(unittest.TestCase):
         self.assertEqual(h['reference_status'],'INVALID_LOCAL_TERM_REFERENCES')
         self.assertTrue(h['local_reference_errors'])
         self.assertFalse(h['evidence_verified'])
-        for x in ({'evidence_ids':[]},{'price':float('nan')}):
+        for x in ({'evidence_ids':[]},{'price':'NaN'}):
             q['gb2_binding']['local_term_refs']=x
             bad=held(s,q,o)
             self.assertEqual(bad['reference_status'],'INVALID_LOCAL_TERM_REFERENCES')
             self.assertFalse(bad['execution_authorized'])
+        # NaN is not legal JSON; the exact coordinator input gate must now
+        # refuse it before any receipt or plan binding. Valid JSON with an
+        # invalid reference still exercises the original per-plan hold above.
+        q['gb2_binding']['local_term_refs']={'price':float('nan')}
+        with self.assertRaisesRegex(ValueError,'invalid or ambiguous GB1 proposals JSON'):
+            held(s,q,o)
     @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'actual immutable ledger required')
     def test_actual_unqualified_ledger_keeps_payer_evidence_hold(self):
         _,q,o=case()
