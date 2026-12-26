@@ -1,0 +1,340 @@
+{
+  "actual_ledger_controls": {
+    "native": {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "43dbfd194475e2a8624f4e527e5c986815df0dc19cc1ef544168c532a70b20ea",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "Whether the net revenue per ticket (after Eventbrite 3.7%\u202f+\u202f$1.79 service fee, 2.9% processing fee, and the proportional share of the $100 shelter rental) remains positive once potential refunds and payout timing (7\u201114\u202fday lag) are accounted for.",
+            "business": "Community Arts Collective (event organizer)",
+            "customer": "Individual attendee purchasing a prepaid general\u2011admission ticket",
+            "job": "Sale of one prepaid general\u2011admission ticket ($25) for a Saturday afternoon community concert held at the James Madison park shelter (full\u2011day rental $100). The ticket is sold via Eventbrite, collected, and the attendee receives entry to the event on the day of the concert.",
+            "reached_by": "Synthesis of legacy quotes on Eventbrite service and processing fees, Madison city shelter rental rates, and Eventbrite marketplace acquisition insights."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "prepaid_event_access",
+          "dossier_fingerprint": "2f39ffa9a356ae7ff483e8368beb6d8a8254d5c914c749c5d689f2c7dbed8985",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    },
+    "paid": {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    }
+  },
+  "classification": "Actual captured unqualified dossiers; controlled response shapes only, no authenticated external receipt or review. No business action.",
+  "controlled_response_checks": [
+    {
+      "case": "opposing_alias",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "local:price: same external receipt content presented in opposing roles through address aliases",
+      "route": "fit",
+      "valid_shape": false
+    },
+    {
+      "case": "padded_conflict",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "invalid request, check or evidence reference",
+      "route": "fit",
+      "valid_shape": false
+    },
+    {
+      "case": "cross_check_roles",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "route": "fit",
+      "valid_shape": true
+    },
+    {
+      "case": "distinct_content",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "route": "fit",
+      "valid_shape": true
+    },
+    {
+      "case": "opposing_alias",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "local:price: same external receipt content presented in opposing roles through address aliases",
+      "route": "translation",
+      "valid_shape": false
+    },
+    {
+      "case": "padded_conflict",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "invalid request, check or evidence reference",
+      "route": "translation",
+      "valid_shape": false
+    },
+    {
+      "case": "cross_check_roles",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "route": "translation",
+      "valid_shape": true
+    },
+    {
+      "case": "distinct_content",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "route": "translation",
+      "valid_shape": true
+    }
+  ],
+  "prior_receipt_sha256": "ff4b3bd38d147f8bd923ac39db3baa945eb7c93807cb2b42065228ba9f271926"
+}

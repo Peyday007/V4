@@ -762,9 +762,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v8"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v15"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v12"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v9"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v16"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v13"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -1224,10 +1224,11 @@ def plan_review_response_schema(request):
                 "objective_proposal_fingerprint","decision","checks","cheapest_real_world_test"],
             "check_fields":["status","reason","support_evidence","counterevidence","counterevidence_resolution",
                 "mapped_local_terms","decisive_next_check","cash_allocations"],
-            "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
+            "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID, no leading or trailing whitespace","sha256":"exact lowercase SHA-256 digest"},
             "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
                 "Every supported source term maps to one or more modeled local terms that are themselves supported; an exact fit component cannot be declared non-applicable or mapped outside its price/cost scope. All marked bound findings must be addressed as support or resolved counterevidence. A non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
                 "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with canonical physical lines:<first>-<last> locator and current asserted scope; no overlapping content/line allocation within a reconciliation. For nontext original receipts, provide authenticated extraction lineage in separate proof; no arbitrary line labels. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Supported startup source checks must allocate exact disjoint receipt lines to existing startup local expense events without exceeding their modeled amounts; when translation:costs is supported the startup allocations are exact constituent rows, not extra charges. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
+                "Within one check, the same external receipt content digest cannot be cited as both support and counterevidence using address aliases. Different checks may cite the same document in different roles; if one document contains conflicting passages for one check, keep that check unresolved and obtain disambiguated scoped evidence rather than use aliases to assert resolution.",
                 "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
                 "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
@@ -1444,7 +1445,7 @@ def validate_plan_review_response(current_request,response):
             for ref in items:
                 if not isinstance(ref,dict) or set(ref)!={"kind","id","sha256"}:raise ValueError("malformed evidence reference")
                 kind,ident,sha=ref["kind"],ref["id"],ref["sha256"]
-                if not isinstance(kind,str) or not isinstance(ident,str) or not ident.strip() or len(ident)>256 or not digest(sha):
+                if not isinstance(kind,str) or not isinstance(ident,str) or not ident.strip() or ident!=ident.strip() or len(ident)>256 or not digest(sha):
                     raise ValueError("invalid evidence identity or digest")
                 key=kind+":"+ident
                 if key in seen:raise ValueError("duplicate evidence reference")
@@ -1473,6 +1474,13 @@ def validate_plan_review_response(current_request,response):
                               "prove non-applicability if allowed, or amend the proposal and recompute before support")
             positive=refs(check["support_evidence"]);negative=refs(check["counterevidence"])
             if positive&negative:return reject(key+": same evidence presented as both support and counterevidence")
+            # Address aliases do not make the same exact external bytes two
+            # independent evidentiary objects for this check. Preserve
+            # cross-check mixed roles and distinct contrary documents.
+            support_digests={r["sha256"] for r in check["support_evidence"] if r["kind"]=="external_receipt"}
+            contrary_digests={r["sha256"] for r in check["counterevidence"] if r["kind"]=="external_receipt"}
+            if support_digests&contrary_digests:
+                return reject(key+": same external receipt content presented in opposing roles through address aliases")
             resolved=status in ("SUPPORTED","NOT_APPLICABLE")
             if resolved:
                 if not any(ref.startswith("external_receipt:") for ref in positive):
