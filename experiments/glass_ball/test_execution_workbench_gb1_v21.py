@@ -30,9 +30,9 @@ class CurrentG2Compatibility(unittest.TestCase):
                 r=c["wrapper"]["current_request"]
                 catalog=r["review_response_schema"]["checks"]
                 rb,rd=raw(r)
-                # Current descriptor is allowed on the supplied interface; synthetic data
-                # does not give it real authority.
-                supplied=g.prepare(rb,rd,origin="GB1_SUPPLIED",as_of="2026-12-26T00:00:00Z",focus={})
+                # Superseded owner descriptor is historical fixture only.
+                with self.assertRaises(ValueError):g._read(rb,rd,origin="GB1_SUPPLIED")
+                supplied=g.prepare(rb,rd,origin="FIXTURE",as_of="2026-12-26T00:00:00Z",focus={})
                 self.assertEqual(supplied["check_catalog"],catalog);self.assertFalse(supplied["execution_authorized"])
                 ids=[i for i in catalog if i in ("proof:acquisition","translation:acquisition",
                      "proof:source_contract_coherence","translation:source_contract_coherence",

@@ -13,14 +13,15 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v21"
-TRANSLATION = "gb1_source_to_local_translation_review_v18"
-RESPONSE = "gb1_plan_review_response_v14"
+FIT = "gb1_objective_fit_review_v22"
+TRANSLATION = "gb1_source_to_local_translation_review_v19"
+RESPONSE = "gb1_plan_review_response_v15"
+_V21_RESPONSE = "gb1_plan_review_response_v14"
 _V20_RESPONSE = "gb1_plan_review_response_v13"
 _V19_RESPONSE = "gb1_plan_review_response_v12"
 _V17_RESPONSE = "gb1_plan_review_response_v10"
 _V15_RESPONSE = "gb1_plan_review_response_v8"
-_MODERN_RESPONSES = (RESPONSE,_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE,_V15_RESPONSE)
+_MODERN_RESPONSES = (RESPONSE,_V21_RESPONSE,_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE,_V15_RESPONSE)
 _PREVIOUS_ROLE_RESPONSE = "gb1_plan_review_response_v6"
 _STARTUP_RESPONSES = (*_MODERN_RESPONSES,_PREVIOUS_ROLE_RESPONSE,"gb1_plan_review_response_v5")
 _PHYSICAL_RESPONSES = (*_STARTUP_RESPONSES,"gb1_plan_review_response_v4")
@@ -43,7 +44,9 @@ _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_respons
                    "gb1_objective_fit_review_v19":("FIT",_V19_RESPONSE),
                    "gb1_source_to_local_translation_review_v16":("TRANSLATION",_V19_RESPONSE),
                    "gb1_objective_fit_review_v20":("FIT",_V20_RESPONSE),
-                   "gb1_source_to_local_translation_review_v17":("TRANSLATION",_V20_RESPONSE)}
+                   "gb1_source_to_local_translation_review_v17":("TRANSLATION",_V20_RESPONSE),
+                   "gb1_objective_fit_review_v21":("FIT",_V21_RESPONSE),
+                   "gb1_source_to_local_translation_review_v18":("TRANSLATION",_V21_RESPONSE)}
 # Exact G2 v4 contract identity (8d8fd613); route it as metadata rather
 # than adding another physical-span/receipt or semantic verifier.
 _RECEIPT_LOCATOR_DIGEST = "c5e3d8a07d78880da287143445f2850a0395cb96c32cc2b3b7f5f6d58aa70644"
@@ -175,6 +178,8 @@ _DERIVED_BASIS="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
 _ACQUISITION_BASIS="ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
 _ACQUISITION_TERMS=["reply_rate","close_rate","sales_days","contacts_per_day","market_sales"]
 _ACQUISITION_EXPORT_CONTRACT_SHA="d17616c3c23c9e9d8a3c6e643028268095db274ca2b1847b2ee15e49ed437f5a"
+_V22_EXPORT_CONTRACT_SHA="cbb60807784b6166eee160e20a1cc4f6416e0d4812bb055a1e59169fc09aa091"
+_V22_REQUIREMENT_SHA="a84b6adbe247f035702e26baf8ec3d1b6eb4195623ca5e64822adfb10e6a9176"
 _V21_EXPORT_CONTRACT_SHA="04c0dea0e66fb68422f4971014faa674106ea30ee5b8ae9bdb4f43e866eeeb75"
 _V21_REQUIREMENT_SHA="f963af355c3aa832dd88c10aa9322c8d1a888aa6e101ff03fe434aa3c17de359"
 _V20_EXPORT_CONTRACT_SHA="5b89b26b8d8758f037ca0827b2e1af05acb9ab56b74e43c9583dea030e7a47e3"
@@ -234,14 +239,16 @@ def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
               "objective_scope":r["objective"].get("objective_scope"),"deadline_days":r["objective"]["deadline_days"],
               "setup_days":values["setup_days"],"collection_days":values["collection_days"],"model_mode":mode,
               "acquisition_window_terms":windows,"values":{k:values[k] for k in _ACQUISITION_TERMS}}
-    if response_protocol==RESPONSE:
+    if response_protocol in (RESPONSE,_V21_RESPONSE):
         expected["stage_timing_terms"]={k:values[k] for k in (
             "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
             "payer_route_contract.reimbursement_lag_days","payer_adverse_contract",
             "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
             "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
             "batch_contract.payout_contract.post_acceptance_payout_days") if k in values and values[k] is not None}
-    if response_protocol in (RESPONSE,_V20_RESPONSE,_V19_RESPONSE):
+    if response_protocol==RESPONSE and values.get("payer_route_contract.vendor_amount_per_sale") is not None:
+        expected["stage_timing_terms"]["payer_route_contract.vendor_amount_per_sale"]=values["payer_route_contract.vendor_amount_per_sale"]
+    if response_protocol in (RESPONSE,_V21_RESPONSE,_V20_RESPONSE,_V19_RESPONSE):
         stages={v["id"]:v for v in audit.get("conditional_operating_plan",{}).get("stages",[])}
         acq=stages.get("acquisition",{});scale=stages.get("scale",{})
         expected["remaining_contact_requirement"]={
@@ -253,13 +260,13 @@ def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
             "conditional_acquisition_window_days":acq.get("conditional_window_days")}
         # Exact owner v2/v3 export contract: the G5 route only carries the descriptor.
         # G2 owns receipt recovery and arithmetic; no aggregate-to-occurrence coercion.
-        if _gb1_digest(cohort.get("cohort_export_contract"))!=({RESPONSE:_V21_EXPORT_CONTRACT_SHA,_V20_RESPONSE:_V20_EXPORT_CONTRACT_SHA}.get(response_protocol,_ACQUISITION_EXPORT_CONTRACT_SHA)):
+        if _gb1_digest(cohort.get("cohort_export_contract"))!=({RESPONSE:_V22_EXPORT_CONTRACT_SHA,_V21_RESPONSE:_V21_EXPORT_CONTRACT_SHA,_V20_RESPONSE:_V20_EXPORT_CONTRACT_SHA}.get(response_protocol,_ACQUISITION_EXPORT_CONTRACT_SHA)):
             raise ValueError("exact current acquisition occurrence-lineage export contract required")
     elif "cohort_export_contract" in cohort:
         raise ValueError("unexpected current export contract on historical fixture")
     if (cohort.get("cohort_term_names")!=_ACQUISITION_TERMS
             or _gb1_digest(cohort.get("cohort_scope"))!=_gb1_digest(expected)
-            or _gb1_digest(cohort.get("required_treatment"))!=({RESPONSE:_V21_REQUIREMENT_SHA,_V20_RESPONSE:_V20_REQUIREMENT_SHA}.get(response_protocol,_ACQUISITION_REQUIREMENT_SHA))
+            or _gb1_digest(cohort.get("required_treatment"))!=({RESPONSE:_V22_REQUIREMENT_SHA,_V21_RESPONSE:_V21_REQUIREMENT_SHA,_V20_RESPONSE:_V20_REQUIREMENT_SHA}.get(response_protocol,_ACQUISITION_REQUIREMENT_SHA))
             or cohort.get("allow_not_applicable") is not False):
         raise ValueError("exact current joint acquisition cohort and horizon required")
     refs={i for term in manifest["terms"].values() if "revenue" in term["expression_roles"] for i in term["finding_ids"]}
@@ -333,7 +340,7 @@ def _read(raw, digest, *, origin):
                              (kind=="FIT" or row["status"]!="LOCAL_TERM_NOT_SUPPLIED"))
                 if checks["local:"+term].get("allow_supported") is not can_support:
                     raise ValueError("local supported-status permission must match declared value")
-            if response_protocol in (RESPONSE,_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE):
+            if response_protocol in (RESPONSE,_V21_RESPONSE,_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE):
                 _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
         allocations=(_allocation_requirements(r,checks,kind,response_protocol)
                      if response_protocol in (*_PHYSICAL_RESPONSES,"gb1_plan_review_response_v3") else None)
