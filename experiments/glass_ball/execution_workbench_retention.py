@@ -231,18 +231,21 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
     active_ids={h["wave_fingerprint"] for h in active}
     observed_by_url=defaultdict(list)
     reviewed_links=defaultdict(list)
+    failed_links=defaultdict(list)
     for wave,wid,receipt,_,at,captured in checked:
         if wid not in active_ids:continue
         reused={p["url"] for p in wave["collection"].get("reused_pages",[])}
         for page in wave["collection"]["pages"]:
             if page["url"] not in reused:
                 observed_by_url[page["url"]].append((page["text_sha256"],(at,captured),wid,wave["recheck_by"]))
+        for row in receipt["missing_reads"]:
+            failed_links[(row["task_id"],*link(row))].append((at,captured))
         for row in receipt["reviewed"]:
             reviewed_links[(row["task_id"],*link(row))].append((row["text_sha256"],roots.get((wid,row["url"]),(at,captured))))
     shared_pending=defaultdict(list)
     expired_changes=_expired_original_changes(checked,history)
     for (tid,alt,url),reviews in reviewed_links.items():
-        hashes={h for h,_ in reviews};earliest=min(t for _,t in reviews)
+        hashes={h for h,_ in reviews};earliest=min([t for _,t in reviews]+failed_links[tid,alt,url])
         for body_hash,seen,wid,cutoff in observed_by_url[url]:
             if body_hash not in hashes and seen>=earliest:
                 shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,text_sha256=body_hash,

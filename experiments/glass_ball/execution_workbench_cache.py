@@ -132,6 +132,8 @@ def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
     if merged:
         for (url,h,wid),hit in _selectable_original_versions(validated,merged).items():
             versions[url,h].append(hit["lineage"])
+    hashes_by_url=defaultdict(set)
+    for url,h in versions:hashes_by_url[url].add(h)
     grouped=defaultdict(dict);fresh=[];deferred_observations=[]
     excluded=set(excluded)
     tasks={t["task_id"]:t for t in work["next_tasks"]+work["review_queue"]} if work else {}
@@ -144,6 +146,14 @@ def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
                     route="EXPLICIT_RESEARCH_DEFERRAL_RETAINED" if (tid,alt) in excluded else "CURRENT_TASK_DEFERRED_OR_CHANGED",
                     observation=obs))
                 continue
+            # Missing body is not itself an evidence version. If another
+            # task already captured eligible originals after that failure,
+            # reuse these original bytes for exact separate semantic review.
+            # Expired competing bodies require a fresh original instead.
+            if h is None and "expired_text_sha256" not in obs and hashes_by_url[url]:
+                for recovered_hash in hashes_by_url[url]:
+                    grouped[url,recovered_hash].setdefault((tid,alt),[]).append(obs)
+                continue
             if h is None or not versions[url,h]:
                 route="FRESH_READ_OR_POST_FAILURE_ORIGINAL_REQUIRED" if h is None else "EXACT_VERSION_NOT_ELIGIBLE_FOR_REUSE"
                 fresh.append(dict(task_id=tid,alternative=alt,url=url,route=route,observation=obs))
@@ -152,7 +162,12 @@ def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
     tiers={"BLOCKING":0,"MATERIAL":1,"LATER":2}
     priority=lambda key:(tiers[tasks[key[0]].get("priority","MATERIAL")],key[0],str(key[1]))
     batches=[]
-    for (url,h),by_assoc in sorted(grouped.items(),key=lambda item:(min(priority(k) for k in item[1]),item[0])):
+    original_times={wid:(at,captured) for _,wid,_,_,at,captured in validated[1]}
+    def group_order(item):
+        (url,h),assoc=item
+        earliest=min(original_times[r["original_wave_fingerprint"]] for r in versions[url,h])
+        return min(priority(k)[0] for k in assoc),url,earliest,h
+    for (url,h),by_assoc in sorted(grouped.items(),key=group_order):
         root=min(versions[url,h],key=lambda r:(_time(r["original_recheck_by"]),r["original_wave_fingerprint"]))
         selector={k:root[k] for k in ("url","text_sha256","original_wave_fingerprint")}
         ordered=sorted(by_assoc,key=priority)

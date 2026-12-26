@@ -76,4 +76,39 @@ class ReviewWorksheet(unittest.TestCase):
         self.assertTrue(blocked["fresh_rechecks"])
         self.assertTrue(any(x["route"]=="EXACT_VERSION_NOT_ELIGIBLE_FOR_REUSE" for x in blocked["fresh_rechecks"]))
 
+    def test_failed_read_uses_exact_post_failure_cached_original_without_rereading(self):
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        old=wave(req,d,"Same body",cutoff="2026-12-29T00:00:00Z")
+        failure=wave(req,d,None,stamp="2026-12-25T02:00:00Z")
+        later=wave(req,ds[0],"Same body",stamp="2026-12-25T03:00:00Z")
+        q=dict(req,as_of="2026-12-26T00:00:00Z")
+        h=[old,failure,later]
+        plan=worksheet(q,h)
+        self.assertEqual(len(plan["batches"]),1)
+        self.assertFalse(plan["fresh_rechecks"])
+        batch=plan["batches"][0]
+        self.assertEqual(batch["selections"][0]["original_wave_fingerprint"],_fingerprint(later))
+        self.assertEqual(batch["directives"],[d])
+        col=collect_version(plan["active_request"],batch["directives"],h,batch["selections"])
+        self.assertEqual(col["metrics"]["reader_calls"],0)
+        h.append(later_wave(plan["active_request"],batch["directives"],col,cutoff=batch["recheck_by"]))
+        self.assertFalse(pending(merge_context(q,h),tid))
+        self.assertFalse(worksheet(q,h)["batches"])
+
+    def test_first_review_of_newer_version_does_not_erase_earlier_post_failure_body(self):
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        miss=wave(req,d,None,stamp="2026-12-25T01:00:00Z")
+        b=wave(req,ds[0],"Earlier recovered version",stamp="2026-12-25T02:00:00Z")
+        c=wave(req,ds[0],"Later recovered version",stamp="2026-12-25T03:00:00Z")
+        q=dict(req,as_of="2026-12-26T00:00:00Z");h=[miss,b,c]
+        plan=worksheet(q,h)
+        self.assertEqual(len([batch for batch in plan["batches"] if batch["directives"]==[d]]),2)
+        # Deliberately review the later body first; merge must still expose B.
+        batch=next(batch for batch in plan["batches"] if batch["selections"][0]["original_wave_fingerprint"]==_fingerprint(c) and batch["directives"]==[d])
+        col=collect_version(plan["active_request"],batch["directives"],h,batch["selections"])
+        h.append(later_wave(plan["active_request"],batch["directives"],col,cutoff=batch["recheck_by"]))
+        view=merge_context(q,h)
+        self.assertEqual({x["text_sha256"] for x in pending(view,tid)},{b["collection"]["pages"][0]["text_sha256"]})
+        self.assertEqual(len(worksheet(q,h)["batches"]),1)
+
 if __name__=="__main__":unittest.main()
