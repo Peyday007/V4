@@ -1,0 +1,186 @@
+{
+  "run": 51836815409,
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "general_previous_model_calls": 36,
+  "changed": [
+    {
+      "call": 41,
+      "seconds": 53.97,
+      "historical_validation_error": "acquisition: missing cost input or evidenced reason it does not apply; obligations: cost inputs must be used in direct_costs",
+      "old": {
+        "error": "ValueError: invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']"
+      },
+      "new": {
+        "result": {
+          "known": {
+            "rent_monthly": [
+              1250.0,
+              3500.0
+            ],
+            "utilities_monthly": [
+              0.0,
+              1000.0
+            ],
+            "pos_one_time": [
+              0.0,
+              1200.0
+            ],
+            "cleaning_supplies_one_time": [
+              63.0,
+              200.0
+            ],
+            "sales_worker_wage_hourly": [
+              16.74,
+              17.46
+            ],
+            "supervisor_wage_hourly": [
+              23.33,
+              23.33
+            ],
+            "commission_rate": [
+              0.2,
+              0.6
+            ]
+          },
+          "unknown": [
+            "sale_price",
+            "transactions_per_month",
+            "hours_per_sale"
+          ],
+          "assumed": [],
+          "dropped": {},
+          "widened": {},
+          "best": null,
+          "worst": null
+        }
+      },
+      "coverage": "acquisition: missing cost input or evidenced reason it does not apply; obligations: cost inputs must be used in direct_costs",
+      "startup": {
+        "items": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "raw_declarations": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "unresolved_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "provisional_source_context": [],
+        "priced_outlay_subtotal": {
+          "low": 12,
+          "high": 27209
+        },
+        "low": 12,
+        "high": 27209,
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT"
+      },
+      "source_id": [
+        "fb66be24ed4"
+      ]
+    },
+    {
+      "call": 46,
+      "seconds": 29.01,
+      "historical_validation_error": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "old": {
+        "error": "ValueError: invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']"
+      },
+      "new": {
+        "result": {
+          "known": {
+            "rent_monthly": [
+              1250.0,
+              3500.0
+            ],
+            "utilities_monthly": [
+              0.0,
+              1000.0
+            ],
+            "pos_one_time": [
+              0.0,
+              1200.0
+            ],
+            "cleaning_supplies_one_time": [
+              63.0,
+              200.0
+            ],
+            "sales_worker_wage_hourly": [
+              16.74,
+              17.46
+            ],
+            "supervisor_wage_hourly": [
+              23.33,
+              23.33
+            ],
+            "commission_rate": [
+              0.2,
+              0.6
+            ]
+          },
+          "unknown": [
+            "sale_price",
+            "transactions_per_month",
+            "hours_per_sale",
+            "marketing_cost_monthly"
+          ],
+          "assumed": [],
+          "dropped": {},
+          "widened": {},
+          "best": null,
+          "worst": null
+        }
+      },
+      "coverage": null,
+      "startup": {
+        "items": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "raw_declarations": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "unresolved_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "provisional_source_context": [],
+        "priced_outlay_subtotal": {
+          "low": 12,
+          "high": 27209
+        },
+        "low": 12,
+        "high": 27209,
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT"
+      },
+      "source_id": [
+        "fb66be24ed4"
+      ]
+    }
+  ],
+  "unchanged": 34,
+  "boundary": "paired compute replay, not end-to-end saved calls or qualification"
+}

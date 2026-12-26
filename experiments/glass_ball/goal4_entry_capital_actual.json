@@ -1,0 +1,826 @@
+{
+  "run": 51836815409,
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": [
+    {
+      "call": 41,
+      "seconds": 53.97,
+      "validation_error": "acquisition: missing cost input or evidenced reason it does not apply; obligations: cost inputs must be used in direct_costs",
+      "model": {
+        "unit": "one consigned sofa transaction",
+        "inputs": [
+          {
+            "name": "rent_monthly",
+            "role": "cost",
+            "low": 1250,
+            "high": 3500,
+            "finding_ids": [
+              "fbbf98385bc"
+            ],
+            "meaning": "monthly storefront rent for a small US boutique"
+          },
+          {
+            "name": "utilities_monthly",
+            "role": "cost",
+            "low": 0,
+            "high": 1000,
+            "finding_ids": [
+              "f28c637d6c2"
+            ],
+            "meaning": "monthly utility expense for the boutique"
+          },
+          {
+            "name": "pos_one_time",
+            "role": "cost",
+            "low": 0,
+            "high": 1200,
+            "finding_ids": [
+              "f552aca66c9"
+            ],
+            "meaning": "one‑time purchase of point‑of‑sale hardware/software"
+          },
+          {
+            "name": "cleaning_supplies_one_time",
+            "role": "cost",
+            "low": 63,
+            "high": 200,
+            "finding_ids": [
+              "fea6b61216b"
+            ],
+            "meaning": "initial cleaning‑supply purchase for the boutique"
+          },
+          {
+            "name": "sales_worker_wage_hourly",
+            "role": "cost",
+            "low": 16.74,
+            "high": 17.46,
+            "finding_ids": [
+              "ff642751823"
+            ],
+            "meaning": "median hourly wage for US retail sales workers"
+          },
+          {
+            "name": "supervisor_wage_hourly",
+            "role": "cost",
+            "low": 23.33,
+            "high": 23.33,
+            "finding_ids": [
+              "f5452e274c5"
+            ],
+            "meaning": "median hourly wage for first‑line retail sales supervisors"
+          },
+          {
+            "name": "gross_margin_fraction",
+            "role": "rate",
+            "low": 0.4,
+            "high": 0.4,
+            "finding_ids": [
+              "f159446824e"
+            ],
+            "meaning": "typical gross‑margin for a consignment furniture store"
+          },
+          {
+            "name": "commission_rate",
+            "role": "rate",
+            "low": 0.2,
+            "high": 0.6,
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ],
+            "meaning": "fraction of the sale price retained by the boutique"
+          },
+          {
+            "name": "sale_price",
+            "role": "revenue",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "expected final sale price of the consigned sofa"
+          },
+          {
+            "name": "transactions_per_month",
+            "role": "quantity",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "number of sofas the boutique sells in a typical month"
+          },
+          {
+            "name": "hours_per_sale",
+            "role": "quantity",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "total labor hours (sales associate + supervisor) spent to complete one sale"
+          },
+          {
+            "name": "startup_capital",
+            "role": "entry_capital",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ],
+            "meaning": "initial cash needed to launch the boutique (lease deposit, initial inventory, etc.)"
+          },
+          {
+            "name": "working_capital_needed",
+            "role": "assumption",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "cash required to cover the lag between paying rent/wages and receiving consignment proceeds"
+          }
+        ],
+        "revenue": "sale_price * (1 - commission_rate)",
+        "direct_costs": "(rent_monthly + utilities_monthly) / transactions_per_month + (pos_one_time / 12) / transactions_per_month + cleaning_supplies_one_time / transactions_per_month + (sales_worker_wage_hourly + supervisor_wage_hourly) * hours_per_sale",
+        "covers": {
+          "fulfillment": [
+            "cleaning_supplies_one_time",
+            "sales_worker_wage_hourly",
+            "supervisor_wage_hourly"
+          ],
+          "acquisition": {
+            "reason": "no evidence of marketing or customer‑acquisition spend",
+            "finding_ids": []
+          },
+          "payment": [
+            "pos_one_time"
+          ],
+          "overhead": [
+            "rent_monthly",
+            "utilities_monthly"
+          ],
+          "obligations": [
+            "commission_rate"
+          ]
+        },
+        "startup": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "support": {
+          "demand": {
+            "meaning": "evidence of actual paid purchases of used sofas in a consignment setting",
+            "finding_ids": []
+          },
+          "acquisition": {
+            "meaning": "cost per paying consignor/customer acquisition",
+            "finding_ids": []
+          },
+          "cash_timing": {
+            "meaning": "timing of cash outflows (rent, wages) versus inflows (sale proceeds)",
+            "finding_ids": [
+              "ff642751823",
+              "fbbf98385bc"
+            ]
+          },
+          "obligations": {
+            "meaning": "contractual split (commission) that must be paid to the consignor",
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ]
+          }
+        },
+        "blocker": null,
+        "decisive_gap": "Missing reliable range for the expected sale price of a consigned sofa and the typical monthly sales volume (transactions_per_month). These two unknowns drive both revenue and per‑transaction cost allocation.",
+        "next_searches": [
+          {
+            "kind": "average_sale_price",
+            "phrase": "average final sale price of a used sofa sold through a consignment furniture store in the United States",
+            "to_learn": "low and high bounds for sale_price"
+          },
+          {
+            "kind": "monthly_sales_volume",
+            "phrase": "typical number of sofas sold per month by a small US consignment furniture boutique",
+            "to_learn": "bounds for transactions_per_month"
+          },
+          {
+            "kind": "labor_time_per_sale",
+            "phrase": "average total labor hours (sales associate + supervisor) required to complete one consigned sofa sale",
+            "to_learn": "bounds for hours_per_sale"
+          },
+          {
+            "kind": "pos_amortization",
+            "phrase": "standard depreciation period used by small retail boutiques for point‑of‑sale hardware/software",
+            "to_learn": "amortization months (currently assumed 12)"
+          }
+        ],
+        "strongest_objection": "Even at the low end of the commission range (20 %) and with a 40 % gross margin, the boutique will be unprofitable if the sofa sells for less than roughly $2,500 (given typical rent/utility levels). Without concrete data on expected sale price and sales throughput, the economic viability remains highly uncertain.",
+        "contribution": "(sale_price * (1 - commission_rate)) - ((rent_monthly + utilities_monthly) / transactions_per_month + (pos_one_time / 12) / transactions_per_month + cleaning_supplies_one_time / transactions_per_month + (sales_worker_wage_hourly + supervisor_wage_hourly) * hours_per_sale)"
+      },
+      "findings": [
+        {
+          "id": "fbbf98385bc",
+          "what": "Storefront property rent range",
+          "quote": "Storefront Property Rent ➜ Optional $1,250 $3,500",
+          "low": 1250,
+          "high": 3500,
+          "unit": "per month",
+          "scope": "small US boutique storefront rental cost",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "ff1322ea7d9",
+          "what": "Location‑based rent extremes",
+          "quote": "a lease in the heart of Manhattan could cost over $80,000/month in rent. Meanwhile, a storefront lease in Florida or Tennessee could cost less than $1,000/month.",
+          "low": 1000,
+          "high": 80000,
+          "unit": "per month",
+          "scope": "US boutique locations from high‑cost Manhattan to low‑cost Florida/Tennessee",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "f552aca66c9",
+          "what": "Point‑of‑sale system cost",
+          "quote": "Storefront Property Rent ➜ Optional $1,250 $3,500 POS System Optional $0 $1,200",
+          "low": 0,
+          "high": 1200,
+          "unit": "one‑time",
+          "scope": "hardware/software expense for boutique checkout",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "fea6b61216b",
+          "what": "Cleaning supplies expense",
+          "quote": "Cleaning Supplies ➜ Optional $63 $200",
+          "low": 63,
+          "high": 200,
+          "unit": "total",
+          "scope": "initial cleaning‑supply purchase for a boutique",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "f28c637d6c2",
+          "what": "Utilities cost for storefront",
+          "quote": "Utilities (storefront business) Optional $0 $1,000",
+          "low": 0,
+          "high": 1000,
+          "unit": "per month",
+          "scope": "monthly utility expense for a boutique location",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "ff642751823",
+          "what": "Retail sales workers hourly wage",
+          "quote": "Retail sales workers: national hourly wage, median $16.74, mean $17.46; 7,679,690 employed.",
+          "low": 16.74,
+          "high": 17.46,
+          "unit": "per hour",
+          "scope": "U.S. retail sales workers, May 2025",
+          "basis": "observed",
+          "supports": "cash_timing",
+          "source_kind": "wage",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm"
+        },
+        {
+          "id": "f5452e274c5",
+          "what": "Hourly wage for first-line retail sales supervisors",
+          "quote": "First-line supervisors of retail sales workers: national hourly wage, median $23.33, mean $25.66; 1,121,800 employed.",
+          "low": 23.33,
+          "high": 23.33,
+          "unit": "per hour",
+          "scope": "U.S. national, May 2025",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "wage",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm"
+        },
+        {
+          "id": "f159446824e",
+          "what": "gross margin",
+          "quote": "The gross margins for your consignment furniture store business are typically around 40%, which is considerably high and allows you to grow your business and manage costs easily.",
+          "low": 0.4,
+          "high": 0.4,
+          "unit": "fraction",
+          "scope": "consignment furniture store business",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fb66be24ed4",
+          "what": "startup cost range",
+          "quote": "The cost to start a consignment furniture store business costs significantly less money than most businesses, ranging anywhere from 12 to 27,209.",
+          "low": 12,
+          "high": 27209,
+          "unit": "dollars",
+          "scope": "starting a consignment furniture store business",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fe27546898d",
+          "what": "average product build time",
+          "quote": "The average time it takes to build your product is quick - typically around 7 months.",
+          "low": 7,
+          "high": 7,
+          "unit": "months",
+          "scope": "building the product for a consignment furniture store",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fd9e3cd3fac",
+          "what": "commission_rate",
+          "quote": "Most consignment shops offer a split between 20% 60%, but it depends on the store, item category, and price point.",
+          "low": 0.2,
+          "high": 0.6,
+          "unit": "fraction of sale price retained by shop",
+          "scope": "consignment shops generally, varies by store, item category, and price point",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "web",
+          "url": "https://www.shopify.com/blog/what-is-consignment"
+        }
+      ],
+      "recorded_patch": {
+        "input_updates": [
+          {
+            "name": "marketing_cost_monthly",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "role": "cost",
+            "meaning": "estimated monthly marketing/acquisition cost (unknown)"
+          }
+        ],
+        "input_remove": [],
+        "cover_updates": {
+          "acquisition": [
+            "marketing_cost_monthly"
+          ],
+          "obligations": {
+            "reason": "commission is a revenue split, not a direct cost; accounted for in revenue calculation",
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ]
+          }
+        },
+        "support_updates": {},
+        "set": {
+          "direct_costs": "(rent_monthly + utilities_monthly) / transactions_per_month + (pos_one_time / 12) / transactions_per_month + cleaning_supplies_one_time / transactions_per_month + (sales_worker_wage_hourly + supervisor_wage_hourly) * hours_per_sale + marketing_cost_monthly / transactions_per_month",
+          "decisive_gap": "Missing reliable range for the expected sale price of a consigned sofa and the typical monthly sales volume (transactions_per_month). These two unknowns drive both revenue and per‑transaction cost allocation.",
+          "next_searches": [
+            {
+              "kind": "average_sale_price",
+              "phrase": "average final sale price of a used sofa sold through a consignment furniture store in the United States",
+              "to_learn": "low and high bounds for sale_price"
+            },
+            {
+              "kind": "monthly_sales_volume",
+              "phrase": "typical number of sofas sold per month by a small US consignment furniture boutique",
+              "to_learn": "bounds for transactions_per_month"
+            },
+            {
+              "kind": "labor_time_per_sale",
+              "phrase": "average total labor hours (sales associate + supervisor) required to complete one consigned sofa sale",
+              "to_learn": "bounds for hours_per_sale"
+            },
+            {
+              "kind": "pos_amortization",
+              "phrase": "standard depreciation period used by small retail boutiques for point‑of‑sale hardware/software",
+              "to_learn": "amortization months (currently assumed 12)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": 46,
+      "seconds": 29.01,
+      "validation_error": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "model": {
+        "unit": "one consigned sofa transaction",
+        "inputs": [
+          {
+            "name": "rent_monthly",
+            "role": "cost",
+            "low": 1250,
+            "high": 3500,
+            "finding_ids": [
+              "fbbf98385bc"
+            ],
+            "meaning": "monthly storefront rent for a small US boutique"
+          },
+          {
+            "name": "utilities_monthly",
+            "role": "cost",
+            "low": 0,
+            "high": 1000,
+            "finding_ids": [
+              "f28c637d6c2"
+            ],
+            "meaning": "monthly utility expense for the boutique"
+          },
+          {
+            "name": "pos_one_time",
+            "role": "cost",
+            "low": 0,
+            "high": 1200,
+            "finding_ids": [
+              "f552aca66c9"
+            ],
+            "meaning": "one‑time purchase of point‑of‑sale hardware/software"
+          },
+          {
+            "name": "cleaning_supplies_one_time",
+            "role": "cost",
+            "low": 63,
+            "high": 200,
+            "finding_ids": [
+              "fea6b61216b"
+            ],
+            "meaning": "initial cleaning‑supply purchase for the boutique"
+          },
+          {
+            "name": "sales_worker_wage_hourly",
+            "role": "cost",
+            "low": 16.74,
+            "high": 17.46,
+            "finding_ids": [
+              "ff642751823"
+            ],
+            "meaning": "median hourly wage for US retail sales workers"
+          },
+          {
+            "name": "supervisor_wage_hourly",
+            "role": "cost",
+            "low": 23.33,
+            "high": 23.33,
+            "finding_ids": [
+              "f5452e274c5"
+            ],
+            "meaning": "median hourly wage for first‑line retail sales supervisors"
+          },
+          {
+            "name": "gross_margin_fraction",
+            "role": "rate",
+            "low": 0.4,
+            "high": 0.4,
+            "finding_ids": [
+              "f159446824e"
+            ],
+            "meaning": "typical gross‑margin for a consignment furniture store"
+          },
+          {
+            "name": "commission_rate",
+            "role": "rate",
+            "low": 0.2,
+            "high": 0.6,
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ],
+            "meaning": "fraction of the sale price retained by the boutique"
+          },
+          {
+            "name": "sale_price",
+            "role": "revenue",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "expected final sale price of the consigned sofa"
+          },
+          {
+            "name": "transactions_per_month",
+            "role": "quantity",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "number of sofas the boutique sells in a typical month"
+          },
+          {
+            "name": "hours_per_sale",
+            "role": "quantity",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "total labor hours (sales associate + supervisor) spent to complete one sale"
+          },
+          {
+            "name": "startup_capital",
+            "role": "entry_capital",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ],
+            "meaning": "initial cash needed to launch the boutique (lease deposit, initial inventory, etc.)"
+          },
+          {
+            "name": "working_capital_needed",
+            "role": "assumption",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "meaning": "cash required to cover the lag between paying rent/wages and receiving consignment proceeds"
+          },
+          {
+            "name": "marketing_cost_monthly",
+            "low": null,
+            "high": null,
+            "finding_ids": [],
+            "role": "cost",
+            "meaning": "estimated monthly marketing/acquisition cost (unknown)"
+          }
+        ],
+        "revenue": "sale_price * (1 - commission_rate)",
+        "direct_costs": "(rent_monthly + utilities_monthly) / transactions_per_month + (pos_one_time / 12) / transactions_per_month + cleaning_supplies_one_time / transactions_per_month + (sales_worker_wage_hourly + supervisor_wage_hourly) * hours_per_sale + marketing_cost_monthly / transactions_per_month",
+        "covers": {
+          "fulfillment": [
+            "cleaning_supplies_one_time",
+            "sales_worker_wage_hourly",
+            "supervisor_wage_hourly"
+          ],
+          "acquisition": [
+            "marketing_cost_monthly"
+          ],
+          "payment": [
+            "pos_one_time"
+          ],
+          "overhead": [
+            "rent_monthly",
+            "utilities_monthly"
+          ],
+          "obligations": {
+            "reason": "commission is a revenue split, not a direct cost; accounted for in revenue calculation",
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ]
+          }
+        },
+        "startup": [
+          {
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "support": {
+          "demand": {
+            "meaning": "evidence of actual paid purchases of used sofas in a consignment setting",
+            "finding_ids": []
+          },
+          "acquisition": {
+            "meaning": "cost per paying consignor/customer acquisition",
+            "finding_ids": []
+          },
+          "cash_timing": {
+            "meaning": "timing of cash outflows (rent, wages) versus inflows (sale proceeds)",
+            "finding_ids": [
+              "ff642751823",
+              "fbbf98385bc"
+            ]
+          },
+          "obligations": {
+            "meaning": "contractual split (commission) that must be paid to the consignor",
+            "finding_ids": [
+              "fd9e3cd3fac"
+            ]
+          }
+        },
+        "blocker": null,
+        "decisive_gap": "Missing reliable range for the expected sale price of a consigned sofa and the typical monthly sales volume (transactions_per_month). These two unknowns drive both revenue and per‑transaction cost allocation.",
+        "next_searches": [
+          {
+            "kind": "average_sale_price",
+            "phrase": "average final sale price of a used sofa sold through a consignment furniture store in the United States",
+            "to_learn": "low and high bounds for sale_price"
+          },
+          {
+            "kind": "monthly_sales_volume",
+            "phrase": "typical number of sofas sold per month by a small US consignment furniture boutique",
+            "to_learn": "bounds for transactions_per_month"
+          },
+          {
+            "kind": "labor_time_per_sale",
+            "phrase": "average total labor hours (sales associate + supervisor) required to complete one consigned sofa sale",
+            "to_learn": "bounds for hours_per_sale"
+          },
+          {
+            "kind": "pos_amortization",
+            "phrase": "standard depreciation period used by small retail boutiques for point‑of‑sale hardware/software",
+            "to_learn": "amortization months (currently assumed 12)"
+          }
+        ],
+        "strongest_objection": "Even at the low end of the commission range (20 %) and with a 40 % gross margin, the boutique will be unprofitable if the sofa sells for less than roughly $2,500 (given typical rent/utility levels). Without concrete data on expected sale price and sales throughput, the economic viability remains highly uncertain.",
+        "contribution": "(sale_price * (1 - commission_rate)) - ((rent_monthly + utilities_monthly) / transactions_per_month + (pos_one_time / 12) / transactions_per_month + cleaning_supplies_one_time / transactions_per_month + (sales_worker_wage_hourly + supervisor_wage_hourly) * hours_per_sale + marketing_cost_monthly / transactions_per_month)"
+      },
+      "findings": [
+        {
+          "id": "fbbf98385bc",
+          "what": "Storefront property rent range",
+          "quote": "Storefront Property Rent ➜ Optional $1,250 $3,500",
+          "low": 1250,
+          "high": 3500,
+          "unit": "per month",
+          "scope": "small US boutique storefront rental cost",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "ff1322ea7d9",
+          "what": "Location‑based rent extremes",
+          "quote": "a lease in the heart of Manhattan could cost over $80,000/month in rent. Meanwhile, a storefront lease in Florida or Tennessee could cost less than $1,000/month.",
+          "low": 1000,
+          "high": 80000,
+          "unit": "per month",
+          "scope": "US boutique locations from high‑cost Manhattan to low‑cost Florida/Tennessee",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "f552aca66c9",
+          "what": "Point‑of‑sale system cost",
+          "quote": "Storefront Property Rent ➜ Optional $1,250 $3,500 POS System Optional $0 $1,200",
+          "low": 0,
+          "high": 1200,
+          "unit": "one‑time",
+          "scope": "hardware/software expense for boutique checkout",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "fea6b61216b",
+          "what": "Cleaning supplies expense",
+          "quote": "Cleaning Supplies ➜ Optional $63 $200",
+          "low": 63,
+          "high": 200,
+          "unit": "total",
+          "scope": "initial cleaning‑supply purchase for a boutique",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "f28c637d6c2",
+          "what": "Utilities cost for storefront",
+          "quote": "Utilities (storefront business) Optional $0 $1,000",
+          "low": 0,
+          "high": 1000,
+          "unit": "per month",
+          "scope": "monthly utility expense for a boutique location",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/used-shoe-consignment-store-business/startup-costs"
+        },
+        {
+          "id": "ff642751823",
+          "what": "Retail sales workers hourly wage",
+          "quote": "Retail sales workers: national hourly wage, median $16.74, mean $17.46; 7,679,690 employed.",
+          "low": 16.74,
+          "high": 17.46,
+          "unit": "per hour",
+          "scope": "U.S. retail sales workers, May 2025",
+          "basis": "observed",
+          "supports": "cash_timing",
+          "source_kind": "wage",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm"
+        },
+        {
+          "id": "f5452e274c5",
+          "what": "Hourly wage for first-line retail sales supervisors",
+          "quote": "First-line supervisors of retail sales workers: national hourly wage, median $23.33, mean $25.66; 1,121,800 employed.",
+          "low": 23.33,
+          "high": 23.33,
+          "unit": "per hour",
+          "scope": "U.S. national, May 2025",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "wage",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm"
+        },
+        {
+          "id": "f159446824e",
+          "what": "gross margin",
+          "quote": "The gross margins for your consignment furniture store business are typically around 40%, which is considerably high and allows you to grow your business and manage costs easily.",
+          "low": 0.4,
+          "high": 0.4,
+          "unit": "fraction",
+          "scope": "consignment furniture store business",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fb66be24ed4",
+          "what": "startup cost range",
+          "quote": "The cost to start a consignment furniture store business costs significantly less money than most businesses, ranging anywhere from 12 to 27,209.",
+          "low": 12,
+          "high": 27209,
+          "unit": "dollars",
+          "scope": "starting a consignment furniture store business",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fe27546898d",
+          "what": "average product build time",
+          "quote": "The average time it takes to build your product is quick - typically around 7 months.",
+          "low": 7,
+          "high": 7,
+          "unit": "months",
+          "scope": "building the product for a consignment furniture store",
+          "basis": "estimate",
+          "supports": "economics",
+          "source_kind": "guide",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons"
+        },
+        {
+          "id": "fd9e3cd3fac",
+          "what": "commission_rate",
+          "quote": "Most consignment shops offer a split between 20% 60%, but it depends on the store, item category, and price point.",
+          "low": 0.2,
+          "high": 0.6,
+          "unit": "fraction of sale price retained by shop",
+          "scope": "consignment shops generally, varies by store, item category, and price point",
+          "basis": "observed",
+          "supports": "economics",
+          "source_kind": "web",
+          "url": "https://www.shopify.com/blog/what-is-consignment"
+        }
+      ],
+      "recorded_patch": {
+        "input_updates": [
+          {
+            "name": "startup_capital",
+            "role": "cost",
+            "low": 12,
+            "high": 27209,
+            "finding_ids": [
+              "fb66be24ed4"
+            ]
+          }
+        ],
+        "input_remove": [],
+        "cover_updates": {},
+        "support_updates": {},
+        "set": {
+          "decisive_gap": "Missing reliable range for the expected sale price of a consigned sofa and the typical monthly sales volume (transactions_per_month). These two unknowns drive both revenue and per‑transaction cost allocation.",
+          "next_searches": [
+            {
+              "kind": "average_sale_price",
+              "phrase": "average final sale price of a used sofa sold through a consignment furniture store in the United States",
+              "to_learn": "low and high bounds for sale_price"
+            },
+            {
+              "kind": "monthly_sales_volume",
+              "phrase": "typical number of sofas sold per month by a small US consignment furniture boutique",
+              "to_learn": "bounds for transactions_per_month"
+            },
+            {
+              "kind": "labor_time_per_sale",
+              "phrase": "average total labor hours (sales associate + supervisor) required to complete one consigned sofa sale",
+              "to_learn": "bounds for hours_per_sale"
+            },
+            {
+              "kind": "pos_amortization",
+              "phrase": "standard depreciation period used by small retail boutiques for point‑of‑sale hardware/software",
+              "to_learn": "amortization months (currently assumed 12)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
