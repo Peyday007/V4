@@ -1,0 +1,64 @@
+{
+  "actual_market_evidence": false,
+  "cases": [
+    {
+      "all_context_preserved": true,
+      "auto_new_manual_associations": 0,
+      "baseline_decision_digest": "5401dd0a0d95927a4802390b26a0b67203c42125cc72ec5fc682dedf0d42f552",
+      "baseline_new_manual_associations": 2,
+      "execution_authorized": false,
+      "explicit_scope_assessments_each": 2,
+      "fixture": 0,
+      "live_retrievals_in_mapping": 0,
+      "manual_mapping_digest": "1fbcd8ef4dcc64bd7e9c2ce315cc50ed6ead6524e366c76b51f6fedd78eae565",
+      "mapped_decision_digest": "5401dd0a0d95927a4802390b26a0b67203c42125cc72ec5fc682dedf0d42f552",
+      "mapped_digest": "1fbcd8ef4dcc64bd7e9c2ce315cc50ed6ead6524e366c76b51f6fedd78eae565",
+      "new_review_ids": [
+        "08479df14827ae9ce34e4d7a8055772cefe0906212f96219ce173bc1c32fa138",
+        "3cbb8be555ef7c29cf0ab5ca9140bb0dd26e5065f850f4229c23180b783af13e"
+      ]
+    },
+    {
+      "all_context_preserved": true,
+      "auto_new_manual_associations": 0,
+      "baseline_decision_digest": "58d5b21ea276bc1d9dbbbb3cc1fc394645aec64b9119e7c1f406954678992f13",
+      "baseline_new_manual_associations": 2,
+      "execution_authorized": false,
+      "explicit_scope_assessments_each": 2,
+      "fixture": 1,
+      "live_retrievals_in_mapping": 0,
+      "manual_mapping_digest": "1dee5fba70b598f1b6726f07880d874516358c7e40b18e98abd3240fd95bfa22",
+      "mapped_decision_digest": "58d5b21ea276bc1d9dbbbb3cc1fc394645aec64b9119e7c1f406954678992f13",
+      "mapped_digest": "1dee5fba70b598f1b6726f07880d874516358c7e40b18e98abd3240fd95bfa22",
+      "new_review_ids": [
+        "61c78a86050d91636778d3e359d62ec478b5a29d8c600c0bdfb1cab35b9ba586",
+        "7294be5c6305a465a23f798e84eeec78e23b2d8005dedf74c50731c722a900fd"
+      ]
+    },
+    {
+      "all_context_preserved": true,
+      "auto_new_manual_associations": 0,
+      "baseline_decision_digest": "4fbadb62409916034174b6e29216f9a6671ddbb0047051b72b4c0022c09ac804",
+      "baseline_new_manual_associations": 2,
+      "execution_authorized": false,
+      "explicit_scope_assessments_each": 2,
+      "fixture": 2,
+      "live_retrievals_in_mapping": 0,
+      "manual_mapping_digest": "abb42d4d68730e014e2f16a422b5a543268a4eb1dfa842093b321d2df7b8c73b",
+      "mapped_decision_digest": "4fbadb62409916034174b6e29216f9a6671ddbb0047051b72b4c0022c09ac804",
+      "mapped_digest": "abb42d4d68730e014e2f16a422b5a543268a4eb1dfa842093b321d2df7b8c73b",
+      "new_review_ids": [
+        "8fc962cc4e93348a2e171a5468fc7ebb0e06c25182cb4610c5785353973b3430",
+        "9787fd386a29828e76e40c3975829428be6d73ff383ac4c19d4b6ab18c098f43"
+      ]
+    }
+  ],
+  "exact_decisions": 3,
+  "exact_mappings": 3,
+  "execution_authorized": false,
+  "explicit_scope_assessments_each": 6,
+  "manual_new_associations_after": 0,
+  "manual_new_associations_before": 6,
+  "protocol": "goal5_general_criterion_mapping_replay_v1",
+  "real_time_reduction_measured": false
+}

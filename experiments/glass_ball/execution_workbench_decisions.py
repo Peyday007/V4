@@ -149,3 +149,63 @@ def _challenge(request,validated,task_id,criteria,mappings):
             "matched_scope_authenticated": False, "source_context_authenticated": False,
             "independent_review_authenticated": False, "selected_alternative": None,
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+
+
+def _merge_child_assessments(packet,mappings,assessments):
+    """Shared exact active child routing; no inferred scope or verification."""
+    cells={}
+    for cell in packet["cells"]:
+        if not cell["criterion_task_id"]:continue
+        key=(cell["criterion"]["key"],cell["alternative"])
+        for rid in cell["available_child_review_ids"]:
+            if rid in cells and cells[rid]!=key:
+                raise ValueError("ambiguous retained child identity")
+            cells[rid]=key
+    if not isinstance(assessments,list) or not 1<=len(assessments)<=2048:
+        raise ValueError("bounded explicit active child scope assessments required")
+    grouped={}; seen=set()
+    for a in assessments:
+        _fields(a,("review_id","scope_match"))
+        rid=_text(a["review_id"])
+        if rid in seen or rid not in cells or a["scope_match"] not in SCOPE_MATCH:
+            raise ValueError("unique active exact child review ID and explicit scope assessment required")
+        seen.add(rid);grouped.setdefault(cells[rid],[]).append(a)
+    result=[{**m,"review_ids":list(m["review_ids"])} for m in mappings]
+    existing={(m["criterion"],m["alternative"]):m for m in result}
+    conflicts=[]
+    for (criterion,alternative),rows in grouped.items():
+        old=existing.get((criterion,alternative))
+        prior=set(old["review_ids"]) if old else set()
+        if old and any(a["review_id"] in prior and a["scope_match"]!=old["scope_match"] for a in rows):
+            raise ValueError("prior mapped scope assessment cannot be silently changed; explicitly re-review entire cell")
+        ids=list(old["review_ids"]) if old else []
+        ids.extend(a["review_id"] for a in rows if a["review_id"] not in prior)
+        states={a["scope_match"] for a in rows}
+        if old:states.add(old["scope_match"])
+        state=next(iter(states)) if len(states)==1 else "UNKNOWN"
+        if len(states)>1:
+            conflicts.append(dict(criterion=criterion,alternative=alternative,prior_mapping=next(
+                (m for m in mappings if (m["criterion"],m["alternative"])==(criterion,alternative)),None),
+                new_assessments=rows,scope_match=state,required_action="Explicit independent review of entire cell"))
+        if old:old.update(review_ids=ids,scope_match=state)
+        else:result.append(dict(criterion=criterion,alternative=alternative,review_ids=ids,scope_match=state))
+    return result,conflicts
+
+
+def map_criterion_context(request,waves,task_id,criteria,mappings,assessments):
+    """Map explicit assessments by exact retained child IDs in any scope.
+
+    Reconstruct both decisions from original waves; callers cannot supply a
+    trusted packet or map a parent-only review to an inferred criterion.
+    Existing mixed or conflicting assessments hold for explicit whole-cell
+    review. Shares the exact mapper of the specialized tool-choice workbench.
+    """
+    validated=_validate_history(waves)
+    prior=_challenge(request,validated,task_id,criteria,mappings)
+    result,conflicts=_merge_child_assessments(prior,mappings,assessments)
+    updated=_challenge(request,validated,task_id,criteria,result)
+    out=dict(protocol="goal5_exact_criterion_scope_mapping_v1",prior_mappings=mappings,
+        assessments=assessments,mappings=result,assessment_conflicts=conflicts,
+        decision_challenge=updated,matched_scope_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,context_mapping_fingerprint=_fingerprint(out))
