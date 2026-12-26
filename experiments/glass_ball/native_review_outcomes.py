@@ -90,7 +90,7 @@ def insufficient_scopes(state, *, as_of=None):
     return result
 
 
-def recover(state,catalog,request,response,summary):
+def _matched_direct_reviews(state,catalog,request,response,summary):
     """Recover ONLY exact direct questions actually present in the native
     protected request. A missing packet or transport error cannot consume a
     lead. The full prior response denominator and quote indexes are checked;
@@ -127,7 +127,7 @@ def recover(state,catalog,request,response,summary):
         if not d or d['scope_status'] not in ('EXACT_RETAINED_FRAME_HYPOTHESIS',direct.CONSTRAINT_SCOPE):
             continue
         q=d['query'];source=d['direct_source'];frame=d['frame']
-        matches=[(item,decision) for item,decision,_ in rows
+        matches=[(item,decision,quote) for item,decision,quote in rows
                  if item['candidate']==d['candidate']
                  and item['kind']==q['kind'] and item['source_kind']==source['kind']
                  and flat(item['phrase'])==flat(q['phrase'])
@@ -138,22 +138,82 @@ def recover(state,catalog,request,response,summary):
                  and flat(item['question'])==flat(q['to_learn'])]
         if not matches:continue
         if len(matches)!=1:raise ValueError('ambiguous exact direct-source review')
-        item,decision=matches[0]
+        item,decision,quote=matches[0]
         constraint=d['scope_status']==direct.CONSTRAINT_SCOPE
-        if not constraint and decision['decision']!='INSUFFICIENT':continue
         if not is_hash(item['text_sha256']):raise ValueError('missing original readable body identity')
         row=next((r for r in runtime.catalog_with_discovered(state,catalog)
                   if r.get('url')==source['url'] and r.get('business_model')==d['candidate']
                   and r.get('question')==d['request']['question'] and r.get('mechanism')==d['request']['facet']),None)
         scope=scope_key(state,row) if row else None
         if not scope:raise ValueError('reviewed direct lead scope no longer matches')
-        records.append({'protocol':PROTOCOL,'authority':AUTHORITY,
+        record={'protocol':PROTOCOL,'authority':AUTHORITY,
                         'scope_sha256':scope,'question_id':item['id'],'source_sha256':item['text_sha256'],
                         'task_sha256':fingerprint(task),'request_sha256':fingerprint(request),
                         'response_sha256':fingerprint(response),'summary_sha256':fingerprint(summary),
                         'ledger_sha256':pre.fingerprint(state),'catalog_sha256':pre.fingerprint(catalog),
-                        'disposition':'REVIEWED_CONSTRAINT_CONTEXT' if constraint else 'REVIEWED_INSUFFICIENT','reviewed_at':reviewed_at,'origin':origin})
-    return records
+                        'disposition':'REVIEWED_CONSTRAINT_CONTEXT' if constraint else 'REVIEWED_INSUFFICIENT','reviewed_at':reviewed_at,'origin':origin}
+        records.append((record,item,decision,quote,d))
+    return records,rows
+
+
+def recover(state,catalog,request,response,summary):
+    # Preserve the original protected compact disposition digest exactly.
+    matched,_=_matched_direct_reviews(state,catalog,request,response,summary)
+    return [record for record,_,decision,_,_ in matched
+            if record['disposition']=='REVIEWED_CONSTRAINT_CONTEXT' or decision['decision']=='INSUFFICIENT']
+
+
+def positive_work(state,catalog,request,response,summary):
+    """Rehydrate exact original accepted source spans for private FREE work.
+
+    This is not a new source review, a focused proposal, or proof of demand,
+    price, cost, legality, or qualification. The protected external caller
+    must authenticate the original run/receipt/comments first. Every accepted
+    question is accounted for; non-direct inputs stay explicitly unrouted.
+    """
+    from exclusive_task_prepare import _literal_policy
+    from reviewed_source_priority import DECISIONS,digest
+    matched,rows=_matched_direct_reviews(state,catalog,request,response,summary)
+    by_id={item['id']:(record,direct) for record,item,_,_,direct in matched}
+    work=[];unrouted=[]
+    for q,d,quote in rows:
+        if d['decision'] not in DECISIONS:continue
+        source={'question_id':q['id'],'buyer':q['buyer'],'transaction':q['transaction'],
+                'question':q['question'],'source_sha256':q['text_sha256'],
+                'source_url':q['url'],'quote_sha256':digest(quote),'quote':quote,
+                'source_review_decision':d['decision']}
+        entry={'candidate':q['candidate'],'decision_target':q['decision_target'],
+               'source':source,'reviewer_reason':d['reason']}
+        if q['id'] not in by_id:
+            # Never silently drop a positive result from a not-yet-supported
+            # native acquisition path, or bind it to a different task.
+            unrouted.append(dict(entry,next_action='RESOLVE_EXACT_ORIGINAL_NATIVE_TASK_SCOPE',
+                        hold='Accepted review has no exact supported retained direct task; preserve source context without admitting evidence.'))
+            continue
+        record,direct=by_id[q['id']]
+        literal=_literal_policy(source)
+        if d['decision']=='CONTRADICTS_ASSUMPTION':
+            action='RESOLVE_EXACT_CONTRADICTED_ASSUMPTION'
+        elif literal is not None:
+            action='VERIFY_SOURCE_LITERAL_APPLICABILITY_AND_REMAINING_PREREQUISITES'
+        else:
+            action='EXTRACT_EXACT_SOURCE_PROPOSITION_AND_MATCH_SCOPE'
+        work.append(dict(entry,scope_sha256=record['scope_sha256'],native_task_id=direct['task_id'],
+                         native_request_fingerprint=fingerprint(direct['request']),
+                         frame_fingerprint=fingerprint(direct['frame']),origin=record['origin'],
+                         literal_reference=literal,next_action=action,
+                         required_output=('Separate exactly stated propositions from unsupported inferences; retain unknown buyer/operator applicability, '
+                                          'transaction unit, currency/period, all unmatched prices, costs, obligations and payment status. '
+                                          'Do not infer a commercial claim or qualification from this source review.')))
+    if len(work)+len(unrouted)!=len(summary['accepted']):
+        raise ValueError('accepted source question accounting mismatch')
+    packet={'protocol':'gb2_native_original_positive_free_work_v1',
+            'authority':'PRIVATE_EXACT_REVIEWED_SOURCE_CONTEXT_ONLY_NOT_ADMISSION_OR_QUALIFICATION',
+            'ledger_fingerprint':request['ledger_fingerprint'],'catalog_fingerprint':fingerprint(catalog),
+            'source_request_fingerprint':fingerprint(request),'source_response_fingerprint':fingerprint(response),
+            'source_summary_fingerprint':fingerprint(summary),'tasks':work,'unrouted':unrouted,
+            'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+    return dict(packet,work_fingerprint=fingerprint(packet))
 
 
 def retain(state,catalog,request,response,summary):

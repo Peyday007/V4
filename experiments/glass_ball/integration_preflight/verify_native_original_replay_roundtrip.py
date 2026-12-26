@@ -11,7 +11,7 @@ import native_review_outcomes as outcomes
 import native_public_replay_runner as runner
 import native_replay_input as reconstruction
 
-def run(ledger_path,canonical,prior):
+def run(ledger_path,canonical,prior,positive_context=False):
     source=ledger_path.read_bytes();state=json.loads(source);catalog_raw=gpu_session.CATALOG.read_bytes();catalog=json.loads(catalog_raw)['sources']
     assert pre.fingerprint(state)=='8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228'
     plan=pre.prepare_plan(state,market_sources.catalogue(),native_catalog=catalog,native_only=True)
@@ -32,8 +32,10 @@ def run(ledger_path,canonical,prior):
         ds=[]
         for item in gate.with_controls(batch):
             control=next((x[-1] for x in gate.CONTROLS if x[0]==item['id']),None)
-            decision=control or 'INSUFFICIENT'
-            ds.append({'id':item['id'],'decision':decision,'quote':item['excerpts'][0] if decision!='INSUFFICIENT' else '',
+            decision=control or ('ANSWERS_QUESTION' if positive_context else 'INSUFFICIENT')
+            quote=item['excerpts'][0] if control and decision!='INSUFFICIENT' else ('permit fee and lead time depend on the location and customer.' if not control and positive_context else '')
+            if not control and quote:assert gate.quote_matches_index(fixture.request,item,quote),'exact original opaque quote precheck failed'
+            ds.append({'id':item['id'],'decision':decision,'quote':quote,
                        'reason':'Controlled exact transport only; no commercial finding.'})
         responses.append({'decisions':ds})
     fixture.body={'protocol':gate.REVIEW_PROTOCOL,'context':h.CTX,'bundle_fingerprint':gate.fingerprint(bundle),
@@ -84,10 +86,20 @@ def run(ledger_path,canonical,prior):
         (root/'catalog.json').write_bytes(catalog_raw)
         def sha(raw):return hashlib.sha256(raw).hexdigest()
         result=runner.apply(root/'ledger-original.json',root/'catalog.json',root/'packet.json',root/'updated.json',
-                            ledger_sha256=sha(source),catalog_sha256=sha(catalog_raw),packet_sha256=sha(packet_raw))
+                            ledger_sha256=sha(source),catalog_sha256=sha(catalog_raw),packet_sha256=sha(packet_raw),positive_work_out=root/'private_work.json')
         updated=json.loads((root/'updated.json').read_bytes())
         assert {k:v for k,v in updated.items() if k!='native_source_receipt_history'}=={k:v for k,v in state.items() if k!='native_source_receipt_history'},'non-scheduling state changed'
         assert result['source_records']==result['frame_records']==1
+        assert result['positive_free_tasks']==int(positive_context)
+        assert result['unrouted_positive_questions']==0
+        if positive_context:
+            work=json.loads((root/'private_work.json').read_bytes())
+            assert work['tasks'][0]['source']['source_review_decision']=='ANSWERS_QUESTION'
+            assert work['tasks'][0]['decision_target']=='dimension_legality'
+            assert work['tasks'][0]['literal_reference'] is None
+            assert work['tasks'][0]['next_action']=='EXTRACT_EXACT_SOURCE_PROPOSITION_AND_MATCH_SCOPE'
+            assert work['commercial_qualification'] is False and work['paid_ready']==0
+        else:assert not (root/'private_work.json').exists()
         assert result['commercial_qualification'] is False and result['rental_authorized'] is False and result['paid_ready']==0
         assert ledger_path.read_bytes()==source and gpu_session.CATALOG.read_bytes()==catalog_raw
         new=pre.prepare_plan(updated,market_sources.catalogue(),native_catalog=catalog,native_only=True)
@@ -95,6 +107,6 @@ def run(ledger_path,canonical,prior):
         assert not set(ids)&set(selected),(ids,selected)
         print(json.dumps({'authority':'CONTROLLED_ACTUAL_LEDGER_REPLAY_SYNTHETIC_SOURCES_AND_REVIEWS_ONLY','starting':result['starting_ledger_fingerprint'],
              'before_native_tasks':ids,'after_native_tasks':selected,'source_records':result['source_records'],'frame_records':result['frame_records'],
-             'qualified':False,'paid_ready':0,'non_scheduling_changes':0,'exact_original_bytes_reconstructed':True,'archives_downloaded':len(fixture.calls)},sort_keys=True))
+             'qualified':False,'paid_ready':0,'positive_free_tasks':result['positive_free_tasks'],'non_scheduling_changes':0,'exact_original_bytes_reconstructed':True,'archives_downloaded':len(fixture.calls)},sort_keys=True))
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('ledger',type=Path);p.add_argument('canonical',type=Path);p.add_argument('prior',type=Path);args=p.parse_args();run(args.ledger,args.canonical,args.prior)
+    p=argparse.ArgumentParser();p.add_argument('ledger',type=Path);p.add_argument('canonical',type=Path);p.add_argument('prior',type=Path);p.add_argument('--positive-context',action='store_true');args=p.parse_args();run(args.ledger,args.canonical,args.prior,args.positive_context)

@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 
 import native_review_outcomes as outcomes
@@ -34,23 +35,60 @@ def read_pinned(path,digest,limit):
     if not isinstance(obj,dict):raise ValueError('expected pinned replay object')
     return obj
 
-def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256):
+def _private_dir(path):
+    if path.is_symlink():raise ValueError('private output directory required')
+    info=path.stat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.getuid() or info.st_mode&0o077:
+        raise ValueError('owner-only output directory required')
+
+
+def _write_new(path,raw):
+    fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    try:
+        with os.fdopen(fd,'wb') as f:
+            f.write(raw);f.flush();os.fsync(f.fileno())
+    except BaseException:
+        path.unlink()
+        raise
+
+
+def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None):
     state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
     sources=read_pinned(catalog,catalog_sha256,MAX_CATALOG)['sources']
     value=read_pinned(packet,packet_sha256,MAX_PACKET)
     if set(value)!={'source','frame'} or not isinstance(sources,list):
         raise ValueError('invalid protected replay input roles')
     updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'])
-    # Only write after all lanes and exact original state hashes verified.
-    # Parent is an ephemeral private output directory managed by V5.
-    if output.parent.is_symlink() or not output.parent.is_dir():
-        raise ValueError('private output directory required')
+    # A positive source review must not disappear when the ephemeral original
+    # prepare job ends. Rebuild a private free-work packet from exact originals.
+    source=value['source'];work=None
+    if source is not None and source['summary']['accepted']:
+        if positive_work_out is None:
+            raise ValueError('accepted reviewed source context requires private positive work output')
+        work=outcomes.positive_work(state,sources,source['request'],source['response'],source['summary'])
+    # Only write after all lanes and all original/positive question accounting
+    # validate. Never put the source quote or private draft into public stdout.
+    _private_dir(output.parent)
+    if positive_work_out is not None:
+        if positive_work_out.parent.resolve()!=output.parent.resolve() or positive_work_out.resolve()==output.resolve():
+            raise ValueError('separate positive work path in same owner-only directory required')
+        _private_dir(positive_work_out.parent)
     raw=json.dumps(updated,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()
-    fd=os.open(output,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-    with os.fdopen(fd,'wb') as f:f.write(raw)
+    work_raw=json.dumps(work,sort_keys=True,ensure_ascii=False,allow_nan=False).encode() if work is not None else None
+    work_written=False
+    try:
+        if work_raw is not None:
+            _write_new(positive_work_out,work_raw);work_written=True
+        _write_new(output,raw)
+    except BaseException:
+        if work_written:positive_work_out.unlink()
+        raise
     return {'protocol':'gb2_native_history_replay_summary_v1','authority':'STRUCTURAL_SCHEDULING_REPLAY_ONLY_REQUIRES_PROTECTED_ORIGINAL_AUTHENTICATION',
             'starting_ledger_fingerprint':fingerprint(state),'updated_ledger_fingerprint':fingerprint(updated),
             'output_sha256':hashlib.sha256(raw).hexdigest(),'source_records':counts['source'],'frame_records':counts['frame'],
+                        'positive_free_tasks':len(work['tasks']) if work else 0,
+            'unrouted_positive_questions':len(work['unrouted']) if work else 0,
+            'positive_work_sha256':hashlib.sha256(work_raw).hexdigest() if work_raw is not None else None,
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
 def main():
@@ -58,10 +96,10 @@ def main():
     for role in ('ledger','catalog','packet'):
         p.add_argument('--'+role,type=Path,required=True)
         p.add_argument('--expect-'+role+'-sha256',required=True)
-    p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    p.add_argument('--out',type=Path,required=True);p.add_argument('--positive-work-out',type=Path);a=p.parse_args()
     try:
         value=apply(a.ledger,a.catalog,a.packet,a.out,ledger_sha256=a.expect_ledger_sha256,
-                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256)
+                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256,positive_work_out=a.positive_work_out)
         print(json.dumps(value,sort_keys=True))
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         raise SystemExit('Original native scheduling replay refused; no commercial admission or rental.')

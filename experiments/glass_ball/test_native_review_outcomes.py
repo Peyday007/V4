@@ -99,16 +99,50 @@ class ReviewOutcomeTests(unittest.TestCase):
         out['native_source_receipt_history'][rid]['source_sha256']='0'*64
         self.assertEqual(outcomes.insufficient_scopes(out),set())
 
-    def test_exact_readable_review_positive_does_not_consume(self):
+    def make_positive(self,quote='Synthetic price received per unit',decision='ANSWERS_QUESTION'):
         q=self.f['source_request']['batches'][0][0];d=self.f['source_response']['responses'][0]['decisions'][0]
-        quote='Synthetic price received per unit'
-        d.update(decision='ANSWERS_QUESTION',quote=quote,reason='Controlled affirmative source only.')
+        d.update(id=q['id'],decision=decision,quote=quote,reason='Controlled affirmative source only.')
         self.f['source_summary']['accepted']=[{'candidate':q['candidate'],'question_sha256':q['id'],
             'source_sha256':q['text_sha256'],'quote_sha256':digest(quote),'decision':d['decision']}]
         self.f['source_summary']['ready_candidate_count']=1
         self.f['source_request']['quote_window_indexes']={q['text_sha256']:base64.b64encode(adapter._window(quote,q['text_sha256'])).decode()}
         refresh(self.f)
+
+    def get_positive_work(self):
+        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[self.task]})),patch.object(runtime,'decisive_source_request',return_value=self.native_request):
+            return outcomes.positive_work(self.state,self.catalog,self.f['source_request'],self.f['source_response'],self.f['source_summary'])
+
+    def test_exact_readable_review_positive_does_not_consume(self):
+        self.make_positive()
         out,records=self.retain();self.assertEqual(records,[]);self.assertEqual(out,self.state)
+
+    def test_positive_quote_is_reused_without_claim_or_paid_authority(self):
+        self.make_positive('Our Marketplace Fee is calculated as a 10% cut from the total amount paid by the Customer for the Services.')
+        before=copy.deepcopy(self.state);work=self.get_positive_work()
+        self.assertEqual(self.state,before)
+        self.assertEqual(len(work['tasks']),1);self.assertEqual(work['unrouted'],[])
+        task=work['tasks'][0]
+        self.assertEqual(task['native_task_id'],self.task['decision_id'])
+        self.assertEqual(task['literal_reference']['percent'],'10')
+        self.assertEqual(task['next_action'],'VERIFY_SOURCE_LITERAL_APPLICABILITY_AND_REMAINING_PREREQUISITES')
+        self.assertFalse(work['commercial_qualification']);self.assertFalse(work['rental_authorized']);self.assertEqual(work['paid_ready'],0)
+        self.assertEqual(work['work_fingerprint'],fingerprint({k:v for k,v in work.items() if k!='work_fingerprint'}))
+
+    def test_contradiction_is_not_extracted_as_affirmative_and_wrong_scope_is_unrouted(self):
+        quote='Our Marketplace Fee is calculated as a 10% cut from the total amount paid by the Customer for the Services.'
+        self.make_positive(quote,'CONTRADICTS_ASSUMPTION')
+        task=self.get_positive_work()['tasks'][0]
+        self.assertIsNone(task['literal_reference'])
+        self.assertEqual(task['next_action'],'RESOLVE_EXACT_CONTRADICTED_ASSUMPTION')
+        q=self.f['source_request']['batches'][0][0];q['buyer']='Different buyer';q['id']=fingerprint([q[k] for k in KEYS])
+        self.make_positive(quote)
+        work=self.get_positive_work();self.assertEqual(work['tasks'],[])
+        self.assertEqual(work['unrouted'][0]['source']['question_id'],q['id'])
+        self.assertEqual(work['unrouted'][0]['next_action'],'RESOLVE_EXACT_ORIGINAL_NATIVE_TASK_SCOPE')
+
+    def test_tampered_positive_quote_refused(self):
+        self.make_positive();self.f['source_request']['quote_window_indexes']={};refresh(self.f)
+        with self.assertRaises(ValueError):self.get_positive_work()
 
     def test_exact_public_disposition_reproduction_and_fail_closed(self):
         _,records=self.retain()
