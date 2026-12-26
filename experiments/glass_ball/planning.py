@@ -332,19 +332,23 @@ RECURRING_OWNER_LABOR_SCOPE="ALL_RECURRING_OWNER_WORK_DATED_FIXED_AND_DISJOINT_C
 BATCH_OWNER_LABOR_SCOPE="ALL_FIXED_JOINT_BATCH_OWNER_WORK_DATED_AND_DISJOINT_SHARED_AND_PER_UNIT"
 PAYER_OWNER_LABOR_SCOPE="ALL_PAYER_OWNER_WORK_FIXED_DATED_AND_DISJOINT_CONTACT_BOOK_ACCEPT_FEE_VENDOR_RECONCILE"
 PAYER_OWNER_WORK_KEYS={"minutes_per_vendor_booking","minutes_per_principal_clearance","minutes_per_missed_principal"}
+PAYER_ADVERSE_OWNER_LABOR_SCOPE="ALL_PAYER_OWNER_WORK_FIXED_DATED_AND_DISJOINT_ACCEPT_OR_REJECT_FEE_REFUND_VENDOR_RECONCILE"
+PAYER_ADVERSE_OWNER_WORK_KEYS={"minutes_per_rejection_assessment","minutes_per_rejection_resolution","minutes_per_fee_refund"}
 
-def payer_owner_labor_terms(raw,L,route):
-    if not isinstance(raw,dict) or raw.get("scope")!=PAYER_OWNER_LABOR_SCOPE or not PAYER_OWNER_WORK_KEYS<=set(raw):
-        raise ValueError("exact disjoint dated vendor handling and principal reconciliation labor required")
-    base=owner_labor_terms(dict({k:v for k,v in raw.items() if k not in PAYER_OWNER_WORK_KEYS},scope=OWNER_LABOR_SCOPE),L)
-    extra={k:integer(raw[k],k) for k in PAYER_OWNER_WORK_KEYS}
+def payer_owner_labor_terms(raw,L,route,*,adverse=False):
+    scope=PAYER_ADVERSE_OWNER_LABOR_SCOPE if adverse else PAYER_OWNER_LABOR_SCOPE
+    keys=PAYER_OWNER_WORK_KEYS | (PAYER_ADVERSE_OWNER_WORK_KEYS if adverse else set())
+    if not isinstance(raw,dict) or raw.get("scope")!=scope or not keys<=set(raw):
+        raise ValueError("exact disjoint dated vendor and principal reconciliation labor required; adverse payer requires explicit rejection assessment, resolution and fee refund work")
+    base=owner_labor_terms(dict({k:v for k,v in raw.items() if k not in keys},scope=OWNER_LABOR_SCOPE),L)
+    extra={k:integer(raw[k],k) for k in keys}
     if route!="COORDINATOR_ADVANCES_REIMBURSED" and (extra["minutes_per_principal_clearance"] or extra["minutes_per_missed_principal"]):
         raise ValueError("nonadvance route has no principal reconciliation events")
-    return dict(base,scope=PAYER_OWNER_LABOR_SCOPE,**extra)
+    return dict(base,scope=scope,**extra)
 BATCH_OWNER_WORK_KEYS={"minutes_per_contact","minutes_per_booking","minutes_per_deposit_clearance",
     "cutoff_review_minutes","batch_commit_minutes","batch_cancel_minutes","joint_acceptance_minutes",
     "minutes_per_accepted_unit","joint_payout_minutes","minutes_per_payout_unit","minutes_per_refunded_unit","final_review_minutes"}
-OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Scalar independent unit, exact fixed voluntary-renewal cohort with distinct dated period reviews, prior cleared buyer eligibility and final review, or exact fixed refundable joint cohort with scope ALL_FIXED_JOINT_BATCH_OWNER_WORK_DATED_AND_DISJOINT_SHARED_AND_PER_UNIT, fixed_minutes_by_day, separate contact/booking/deposit/accepted-unit/payout-unit/refunded-unit minutes and once-per-batch cutoff review/commit/cancel/joint acceptance/joint payout/final review minutes. No generic recurring or batch labor assumption. Fixed payer-route pilot only: scope ALL_PAYER_OWNER_WORK_FIXED_DATED_AND_DISJOINT_CONTACT_BOOK_ACCEPT_FEE_VENDOR_RECONCILE, same fixed and per-contact/book/accept/clear terms plus explicit minutes_per_vendor_booking, minutes_per_principal_clearance and minutes_per_missed_principal (both principal terms explicitly zero for nonadvance routes). Further recovery and rejected-service obligations not modeled."}
+OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Scalar independent unit, exact fixed voluntary-renewal cohort with distinct dated period reviews, prior cleared buyer eligibility and final review, or exact fixed refundable joint cohort with scope ALL_FIXED_JOINT_BATCH_OWNER_WORK_DATED_AND_DISJOINT_SHARED_AND_PER_UNIT, fixed_minutes_by_day, separate contact/booking/deposit/accepted-unit/payout-unit/refunded-unit minutes and once-per-batch cutoff review/commit/cancel/joint acceptance/joint payout/final review minutes. No generic recurring or batch labor assumption. Fixed payer-route pilot only: scope ALL_PAYER_OWNER_WORK_FIXED_DATED_AND_DISJOINT_CONTACT_BOOK_ACCEPT_FEE_VENDOR_RECONCILE, same fixed and per-contact/book/accept/clear terms plus explicit minutes_per_vendor_booking, minutes_per_principal_clearance and minutes_per_missed_principal (both principal terms explicitly zero for nonadvance routes). Further recovery is not modeled. With exact payer_adverse_contract use scope ALL_PAYER_OWNER_WORK_FIXED_DATED_AND_DISJOINT_ACCEPT_OR_REJECT_FEE_REFUND_VENDOR_RECONCILE, the same fields plus explicit minutes_per_rejection_assessment, minutes_per_rejection_resolution and minutes_per_fee_refund, separate from accepted-service work. No unspecified or duplicated work."}
 
 
 def owner_time_terms(raw,deadline):
@@ -583,7 +587,7 @@ PAYER_ROUTE_FIELDS={"payer_route_contract":
     "vendor_amount_per_sale and reimbursement_lag_days (only for reimbursed advances). Price is ONLY separately earned coordinator fee; "
     "cost_per_sale includes all other costs, including any reimbursement collection costs, and excludes this vendor payment. "
     "Conditional diagnostic only; not a supplier quote, approved pilot or fit.",
-    "payer_adverse_contract":"Optional exact fixed nonprepaid payer liability scope FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND: explicit max_additional_rejection_cost_per_booked_unit, rejection_resolution_days_after_acceptance_due, max_additional_refund_cost_per_refunded_unit, refund_due_days_after_late_fee_clearance. Full gross own fee reversal and no principal recovery in either adverse branch; explicit finite costs only, joined conditional no-adverse path reserves through every declared tail and stops on adverse observation; mixed owner liability labor still refused."}
+    "payer_adverse_contract":"Optional exact fixed nonprepaid payer liability scope FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND: explicit max_additional_rejection_cost_per_booked_unit, rejection_resolution_days_after_acceptance_due, max_additional_refund_cost_per_refunded_unit, refund_due_days_after_late_fee_clearance. Full gross own fee reversal and no principal recovery in either adverse branch; explicit finite costs only, joined conditional no-adverse path reserves through every declared tail and stops on adverse observation; optional matched owner-labor envelope requires exact adverse scope and explicit rejection assessment/remedy and fee refund work."}
 PAYER_ADVERSE_SCOPE="FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
 
 def payer_adverse_terms(raw):
@@ -686,8 +690,8 @@ def candidate(raw, evidence, excluded, *, allow_payer_route=False, allow_payer_o
             raise ValueError("fixed payer-route pilot requires explicit delivery and distinct eligible-contact costs")
         p["payer_route_contract"]=payer_route_terms(raw["payer_route_contract"])
         if "payer_adverse_contract" in raw:
-            if "pilot_design_contract" not in raw or "owner_labor_contract" in raw:
-                raise ValueError("payer adverse contract requires fixed pilot; joined rejection/refund labor not yet modeled")
+            if "pilot_design_contract" not in raw:
+                raise ValueError("payer adverse contract requires fixed pilot")
             p["payer_adverse_contract"]=payer_adverse_terms(raw["payer_adverse_contract"])
     return p
 
@@ -1121,7 +1125,7 @@ def payer_route_audit(p,L,peak_terms=None,*,pilot=None,budget=None,labor=None):
                 out["fixed_pilot_owner_labor_contract"]=labor
                 out["fixed_pilot_owner_time_budget"]=budget
                 out["owner_time_authority"]="ONLY FIXED PILOT AND JOINED CONDITIONAL ENVELOPE CHECKED; OTHER CASH PATHS DO NOT ESTABLISH OWNER CAPACITY"
-                out["missing_whole_plan_proofs"].append("actual dated owner availability, vendor handling, accepted fee work, missed-principal collection/stop and any further recovery or rejection workload")
+                out["missing_whole_plan_proofs"].append("actual dated owner availability, vendor handling, accepted fee work, missed-principal collection/stop and where applicable distinct rejection assessment, resolution and full fee refund work; further recovery, disputes and exceptions remain unverified")
             out["fixed_pilot_design_audit"]=fixed
             if not fixed["fits"]:
                 out["status"]="HOLD_FIXED_PAYER_ROUTE_PILOT_REQUIRES_REVISION"
@@ -2067,10 +2071,89 @@ def binomial_upper_tail(n,k,p):
     return Fraction(sum(comb(n,j)*a**j*failure**(n-j) for j in range(k,n+1)),b**n)
 
 
+def fixed_payer_adverse_owner_envelope(L,p,rows,budget,labor):
+    """Maximum mixed-branch work, rather than simultaneous mutually exclusive
+    acceptance/rejection. Per-event intervals are explicit conservative
+    completion windows. A task counts once for total and once per intersecting
+    week; its full workload may land on any day of its window. Different units
+    may follow different branches. No owner-time credit for an adverse stop.
+    """
+    if labor.get("scope")!=PAYER_ADVERSE_OWNER_LABOR_SCOPE:
+        raise ValueError("explicit adverse owner labor scope required")
+    risk=p["payer_adverse_contract"];route=p["payer_route_contract"]
+    delivery=p["delivery_contract"];horizon=L["deadline"]
+    lag=p["sales_days"];accept=lag+delivery["acceptance_lag_days"]
+    earliest_clear=lag+p["collection_days"];late_clear=earliest_clear+delivery["late_clearance_sensitivity_days"]
+    refund_end=late_clear+risk["refund_due_days_after_late_fee_clearance"]
+    rejection_end=accept+risk["rejection_resolution_days_after_acceptance_due"]
+    def event(name,start,end=None,m=None):
+        return (start,start if end is None else end,labor[name] if m is None else m,name)
+    common=[event("minutes_per_contact",0),event("minutes_per_booking",lag),
+            event("minutes_per_vendor_booking",lag)]
+    if route["route"]=="COORDINATOR_ADVANCES_REIMBURSED":
+        # On any branch the advance may already have cleared or may miss;
+        # reserve the larger disjoint due-date task exactly once. Any later
+        # collection, dispute or repayment reversal remains separate evidence.
+        due=lag+route["reimbursement_lag_days"]
+        common.append(event("minutes_per_missed_principal",due,m=max(
+            labor["minutes_per_principal_clearance"],labor["minutes_per_missed_principal"])))
+    accepted=[event("minutes_per_acceptance",accept),event("minutes_per_clearance",earliest_clear,late_clear)]
+    branch={
+        "accepted_retained_fee":common+accepted,
+        "rejected":common+[event("minutes_per_rejection_assessment",accept),
+                            event("minutes_per_rejection_resolution",accept,rejection_end)],
+        "accepted_fee_refunded":common+accepted+[event("minutes_per_fee_refund",earliest_clear,refund_end)]}
+    totals={name:sum(m for _,_,m,_ in events) for name,events in branch.items()}
+    ceiling=max(totals.values())
+    # Per-unit daily maximum on relative interval boundaries, not independent
+    # maxima of tasks from incompatible branches. Apply each piecewise
+    # constant segment with a difference array (bounded by the objective).
+    cuts=sorted({t for events in branch.values() for a,b,m,_ in events for t in (a,b+1)})
+    segments=[]
+    for start,end in zip(cuts,cuts[1:]):
+        top=max(sum(m for a,b,m,_ in events if a<=start<=b) for events in branch.values())
+        if top:segments.append((start,end-1,top))
+    fixed=[0]*(horizon+1)
+    for r in labor["fixed_minutes_by_day"]:fixed[r["day"]]+=r["minutes"]
+    delta=[0]*(horizon+2);total=sum(fixed)
+    weeks=[dict(w,upper_minutes=sum(fixed[w["start_day"]:w["end_day"]+1])) for w in budget.get("weekly_windows") or []]
+    outside=[];adverse_days=set();cohorts=[]
+    for row in rows:
+        day,c=row["day"],row["contacts"];total+=c*ceiling
+        for start,end,m in segments:
+            a,b=day+start,day+end
+            if a<=horizon:delta[a]+=c*m;delta[min(b+1,horizon+1)]-=c*m
+        for w in weeks:
+            w["upper_minutes"]+=c*max(sum(m for a,b,m,_ in events if day+a<=w["end_day"] and day+b>=w["start_day"]) for events in branch.values())
+        last=max(b for events in branch.values() for a,b,m,_ in events if m or a==b)
+        # Even explicitly zero-duration duties do not erase the time needed
+        # for financial reconciliation; the separate cash cutoff still holds.
+        if day+last>horizon:outside.append({"contact_day":day,"contacts":c,"last_work_day":day+last})
+        for events in (branch["rejected"],branch["accepted_fee_refunded"]):
+            for a,b,m,name in events:
+                if name in PAYER_ADVERSE_OWNER_WORK_KEYS and m:
+                    adverse_days.update(range(day+a,min(day+b,horizon)+1))
+        cohorts.append({"contact_day":day,"contacts":c,"maximum_total_minutes":c*ceiling,
+                        "rejection_resolution_latest_day":day+rejection_end,
+                        "refund_work_latest_day":day+refund_end})
+    daily=[];running=0
+    for i,minutes in enumerate(fixed):
+        running+=delta[i];daily.append(minutes+running)
+    fits=(total<=budget["total_remaining_minutes"] and all(x<=c for x,c in zip(daily,budget["available_minutes_by_day"]))
+          and all(w["upper_minutes"]<=w["remaining_minutes"] for w in weeks) and not outside)
+    return {"fits":fits,"total_minutes":total,"daily_upper_minutes":daily,"weekly_upper_minutes":weeks,
+            "per_unit_branch_minutes":totals,"per_unit_event_windows":{k:[{"term":name,"earliest_relative_contact_day":a,"latest_relative_contact_day":b,"minutes":m} for a,b,m,name in events] for k,events in branch.items()},
+            "cohort_rows":cohorts,"work_outside_objective_window":outside,"possible_adverse_owner_work_days":sorted(adverse_days),
+            "authority":"CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+            "observations_verified":False,"execution_authorized":False}
+
+
 def fixed_cohort_owner_envelope(L,p,rows,budget,labor):
     """Conservative dated work for all contacts/orders and mixed clearances."""
     if budget is None:return None
     if labor is None:raise ValueError("complete owner labor required for pilot")
+    if "payer_adverse_contract" in p:
+        return fixed_payer_adverse_owner_envelope(L,p,rows,budget,labor)
     daily=[0]*(L["deadline"]+1);fixed=0
     for row in labor["fixed_minutes_by_day"]:
         daily[row["day"]]+=row["minutes"];fixed+=row["minutes"]
@@ -2294,7 +2377,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
             "maximum_outflow_reserved_per_contact":str(reserve_direct),
             "bound_recovery_policy":"No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
             "scale_authorized":False,"proof_released":False,"execution_authorized":False,
-            "limitations":"Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and combined adverse owner labor remain unverified."}
+            "limitations":"Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and owner labor capacity remain unverified. Where supplied, the joined dated adverse owner-work envelope is conditional and no authorization."}
     return out
 
 
@@ -2404,8 +2487,8 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance)
     liability=None
     if "payer_adverse_contract" in p:
-        if budget is not None or labor is not None:
-            raise ValueError("joined payer adverse and owner work remains unmodeled")
+        if (budget is None)!=(labor is None) or labor is not None and labor["scope"]!=PAYER_ADVERSE_OWNER_LABOR_SCOPE:
+            raise ValueError("joined payer adverse owner work requires matched explicit rejection/refund labor")
         liability=fixed_payer_adverse_exposure(p,rows,zero)
         gross=D(liability["maximum_gross_outflow_across_mutually_exclusive_endpoints"])
         if liability["last_rejection_or_refund_due_day"]>cutoff:
@@ -3357,7 +3440,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 if time_budget is not None or "owner_labor_contract" in raw:
                     if time_budget is None or "owner_labor_contract" not in raw or "pilot_design_contract" not in raw:
                         raise ValueError("payer owner time requires matched budget and exact fixed pilot with all owner work")
-                    labor=payer_owner_labor_terms(raw["owner_labor_contract"],L,p["payer_route_contract"]["route"])
+                    labor=payer_owner_labor_terms(raw["owner_labor_contract"],L,p["payer_route_contract"]["route"],adverse="payer_adverse_contract" in p)
                 if "pilot_design_contract" in raw and raw["pilot_design_contract"] is None:
                     raise ValueError("fixed payer route pilot must be explicit, not null")
                 one.update(verdict="PAYER_ROUTE_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",

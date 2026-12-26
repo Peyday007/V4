@@ -1,0 +1,4220 @@
+{
+  "actual_probes": [
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "fire_alarm_inspection_coordination",
+      "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "owner_and_adverse_terms_controlled_not_sourced": true,
+      "source_scope": {
+        "candidate": "fire_alarm_inspection_coordination",
+        "decision": "Distinct separately invoiced coordination role exists as offer; no qualification or automatic preference.",
+        "limit": "Source is a provider offer only, not actual buyer payment, amount, independent price acceptance, entrant access or permission in a different jurisdiction.",
+        "locator": "Client portal & app, lines 70\u201375; Alarms, sprinklers & fire doors, lines 109\u2013115; footer line 201",
+        "observed": "Bergen County provider advertises separate quoted coordination invoices; clients directly hire/pay licensed field vendors. Scheduling and vendor report collection are offered.",
+        "url": "https://www.safetycitycompliance.com/services.html"
+      },
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "owner_and_adverse_terms_controlled_not_sourced": true,
+      "source_scope": {
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "decision": "Hold same-scope buyer fee and legal/operating role.",
+        "limit": "Certificate fee is not coordinator income. $20 convenience fee remains unproven; conditional $11.75 difference only if fee actually charged and certificate borne separately, before any other obligations; no inference about actual fee or all-in cost.",
+        "locator": "Cost; Results and next steps",
+        "observed": "Official source distinguishes station inspection price from required $8.25 certificate fee. Station issues certificate to DMV.",
+        "url": "https://www.bar.ca.gov/Smog-Check"
+      },
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "septic_system_inspection_coordination",
+      "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "owner_and_adverse_terms_controlled_not_sourced": true,
+      "source_scope": {
+        "candidate": "septic_system_inspection_coordination",
+        "decision": "Close bounded public gate, preserve unknown actual private terms.",
+        "limit": "Not a standalone intermediary fee. No independent fee published by this provider; not proof none exists anywhere.",
+        "locator": "Septic Inspection, lines 61\u201368",
+        "observed": "Advertised $300 paid directly to licensed contractor. Home inspection firm synchronizes appointment.",
+        "url": "https://hazelbakerinspections.com/septic-inspection/"
+      },
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "authenticated_qualified_count": 0,
+  "authority": "Actual retained source negative probes plus controlled mutually exclusive owner-work and cash exposure. No actual labor, adverse observations or business authority.",
+  "controlled_failures": {
+    "daily": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "PILOT_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          105,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": false,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "joined_total": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "JOINED_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": {
+        "adverse_stop_policy": {
+          "bound_recovery_policy": "No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
+          "conditional_threshold_requires": "No rejected service or fee refunded; all modeled obligations and principal cleared through the declared tail, fixed cohort reconciled and independently reviewed before any scale.",
+          "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+          "execution_authorized": false,
+          "limitations": "Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and owner labor capacity remain unverified. Where supplied, the joined dated adverse owner-work envelope is conditional and no authorization.",
+          "maximum_outflow_reserved_per_contact": "32.25",
+          "proof_released": false,
+          "scale_authorized": false
+        },
+        "all_contact_unit_cost_sensitivity": {
+          "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS. Ordinary unit-cost diagnostic only; explicit adverse liability uses the distinct stop-and-reserve policy, never continuation after rejection/refund.",
+          "chronological_commitment_fits": true,
+          "committed_expense": "225.00",
+          "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+          "first_unsafe_commitment_day": null,
+          "fits_cumulative_cap": true,
+          "meets_target": false,
+          "net_cash": "85.75",
+          "peak_full_reservation_exposure": "332.50",
+          "scale_commitment_stress": [
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "947.25",
+              "contact_day": 8,
+              "cumulative_expense_and_reservation": "278.75",
+              "peak_own_funding_required": "52.75",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "781.00",
+              "contact_day": 9,
+              "cumulative_expense_and_reservation": "445.00",
+              "peak_own_funding_required": "219.00",
+              "previous_failed_unit_costs": "20.50"
+            }
+          ]
+        },
+        "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+        "cleared_receipts": "220",
+        "cleared_units": 11,
+        "cleared_vendor_principal": "90.75",
+        "committed_expense": "132.75",
+        "execution_authorized": false,
+        "failures": [
+          "JOINED_OWNER_TIME_ENVELOPE"
+        ],
+        "fits": false,
+        "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+        "net_cash": "178.00",
+        "observations_verified": false,
+        "owner_time": {
+          "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+          "cohort_rows": [
+            {
+              "contact_day": 0,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 5,
+              "rejection_resolution_latest_day": 2
+            },
+            {
+              "contact_day": 1,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 6,
+              "rejection_resolution_latest_day": 3
+            },
+            {
+              "contact_day": 8,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 13,
+              "rejection_resolution_latest_day": 10
+            },
+            {
+              "contact_day": 9,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 14,
+              "rejection_resolution_latest_day": 11
+            }
+          ],
+          "daily_upper_minutes": [
+            43,
+            130,
+            175,
+            170,
+            170,
+            190,
+            105,
+            0,
+            40,
+            130,
+            175,
+            170,
+            170,
+            190,
+            105,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "execution_authorized": false,
+          "fits": false,
+          "observations_verified": false,
+          "per_unit_branch_minutes": {
+            "accepted_fee_refunded": 36,
+            "accepted_retained_fee": 23,
+            "rejected": 34
+          },
+          "per_unit_event_windows": {
+            "accepted_fee_refunded": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 5,
+                "minutes": 13,
+                "term": "minutes_per_fee_refund"
+              }
+            ],
+            "accepted_retained_fee": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              }
+            ],
+            "rejected": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 7,
+                "term": "minutes_per_rejection_assessment"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 2,
+                "minutes": 11,
+                "term": "minutes_per_rejection_resolution"
+              }
+            ]
+          },
+          "possible_adverse_owner_work_days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "total_minutes": 723,
+          "weekly_upper_minutes": [],
+          "work_outside_objective_window": []
+        },
+        "peak_full_reservation_exposure": "332.50",
+        "pilot": {
+          "cleared_receipts": "160",
+          "cleared_vendor_principal": "66.00",
+          "committed_expense": "92.00",
+          "conditional_cleared_units": 8,
+          "eligible_contacts": 10,
+          "full_envelope_reserved_before_review": "332.50",
+          "net_cash": "134.00",
+          "principal_not_earned_revenue": true,
+          "review_day": 7,
+          "vendor_principal_advanced": "66.00"
+        },
+        "proof_released": false,
+        "reconciliation_policy": "CASH_AND_CAP_BACKED_MAXIMUM_MUTUALLY_EXCLUSIVE_OUTFLOWS_UNTIL_FEE_PRINCIPAL_REJECTION_AND_REFUND_TAILS_CLOSED; NO PRINCIPAL_IN_EARNED_COLLECTIONS",
+        "reimbursement_failure_at_pilot_review": {
+          "all_contact_cost_exposure_net_cash": "-172.50",
+          "authority": "FIXED_THRESHOLD_COHORT_EXPOSURE_ONLY_NOT_A_NEW_REACHABLE_SCHEDULE",
+          "committed_expense": "92.00",
+          "conditional_earned_fee_receipts": "160",
+          "conditional_vendor_principal_received": "0",
+          "decision": "STOP_NEW_COMMITMENTS_NO_REIMBURSEMENT_PROOF",
+          "execution_authorized": false,
+          "net_cash": "68.00",
+          "outstanding_vendor_principal": "66.00",
+          "scale_authorized": false
+        },
+        "scale_cleared_units": 3,
+        "scale_contact_schedule": [
+          {
+            "acceptance_day": 9,
+            "adverse_clearance_day": 12,
+            "adverse_fee_refund_due_day": 13,
+            "adverse_rejection_resolution_day": 10,
+            "booking_day": 8,
+            "cash_backed_available": "967.75",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "8.25",
+            "contact_day": 8,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "258.25",
+            "cumulative_vendor_principal_already_recovered": "66.00",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "967.75",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-32.25",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "161.25",
+              "worst_gross_spend_and_reservation": "258.25"
+            },
+            "reconciliation_day": 13,
+            "vendor_principal_advanced_if_completed": "8.25",
+            "vendor_principal_clearance_day": 13
+          },
+          {
+            "acceptance_day": 10,
+            "adverse_clearance_day": 13,
+            "adverse_fee_refund_due_day": 14,
+            "adverse_rejection_resolution_day": 11,
+            "booking_day": 9,
+            "cash_backed_available": "801.50",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "16.50",
+            "contact_day": 9,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "424.50",
+            "cumulative_vendor_principal_already_recovered": "66.00",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "801.50",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-198.50",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "322.50",
+              "worst_gross_spend_and_reservation": "424.50"
+            },
+            "reconciliation_day": 14,
+            "vendor_principal_advanced_if_completed": "16.50",
+            "vendor_principal_clearance_day": 14
+          }
+        ],
+        "scale_contacts": 10,
+        "target_collection_basis": "OWN_EARNED_FEE_ONLY",
+        "target_metric": "178.00"
+      },
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          105,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": true,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "late_rejection": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 23
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 24
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 22,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 24,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "CUTOFF_CENSORS_ADVERSE_REMEDY_OR_REFUND",
+        "PILOT_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 31,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 24,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 23
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 24
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          160,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110,
+          110
+        ],
+        "execution_authorized": false,
+        "fits": false,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 23,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "last_work_day": 23
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "last_work_day": 24
+          }
+        ]
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "total": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "PILOT_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          105,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": false,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "weekly": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "PILOT_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          105,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": false,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [
+          {
+            "end_day": 6,
+            "remaining_minutes": 362,
+            "start_day": 0,
+            "upper_minutes": 363
+          },
+          {
+            "end_day": 13,
+            "remaining_minutes": 1000,
+            "start_day": 7,
+            "upper_minutes": 0
+          },
+          {
+            "end_day": 20,
+            "remaining_minutes": 1000,
+            "start_day": 14,
+            "upper_minutes": 0
+          }
+        ],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    }
+  },
+  "controlled_routes": {
+    "BUYER_PAYS_VENDOR_DIRECT": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "250",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "60",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-60",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "10",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "10",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "250",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [],
+      "first_possible_post_review_clearance_day": 10,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": true,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": {
+        "adverse_stop_policy": {
+          "bound_recovery_policy": "No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
+          "conditional_threshold_requires": "No rejected service or fee refunded; all modeled obligations and principal cleared through the declared tail, fixed cohort reconciled and independently reviewed before any scale.",
+          "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+          "execution_authorized": false,
+          "limitations": "Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and owner labor capacity remain unverified. Where supplied, the joined dated adverse owner-work envelope is conditional and no authorization.",
+          "maximum_outflow_reserved_per_contact": "24",
+          "proof_released": false,
+          "scale_authorized": false
+        },
+        "all_contact_unit_cost_sensitivity": {
+          "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS. Ordinary unit-cost diagnostic only; explicit adverse liability uses the distinct stop-and-reserve policy, never continuation after rejection/refund.",
+          "chronological_commitment_fits": true,
+          "committed_expense": "60",
+          "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+          "first_unsafe_commitment_day": null,
+          "fits_cumulative_cap": true,
+          "meets_target": true,
+          "net_cash": "160",
+          "peak_full_reservation_exposure": "250",
+          "scale_commitment_stress": [
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "1005",
+              "contact_day": 8,
+              "cumulative_expense_and_reservation": "155",
+              "peak_own_funding_required": "0",
+              "previous_failed_unit_costs": "4"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "880",
+              "contact_day": 9,
+              "cumulative_expense_and_reservation": "280",
+              "peak_own_funding_required": "120",
+              "previous_failed_unit_costs": "4"
+            }
+          ]
+        },
+        "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+        "cleared_receipts": "220",
+        "cleared_units": 11,
+        "cleared_vendor_principal": "0",
+        "committed_expense": "42",
+        "execution_authorized": false,
+        "failures": [],
+        "fits": true,
+        "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+        "net_cash": "178",
+        "observations_verified": false,
+        "owner_time": {
+          "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+          "cohort_rows": [
+            {
+              "contact_day": 0,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 5,
+              "rejection_resolution_latest_day": 2
+            },
+            {
+              "contact_day": 1,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 6,
+              "rejection_resolution_latest_day": 3
+            },
+            {
+              "contact_day": 8,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 13,
+              "rejection_resolution_latest_day": 10
+            },
+            {
+              "contact_day": 9,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 14,
+              "rejection_resolution_latest_day": 11
+            }
+          ],
+          "daily_upper_minutes": [
+            43,
+            130,
+            175,
+            170,
+            170,
+            150,
+            65,
+            0,
+            40,
+            130,
+            175,
+            170,
+            170,
+            150,
+            65,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "execution_authorized": false,
+          "fits": true,
+          "observations_verified": false,
+          "per_unit_branch_minutes": {
+            "accepted_fee_refunded": 28,
+            "accepted_retained_fee": 15,
+            "rejected": 26
+          },
+          "per_unit_event_windows": {
+            "accepted_fee_refunded": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 5,
+                "minutes": 13,
+                "term": "minutes_per_fee_refund"
+              }
+            ],
+            "accepted_retained_fee": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              }
+            ],
+            "rejected": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 7,
+                "term": "minutes_per_rejection_assessment"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 2,
+                "minutes": 11,
+                "term": "minutes_per_rejection_resolution"
+              }
+            ]
+          },
+          "possible_adverse_owner_work_days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "total_minutes": 563,
+          "weekly_upper_minutes": [],
+          "work_outside_objective_window": []
+        },
+        "peak_full_reservation_exposure": "250",
+        "pilot": {
+          "cleared_receipts": "160",
+          "cleared_vendor_principal": "0",
+          "committed_expense": "26",
+          "conditional_cleared_units": 8,
+          "eligible_contacts": 10,
+          "full_envelope_reserved_before_review": "250",
+          "net_cash": "134",
+          "principal_not_earned_revenue": true,
+          "review_day": 7,
+          "vendor_principal_advanced": "0"
+        },
+        "proof_released": false,
+        "reconciliation_policy": "CASH_AND_CAP_BACKED_MAXIMUM_MUTUALLY_EXCLUSIVE_OUTFLOWS_UNTIL_FEE_PRINCIPAL_REJECTION_AND_REFUND_TAILS_CLOSED; NO PRINCIPAL_IN_EARNED_COLLECTIONS",
+        "scale_cleared_units": 3,
+        "scale_contact_schedule": [
+          {
+            "acceptance_day": 9,
+            "adverse_clearance_day": 12,
+            "adverse_fee_refund_due_day": 13,
+            "adverse_rejection_resolution_day": 10,
+            "booking_day": 8,
+            "cash_backed_available": "1009",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 8,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "151",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "125",
+            "gross_adverse_reserve_per_contact": "24",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "1009",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "9",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "120",
+              "worst_gross_spend_and_reservation": "151"
+            },
+            "reconciliation_day": 13,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 10,
+            "adverse_clearance_day": 13,
+            "adverse_fee_refund_due_day": 14,
+            "adverse_rejection_resolution_day": 11,
+            "booking_day": 9,
+            "cash_backed_available": "884",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 9,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "276",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "125",
+            "gross_adverse_reserve_per_contact": "24",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "884",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-116",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "240",
+              "worst_gross_spend_and_reservation": "276"
+            },
+            "reconciliation_day": 14,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          }
+        ],
+        "scale_contacts": 10,
+        "target_collection_basis": "OWN_EARNED_FEE_ONLY",
+        "target_metric": "178"
+      },
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "250",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 342,
+        "numerator": 49
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 140,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 140,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          150,
+          65,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": true,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 28,
+          "accepted_retained_fee": 15,
+          "rejected": 26
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 283,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "COORDINATOR_ADVANCES_REIMBURSED": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [],
+      "first_possible_post_review_clearance_day": 13,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": true,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": {
+        "adverse_stop_policy": {
+          "bound_recovery_policy": "No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
+          "conditional_threshold_requires": "No rejected service or fee refunded; all modeled obligations and principal cleared through the declared tail, fixed cohort reconciled and independently reviewed before any scale.",
+          "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+          "execution_authorized": false,
+          "limitations": "Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and owner labor capacity remain unverified. Where supplied, the joined dated adverse owner-work envelope is conditional and no authorization.",
+          "maximum_outflow_reserved_per_contact": "32.25",
+          "proof_released": false,
+          "scale_authorized": false
+        },
+        "all_contact_unit_cost_sensitivity": {
+          "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS. Ordinary unit-cost diagnostic only; explicit adverse liability uses the distinct stop-and-reserve policy, never continuation after rejection/refund.",
+          "chronological_commitment_fits": true,
+          "committed_expense": "225.00",
+          "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+          "first_unsafe_commitment_day": null,
+          "fits_cumulative_cap": true,
+          "meets_target": false,
+          "net_cash": "85.75",
+          "peak_full_reservation_exposure": "332.50",
+          "scale_commitment_stress": [
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "947.25",
+              "contact_day": 8,
+              "cumulative_expense_and_reservation": "278.75",
+              "peak_own_funding_required": "52.75",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "781.00",
+              "contact_day": 9,
+              "cumulative_expense_and_reservation": "445.00",
+              "peak_own_funding_required": "219.00",
+              "previous_failed_unit_costs": "20.50"
+            }
+          ]
+        },
+        "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+        "cleared_receipts": "220",
+        "cleared_units": 11,
+        "cleared_vendor_principal": "90.75",
+        "committed_expense": "132.75",
+        "execution_authorized": false,
+        "failures": [],
+        "fits": true,
+        "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+        "net_cash": "178.00",
+        "observations_verified": false,
+        "owner_time": {
+          "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+          "cohort_rows": [
+            {
+              "contact_day": 0,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 5,
+              "rejection_resolution_latest_day": 2
+            },
+            {
+              "contact_day": 1,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 6,
+              "rejection_resolution_latest_day": 3
+            },
+            {
+              "contact_day": 8,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 13,
+              "rejection_resolution_latest_day": 10
+            },
+            {
+              "contact_day": 9,
+              "contacts": 5,
+              "maximum_total_minutes": 180,
+              "refund_work_latest_day": 14,
+              "rejection_resolution_latest_day": 11
+            }
+          ],
+          "daily_upper_minutes": [
+            43,
+            130,
+            175,
+            170,
+            170,
+            190,
+            105,
+            0,
+            40,
+            130,
+            175,
+            170,
+            170,
+            190,
+            105,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "execution_authorized": false,
+          "fits": true,
+          "observations_verified": false,
+          "per_unit_branch_minutes": {
+            "accepted_fee_refunded": 36,
+            "accepted_retained_fee": 23,
+            "rejected": 34
+          },
+          "per_unit_event_windows": {
+            "accepted_fee_refunded": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 5,
+                "minutes": 13,
+                "term": "minutes_per_fee_refund"
+              }
+            ],
+            "accepted_retained_fee": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              }
+            ],
+            "rejected": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 5,
+                "latest_relative_contact_day": 5,
+                "minutes": 8,
+                "term": "minutes_per_missed_principal"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 7,
+                "term": "minutes_per_rejection_assessment"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 2,
+                "minutes": 11,
+                "term": "minutes_per_rejection_resolution"
+              }
+            ]
+          },
+          "possible_adverse_owner_work_days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "total_minutes": 723,
+          "weekly_upper_minutes": [],
+          "work_outside_objective_window": []
+        },
+        "peak_full_reservation_exposure": "332.50",
+        "pilot": {
+          "cleared_receipts": "160",
+          "cleared_vendor_principal": "66.00",
+          "committed_expense": "92.00",
+          "conditional_cleared_units": 8,
+          "eligible_contacts": 10,
+          "full_envelope_reserved_before_review": "332.50",
+          "net_cash": "134.00",
+          "principal_not_earned_revenue": true,
+          "review_day": 7,
+          "vendor_principal_advanced": "66.00"
+        },
+        "proof_released": false,
+        "reconciliation_policy": "CASH_AND_CAP_BACKED_MAXIMUM_MUTUALLY_EXCLUSIVE_OUTFLOWS_UNTIL_FEE_PRINCIPAL_REJECTION_AND_REFUND_TAILS_CLOSED; NO PRINCIPAL_IN_EARNED_COLLECTIONS",
+        "reimbursement_failure_at_pilot_review": {
+          "all_contact_cost_exposure_net_cash": "-172.50",
+          "authority": "FIXED_THRESHOLD_COHORT_EXPOSURE_ONLY_NOT_A_NEW_REACHABLE_SCHEDULE",
+          "committed_expense": "92.00",
+          "conditional_earned_fee_receipts": "160",
+          "conditional_vendor_principal_received": "0",
+          "decision": "STOP_NEW_COMMITMENTS_NO_REIMBURSEMENT_PROOF",
+          "execution_authorized": false,
+          "net_cash": "68.00",
+          "outstanding_vendor_principal": "66.00",
+          "scale_authorized": false
+        },
+        "scale_cleared_units": 3,
+        "scale_contact_schedule": [
+          {
+            "acceptance_day": 9,
+            "adverse_clearance_day": 12,
+            "adverse_fee_refund_due_day": 13,
+            "adverse_rejection_resolution_day": 10,
+            "booking_day": 8,
+            "cash_backed_available": "967.75",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "8.25",
+            "contact_day": 8,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "258.25",
+            "cumulative_vendor_principal_already_recovered": "66.00",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "967.75",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-32.25",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "161.25",
+              "worst_gross_spend_and_reservation": "258.25"
+            },
+            "reconciliation_day": 13,
+            "vendor_principal_advanced_if_completed": "8.25",
+            "vendor_principal_clearance_day": 13
+          },
+          {
+            "acceptance_day": 10,
+            "adverse_clearance_day": 13,
+            "adverse_fee_refund_due_day": 14,
+            "adverse_rejection_resolution_day": 11,
+            "booking_day": 9,
+            "cash_backed_available": "801.50",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "16.50",
+            "contact_day": 9,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "424.50",
+            "cumulative_vendor_principal_already_recovered": "66.00",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "801.50",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-198.50",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "322.50",
+              "worst_gross_spend_and_reservation": "424.50"
+            },
+            "reconciliation_day": 14,
+            "vendor_principal_advanced_if_completed": "16.50",
+            "vendor_principal_clearance_day": 14
+          }
+        ],
+        "scale_contacts": 10,
+        "target_collection_basis": "OWN_EARNED_FEE_ONLY",
+        "target_metric": "178.00"
+      },
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 180,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          190,
+          105,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": true,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 36,
+          "accepted_retained_fee": 23,
+          "rejected": 34
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 5,
+              "latest_relative_contact_day": 5,
+              "minutes": 8,
+              "term": "minutes_per_missed_principal"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 363,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "COORDINATOR_BEAR_UNREIMBURSED": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY",
+        "JOINED_OWNER_TIME_ENVELOPE"
+      ],
+      "first_possible_post_review_clearance_day": 10,
+      "first_post_review_full_liability_reconciliation_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": {
+        "adverse_stop_policy": {
+          "bound_recovery_policy": "No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
+          "conditional_threshold_requires": "No rejected service or fee refunded; all modeled obligations and principal cleared through the declared tail, fixed cohort reconciled and independently reviewed before any scale.",
+          "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+          "execution_authorized": false,
+          "limitations": "Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and owner labor capacity remain unverified. Where supplied, the joined dated adverse owner-work envelope is conditional and no authorization.",
+          "maximum_outflow_reserved_per_contact": "32.25",
+          "proof_released": false,
+          "scale_authorized": false
+        },
+        "all_contact_unit_cost_sensitivity": {
+          "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS. Ordinary unit-cost diagnostic only; explicit adverse liability uses the distinct stop-and-reserve policy, never continuation after rejection/refund.",
+          "chronological_commitment_fits": false,
+          "committed_expense": "562.50",
+          "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+          "first_unsafe_commitment_day": 14,
+          "fits_cumulative_cap": true,
+          "meets_target": false,
+          "net_cash": "-162.50",
+          "peak_full_reservation_exposure": "872.50",
+          "scale_commitment_stress": [
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "881.25",
+              "contact_day": 8,
+              "cumulative_expense_and_reservation": "278.75",
+              "peak_own_funding_required": "118.75",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "715.00",
+              "contact_day": 9,
+              "cumulative_expense_and_reservation": "445.00",
+              "peak_own_funding_required": "285.00",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "548.75",
+              "contact_day": 10,
+              "cumulative_expense_and_reservation": "611.25",
+              "peak_own_funding_required": "451.25",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "382.50",
+              "contact_day": 11,
+              "cumulative_expense_and_reservation": "777.50",
+              "peak_own_funding_required": "617.50",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "216.25",
+              "contact_day": 12,
+              "cumulative_expense_and_reservation": "943.75",
+              "peak_own_funding_required": "783.75",
+              "previous_failed_unit_costs": "20.50"
+            },
+            {
+              "breached_constraints": [],
+              "cash_backed_available": "180.00",
+              "contact_day": 13,
+              "cumulative_expense_and_reservation": "1000.00",
+              "peak_own_funding_required": "820.00",
+              "previous_failed_unit_costs": "61.50"
+            },
+            {
+              "breached_constraints": [
+                "CUMULATIVE_COMMITMENT_CAP"
+              ],
+              "cash_backed_available": "163.75",
+              "contact_day": 14,
+              "cumulative_expense_and_reservation": "1056.25",
+              "peak_own_funding_required": "836.25",
+              "previous_failed_unit_costs": "92.25"
+            },
+            {
+              "breached_constraints": [
+                "CUMULATIVE_COMMITMENT_CAP"
+              ],
+              "cash_backed_available": "127.50",
+              "contact_day": 15,
+              "cumulative_expense_and_reservation": "1112.50",
+              "peak_own_funding_required": "872.50",
+              "previous_failed_unit_costs": "133.25"
+            }
+          ]
+        },
+        "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+        "cleared_receipts": "400",
+        "cleared_units": 20,
+        "cleared_vendor_principal": "0",
+        "committed_expense": "255.00",
+        "execution_authorized": false,
+        "failures": [
+          "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY",
+          "JOINED_OWNER_TIME_ENVELOPE"
+        ],
+        "fits": false,
+        "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+        "net_cash": "145.00",
+        "observations_verified": false,
+        "owner_time": {
+          "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+          "cohort_rows": [
+            {
+              "contact_day": 0,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 5,
+              "rejection_resolution_latest_day": 2
+            },
+            {
+              "contact_day": 1,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 6,
+              "rejection_resolution_latest_day": 3
+            },
+            {
+              "contact_day": 8,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 13,
+              "rejection_resolution_latest_day": 10
+            },
+            {
+              "contact_day": 9,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 14,
+              "rejection_resolution_latest_day": 11
+            },
+            {
+              "contact_day": 10,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 15,
+              "rejection_resolution_latest_day": 12
+            },
+            {
+              "contact_day": 11,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 16,
+              "rejection_resolution_latest_day": 13
+            },
+            {
+              "contact_day": 12,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 17,
+              "rejection_resolution_latest_day": 14
+            },
+            {
+              "contact_day": 13,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 18,
+              "rejection_resolution_latest_day": 15
+            },
+            {
+              "contact_day": 14,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 19,
+              "rejection_resolution_latest_day": 16
+            },
+            {
+              "contact_day": 15,
+              "contacts": 5,
+              "maximum_total_minutes": 140,
+              "refund_work_latest_day": 20,
+              "rejection_resolution_latest_day": 17
+            }
+          ],
+          "daily_upper_minutes": [
+            43,
+            130,
+            175,
+            170,
+            170,
+            150,
+            65,
+            0,
+            40,
+            130,
+            215,
+            300,
+            385,
+            450,
+            450,
+            450,
+            410,
+            320,
+            235,
+            150,
+            65
+          ],
+          "execution_authorized": false,
+          "fits": false,
+          "observations_verified": false,
+          "per_unit_branch_minutes": {
+            "accepted_fee_refunded": 28,
+            "accepted_retained_fee": 15,
+            "rejected": 26
+          },
+          "per_unit_event_windows": {
+            "accepted_fee_refunded": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 5,
+                "minutes": 13,
+                "term": "minutes_per_fee_refund"
+              }
+            ],
+            "accepted_retained_fee": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 3,
+                "term": "minutes_per_acceptance"
+              },
+              {
+                "earliest_relative_contact_day": 2,
+                "latest_relative_contact_day": 4,
+                "minutes": 4,
+                "term": "minutes_per_clearance"
+              }
+            ],
+            "rejected": [
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 1,
+                "term": "minutes_per_contact"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 2,
+                "term": "minutes_per_booking"
+              },
+              {
+                "earliest_relative_contact_day": 0,
+                "latest_relative_contact_day": 0,
+                "minutes": 5,
+                "term": "minutes_per_vendor_booking"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 1,
+                "minutes": 7,
+                "term": "minutes_per_rejection_assessment"
+              },
+              {
+                "earliest_relative_contact_day": 1,
+                "latest_relative_contact_day": 2,
+                "minutes": 11,
+                "term": "minutes_per_rejection_resolution"
+              }
+            ]
+          },
+          "possible_adverse_owner_work_days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "total_minutes": 1403,
+          "weekly_upper_minutes": [],
+          "work_outside_objective_window": []
+        },
+        "peak_full_reservation_exposure": "763.25",
+        "pilot": {
+          "cleared_receipts": "160",
+          "cleared_vendor_principal": "0",
+          "committed_expense": "92.00",
+          "conditional_cleared_units": 8,
+          "eligible_contacts": 10,
+          "full_envelope_reserved_before_review": "332.50",
+          "net_cash": "68.00",
+          "principal_not_earned_revenue": true,
+          "review_day": 7,
+          "vendor_principal_advanced": "0"
+        },
+        "proof_released": false,
+        "reconciliation_policy": "CASH_AND_CAP_BACKED_MAXIMUM_MUTUALLY_EXCLUSIVE_OUTFLOWS_UNTIL_FEE_PRINCIPAL_REJECTION_AND_REFUND_TAILS_CLOSED; NO PRINCIPAL_IN_EARNED_COLLECTIONS",
+        "scale_cleared_units": 12,
+        "scale_contact_schedule": [
+          {
+            "acceptance_day": 9,
+            "adverse_clearance_day": 12,
+            "adverse_fee_refund_due_day": 13,
+            "adverse_rejection_resolution_day": 10,
+            "booking_day": 8,
+            "cash_backed_available": "901.75",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 8,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "258.25",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "901.75",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-98.25",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "161.25",
+              "worst_gross_spend_and_reservation": "258.25"
+            },
+            "reconciliation_day": 13,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 10,
+            "adverse_clearance_day": 13,
+            "adverse_fee_refund_due_day": 14,
+            "adverse_rejection_resolution_day": 11,
+            "booking_day": 9,
+            "cash_backed_available": "735.50",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 9,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "424.50",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "735.50",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-264.50",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "322.50",
+              "worst_gross_spend_and_reservation": "424.50"
+            },
+            "reconciliation_day": 14,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 11,
+            "adverse_clearance_day": 14,
+            "adverse_fee_refund_due_day": 15,
+            "adverse_rejection_resolution_day": 12,
+            "booking_day": 10,
+            "cash_backed_available": "569.25",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 10,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "590.75",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "569.25",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-430.75",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "483.75",
+              "worst_gross_spend_and_reservation": "590.75"
+            },
+            "reconciliation_day": 15,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 12,
+            "adverse_clearance_day": 15,
+            "adverse_fee_refund_due_day": 16,
+            "adverse_rejection_resolution_day": 13,
+            "booking_day": 11,
+            "cash_backed_available": "403.00",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 11,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "757.00",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "403.00",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-597.00",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "645.00",
+              "worst_gross_spend_and_reservation": "757.00"
+            },
+            "reconciliation_day": 16,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 13,
+            "adverse_clearance_day": 16,
+            "adverse_fee_refund_due_day": 17,
+            "adverse_rejection_resolution_day": 14,
+            "booking_day": 12,
+            "cash_backed_available": "236.75",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 12,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "923.25",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "236.75",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-763.25",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "806.25",
+              "worst_gross_spend_and_reservation": "923.25"
+            },
+            "reconciliation_day": 17,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 14,
+            "adverse_clearance_day": 17,
+            "adverse_fee_refund_due_day": 18,
+            "adverse_rejection_resolution_day": 15,
+            "booking_day": 13,
+            "cash_backed_available": "241.50",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 13,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "938.50",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "241.50",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-758.50",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "806.25",
+              "worst_gross_spend_and_reservation": "938.50"
+            },
+            "reconciliation_day": 18,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 15,
+            "adverse_clearance_day": 18,
+            "adverse_fee_refund_due_day": 19,
+            "adverse_rejection_resolution_day": 16,
+            "booking_day": 14,
+            "cash_backed_available": "256.00",
+            "conditional_cleared_units": 1,
+            "conditional_earned_fee_receipt": "20",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 14,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "964.00",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "256.00",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-744.00",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "806.25",
+              "worst_gross_spend_and_reservation": "964.00"
+            },
+            "reconciliation_day": 19,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          },
+          {
+            "acceptance_day": 16,
+            "adverse_clearance_day": 19,
+            "adverse_fee_refund_due_day": 20,
+            "adverse_rejection_resolution_day": 17,
+            "booking_day": 15,
+            "cash_backed_available": "260.75",
+            "conditional_cleared_units": 2,
+            "conditional_earned_fee_receipt": "40",
+            "conditional_vendor_principal_receipt": "0",
+            "contact_day": 15,
+            "contacts": 5,
+            "cumulative_expense_and_reservation": "979.25",
+            "cumulative_vendor_principal_already_recovered": "0",
+            "full_incremental_cost_reserved": "166.25",
+            "gross_adverse_reserve_per_contact": "32.25",
+            "if_adverse_observed": {
+              "authority": "Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event.",
+              "cash_floor_after_all_current_reserved_outflows_no_new_receipts": "260.75",
+              "decision": "STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+              "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts": "-739.25",
+              "new_commitments_authorized": false,
+              "proof_released": false,
+              "remaining_gross_reserved": "806.25",
+              "worst_gross_spend_and_reservation": "979.25"
+            },
+            "reconciliation_day": 20,
+            "vendor_principal_advanced_if_completed": "0",
+            "vendor_principal_clearance_day": null
+          }
+        ],
+        "scale_contacts": 40,
+        "target_collection_basis": "OWN_EARNED_FEE_ONLY",
+        "target_metric": "145.00"
+      },
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 741,
+        "numerator": 196
+      },
+      "owner_time": {
+        "authority": "CONDITIONAL MAXIMUM ACROSS MUTUALLY EXCLUSIVE PER-UNIT PATHS FOR EACH TOTAL/DAY/WEEK; MIXED COHORTS AND ALL OUTSTANDING WORK RESERVED, NO NEW COMMITMENT ON ADVERSE OBSERVATION. Declared disjoint work windows only; actual workload, residual disputes, later recovery and owner capacity not verified.",
+        "cohort_rows": [
+          {
+            "contact_day": 0,
+            "contacts": 5,
+            "maximum_total_minutes": 140,
+            "refund_work_latest_day": 5,
+            "rejection_resolution_latest_day": 2
+          },
+          {
+            "contact_day": 1,
+            "contacts": 5,
+            "maximum_total_minutes": 140,
+            "refund_work_latest_day": 6,
+            "rejection_resolution_latest_day": 3
+          }
+        ],
+        "daily_upper_minutes": [
+          43,
+          130,
+          175,
+          170,
+          170,
+          150,
+          65,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "execution_authorized": false,
+        "fits": true,
+        "observations_verified": false,
+        "per_unit_branch_minutes": {
+          "accepted_fee_refunded": 28,
+          "accepted_retained_fee": 15,
+          "rejected": 26
+        },
+        "per_unit_event_windows": {
+          "accepted_fee_refunded": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 5,
+              "minutes": 13,
+              "term": "minutes_per_fee_refund"
+            }
+          ],
+          "accepted_retained_fee": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 3,
+              "term": "minutes_per_acceptance"
+            },
+            {
+              "earliest_relative_contact_day": 2,
+              "latest_relative_contact_day": 4,
+              "minutes": 4,
+              "term": "minutes_per_clearance"
+            }
+          ],
+          "rejected": [
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 1,
+              "term": "minutes_per_contact"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 2,
+              "term": "minutes_per_booking"
+            },
+            {
+              "earliest_relative_contact_day": 0,
+              "latest_relative_contact_day": 0,
+              "minutes": 5,
+              "term": "minutes_per_vendor_booking"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 1,
+              "minutes": 7,
+              "term": "minutes_per_rejection_assessment"
+            },
+            {
+              "earliest_relative_contact_day": 1,
+              "latest_relative_contact_day": 2,
+              "minutes": 11,
+              "term": "minutes_per_rejection_resolution"
+            }
+          ]
+        },
+        "possible_adverse_owner_work_days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "total_minutes": 283,
+        "weekly_upper_minutes": [],
+        "work_outside_objective_window": []
+      },
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    }
+  },
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null,
+  "source_scope_receipt_sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37"
+}

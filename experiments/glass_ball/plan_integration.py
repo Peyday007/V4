@@ -1615,6 +1615,8 @@ def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,ret
         "receipt_integrity":"Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required."}
     if "payer_adverse_contract" in terms:
         requirements["adverse_obligations"]="Independent original supplier rejection/remedy, own-fee full-refund and processor obligations, disjoint amounts and actual due dates; each observed adverse transaction separately reconciled, no presumed recovery or proof. Do not require mutually exclusive adverse receipts on a successful unit."
+    if "owner_labor_contract" in terms:
+        requirements["owner_work"]="Independently authenticate exact net dated owner availability, all disjoint fixed/contact/booking/vendor/accepted fee work and clear-or-miss principal workload. When adverse liability is declared, verify separate rejection assessment/remedy and refund work, actual due windows and mixed outcome capacity; reconcile all incurred obligations on stop, including further recovery or disputes."
     if route=="COORDINATOR_ADVANCES_REIMBURSED":
         requirements["principal_recovery"]="Authorized actual advance and independent dated repayment/clearance tied to that advance; not an earned fee, no assumed recovery on nonpayment or cap recycling."
     result={"protocol":"gb1_held_payer_route_evidence_v1","candidate":packet["candidate"],
