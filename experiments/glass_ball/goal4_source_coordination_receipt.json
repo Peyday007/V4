@@ -1,0 +1,196 @@
+{
+  "schema": "goal4-source-coordination-v1",
+  "date": "2026-12-27",
+  "ownedParent": "6d977b5fa876995d9f2fd246bb135bec1b5e5f39",
+  "exactV5Base": "f181bdc (serving revision observed)",
+  "newCanonical": "9adbe5010c800e2829759737bf70cd33e8878dbb",
+  "newCanonicalExactBlobsVerified": {
+    "worker": "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+    "discover": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+    "standingTest": "dc15e3aba00d6ba10b3beaf180df2559565f74e3"
+  },
+  "patch": {
+    "sha256": "05bd6abc1f17558b6a730829482aaacc4127f5af7c84879b17d5b9dd2a09b06f",
+    "blob": "da0e28b32d591d99431f98fc99e223ac7c549bc3",
+    "bytes": 37133,
+    "applyCheck": "fresh Git tree: all seven changed files byte-identical to tested composition",
+    "proposedTestBlobs": {
+      "standing": "60efe75a0347f2f89dc94c703da72246383b8ed4",
+      "wave": "9c5dab07aba5edac3baede505202dc9bdfe166d3",
+      "availability": "17112139d2366ea088e2822684c35cf8ca88f49a",
+      "negative": "c4b4a3ae09953ee3156acfbd72e5bafc6f5d3752",
+      "queue": "90d722c5efcac939176891cb1eedfc040af9fc9a"
+    }
+  },
+  "native": {
+    "red": "2 targeted tests failed, 3 skipped",
+    "green": "12/12 tests in 3 suites",
+    "redSHA256": "d30282dfe4f9a064e6e5ec1a0ec05479ce97bb5b87ebb4d21b8b4b2df7623035",
+    "greenSHA256": "637693cef5c94583f2d54430755031d4f4fc4a4087db45b92149c16820193850",
+    "syntax": "7 TS files no syntax diagnostics; git diff --check clean",
+    "limitations": "Not full V5 typecheck, full standing worker DB integration or independent review"
+  },
+  "pairedProjection": {
+    "authority": "controlled offline native source composition only, no actual cost or qualification",
+    "baseWorker": "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+    "baseDiscover": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+    "proposedWorker": "26fabf9971400a6b152ca07e1ffc3e65e0325df0",
+    "proposedDiscover": "740de18215b3a669ec67b0d521c0ee0d7f64f309",
+    "results": {
+      "queue-red": "131a280d3f461777cf27ce3f5f89ac92d4ae0d085a8202c018303ea1c1d69fd7",
+      "negative-red": "3007993ba20dcbf66ce703bb78d958ec3866fc1bddbf5e791b0a611711336e9c",
+      "alias-red": "2ddbf001dcade6c83d5a8524a22870c9b2cf6d3b12626daebe58d61f97362526",
+      "availability-red": "26d1e8dad3d0aaace04385579e48b7b9d0c41f0330842f76c668b1b1c71d6e14",
+      "wave-red": "fe00025b1266c1c73d0b9d3f3af2e395f6e3da717aca4cd2992800fdcdfaf17d",
+      "boundary-red": "8d9aa5301f2178e767253697bdd9159fb171dd232bf3a8bcf03daab954ba27dc",
+      "queue-green": "e15304e31164ef8d921437f0844c8cb5888f91d310a02f7679a1255a2b9a8d0d",
+      "negative-green": "eb615a41da3014c0dd1ceb2c5bc2a4f5577bb85430020aa02ba7b20b47f4fd45",
+      "alias-green": "421722f70e6f6ae40dd1a2ab2d740076ef3731ba1cc3bfabea7b885261866d0f",
+      "availability-green": "88230d6d842690b1dd94841aaad73c1d2b27798c9c4e51640f3aca4b9b2f64f1",
+      "wave-green": "bfed06b18e03c4f53e66239d06261173508b56856deb2e5659171bdf5a267c16",
+      "boundary-green": "7d17531d060be5bc58363c5f65889dd868e5613048849abc11fae746ba7fc1bc"
+    },
+    "comparison": {
+      "queue": {
+        "casesPerArm": 33,
+        "transportCalls": [
+          66,
+          60
+        ],
+        "listsEqual": true
+      },
+      "negative": {
+        "cohorts": 5,
+        "freshSuppressed": [
+          10,
+          10
+        ],
+        "agedSuppressed": [
+          10,
+          5
+        ],
+        "recordedRawPositiveLinesReachable": [
+          5,
+          6
+        ]
+      },
+      "alias": {
+        "casesPerArm": 7,
+        "redirectPromptBytes": [
+          17431,
+          9996
+        ],
+        "sixSlotBytes": [
+          16470,
+          10388
+        ]
+      },
+      "availability": {
+        "casesPerArm": 8,
+        "refunds": [
+          [
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            false
+          ]
+        ]
+      },
+      "wave": {
+        "failureCasesPerArm": 4,
+        "prematureAdmission": [
+          4,
+          0
+        ],
+        "normalParity": true
+      },
+      "boundary": {
+        "casesPerArm": 5
+      }
+    }
+  },
+  "projectionSHA256": "29cac2027a77cc75f742a30d0dda6df5e95da4a8cea65ae1f942bef583610916",
+  "runnerSHA256": "6de7351fc8aff8f0d4ff20fc9f8b0a3fd691df8946adf4e811c8a2dacd9869a8",
+  "boundaryRunnerSHA256": "d5f80af476853c43d9933f906b789b8ca501b3e3c1ef059fd65436ddbe1fc097",
+  "failureRegister": [
+    {
+      "defect": "Prior individually verified V5 patches overlap current #2044 metadata and one another; naive apply loses coordination changes",
+      "failingCase": "availability patch failed on exact base; subsequent queue 1, negative 1, alias 3 overlapping hunks; queued cache hit must settle availability and aliases must retain all requested URLs",
+      "regression": "fresh exact-base patch apply, native red/green, six paired replay groups on git-applied tree",
+      "result": "all 7 files equal; 12 native tests pass; controlled prompt/transport reductions and false-negative reopening",
+      "status": "fixed on G4 handoff only",
+      "next": "source owner normal review + full V5 CI, verify exact base paths; no release by G4"
+    },
+    {
+      "defect": "Same model repeated terminal empty standing claims extraction",
+      "failingCase": "actual wki_e9ff23f60bbf4b118375 gen1/2/3/4/6/7 each had two length-capped empties at 4096 completion tokens with maxTokens 8000; gen7 source discovery thrown",
+      "regression": "actual successor generation 8, no new run dispatched",
+      "result": "selected alternate auto/best-coding due preferred cooling; both nonempty stop; SUCCEEDED",
+      "status": "producer terminal recovered; not qualified",
+      "next": "verify acceptance failure and exact durable redo under G1/supervisor"
+    },
+    {
+      "defect": "Commercial structural gap remains after independent checks",
+      "failingCase": "actual closeout 52128369382: 6 stored, 0 accepted, 8 passes, latest synthesis/primary/adversarial/judge complete; audit aud_c02bd2599b4e40f686ed REDO 1 foundational gap Wholesale Trade Commercial Structure",
+      "regression": "read-only actual closeout; no attempt to promote unaccepted evidence",
+      "result": "latest document v1B COMPLETE but audit REDO, 6 cited resolve to accepted evidence is not accepted claims",
+      "status": "open, G1/supervisor quality ownership",
+      "next": "check precise audit->repair->accepted claim handoff; do not rerun producer or pay"
+    }
+  ],
+  "actual": {
+    "step10": {
+      "run": 52128218448,
+      "job": 161188663760,
+      "observed": "2026-12-27T15:12:52Z",
+      "workItem": "wki_e9ff23f60bbf4b118375",
+      "generation": 8,
+      "route": "auto/best-coding",
+      "reason": "PREFERRED_COOLING",
+      "discovery": {
+        "finish": "stop",
+        "completionTokens": 1107
+      },
+      "extraction": {
+        "finish": "stop",
+        "completionTokens": 1241,
+        "maxTokens": 8000
+      },
+      "leaseStart": "2026-12-27T14:26:36.447Z",
+      "leaseEnd": "2026-12-27T14:29:22.764Z",
+      "leaseSeconds": 166.317,
+      "outcome": "SUCCEEDED"
+    },
+    "closeout": {
+      "run": 52128369382,
+      "job": 161189150052,
+      "artifact": 17983965459,
+      "observed": "2026-12-27T15:13:58.829Z",
+      "stored": 6,
+      "accepted": 0,
+      "passes": 8,
+      "latestPasses": "SYNTHESIS, PRIMARY, ADVERSARIAL, JUDGE COMPLETE; separation compliant INDEPENDENCE_V2 at SESSION level",
+      "audit": "aud_c02bd2599b4e40f686ed REDO, FOUNDATIONAL_GAP Wholesale Trade Commercial Structure",
+      "document": "doc_5441413e0e844053844d",
+      "documentStatus": "COMPLETE v1B",
+      "citations": 6,
+      "citationsResolve": 6,
+      "interpretation": "Not a qualified candidate or an accepted commercial claim. Actual route result not attributable to unshipped G4 patch."
+    }
+  },
+  "cost": "No new spend, live provider calls or workflow dispatch by G4. Offline replay measures controlled call/byte counts, not live time or cost."
+}
