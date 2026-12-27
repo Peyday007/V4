@@ -418,6 +418,13 @@ def fit_required_proofs(audit):
     return {**{k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()},
             'source_contract_coherence':SOURCE_CONTRACT_COHERENCE_PROOF,'acquisition':ACQUISITION_COHORT_PROOF}
 
+def objective_construction_blocked(result):
+    """Reuse the structural objective gate; candidate review is independent."""
+    return bool(result['missing_objective_inputs'] or result['unmodeled_goal_terms'] or any(
+        result.get(k) for k in ('objective_scope_error','objective_funding_basis_error',
+                               'owner_time_budget_error','objective_peak_funding_error')))
+
+
 def construction_worksheet(goal, result, packet, ledger_sha256, *, disposition=None, held_review_set=None):
     """Create objective-specific, inspectable partial inputs without asserting fit.
 
@@ -507,7 +514,10 @@ def construction_worksheet(goal, result, packet, ledger_sha256, *, disposition=N
                    next_action=('Reconcile exact local transaction terms and run the structural audit; independent local evidence and whole-plan review remain required.' if passed else
                                 'Stop this packet-bound construction; preserve contrary evidence and restart only from a revised independently reviewed packet.' if rejected else
                                 'Obtain missing candidate evidence identified by the independent review before constructing a local plan.'))
-        if not passed:out['proposal_template']=None
+        if passed and objective_construction_blocked(result):
+            out.update(status='HOLD_OBJECTIVE_INPUTS',proposal_template=None,
+                next_action='Resolve the existing objective contract omissions or errors before local plan construction. Candidate qualification does not resolve objective constraints.')
+        elif not passed:out['proposal_template']=None
     out['fingerprint']=fingerprint(out)
     return out
 
@@ -2662,6 +2672,68 @@ def whole_plan_challenge_matches_inputs(expected_fingerprint,goal,proposals,curr
     return whole_plan_challenge_manifest(goal,proposals,sibling)==integration['whole_plan_challenge_manifest']
 
 
+def route_current_construction(result, qualified):
+    """Expose the existing earliest relevant action without reopening completed stages.
+
+    No new evidence or authority. Keep unrelated/unrepresented candidate work
+    available; whole-objective readiness is separately decided by its manifest.
+    """
+    if not qualified:return
+    i=result['gb2_integration']
+    if objective_construction_blocked(result):
+        i.update(next_action_code='RESOLVE_OBJECTIVE_INPUTS',
+                 next_action='Resolve the named missing, unmodeled or invalid objective inputs before local plan construction. Candidate qualification is separate; no plan selected.')
+        return
+    recovery=i.get('receipt_recovery_set',{})
+    work=i.get('work_event_receipt_recovery_set',{})
+    if (i.get('candidate_review_reference_set_status') or i.get('plan_review_reference_set_status')
+        or recovery.get('status')=='HOLD_INVALID_RECEIPT_RECOVERY_SET'
+        or work.get('status')=='HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET'):
+        i.update(next_action_code='RESOLVE_CURRENT_REVIEW_OR_RECOVERY_SET',
+            next_action='Resolve the invalid current review or recovery address set before routing further construction or whole-plan work; preserve each exact hold. No plan selected.')
+        return
+
+    links={k:[] for k in qualified}
+    for item in result['proposals']:
+        link=item.get('gb2_binding',{})
+        key=link.get('packet_fingerprint')
+        if key in links:links[key].append(link)
+
+    # A recorded protected fit/translation review is already beyond the
+    # fillable worksheet. Do not dispatch another initial construction for
+    # that same candidate if every explicitly supplied path has a current
+    # protected receipt. If another path has no such receipt, keep the
+    # worksheet available for its unresolved local construction.
+    actions=[]
+    for w in i['construction_worksheets']:
+        paths=links.get(w['candidate_packet_fingerprint'],[])
+        if not paths or any(not (p.get('protected_plan_review_request') and
+            p.get('plan_review_resolution',{}).get('review_receipt_fingerprint')) for p in paths):
+            continue
+        rows=[]
+        for p in paths:
+            target=p['protected_plan_review_request'];route=p['plan_review_resolution']
+            stage=p.get('whole_plan_review_preparation',{})
+            rows.append(dict(protected_request_fingerprint=target['fingerprint'],
+                review_receipt_fingerprint=route['review_receipt_fingerprint'],
+                resolution_status=route['status'],preparation_status=stage.get('status'),
+                next_action=stage.get('next_action',route['next_action'])))
+            actions.append(rows[-1]['next_action'])
+        w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED',proposal_template=None,
+                 current_local_review_routes=rows,
+                 next_action='Follow the exact existing local review routes for these submitted alternatives; revise named evidence or terms rather than repeating initial construction.')
+        w['fingerprint']=fingerprint({k:v for k,v in w.items() if k!='fingerprint'})
+
+    # Account for all qualified packets before replacing the general
+    # construction action, so an unrelated candidate is not dropped.
+    covered=[w for w in i['construction_worksheets'] if w['status']=='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED']
+    if actions and {w['candidate_packet_fingerprint'] for w in covered}==set(qualified):
+        unique=list(dict.fromkeys(actions))
+        i.update(next_action_code='FOLLOW_CURRENT_LOCAL_REVIEW_ROUTES',
+                 next_action=unique[0] if len(unique)==1 else
+                    'Follow each exact current local review route and its named deterministic hold; revise or stop individual alternatives without repeating initial candidate construction. No plan selected.')
+
+
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None,work_receipt_recovery_manifest=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
@@ -2777,6 +2849,15 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                 link['whole_plan_review_preparation']=whole_plan_review_preparation(target,receipt,route,recovery_set)
     from work_event_receipts import apply_current_work_recovery
     apply_current_work_recovery(result,proposals,work_receipt_recovery_manifest)
+    route_current_construction(result,qualified)
     if recovery_set is not None:
-        result['gb2_integration']['whole_plan_challenge_manifest']=whole_plan_challenge_manifest(goal,proposals,result)
+        i=result['gb2_integration']
+        manifest=whole_plan_challenge_manifest(goal,proposals,result)
+        if manifest['status']=='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY':
+            i.update(next_action_code='PREPARE_CURRENT_WHOLE_OBJECTIVE_TASK',
+                next_action='Prepare the exact current whole-objective review request and private task (--gb1-whole-review-request --gb1-whole-review-task); independently challenge every alternative and no action. No plan selected or execution authorized.')
+            # The action is part of the entire current result. Recompute the
+            # manifest after adding it, never patch a signed/hash-bound result.
+            manifest=whole_plan_challenge_manifest(goal,proposals,result)
+        i['whole_plan_challenge_manifest']=manifest
     return result

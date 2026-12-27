@@ -1,0 +1,617 @@
+{
+  "after": {
+    "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "actual_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "actual_full_ledgers": [
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "0d252c5deb6366f907cad7c49f660ebc3a297bbc5dab272244a9faab2f258ea9",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      },
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "e2b3fd9592c9b1331b742fd489323d4bd612c4a2973f15fd6045ceea751a24f3",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      },
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "ab34b9c3871a03fb3da81b905b56a4f707f3fae9aa9f17390d7e43002ecf3360",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      }
+    ],
+    "controlled_routes": {
+      "actual_aggregate": {
+        "action": "Resolve the named deterministic holds using current exact observations; revise or stop.",
+        "code": "FOLLOW_CURRENT_LOCAL_REVIEW_ROUTES",
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "HOLD_DETERMINISTIC_RECONCILIATION",
+            "sha256": "e3ad74e830c9edfbef159c77c886aa61bacd2f3c28a3d8503b35e674c6c7c1a7",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "qualified": 1,
+        "ready": [],
+        "result_sha256": "df1c893c9247c98580860bc165a382fdf9d123024ba7382b93530bf50961a9ca",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "e85201fbd482c823ba3561ec4f0a3e7cc2c5e27811dff364275cce00c6335aff",
+            "routes": [
+              {
+                "next_action": "Resolve the named deterministic holds using current exact observations; revise or stop.",
+                "preparation_status": "HOLD_DETERMINISTIC_RECONCILIATION",
+                "protected_request_fingerprint": "f63e5c67b7da601fa41a94fe5c635d436d7bfddc5cb0abc72fb4acf8e6038c76",
+                "resolution_status": "HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF",
+                "review_receipt_fingerprint": "fcc81f4bcbafac3ae6b59b8a957065d32818ec7453a4cc3d34480874eb22a55d"
+              }
+            ],
+            "status": "AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED",
+            "template": false
+          }
+        ]
+      },
+      "invalid_recovery": {
+        "action": "Resolve the invalid current review or recovery address set before routing further construction or whole-plan work; preserve each exact hold. No plan selected.",
+        "code": "RESOLVE_CURRENT_REVIEW_OR_RECOVERY_SET",
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "HOLD_RECEIPT_RECOVERY_SET",
+            "sha256": "280518cfe6d95f77336ed4a18a03a3e08ba623ec0c1c5f2469b7e8cfedbfc924",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "HOLD_INVALID_CURRENT_REVIEW_OR_RECOVERY_SET",
+        "qualified": 1,
+        "ready": [],
+        "result_sha256": "afe9b2c92857ea751063b0c572427a3116aae640787acb4d0a118ac05bf599bc",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "missing_objective": {
+        "action": "Resolve the named missing, unmodeled or invalid objective inputs before local plan construction. Candidate qualification is separate; no plan selected.",
+        "code": "RESOLVE_OBJECTIVE_INPUTS",
+        "execution_authorized": false,
+        "links": [],
+        "manifest_status": null,
+        "qualified": 1,
+        "ready": null,
+        "result_sha256": "feae626a0cb202bfb510645c652ef6e09c1aaad371d9ba4d6beee783dc8255ef",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "7642429f6841f63bf5010b68b05e4cb0eb02508224238f889c670ac96b36400d",
+            "routes": null,
+            "status": "HOLD_OBJECTIVE_INPUTS",
+            "template": false
+          }
+        ]
+      },
+      "mixed_archive": {
+        "action": "Prepare the exact current whole-objective review request and private task (--gb1-whole-review-request --gb1-whole-review-task); independently challenge every alternative and no action. No plan selected or execution authorized.",
+        "code": "PREPARE_CURRENT_WHOLE_OBJECTIVE_TASK",
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY",
+            "sha256": "6e1c4b463da0fd32c932e3479d8a96cd0c9e496217dccc5576dfeb96f9cb8fcd",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          },
+          {
+            "preparation": null,
+            "sha256": "599f85a7efc8370c4cfbac5c5084c444535e25278cc69ab81b55fa2315718cf0",
+            "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+          }
+        ],
+        "manifest_status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "qualified": 1,
+        "ready": [
+          0
+        ],
+        "result_sha256": "2426d28a7dbbb068433e5ea1b8a1259ce04a178f3953bf00876aff1b667a3da2",
+        "selected_plan": null,
+        "whole_request": true,
+        "whole_task": true,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "no_recovery": {
+        "action": "Recover exact cited receipt bytes and verify each check scope, counterevidence, original task/result and independent lineage. Comment PASS is not fit or permission.",
+        "code": "FOLLOW_CURRENT_LOCAL_REVIEW_ROUTES",
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": null,
+            "sha256": "7a740311154f23edb8f2db24c770521b26f77cc84ffb9be436bee5956d809e95",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": null,
+        "qualified": 1,
+        "ready": null,
+        "result_sha256": "1ca4a9919d930be65c12204698c4634fcf366d93a45fb227a1fbe3094368a263",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "c3ec0d8a90f060424ae95f71afaf4396fcc971c2fe426df24317e2b59550e28e",
+            "routes": [
+              {
+                "next_action": "Recover exact cited receipt bytes and verify each check scope, counterevidence, original task/result and independent lineage. Comment PASS is not fit or permission.",
+                "preparation_status": null,
+                "protected_request_fingerprint": "f63e5c67b7da601fa41a94fe5c635d436d7bfddc5cb0abc72fb4acf8e6038c76",
+                "resolution_status": "HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF",
+                "review_receipt_fingerprint": "fcc81f4bcbafac3ae6b59b8a957065d32818ec7453a4cc3d34480874eb22a55d"
+              }
+            ],
+            "status": "AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED",
+            "template": false
+          }
+        ]
+      },
+      "ready": {
+        "action": "Prepare the exact current whole-objective review request and private task (--gb1-whole-review-request --gb1-whole-review-task); independently challenge every alternative and no action. No plan selected or execution authorized.",
+        "code": "PREPARE_CURRENT_WHOLE_OBJECTIVE_TASK",
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY",
+            "sha256": "6e1c4b463da0fd32c932e3479d8a96cd0c9e496217dccc5576dfeb96f9cb8fcd",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "qualified": 1,
+        "ready": [
+          0
+        ],
+        "result_sha256": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "selected_plan": null,
+        "whole_request": true,
+        "whole_task": true,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "6540805047acbf992e32ad71f0c9895e1dea6c8a9d51dbbeb81a67034bf155ec",
+            "routes": [
+              {
+                "next_action": "Independently challenge the exact full objective, audit, receipts, counterevidence and reviewer lineage; no approval.",
+                "preparation_status": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY",
+                "protected_request_fingerprint": "f63e5c67b7da601fa41a94fe5c635d436d7bfddc5cb0abc72fb4acf8e6038c76",
+                "resolution_status": "HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF",
+                "review_receipt_fingerprint": "859c9c78e5e0bb435ac70fe15eca4fb68e9508131030468eb022805a31f91e89"
+              }
+            ],
+            "status": "AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED",
+            "template": false
+          }
+        ]
+      }
+    }
+  },
+  "before": {
+    "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "actual_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "actual_full_ledgers": [
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "0d252c5deb6366f907cad7c49f660ebc3a297bbc5dab272244a9faab2f258ea9",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      },
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "e2b3fd9592c9b1331b742fd489323d4bd612c4a2973f15fd6045ceea751a24f3",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      },
+      {
+        "bound": {
+          "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [
+            {
+              "preparation": null,
+              "sha256": "ab34b9c3871a03fb3da81b905b56a4f707f3fae9aa9f17390d7e43002ecf3360",
+              "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+            }
+          ],
+          "manifest_status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+          "qualified": 0,
+          "ready": [],
+          "result_sha256": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "unbound": {
+          "action": "No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.",
+          "code": null,
+          "execution_authorized": false,
+          "links": [],
+          "manifest_status": null,
+          "qualified": 0,
+          "ready": null,
+          "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+          "selected_plan": null,
+          "whole_request": false,
+          "whole_task": false,
+          "worksheets": []
+        }
+      }
+    ],
+    "controlled_routes": {
+      "actual_aggregate": {
+        "action": "Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "HOLD_DETERMINISTIC_RECONCILIATION",
+            "sha256": "e3ad74e830c9edfbef159c77c886aa61bacd2f3c28a3d8503b35e674c6c7c1a7",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "qualified": 1,
+        "ready": [],
+        "result_sha256": "daf661f75b2021f0315130d325c9c9afdbbb159b849939802f2c1cb5daba5454",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "invalid_recovery": {
+        "action": "Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "HOLD_RECEIPT_RECOVERY_SET",
+            "sha256": "280518cfe6d95f77336ed4a18a03a3e08ba623ec0c1c5f2469b7e8cfedbfc924",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "HOLD_INVALID_CURRENT_REVIEW_OR_RECOVERY_SET",
+        "qualified": 1,
+        "ready": [],
+        "result_sha256": "df24cf488fb56193403443000e62a9c39aac0cfc1a5da292e4b70566bb0d296e",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "missing_objective": {
+        "action": "Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [],
+        "manifest_status": null,
+        "qualified": 1,
+        "ready": null,
+        "result_sha256": "56c77415e155df7fe73606b667e08814259639c57b8912e4914f78a2040471d2",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "d4027ce96cafa553eef187a14d46459e3cd32d0b0d253381801d84ae8ca26daa",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "mixed_archive": {
+        "action": "Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY",
+            "sha256": "6e1c4b463da0fd32c932e3479d8a96cd0c9e496217dccc5576dfeb96f9cb8fcd",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          },
+          {
+            "preparation": null,
+            "sha256": "599f85a7efc8370c4cfbac5c5084c444535e25278cc69ab81b55fa2315718cf0",
+            "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+          }
+        ],
+        "manifest_status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "qualified": 1,
+        "ready": [
+          0
+        ],
+        "result_sha256": "d54fc52d78c2e8cd5ea94ab28fdc77221ae1fb2947ace9c86b9986e0289eb5db",
+        "selected_plan": null,
+        "whole_request": true,
+        "whole_task": true,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "no_recovery": {
+        "action": "Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": null,
+            "sha256": "7a740311154f23edb8f2db24c770521b26f77cc84ffb9be436bee5956d809e95",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": null,
+        "qualified": 1,
+        "ready": null,
+        "result_sha256": "765d85b4baaf1022067bafa80935e0330962d4158a908aa72685a5ba86df851d",
+        "selected_plan": null,
+        "whole_request": false,
+        "whole_task": false,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      },
+      "ready": {
+        "action": "Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.",
+        "code": null,
+        "execution_authorized": false,
+        "links": [
+          {
+            "preparation": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY",
+            "sha256": "6e1c4b463da0fd32c932e3479d8a96cd0c9e496217dccc5576dfeb96f9cb8fcd",
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "manifest_status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "qualified": 1,
+        "ready": [
+          0
+        ],
+        "result_sha256": "4547157f14ace646499a9578a66c84e3315be365e8bbb3aaa021a30de8ee4b9e",
+        "selected_plan": null,
+        "whole_request": true,
+        "whole_task": true,
+        "worksheets": [
+          {
+            "candidate_qualification": true,
+            "fingerprint": "96d5295cb688e49cdae36994566d90eaac6bcc07763ee281554379f47c6ea954",
+            "routes": null,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS",
+            "template": true
+          }
+        ]
+      }
+    }
+  },
+  "classification": "Exact paired GB1 next-action replay; actual captured aggregate and retained ledgers,\nall positive commercial inputs, reviewer identities and event-line matches controlled.\n",
+  "paired_cases": 12,
+  "parent": {
+    "plan_integration.py": "04d6d80830c8cb6bee6a55a21c3e23b348f2cc63",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277"
+  },
+  "protocol": "goal2_current_plan_action_replay_v1",
+  "result_blobs": {
+    "plan_integration.py": "78f6325a4c4431499e06d3bef1d89926a4992ecb",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277"
+  }
+}
