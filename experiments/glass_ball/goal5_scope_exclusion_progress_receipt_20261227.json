@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "actual_query": "Equipment users Alternative B Compare matched scope and service limits",
+      "execution_authorized": false,
+      "fixture": "fixture_asset_subscription",
+      "initial_query": "Equipment users Alternative A Compare matched scope and service limits",
+      "manual_query": "Equipment users Alternative B Compare matched scope and service limits",
+      "manual_trace_parity": true,
+      "provisional_ready": true,
+      "repeat": 0,
+      "retained_exact_exclusion": true,
+      "review_alternatives": [
+        "Alternative B"
+      ],
+      "source_reads": 1
+    },
+    {
+      "actual_query": "Service buyers Alternative B Compare matched scope and service limits",
+      "execution_authorized": false,
+      "fixture": "fixture_service_coordination",
+      "initial_query": "Service buyers Alternative A Compare matched scope and service limits",
+      "manual_query": "Service buyers Alternative B Compare matched scope and service limits",
+      "manual_trace_parity": true,
+      "provisional_ready": true,
+      "repeat": 0,
+      "retained_exact_exclusion": true,
+      "review_alternatives": [
+        "Alternative B"
+      ],
+      "source_reads": 1
+    },
+    {
+      "actual_query": "License buyers Alternative B Compare matched scope and service limits",
+      "execution_authorized": false,
+      "fixture": "fixture_usage_licensing",
+      "initial_query": "License buyers Alternative A Compare matched scope and service limits",
+      "manual_query": "License buyers Alternative B Compare matched scope and service limits",
+      "manual_trace_parity": true,
+      "provisional_ready": true,
+      "repeat": 0,
+      "retained_exact_exclusion": true,
+      "review_alternatives": [
+        "Alternative B"
+      ],
+      "source_reads": 1
+    },
+    {
+      "actual_query": "Stock buyers Alternative B Compare matched scope and service limits",
+      "execution_authorized": false,
+      "fixture": "fixture_recurring_replenishment",
+      "initial_query": "Stock buyers Alternative A Compare matched scope and service limits",
+      "manual_query": "Stock buyers Alternative B Compare matched scope and service limits",
+      "manual_trace_parity": true,
+      "provisional_ready": true,
+      "repeat": 0,
+      "retained_exact_exclusion": true,
+      "review_alternatives": [
+        "Alternative B"
+      ],
+      "source_reads": 1
+    }
+  ],
+  "competent_baseline": "Exact indexed manual alternative routing; same bounded query and source transport",
+  "new_repeated_queries": 0,
+  "new_useful_alternative_reviews": 4,
+  "origin": "SYNTHETIC_FIXTURE_ONLY",
+  "parent": "687fa61cfeac72fc648f725a540eb9e59273115a",
+  "prior_repeated_queries": 4,
+  "prior_useful_alternative_reviews": 0,
+  "real_world_improvement_proven": false
+}

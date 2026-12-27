@@ -74,7 +74,19 @@ def _covered_associations(merged, current, *, changed_urls=()):
         for a in t["alternatives"] or [None]:
             key=(t["task_id"],a)
             rows=active[key]
-            if rows and all(n["classification"]=="SUPPORTS_CONTEXT" for n in rows) and key not in pending:
+            states={n["classification"] for n in rows}
+            # Match retention's coverage semantics for an independently scoped,
+            # explicitly excluded source. Exclusion alone never covers a task;
+            # conflicting interpretations of the same captured quote still
+            # require review rather than mechanically suppressing research.
+            support={(n["url"],n["text_sha256"],n["quote"]) for n in rows
+                     if n["classification"]=="SUPPORTS_CONTEXT"}
+            excluded={(n["url"],n["text_sha256"],n["quote"]) for n in rows
+                      if n["classification"]=="OUT_OF_SCOPE"}
+            disputed_ids=({n["review_id"] for n in rows if n["classification"]=="SUPPORTS_CONTEXT"}
+                          & {n["review_id"] for n in rows if n["classification"]=="OUT_OF_SCOPE"})
+            if ("SUPPORTS_CONTEXT" in states and states <= {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}
+                    and not support.intersection(excluded) and not disputed_ids and key not in pending):
                 # Different active bodies on any same URL still need review.
                 versions=defaultdict(set)
                 for n in rows:versions[n["url"]].add(n["text_sha256"])
