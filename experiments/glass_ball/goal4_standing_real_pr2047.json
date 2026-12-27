@@ -1,0 +1,187 @@
+{
+  "actual": [
+    {
+      "packet_state": "RESEARCHING",
+      "replay": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "run": 51921501228,
+      "scan_id": "irn_b2c40941c14d429fa3f9",
+      "scan_state": "OPEN",
+      "served": "783fa14b7fc8f49a6c69628c4ddb7ec32fd9dfb2",
+      "stdout_sha256": "ae22977d9692970fe8f9b367ea94ead9dd1b502af4e41f7ed4a65bb7a64002c6",
+      "workflow": "9d5862dccb27d636fe374fa77b9bfb7e491a2065"
+    },
+    {
+      "packet_state": "COMPLETE_WITH_GAPS",
+      "replay": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "run": 52141850487,
+      "scan_id": "irn_b2c40941c14d429fa3f9",
+      "scan_state": "HARVESTED",
+      "served": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "stdout_sha256": "888b3ab85624cf1a98dab8c2aeb6772344a74d8ea1738d0f00cff23ffc347bf0",
+      "workflow": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4"
+    }
+  ],
+  "actual_incomplete_integrity_receipt": {
+    "accepted": false,
+    "exit": 1,
+    "receipt": false,
+    "transport_called": true
+  },
+  "distinct_scan_successor_observed": false,
+  "historical_workflow_serving_mismatch": {
+    "accepted": false,
+    "exit": 1,
+    "receipt": false,
+    "transport_called": true
+  },
+  "independent_qualification": "NOT_ESTABLISHED",
+  "mode": "strict",
+  "negative_controls": {
+    "duplicate_verdict": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "empty_round_id": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "late_failure_verdict": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "missing_candidate_state": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "missing_mission_orchestration_member": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "missing_mission_packet_member": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "missing_round_openedAt": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "nonclean_transport": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "nonobject_mission_packet": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "right_transport_wrong_stdout_revision": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "scan_read_error": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "stale_transport_revision": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "trailing_unidentified_line": {
+      "accepted": true,
+      "exit": 0,
+      "receipt": true,
+      "transport_called": true
+    },
+    "wrong_project": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    }
+  },
+  "packet_parity": {
+    "accepted": true,
+    "exit": 0,
+    "receipt": true,
+    "transport_called": true
+  },
+  "positive_controls": {
+    "legitimate_missing_packet_join": {
+      "accepted": false,
+      "exit": 1,
+      "receipt": false,
+      "transport_called": true
+    },
+    "literal_null_scan": {
+      "accepted": true,
+      "exit": 0,
+      "receipt": true,
+      "transport_called": true
+    }
+  },
+  "timings": [
+    {
+      "command_log_to_terminal_marker_s": 25.717,
+      "created_to_first_runner_log_s": 9.737,
+      "created_to_run_updated_s": 44.0,
+      "created_to_terminal_marker_s": 41.044,
+      "first_runner_log_to_run_updated_s": 34.263,
+      "run": 51921501228
+    },
+    {
+      "command_log_to_terminal_marker_s": 29.319,
+      "created_to_first_runner_log_s": 1736.258,
+      "created_to_run_updated_s": 1782.0,
+      "created_to_terminal_marker_s": 1778.863,
+      "first_runner_log_to_run_updated_s": 45.742,
+      "run": 52141850487
+    },
+    {
+      "created_to_first_runner_log_s": 11.037,
+      "created_to_run_updated_s": 2637.0,
+      "first_runner_log_to_run_updated_s": 2625.963,
+      "integrity_terminal_to_run_updated_s": 4.992,
+      "run": 52139999287
+    },
+    {
+      "created_to_first_runner_log_s": 10.713,
+      "created_to_run_updated_s": 31.0,
+      "first_runner_log_to_run_updated_s": 20.287,
+      "run": 52140525183
+    }
+  ],
+  "workflow_sha256": "94ad68ce0001dcb7deae5bb3bf54b4bc8649b960f1f91b8bf1da6464e38aa14a"
+}
