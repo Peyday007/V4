@@ -1,0 +1,118 @@
+{
+  "protocol": "goal2_review_hold_precedence_release_receipt_v1",
+  "authority": "Controlled diagnostic regression and exact real-ledger negative replay, no commercial approval, independent review or deployment",
+  "starting": {
+    "goal2": "4aa62e2d394e8adb903ed73877678c9a8c451a1b",
+    "tree": "af5fece70463fc8104eb94554856a3d60d5f1879",
+    "goal1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "goal3": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+    "goal4": "35196ccd0796dddcffcc8027272ee06d26d2a843",
+    "production": "9adbe5010c800e2829759737bf70cd33e8878dbb"
+  },
+  "failure_register": {
+    "id": "G2-LOCAL-REVIEW-HOLD-PRECEDENCE-11",
+    "causal_defect": "Whole-plan preparation assigned staged diagnostic purpose before existing current local contradiction or unresolved disposition; routed the preparation advice over the earlier explicit local hold. On no-release path generic hold replaced the precise local hold.",
+    "real_input": {
+      "source": "historical Instantly Neighbor Card aggregate (1294 sent, 19 bounced, 13 replied, 448 campaign leads)",
+      "sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+      "limitations": "Captured aggregate not typed paid cohort, wrong-scope on controlled freight case; review claims and identity stubs explicitly controlled, not a real reviewer or actual market contradiction."
+    },
+    "controlled_cases": [
+      560,
+      561,
+      1000
+    ],
+    "red": "4 tests, 6 subcase failures (3 contradiction 3 unresolved), invalid recovery and claimed PASS aggregate held as expected",
+    "green": "4/4 new cases; all six subcases preserve exact route and next action; invalid set overrides, PASS still stage hold",
+    "status": "fixed on isolated proposed delta, not integrated",
+    "next": "normal independent governed review and actual authenticated qualified GB2 packet with objective-specific real evidence"
+  },
+  "source": {
+    "parent": "28f840c3be621ed1af7088c3be56c009812a9044",
+    "new": "f835a3cb7c8acbb32fda64c0943bbc16bd793146",
+    "regression": "ab7d9903310c3bd0896e20ea4bf07ddbbab07da2",
+    "change": "9 added lines; no altered economics, qualification, reviewer claims, receipt verification, or execution permission"
+  },
+  "tests": {
+    "red_sha256": "fda61e248c75c05710957ccd8acee65c6070133a159661111ca5b1f0014813c5",
+    "focused": {
+      "count": 29,
+      "passed": 29,
+      "seconds": 5.829,
+      "sha256": "1b4e874ee9126f7dd07054f16434ded9f4c707770de2ea6b279d4e69a3058c9c"
+    },
+    "full": {
+      "count": 957,
+      "passed": 957,
+      "skips": 0,
+      "errors": 0,
+      "failures": 0,
+      "seconds": 110.658,
+      "sha256": "7f18975cd23348bf9d95abb723d5bd483c4ac71b3d1d1dc2f8f84f316703075a",
+      "invocation": "GOAL2_REAL_LEDGER=<D9> GOAL2_LATEST_NATIVE_LEDGER=<Run23> GOAL2_WORK_ARCHIVE=<E2 archive> python -m unittest discover -v"
+    },
+    "compile": "PASS",
+    "diff_check": "PASS"
+  },
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "e03f9273b0f18d22c2533708875758890003b070f7e2fd0b5aa6c0081bf973f7",
+    "release_paths": 124,
+    "source_data_files": 207
+  },
+  "projection_sha256": "d420641b9d40fc4006df205d474fa1e7cda4f560a736b5e4545b90456d882d15",
+  "external_real_inputs": {
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "actual_status": {
+    "gb2_live_artifact": 17928621703,
+    "run": 51989924463,
+    "recomputed_cycles": 460,
+    "recomputed_research_decisions": 412,
+    "recomputed_findings": 209,
+    "qualified": 0,
+    "review_packets_due": 0,
+    "status": "NOT_PROVEN",
+    "status_sha256": "4c2752523b4ba15b64b8c2c6fc98e8b9bef31f5c5a8946a4ff83e58d4014e570",
+    "standing_closeout": {
+      "run": 52128369382,
+      "artifact": 17983965459,
+      "stored": 6,
+      "accepted": 0,
+      "packet": "COMPLETE_WITH_GAPS",
+      "audit": "REDO",
+      "required": "Wholesale Trade Commercial Structure and market-signal demand evidence"
+    },
+    "protected_deploy": {
+      "run": 52128583976,
+      "head": "9adbe5010c800e2829759737bf70cd33e8878dbb",
+      "status": "SUCCESS",
+      "updated_at": "2026-12-27T15:58:34Z",
+      "supervisor_comment": 8124420573
+    },
+    "next_supervisor_PR": {
+      "number": 2046,
+      "head": "85c00d52e6eb1309d99eb07ab043812dbef0e35d",
+      "status": "OPEN and reviewed, no production claim"
+    }
+  },
+  "limitations": "No live buyer, settled receipt or independent objective-specific evidence. Original E2 archive is illustrative. No model, dispatch, business action or spend. No claim of Goal2 completion. Actual nonqualified inputs remain denied; all current plan outputs subject to protected origin and review."
+}

@@ -2504,6 +2504,13 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         target_path_fits=audit.get('conditional_cash',{}).get('meets_target') is True
     if recovery_set['status']=='HOLD_INVALID_RECEIPT_RECOVERY_SET':
         status='HOLD_RECEIPT_RECOVERY_SET'
+    # A diagnostic purpose describes the path, not the disposition of a
+    # current review. Recovery must not replace a contradicting or unresolved
+    # local review with advice to continue a pilot/reconstruct the plan.
+    # Preserve the exact named review hold (and its unverified claims).
+    elif route['status'] in ('HOLD_CONTRADICTION_REVISE_OR_STOP',
+                             'HOLD_DECISIVE_EVIDENCE_REQUIRED'):
+        status=route['status']
     elif target['review_purpose']=='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED':
         status='HOLD_POST_PROOF_RECONSTRUCTION_REQUIRED'
     elif target['review_purpose']!='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY':
@@ -2521,6 +2528,8 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
     else:
         status='INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY'
     actions={
+        'HOLD_CONTRADICTION_REVISE_OR_STOP':route['next_action'],
+        'HOLD_DECISIVE_EVIDENCE_REQUIRED':route['next_action'],
         'HOLD_RECEIPT_RECOVERY_SET':'Recover the exact current protected address set; do not reuse stale or invalid receipt bindings.',
         'HOLD_NOT_WHOLE_PLAN_REVIEW':'Finish translation or missing objective-specific declarations; regenerate the current request.',
         'HOLD_POST_PROOF_RECONSTRUCTION_REQUIRED':'Independently verify bounded pilot evidence and actual remaining funding, demand and capacity. Reconstruct the current objective path and obtain separate authorization before scale; no current final fit review.',
