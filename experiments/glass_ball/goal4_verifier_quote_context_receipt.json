@@ -1,0 +1,322 @@
+{
+  "protocol": "goal4_verifier_quote_context_replay_v1",
+  "base_v5": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+  "base_v4": "35196ccd0796dddcffcc8027272ee06d26d2a843",
+  "source": {
+    "repo": "Peyday007/V5",
+    "run": 51680324762,
+    "artifact": 17809315724,
+    "calls_sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275"
+  },
+  "actual_replay_boundary": "Actual archived single-page raw extraction findings are mapped to controlled native verifier claim records; source bytes and quotes unchanged. Calls to the model are stubbed to return no answer after capturing the exact native prompt; no verifier verdict or commercial qualification is generated.",
+  "failure_register": {
+    "id": "G4-VERIFY-QUOTE-CONTEXT-12",
+    "cause": "verify selects page sentences by lexical scoring with finite budget; short or adjacent verbatim cited text may disappear from the independently fetched page presentation. Producer excerpt is separately supplied but cannot establish support. This can force avoidable failed verification or unsupported inference; actual live verification failure/latency not observed.",
+    "actual_cases": [
+      204,
+      425,
+      466,
+      468
+    ],
+    "status": "isolated replay verified; owner integration and independent review outstanding",
+    "regression": "73 actual output groups, 194 raw quotes, 148 normalized source matches; 144 shown before, 148 after. 46 nonmatches unchanged. No accepted verdict."
+  },
+  "exact_blobs": {
+    "before": "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+    "after": "13c8f4992b6b2bf3216188cfd29f20e344212401",
+    "new_test": "2ae469547f3ccf23d7c78f6cce5144a1dfd2fa5c",
+    "after_prior_coordination_patch": "c0335f6373c605bdd074b54a70b3ee8f7ae70733"
+  },
+  "sha256": {
+    "goal4_verifier_quote_context_handoff.patch": "dce30fbbd1bdf2fa5e70e4049eef4358f9153663564048bccfd8b55c3c04754d",
+    "goal4_verifier_quote_context_replay.cjs": "872ee834fae11ed848252d53bab849500325b0d549f71b0c0c03656f579b0590",
+    "red.json": "668d4d1a168181aa82c2d4daf05fdd3f8917bbf6f83f2b28e46c6376d2c44c49",
+    "green.json": "ddea6a109e149c7ca23f015884e489f8d6c31a8bc279bdd7fe3313e5921d8a7d",
+    "combined.json": "1eb6089c25e0d0655e231fd53c70d55813c95da4d592923ee7dcd13b1ae86b62",
+    "focused.log": "cdd028d56a0a9d47f5352026552ed596829b3e477bc78363e23edf10ab704c3c",
+    "forced-green.log": "3663ad49eaced16c9d2410f58e1049b7011f047afd7f6d960630d882f52311e0"
+  },
+  "paired_red": {
+    "mode": "red",
+    "classification": "actual captured source/extraction outputs; controlled mapping to native verifier, no model call or accepted verdict",
+    "source": "base/server/services/freeLane/worker.ts",
+    "sourceSha256": "63f18bb2b385ec64fca5d8895205bab31eb5ebea500fafebc0ee561a2595152c",
+    "totals": {
+      "groups": 73,
+      "raw": 194,
+      "exact": 148,
+      "shown": 144,
+      "missing": 4,
+      "nonExact": 46,
+      "nonExactShown": 0,
+      "baseChars": 500070,
+      "pairedChars": 500070,
+      "addedChars": 0,
+      "changedGroups": 0,
+      "unchangedGroups": 73
+    },
+    "rows": [
+      {
+        "line": 204,
+        "url": "https://homeguide.com/costs/burst-pipe-repair-cost",
+        "sourceSha": "4c1d0cc30f708297281c036fa7f8f1bf985b691ec0dee7c1a4e9c4d55a48220d",
+        "baseChars": 6970,
+        "pairedChars": 6970,
+        "addedChars": 0,
+        "quotes": [
+          {
+            "quote": "Never pay for repairs upfront. Instead, work out a payment plan for work completed.",
+            "shown": false,
+            "claim": "common deposit or invoicing practice for emergency plumbing jobs"
+          }
+        ]
+      },
+      {
+        "line": 425,
+        "url": "https://www.servicetitan.com/licensing/septic/alabama",
+        "sourceSha": "366e93980355140fde37a1a654cbb6d96f7d12e7674fc88fbaed30d92ccb2f21",
+        "baseChars": 6993,
+        "pairedChars": 6993,
+        "addedChars": 0,
+        "quotes": [
+          {
+            "quote": "Yes, and it is required at every level. Alabama licenses everyone who installs, services, pumps, or manufactures onsite wastewater systems.",
+            "shown": false,
+            "claim": "license required to operate a septic‑pumping business in Alabama"
+          }
+        ]
+      },
+      {
+        "line": 466,
+        "url": "https://fieldedge.com/blog/hvac-profit-margins/",
+        "sourceSha": "66c6137b2780b8d86bf6ecb85ede0a2390032ac97b2218dcc09475f3e9b7564b",
+        "baseChars": 6955,
+        "pairedChars": 6955,
+        "addedChars": 0,
+        "quotes": [
+          {
+            "quote": "Pro Tip! Mark up your HVAC materials and parts by 25–50% .",
+            "shown": false,
+            "claim": "material markup percentage"
+          }
+        ]
+      },
+      {
+        "line": 468,
+        "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+        "sourceSha": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+        "baseChars": 6960,
+        "pairedChars": 6960,
+        "addedChars": 0,
+        "quotes": [
+          {
+            "quote": "ABC dry chemical $40 – $70 Most common and versatile extinguisher used on these types of fires:",
+            "shown": false,
+            "claim": "average price charged per 5‑lb ABC fire extinguisher inspection"
+          }
+        ]
+      }
+    ],
+    "controls": {
+      "differentSource": true,
+      "unreadable": true,
+      "staleRevision": true,
+      "allRawAddedSpans": true,
+      "originalSelectionRetained": true
+    }
+  },
+  "paired_green": {
+    "mode": "green",
+    "classification": "actual captured source/extraction outputs; controlled mapping to native verifier, no model call or accepted verdict",
+    "source": "patched/server/services/freeLane/worker.ts",
+    "sourceSha256": "2436e95088443620a8c0b992e5103e6cbf6707d812d268a55985fbdf50c27f50",
+    "totals": {
+      "groups": 73,
+      "raw": 194,
+      "exact": 148,
+      "shown": 148,
+      "missing": 0,
+      "nonExact": 46,
+      "nonExactShown": 0,
+      "baseChars": 500070,
+      "pairedChars": 502001,
+      "addedChars": 1931,
+      "changedGroups": 4,
+      "unchangedGroups": 69
+    },
+    "rows": [
+      {
+        "line": 204,
+        "url": "https://homeguide.com/costs/burst-pipe-repair-cost",
+        "sourceSha": "4c1d0cc30f708297281c036fa7f8f1bf985b691ec0dee7c1a4e9c4d55a48220d",
+        "baseChars": 6970,
+        "pairedChars": 7442,
+        "addedChars": 472,
+        "quotes": [
+          {
+            "quote": "Never pay for repairs upfront. Instead, work out a payment plan for work completed.",
+            "shown": true,
+            "claim": "common deposit or invoicing practice for emergency plumbing jobs"
+          }
+        ]
+      },
+      {
+        "line": 425,
+        "url": "https://www.servicetitan.com/licensing/septic/alabama",
+        "sourceSha": "366e93980355140fde37a1a654cbb6d96f7d12e7674fc88fbaed30d92ccb2f21",
+        "baseChars": 6993,
+        "pairedChars": 7521,
+        "addedChars": 528,
+        "quotes": [
+          {
+            "quote": "Yes, and it is required at every level. Alabama licenses everyone who installs, services, pumps, or manufactures onsite wastewater systems.",
+            "shown": true,
+            "claim": "license required to operate a septic‑pumping business in Alabama"
+          }
+        ]
+      },
+      {
+        "line": 466,
+        "url": "https://fieldedge.com/blog/hvac-profit-margins/",
+        "sourceSha": "66c6137b2780b8d86bf6ecb85ede0a2390032ac97b2218dcc09475f3e9b7564b",
+        "baseChars": 6955,
+        "pairedChars": 7402,
+        "addedChars": 447,
+        "quotes": [
+          {
+            "quote": "Pro Tip! Mark up your HVAC materials and parts by 25–50% .",
+            "shown": true,
+            "claim": "material markup percentage"
+          }
+        ]
+      },
+      {
+        "line": 468,
+        "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+        "sourceSha": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+        "baseChars": 6960,
+        "pairedChars": 7444,
+        "addedChars": 484,
+        "quotes": [
+          {
+            "quote": "ABC dry chemical $40 – $70 Most common and versatile extinguisher used on these types of fires:",
+            "shown": true,
+            "claim": "average price charged per 5‑lb ABC fire extinguisher inspection"
+          }
+        ]
+      }
+    ],
+    "controls": {
+      "differentSource": true,
+      "unreadable": true,
+      "staleRevision": true,
+      "allRawAddedSpans": true,
+      "originalSelectionRetained": true
+    }
+  },
+  "combined_green": {
+    "mode": "green",
+    "classification": "actual captured source/extraction outputs; controlled mapping to native verifier, no model call or accepted verdict",
+    "source": "combined-check/server/services/freeLane/worker.ts",
+    "sourceSha256": "d1da345390eaf220e394e7b961a96e14ab0ebc0d29fe54970e6a9a8201c98a36",
+    "totals": {
+      "groups": 73,
+      "raw": 194,
+      "exact": 148,
+      "shown": 148,
+      "missing": 0,
+      "nonExact": 46,
+      "nonExactShown": 0,
+      "baseChars": 500070,
+      "pairedChars": 502001,
+      "addedChars": 1931,
+      "changedGroups": 4,
+      "unchangedGroups": 69
+    },
+    "rows": [
+      {
+        "line": 204,
+        "url": "https://homeguide.com/costs/burst-pipe-repair-cost",
+        "sourceSha": "4c1d0cc30f708297281c036fa7f8f1bf985b691ec0dee7c1a4e9c4d55a48220d",
+        "baseChars": 6970,
+        "pairedChars": 7442,
+        "addedChars": 472,
+        "quotes": [
+          {
+            "quote": "Never pay for repairs upfront. Instead, work out a payment plan for work completed.",
+            "shown": true,
+            "claim": "common deposit or invoicing practice for emergency plumbing jobs"
+          }
+        ]
+      },
+      {
+        "line": 425,
+        "url": "https://www.servicetitan.com/licensing/septic/alabama",
+        "sourceSha": "366e93980355140fde37a1a654cbb6d96f7d12e7674fc88fbaed30d92ccb2f21",
+        "baseChars": 6993,
+        "pairedChars": 7521,
+        "addedChars": 528,
+        "quotes": [
+          {
+            "quote": "Yes, and it is required at every level. Alabama licenses everyone who installs, services, pumps, or manufactures onsite wastewater systems.",
+            "shown": true,
+            "claim": "license required to operate a septic‑pumping business in Alabama"
+          }
+        ]
+      },
+      {
+        "line": 466,
+        "url": "https://fieldedge.com/blog/hvac-profit-margins/",
+        "sourceSha": "66c6137b2780b8d86bf6ecb85ede0a2390032ac97b2218dcc09475f3e9b7564b",
+        "baseChars": 6955,
+        "pairedChars": 7402,
+        "addedChars": 447,
+        "quotes": [
+          {
+            "quote": "Pro Tip! Mark up your HVAC materials and parts by 25–50% .",
+            "shown": true,
+            "claim": "material markup percentage"
+          }
+        ]
+      },
+      {
+        "line": 468,
+        "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+        "sourceSha": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+        "baseChars": 6960,
+        "pairedChars": 7444,
+        "addedChars": 484,
+        "quotes": [
+          {
+            "quote": "ABC dry chemical $40 – $70 Most common and versatile extinguisher used on these types of fires:",
+            "shown": true,
+            "claim": "average price charged per 5‑lb ABC fire extinguisher inspection"
+          }
+        ]
+      }
+    ],
+    "controls": {
+      "differentSource": true,
+      "unreadable": true,
+      "staleRevision": true,
+      "allRawAddedSpans": true,
+      "originalSelectionRetained": true
+    }
+  },
+  "controls": [
+    "forced green against exact base exit 1 (missing four quotes)",
+    "four exact source spans recovered, all former selection bytes preserved",
+    "each added span is a substring of exact fetched bytes; no added support for absent quotes",
+    "cross-source, unreadable, controlled changed-revision controls",
+    "four focused Vitest cases executed against exact AST pure helper projection; no full worker import, DB, provider or live verification",
+    "git apply --check and exact byte parity standalone; applies after prior coordination patch and reproduces green metrics"
+  ],
+  "limits": [
+    "added 1931 characters across 73 groups (0.386% of previous selected source text), not model token/time/cost proof",
+    "actual 4 raw findings do not establish applicability, e.g. fire extinguisher type does not establish specific size or buyer, and homeowner payment advice is not evidence of buyer payment terms",
+    "native verification quality/transport fitness and real independent acceptance require owner test/review",
+    "bounded cap 2000 additional characters per URL, 600 characters max quoted excerpt, source read cap unchanged; some quotes not locatable or too long may remain unresolved",
+    "no real source refetch, paid model request, financial action, release, independent review or qualified candidate"
+  ],
+  "next": "Supervisor owns protected f17ecc7d deployment and distinct standing follow-up readback for named demand gap. Do not dispatch a duplicate; consume actual gap/result and independently verify. Optional source context handoff to native source owner, not gate delaying critical path."
+}

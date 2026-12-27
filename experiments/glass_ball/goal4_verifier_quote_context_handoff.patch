@@ -1,0 +1,121 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index 6ae2e8a..13c8f49 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -2366,6 +2366,52 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+   return ok;
+ }
+ 
++/**
++ * Keep the existing independently fetched selection, plus bounded verbatim
++ * context for a cited quote that the lexical selector omitted. A quote is
++ * never evidence merely because the producer supplied it: locate it against
++ * the actual fetched bytes using the same whitespace/typography matcher.
++ * The verifier still judges claim meaning, scope and sufficiency.
++ */
++export function verificationPageText(text: string, citing: readonly Record<string, unknown>[]): string {
++  const focus = citing.map((claim) => `${String(claim['claim'] ?? '')} ${String(claim['evidenceExcerpt'] ?? '')}`).join(' ');
++  const selected = pageSentences(text, focus).join('\n');
++  const extra: string[] = [];
++  const separator = '\n\n--- additional non-adjacent context from this same fetched URL ---\n';
++  const budget = 2_000;
++  let added = 0;
++  for (const claim of citing) {
++    const excerpt = claim['evidenceExcerpt'];
++    if (typeof excerpt !== 'string' || excerpt.length > 600 || quotedIn(excerpt, selected) ||
++        extra.some((span) => quotedIn(excerpt, span)) || !quotedIn(excerpt, text)) continue;
++
++    // Find the first end, then the last start, that still contains the
++    // exact normalized quote. Add real neighboring bytes, not producer text.
++    let lo = 0;
++    let hi = text.length;
++    while (lo < hi) {
++      const mid = Math.floor((lo + hi) / 2);
++      if (quotedIn(excerpt, text.slice(0, mid))) hi = mid;
++      else lo = mid + 1;
++    }
++    const end = lo;
++    lo = 0;
++    hi = end;
++    while (lo < hi) {
++      const mid = Math.ceil((lo + hi) / 2);
++      if (quotedIn(excerpt, text.slice(mid, end))) lo = mid;
++      else hi = mid - 1;
++    }
++    const span = text.slice(Math.max(0, lo - 160), Math.min(text.length, end + 160));
++    // Recheck the final raw substring rather than relying on binary search
++    // for unusual Unicode normalization boundaries.
++    if (!quotedIn(excerpt, span) || added + separator.length + span.length > budget) continue;
++    extra.push(span);
++    added += separator.length + span.length;
++  }
++  return selected + extra.map((span) => separator + span).join('');
++}
++
+ async function verify(ctx: Ctx, assignment: Record<string, unknown>): Promise<boolean> {
+   const claims = (assignment['claimsToVerify'] as Record<string, unknown>[] | null) ?? [];
+   if (claims.length === 0) return false;
+@@ -2383,8 +2429,7 @@ async function verify(ctx: Ctx, assignment: Record<string, unknown>): Promise<bo
+       // The sentences that bear on the claims citing this page, verbatim: a cited passage past the page's
+       // first 7 000 characters (where its menus end) is in front of the verifier, not cut off before it.
+       const citing = claims.filter((claim) => claim['sourceUrl'] === url);
+-      const focus = citing.map((claim) => `${String(claim['claim'] ?? '')} ${String(claim['evidenceExcerpt'] ?? '')}`).join(' ');
+-      pages.set(url, pageSentences(page.text.slice(0, PAGE_READ_CHARS), focus).join('\n'));
++      pages.set(url, verificationPageText(page.text.slice(0, PAGE_READ_CHARS), citing));
+     }
+   }
+   // Kept in the claims' own order for the prompt.
+diff --git a/tests/freeLaneVerificationPageText.test.ts b/tests/freeLaneVerificationPageText.test.ts
+new file mode 100644
+index 0000000..2ae4695
+--- /dev/null
++++ b/tests/freeLaneVerificationPageText.test.ts
+@@ -0,0 +1,48 @@
++import { expect, it } from 'vitest';
++import { pageSentences, quotedIn, verificationPageText } from '../server/services/freeLane/worker.ts';
++
++const sep = '\n\n--- additional non-adjacent context from this same fetched URL ---\n';
++const claim = (evidenceExcerpt: string) => ({ claim: 'payment policy and terms', evidenceExcerpt });
++const source = 'The offer applies to retail customers only.\nNo upfront payment\nPayment is due after completion of the work.';
++
++it('retains the original selection and gives the verifier exact missing context', () => {
++  const cites = [claim('No upfront payment')];
++  const base = pageSentences(source, 'payment policy and terms No upfront payment').join('\n');
++  expect(quotedIn('No upfront payment', base)).toBe(false);
++  const parts = verificationPageText(source, cites).split(sep);
++  expect(parts[0]).toBe(base);
++  expect(parts[1]).toBe(source);
++  expect(parts[1]).toContain('retail customers only'); // keep counterevidence with the quote
++});
++
++it('never fabricates a source match for changed or cross-source evidence', () => {
++  const cites = [claim('No upfront payment')];
++  const changed = source.replace('No upfront payment', 'Payment required');
++  expect(verificationPageText(changed, cites)).toBe(pageSentences(changed, 'payment policy and terms No upfront payment').join('\n'));
++  expect(quotedIn('No upfront payment', verificationPageText(changed, cites))).toBe(false);
++});
++
++it('uses the fetched spelling and adds a duplicate cited quote only once', () => {
++  const text = source.replace('No upfront payment', 'No upfront\u00a0payment');
++  const cites = [claim('No upfront payment'), claim('No upfront payment')];
++  const result = verificationPageText(text, cites).split(sep);
++  expect(result).toHaveLength(2);
++  expect(result[1]).toContain('No upfront\u00a0payment');
++  expect(quotedIn('No upfront payment', result[1]!)).toBe(true);
++});
++
++it('bounds extra context, retains every prior selected byte, and only adds raw substrings', () => {
++  const excerpts = Array.from({ length: 20 }, (_, i) => `Terms marker ${String.fromCharCode(65 + i)}X`);
++  const text = excerpts.map((q, i) => `${('The actual contract terms must be independently verified for applicability.\n').repeat(7)}${q}\n${('A separate clause is not necessarily applicable to this circumstance.\n').repeat(7)}${i}.`).join('\n');
++  const cites = excerpts.map(claim);
++  const focus = cites.map(c => `${c.claim} ${c.evidenceExcerpt}`).join(' ');
++  const base = pageSentences(text, focus).join('\n');
++  const selected = verificationPageText(text, cites);
++  expect(selected.startsWith(base)).toBe(true);
++  expect(selected.length - base.length).toBeLessThanOrEqual(2000);
++  expect(selected.length).toBeGreaterThan(base.length);
++  const parts = selected.split(sep).slice(1);
++  expect(parts.length).toBeGreaterThan(0);
++  expect(parts.length).toBeLessThan(excerpts.length);
++  for (const part of parts) expect(text.includes(part)).toBe(true);
++});
