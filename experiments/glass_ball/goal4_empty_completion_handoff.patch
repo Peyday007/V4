@@ -1,0 +1,271 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index 4c822a6..108add9 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -48,7 +48,7 @@ import { auditAdmission } from '../research/auditAdmission.ts';
+ import { liveGoalWorkItemClause } from '../goals/goalWork.ts';
+ import { laneFitFailure } from '../research/gate.ts';
+ import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing } from '../sources/discover.ts';
+-import { httpCompleter, laneConfig, servedRoute, type Completer, type LaneConfig } from '../cheap/lane.ts';
++import { httpCompleter, laneConfig, servedRoute, type Completer, type CompletionMetadata, type LaneConfig } from '../cheap/lane.ts';
+ import { concreteReportedModel } from '../cheap/reportedModel.ts';
+ import { answeredBy, isRunpodSlot, runpodBreakerOpen, runpodCallWindow, runpodPaused } from '../cheap/runpod.ts';
+ import type { SourceFetch } from '../sources/fetchForWorker.ts';
+@@ -1031,13 +1031,36 @@ export function hostClass(url: string): 'official' | 'reference' | 'commercial'
+  * words the next ask from that reason. Either way a reply costs at most the two
+  * calls `ask` makes; a shape miss is not a reason for the caller to ask again.
+  */
++type StandingResearchPhase = 'standing source discovery' | 'standing claims extraction';
++type StandingCompletionAttempt = {
++  phase: StandingResearchPhase;
++  askAttempt: number;
++  result: 'empty' | 'nonempty' | 'thrown';
++  metadata?: CompletionMetadata;
++};
++const MAX_STANDING_COMPLETION_TRACE = 12;
++
++/** Keep only bounded adapter-reported metadata, never content or an error message. */
++function boundedCompletionMetadata(value: CompletionMetadata): CompletionMetadata | undefined {
++  if (!value || !Number.isSafeInteger(value.maxTokens) || value.maxTokens < 1) return undefined;
++  const result: CompletionMetadata = { maxTokens: value.maxTokens };
++  if (value.finishReason === 'stop' || value.finishReason === 'length' || value.finishReason === 'content_filter' ||
++      value.finishReason === 'tool_calls' || value.finishReason === 'function_call') result.finishReason = value.finishReason;
++  if (typeof value.completionTokens === 'number' && Number.isSafeInteger(value.completionTokens) && value.completionTokens >= 0) {
++    result.completionTokens = value.completionTokens;
++  }
++  return result;
++}
++
+ interface AskOptions {
+   json?: boolean;
+-  standingResearchPhase?: 'standing source discovery' | 'standing claims extraction';
++  standingResearchPhase?: StandingResearchPhase;
++  onStandingAttempt?: (attempt: StandingCompletionAttempt) => void;
+   shape?: { miss: (parsed: Record<string, unknown>) => string | null; repair: (why: string) => string };
+ }
+ 
+-async function ask(
++/** Exported for bounded, no-network transport regression tests. */
++export async function ask(
+   completer: Completer,
+   config: LaneConfig,
+   model: string,
+@@ -1048,9 +1071,31 @@ async function ask(
+   let asked = prompt;
+   for (let attempt = 0; attempt < 2; attempt += 1) {
+     let text = '';
++    const phase = options.standingResearchPhase;
++    const record = phase && options.onStandingAttempt;
++    let metadata: CompletionMetadata | undefined;
++    let callbacks = 0;
++    const observe = (result: StandingCompletionAttempt['result']) => {
++      if (record && phase) {
++        try {
++          record({ phase, askAttempt: attempt + 1, result, ...(metadata ? { metadata } : {}) });
++        } catch {
++          // Telemetry must not change the answer, retry, or authority decision.
++        }
++      }
++    };
+     try {
+-      text = await completer({ ...config, timeoutMs: 180_000 }, model, SYSTEM, asked, { maxTokens: 8000, ...(options.json ? { json: true } : {}) });
++      text = await completer({ ...config, timeoutMs: 180_000 }, model, SYSTEM, asked, {
++        maxTokens: 8000, ...(options.json ? { json: true } : {}),
++        ...(record ? { onCompletionMetadata: (value: CompletionMetadata) => {
++          // Multiple adapter callbacks cannot be attributed to one particular
++          // response. Leave metadata unknown rather than silently taking the last.
++          callbacks += 1;
++          metadata = callbacks === 1 ? boundedCompletionMetadata(value) : undefined;
++        } } : {}),
++      });
+     } catch (error) {
++      observe('thrown');
+       const message = String((error as { message?: unknown } | null | undefined)?.message ?? error);
+       // On the GPU slot the error that reaches here is the fallback's: the GPU's
+       // own failure was swallowed when the call fell back. When the GPU's own
+@@ -1075,6 +1120,7 @@ async function ask(
+       onFail(failure);
+       continue;
+     }
++    observe(text.trim() === '' ? 'empty' : 'nonempty');
+     const parsed = firstJson(text);
+     if (parsed) {
+       // A reply that parsed in the wrong shape spends this loop's next attempt,
+@@ -1556,6 +1602,8 @@ interface Ctx {
+   searchStarved?: boolean;
+   /** What the item used while it ran (itemMeter.ts); recorded on its `FREE_LANE_ITEM` row. */
+   usage?: ItemUsage;
++  /** Bounded standing completion diagnostics, scoped to this lease/item. */
++  standingCompletion?: { total: number; calls: Array<StandingCompletionAttempt & { itemCallOrdinal: number }> };
+   /**
+    * The model this item's calls are asked of, when it is not the worker's own
+    * slot: a check rerouted to the lane's alternate model (`checkingRoute`).
+@@ -1768,6 +1816,20 @@ export function meteredIo(
+   };
+ }
+ 
++/** The phase is explicit; internal metrics do not alter any retry or gate. */
++function standingAskOptions(ctx: Ctx, phase: StandingResearchPhase): AskOptions {
++  return {
++    standingResearchPhase: phase,
++    onStandingAttempt: (attempt) => {
++      const trace = ctx.standingCompletion ??= { total: 0, calls: [] };
++      trace.total += 1;
++      if (trace.calls.length < MAX_STANDING_COMPLETION_TRACE) {
++        trace.calls.push({ ...attempt, itemCallOrdinal: ctx.usage?.modelCalls ?? trace.total });
++      }
++    },
++  };
++}
++
+ /** `ask` for one item, recording why on the item when the model gives nothing usable. */
+ async function askFor(ctx: Ctx, prompt: string, options: AskOptions = {}): Promise<Record<string, unknown> | null> {
+   return ask(
+@@ -2064,7 +2126,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+       standingDiscoveryOutage = providerOwnCause(why) === 'provider availability';
+       if (standingDiscoveryOutage || why.includes('(standing source discovery;')) ctx.why = why;
+     } : undefined,
+-    standing ? { standingResearchPhase: 'standing source discovery' } : undefined,
++    standing ? standingAskOptions(ctx, 'standing source discovery') : undefined,
+   );
+   const urlsOf = (answer: Record<string, unknown> | null): string[] =>
+     Array.isArray(answer?.['urls']) ? (answer!['urls'] as unknown[]).filter((u): u is string => typeof u === 'string') : [];
+@@ -2147,7 +2209,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+         'terms pages and stable pages of trade bodies and regulators that report on it over guessed deep links, and never a ' +
+         'home, about, contact, login or search page or an unrelated statistics table, which states no fact about the question. ' +
+         'Reply as {"urls":["https://..."]}.',
+-      standing ? { standingResearchPhase: 'standing source discovery' } : undefined,
++      standing ? standingAskOptions(ctx, 'standing source discovery') : undefined,
+     );
+     await open(keep(urlsOf(retry)));
+   } else if (readable.length >= 2 && ctx.usage) {
+@@ -2188,7 +2250,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     JSON.stringify(lanes.map((l) => l.id)) +
+     '; state geography/timeframe limits inside the claim. Include no claim the sources do not support. ' +
+     `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(claimSchema)}`;
+-  const answer = await askFor(ctx, prompt, standing ? { standingResearchPhase: 'standing claims extraction' } : undefined);
++  const answer = await askFor(ctx, prompt, standing ? standingAskOptions(ctx, 'standing claims extraction') : undefined);
+   const laneIds = new Set(lanes.map((l) => l.id));
+   const onlyLane = laneIds.size === 1 ? [...laneIds][0]! : null;
+   /*
+@@ -4739,6 +4801,7 @@ async function takeOneWith(
+       ...(servedBy.size > 0 ? { servedBy: [...servedBy] } : {}),
+       ...(reportedModels.size > 0 ? { reportedModels: [...reportedModels] } : {}),
+       ...(ctx.discovery ? { discovery: ctx.discovery } : {}),
++      ...(ctx.standingCompletion ? { standingCompletion: ctx.standingCompletion } : {}),
+       ...(standingProducerRoute ? { standingProducerRoute: { ...standingProducerRoute, leaseGeneration: one.leaseGeneration } } : {}),
+     },
+   });
+diff --git a/scripts/step10.ts b/scripts/step10.ts
+index 7d7865d..4e69ce3 100644
+--- a/scripts/step10.ts
++++ b/scripts/step10.ts
+@@ -808,6 +808,39 @@ async function measureBins(ids: string[]): Promise<void> {
+   );
+ }
+ 
++/** Full trace exposes only the allowlisted, bounded standing completion facts. */
++function standingCompletionSummary(value: unknown): unknown {
++  const obj = (v: unknown): Record<string, unknown> | null =>
++    v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : null;
++  const integer = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
++  const trace = obj(value);
++  if (!trace || !integer(trace.total) || !Array.isArray(trace.calls) ||
++      trace.calls.length < 1 || trace.calls.length > 12 || trace.total < trace.calls.length) return undefined;
++  const calls: Record<string, unknown>[] = [];
++  let lastOrdinal = 0;
++  for (const raw of trace.calls) {
++    const call = obj(raw);
++    if (!call || (call.phase !== 'standing source discovery' && call.phase !== 'standing claims extraction') ||
++        (call.askAttempt !== 1 && call.askAttempt !== 2) || !integer(call.itemCallOrdinal) ||
++        call.itemCallOrdinal <= lastOrdinal || (call.result !== 'empty' && call.result !== 'nonempty' &&
++        call.result !== 'thrown')) return undefined;
++    lastOrdinal = call.itemCallOrdinal;
++    const safe: Record<string, unknown> = {
++      phase: call.phase, askAttempt: call.askAttempt, result: call.result, itemCallOrdinal: lastOrdinal,
++    };
++    const meta = obj(call.metadata);
++    if (meta && integer(meta.maxTokens) && meta.maxTokens > 0) {
++      const metadata: Record<string, unknown> = { maxTokens: meta.maxTokens };
++      if (meta.finishReason === 'stop' || meta.finishReason === 'length' || meta.finishReason === 'content_filter' ||
++          meta.finishReason === 'tool_calls' || meta.finishReason === 'function_call') metadata.finishReason = meta.finishReason;
++      if (integer(meta.completionTokens) && meta.completionTokens >= 0) metadata.completionTokens = meta.completionTokens;
++      safe.metadata = metadata;
++    }
++    calls.push(safe);
++  }
++  return { total: trace.total, calls };
++}
++
+ async function main(): Promise<void> {
+   await initDatabase();
+   // The store, opened explicitly. `getStorage()` falls back to a local provider
+@@ -2655,6 +2688,10 @@ async function main(): Promise<void> {
+       if (arg(1) === 'full' && event.eventType === 'FREE_LANE_ITEM' && event.measures['standingProducerRoute']) {
+         console.log(`      standing producer ${event.workItemId ?? '—'} ${JSON.stringify(event.measures['standingProducerRoute'])}`);
+       }
++      if (arg(1) === 'full' && event.eventType === 'FREE_LANE_ITEM') {
++        const completion = standingCompletionSummary(event.measures['standingCompletion']);
++        if (completion) console.log(`      standing completion ${event.workItemId ?? '—'} ${JSON.stringify(completion)}`);
++      }
+     }
+     console.log('');
+     console.log('  UNITS');
+diff --git a/tests/freeLaneStandingCompletion.test.ts b/tests/freeLaneStandingCompletion.test.ts
+new file mode 100644
+index 0000000..1080966
+--- /dev/null
++++ b/tests/freeLaneStandingCompletion.test.ts
+@@ -0,0 +1,52 @@
++import { describe, expect, it } from 'vitest';
++import { ask, chargedFailureDetail, classifyItemFailure, refundedReleasesSoFar, refundsFailure } from '../server/services/freeLane/worker.ts';
++import type { Completer, LaneConfig } from '../server/services/cheap/lane.ts';
++
++const config: LaneConfig = { url: 'http://unused.invalid', key: null, models: ['groq/openai/gpt-oss-120b'], dailyBudget: 1, timeoutMs: 1000 };
++const model = config.models[0]!;
++const phase = 'standing claims extraction' as const;
++
++describe('standing completion facts (controlled transport; no provider)', () => {
++  it('retains separate metadata for empty then valid, with exactly the old two attempts', async () => {
++    const seen: unknown[] = []; const failures: string[] = []; let calls = 0;
++    const transport: Completer = async (_c, _m, _s, _p, opts) => {
++      ++calls;
++      if (calls === 1) {
++        opts?.onCompletionMetadata?.({ maxTokens: 1500, finishReason: 'length', completionTokens: 1500 });
++        return '';
++      }
++      opts?.onCompletionMetadata?.({ maxTokens: 1500, finishReason: 'stop', completionTokens: 12 });
++      return '{"claims":[]}';
++    };
++    expect(await ask(transport, config, model, 'controlled', (why) => failures.push(why), { standingResearchPhase: phase, onStandingAttempt: (v) => seen.push(v) })).toEqual({ claims: [] });
++    expect(calls).toBe(2);
++    expect(failures).toEqual(['no JSON in a 0-character reply: empty']);
++    expect(seen).toEqual([
++      { phase, askAttempt: 1, result: 'empty', metadata: { maxTokens: 1500, finishReason: 'length', completionTokens: 1500 } },
++      { phase, askAttempt: 2, result: 'nonempty', metadata: { maxTokens: 1500, finishReason: 'stop', completionTokens: 12 } },
++    ]);
++  });
++
++  it('replays the actual gen9 terminal 0-character outcome without inventing metadata', async () => {
++    const seen: unknown[] = []; let why = ''; let calls = 0;
++    // Actual final empty text is known. The first response is a controlled matching empty,
++    // not a claim about the missing historical provider response.
++    const transport: Completer = async () => { ++calls; return ''; };
++    expect(await ask(transport, config, model, 'controlled', (v) => { why = v; }, { standingResearchPhase: phase, onStandingAttempt: (v) => seen.push(v) })).toBeNull();
++    expect(calls).toBe(2);
++    expect(chargedFailureDetail(model, 'RESEARCH_FRAGMENT', why)).toBe('free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_FRAGMENT [NO_JSON]: no JSON in a 0-character reply: empty');
++    const failure = classifyItemFailure({ ok: false, why, workType: 'RESEARCH_FRAGMENT', touched: false, webSearchRefusing: false, searchStarved: false });
++    expect(failure.providerFailure).toBe(false);
++    expect(refundsFailure({ ...failure, strikes: 1, releasesSoFar: refundedReleasesSoFar({ leaseGeneration: 9, attemptNumber: 2 }) })).toBe(false);
++    expect(seen).toEqual([{ phase, askAttempt: 1, result: 'empty' }, { phase, askAttempt: 2, result: 'empty' }]);
++  });
++
++  it('ordinary requests receive no metadata callback and diagnostic failures do not change answers', async () => {
++    const transport: Completer = async (_c, _m, _s, _p, opts) => {
++      expect(opts?.onCompletionMetadata).toBeUndefined();
++      return '{"ok":true}';
++    };
++    expect(await ask(transport, config, model, 'controlled', undefined, { onStandingAttempt: () => { throw new Error('not used'); } })).toEqual({ ok: true });
++    expect(await ask(async () => '{"ok":true}', config, model, 'controlled', undefined, { standingResearchPhase: phase, onStandingAttempt: () => { throw new Error('telemetry'); } })).toEqual({ ok: true });
++  });
++});

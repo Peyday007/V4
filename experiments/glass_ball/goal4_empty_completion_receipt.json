@@ -1,0 +1,28 @@
+{
+  "classification": "actual production closeout and read-only native trace log excerpts; no raw provider body or finish metadata; preceding empty attempts/phase unknown; worker/session labels redacted from trace",
+  "run": 52096526391,
+  "attempt": 2,
+  "job": 161094489954,
+  "traceRun": 52099897990,
+  "traceJob": 161098131481,
+  "serving": "c9ef5bacdaa8a999e709dc5483a6fdc7761880cb",
+  "workerBlob": "4c822a6be1ccf6c6c13b6db832fbf5d426eadc19",
+  "laneBlob": "423d0dce20bdd1e8cfbd3e353a0d4841e630e95c",
+  "observed": [
+    "2026-12-27T11:03:00.8435618Z SERVING_REVISION c9ef5bacdaa8a999e709dc5483a6fdc7761880cb",
+    "2026-12-27T11:03:07.9365965Z       RESEARCH_FRAGMENT wki_3360938f3d264e999d1b QUEUED attempt 0/2",
+    "2026-12-27T11:03:07.9386247Z       RESEARCH_FRAGMENT wki_061d073349934ca38b33 FAILED attempt 2/2 updated 2026-12-27T10:46:58.134Z — free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_FRAGMENT [NO_JSON]: no JSON in a 0-character reply: empty",
+    "2026-12-27T11:03:08.2893983Z       producer queue wki_3360938f3d264e999d1b QUEUED · queue ready yes · created 2026-12-27T10:46:59.795Z · available 2026-12-27T10:53:03.307Z",
+    "2026-12-27T11:03:08.2899225Z       producer lease wki_061d073349934ca38b33 item generation 9 · item heartbeat 2026-12-27T10:46:23.085Z expires —",
+    "2026-12-27T11:03:10.7896915Z   claims      4 stored, 0 accepted",
+    "2026-12-27T11:03:13.5716597Z SHA256 digest of uploaded artifact zip is 9a5a93cbae49aceea560f020f80b6a2e59656d149746f49337497df7e469c001"
+  ],
+  "trace": [
+    "2026-12-27T11:13:14.8365797Z     2026-12-27T10:46:59.859Z  FREE_LANE_ITEM           FAILED_RETRYABLE  model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "2026-12-27T11:13:14.8366525Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":9}",
+    "2026-12-27T11:13:14.8367268Z     2026-12-27T10:53:05.832Z  FREE_LANE_ITEM           RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "2026-12-27T11:13:14.8434770Z       standing producer wki_3360938f3d264e999d1b {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":1}",
+    "2026-12-27T11:13:14.8435623Z     2026-12-27T11:11:39.595Z  FREE_LANE_ITEM           RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "2026-12-27T11:13:14.8436352Z       standing producer wki_3360938f3d264e999d1b {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2}"
+  ]
+}
