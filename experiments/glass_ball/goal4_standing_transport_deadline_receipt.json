@@ -1,0 +1,453 @@
+{
+  "scope": "Actual historical job failure dimensions + controlled virtual transport latency using exact source functions. No provider calls, actual timing, real output recovery, or qualification proof.",
+  "production_commit": "2107797ca8fc15eafd0e559a47796ee72d0fe530",
+  "observed": {
+    "ref": "https://github.com/Peyday007/V5/actions/runs/51924053836/job/160537856729",
+    "rows": [
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)",
+        "occurred": "2026-12-16T04:31:21.623Z",
+        "category": "HTTP_429"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)",
+        "occurred": "2026-12-16T04:36:55.042Z",
+        "category": "HTTP_429"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T04:48:30.834Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)",
+        "occurred": "2026-12-16T04:50:55.353Z",
+        "category": "HTTP_429"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T05:20:48.722Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)",
+        "occurred": "2026-12-16T05:35:03.727Z",
+        "category": "HTTP_429"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T05:49:08.788Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T05:54:01.836Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T06:12:06.405Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T06:27:05.298Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)",
+        "occurred": "2026-12-16T06:32:01.499Z",
+        "category": "HTTP_429"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T06:38:37.813Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T06:57:58.040Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T06:59:26.117Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T07:11:51.354Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T07:24:03.845Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)",
+        "occurred": "2026-12-16T07:39:03.283Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)",
+        "occurred": "2026-12-16T07:58:58.901Z",
+        "category": "TIMEOUT"
+      },
+      {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 56ms) (standing claims extraction)",
+        "occurred": "2026-12-16T08:21:15.661Z",
+        "category": "HTTP_429"
+      }
+    ],
+    "counts": {
+      "HTTP_429": 6,
+      "TIMEOUT": 13
+    }
+  },
+  "source_blobs": {
+    "base/server/services/freeLane/worker.ts": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+    "proposed/server/services/freeLane/worker.ts": "d212e38a66d4c50b500a316f5e75be474daeb349",
+    "combined/server/services/freeLane/worker.ts": "36f4354d217fc978bf9ce1aea6cece3a37be7b3b",
+    "base/tests/gb2StandingClaimTurn.test.ts": "9a783026154d1c4adbe9bdbfe8257a05e259ce5e",
+    "proposed/tests/gb2StandingClaimTurn.test.ts": "987c4cf8bba436a20212229a7127ac30f072f88e"
+  },
+  "sha256": {
+    "goal4_standing_transport_deadline_handoff.patch": "c68459d5f773729bb4825aff82c268f7578f60f141dd911931e4c2156d0ce54f",
+    "goal4_standing_transport_deadline_replay.cjs": "3c3fe041b9e1571bdb5fa70455f06373551520fc440a9d6e99fe4e1960e9b040",
+    "red.json": "ffd544576b586a643596dcb1cf892260c2aed4573e1c54e2a8c23bad41ac4c47",
+    "green.json": "0ac7f3c3e8db17c13cf635a3e3c77c755f3d0a957e7b3f4c5028977b6a0a60f0",
+    "negative.log": "f1e3c94544b5c37a51455a166609633e2f7f45d3d7628c4844b1f2bb1913651d"
+  },
+  "tests": {
+    "red": {
+      "blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+      "mode": "red",
+      "actualObserved": {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)",
+        "occurred": "2026-12-16T07:58:58.901Z",
+        "category": "TIMEOUT"
+      },
+      "actualDimensions": [
+        43255,
+        8000,
+        30000,
+        30002
+      ],
+      "controlledOnly": true,
+      "delayed": {
+        "virtualMs": 45000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "immediate": {
+        "virtualMs": 10000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [],
+        "result": {
+          "claims": [
+            {
+              "claim": "controlled reply, not actual market evidence"
+            }
+          ]
+        }
+      },
+      "timeout": {
+        "virtualMs": 200000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "rate": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "size": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 43255 input characters; 8000 requested completion tokens before fitting)"
+        ],
+        "result": null
+      },
+      "nonfragment": {
+        "virtualMs": 45000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "denied": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 2,
+        "calls": [],
+        "failures": [
+          "model call failed [unclassified]: controlled grant lost",
+          "model call failed [unclassified]: controlled grant lost"
+        ],
+        "result": null
+      },
+      "wrong": {
+        "virtualMs": 0,
+        "route": "gpu",
+        "grants": 2,
+        "calls": [],
+        "failures": [
+          "model call failed [unclassified]: System commercial discovery requires a free model route.",
+          "model call failed [unclassified]: System commercial discovery requires a free model route."
+        ],
+        "result": null
+      }
+    },
+    "green": {
+      "blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+      "mode": "green",
+      "actualObserved": {
+        "line": "RELEASED_TRANSIENT model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)",
+        "occurred": "2026-12-16T07:58:58.901Z",
+        "category": "TIMEOUT"
+      },
+      "actualDimensions": [
+        43255,
+        8000,
+        30000,
+        30002
+      ],
+      "controlledOnly": true,
+      "delayed": {
+        "virtualMs": 45000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 180000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [],
+        "result": {
+          "claims": [
+            {
+              "claim": "controlled reply, not actual market evidence"
+            }
+          ]
+        }
+      },
+      "immediate": {
+        "virtualMs": 10000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 180000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [],
+        "result": {
+          "claims": [
+            {
+              "claim": "controlled reply, not actual market evidence"
+            }
+          ]
+        }
+      },
+      "timeout": {
+        "virtualMs": 200000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 180000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "rate": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 180000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "size": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 180000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 43255 input characters; 8000 requested completion tokens before fitting)"
+        ],
+        "result": null
+      },
+      "nonfragment": {
+        "virtualMs": 45000,
+        "route": "free",
+        "grants": 1,
+        "calls": [
+          {
+            "timeoutMs": 30000,
+            "model": "free",
+            "runpod": null,
+            "fallbackModel": null,
+            "requestChars": 43255,
+            "maxTokens": 8000
+          }
+        ],
+        "failures": [
+          "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+        ],
+        "result": null
+      },
+      "denied": {
+        "virtualMs": 0,
+        "route": "free",
+        "grants": 2,
+        "calls": [],
+        "failures": [
+          "model call failed [unclassified]: controlled grant lost",
+          "model call failed [unclassified]: controlled grant lost"
+        ],
+        "result": null
+      },
+      "wrong": {
+        "virtualMs": 0,
+        "route": "gpu",
+        "grants": 2,
+        "calls": [],
+        "failures": [
+          "model call failed [unclassified]: System commercial discovery requires a free model route.",
+          "model call failed [unclassified]: System commercial discovery requires a free model route."
+        ],
+        "result": null
+      }
+    },
+    "base_green_expectation_exit": 1,
+    "base_green_expectation_error": "existing intended caller deadline lost in transport adapter",
+    "immediate_output_unchanged": true,
+    "standalone_apply_reverse_exact": true,
+    "combined_source_wave_then_deadline_apply_check": true,
+    "typescript_transpile_errors": 0,
+    "full_v5_integration_test": "NOT_RUN; existing 413 integration regression updated in handoff; needs owner run with full V5 dependencies/DB setup"
+  },
+  "limitations": [
+    "Historical timeout failures do not prove responses would have finished within 180 seconds.",
+    "429, provider load, source occupancy and DB saturation remain separate constraints.",
+    "Longer bounded calls can worsen latency if stalled; no benefit estimate until real integrated telemetry.",
+    "No independent review; exact base patch not yet integrated."
+  ]
+}
