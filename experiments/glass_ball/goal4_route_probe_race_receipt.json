@@ -1,0 +1,773 @@
+{
+  "observed": {
+    "run": 52072521279,
+    "job": 161010385565,
+    "source": "df316686af5e309d0e364a48bd1140b64a2abe97",
+    "receipt": "57 FREE_LANE_ITEM entries projected on actual Step10 job from 2026-12-14 through 2026-12-27; no private worker/session IDs retained; item outcomes not all system capacity events.",
+    "rows": [
+      {
+        "at": "2026-12-14T19:43:42.954Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T19:50:04.473Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:01:03.606Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:24:39.689Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:51:39.035Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:26:39.324Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:48:43.265Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:01:37.069Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:12:04.391Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T22:23:15.718Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T22:40:15.252Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:13:28.220Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T23:22:17.753Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:27:46.003Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T00:10:59.340Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T03:57:08.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-15T04:20:40.666Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:19:11.130Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:38:54.972Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T01:47:21.791Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:01:21.568Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:08:10.216Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:29:18.376Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T03:20:45.215Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T03:31:01.729Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:04:35.289Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:16:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:26:39.613Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:31:21.623Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:36:55.042Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:48:30.834Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:50:55.353Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:20:48.722Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:35:03.727Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:49:08.788Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:54:01.836Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:12:06.405Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:27:05.298Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:32:01.499Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:38:37.813Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:57:58.040Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:59:26.117Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:04:22.619Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model auto/best-coding: the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl"
+      },
+      {
+        "at": "2026-12-16T07:11:51.354Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:24:03.845Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:39:03.283Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:58:58.901Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:21:15.661Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 56ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:29:02.620Z",
+        "outcome": "SUBMITTED",
+        "reason": "model auto/best-coding"
+      },
+      {
+        "at": "2026-12-16T08:30:44.146Z",
+        "outcome": "SUBMITTED",
+        "reason": "model groq/openai/gpt-oss-120b"
+      },
+      {
+        "at": "2026-12-16T08:46:16.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]"
+      },
+      {
+        "at": "2026-12-27T04:45:58.605Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T04:51:56.810Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)"
+      },
+      {
+        "at": "2026-12-27T05:04:25.543Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:14:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:19:07.396Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:33:44.659Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)"
+      }
+    ],
+    "sourceHashes": {
+      "server/services/freeLane/capacity.ts": "f5d5185e040fbe2c5f3a90a827e8252a880f53f1",
+      "server/services/freeLane/worker.ts": "d212e38a66d4c50b500a316f5e75be474daeb349",
+      "tests/freeLaneCapacity.test.ts": "32ef6944ae7de70625eca3da51205b8e9b466870"
+    }
+  },
+  "red": {
+    "mode": "red",
+    "sha256": "5e42055f80a8177760c42f8317b2d3fa350c8b9d7b1ccae536c64f7e02d4536b",
+    "seed": [
+      {
+        "at": "2026-12-14T19:43:42.954Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T19:50:04.473Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:01:03.606Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      }
+    ],
+    "due": "2026-12-14T20:06:03.606Z",
+    "cases": [
+      {
+        "name": "actual three 429s, two prechecked concurrent admissions at due cutoff",
+        "seen": [
+          null,
+          null
+        ],
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "selected alternate owns probe (controlled generic independent role)",
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "auto/best-coding",
+              "fragmentReserved": false,
+              "count": 0
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "auto/best-coding",
+              "fragmentReserved": false,
+              "count": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "healthy route still accepts both",
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"room\":false}",
+        "a": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "search cannot feed",
+              "witness": "SEARCH_CAPACITY"
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"roomHeld\":true}",
+        "a": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "search cannot feed",
+              "witness": "STANDING_ROOM_HELD"
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"admitted\":{\"ok\":false}}",
+        "a": {
+          "ok": false,
+          "calls": []
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "route became held while eligibility awaited",
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "normal five-minute due interval preserved"
+      }
+    ]
+  },
+  "green": {
+    "mode": "green",
+    "sha256": "46c59bf900cee3280b6c532b58d0d72f70f96b7b722b0830eec35a44e2236dcf",
+    "seed": [
+      {
+        "at": "2026-12-14T19:43:42.954Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T19:50:04.473Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:01:03.606Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      }
+    ],
+    "due": "2026-12-14T20:06:03.606Z",
+    "cases": [
+      {
+        "name": "actual three 429s, two prechecked concurrent admissions at due cutoff",
+        "seen": [
+          null,
+          null
+        ],
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        },
+        "b": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "model route failing (provider availability); another model takes the work until it is re-probed",
+              "witness": "ROUTE_HELD_OR_COOLING",
+              "route": "groq/openai/gpt-oss-120b"
+            }
+          ]
+        }
+      },
+      {
+        "name": "selected alternate owns probe (controlled generic independent role)",
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "auto/best-coding",
+              "fragmentReserved": false,
+              "count": 0
+            }
+          ]
+        },
+        "b": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "model route failing (provider availability); another model takes the work until it is re-probed",
+              "witness": "ROUTE_HELD_OR_COOLING",
+              "route": "auto/best-coding"
+            }
+          ]
+        }
+      },
+      {
+        "name": "healthy route still accepts both",
+        "a": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"room\":false}",
+        "a": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "search cannot feed",
+              "witness": "SEARCH_CAPACITY"
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"roomHeld\":true}",
+        "a": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "search cannot feed",
+              "witness": "STANDING_ROOM_HELD"
+            }
+          ]
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "refused before probe {\"admitted\":{\"ok\":false}}",
+        "a": {
+          "ok": false,
+          "calls": []
+        },
+        "b": {
+          "ok": true,
+          "calls": [
+            {
+              "pair": "groq/openai/gpt-oss-120b",
+              "workType": "RESEARCH_FRAGMENT"
+            },
+            {
+              "decision": {
+                "stage": "PASSED_ADMISSION"
+              },
+              "route": "groq/openai/gpt-oss-120b",
+              "fragmentReserved": true,
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "route became held while eligibility awaited",
+        "a": {
+          "ok": false,
+          "calls": [
+            {
+              "reason": "model route failing (provider availability); another model takes the work until it is re-probed",
+              "witness": "ROUTE_HELD_OR_COOLING",
+              "route": "groq/openai/gpt-oss-120b"
+            }
+          ]
+        }
+      },
+      {
+        "name": "normal five-minute due interval preserved"
+      }
+    ]
+  },
+  "scope": "Exact three real 429 reason/timestamps from actual packet receipt; hypothetical concurrent admissions and cutoffs controlled, not a claim of actual parallel probe calls; exact final admit block + real gate, other dependencies controlled. No model call, no authority change.",
+  "base": {
+    "commit": "c9ef5bacdaa8a999e709dc5483a6fdc7761880cb",
+    "worker_blob": "4c822a6be1ccf6c6c13b6db832fbf5d426eadc19",
+    "test_blob": "ef41315cdab61586dbff94203ee114d722a7dc99"
+  }
+}

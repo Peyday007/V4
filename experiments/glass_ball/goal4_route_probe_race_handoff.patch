@@ -1,0 +1,66 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -3734,11 +3734,15 @@
+ /**
+  * An item was admitted onto a held route that was due its re-probe: that item is
+  * the probe, and the next is held until it answers. A healthy route is untouched.
+- */
+-export function takeRouteProbe(model: string, now = Date.now()): void {
++ * Return false when another admission has already spent the probe (or a new
++ * failure held the route) since the earlier eligibility read.
++ */
++export function takeRouteProbe(model: string, now = Date.now()): boolean {
+   const state = routeHealth.get(model);
+-  if (!state || state.failures < ROUTE_FAILURE_LIMIT) return;
+-  if (now >= state.nextProbeAt) state.nextProbeAt = now + ROUTE_REPROBE_MS;
++  if (!state || state.failures < ROUTE_FAILURE_LIMIT) return true;
++  if (now < state.nextProbeAt) return false;
++  state.nextProbeAt = now + ROUTE_REPROBE_MS;
++  return true;
+ }
+ 
+ /**
+@@ -4325,10 +4329,17 @@
+         if (!fragmentAdmissible(fragmentsInFlight, fragmentSearchRoom(systemCommercial ? {} : undefined))) {
+           return refuse(SEARCH_CANNOT_FEED, 'SEARCH_CAPACITY');
+         }
++      }
++      // The earlier hold read preceded awaited rules, ownership and authority.
++      // Two slots can both have seen a due probe; spend it atomically here on
++      // the actual selected route before reserving any fragment or pair room.
++      if (!takeRouteProbe(route)) {
++        return refuse(routeHold(route) ?? 'model route re-probe already taken', 'ROUTE_HELD_OR_COOLING', route);
++      }
++      if (isFragment) {
+         fragmentSlot.held = true;
+         fragmentsInFlight += 1;
+       }
+-      takeRouteProbe(defaultRoute);
+       if (pairProbe) takePairProbe(defaultRoute, item.work_type);
+       observe({ stage: 'PASSED_ADMISSION' }, route);
+     }
+--- a/tests/program-ea512f54-repair-cap-16-3-3-route-breaker.test.ts
++++ b/tests/program-ea512f54-repair-cap-16-3-3-route-breaker.test.ts
+@@ -85,6 +85,22 @@
+     expect(recordRouteOutcome('brain-a', { ok: true }, at)).toBe(true); // 2 of 10 answered: no longer under one in five
+     expect(routeHold('brain-a', at)).toBeNull();
+     expect(routeWindowFailing('brain-a', at)).toBe(false);
++  });
++
++  it('only one admission spends a due route probe even if both saw it available before awaiting checks', () => {
++    const model = 'groq/openai/gpt-oss-120b';
++    // Actual Step10 run 52072521279: three recorded direct 429s.
++    const failures = ['2026-12-14T19:43:42.954Z', '2026-12-14T19:50:04.473Z', '2026-12-14T20:01:03.606Z'];
++    for (const timestamp of failures) recordRouteOutcome(model, { ok: false, why: LIMITED }, Date.parse(timestamp));
++    const due = Date.parse(failures[2]!) + REPROBE_MS;
++    expect(routeHold(model, due)).toBeNull();
++    expect(routeHold(model, due)).toBeNull(); // two slots read before either final admission
++    expect(takeRouteProbe(model, due)).toBe(true);
++    expect(takeRouteProbe(model, due)).toBe(false);
++    expect(routeHold(model, due)).toMatch(/provider availability/);
++    expect(takeRouteProbe('healthy-other-route', due)).toBe(true);
++    expect(takeRouteProbe('healthy-other-route', due)).toBe(true);
++    expect(takeRouteProbe(model, due + REPROBE_MS)).toBe(true);
+   });
+ 
+   it('forgets failures older than the window, so a recovered route is not held for its past', () => {
