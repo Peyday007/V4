@@ -226,7 +226,7 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
     records=validated[0]
     merged=_project_history(request,validated) if records else None
     current=merged["next_request"] if merged else request
-    work=build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
+    work=merged["workbench"] if merged else build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
     covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
     active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set();pending_observations=defaultdict(list)
     if merged:

@@ -513,7 +513,7 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     waves=normalize(waves)
     merged=merge_context(expanded,waves) if waves else None
     current=merged["next_request"] if merged else expanded
-    work=build(current);by_key={t.get("key"):t for t in work["tasks"]}
+    work=merged["workbench"] if merged else build(current);by_key={t.get("key"):t for t in work["tasks"]}
     results={}
     for cid,descriptor in checks.items():
         task=by_key[links[cid]] if cid in links else None

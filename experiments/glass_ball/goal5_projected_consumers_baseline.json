@@ -1,0 +1,486 @@
+[
+  {
+    "digest": "ed893e2cea9de4e58b84a7a0ec39e1eb89673700ad4265b6f59bf4cd1b914014",
+    "direct_builds": 4,
+    "label": [
+      "Fixture assigned equipment",
+      "no_history",
+      "single"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "14cd88e7175770e0eae9e0e230e002934a5290a25489939d08cf843f9fdfc044",
+    "direct_builds": 7,
+    "label": [
+      "Fixture assigned equipment",
+      "no_history",
+      "multi"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "3bd558c011285072a18aeb6b2e1e4b5df59e1288d5a079f6db1d52a7433bac06",
+    "direct_builds": 4,
+    "label": [
+      "Fixture assigned equipment",
+      "reviewed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "3fd4083da414bf18a56597837b844d3ca1fad5cc906704d0062263e883c671e2",
+    "direct_builds": 7,
+    "label": [
+      "Fixture assigned equipment",
+      "reviewed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "72ab344a4810be19a738120f5306f977e66feb7235a42429666f5aff38d23140",
+    "direct_builds": 4,
+    "label": [
+      "Fixture assigned equipment",
+      "failed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "eb893b114ccd3321e3e216b75bfc473d10fb470444a1141535c93191cc38ee14",
+    "direct_builds": 7,
+    "label": [
+      "Fixture assigned equipment",
+      "failed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "46eaec5c6e7007746e83765c19f7e13d4179d155fa48bdbdcf3a8f1e81e504ee",
+    "direct_builds": 4,
+    "label": [
+      "Fixture assigned equipment",
+      "captured",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "c9f0bdc7effe1b26a000340b64251f5ed17900352b5baacb04013e8c100dc815",
+    "direct_builds": 7,
+    "label": [
+      "Fixture assigned equipment",
+      "captured",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "1971e78c1cdd4abf7a5d349f74f2a73b8cd9c218ffc5e57be1f1a62d11098134",
+    "direct_builds": 4,
+    "label": [
+      "Fixture recurring document handling",
+      "no_history",
+      "single"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "b2d337a50d6308b8b21805db32aa13c59dca2244c1e6d8779b91ae8f088baca1",
+    "direct_builds": 7,
+    "label": [
+      "Fixture recurring document handling",
+      "no_history",
+      "multi"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "a570d8c85a65de465f732521fc590543f1af1fd30649781989a2cdb0567d1d1d",
+    "direct_builds": 4,
+    "label": [
+      "Fixture recurring document handling",
+      "reviewed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "1192d3dcdc035e130e8697ecaa3d0830bb7ac4aa16c2b86b000abcded21268f0",
+    "direct_builds": 7,
+    "label": [
+      "Fixture recurring document handling",
+      "reviewed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "1276533f25228a82527a32907e371122d4e0e07f83ad36b7c55ea97ca2a451bf",
+    "direct_builds": 4,
+    "label": [
+      "Fixture recurring document handling",
+      "failed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "faa023fbf29807f3fdbb98c2e2486923ee1ed5b1376a876873af48bba801163c",
+    "direct_builds": 7,
+    "label": [
+      "Fixture recurring document handling",
+      "failed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "6b047eaa6cca28160225cba5872be38ae6996145c7270f932c7fc96c65c04417",
+    "direct_builds": 4,
+    "label": [
+      "Fixture recurring document handling",
+      "captured",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "9c5606b597359a8be4061df36a538a982e76726448ecc149a2b575295b60eb90",
+    "direct_builds": 7,
+    "label": [
+      "Fixture recurring document handling",
+      "captured",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "49beacf6466f50e2a2e3e64336282598c20b2865c8f8194bca28338ac3f115b2",
+    "direct_builds": 4,
+    "label": [
+      "Fixture licensed digital delivery",
+      "no_history",
+      "single"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "518310e03a816a71d34e8c644495435f0f7e3aae1e4509953dd7413beecaa677",
+    "direct_builds": 7,
+    "label": [
+      "Fixture licensed digital delivery",
+      "no_history",
+      "multi"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "db9b2daaefc3dce4f3975fb082c555da669b7a87d622325c31a710bd5e9ee875",
+    "direct_builds": 4,
+    "label": [
+      "Fixture licensed digital delivery",
+      "reviewed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "baa1bf81379caf37d07657fe554ac2beb1c845de195d2cbf40a7bfdac2c546cd",
+    "direct_builds": 7,
+    "label": [
+      "Fixture licensed digital delivery",
+      "reviewed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "4aa719ec1fe2f438d01e4f848d3c1e8b2b61e4aa1492d0a955bc57a433c998bf",
+    "direct_builds": 4,
+    "label": [
+      "Fixture licensed digital delivery",
+      "failed",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "c54b31239c775d5c1813a0c35f7297c4a924db05c12d2f15c3748a7d1e5f71dc",
+    "direct_builds": 7,
+    "label": [
+      "Fixture licensed digital delivery",
+      "failed",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "72117fbe22f6188c12a99a93c40d71def8fda17f2e015f6bcb9a52d12439bb21",
+    "direct_builds": 4,
+    "label": [
+      "Fixture licensed digital delivery",
+      "captured",
+      "single"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "b5737cedf96629206768568296a261edab8d2dc305b9fc616afc347ef96f288b",
+    "direct_builds": 7,
+    "label": [
+      "Fixture licensed digital delivery",
+      "captured",
+      "multi"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "5e82b82c6653e343de5ed282a5647ede8b59bb0fb8f9751a5cee7c010fbe0736",
+    "direct_builds": 2,
+    "label": [
+      "scalar",
+      "no_history",
+      "gb1"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "484f82c61a0d634afec7857e3c2a4d6ec9c822632992604af4fc91d70acd36c5",
+    "direct_builds": 2,
+    "label": [
+      "scalar",
+      "reviewed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "b9ee8769fdb7e9feb26795dd8891ea3cce277191336ae328f0ced88d573d27a0",
+    "direct_builds": 2,
+    "label": [
+      "scalar",
+      "failed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "bf658495ceed22fbba483f2812ec7023759961b91afe2124415f980eeba323c4",
+    "direct_builds": 2,
+    "label": [
+      "scalar",
+      "captured",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "7e81fe54c16a894613e6d143d4c52a4250827ed29057666466984a916f06d4bc",
+    "direct_builds": 2,
+    "label": [
+      "scalar",
+      "deselected",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "7c592888360d010e249ab5213d28f29ac57ab41c27a77cfdb07082f7a15e1d20",
+    "direct_builds": 2,
+    "label": [
+      "translated",
+      "no_history",
+      "gb1"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "1398cadca791476eef54f39197402d5c252462c17a8fa321d5b13baf940bde1d",
+    "direct_builds": 2,
+    "label": [
+      "translated",
+      "reviewed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "929ae38b9927a65b0abf9d40cef6265782d34f75ee2a15f28335300d961d0d18",
+    "direct_builds": 2,
+    "label": [
+      "translated",
+      "failed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "61835d3960ecfe974fbae7c46bc9c7385ad571481ba6d676fdfd79cbdc3ad3f0",
+    "direct_builds": 2,
+    "label": [
+      "translated",
+      "captured",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "2a82e8d081aab53743689d8e846f9c0405c606b97a283ad0dffbe0bd4fa58156",
+    "direct_builds": 2,
+    "label": [
+      "translated",
+      "deselected",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "7bb0104ef3e662779b8f2d92962febb8794b2e7326e71c3f7b9b47fc7f28dd86",
+    "direct_builds": 2,
+    "label": [
+      "stage-fit",
+      "no_history",
+      "gb1"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "5c3568a18a90c062b6d4e7d0280e151ae29e8e6a525f8e96fcc1512f2b28a12e",
+    "direct_builds": 2,
+    "label": [
+      "stage-fit",
+      "reviewed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "f7927cdb43424bbb35bb45190d83a1a16df876088a94fbccd44cab16b4c1af85",
+    "direct_builds": 2,
+    "label": [
+      "stage-fit",
+      "failed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "5bdb5a61be0c8f4ab7381144fc153c82888b25d78eef1f7b8760b5e0d2129b18",
+    "direct_builds": 2,
+    "label": [
+      "stage-fit",
+      "captured",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "719a0324783d012a585c09d9588525dc3afec959051131cde39d1ccd05328d57",
+    "direct_builds": 2,
+    "label": [
+      "stage-fit",
+      "deselected",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "960ca94ff6e47f20e1f90647e4cb529050dd76198dc80257b962117f033d8e80",
+    "direct_builds": 2,
+    "label": [
+      "stage-translation",
+      "no_history",
+      "gb1"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "5c681ae28f4b433e3daa838bf6c71a418a3facf7957f505f4b6215de38283bc6",
+    "direct_builds": 2,
+    "label": [
+      "stage-translation",
+      "reviewed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "d164a781eee093812dee7c20498e7b3ddf9d169a1d51c1f5a09760b533424bf5",
+    "direct_builds": 2,
+    "label": [
+      "stage-translation",
+      "failed",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "32026d75f408a878cb9214b99a57a6bc5148f3b94bcb3dbb79c997a64ae41099",
+    "direct_builds": 2,
+    "label": [
+      "stage-translation",
+      "captured",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "80ea66c11f54f383c0a6f4d9fdd9a9b01df6f16fc621a6889551dc52423251ef",
+    "direct_builds": 2,
+    "label": [
+      "stage-translation",
+      "deselected",
+      "gb1"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  }
+]
