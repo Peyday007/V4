@@ -1,0 +1,60 @@
+{
+  "mode": "green",
+  "source": "actual archived pages and no-claim outputs, controlled timing/changed scope/transport, no live or claim admission",
+  "cases": [
+    {
+      "label": "actual no-claim page first",
+      "reads": [
+        "https://www.bigrentz.com/blog/mini-excavator-rental-cost"
+      ],
+      "prompts": 1,
+      "records": [
+        [
+          "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+          "https://www.bigrentz.com/blog/mini-excavator-rental-cost"
+        ]
+      ],
+      "why": "the answer did not survive Brain's own checks: 0 claim(s) offered"
+    },
+    {
+      "label": "same-scope repair suppresses fresh negative",
+      "reads": [],
+      "prompts": 0,
+      "records": [],
+      "why": "no readable source among 0 candidate page(s): {\"READ_BEFORE_NO_CLAIM\":1} "
+    },
+    {
+      "label": "unrelated actual no-claim page added",
+      "reads": [
+        "https://www.constructconnect.com/construction-economic-news/u.s.-residential-building-permits-take-a-nasty-turn"
+      ],
+      "prompts": 1,
+      "records": [
+        [
+          "https://www.constructconnect.com/construction-economic-news/u.s.-residential-building-permits-take-a-nasty-turn",
+          "https://www.constructconnect.com/construction-economic-news/u.s.-residential-building-permits-take-a-nasty-turn"
+        ]
+      ],
+      "why": "the answer did not survive Brain's own checks: 0 claim(s) offered"
+    },
+    {
+      "label": "controlled changed scope; transport failure",
+      "reads": [
+        "https://www.bigrentz.com/blog/mini-excavator-rental-cost"
+      ],
+      "prompts": 1,
+      "records": [],
+      "why": ""
+    },
+    {
+      "label": "aged earlier page and untouched positive candidate",
+      "reads": [
+        "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+        "https://www.lawnandlandscape.com/article/know-your-labor-hour-variance-feb-2023/"
+      ],
+      "prompts": 1,
+      "records": [],
+      "why": ""
+    }
+  ]
+}
