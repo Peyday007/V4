@@ -39,6 +39,24 @@ class Focus(unittest.TestCase):
             self.assertEqual(gpu_session.load_prepared(path,self.state)['focus']['names'],['venue'])
             bundle['focus']['names'].append('other');path.write_text(json.dumps(bundle))
             with self.assertRaises(ValueError):gpu_session.load_prepared(path,self.state)
+    def test_an_evaluation_asks_without_the_newer_answers_and_nothing_else_may(self):
+        when='2026-12-25T19:00:00+00:00'
+        state=copy.deepcopy(self.state)
+        old={'finished_at':'2026-12-25T18:59:59.9+00:00'};new={'finished_at':'2026-12-25T19:00:00.1+00:00'}
+        state['investigations']['dossiers']={'venue':[old,new],'other':[new]}
+        kept=copy.deepcopy(state)
+        got=pre.before(state,when)
+        self.assertEqual(state,kept)
+        self.assertEqual(got['investigations']['dossiers'],{'venue':[old]})
+        for bad in (None,'2026-12-25','2026-12-25T19:00:00Z'):
+            with self.assertRaises(ValueError):pre.before(state,bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'p.json';path.write_text(json.dumps({'focus':{'names':['venue'],'evaluate_before':when}}))
+            self.assertEqual(gpu_session.evaluation_ledger(path,state,'evaluate'),got)
+            with self.assertRaisesRegex(ValueError,'evaluation only'):gpu_session.evaluation_ledger(path,state,'research')
+            path.write_text(json.dumps({'focus':{'names':['venue']}}))
+            self.assertIs(gpu_session.evaluation_ledger(path,state,'research'),state)
+        self.assertIs(gpu_session.evaluation_ledger(None,state,'research'),state)
     def test_wider_cpu_and_review_bounded_focus(self):
         state=copy.deepcopy(self.state)
         state['investigations']['candidates']={f'case{i}':{} for i in range(37)}
@@ -48,6 +66,11 @@ class Focus(unittest.TestCase):
         self.assertEqual(len(pre.focus_entries(state,m)),36)
         m['focus']['case36']=copy.deepcopy(m['focus']['case0'])
         with self.assertRaises(ValueError):pre.focus_entries(state,m)
+    def test_review_question_fits_exact_protected_export(self):
+        self.question['to_learn']='x'*501
+        with self.assertRaisesRegex(ValueError,'invalid material decision question'):pre.focus_entries(self.state,self.manifest)
+        self.question['to_learn']='x'*500
+        self.assertEqual(len(pre.focus_entries(self.state,self.manifest)),1)
     def test_unknown_name_and_nonpublic_lead_refused(self):
         m=copy.deepcopy(self.manifest);m['focus']['absent']=m['focus']['venue']
         with self.assertRaises(ValueError):pre.prepare_plan(self.state,focus=m)

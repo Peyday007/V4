@@ -19,6 +19,19 @@ def fingerprint(ledger):
     return hashlib.sha256(json.dumps(ledger, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def before(ledger, when):
+    """A copy without the investigations finished at or after `when`: an evaluation asks a new model the questions an
+    earlier one was asked, without that one's answers. Only for a run whose ledger is thrown away."""
+    if not isinstance(when,str) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00',when):
+        raise ValueError('evaluate_before must be a UTC time such as 2026-12-25T19:00:00+00:00')
+    copy=json.loads(json.dumps(ledger))
+    dossiers=copy.get('investigations',{}).get('dossiers',{})
+    for name in list(dossiers):
+        dossiers[name]=[d for d in dossiers[name] if d['finished_at']<when]
+        if not dossiers[name]:del dossiers[name]
+    return copy
+
+
 def focus_entries(state, focus):
     if focus is None: return {}
     if (not isinstance(focus,dict) or focus.get('protocol')!='gb2_codex_focus_v1'
@@ -33,7 +46,8 @@ def focus_entries(state, focus):
         q=row.get('question') or {}
         if (q.get('kind')!='web' or not isinstance(q.get('phrase'),str) or not 3<=len(q['phrase'])<=80
             or q.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}
-            or not isinstance(q.get('to_learn'),str) or not q['to_learn'].strip()):
+            or not isinstance(q.get('to_learn'),str) or not q['to_learn'].strip()
+            or len(' '.join(q['to_learn'].split()))>500):
             raise ValueError('invalid material decision question')
         sources=row.get('sources')
         if not isinstance(sources,list) or not 1<=len(sources)<=4:raise ValueError('focus requires bounded source leads')
@@ -133,7 +147,7 @@ def prepare_plan(state, facts=None, focus=None):
             if c['name'] not in row['candidates']:row['candidates'].append(c['name'])
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
-            **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
+            **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused),**({'evaluate_before':focus['evaluate_before']} if focus.get('evaluate_before') else {})}} if focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,
@@ -322,6 +336,7 @@ def main():
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
     focus=json.loads(args.focus.read_text()) if args.focus else None
+    if focus and focus.get('evaluate_before'):state=before(state,focus['evaluate_before'])
     plan=prepare_plan(state,market_sources.catalogue(),focus)
     if args.prepared_bundle:
         result=json.loads(args.prepared_bundle.read_text())

@@ -323,6 +323,16 @@ def bounded_discovery(state,endpoint,model,out):
     return receipt
 
 
+def evaluation_ledger(path, ledger, mode):
+    """The ledger as the prepared questions found it. History is only ever left out of an evaluation's own copy."""
+    when = (json.loads(Path(path).read_text()).get('focus') or {}).get('evaluate_before') if path else None
+    if not when:
+        return ledger
+    if mode != 'evaluate':
+        raise ValueError('these questions were prepared without the newest answers: they are for an evaluation only')
+    return research_preflight.before(ledger, when)
+
+
 def load_prepared(path, ledger):
     if path is None:return None
     bundle=json.loads(Path(path).read_text())
@@ -359,6 +369,7 @@ def main():
         raise SystemExit('GB2_LLM_URL is not this project\'s own pod')
     committed = json.loads(LEDGER.read_text())
     before, origin = starting_ledger(committed, a.prior)
+    before=evaluation_ledger(a.prepared,before,a.mode)
     prepared=load_prepared(a.prepared,before)
     reviewed=None
     if a.review_routing_request or a.review_routing_summary:
