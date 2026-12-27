@@ -1,0 +1,129 @@
+{
+  "actual_superiority_proven": false,
+  "aggregate": {
+    "competent_manual_association_reviews": 4,
+    "new_association_reviews": 4,
+    "new_repeated_queries": 0,
+    "new_unsearched_queries": 4,
+    "prior_association_reviews": 0,
+    "prior_repeated_queries": 4,
+    "prior_unsearched_queries": 0
+  },
+  "budget_per_automatic_round": 1,
+  "controls": [
+    "transport error",
+    "invalid rows",
+    "overflow",
+    "matching nonempty/failed attempt",
+    "unanchored query",
+    "explicit refresh and changed literal anchor",
+    "same-phrase prerequisite-unlocked association with separate review and zero extra body read",
+    "stale bound fingerprint"
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "independent_final_focused_tests_passed": 18,
+  "limitation": "Equal one-query controlled budget; routing improvement against prior implementation, parity with indexed manual baseline. Injected outcomes do not prove semantic accuracy, real human time, research improvement or commercial efficacy.",
+  "origin": "INDEPENDENTLY_CHALLENGED_CONTROLLED_FIXTURE",
+  "paired_cases": [
+    {
+      "parent": {
+        "automatic_queries": 1,
+        "automatic_repeat_empty_searches": 1,
+        "automatic_unsearched_queries": 0,
+        "fixture": "fixture_asset_subscription",
+        "repeated_query": "Equipment users Find exact primary terms",
+        "review_associations": 0,
+        "source_reads": 0
+      },
+      "workbench_and_indexed_manual": {
+        "automatic_repeat_empty_searches": 0,
+        "automatic_unsearched_queries": 1,
+        "exact_manual_trace": true,
+        "explicit_refresh_and_changed_anchor_available": true,
+        "fixture": "fixture_asset_subscription",
+        "initial_empty_searches": 1,
+        "new_query": "Equipment users Find distinct primary terms",
+        "parent_repeated_query": "Equipment users Find exact primary terms",
+        "review_associations": 1,
+        "source_reads": 1,
+        "unknown_retained": true
+      }
+    },
+    {
+      "parent": {
+        "automatic_queries": 1,
+        "automatic_repeat_empty_searches": 1,
+        "automatic_unsearched_queries": 0,
+        "fixture": "fixture_service_coordination",
+        "repeated_query": "Service buyers Find exact primary terms",
+        "review_associations": 0,
+        "source_reads": 0
+      },
+      "workbench_and_indexed_manual": {
+        "automatic_repeat_empty_searches": 0,
+        "automatic_unsearched_queries": 1,
+        "exact_manual_trace": true,
+        "explicit_refresh_and_changed_anchor_available": true,
+        "fixture": "fixture_service_coordination",
+        "initial_empty_searches": 1,
+        "new_query": "Service buyers Find distinct primary terms",
+        "parent_repeated_query": "Service buyers Find exact primary terms",
+        "review_associations": 1,
+        "source_reads": 1,
+        "unknown_retained": true
+      }
+    },
+    {
+      "parent": {
+        "automatic_queries": 1,
+        "automatic_repeat_empty_searches": 1,
+        "automatic_unsearched_queries": 0,
+        "fixture": "fixture_usage_licensing",
+        "repeated_query": "License buyers Find exact primary terms",
+        "review_associations": 0,
+        "source_reads": 0
+      },
+      "workbench_and_indexed_manual": {
+        "automatic_repeat_empty_searches": 0,
+        "automatic_unsearched_queries": 1,
+        "exact_manual_trace": true,
+        "explicit_refresh_and_changed_anchor_available": true,
+        "fixture": "fixture_usage_licensing",
+        "initial_empty_searches": 1,
+        "new_query": "License buyers Find distinct primary terms",
+        "parent_repeated_query": "License buyers Find exact primary terms",
+        "review_associations": 1,
+        "source_reads": 1,
+        "unknown_retained": true
+      }
+    },
+    {
+      "parent": {
+        "automatic_queries": 1,
+        "automatic_repeat_empty_searches": 1,
+        "automatic_unsearched_queries": 0,
+        "fixture": "fixture_recurring_replenishment",
+        "repeated_query": "Stock buyers Find exact primary terms",
+        "review_associations": 0,
+        "source_reads": 0
+      },
+      "workbench_and_indexed_manual": {
+        "automatic_repeat_empty_searches": 0,
+        "automatic_unsearched_queries": 1,
+        "exact_manual_trace": true,
+        "explicit_refresh_and_changed_anchor_available": true,
+        "fixture": "fixture_recurring_replenishment",
+        "initial_empty_searches": 1,
+        "new_query": "Stock buyers Find distinct primary terms",
+        "parent_repeated_query": "Stock buyers Find exact primary terms",
+        "review_associations": 1,
+        "source_reads": 1,
+        "unknown_retained": true
+      }
+    }
+  ],
+  "parent": "592252105a283f0dc4f1bb0b88975c1a27caa477",
+  "protocol": "goal5_successful_empty_query_progress_benchmark_v1",
+  "source_context_authenticated": false
+}

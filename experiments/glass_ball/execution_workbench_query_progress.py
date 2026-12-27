@@ -58,6 +58,41 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
     return result
 
 
+def _spent_empty_queries(work,anchors,prior_rounds,excluded):
+    """Suppress another automatic identical attempt, not the unanswered question.
+
+    Only exact replayed original query receipts can establish an attempted
+    search. The same task ID, scope and literal anchor (or unchanged default)
+    bind the same phrase. Do not mistake malformed rows, overflow, transport
+    errors or a nonempty result for a successful empty response. If any
+    matching original attempt is not cleanly empty, preserve existing routing.
+    Explicit ordinary search rounds remain free to refresh or change the query.
+    Neither receipt freshness nor absence of external evidence is authenticated.
+    """
+    pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
+    attempts=defaultdict(list);uncertain=set()
+    for r in prior_rounds:
+        qp,sr=r["query_plan"],r["search_result"]
+        if qp is None or sr is None:continue
+        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        # Exact query/result association and fingerprint already replayed by
+        # the continuation owner; keep every original attempt as provenance.
+        for query,row in zip(qp["queries"],sr["queries"]):
+            clean=(row["hits"]==[] and row.get("error",False) is None
+                   and type(row.get("invalid_row_count")) is int and row["invalid_row_count"]==0
+                   and type(row.get("overflow_count")) is int and row["overflow_count"]==0)
+            for a in query["associations"]:
+                key=(a["task_id"],a["alternative"])
+                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key):continue
+                if not clean:
+                    uncertain.add(key);continue
+                attempts[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
+                    search_fingerprint=sr["search_fingerprint"],query_id=query["query_id"],
+                    phrase=query["phrase"],captured_at=sr["captured_at"]))
+    return [dict(task_id=t,alternative=a,attempts=rows) for (t,a),rows in attempts.items()
+            if (t,a) not in uncertain]
+
+
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
                            max_unique_urls,max_fresh_reads=None,retry_failed=False):
     return _prepare_query_progress(request,waves,prior_rounds,max_queries=max_queries,
@@ -129,7 +164,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             keys={(r["task_id"],r["alternative"]) for r in pending_prior}
             temporary=[dict(task_id=t,alternative=a) for t,a in sorted(keys,key=lambda k:(k[0],str(k[1])))]
         conflict_holds=_spent_disputed_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],explicit)
-        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,**options)
+        excluded=set(explicit)|covered|{(x["task_id"],x["alternative"]) for x in temporary+conflict_holds}
+        empty=_spent_empty_queries(work,anchors,prior_rounds,excluded)
+        empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -143,7 +181,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_conflict_query_holds"]=conflict_holds
             if not preview["search_phrases"] and not temporary:
                 action="SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE";prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds else options,
+        if empty:
+            result["temporary_empty_query_holds"]=empty
+            if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
+                action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
