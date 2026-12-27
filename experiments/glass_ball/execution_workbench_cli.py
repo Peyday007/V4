@@ -34,7 +34,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
-from execution_workbench_query_progress import prepare_query_progress
+from execution_workbench_query_progress import prepare_query_progress, start_query_progress
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
 
 
@@ -315,6 +315,28 @@ def dispatch(envelope):
     if op=="prepare_query_progress":
         _fields(envelope,("operation","request","waves","prior_rounds","options"))
         return prepare_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])
+    if op=="query_progress_round_snapshot":
+        _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint",
+                          "search_snapshots","source_snapshots"))
+        searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
+        if (not isinstance(searches,dict) or not isinstance(sources,dict)
+                or any(not isinstance(v,list) for v in searches.values())
+                or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
+            raise ValueError("explicit bounded search/page snapshots required")
+        used_search=set();used_read=set()
+        class SearchSnapshots:
+            def search(self,item):
+                used_search.add(item["phrase"]);return searches[item["phrase"]]
+        class PageSnapshots(SnapshotReader):
+            def read(self,item,parse):
+                used_read.add(item["url"]);return super().read(item,parse)
+        result=start_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],
+            expected_fingerprint=envelope["expected_fingerprint"],search_reader=SearchSnapshots(),
+            source_reader=PageSnapshots(sources),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
+            source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
+        if set(searches)!=used_search or set(sources)!=used_read:
+            raise ValueError("snapshots must exactly match requested query progression keys")
+        return result
     if op=="plan_multi_round_continuation":
         _fields(envelope,("operation","request","waves","prior_rounds","options"))
         return plan_multi_continuation(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])

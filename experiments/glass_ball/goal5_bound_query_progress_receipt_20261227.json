@@ -1,0 +1,43 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "completed_waves": 2,
+      "fixture": "Fixture maintenance membership",
+      "matches_manual_query_directives_and_review_items": true,
+      "prior_waves": 1,
+      "reads": 0,
+      "reviews": 4,
+      "searches": 1
+    },
+    {
+      "completed_waves": 2,
+      "fixture": "Fixture stock exchange",
+      "matches_manual_query_directives_and_review_items": true,
+      "prior_waves": 1,
+      "reads": 0,
+      "reviews": 4,
+      "searches": 1
+    },
+    {
+      "completed_waves": 2,
+      "fixture": "Fixture reporting service",
+      "matches_manual_query_directives_and_review_items": true,
+      "prior_waves": 1,
+      "reads": 0,
+      "reviews": 4,
+      "searches": 1
+    },
+    {
+      "completed_waves": 2,
+      "fixture": "Fixture inspection coordination",
+      "matches_manual_query_directives_and_review_items": true,
+      "prior_waves": 1,
+      "reads": 0,
+      "reviews": 4,
+      "searches": 1
+    }
+  ],
+  "external_calls": 0,
+  "protocol": "goal5_bound_query_progress_fixture_v1"
+}

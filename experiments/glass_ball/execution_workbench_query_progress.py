@@ -8,13 +8,19 @@ No readers, inferred evidence, or execution authority.
 """
 from execution_intelligence import _fingerprint,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
-from execution_workbench_round import _covered_associations,_prepare_with_projection,_preview_prepared
+from execution_workbench_round import _covered_associations,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
 from execution_workbench_cache import _retained_body_index
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
                  "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
 
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False):
+    return _prepare_query_progress(request,waves,prior_rounds,max_queries=max_queries,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)[0]
+
+def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
                            max_unique_urls,max_fresh_reads=None,retry_failed=False):
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("explicit bounded query budget required")
@@ -47,6 +53,7 @@ def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per
         original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
         explicit_deferrals=list(explicit.values()),continuation=bound,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    prepared=None
     pending_prior=[r for r in plan["leads"] if r["status"] not in _PROGRESS_CLEAR]
     if plan["directives"] or plan.get("retained_review_plan",{}).get("batches") or pending_prior:
         # Do not start a redundant new query while exact earlier leads still
@@ -73,4 +80,29 @@ def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per
         preview=_preview_prepared(prepared,validated)
         result.update(next_action=preview["next_action"],round_preview=preview,next_round_options=options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=[])
-    return dict(result,progress_fingerprint=_fingerprint(result))
+    return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
+
+def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
+                         max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,
+                         search_reader=None,source_reader=None,search_result=None,
+                         search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                         source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Run only the exact current approved-by-caller transport preview.
+
+    This is not independent evidence approval or business authorization.
+    Retained-only/no-query routes use their existing separate controls.
+    """
+    manifest,prepared,validated=_prepare_query_progress(request,waves,prior_rounds,
+        max_queries=max_queries,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
+    if manifest["progress_fingerprint"]!=expected_fingerprint:
+        raise ValueError("stale or changed query progression preview")
+    if prepared is None or manifest["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":
+        raise ValueError("query progression has no exact pending search; use retained route")
+    if (search_reader is None)==(search_result is None):
+        raise ValueError("one explicit search reader or exact imported receipt required")
+    if search_result is not None:
+        _attach_result(prepared,search_result,max_urls_per_association,max_unique_urls)
+    return _finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
+                         search_reader,source_reader,search_capture_origin,source_capture_origin)
+
