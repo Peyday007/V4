@@ -291,3 +291,80 @@ def _compare_tool_terms(choice,measures,observations,policy):
         actual_cost_proven=False,actual_performance_proven=False,independent_review_authenticated=False,
         best_proven=False,selected_alternative=None,execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,tool_terms_fingerprint=_fingerprint(out))
+
+
+def _checked_receipt(receipt,protocol,field):
+    if (not isinstance(receipt,dict) or receipt.get("protocol")!=protocol or
+            receipt.get("execution_authorized") is not False or receipt.get("authority")!=NOT_AUTHORIZED or
+            receipt.get(field)!=_fingerprint({k:v for k,v in receipt.items() if k!=field})):
+        raise ValueError("exact non-authorizing receipt and matching content fingerprint required")
+
+
+def _strip_terms(terms,choice,*,omit_choice):
+    _checked_receipt(terms,"goal5_conditional_implementation_terms_v1","tool_terms_fingerprint")
+    if terms["choice"]!=choice:
+        raise ValueError("tool choice copies differ")
+    priority=terms["numeric_priority"];comparison=priority["numeric_comparison"]
+    if comparison["decision_challenge"]!=choice["decision_challenge"]:
+        raise ValueError("decision challenge copies differ")
+    packed={**terms,"numeric_priority":{**priority,"numeric_comparison":{
+        k:v for k,v in comparison.items() if k!="decision_challenge"}}}
+    if omit_choice:del packed["choice"]
+    return packed
+
+
+def _compact_tool_receipt(full,*,is_round):
+    if is_round:
+        _checked_receipt(full,"goal5_scoped_implementation_round_v1","tool_choice_round_fingerprint")
+        if full["conditional_terms"] is None:
+            raise ValueError("compact priority round requires explicit terms")
+        packed={**full,"conditional_terms":_strip_terms(full["conditional_terms"],full["choice"],omit_choice=True)}
+    else:
+        packed=_strip_terms(full,full["choice"],omit_choice=False)
+    result=dict(protocol="goal5_compact_tool_receipt_v1",kind="PRIORITY_ROUND" if is_round else "TERMS",
+                receipt=packed,decision_challenge_location="receipt.choice.decision_challenge",
+                execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(result,compact_fingerprint=_fingerprint(result))
+
+
+def compare_tool_terms_compact(*args,**kwargs):
+    """Opt-in smaller transport, computed by the unchanged full decision path."""
+    return _compact_tool_receipt(compare_tool_terms(*args,**kwargs),is_round=False)
+
+
+def start_tool_choice_compact(*args,**kwargs):
+    """Opt-in priority round; same exact authorization and dispatch gates."""
+    if kwargs.get("terms") is None:
+        raise ValueError("compact priority round requires explicit terms")
+    return _compact_tool_receipt(start_tool_choice(*args,**kwargs),is_round=True)
+
+
+def expand_tool_receipt(compact):
+    """Reconstruct full content and verify hashes, not authenticity or authority.
+
+    This read-only decoder cannot qualify evidence or authorize any action.
+    Self-asserted content fingerprints are not independent receipts.
+    """
+    _fields(compact,("protocol","kind","receipt","decision_challenge_location","execution_authorized",
+                     "authority","compact_fingerprint"))
+    _checked_receipt(compact,"goal5_compact_tool_receipt_v1","compact_fingerprint")
+    if compact["decision_challenge_location"]!="receipt.choice.decision_challenge" or compact["kind"] not in ("TERMS","PRIORITY_ROUND"):
+        raise ValueError("unknown compact receipt layout")
+    is_round=compact["kind"]=="PRIORITY_ROUND"
+    try:
+        packed=compact["receipt"];choice=packed["choice"]
+        _checked_receipt(choice,"goal5_implementation_choice_research_v1","tool_choice_fingerprint")
+        terms=packed["conditional_terms"] if is_round else packed
+        if is_round and "choice" in terms:raise ValueError("ambiguous duplicated tool choice")
+        priority=terms["numeric_priority"];comparison=priority["numeric_comparison"]
+        if "decision_challenge" in comparison:raise ValueError("ambiguous duplicated decision challenge")
+        restored_priority={**priority,"numeric_comparison":{**comparison,"decision_challenge":choice["decision_challenge"]}}
+        _checked_receipt(restored_priority,"goal5_untrusted_decision_value_queue_v1","priority_fingerprint")
+        restored_terms={**terms,"choice":choice,"numeric_priority":restored_priority}
+        _checked_receipt(restored_terms,"goal5_conditional_implementation_terms_v1","tool_terms_fingerprint")
+        if not is_round:return restored_terms
+        result={**packed,"conditional_terms":restored_terms}
+        _checked_receipt(result,"goal5_scoped_implementation_round_v1","tool_choice_round_fingerprint")
+        return result
+    except (KeyError,TypeError,AttributeError) as exc:
+        raise ValueError("malformed compact receipt") from exc

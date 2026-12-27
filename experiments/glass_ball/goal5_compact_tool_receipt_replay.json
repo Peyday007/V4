@@ -1,0 +1,128 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "compact_round_bytes": 247532,
+      "compact_terms_bytes": 208148,
+      "exact_reconstruction": true,
+      "fixture": "Fixture assigned equipment",
+      "full_round_bytes": 472324,
+      "full_terms_bytes": 293744,
+      "mode": "clean",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 260973,
+      "compact_terms_bytes": 213521,
+      "exact_reconstruction": true,
+      "fixture": "Fixture assigned equipment",
+      "full_round_bytes": 495455,
+      "full_terms_bytes": 303998,
+      "mode": "quoted",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 273665,
+      "compact_terms_bytes": 227528,
+      "exact_reconstruction": true,
+      "fixture": "Fixture assigned equipment",
+      "full_round_bytes": 526287,
+      "full_terms_bytes": 322250,
+      "mode": "failed_parent",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 265997,
+      "compact_terms_bytes": 218829,
+      "exact_reconstruction": true,
+      "fixture": "Fixture assigned equipment",
+      "full_round_bytes": 505556,
+      "full_terms_bytes": 308571,
+      "mode": "captured_child",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 248534,
+      "compact_terms_bytes": 208868,
+      "exact_reconstruction": true,
+      "fixture": "Fixture recurring document handling",
+      "full_round_bytes": 474066,
+      "full_terms_bytes": 294693,
+      "mode": "clean",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 261995,
+      "compact_terms_bytes": 214241,
+      "exact_reconstruction": true,
+      "fixture": "Fixture recurring document handling",
+      "full_round_bytes": 497217,
+      "full_terms_bytes": 304947,
+      "mode": "quoted",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 274707,
+      "compact_terms_bytes": 228268,
+      "exact_reconstruction": true,
+      "fixture": "Fixture recurring document handling",
+      "full_round_bytes": 528089,
+      "full_terms_bytes": 323219,
+      "mode": "failed_parent",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 267039,
+      "compact_terms_bytes": 219569,
+      "exact_reconstruction": true,
+      "fixture": "Fixture recurring document handling",
+      "full_round_bytes": 507358,
+      "full_terms_bytes": 309540,
+      "mode": "captured_child",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 248437,
+      "compact_terms_bytes": 208799,
+      "exact_reconstruction": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_round_bytes": 473897,
+      "full_terms_bytes": 294602,
+      "mode": "clean",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 261895,
+      "compact_terms_bytes": 214172,
+      "exact_reconstruction": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_round_bytes": 497045,
+      "full_terms_bytes": 304856,
+      "mode": "quoted",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 274604,
+      "compact_terms_bytes": 228196,
+      "exact_reconstruction": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_round_bytes": 527911,
+      "full_terms_bytes": 323125,
+      "mode": "failed_parent",
+      "source_reads": 0
+    },
+    {
+      "compact_round_bytes": 266936,
+      "compact_terms_bytes": 219497,
+      "exact_reconstruction": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_round_bytes": 507180,
+      "full_terms_bytes": 309446,
+      "mode": "captured_child",
+      "source_reads": 0
+    }
+  ],
+  "count": 12,
+  "execution_authorized": false,
+  "protocol": "goal5_compact_tool_receipt_replay_v1"
+}
