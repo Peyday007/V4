@@ -1,0 +1,44 @@
+[
+  {
+    "at": "2026-12-27T19:38:19.772Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":1},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5663,\"finishReason\":\"stop\",\"completionTokens\":213}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  },
+  {
+    "at": "2026-12-27T19:47:06.198Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":1296}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  },
+  {
+    "at": "2026-12-27T19:59:35.807Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":3},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":218}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  },
+  {
+    "at": "2026-12-27T20:23:07.511Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":4},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":218}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  },
+  {
+    "at": "2026-12-27T20:35:43.078Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":5},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5648,\"finishReason\":\"stop\",\"completionTokens\":215}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  },
+  {
+    "at": "2026-12-27T21:16:14.904Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":7},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5645,\"finishReason\":\"stop\",\"completionTokens\":211}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}"
+  }
+]

@@ -1,0 +1,239 @@
+{
+  "status": "OWNER_HANDOFF_TESTED_NOT_INTEGRATED_NOT_LIVE",
+  "start_v4": "c8594a860537d7e2186af0186b59233ab9ff27d7",
+  "start_checkpoint_blob": "4ca998012cd0b078ad0c11c0ba32aadc7b7768fe",
+  "v5_source_commit": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "v5_file": "server/services/freeLane/stageCapacity.ts",
+  "original_git_blob": "c0f5e4891567f55a0cb2693b6259e4348f2f7f8d",
+  "patched_git_blob": "6bfa025bdddafcbb7c6587d82c72e8ce02f1abec",
+  "original_worker_blob": "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+  "original_adapter_blob": "423d0dce20bdd1e8cfbd3e353a0d4841e630e95c",
+  "source": {
+    "run": 52178028668,
+    "job": 161348620518,
+    "raw_decoded_sha256": "34de6cd9cf1dd28fb18a49486034c4534acdafc431ed521f4fa41022fa2d7677",
+    "one_based_lines": [
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310
+    ],
+    "event_match": "6/6 three-line event/producer/completion triples exact",
+    "projection": "workload class RESEARCH_FRAGMENT from standing producer trace; id generated only in controlled SQLite projection; not a DB export"
+  },
+  "round2": {
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "item": "wki_aae00287733d47d4be25",
+    "native_closeout_run": 52176854027,
+    "native_closeout_job": 161344819385,
+    "status": "LEASED_EXPIRED",
+    "generation": 8,
+    "attempts": "2/2",
+    "stored": 0,
+    "accepted": 0,
+    "audits": 0,
+    "demand_signal": "MISSING"
+  },
+  "observed": {
+    "generations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "route": "groq/openai/gpt-oss-120b",
+    "route_selection": "PREFERRED_CHECKER_UNFIT",
+    "nonempty_discovery_calls": 6,
+    "empty_extraction_length_calls": 12,
+    "completion_tokens_reported_empty_extraction": 49152,
+    "adapter_fitted_max_tokens": 8000,
+    "reported_each_empty_extraction_completion_tokens": 4096,
+    "event_span_seconds": 5875.132,
+    "submission_count_observed_in_six_events": 0,
+    "unknown_generations": [
+      6,
+      8
+    ]
+  },
+  "tests": {
+    "node": "24.24.0",
+    "typescript": "5.9.3",
+    "patch_exact_check": true,
+    "transpile_diagnostics": 0,
+    "paired_gate_exit_codes": [
+      1,
+      0
+    ],
+    "paired_sql_exit_codes": [
+      1,
+      0
+    ],
+    "gate_control_and_real_results": {
+      "diagnosticAvailable": true,
+      "current": [
+        {
+          "route": "groq/openai/gpt-oss-120b",
+          "workItemId": "wki_aae00287733d47d4be25",
+          "generations": 3,
+          "emptyLengthCalls": 6,
+          "requestedTokens": 8000,
+          "completionTokens": 4096,
+          "latestAt": "2026-12-27T19:59:35.807Z"
+        }
+      ],
+      "observedLate": [],
+      "decisions": {
+        "realEarlier": {
+          "target": 2,
+          "held": true,
+          "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+        },
+        "realLatest": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "otherRoute": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "stable": {
+          "target": 2,
+          "held": false,
+          "reason": null
+        },
+        "single": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "duplicate": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "missing": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "mismatch": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "nonempty": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "phase": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "badOrdinal": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "different": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "sameRecovered": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "otherRecovered": {
+          "target": 2,
+          "held": true,
+          "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+        },
+        "conflictingRecovery": {
+          "target": 2,
+          "held": true,
+          "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+        },
+        "changedBudget": {
+          "target": 3,
+          "held": false,
+          "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+        },
+        "stale": {
+          "target": 2,
+          "held": true,
+          "reason": "growth past proven capacity (2) held: the latest stage-capacity reading is 0 min old"
+        }
+      }
+    },
+    "sql_receipt_projection": {
+      "before": [
+        {
+          "route": "groq/openai/gpt-oss-120b",
+          "workItemId": "wki_aae00287733d47d4be25",
+          "generations": 3,
+          "emptyLengthCalls": 6,
+          "requestedTokens": 8000,
+          "completionTokens": 4096,
+          "latestAt": "2026-12-27T19:59:35.807Z"
+        }
+      ],
+      "foreign": [
+        {
+          "route": "groq/openai/gpt-oss-120b",
+          "workItemId": "wki_aae00287733d47d4be25",
+          "generations": 3,
+          "emptyLengthCalls": 6,
+          "requestedTokens": 8000,
+          "completionTokens": 4096,
+          "latestAt": "2026-12-27T19:59:35.807Z"
+        }
+      ],
+      "after": [],
+      "ordinaryPrimary": [
+        null,
+        null,
+        null
+      ],
+      "boundedQueries": 3
+    },
+    "hashes": {
+      "goal4_standing_output_limit_handoff.patch": "188b3993c043611b5c1de4cc92efcc0fcf1c23307123eade3ee5336f0acee53f",
+      "trace-rows.json": "0efb49e2e46818ca4478ca0bdd163656ee4320b09335139860d626d95299c0e8",
+      "replay.cjs": "997c0beb5885b09b65cd513f1d4802406ee0d98b0f653dcf3d676d0d17a04ecb",
+      "sql-replay.cjs": "cadb4e92b449b18208d7d20f161af32edace6d511fd4b8e3a66383f562075d6e",
+      "red.json": "663e5876c962f1c6409bcdf4139c5e3d6f11cc7be5bd29253a3af8926f6745a4",
+      "green.json": "80bff91c4fdb3e1629f02c2608bbc9b3455511f075da27fa15a2207e2d134c8d",
+      "sql-red.json": "90f9b2953a92976ac8af86356eb15798a8c8347a8309af2477e0bd851600e539",
+      "sql-green.json": "070d34e752e97989eb2bcd81f9792999f89657d10a09b4f5501e5bae5df5f54c"
+    }
+  },
+  "scope": "Transient observed output-limit diagnosis and growth past proven capacity only for same route, not an admission or extraction fix. Subsequent unrelated good stage gain cannot clear exact evidence; exact newer-generation submission can supersede it. Actual earlier read positive; later 22:02 read not repeated in window; no actual scale request observed.",
+  "limitations": [
+    "Physical provider cap unproven; output token metadata not GPU time or cost.",
+    "Elapsed between events includes unknown queue, source and retry time.",
+    "AST-extracted functions with minimal controlled gain and other dependency stubs; SQLite projected rows, not actual Postgres; full V5 typecheck/tests and independent review required.",
+    "No qualified candidate, actual scaling savings or live correction demonstrated; Goal1 and owner live proof still required.",
+    "Only supervisor owns root extraction and retry/release behavior; no duplicate attempt, no V5 edit, no spend."
+  ]
+}
