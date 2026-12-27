@@ -545,6 +545,15 @@ def preproof_work_diagnostic(raw,L,budget=None):
     if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
         return dict(scoped_result,verdict=scoped["status"],
                     reason="Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.")
+    # The work event ledger has its own cash, capacity and proof units.
+    # An explicitly declared second complete operational contract is not
+    # an incidental proposal description. Without a mapped disjoint joint
+    # model it can invalidate even a numerically passing work scenario.
+    overlap=sorted(set(raw)&{"owner_labor_contract","acquisition_cost_per_contact","acquisition_cost_scope",
+                             "delivery_contract","batch_contract","recurring_contract","pilot_design_contract"})
+    if overlap:
+        return dict(scoped_result,verdict="UNMODELED_TERMS",unmodeled_terms=overlap,
+                    reason="Explicit additional work, contact, delivery, cohort or obligation contract has no disjoint mapping into the dated work-at-risk ledger. Reconcile all terms and event units before any combined feasibility claim; do not delete or double-count the declared obligations.")
     standing=None
     if "standing_cost_contract" in raw:
         standing=StandingFlow({"standing_cost_contract":validate_standing_terms(raw["standing_cost_contract"])},L)

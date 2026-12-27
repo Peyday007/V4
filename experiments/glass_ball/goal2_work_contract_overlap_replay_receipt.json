@@ -1,0 +1,429 @@
+{
+  "after": [
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "ba3665ea4e8c311f299e26c5537223657d76cb989d207b463177278733417461",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "alternate_cohort": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "217cf64936e07b629a2fa0dafecc77b264fbf8c0b459d3f33229a3f28ac27166",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "ba3665ea4e8c311f299e26c5537223657d76cb989d207b463177278733417461",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "alternate_cohort": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "217cf64936e07b629a2fa0dafecc77b264fbf8c0b459d3f33229a3f28ac27166",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "ba3665ea4e8c311f299e26c5537223657d76cb989d207b463177278733417461",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "alternate_cohort": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "217cf64936e07b629a2fa0dafecc77b264fbf8c0b459d3f33229a3f28ac27166",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": null,
+          "objective": null,
+          "owner_time_fits": null,
+          "proposal_sha256": "71ff154f267de46746347f261a63718cb0ee0e11d05f9ba77f085f5290b557f0",
+          "unassessed_fields": null,
+          "unmodeled_terms": [
+            "owner_labor_contract"
+          ],
+          "verdict": "UNMODELED_TERMS"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "b01647bfa2284ac0fd79fe45390d85d67ea85dd5918ced13400c7a9f404430f8",
+          "unassessed_fields": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "alternate_cohort": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "74d6606883e8f4438c6ccb8ed35926dfd9c50e2a6c1bbb2d4c605c508f73ee64",
+          "unassessed_fields": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "e68defba025dae9d75a5a606f9cd7fe2c00fe4c0f6f40e74b33cf95086e90238",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_fits": null,
+          "proposal_sha256": "0f76f87725a1ae7ad333f62b661cf60d4d2165221b7c21d9f1e6c38d63c6a53a",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "b01647bfa2284ac0fd79fe45390d85d67ea85dd5918ced13400c7a9f404430f8",
+          "unassessed_fields": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "alternate_cohort": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "74d6606883e8f4438c6ccb8ed35926dfd9c50e2a6c1bbb2d4c605c508f73ee64",
+          "unassessed_fields": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "e68defba025dae9d75a5a606f9cd7fe2c00fe4c0f6f40e74b33cf95086e90238",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_fits": null,
+          "proposal_sha256": "0f76f87725a1ae7ad333f62b661cf60d4d2165221b7c21d9f1e6c38d63c6a53a",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "acquisition_cost": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "b01647bfa2284ac0fd79fe45390d85d67ea85dd5918ced13400c7a9f404430f8",
+          "unassessed_fields": [
+            "acquisition_cost_per_contact",
+            "acquisition_cost_scope"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "alternate_cohort": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "74d6606883e8f4438c6ccb8ed35926dfd9c50e2a6c1bbb2d4c605c508f73ee64",
+          "unassessed_fields": [
+            "pilot_design_contract",
+            "recurring_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_fits": true,
+          "proposal_sha256": "e68defba025dae9d75a5a606f9cd7fe2c00fe4c0f6f40e74b33cf95086e90238",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "owner_labor_missing_cash": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_fits": null,
+          "proposal_sha256": "0f76f87725a1ae7ad333f62b661cf60d4d2165221b7c21d9f1e6c38d63c6a53a",
+          "unassessed_fields": [
+            "owner_labor_contract"
+          ],
+          "unmodeled_terms": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Three real negative ledgers; controlled historical E-2 extra contract assertions, not real trade events.",
+  "parent_blobs": {
+    "plan_integration.py": "5d8ba43c53cf6e98a055de87e28e9907ff537807",
+    "planning.py": "5af1aa9235ef9963cb7b830ae47ff356eae3ebec",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  },
+  "prior_full_output_equal": true,
+  "prior_output_sha256": "c366306b276dfa32519484f36e8c1912d983c5fe8f54904088bb2084577ed147",
+  "protocol": "goal2_work_contract_overlap_replay_v1",
+  "replayed_cases": 12,
+  "result_blobs": {
+    "plan_integration.py": "5d8ba43c53cf6e98a055de87e28e9907ff537807",
+    "planning.py": "c5aaafb62092bdbc95d4b44f00c94d75178d9923",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  }
+}
