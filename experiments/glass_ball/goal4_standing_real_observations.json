@@ -1,0 +1,88 @@
+{
+  "purpose": "Exact selected timestamped lines from existing authorized GitHub Actions job logs; not new workflow execution or independent qualification.",
+  "records": [
+    {
+      "run": 51921501228,
+      "job": 160529563702,
+      "attempt": 1,
+      "conclusion": "success",
+      "workflow_revision": "9d5862dccb27d636fe374fa77b9bfb7e491a2065",
+      "created_at": "2026-12-26T08:25:08Z",
+      "updated_at": "2026-12-26T08:25:52Z",
+      "first_runner_log_at": "2026-12-26T08:25:17.7370979Z",
+      "command_line": "2026-12-26T08:25:23.3267905Z goals inventory standing-yield --project prj_10cb43246ad64cc1acaf",
+      "report_step_start": "2026-12-26T08:25:23.3107607Z ##[group]Run set -eu",
+      "observed_lines": [
+        "2026-12-26T08:25:49.0404012Z GB2 serving revision 783fa14b7fc8f49a6c69628c4ddb7ec32fd9dfb2",
+        "2026-12-26T08:25:49.0404891Z GB2_LAUNCH {\"projectId\":\"prj_10cb43246ad64cc1acaf\",\"candidateId\":\"rcn_4c1530bcb7834adea89a\",\"slots\":{\"goalId\":\"rgl_system_commercial_discovery\",\"cap\":1,\"live\":0},\"eligible\":false}",
+        "2026-12-26T08:25:49.0435726Z GB2_SCAN {\"round\":{\"id\":\"irn_b2c40941c14d429fa3f9\",\"purpose\":\"SCAN\",\"state\":\"OPEN\",\"openedAt\":\"2026-12-14T09:55:40.054Z\",\"nodeId\":\"ind_2808fd2725f549d19597\",\"bucketId\":\"quick-new-rule\",\"number\":1},\"candidate\":{\"id\":\"rcn_62b5b51f7d1947ba84b6\",\"state\":\"QUEUED\",\"priority\":\"WORTH_DOING\",\"ordinal\":500,\"reason\":\"useful strengthening work with nothing blocking it\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-14T09:55:39.937Z\",\"updatedAt\":\"2026-12-14T17:38:40.165Z\"},\"mission\":{\"id\":\"rms_665696285dd0486985e0\",\"state\":\"RUNNING\",\"createdAt\":\"2026-12-14T17:38:25.637Z\",\"updatedAt\":\"2026-12-14T17:38:40.071Z\",\"completedAt\":null,\"orchestrationId\":\"orc_08694634789b4fe28f2a\",\"packet\":{\"state\":\"RESEARCHING\",\"createdAt\":\"2026-12-14T17:38:28.884Z\",\"updatedAt\":\"2026-12-14T17:38:39.219Z\",\"completedAt\":null}},\"eligible\":false}",
+        "2026-12-26T08:25:49.0438467Z GB2_BOOTSTRAP {\"round\":{\"id\":\"irn_65f75cc447384f6c989f\",\"purpose\":\"BOOTSTRAP\",\"state\":\"HARVESTED\",\"openedAt\":\"2026-12-10T03:24:56.408Z\"},\"candidate\":{\"id\":\"rcn_4c1530bcb7834adea89a\",\"state\":\"DONE\",\"priority\":\"WORTH_DOING\",\"ordinal\":null,\"reason\":\"answered by a completed mission\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-10T03:24:56.363Z\",\"updatedAt\":\"2026-12-14T03:00:23.535Z\"},\"mission\":{\"id\":\"rms_7a49ad93b05d49668808\",\"state\":\"DONE\",\"createdAt\":\"2026-12-10T23:06:11.173Z\",\"updatedAt\":\"2026-12-14T03:00:23.135Z\",\"completedAt\":\"2026-12-14T03:00:23.135Z\",\"orchestrationId\":\"orc_138b5813a0984a4da0fa\",\"packet\":{\"state\":\"COMPLETE_WITH_GAPS\",\"createdAt\":\"2026-12-10T23:06:11.915Z\",\"updatedAt\":\"2026-12-14T02:58:15.509Z\",\"completedAt\":\"2026-12-14T02:58:15.509Z\"}}}",
+        "2026-12-26T08:25:49.0439840Z GOALS: OK"
+      ],
+      "packet_lines": [
+        "2026-12-26T08:25:28.2226554Z SERVING_REVISION 783fa14b7fc8f49a6c69628c4ddb7ec32fd9dfb2"
+      ],
+      "decoded_job_log_sha256": "68c09c6ba06dc269ac0c982231b106d0df5a79a61d7949736415a6c88b3c019a"
+    },
+    {
+      "run": 52141850487,
+      "job": 161243878033,
+      "attempt": 1,
+      "conclusion": "success",
+      "workflow_revision": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "created_at": "2026-12-27T17:02:10Z",
+      "updated_at": "2026-12-27T17:31:52Z",
+      "first_runner_log_at": "2026-12-27T17:31:06.2575985Z",
+      "command_line": "2026-12-27T17:31:19.5443471Z goals inventory standing-yield --project prj_10cb43246ad64cc1acaf",
+      "report_step_start": "2026-12-27T17:31:19.5279551Z ##[group]Run set -eu",
+      "observed_lines": [
+        "2026-12-27T17:31:48.8622090Z GB2 serving revision f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+        "2026-12-27T17:31:48.8622954Z GB2_LAUNCH {\"projectId\":\"prj_10cb43246ad64cc1acaf\",\"candidateId\":\"rcn_4c1530bcb7834adea89a\",\"slots\":{\"goalId\":\"rgl_system_commercial_discovery\",\"cap\":1,\"live\":0},\"eligible\":false}",
+        "2026-12-27T17:31:48.8626669Z GB2_SCAN {\"round\":{\"id\":\"irn_b2c40941c14d429fa3f9\",\"purpose\":\"SCAN\",\"state\":\"HARVESTED\",\"openedAt\":\"2026-12-14T09:55:40.054Z\",\"nodeId\":\"ind_2808fd2725f549d19597\",\"bucketId\":\"quick-new-rule\",\"number\":1},\"candidate\":{\"id\":\"rcn_62b5b51f7d1947ba84b6\",\"state\":\"DONE\",\"priority\":\"WORTH_DOING\",\"ordinal\":null,\"reason\":\"answered by a completed mission\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-14T09:55:39.937Z\",\"updatedAt\":\"2026-12-27T15:38:59.441Z\"},\"mission\":{\"id\":\"rms_665696285dd0486985e0\",\"state\":\"DONE\",\"createdAt\":\"2026-12-14T17:38:25.637Z\",\"updatedAt\":\"2026-12-27T15:38:59.181Z\",\"completedAt\":\"2026-12-27T15:38:59.181Z\",\"orchestrationId\":\"orc_08694634789b4fe28f2a\",\"packet\":{\"state\":\"COMPLETE_WITH_GAPS\",\"createdAt\":\"2026-12-14T17:38:28.884Z\",\"updatedAt\":\"2026-12-27T15:06:51.559Z\",\"completedAt\":\"2026-12-27T15:06:51.559Z\"}},\"eligible\":false}",
+        "2026-12-27T17:31:48.8631226Z GB2_BOOTSTRAP {\"round\":{\"id\":\"irn_65f75cc447384f6c989f\",\"purpose\":\"BOOTSTRAP\",\"state\":\"HARVESTED\",\"openedAt\":\"2026-12-10T03:24:56.408Z\"},\"candidate\":{\"id\":\"rcn_4c1530bcb7834adea89a\",\"state\":\"DONE\",\"priority\":\"WORTH_DOING\",\"ordinal\":null,\"reason\":\"answered by a completed mission\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-10T03:24:56.363Z\",\"updatedAt\":\"2026-12-14T03:00:23.535Z\"},\"mission\":{\"id\":\"rms_7a49ad93b05d49668808\",\"state\":\"DONE\",\"createdAt\":\"2026-12-10T23:06:11.173Z\",\"updatedAt\":\"2026-12-14T03:00:23.135Z\",\"completedAt\":\"2026-12-14T03:00:23.135Z\",\"orchestrationId\":\"orc_138b5813a0984a4da0fa\",\"packet\":{\"state\":\"COMPLETE_WITH_GAPS\",\"createdAt\":\"2026-12-10T23:06:11.915Z\",\"updatedAt\":\"2026-12-14T02:58:15.509Z\",\"completedAt\":\"2026-12-14T02:58:15.509Z\"}}}",
+        "2026-12-27T17:31:48.8633328Z GOALS: OK"
+      ],
+      "packet_lines": [
+        "2026-12-27T17:31:27.1939895Z SERVING_REVISION f17ecc7d69f1215dd53883c907fd37f714cbb5b4"
+      ],
+      "decoded_job_log_sha256": "bced0ea5152c72da10c1c5573cfadcd02cdf00b3a5533edf165320cf95ebc5ec"
+    },
+    {
+      "run": 52139999287,
+      "job": 161226479754,
+      "attempt": 1,
+      "conclusion": "failure",
+      "workflow_revision": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "created_at": "2026-12-27T16:47:01Z",
+      "updated_at": "2026-12-27T17:30:58Z",
+      "first_runner_log_at": "2026-12-27T16:47:12.0374785Z",
+      "command_line": null,
+      "report_step_start": "2026-12-27T17:06:36.7454804Z ##[group]Run set -eu",
+      "observed_lines": [],
+      "packet_lines": [
+        "2026-12-27T17:06:39.8848987Z SERVING_REVISION f17ecc7d69f1215dd53883c907fd37f714cbb5b4"
+      ],
+      "integrity_terminal": "2026-12-27T17:30:53.0081297Z GOALS: INTEGRITY INCOMPLETE",
+      "decoded_job_log_sha256": "21bfdf1e7df4f79771c1dd3642ef3ac1f2cb308a92db2ec72a5e4a1136c29ee4"
+    },
+    {
+      "run": 52140525183,
+      "job": 161228170515,
+      "attempt": 1,
+      "conclusion": "success",
+      "workflow_revision": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "created_at": "2026-12-27T16:51:18Z",
+      "updated_at": "2026-12-27T16:51:49Z",
+      "first_runner_log_at": "2026-12-27T16:51:28.7128157Z",
+      "command_line": null,
+      "report_step_start": "2026-12-27T16:51:36.5157143Z ##[group]Run # Inputs arrive through env and are refused unless plain, never pasted into the script (owner 2026-12-04).",
+      "observed_lines": [],
+      "packet_lines": [
+        "2026-12-27T16:51:40.0087416Z SERVING_REVISION f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+        "2026-12-27T16:51:46.4181393Z PACKET-REPORT: OK status=COMPLETE_WITH_GAPS claimable=0 synth=1 audits=1 bytes=10370",
+        "2026-12-27T16:51:46.4613149Z CLOSEOUT-OBSERVATION: OK key=35e1877a8c21dfd5a7b91205bb42283298bf4243faecf074bdbeb322ddde7f6c revision=f17ecc7d69f1215dd53883c907fd37f714cbb5b4 packet=orc_08694634789b4fe28f2a run=52140525183 attempt=1"
+      ],
+      "decoded_job_log_sha256": "a90dbc56351dca28c798002fc35f0cb8fea569ef66e3ce75a0a1f709e8e462e9"
+    }
+  ]
+}
