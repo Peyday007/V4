@@ -1,0 +1,59 @@
+{
+  "actual_ledger_negative_pairs": [
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0",
+      "selected_plan": null,
+      "whole_review_task": null
+    }
+  ],
+  "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "authority": "OFFLINE EXACT SOURCE PROJECTION ONLY; NO PROTECTED INTEGRATION OR COMMERCIAL APPROVAL",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "g1_runtime_git_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+  "g1_source_overlay_git_blobs": {
+    "market_sources.py": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+    "paid_workload.py": "e7c72746d90f5d86b1b3d36ae6ecab840b2b99d2",
+    "research_preflight.py": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+    "reviewed_source_priority.py": "1b61f3dec7fea1d8ba93f64c81b71b8d9f9bf7ea"
+  },
+  "gb2_controlled_status_flags_forwarded": true,
+  "gb2_status_authentication_preserved": true,
+  "historical_red": {
+    "error": "runtime.py: error: unrecognized arguments: --gb1-receipt-recovery LOCAL_MANIFEST_JSON --gb1-whole-review-request --gb1-whole-review-task",
+    "patch_git_blob": "008554bd081af30bbfb91efdee3f728f2b6101ab",
+    "returncode": 2
+  },
+  "only_gb1_and_cli_additions_changed": true,
+  "owned_runtime_git_blob": "83370bc4861089ed26683196d620c6aef370d277",
+  "patch_git_blob": "584dd0a282eaa83c8e6b408536593dd291c764e8",
+  "projected_runtime_git_blob": "1c2d396dc6a8cd7be9dc225452adc2d66ad7a731",
+  "projected_whole_review_focused_tests": 20,
+  "projected_whole_review_test_modules": [
+    "test_whole_plan_ready",
+    "test_whole_plan_response",
+    "test_whole_plan_originals",
+    "test_whole_plan_lineage_handoff",
+    "test_whole_no_action_comparator",
+    "test_whole_held_comparison"
+  ],
+  "protocol": "goal2_current_runtime_projection_v1"
+}

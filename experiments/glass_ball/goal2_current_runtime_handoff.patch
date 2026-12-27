@@ -1,20 +1,34 @@
 --- a/experiments/glass_ball/runtime.py
 +++ b/experiments/glass_ball/runtime.py
-@@ -644,21 +644,28 @@
+@@ -640,25 +640,63 @@
+     return receipt
+ 
+ def gb1(args):
+-    goal=json.loads(Path(args.goal).read_text())
++    from planning import structural_guidance
++    from plan_integration import attach, ledger_proposals, read_recovery_manifest, strict_plan_json
++    def exact_input(raw,label,kind):
++        try:
++            value=strict_plan_json(raw)
++            if not isinstance(value,kind):raise ValueError('wrong document type')
++            return value
++        except (ValueError,UnicodeError,TypeError,OverflowError,RecursionError) as exc:
++            raise ValueError('invalid or ambiguous GB1 '+label+' JSON') from exc
++    goal=exact_input(Path(args.goal).read_bytes(),'objective',dict)
      for key in ('objective','target','cap','deadline_days'):
          if key not in goal:raise ValueError('missing goal field '+key)
-     from planning import structural_guidance
+-    from planning import structural_guidance
 -    # Objective-only advice is deterministic, works even without GB2 state,
 -    # and requires no model or external research. Optional proposals belong to Brain.
-+    from plan_integration import attach, ledger_proposals
 +    # Keep GB2 discovery independent. The exact supplied ledger is read even
 +    # without proposals, to expose its recomputed, unapproved review queue.
      proposal_path=getattr(args,'proposals',None)
-     proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
+-    proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
 -    state=state_at(args.state) if proposal_path and getattr(args,'state',None) else {'claims':{},'cycles':[]}
++    proposals=exact_input(Path(proposal_path).read_bytes(),'proposals',list) if proposal_path else None
 +    state_path=getattr(args,'state',None)
 +    ledger_bytes=Path(state_path).read_bytes() if state_path else None
-+    state=json.loads(ledger_bytes) if ledger_bytes is not None else {'claims':{},'cycles':[]}
++    state=exact_input(ledger_bytes,'ledger',dict) if ledger_bytes is not None else {'claims':{},'cycles':[]}
 +    ledger_sha256=hashlib.sha256(ledger_bytes).hexdigest() if ledger_bytes is not None else None
      claims=state['claims']
      # The existing source handoff owns provenance. Merely finding an ID in a
@@ -31,27 +45,55 @@
 -    return structural_guidance(goal,proposals,claims,excluded_affiliate,admitted_source_ids=admitted)
 +        admitted[cid]={'excerpt':body,'admission_manifest':manifest}
 +    audit=structural_guidance(goal,ledger_proposals(proposals),claims,excluded_affiliate,admitted_source_ids=admitted)
-+    return attach(goal,proposals,state,audit,ledger_sha256,retained_context=admitted,
++    recovery_path=getattr(args,'gb1_receipt_recovery',None)
++    recovery=read_recovery_manifest(recovery_path) if recovery_path else None
++    work_recovery_path=getattr(args,'gb1_work_receipt_recovery',None)
++    work_recovery=read_recovery_manifest(work_recovery_path) if work_recovery_path else None
++    current=attach(goal,proposals,state,audit,ledger_sha256,retained_context=admitted,
 +                  candidate_review_refs=getattr(args,'gb1_candidate_review',None),
-+                  plan_review_refs=getattr(args,'gb1_plan_review',None))
++                  plan_review_refs=getattr(args,'gb1_plan_review',None),receipt_recovery_manifest=recovery,
++                  work_receipt_recovery_manifest=work_recovery)
++    # Optional separate envelope: never insert a response into the exact
++    # coordinator snapshot whose manifest it reviews.
++    whole_ref=getattr(args,'gb1_whole_review',None)
++    whole_task=getattr(args,'gb1_whole_review_task',False)
++    whole_originals=getattr(args,'gb1_whole_review_originals',None)
++    if getattr(args,'gb1_whole_review_request',False) or whole_ref is not None or whole_task or whole_originals is not None:
++        from whole_plan_review import request,protected_claim
++        claim=protected_claim(goal,proposals,current,whole_ref) if whole_ref is not None else None
++        envelope={'protocol':'gb1_current_result_whole_review_envelope_v1','current_result':current,
++                  'whole_review_request':request(goal,proposals,current),'whole_review_claim':claim,
++                  'execution_authorized':False}
++        if whole_task or whole_originals is not None:
++            from whole_plan_originals import task_document,bind
++            if whole_task:envelope['whole_review_task']=task_document(goal,proposals,current)
++            if whole_originals is not None:
++                envelope['whole_review_original_binding']=bind(goal,proposals,current,claim,recovery,
++                                                                read_recovery_manifest(whole_originals),work_recovery=work_recovery)
++        return envelope
++    return current
  
  
  # These are initial entry points, not the research frontier. Once knowledge
-@@ -2051,7 +2058,7 @@
+@@ -2051,7 +2089,7 @@
      if result['status']!='learned':sys.exit(1)
  
  def main():
 -    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);a=p.parse_args()
-+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);p.add_argument('--gb1-candidate-review',action='append',metavar='PACKET_SHA256:COMMENT_ID',help='Protected coordinator only: exact G1 review address on shared issue 2, not a proposal receipt');p.add_argument('--gb1-plan-review',action='append',metavar='PROTECTED_REQUEST_SHA256:COMMENT_ID',help='Protected coordinator only: separate exact plan review comment; not plan approval');a=p.parse_args()
++    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);p.add_argument('--gb1-candidate-review',action='append',metavar='PACKET_SHA256:COMMENT_ID',help='Protected coordinator only: exact G1 review address on shared issue 2, not a proposal receipt');p.add_argument('--gb1-plan-review',action='append',metavar='PROTECTED_REQUEST_SHA256:COMMENT_ID',help='Protected coordinator only: separate exact plan review comment; not plan approval');p.add_argument('--gb1-receipt-recovery',metavar='LOCAL_MANIFEST_JSON',help='Explicit local current receipt bytes; never proof or approval');p.add_argument('--gb1-work-receipt-recovery',metavar='LOCAL_MANIFEST_JSON',help='Exact held work event receipt bytes only; not review or authority');p.add_argument('--gb1-whole-review-request',action='store_true',help='Exact ready whole-objective independent review input only');p.add_argument('--gb1-whole-review',metavar='WHOLE_REQUEST_SHA256:COMMENT_ID',help='Protected coordinator only: current whole-objective comment claim, not approval');p.add_argument('--gb1-whole-review-task',action='store_true',help='Private exact independent task document, no external dispatch');p.add_argument('--gb1-whole-review-originals',metavar='LOCAL_MANIFEST_JSON',help='Exact original task/response/evidence bytes; no origin or approval');a=p.parse_args()
      if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
      if a.frontier_facet and not (a.mode=='gb2' and a.deepen and a.explore and a.discover_from and a.sources_file):p.error('frontier facet requires scoped source-linked deepening')
      if a.refine_established and not (a.mode=='gb2' and a.operate and a.sources_file):p.error('--refine-established requires gb2 --operate --sources-file')
-@@ -2067,6 +2074,8 @@
+@@ -2067,6 +2105,12 @@
      if a.assert_green:p.error('--assert-green requires --status')
      if a.mode=='gb2' and not (a.state and a.model and (a.llama or a.local_chat_url)):p.error('GB2 requires --state, --model and one local inference transport')
      if a.mode=='gb2' and not a.url and not (a.question or a.deepen or a.explore or a.operate):p.error('provide --url for a source test or --question/--deepen for discovery')
 +    if a.gb1_candidate_review and not (a.mode=='gb1' and a.state):p.error('--gb1-candidate-review requires gb1 and an exact retained state')
 +    if a.gb1_plan_review and not (a.mode=='gb1' and a.state and a.gb1_candidate_review and a.proposals):p.error('--gb1-plan-review requires exact retained state, candidate review and proposals')
++    if a.gb1_receipt_recovery and not (a.mode=='gb1' and a.state and a.gb1_candidate_review and a.proposals and a.gb1_plan_review):p.error('--gb1-receipt-recovery requires exact retained state, proposals and protected reviews')
++    if a.gb1_work_receipt_recovery and not (a.mode=='gb1' and a.state and a.proposals):p.error('--gb1-work-receipt-recovery requires gb1 exact retained state and proposals')
++    if a.gb1_whole_review_originals is not None and a.gb1_whole_review is None:p.error('whole original recovery requires a fresh protected whole-review reference')
++    if (a.gb1_whole_review_request or a.gb1_whole_review is not None or a.gb1_whole_review_task or a.gb1_whole_review_originals is not None) and not (a.mode=='gb1' and a.state and a.proposals and a.gb1_candidate_review and a.gb1_plan_review and a.gb1_receipt_recovery):p.error('whole review requires exact current state, proposals, protected reviews and receipt recovery')
      if a.mode=='gb1' and not a.goal:p.error('--goal required')
      if a.mode=='gb2' and a.operate:return operating_cli(a)
      print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
