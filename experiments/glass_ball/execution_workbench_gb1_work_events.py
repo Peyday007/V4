@@ -144,7 +144,7 @@ def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
     current declarations and claim reconciliation before validating spans.
     """
     from execution_workbench_gb1_held_work import prepare_held_work
-    from execution_workbench_gb1_recovery import _prepare_original_pool,MAX_TOTAL_BYTES,MAX_MANIFEST_BYTES
+    from execution_workbench_gb1_recovery import _prepare_original_pool,_missing_original_worklist,MAX_TOTAL_BYTES,MAX_MANIFEST_BYTES
     from execution_workbench_gb1_resolution import _canonical
     require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36
             and isinstance(originals,list) and len(originals)<=4096,"bounded explicit current GB1 held routes and originals required")
@@ -192,11 +192,13 @@ def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
                            evidence_verified=False,execution_authorized=False))
     manifest=dict(protocol="gb1_held_work_receipt_recovery_v1",routes=entries) if entries else None
     require(manifest is None or len(_canonical(manifest))<=MAX_MANIFEST_BYTES,"canonical work event recovery manifest exceeds G2 file byte bound")
+    worklist=_missing_original_worklist(diagnostics)
     return dict(protocol="goal5_gb1_work_event_recovery_manifest_preflight_v1",manifest=manifest,
         status=("HOLD_NO_RECOVERABLE_ORIGINAL_ADDRESSES" if manifest is None else
                 "HOLD_MISSING_ORIGINAL_BYTES" if missing_count else
                 "HOLD_UNRESOLVED_EVENT_CLAIMS" if held_claim_set or unresolved else "ADDRESS_AND_DIGEST_MATCH_ONLY"),
-        route_diagnostics=diagnostics,unique_supplied_count=len(supplied),routed_receipt_count=routed_count,
+        route_diagnostics=diagnostics,missing_original_worklist=worklist,unique_missing_count=len(worklist),
+        unique_supplied_count=len(supplied),routed_receipt_count=routed_count,
         unique_supplied_bytes=pool_bytes,routed_bytes=routed_bytes,missing_count=missing_count,
         unresolved_requirement_count=unresolved,actual_observations=False,receipt_lines_verified=False,
         receipt_authenticated=False,evidence_verified=False,independent_lineage_verified=False,

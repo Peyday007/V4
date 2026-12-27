@@ -36,6 +36,16 @@ def _prepare_original_pool(required,originals):
     return supplied,size,pool_bytes
 
 
+def _missing_original_worklist(diagnostics):
+    """One exact original address per recovery task; retain all route pointers."""
+    groups={}
+    for i,route in enumerate(diagnostics):
+        for j,row in enumerate(route["missing"]):
+            groups.setdefault((row["id"],row["sha256"]),[]).append(dict(route_index=i,missing_index=j))
+    return [dict(id=k[0],sha256=k[1],references=v,route="SUPPLY_CALLER_HELD_ORIGINAL_BYTES",
+                 receipt_authenticated=False,execution_authorized=False) for k,v in sorted(groups.items())]
+
+
 def prepare_recovery_manifest(routes, originals, *, origin, as_of):
     """Match explicit original-byte pool to exact current supplied route addresses.
 
@@ -80,10 +90,12 @@ def prepare_recovery_manifest(routes, originals, *, origin, as_of):
         routed_count+=len(docs);missing_count+=len(missing)
     manifest=dict(protocol="gb1_plan_receipt_recovery_v1",routes=entries)
     _require(len(_canonical(manifest))<=MAX_MANIFEST_BYTES,"canonical manifest exceeds G2 file byte bound")
+    worklist=_missing_original_worklist(diagnostics)
     return dict(protocol="goal5_gb1_recovery_manifest_preflight_v1",manifest=manifest,
         status=("HOLD_NO_EXTERNAL_RECEIPTS_REQUESTED" if not required else
                 "HOLD_MISSING_ORIGINAL_BYTES" if missing_count else "ADDRESS_AND_DIGEST_MATCH_ONLY"),
-        route_diagnostics=diagnostics,unique_supplied_count=len(supplied),routed_receipt_count=routed_count,
+        route_diagnostics=diagnostics,missing_original_worklist=worklist,unique_missing_count=len(worklist),
+        unique_supplied_count=len(supplied),routed_receipt_count=routed_count,
         routed_bytes=routed_bytes,missing_count=missing_count,receipt_authenticated=False,
         evidence_verified=False,independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Supply manifest to the separately authorized local G2 coordinator only; it must authenticate fresh review routes, original lineage, semantics, obligations and cash. No automatic execution.")
