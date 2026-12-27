@@ -1,0 +1,274 @@
+{
+  "report_blob": "925f597de6c915fae7bb657aa813fe6186f093bb",
+  "queue_blob": "c601485325616e8e2d8a7fe0752b13bb644f6a98",
+  "workflow_blob": "e534c95d703b283a671da82b65cef8b351644a1c",
+  "observations_sha256": "e196a62d93f804d08753ddbe9b9a3b59a0e6623caa82b068f54e69608357efea",
+  "mode": "red",
+  "actual": [
+    {
+      "name": "actual_52107834501",
+      "actual_run": 52107834501,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_e9ff23f60bbf4b118375"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "actual_52119615693",
+      "actual_run": 52119615693,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_e9ff23f60bbf4b118375"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "actual_51921618334",
+      "actual_run": 51921618334,
+      "ready": 1,
+      "expected": 1,
+      "live": 1,
+      "ids": [
+        "wki_061d073349934ca38b33"
+      ],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "actual_52128369382",
+      "actual_run": 52128369382,
+      "ready": 0,
+      "expected": 0,
+      "live": 0,
+      "ids": [],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=COMPLETE_WITH_GAPS claimable=0 synth=1 audits=1 bytes=10370",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "actual_52160391740",
+      "actual_run": 52160391740,
+      "ready": 1,
+      "expected": 1,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    }
+  ],
+  "controlled": [
+    {
+      "name": "controlled_future_queued",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_exhausted_queued",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_active_lease",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_expired_lease",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 1,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_expired_exhausted_lease",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_missing_lease_expiry",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_terminal_succeeded",
+      "actual_run": null,
+      "ready": 0,
+      "expected": 0,
+      "live": 0,
+      "ids": [],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=0 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_terminal_failed",
+      "actual_run": null,
+      "ready": 0,
+      "expected": 0,
+      "live": 0,
+      "ids": [],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=0 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_ready_boundary",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 1,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_lease_expiry_boundary",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 1,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_wrong_packet",
+      "actual_run": null,
+      "ready": 0,
+      "expected": 0,
+      "live": 0,
+      "ids": [],
+      "match": true,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=0 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    },
+    {
+      "name": "controlled_terminal_bin_with_held_lease",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": "  ** 1 claimable item(s) and the bin is COMPLETE: nothing can be sent for this packet **",
+      "reads": 1
+    },
+    {
+      "name": "controlled_terminal_bin_with_delayed_queue",
+      "actual_run": null,
+      "ready": 1,
+      "expected": 0,
+      "live": 1,
+      "ids": [
+        "wki_aae00287733d47d4be25"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "warning": "  ** 1 claimable item(s) and the bin is FAILED: nothing can be sent for this packet **",
+      "reads": 1
+    },
+    {
+      "name": "controlled_mixed_packet",
+      "actual_run": null,
+      "ready": 2,
+      "expected": 1,
+      "live": 2,
+      "ids": [
+        "wki_aae00287733d47d4be25",
+        "controlled-delayed"
+      ],
+      "match": false,
+      "marker": "PACKET-REPORT: OK status=RESEARCHING claimable=2 synth=0 audits=0 bytes=0",
+      "warning": null,
+      "reads": 1
+    }
+  ],
+  "actual_matches": 3,
+  "controlled_matches": 6,
+  "actual_scope": "complete observed producer live subset; no raw DB or commercial data",
+  "limitations": "controlled relational projection, not production read or full native integration. Queue readiness only, not claim/authority."
+}

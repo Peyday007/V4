@@ -1,0 +1,93 @@
+{
+  "id": "G4-NATIVE-QUEUE-READINESS-15",
+  "source_revision": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "base_report_blob": "925f597de6c915fae7bb657aa813fe6186f093bb",
+  "proposed_report_blob": "a967a34cff0318e638080138e6bb61b7a83050d7",
+  "queue_blob": "c601485325616e8e2d8a7fe0752b13bb644f6a98",
+  "workflow_blob": "e534c95d703b283a671da82b65cef8b351644a1c",
+  "defect": "packet report counted all unfinished QUEUED/LEASED work as claimable, including live leased items and exhausted attempts",
+  "actual_before_after": [
+    {
+      "run": 52107834501,
+      "before": 1,
+      "after": 0,
+      "unfinished": 1,
+      "queue_ready_observed": 0
+    },
+    {
+      "run": 52119615693,
+      "before": 1,
+      "after": 0,
+      "unfinished": 1,
+      "queue_ready_observed": 0
+    },
+    {
+      "run": 51921618334,
+      "before": 1,
+      "after": 1,
+      "unfinished": 1,
+      "queue_ready_observed": 1
+    },
+    {
+      "run": 52128369382,
+      "before": 0,
+      "after": 0,
+      "unfinished": 0,
+      "queue_ready_observed": 0
+    },
+    {
+      "run": 52160391740,
+      "before": 1,
+      "after": 1,
+      "unfinished": 1,
+      "queue_ready_observed": 1
+    }
+  ],
+  "actual_source_and_pins": "Two live negative observations served exact report blob at both f181bdc and fc23efc revisions; current source identical. Other reports are actual controls. Fixture contains selected chronological operational log rows and raw-log hashes. Complete live subset only; terminal historical rows not projected. No candidate outcomes fabricated.",
+  "before": {
+    "actual_matches": 3,
+    "actual_total": 5,
+    "controlled_matches": 6,
+    "controlled_total": 14,
+    "control_failures": [
+      "controlled_future_queued",
+      "controlled_exhausted_queued",
+      "controlled_active_lease",
+      "controlled_expired_exhausted_lease",
+      "controlled_missing_lease_expiry",
+      "controlled_terminal_bin_with_held_lease",
+      "controlled_terminal_bin_with_delayed_queue",
+      "controlled_mixed_packet"
+    ]
+  },
+  "after": {
+    "actual_matches": 5,
+    "actual_total": 5,
+    "controlled_matches": 14,
+    "controlled_total": 14
+  },
+  "tests": {
+    "exact_patch_apply_reverse_check": true,
+    "applied_replay_byte_identical": true,
+    "forced_green_on_original_exit_nonzero": true,
+    "one_sql_read_each_case": true,
+    "existing_exact_closeout_regex_preserved": true,
+    "terminal_bin_unfinished_warning_preserved": true,
+    "typescript_parse_probe": "passed",
+    "red_sha256": "dab53bb6c352e62089ec8d18f9d5f8689c5a3be0379e1bcedb980fe2dbed6e74",
+    "green_sha256": "7a121a142adef0281ab444912db680cde6a1535d8000f709c703b9b48a22c28d"
+  },
+  "files": {
+    "goal4_packet_ready_handoff.patch": "714424b91becd681375bd59ceabf216e5a06f2df0f723410fa035523bf20b3e2",
+    "goal4_packet_ready_observations.json": "e196a62d93f804d08753ddbe9b9a3b59a0e6623caa82b068f54e69608357efea",
+    "goal4_packet_ready_replay.cjs": "ccc5543eeea3d19223033f1c8facf0a62a5da6b2b3dfd7700cbddcbae7bfc2f4"
+  },
+  "repro": "TYPESCRIPT_MODULE=<installed TypeScript> node goal4_packet_ready_replay.cjs <exact scripts/packet-report.ts> <exact server/repos/workQueue.ts> <exact .github/workflows/closeout-report.yml> goal4_packet_ready_observations.json red; apply patch in isolated current V5 source; same command green. Node24 node:sqlite.",
+  "status": "PROPOSED_OWNER_HANDOFF_ONLY",
+  "limitations": [
+    "Native report uses exact existing CLAIMABLE_SQL queue read predicate, not actual admission/authorization/provider readiness. Existing queue CAS/admission unchanged.",
+    "Distinct unfinished count remains visible; terminal-bin diagnostic still keyed on unfinished. Existing marker shape unchanged, its claimable value now follows actual structural queue readiness. External users treating claimable=0 as terminal need migration to unfinished state/status; owner review needed.",
+    "No new production observation, live model, external effects or spend; no full native DB/Postgres typecheck/integration/independent reviewer. Actual progress to qualified candidates remains unproven."
+  ],
+  "next_action": "Native source owner review exact patch and dependent report consumers; do not block existing mission or duplicate it. Supervisor restore observation access or use existing authorized route and obtain same-packet current lease/admission and terminal result. Use ready vs unfinished vs independent acceptance distinctly."
+}

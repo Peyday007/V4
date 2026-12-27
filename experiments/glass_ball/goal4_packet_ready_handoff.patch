@@ -1,0 +1,77 @@
+diff --git a/scripts/packet-report.ts b/scripts/packet-report.ts
+index 925f597..a967a34 100644
+--- a/scripts/packet-report.ts
++++ b/scripts/packet-report.ts
+@@ -22,7 +22,7 @@
+ import { describeLane, laneIds } from '../server/domain/evidenceLanes.ts';
+ import { closeDatabase, getDb, initDatabase } from '../server/db/database.ts';
+ import { SYSTEM_COMMERCIAL_PROJECT_ID } from '../server/domain/systemCommercialScope.ts';
+-import type { ResearchOrchestration } from '../server/domain/types.ts';
++import type { ResearchOrchestration, WorkItemRow } from '../server/domain/types.ts';
+ import { getDocument } from '../server/repos/documents.ts';
+ import { listAuditsByProject } from '../server/repos/audits.ts';
+ import {
+@@ -38,7 +38,7 @@ import { auditMatrixVerdict } from '../server/services/research/auditEligibility
+ import { reopenProjection } from '../server/services/audit/integrityReaudit.ts';
+ import { binForOrchestration } from '../server/repos/bins.ts';
+ import { listCoverage, listRequirements } from '../server/repos/reconciliation.ts';
+-import { CLAIMABLE_SQL, STANDING_PRODUCER_CONTINUATION_SQL, STANDING_REPLACEMENT_EXHAUSTION_SQL, listWorkItemsForOrchestration, queueNow } from '../server/repos/workQueue.ts';
++import { CLAIMABLE_SQL, STANDING_PRODUCER_CONTINUATION_SQL, STANDING_REPLACEMENT_EXHAUSTION_SQL, mapWorkItem, queueNow } from '../server/repos/workQueue.ts';
+ import { listAttempts, operationsForWorkItems } from '../server/repos/idempotency.ts';
+ import { objectExists, objectSize, readObject, storageKeyOf } from '../server/services/storage.ts';
+ import { getStorage, initStorage } from '../server/services/storage/index.ts';
+@@ -379,8 +379,19 @@ async function main(): Promise<void> {
+ 
+   // The packet's own work, read by orchestration rather than filtered out of a
+   // project-wide window — the runner reads exactly the same rows.
+-  const items = await listWorkItemsForOrchestration(packet.id);
++  // Use the queue's own readiness predicate, not unfinished state. Both
++  // counts and the item listing come from one read at the same sampled clock.
++  // Queue-ready does not establish route, scope, capacity or lease admission.
++  const workSampledAt = queueNow();
++  const workRows = await getDb().all<WorkItemRow & { queue_ready: number }>(
++    `SELECT work_items.*, CASE WHEN ${CLAIMABLE_SQL} THEN 1 ELSE 0 END AS queue_ready
++       FROM work_items WHERE orchestration_id = ?
++       ORDER BY priority DESC, available_at, created_at, id`,
++    [workSampledAt, workSampledAt, packet.id],
++  );
++  const items = workRows.map(mapWorkItem);
+   const live = items.filter((item) => item.state === 'QUEUED' || item.state === 'LEASED');
++  const queueReady = workRows.filter((row) => row.queue_ready === 1).length;
+   console.log('');
+   console.log(`WORK ITEMS (${items.length})`);
+   const counted = new Map<string, number>();
+@@ -389,7 +400,9 @@ async function main(): Promise<void> {
+     counted.set(key, (counted.get(key) ?? 0) + 1);
+   }
+   for (const [key, count] of [...counted].sort()) console.log(`  ${key.padEnd(34)} ${count}`);
+-  console.log(`  claimable now                      ${live.length}`);
++  console.log(`  unfinished now                     ${live.length}`);
++  console.log(`  claimable now                      ${queueReady}`);
++  console.log(`  queue readiness sampled            ${workSampledAt} (queue predicate only, not admission)`);
+   for (const item of live) {
+     console.log(
+       `      ${item.workType} ${item.id} ${item.state}` +
+@@ -532,10 +545,10 @@ async function main(): Promise<void> {
+     );
+     console.log(`  ready ${bin.readyAt ?? '—'}  not before ${bin.dispatchNotBefore ?? '—'}`);
+     if (bin.terminalReason) console.log(`  terminal ${bin.terminalReason.slice(0, 200)}`);
+-    const deliverable = live.length > 0 && TERMINAL_BIN.has(bin.state);
+-    if (deliverable) {
++    const stranded = live.length > 0 && TERMINAL_BIN.has(bin.state);
++    if (stranded) {
+       console.log(
+-        `  ** ${live.length} claimable item(s) and the bin is ${bin.state}: nothing can be` +
++        `  ** ${live.length} unfinished item(s) (${queueReady} queue-ready at sample) and the bin is ${bin.state}: nothing can be` +
+           ' sent for this packet **',
+       );
+     }
+@@ -831,7 +844,7 @@ async function main(): Promise<void> {
+   const synth = items.filter((item) => item.workType === 'RESEARCH_SYNTHESIZE');
+   console.log('');
+   console.log(
+-    `PACKET-REPORT: OK status=${packet.status} claimable=${live.length}` +
++    `PACKET-REPORT: OK status=${packet.status} claimable=${queueReady}` +
+       ` synth=${synth.length} audits=${audits.length} bytes=${documentBytes}`,
+   );
+ }
