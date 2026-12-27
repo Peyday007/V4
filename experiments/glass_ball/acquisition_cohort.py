@@ -857,7 +857,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
         expected_clearance={'one_off':'SALE_CLEARANCE','payer_route_one_off':'FEE_CLEARANCE','joint_batch':'BATCH_PAYOUT','recurring_initial_cohort':'SALE_CLEARANCE'}.get(mode)
         wrong=[eid for eid in linked if generic[eid][1]=='cleared' and expected[eid]['role']!=expected_clearance]
         if wrong:return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line,incompatible_clearance_ids=sorted(wrong))
-        checks=[];issues=[];missing=[]
+        checks=[];acquisition_checks=[];issues=[];missing=[]
         collection=scope['collection_days']
         def clock(key,g,a,b,bound):
             if type(bound) is not int or not 0<=bound<=3660:raise ValueError('invalid modeled clock')
@@ -886,7 +886,31 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             clock(key,g,'ACCEPTANCE',clearance_role,clearance)
             clock(key,g,'BOOKING','ACCEPTANCE',acceptance)
             return True
+        def initial_acquisition_clock(key,g):
+            # The modeled acquisition funnel (eligible contact -> reply ->
+            # booked sale) has a distinct booking anchor. Matching the
+            # generic paid-order window and the downstream collection clock
+            # cannot establish it. A direct/pre-existing booking may be real
+            # but cannot support this same reply-conditioned forecast.
+            if mode=='recurring_initial_cohort' and key[2]!=first_period:return
+            buyer=rows[key[0]]
+            contact=buyer['contact'];reply=buyer['reply']
+            lag=scope['values']['sales_days']
+            if type(lag) is not int or not 0<=lag<=3660:raise ValueError('invalid acquisition clock')
+            if 'BOOKING' not in g:
+                missing.append(dict(transaction_id=key[1],period_id=key[2],
+                    anchor='CONTACT',stage='BOOKING',bound_days=lag))
+                return
+            booking=day(g['BOOKING']['on']);delta=(booking-day(contact['on'])).days
+            acquisition_checks.append(dict(transaction_id=key[1],period_id=key[2],
+                contact_event_id=contact['id'],reply_event_id=reply['id'] if reply else None,
+                booking_event_id=g['BOOKING']['event_id'],bound_days=lag,observed_days=delta,
+                discrepancy=not 0<=delta<=lag))
+            if reply is None:
+                missing.append(dict(transaction_id=key[1],period_id=key[2],stage='LINKED_REPLY'))
+            elif booking<day(reply['on']):issues.append('CHRONOLOGY:REPLY>BOOKING')
         for key,g in sorted(groups.items()):
+            initial_acquisition_clock(key,g)
             # Paid orders do not prove booking or cleared unrestricted cash.
             if 'PAID_ORDER' not in g:missing.append(dict(transaction_id=key[1],stage='PAID_ORDER'))
             if 'ACCEPTANCE' not in g and not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
@@ -951,9 +975,9 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             if 'REFUND' in g:issues.append('REFUND_REQUIRES_LIABILITY_RECONCILIATION')
             elif {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
                 missing.append(dict(transaction_id=key[1],stage='REFUND_OR_LIABILITY_CLOSURE_UNRESOLVED'))
-        status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks) else
+        status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks+acquisition_checks) else
                 'HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED' if missing or not checks else 'DECLARED_ROLE_CLOCK_COMPARISON_ONLY')
-        return dict(DENIED,status=status,timing_verified=False,lineage=line,clock_checks=checks,unresolved_clocks=missing,
+        return dict(DENIED,status=status,timing_verified=False,lineage=line,clock_checks=checks,acquisition_clock_checks=acquisition_checks,unresolved_clocks=missing,
                     role_discrepancies=issues,cash_reconciliation=compare_declared_gross_roles(groups,scope),limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
     except (ValueError,TypeError,KeyError,OverflowError,InvalidOperation,RecursionError):
         return out('HOLD_INVALID_TRANSACTION_ROLE_EXPORT')

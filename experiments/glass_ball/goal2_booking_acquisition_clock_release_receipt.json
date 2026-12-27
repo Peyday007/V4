@@ -1,0 +1,98 @@
+{
+  "protocol": "goal2_booking_acquisition_clock_release_receipt_v1",
+  "time_utc": "2026-12-27 19:58:59 UTC",
+  "prior_goal2_head": "713602af0c6fa7516578ef812642af6f77cfbbbe",
+  "prior_tree": "ecd105e5ebe0dbefb5e309571b340a310e2b80b6",
+  "prior_checkpoint_blob": "7de744a5d05a659dd66bab5d3cce665362f5ae6e",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "goal4_head": "e87d247fb4460a4942571b40e383ed28827fc075",
+  "v5_canonical": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "v5_native_observation": {
+    "run": 52160391740,
+    "job": 161291716882,
+    "artifact": 17995468310,
+    "artifact_sha256": "b45c7c5c276f5d9a379b52915faf8130b4a11e2217a629e17b767a760095ede7",
+    "digest_source": "GitHub artifact metadata; original independently retrieved by supervisor",
+    "actual_terminal_lines": [
+      "2026-12-27T19:33:49.9430822Z PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+      "2026-12-27T19:33:49.9930598Z CLOSEOUT-OBSERVATION: OK key=3cc301b6b99a78f3f1cc050a94abcc47f2cfef907a2b357fc2e25d35124408d6 revision=7f5dace221db62decf7f257d6da37063bf066f97 packet=orc_d4fae6294c9249f69f8a run=52160391740 attempt=1"
+    ],
+    "round": "irn_9bb8756280b8463da429",
+    "candidate": "rcn_1eb11ea531ed41a99846",
+    "mission": "rms_89885c354d4944d2afc9",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "state_at_sample": "RESEARCHING",
+    "market_signal": "MANDATORY MISSING",
+    "claimable": 1,
+    "stored": 0,
+    "accepted": 0,
+    "generation": 0,
+    "observation_limit": "sample 19:33:49Z, no later current receipt at 19:56Z; cannot infer producer stall/failure",
+    "supervisor_handoff": "https://github.com/Peyday007/V5/issues/2024#issuecomment-8128714269",
+    "access_handoff": "https://github.com/Peyday007/V4/issues/2#issuecomment-8129127127"
+  },
+  "failure_register": [
+    {
+      "id": "G2-BOOKING-ACQUISITION-CLOCK-15",
+      "causal_defect": "The exact role clock checked booking versus paid order and collection, but not reply versus booking, contact-to-booking bound, or required initial booking in batch/recurring modes. The conditional reply-conditioned funnel could accept a booking before the reply despite perfect gross and downstream dates.",
+      "actual_negative": "Exact historic Instantly aggregate, 1294 sent/19 bounced/13 replies/448 campaign leads SHA256 b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45; cannot support booking line or unique cohort",
+      "controlled_failing_case": "Contact Dec 2, reply/paid/accept Dec 3, clearance Dec 4, booking Dec 2 rather than Dec 3; model sales_days=1, acceptance=1, clearance=1. Whole protected input byte match 10 roles. Parent accepted role compare and emitted whole request/task. Batch and initial recurring missing booking also accepted; late booking not separately rejected. Controlled exact-line examples, no actual transaction.",
+      "red": {
+        "methods": 4,
+        "subcase_failures": 4,
+        "sha256": "260b47f5a8b52cedd38d78123ac89fe77028175d32664a634fe4cfe03f876933"
+      },
+      "focused": {
+        "tests": 35,
+        "passed": 35,
+        "duration_seconds": 3.863,
+        "sha256": "c0e7381a86c4bab6fc96517e2b2af0fe24b8fdca0737740ce0a2a3e3987fa7a3"
+      },
+      "full": {
+        "tests": 973,
+        "passed": 973,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0,
+        "duration_seconds": 77.816,
+        "sha256": "46a75715ad286f2fa30bf12372414f2ee2c00229552cb110ca478dbeb368fdb8"
+      },
+      "result": "Explicit same-scope initial acquisition clock, no later-renewal inference; actual date-only compare; pre-reply booking and contact lag held, incomplete initial booking held. Whole task/request absent on contradiction, old challenge fingerprint stale, corrected control reaches only independent challenge; no execution.",
+      "status": "fixed isolated branch; no independent approval or live integration",
+      "next_action": "Governed G1/supervisor review exact 128-path proposal and acquire actual independently accepted packet; use first actual scoped input to run planning rather than extrapolate from this controlled proof."
+    }
+  ],
+  "projection": {
+    "source_data_files": 211,
+    "release_paths": 128,
+    "source_prior_blob": "2e4d99905661ab83f0d41c4cc6fc51236beb7ba9",
+    "source_new_blob": "e043f96fa6cbb7448c4be8ed3a379cb83e3083c9",
+    "test_new_blob": "a5a1d22dcf908ab8af86e37a6d9882a95c40583c",
+    "addendum_blob": "3751a1249de255976056745675ccab86b60b2856",
+    "addendum_sha256": "a01cb31ba631e16b084869fd83e0e085aee05badea7a1de1dc7d6073c4e93ffa",
+    "runner_blob": "0ab1bbacb94f3a2d0b322f4200c6c8621108bcce",
+    "runner_sha256": "77649e433dc2000f904ff8837bbac3e0e3453af98cb7d703005cd5d6b1098eec",
+    "projection_result_sha256": "de872b7f2409b0e84919f6724f28d7db3e609d1648a2315800d57e19ab68b2cf",
+    "actual_negative_pairs": [
+      [
+        "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      ],
+      [
+        "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      ],
+      [
+        "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      ]
+    ],
+    "all_exact_prior_equal": true
+  },
+  "limitations": [
+    "Actual native sample not current terminal qualified evidence; no claim of failed producer or admission from missing fresh observation.",
+    "Controlled receipt roles/review are not actual commercial transaction or independent review. Early booking can be real but needs a different scope/map. No intraday or renewal inference.",
+    "No release, spend, external effect, production or other-workstream changes."
+  ]
+}
