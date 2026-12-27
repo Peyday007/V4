@@ -1,0 +1,320 @@
+{
+  "protocol": "goal4_native_source_wave_replay_v1",
+  "classification": "actual recorded source-fetch checkout error and cap refusal; controlled temporal fault injection through exact source slices, not captured concurrent holders or real throughput proof",
+  "production_base": "2107797ca8fc15eafd0e559a47796ee72d0fe530",
+  "existing_owner_deploy_run": 52054190482,
+  "source_blobs": {
+    "server/services/freeLane/worker.ts": {
+      "before": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+      "after": "8959c335bf72d78b18d79334166190971366287a"
+    },
+    "tests/freeLaneSourceWave.test.ts": {
+      "before": null,
+      "after": "9c5dab07aba5edac3baede505202dc9bdfe166d3"
+    }
+  },
+  "actual_read_only_observed": {
+    "kind": "allowlisted observed counters; no personal data or raw environment",
+    "read_only_liveness_job": "https://github.com/Peyday007/V5/actions/runs/51921753158/job/160530397601",
+    "worker_0": [
+      {
+        "timestamp": "2026-12-26T08:27:54.6125295Z",
+        "workerIndex": 0,
+        "spillover": false,
+        "producerTurns": 1253,
+        "producerTurnsWithoutSearchRoom": 1138,
+        "lastProducerCapacityRefusal": {
+          "at": "2026-12-26T08:20:51.912Z",
+          "fragmentsInFlight": 2,
+          "ordinaryLimit": 2
+        },
+        "producerLookup": {
+          "attempts": 36,
+          "found": 0,
+          "empty": 30,
+          "noGrant": 0,
+          "error": 0,
+          "timeout": 6
+        }
+      },
+      {
+        "timestamp": "2026-12-26T08:27:54.6139827Z",
+        "workerIndex": 0,
+        "spillover": true,
+        "producerTurns": 1167,
+        "producerTurnsWithoutSearchRoom": 1166,
+        "lastProducerCapacityRefusal": {
+          "at": "2026-12-26T08:20:52.128Z",
+          "fragmentsInFlight": 2,
+          "ordinaryLimit": 2
+        },
+        "producerLookup": {
+          "attempts": 0,
+          "found": 0,
+          "empty": 0,
+          "noGrant": 0,
+          "error": 0,
+          "timeout": 0
+        }
+      }
+    ],
+    "total": {
+      "producer_turns": 2420,
+      "turns_without_search_room": 2304,
+      "percent": 95.20661157024793
+    },
+    "trace_job": "https://github.com/Peyday007/V5/actions/runs/51924053836/job/160537856729",
+    "trace": {
+      "bin_and_packet": [
+        "2026-12-26T08:49:52.3819082Z BIN bin_47552bc744ad4b029a76  READY  gen 0",
+        "2026-12-26T08:49:52.4143293Z   packet     orc_08694634789b4fe28f2a RESEARCHING verdict=\u2014 updated=2026-12-14T17:38:39.219Z"
+      ],
+      "source_fetch_failure": "2026-12-26T08:49:52.9008854Z     2026-12-16T08:46:16.208Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]",
+      "producer": "2026-12-26T08:49:52.9010456Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":1}",
+      "extraction_timeout": "2026-12-26T08:49:52.9000386Z     2026-12-16T07:58:58.901Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)"
+    },
+    "limits": "These are worker-turn readings from one process, not unique tasks, blocked seconds, qualifications or attribution to post-fetch occupancy. Separate extraction and DB source-fetch failures are recorded; neither is repaired by the proposal."
+  },
+  "paired_before": {
+    "blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+    "mode": "red",
+    "controlledOnly": true,
+    "actualTraceJob": "https://github.com/Peyday007/V5/actions/runs/51924053836/job/160537856729",
+    "capturedFailure": "The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling.",
+    "cases": [
+      {
+        "phase": "fetch",
+        "secondFails": false,
+        "before": {
+          "settled": true,
+          "live": 1,
+          "occupancy": 1,
+          "thirdAdmissible": true,
+          "wakes": 1
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "fetch",
+        "secondFails": true,
+        "before": {
+          "settled": true,
+          "live": 1,
+          "occupancy": 1,
+          "thirdAdmissible": true,
+          "wakes": 1
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "search",
+        "secondFails": false,
+        "before": {
+          "settled": true,
+          "live": 1,
+          "occupancy": 1,
+          "thirdAdmissible": true,
+          "wakes": 1
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "search",
+        "secondFails": true,
+        "before": {
+          "settled": true,
+          "live": 1,
+          "occupancy": 1,
+          "thirdAdmissible": true,
+          "wakes": 1
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      }
+    ],
+    "normal": {
+      "submission": [
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        }
+      ],
+      "completion": [
+        "free lane: claims submitted from 2 source(s)"
+      ],
+      "promptSha256": "b081d9f0c75643033f8c030c85c7c793d61c4829c9ac74d094321c538a56fac4"
+    },
+    "nested": {
+      "before": {
+        "settled": true,
+        "live": 1
+      },
+      "begins": 2,
+      "firstErrorPreserved": true,
+      "outputs": [
+        "web-0",
+        "web-1",
+        "web-2",
+        "web-3",
+        "web-4",
+        "web-5",
+        "wiki-1",
+        "wiki-2"
+      ]
+    }
+  },
+  "paired_after": {
+    "blob": "8959c335bf72d78b18d79334166190971366287a",
+    "mode": "green",
+    "controlledOnly": true,
+    "actualTraceJob": "https://github.com/Peyday007/V5/actions/runs/51924053836/job/160537856729",
+    "capturedFailure": "The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling.",
+    "cases": [
+      {
+        "phase": "fetch",
+        "secondFails": false,
+        "before": {
+          "settled": false,
+          "live": 1,
+          "occupancy": 2,
+          "thirdAdmissible": false,
+          "wakes": 0
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "fetch",
+        "secondFails": true,
+        "before": {
+          "settled": false,
+          "live": 1,
+          "occupancy": 2,
+          "thirdAdmissible": false,
+          "wakes": 0
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "search",
+        "secondFails": false,
+        "before": {
+          "settled": false,
+          "live": 1,
+          "occupancy": 2,
+          "thirdAdmissible": false,
+          "wakes": 0
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      },
+      {
+        "phase": "search",
+        "secondFails": true,
+        "before": {
+          "settled": false,
+          "live": 1,
+          "occupancy": 2,
+          "thirdAdmissible": false,
+          "wakes": 0
+        },
+        "firstErrorPreserved": true,
+        "noFailedSubmission": true,
+        "allSlotsReturned": true,
+        "launched": 2
+      }
+    ],
+    "normal": {
+      "submission": [
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        }
+      ],
+      "completion": [
+        "free lane: claims submitted from 2 source(s)"
+      ],
+      "promptSha256": "b081d9f0c75643033f8c030c85c7c793d61c4829c9ac74d094321c538a56fac4"
+    },
+    "nested": {
+      "before": {
+        "settled": false,
+        "live": 1
+      },
+      "begins": 2,
+      "firstErrorPreserved": true,
+      "outputs": [
+        "web-0",
+        "web-1",
+        "web-2",
+        "web-3",
+        "web-4",
+        "web-5",
+        "wiki-1",
+        "wiki-2"
+      ]
+    }
+  },
+  "assertions": {
+    "controlled_failed_fragment_wave_pairs": 4,
+    "controlled_nested_search_pairs": 1,
+    "controlled_successful_fragment_pairs": 1,
+    "unit_tests_passed": 3,
+    "expected_failure_exit": 1,
+    "no_failed_claim_submission": true,
+    "normal_request_and_result_unchanged": true,
+    "cap_not_raised": true,
+    "full_integration_or_independent_review": false,
+    "no_actual_cost_or_latency_improvement_proven": true,
+    "replay_using_embedded_observed_receipt_exact": true
+  },
+  "sha256": {
+    "observed.json": "dc900909a29303a99642ee20f4df00cc8a75b04deacb961601b291594fbe98a3",
+    "red.json": "bbf7b0ab157af04978e03b74615b78d0bd6e9cd3a50de46856c82f0d939ab19d",
+    "green.json": "14df45e1bcf921f590bcc064e27a5c8b34dc1a0a2cde091aa5eb79df613f93a7",
+    "expected-failure.log": "46f3ad11dfe1e4b9edebaf3aef38ad125e1b57fae5717a20154b96db44781c39",
+    "unit.log": "78c8237439b0acb6d872f0eb37298a45e6658bf068a7e7fde5f952a72bfbd530",
+    "goal4_native_source_wave_handoff.patch": "de3f691ffbf6b1cb303f32fd5c671641565aa39c5e7fd088b920c797853358d0",
+    "goal4_native_source_wave_replay.cjs": "a13177d1f714e70e4a55f52c32703e4e261aa3b7428c2ec855e2053fc4051598"
+  },
+  "limitations": [
+    "Original error message only came from actual historical trace; concurrency schedule, sibling IO, positive claims and search test errors are controlled.",
+    "Patch only drains already-started promises; no extra retries, no raised limit, no source/evidence filter or external action changes.",
+    "Must ensure provider/fetch deadlines remain bounded; never abandon outstanding operations to manufacture apparent room. Existing source timeout/release semantics require integrated owner verification.",
+    "Prior optional early release proposal must not be integrated independently of source-wave drain and phase attribution checks."
+  ]
+}

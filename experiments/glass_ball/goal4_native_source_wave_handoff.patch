@@ -1,0 +1,98 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index 7c98e649cb1e5ca0ecce729f908e0c1555df2d7f..8959c335bf72d78b18d79334166190971366287a 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -103,6 +103,22 @@ export function takeWave(queue: string[], limit: number): string[] {
+   }
+   return wave;
+ }
++/** Keep the owning fragment's reservation and meter until every already-started
++ * read in this source wave settles, even if one rejects first. Promise.all
++ * rejects early; that does not cancel its siblings. Releasing the lease/slot
++ * then can admit another wave while source IO is still consuming capacity.
++ * Preserve the first rejection, result order, and existing all-or-nothing
++ * evidence admission. No extra source calls or retries are started here.
++ */
++export async function drainSourceWave<T>(reads: readonly Promise<T>[]): Promise<T[]> {
++  try {
++    return await Promise.all(reads);
++  } catch (failure) {
++    await Promise.allSettled(reads);
++    throw failure;
++  }
++}
++
+ /** The characters of a page's sentences a model is shown (`pageSentences`). */
+ const SOURCE_CHARS = 7_000;
+ /** The characters of a page Brain reads to choose them from. */
+@@ -1469,7 +1485,7 @@ export function citationFailure(claim: Record<string, unknown>, numbered: { url:
+  * readable source" (most 404s on official sites had never existed).
+  */
+ export async function discoverCandidates(query: string, options: { keyless?: boolean } = {}): Promise<string[]> {
+-  const [web, wiki] = await Promise.all([
++  const [web, wiki] = await drainSourceWave([
+     webSearch(query, options.keyless ? { env: {} } : {}),
+     wikipediaCandidates(query),
+   ]);
+@@ -2071,7 +2087,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+   // Both queries at once: the search module paces its own queue, so this only
+   // stops the second waiting on the first's answer before it is even asked.
+   const queries = searchQueries(question, plan?.['searches'] ?? plan?.['search']);
+-  const searched = (await Promise.all(queries.map((q) => ctx.search(q)))).flat();
++  const searched = (await drainSourceWave(queries.map((q) => ctx.search(q)))).flat();
+   const subject = subjectTerms(question);
+   const academic = wantsAcademicSources(frag['acceptableSourceTypes']);
+   const tried = new Set<string>();
+@@ -2096,7 +2112,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     }
+     while (queue.length > 0 && readable.length < MAX_SOURCES) {
+       const wave = takeWave(queue, MAX_SOURCES - readable.length);
+-      const results = await Promise.all(
++      const results = await drainSourceWave(
+         wave.map(async (url) => {
+           tried.add(url);
+           if (isRememberedUnreachable(url)) return { url, fetched: null };
+diff --git a/tests/freeLaneSourceWave.test.ts b/tests/freeLaneSourceWave.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c5dab07aba5edac3baede505202dc9bdfe166d3
+--- /dev/null
++++ b/tests/freeLaneSourceWave.test.ts
+@@ -0,0 +1,38 @@
++// Source-wave failure must not release the owning slot while a sibling read is active.
++import { expect, it } from 'vitest';
++import { drainSourceWave } from '../server/services/freeLane/worker.ts';
++
++function delayed<T>() {
++  let resolve!: (value: T) => void;
++  let reject!: (reason: unknown) => void;
++  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
++  return { promise, resolve, reject };
++}
++
++it.each([false, true])('drains started reads before the original error escapes (late sibling rejects: %s)', async (lateFailure) => {
++  const left = delayed<string>(), right = delayed<string>();
++  const first = new Error('original source failure');
++  const later = new Error('different late failure');
++  let settled = false;
++  // The second entry rejects first: preserve actual first rejection, not input order.
++  const wave = drainSourceWave([left.promise, right.promise]).then(
++    () => { settled = true; throw new Error('unexpected source-wave success'); },
++    (error: unknown) => { settled = true; return error; },
++  );
++  right.reject(first);
++  await new Promise<void>((resolve) => setImmediate(resolve));
++  expect(settled).toBe(false);
++  if (lateFailure) left.reject(later);
++  else left.resolve('late page');
++  expect(await wave).toBe(first);
++  expect(settled).toBe(true);
++});
++
++it('retains successful result order and empty input without another read', async () => {
++  const left = delayed<string>(), right = delayed<string>();
++  const wave = drainSourceWave([left.promise, right.promise]);
++  right.resolve('second');
++  left.resolve('first');
++  expect(await wave).toEqual(['first', 'second']);
++  expect(await drainSourceWave([])).toEqual([]);
++});
