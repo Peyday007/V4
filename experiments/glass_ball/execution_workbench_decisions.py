@@ -310,10 +310,17 @@ def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,
 
 
 def _prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,*,cell_ids,max_batches):
-    from execution_workbench_cache import _pending_review_plan
     if type(max_batches) is not int or not 0<=max_batches<=36:
         raise ValueError("bounded exact retained review batch count required")
     packet=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
+    return _pending_recovery_from_challenge(request,validated,merged,packet,cell_ids=cell_ids,max_batches=max_batches)
+
+
+def _pending_recovery_from_challenge(request,validated,merged,packet,*,cell_ids,max_batches):
+    """Only use an invocation-local challenge from this exact projection."""
+    from execution_workbench_cache import _pending_review_plan
+    if type(max_batches) is not int or not 0<=max_batches<=36:
+        raise ValueError("bounded exact retained review batch count required")
     pending={c["cell_id"]:c for c in packet["cells"] if c.get("pending_source_context")}
     if cell_ids is None:
         selected=list(pending)

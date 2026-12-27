@@ -1,0 +1,143 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "fixture": "Fixture assigned equipment",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_parent",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_parent",
+      "priority_exact": true,
+      "retained_batches": 1
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_child",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_child",
+      "priority_exact": true,
+      "retained_batches": 1
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_parent",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_parent",
+      "priority_exact": true,
+      "retained_batches": 1
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_child",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_child",
+      "priority_exact": true,
+      "retained_batches": 1
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_parent",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_parent",
+      "priority_exact": true,
+      "retained_batches": 1
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "fresh_groups": 1,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "failed_child",
+      "priority_exact": true,
+      "retained_batches": 0
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "fresh_groups": 0,
+      "full_challenge_copies_after": 1,
+      "full_recovery_exact": true,
+      "history_validations_after": 1,
+      "history_validations_before": 2,
+      "mode": "unreviewed_child",
+      "priority_exact": true,
+      "retained_batches": 1
+    }
+  ],
+  "count": 12,
+  "execution_authorized": false,
+  "full_challenge_copies_after": 12,
+  "history_validations_after": 12,
+  "history_validations_before": 24,
+  "protocol": "goal5_priority_recovery_attachment_replay_v1"
+}

@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import build, _fields
-from execution_workbench_decisions import criterion_task, _challenge
+from execution_workbench_decisions import criterion_task, _challenge, _pending_recovery_from_challenge
 from execution_workbench_priority_value import _prioritize, _policy_constraints
 from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
 from execution_workbench_retention import _validate_history, _project_history
@@ -21,11 +21,23 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
 
 
 def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy):
-    priority=_prioritize(_compare(_challenge(request,validated,task_id,criteria,mappings),measures,observations),policy)
-    return _materialize_priority(request,validated,task_id,priority)
+    merged=_project_history(request,validated) if validated[0] else None
+    decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
+    priority=_prioritize(_compare(decision,measures,observations),policy)
+    return _materialize_priority(request,validated,task_id,priority,
+        pending_recovery=_attached_pending_recovery(request,validated,merged,decision))
 
 
-def _materialize_priority(request,validated,task_id,priority):
+def _attached_pending_recovery(request,validated,merged,decision):
+    if not any(c.get("pending_source_context") for c in decision["cells"]):return None
+    recovery=_pending_recovery_from_challenge(request,validated,merged,decision,cell_ids=None,max_batches=36)
+    return dict(receipt={k:v for k,v in recovery.items() if k!="decision_challenge"},
+                decision_challenge_location="priority.numeric_comparison.decision_challenge",
+                dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES",
+                max_batches=36)
+
+
+def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None):
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)
     for row in priority["queue"]:groups[row["criterion"]["key"]].append(row)
@@ -59,7 +71,8 @@ def _materialize_priority(request,validated,task_id,priority):
                          for r in groups[key] if r["route"] not in RETRIEVAL)
     return {"protocol":"goal5_decision_value_round_preparation_v1","request":current,"priority":priority,
             "workbench":work,"criterion_links":links,"query_deferrals":skips,"capacity_deferred":capacity,
-            "execution_authorized":False,"authority":NOT_AUTHORIZED}
+            "execution_authorized":False,"authority":NOT_AUTHORIZED,
+            **({"pending_recovery":pending_recovery} if pending_recovery is not None else {})}
 
 
 def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,policy):
@@ -72,7 +85,8 @@ def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,po
 
 
 def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy):
-    decision=_challenge(request,validated,task_id,criteria,mappings)
+    merged=_project_history(request,validated) if validated[0] else None
+    decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     extraction=_extract_numeric_observations(decision,measures)
     comparison=extraction["comparison"]
     if comparison is None:
@@ -80,7 +94,8 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
         preparation=None
         status="OBSERVATION_CAPACITY_DEFERRED"
     else:
-        preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy))
+        preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy),
+            pending_recovery=_attached_pending_recovery(request,validated,merged,decision))
         status="UNTRUSTED_PRIORITY_PREPARED"
     # The full comparison resides in preparation.priority.numeric_comparison.
     # Keep the exact original extraction fingerprint and all other fields
