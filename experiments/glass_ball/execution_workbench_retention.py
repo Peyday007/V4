@@ -258,6 +258,23 @@ def _undisputed_neutral_coverage(rows):
             and all(len(s)==1 for s in identities.values()))
 
 
+
+def _exact_scope_disputes(rows):
+    """Conflicting scope verdicts on the same exact proposition, not merely one body.
+
+    Distinct quotes/claims/effects may validly receive different classifications.
+    Only active, task-bound, replay-validated notes enter this comparison.
+    """
+    fields=("alternative","url","text_sha256","quote","claim","decision_effect")
+    groups=defaultdict(lambda: defaultdict(set))
+    for row in rows:
+        if row["classification"] in {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}:
+            groups[tuple(row[k] for k in fields)][row["classification"]].add(row["review_id"])
+    return [{**dict(zip(fields,key)), "classifications":sorted(verdicts),
+             "review_ids_by_classification":{state:sorted(ids) for state,ids in sorted(verdicts.items())}}
+            for key,verdicts in groups.items() if len(verdicts)==2]
+
+
 def _project_history(request, validated, *, allow_hold_recovery=True):
     """Reevaluate current scope, task identity and time without rereading receipts."""
     current = build(request)
@@ -347,14 +364,16 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
         required = set(task["alternatives"] or [None])
         covered = {x["alternative"] for x in rows if x["classification"] == "SUPPORTS_CONTEXT"}
         states = {x["classification"] for x in rows}
-        if "CONTRADICTS" in states:
+        scope_disputes = _exact_scope_disputes(rows)
+        if "CONTRADICTS" in states or scope_disputes:
             status = "CONFLICT"
-            # A contrary note changes the decision route, not whether other
-            # captured or missing originals still need independent review.
-            if pending:
+            # A contrary note or exact scope disagreement changes the decision
+            # route, not whether other originals still need independent review.
+            if pending or scope_disputes:
                 unresolved.append({"task_id": tid, "lever": task["lever"],
                                    "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
-                                   "pending": pending, "classifications": sorted(states)})
+                                   "pending": pending, "classifications": sorted(states),
+                                   **({"scope_disputes":scope_disputes} if scope_disputes else {})})
         elif required == covered and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
             status = "CONTEXT_READY"
             if states == {"SUPPORTS_CONTEXT"} or (states == {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}

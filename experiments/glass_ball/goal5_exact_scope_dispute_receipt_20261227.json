@@ -1,0 +1,36 @@
+{
+  "changed_blobs": {
+    "execution_workbench_retention.py": "5c31ce1f76986a01d07ad4271c069e50ea79c61e",
+    "test_execution_workbench_scope_disputes.py": "76eed8f7f0404a8131906829ce0e4421ae36b8a9"
+  },
+  "claim": 8128250009,
+  "execution_authorized": false,
+  "fixture_only": true,
+  "focused_tests": 2,
+  "independent_review": {
+    "additional_controls": [
+      "duplicate and distinct-cutoff waves",
+      "malformed quote/review id/classification rejected",
+      "different full body",
+      "different alternative",
+      "unresolved consumers"
+    ],
+    "blocking_defect_found": false,
+    "focused_methods": 2
+  },
+  "limitation": "Exact active cross-wave proposition and scope classification dispute only; distinct quote/body/claim/effect/alternative and expired evidence remain independent. Does not interpret paraphrase, independently authenticate semantic judgment, calculate commercial accuracy or prove actual performance.",
+  "logs": {
+    "scope-dispute-focused.log": "e216ebf78f8797adfe7d66b4abf55dfc592b31a5d1aa0c67bcd14bca48d6e4fd",
+    "scope-dispute-parent-red.log": "b108e36060924e2c466496dee00ad328a5fa09c06058595ead12e18c7d6e6cb0",
+    "scope-dispute-regression.log": "b2d5874ced18854f7ca981b87855977e99bbe48f4741069650bd285065052ecd"
+  },
+  "mechanisms": 4,
+  "new_falsely_ready_subcases": 0,
+  "nonconflicting_controls": 5,
+  "parent": "5665dfe2ba7b6ef4a0dee56eefd6a5058a1df5f0",
+  "parent_falsely_ready_subcases": 4,
+  "parent_retention_blob": "5d3d27dab50c94b35b33289d8a6734c7d7c1805f",
+  "prior_ready_dependencies_reopened": 4,
+  "real_outcomes_proven": false,
+  "reconstructed_regression_tests": 205
+}
