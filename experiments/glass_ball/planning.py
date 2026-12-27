@@ -563,12 +563,13 @@ def preproof_work_diagnostic(raw,L,budget=None):
             "conditional_preproof_work_audit":envelope,
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}
-    # Known scalar proposal fields are still explicitly unassessed: they
-    # describe the separate legacy sale model, not additional disjoint cash
-    # flows. A new declaration outside those fields and known metadata may
-    # change the economics, authority or capacity; never silently treat it
-    # as zero or invent its amount/due date/scope.
-    unknown=sorted(set(result["unassessed_proposal_fields"])-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id")))
+    # Only descriptors and linkage metadata have a defined non-economic
+    # role here. A supplied scalar (even zero/null or equal to a dated
+    # amount) has no proven role in the work ledger: it may overlap, conflict
+    # or be an omitted obligation. Do not silently assign reference-only
+    # scope, add amounts, or invent due dates. The pure dated diagnostic
+    # needs no scalar proposal fields to retain its exact packet-label link.
+    unknown=sorted(set(result["unassessed_proposal_fields"])-set((*FIELDS,"evidence_ids","id")))
     if unknown:
         result["unmodeled_proposal_terms"]={k:raw[k] for k in unknown}
         envelope["modeled_subset_only"]=True

@@ -55,11 +55,20 @@ class PreproofWork(unittest.TestCase):
         self.assertFalse(a['preproof_cap_fits'])
     def test_all_bounds_conditional_only_and_zero_paid_costs_are_not_zero(self):
         t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=2)
-        r,p=audit(t,dict(GOAL,starting_cash=300),{'price':1250,'cost_per_sale':0,'setup_cost':0})
+        g=dict(GOAL,starting_cash=300)
+        r,p=audit(t,g)
         a=p['conditional_preproof_work_audit']
         self.assertEqual(a['status'],'CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF')
         self.assertEqual(a['maximum_no_payment_loss'],'289')
         self.assertTrue(a['cash_backing_fits'])
+        scalar={'price':1250,'cost_per_sale':0,'setup_cost':0}
+        _,mixed=audit(t,g,scalar)
+        b=mixed['conditional_preproof_work_audit']
+        self.assertEqual(mixed['unmodeled_proposal_terms'],scalar)
+        self.assertEqual(b['status'],'HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE')
+        self.assertEqual(b['maximum_no_payment_loss'],'289')
+        self.assertIsNone(b['cash_backing_fits'])
+        self.assertTrue(b['modeled_subset_limit_checks']['cash_backing_fits'])
         self.assertEqual(p['verdict'],'PREPROOF_WORK_DIAGNOSTIC_ONLY')
         self.assertFalse(r['execution_authorized'])
         self.assertNotIn('conditional_cash',p)

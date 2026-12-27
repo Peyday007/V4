@@ -1,0 +1,1302 @@
+{
+  "after": [
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "173c33a7611c5c56dd36e9d10455c49610d60cdf2eea5bc731481619a039fb26",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "price": 1250,
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "2050ac01acd94d3185310632529eee5009565de60215cbabfccce863060af8cd",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": {
+            "cost_per_sale": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "e91f4f904d6a02605ea79d8a129541f9855e165f39a1d0a3eee6aa9b604d2abc",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "f5d73d93b9e2c5325aaec928f71bce3544123dedaca8068811f615e2cd449072",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 0
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "7c58bdf512167cdd9a54896d7836fea4b0d4dacae59030c78b86077041f710ad",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": {
+            "market_sales": null
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "173c33a7611c5c56dd36e9d10455c49610d60cdf2eea5bc731481619a039fb26",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "price": 1250,
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "2050ac01acd94d3185310632529eee5009565de60215cbabfccce863060af8cd",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": {
+            "cost_per_sale": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "e91f4f904d6a02605ea79d8a129541f9855e165f39a1d0a3eee6aa9b604d2abc",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "f5d73d93b9e2c5325aaec928f71bce3544123dedaca8068811f615e2cd449072",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 0
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "7c58bdf512167cdd9a54896d7836fea4b0d4dacae59030c78b86077041f710ad",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": {
+            "market_sales": null
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "173c33a7611c5c56dd36e9d10455c49610d60cdf2eea5bc731481619a039fb26",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "price": 1250,
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "2050ac01acd94d3185310632529eee5009565de60215cbabfccce863060af8cd",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": {
+            "cost_per_sale": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "e91f4f904d6a02605ea79d8a129541f9855e165f39a1d0a3eee6aa9b604d2abc",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 600
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "f5d73d93b9e2c5325aaec928f71bce3544123dedaca8068811f615e2cd449072",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": {
+            "setup_cost": 0
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "7c58bdf512167cdd9a54896d7836fea4b0d4dacae59030c78b86077041f710ad",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": {
+            "market_sales": null
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "72ee4b93ecbfd388b8903b2b3c45b659212f4d5bc990848ce7e3b98abb94d469",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "480ae6ef6191f1b5f447f6aa1d9f7ec4772d534240a687558e4e6bd0f525ed94",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "1405a2baa65cbd72b5da8a0024d2895fe582e2ddf80fc5730c7ed751960c0593",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "72ee4b93ecbfd388b8903b2b3c45b659212f4d5bc990848ce7e3b98abb94d469",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "480ae6ef6191f1b5f447f6aa1d9f7ec4772d534240a687558e4e6bd0f525ed94",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "1405a2baa65cbd72b5da8a0024d2895fe582e2ddf80fc5730c7ed751960c0593",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "descriptor_control": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "ae570ebb86526262ece71b5fed33f625b120857e26252abbfcca2aacd3c1551b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "acquisition",
+            "buyer",
+            "evidence_ids",
+            "fulfillment",
+            "id",
+            "offer"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "known_breach": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "no_release_fits": false,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": false,
+          "preproof_max": "299",
+          "proposal_sha256": "8f7d213d7ebd905a3c543fab74eb96082f0dcbbceaed11255f20b946561f5177",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "preproof_only": {
+          "cash_fits": null,
+          "dated_status": null,
+          "deadline_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": null,
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "72ee4b93ecbfd388b8903b2b3c45b659212f4d5bc990848ce7e3b98abb94d469",
+          "trace_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "unassessed_fields": [
+            "price",
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "sale_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "480ae6ef6191f1b5f447f6aa1d9f7ec4772d534240a687558e4e6bd0f525ed94",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "cost_per_sale"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_cost": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "setup_zero": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "f7e158a87447e0e126115d8a246098d867d71d470ba41a5313a931b9673eb493",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "setup_cost"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "tax_gross": {
+          "cash_fits": null,
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "no_release_fits": null,
+          "objective": {
+            "amount": null,
+            "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "modeled_subset_amount": "2500",
+            "target": "2000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": null
+          },
+          "preproof_fits": null,
+          "preproof_max": "299",
+          "proposal_sha256": "c7c9c092bcb116d2b3ca880493877e7a5066f89aa99bb6ae267fd0c05bf5baa1",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "tax_liability"
+          ],
+          "unmodeled": {
+            "tax_liability": 300
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "unbound_demand": {
+          "cash_fits": true,
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "no_release_fits": true,
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "preproof_fits": true,
+          "preproof_max": "299",
+          "proposal_sha256": "1405a2baa65cbd72b5da8a0024d2895fe582e2ddf80fc5730c7ed751960c0593",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec",
+          "unassessed_fields": [
+            "market_sales"
+          ],
+          "unmodeled": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Actual immutable negative ledgers; controlled archived E-2 scalar declarations, not trade receipts.",
+  "parent_blobs": {
+    "plan_integration.py": "8e3ca2ef3fa2318c06f57d0a9bbf3f0b40b33cd6",
+    "planning.py": "bfe6d40ad7c0a2d6ff3757c7a5afc1a5698a4bfd",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  },
+  "prior_receipt_matching_controls": 12,
+  "protocol": "goal2_work_scalar_role_replay_v1",
+  "replayed_cases": 24,
+  "result_blobs": {
+    "plan_integration.py": "8e3ca2ef3fa2318c06f57d0a9bbf3f0b40b33cd6",
+    "planning.py": "b9b6d37fe173c165d94c5a9030359448f2bb6054",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  },
+  "retained_prior_receipt_sha256": "a5e204014dd062bee0c31f4ef803bbd93ad16eabfe050350ed19b289b562144f"
+}

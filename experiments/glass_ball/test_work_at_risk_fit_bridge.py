@@ -18,6 +18,10 @@ class WorkAtRiskFitBridge(unittest.TestCase):
         state,packet,p,_,refs,target,_=prepare()
         # Controlled routing challenge, NOT an assertion that the archive's
         # historical E-2 costs or payer unit apply to the freight packet.
+        # Preserve exact label/packet link without carrying the unrelated
+        # scalar fixture's economics into this separate work scenario.
+        from planning import STRUCTURAL_INPUTS
+        p={k:v for k,v in p.items() if k not in STRUCTURAL_INPUTS}
         p.update(preproof_work_contract=TERMS, dated_work_contract={
             'scope':SCOPE,'events':two_orders(),'minimum_paid_amount_per_order':1250,
             'capture_proof_deadline_day':14})
