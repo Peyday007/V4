@@ -1,0 +1,88 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -2146,7 +2146,7 @@
+   const failedUrls: string[] = [];
+   const fetchReasons: string[] = [];
+   const fetchDetails: string[] = [];
+-  const readable: { url: string; text: string; asked: string }[] = [];
++  const readable: { url: string; text: string; asked: string; aliases: string[] }[] = [];
+   // Pages an earlier attempt at this question read and got no claim from (§15): not shown again.
+   const readBefore = readWithoutAnswerFor(question);
+   /*
+@@ -2182,7 +2182,13 @@
+         const read = fetched.readable && fetched.text.trim().length > 200;
+         const onTopic = read && pageBearsOn(fetched.text.slice(0, PAGE_READ_CHARS), subject);
+         if (onTopic && readable.length < MAX_SOURCES) {
+-          readable.push({ url: fetched.finalUrl, text: fetched.text.slice(0, PAGE_READ_CHARS), asked: url });
++          const text = fetched.text.slice(0, PAGE_READ_CHARS);
++          // Two requested URLs can resolve to the same page. Only collapse the
++          // identical final URL *and* identical inspected text. Separate URLs
++          // or changed text may contain counterevidence, so keep those.
++          const duplicate = readable.find((one) => one.url === fetched.finalUrl && one.text === text);
++          if (duplicate) duplicate.aliases.push(url);
++          else readable.push({ url: fetched.finalUrl, text, asked: url, aliases: [url] });
+         } else if (!onTopic) {
+           failedUrls.push(url);
+           fetchReasons.push(read ? 'OFF_TOPIC' : fetched.readable ? 'EMPTY' : String(fetched.reason));
+@@ -2221,7 +2227,7 @@
+     // Enough pages were read on the first round, so the second round's model call was not needed.
+     ctx.usage.modelCallsAvoided += 1;
+   }
+-  const readFromSearch = readable.filter((one) => fromSearch.has(one.url)).length;
++  const readFromSearch = readable.filter((one) => one.aliases.some((alias) => fromSearch.has(alias))).length;
+   ctx.discovery = { searched: fromSearch.size, readFromSearch, readFromModel: readable.length - readFromSearch };
+   // A page skipped because its host is known shut was never a candidate Brain could have read.
+   const candidates = [...tried].filter((u) => !skipped.has(u));
+@@ -2359,9 +2365,9 @@
+   if (ok) await complete(ctx, `free lane: claims submitted from ${readable.length} source(s)`);
+   else if (/: 0 claim\(s\) offered/.test(ctx.why)) {
+     // The model read these pages and listed nothing: the next attempt at this question opens others (§15).
+-    rememberReadWithoutAnswer(question, readable.flatMap((one) => [one.asked, one.url]));
++    rememberReadWithoutAnswer(question, readable.flatMap((one) => [...one.aliases, one.url]));
+     ctx.searchStarved = webSearchRefusing(ctx.claimed.projectId === SYSTEM_COMMERCIAL_PROJECT_ID ? {} : undefined) &&
+-      !readable.some((one) => fromSearch.has(one.asked) && !isEncyclopediaPage(one.asked));
++      !readable.some((one) => one.aliases.some((alias) => fromSearch.has(alias) && !isEncyclopediaPage(alias)));
+   }
+   return ok;
+ }
+--- a/tests/gb2StandingClaimTurn.test.ts
++++ b/tests/gb2StandingClaimTurn.test.ts
+@@ -1753,6 +1753,38 @@
+   expect((await listClaimsForFragment(reserved.bootstrap.fragmentId!)).length).toBeGreaterThan(0);
+ });
+ 
++it('counts identical redirected reads once without dropping distinct evidence', async () => {
++  const { reserved } = await claimFixture();
++  const config = laneConfig({ BRAIN_CHEAP_LLM_URL: 'https://free-fixture.test/v1', BRAIN_CHEAP_LLM_MODELS: 'alias-fixture-a,alias-fixture-b' })!;
++  const workers = await ensureFreeWorkers(config);
++  const alias = url + '?view=full';
++  const other = 'https://www.census.gov/library/publications/2026/econ/other-classification.html';
++  const prompts: string[] = [];
++  const completer: Completer = async (_config, _route, _system, prompt) => {
++    if (!prompt.includes('Extract the material claims')) return JSON.stringify({ urls: [alias] });
++    prompts.push(prompt);
++    return JSON.stringify({ claims: [
++      evidence(structure, prompt, 'sub_structure', 'SUB_INDUSTRY', 'manufacturing'),
++      evidence(payment, prompt, 'money_path', 'TRANSACTION_TYPE', 'purchase orders for fabricated components'),
++    ] });
++  };
++  const fetchSource = async (asked: string): Promise<SourceFetch> => ({
++    ...await readSource(asked), finalUrl: asked === alias ? url : asked,
++  });
++  const search = async () => [url, alias, other];
++  const result = await takeOne({
++    config, workers, worker: workers[0]!, index: 0, completer, fetchSource, search,
++    systemCommercialIo: { fetchSource, search },
++  });
++  expect(result).toMatchObject({ ok: true, claimed: { workItemId: reserved.bootstrap.id } });
++  expect(prompts).toHaveLength(1);
++  expect(prompts[0]!.match(/^SOURCE \d+ — /gm)).toHaveLength(2);
++  expect(prompts[0]).toContain(other);
++  const claims = await listClaimsForFragment(reserved.bootstrap.fragmentId!);
++  expect(claims.length).toBeGreaterThan(0);
++  expect(claims.every((claim) => !claim.accepted)).toBe(true);
++});
++
+ it('submits cited evidence for independent verification after an empty length-limited extraction', async () => {
+   const { reserved } = await claimFixture();
+   const config = laneConfig({ BRAIN_CHEAP_LLM_URL: 'https://free-fixture.test/v1', BRAIN_CHEAP_LLM_MODELS: 'length-fixture-a,length-fixture-b' })!;
