@@ -1,0 +1,1007 @@
+{
+  "observed": {
+    "run": 52072521279,
+    "job": 161010385565,
+    "source": "df316686af5e309d0e364a48bd1140b64a2abe97",
+    "receipt": "57 FREE_LANE_ITEM entries projected on actual Step10 job from 2026-12-14 through 2026-12-27; no private worker/session IDs retained; item outcomes not all system capacity events.",
+    "rows": [
+      {
+        "at": "2026-12-14T19:43:42.954Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T19:50:04.473Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:01:03.606Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:24:39.689Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:51:39.035Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:26:39.324Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:48:43.265Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:01:37.069Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:12:04.391Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T22:23:15.718Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T22:40:15.252Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:13:28.220Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T23:22:17.753Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:27:46.003Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T00:10:59.340Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T03:57:08.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-15T04:20:40.666Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:19:11.130Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:38:54.972Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T01:47:21.791Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:01:21.568Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:08:10.216Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:29:18.376Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T03:20:45.215Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T03:31:01.729Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:04:35.289Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:16:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:26:39.613Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:31:21.623Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:36:55.042Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:48:30.834Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:50:55.353Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:20:48.722Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:35:03.727Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:49:08.788Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:54:01.836Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:12:06.405Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:27:05.298Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:32:01.499Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:38:37.813Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:57:58.040Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:59:26.117Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:04:22.619Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model auto/best-coding: the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl"
+      },
+      {
+        "at": "2026-12-16T07:11:51.354Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:24:03.845Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:39:03.283Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:58:58.901Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:21:15.661Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 56ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:29:02.620Z",
+        "outcome": "SUBMITTED",
+        "reason": "model auto/best-coding"
+      },
+      {
+        "at": "2026-12-16T08:30:44.146Z",
+        "outcome": "SUBMITTED",
+        "reason": "model groq/openai/gpt-oss-120b"
+      },
+      {
+        "at": "2026-12-16T08:46:16.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]"
+      },
+      {
+        "at": "2026-12-27T04:45:58.605Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T04:51:56.810Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)"
+      },
+      {
+        "at": "2026-12-27T05:04:25.543Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:14:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:19:07.396Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:33:44.659Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)"
+      }
+    ],
+    "sourceHashes": {
+      "server/services/freeLane/capacity.ts": "f5d5185e040fbe2c5f3a90a827e8252a880f53f1",
+      "server/services/freeLane/worker.ts": "d212e38a66d4c50b500a316f5e75be474daeb349",
+      "tests/freeLaneCapacity.test.ts": "32ef6944ae7de70625eca3da51205b8e9b466870"
+    }
+  },
+  "expected": {
+    "actual": 57,
+    "live_window_bad_differences": 4,
+    "cold_window_bad_differences": 4,
+    "live_hold_differences": 0,
+    "cold_hold_differences": [
+      {
+        "at": "2026-12-14T22:12:04.391Z",
+        "before": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": false,
+          "windowBad": 3,
+          "windowOK": 0,
+          "failures": 3,
+          "cause": "provider availability"
+        },
+        "after": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "provider availability"
+        }
+      },
+      {
+        "at": "2026-12-14T22:23:15.718Z",
+        "before": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": false,
+          "windowBad": 3,
+          "windowOK": 0,
+          "failures": 3,
+          "cause": "provider availability"
+        },
+        "after": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 2,
+          "windowOK": 0,
+          "failures": 2,
+          "cause": "provider availability"
+        }
+      }
+    ],
+    "tick_filter_differences": 0,
+    "controls_per_side": 14,
+    "item_classification_unchanged": true,
+    "red_output_sha256": "a1eb7e699449d5abb5f1bf5417a7a2a459979bfb207e25f0d5e3cd49bc4a7102",
+    "green_output_sha256": "69586c459636afc295acfb988a58d39fd8456b68bc93ebaa10232ab195bffd69"
+  },
+  "controlled": {
+    "red": [
+      {
+        "name": "two exact captured 413 + exact 429",
+        "at": "2026-12-14T22:01:39.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": false,
+          "windowBad": 3,
+          "windowOK": 0,
+          "failures": 3,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": false,
+          "windowBad": 3,
+          "windowOK": 0,
+          "failures": 3,
+          "cause": "provider availability"
+        },
+        "down": false,
+        "restored": 3
+      },
+      {
+        "name": "four payload failures only",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "two payload failures + two actual 429",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "healthy reply after 2 payload failures + 2 actual 429",
+        "at": "2026-12-14T22:01:41.069Z",
+        "reason": "model groq/openai/gpt-oss-120b",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 4,
+          "windowOK": 1,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 4,
+          "windowOK": 1,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 5
+      },
+      {
+        "name": "real outage must remain held",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "held route must not be cleared by payload rejection",
+        "at": "2026-12-14T22:01:41.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 5,
+          "windowOK": 0,
+          "failures": 5,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 5,
+          "windowOK": 0,
+          "failures": 5,
+          "cause": "unclassified"
+        },
+        "down": true,
+        "restored": 5
+      },
+      {
+        "name": "GPU fallback still broken",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [broken GPU]: GPU slot's own calls failing; the fallback then said: cheap lane HTTP 413",
+        "live": {
+          "hold": "model route failing (broken GPU); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "broken GPU"
+        },
+        "cold": {
+          "hold": "model route failing (broken GPU); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "broken GPU"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "credential rejection still charged to route",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [credentials]: cheap lane HTTP 401",
+        "live": {
+          "hold": "model route failing (credentials); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "credentials"
+        },
+        "cold": {
+          "hold": "model route failing (credentials); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "credentials"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "routing failure still held",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [task routing]: cheap lane HTTP 404",
+        "live": {
+          "hold": "model route failing (task routing); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "task routing"
+        },
+        "cold": {
+          "hold": "model route failing (task routing); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "task routing"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "adjacent status must not be mistaken for HTTP 413",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 4130",
+        "live": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "standing dimensions on exact transport reason",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)",
+        "live": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "arbitrary source text not a transport reason",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: the answer did not survive Brain checks: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": true,
+        "restored": 4
+      }
+    ],
+    "green": [
+      {
+        "name": "two exact captured 413 + exact 429",
+        "at": "2026-12-14T22:01:39.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "provider availability"
+        },
+        "down": false,
+        "restored": 3
+      },
+      {
+        "name": "four payload failures only",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 4
+      },
+      {
+        "name": "two payload failures + two actual 429",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 2,
+          "windowOK": 0,
+          "failures": 2,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 2,
+          "windowOK": 0,
+          "failures": 2,
+          "cause": "provider availability"
+        },
+        "down": false,
+        "restored": 4
+      },
+      {
+        "name": "healthy reply after 2 payload failures + 2 actual 429",
+        "at": "2026-12-14T22:01:41.069Z",
+        "reason": "model groq/openai/gpt-oss-120b",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 2,
+          "windowOK": 1,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 2,
+          "windowOK": 1,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 5
+      },
+      {
+        "name": "real outage must remain held",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429",
+        "live": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "held route must not be cleared by payload rejection",
+        "at": "2026-12-14T22:01:41.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "cold": {
+          "hold": "model route failing (provider availability); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "provider availability"
+        },
+        "down": true,
+        "restored": 5
+      },
+      {
+        "name": "GPU fallback still broken",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [broken GPU]: GPU slot's own calls failing; the fallback then said: cheap lane HTTP 413",
+        "live": {
+          "hold": "model route failing (broken GPU); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "broken GPU"
+        },
+        "cold": {
+          "hold": "model route failing (broken GPU); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "broken GPU"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "credential rejection still charged to route",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [credentials]: cheap lane HTTP 401",
+        "live": {
+          "hold": "model route failing (credentials); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "credentials"
+        },
+        "cold": {
+          "hold": "model route failing (credentials); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "credentials"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "routing failure still held",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [task routing]: cheap lane HTTP 404",
+        "live": {
+          "hold": "model route failing (task routing); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "task routing"
+        },
+        "cold": {
+          "hold": "model route failing (task routing); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "task routing"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "adjacent status must not be mistaken for HTTP 413",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 4130",
+        "live": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": "model route failing (unclassified); another model takes the work until it is re-probed",
+          "ratioFailing": true,
+          "windowBad": 4,
+          "windowOK": 0,
+          "failures": 4,
+          "cause": "unclassified"
+        },
+        "down": true,
+        "restored": 4
+      },
+      {
+        "name": "standing dimensions on exact transport reason",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 4
+      },
+      {
+        "name": "arbitrary source text not a transport reason",
+        "at": "2026-12-14T22:01:40.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: the answer did not survive Brain checks: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": true,
+        "restored": 4
+      }
+    ],
+    "isolated_red": [
+      {
+        "at": "2026-12-14T21:48:43.265Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "unclassified"
+        },
+        "down": false,
+        "restored": 1
+      },
+      {
+        "at": "2026-12-14T22:01:37.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "unclassified"
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 1,
+          "windowOK": 0,
+          "failures": 1,
+          "cause": "unclassified"
+        },
+        "down": false,
+        "restored": 1
+      }
+    ],
+    "isolated_green": [
+      {
+        "at": "2026-12-14T21:48:43.265Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 1
+      },
+      {
+        "at": "2026-12-14T22:01:37.069Z",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413",
+        "live": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "cold": {
+          "hold": null,
+          "ratioFailing": false,
+          "windowBad": 0,
+          "windowOK": 0,
+          "failures": 0,
+          "cause": null
+        },
+        "down": false,
+        "restored": 1
+      }
+    ]
+  },
+  "base": {
+    "commit": "c9ef5bacdaa8a999e709dc5483a6fdc7761880cb",
+    "worker_blob": "4c822a6be1ccf6c6c13b6db832fbf5d426eadc19",
+    "test_blob": "ef41315cdab61586dbff94203ee114d722a7dc99"
+  },
+  "source": "Actual captured packet event reasons; chronological and restart projections, not complete route fleet, and controlled counterfactual timing explicitly separate."
+}

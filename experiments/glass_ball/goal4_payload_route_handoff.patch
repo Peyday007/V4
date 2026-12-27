@@ -1,0 +1,102 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -2837,6 +2837,16 @@
+   return strikes < 3 || searchOutage;
+ }
+ 
++/**
++ * A direct provider rejection of the submitted payload's size is not a route
++ * availability observation, successful or failed. Match the exact worker
++ * transport tag: a down GPU with a 413 from its fallback still is down.
++ * The item remains a failed item, with its original strike/cooldown bounds.
++ */
++function directPayloadTooLarge(why: string): boolean {
++  return /^model call failed \[unclassified\]: cheap lane HTTP 413(?:$| \()/.test(why);
++}
++
+ /** Models whose recent free-lane items all failed, from the lane's own events. */
+ async function failingModels(now = Date.now()): Promise<Set<string>> {
+   const since = new Date(now - 30 * 60_000).toISOString();
+@@ -2850,6 +2860,9 @@
+     // A model that answered and was refused for an expired lease reached its route (`notTheAnswer`).
+     if (row.outcome !== 'SUBMITTED' && row.reason && LEASE_LOST.test(row.reason)) continue;
+     const model = String(row.reason ?? '').replace(/^model /, '').split(':')[0]!;
++    // A request-specific 413 must not remove the route from every other item on this tick.
++    const prefix = `model ${model}: `;
++    if (row.outcome !== 'SUBMITTED' && row.reason?.startsWith(prefix) && directPayloadTooLarge(row.reason.slice(prefix.length))) continue;
+     const entry = byModel.get(model) ?? { ok: 0, bad: 0 };
+     if (row.outcome === 'SUBMITTED') entry.ok += Number(row.n);
+     else entry.bad += Number(row.n);
+@@ -3766,8 +3779,9 @@
+     return routeHold(model, now) === null;
+   }
+   const cause = causeOfReason(why) ?? classifyRouteFailure(why);
+-  // Brain's own database being busy says nothing about the model route.
+-  if (cause === 'database') return routeHold(model, now) === null;
++  // Brain's own database and the rejected payload's size say nothing about model route availability.
++  // Do not count either as a success, or reset/extend an existing hold.
++  if (cause === 'database' || directPayloadTooLarge(why)) return routeHold(model, now) === null;
+   noteRouteCall(model, { at: now, ok: false, cause });
+   const state = routeHealth.get(model) ?? { failures: 0, cause, nextProbeAt: now + ROUTE_REPROBE_MS };
+   const wasHeld = state.failures >= ROUTE_FAILURE_LIMIT;
+--- a/tests/program-ea512f54-repair-cap-16-3-3-route-breaker.test.ts
++++ b/tests/program-ea512f54-repair-cap-16-3-3-route-breaker.test.ts
+@@ -37,6 +37,8 @@
+ 
+ const BUSY = 'model call failed [provider availability]: cheap lane HTTP 503';
+ const LIMITED = 'model call failed [provider availability]: cheap lane HTTP 429';
++// Actual Step10 run 52072521279, two Dec 14 rows: a rejected request size, not a provider outage.
++const TOO_LARGE = 'model call failed [unclassified]: cheap lane HTTP 413';
+ const REPROBE_MS = 5 * 60_000;
+ 
+ describe('route breaker under an intermittent provider (the recorded failure class)', () => {
+@@ -119,6 +121,30 @@
+     for (let i = 0; i < 10; i += 1) recordRouteOutcome('brain-a', { ok: false, why }, (at += 1000));
+     expect(routeWindowFailing('brain-a', at)).toBe(false);
+     expect(routeHold('brain-a', at)).toBeNull();
++  });
++
++  it('does not treat a direct payload-size rejection as success or route failure', () => {
++    let at = Date.parse('2026-12-14T22:01:37.069Z');
++    for (const why of [TOO_LARGE, TOO_LARGE, LIMITED]) {
++      recordRouteOutcome('brain-a', { ok: false, why }, (at += 1000));
++    }
++    expect(routeHold('brain-a', at)).toBeNull();
++    expect(routeWindowFailing('brain-a', at)).toBe(false);
++
++    for (let i = 0; i < 3; i += 1) recordRouteOutcome('brain-a', { ok: false, why: LIMITED }, (at += 1000));
++    expect(routeHold('brain-a', at)).toMatch(/provider availability/);
++    const held = routeHold('brain-a', at);
++    expect(recordRouteOutcome('brain-a', { ok: false, why: TOO_LARGE }, (at += 1000))).toBe(false);
++    expect(routeHold('brain-a', at)).toBe(held);
++    expect(routeWindowFailing('brain-a', at)).toBe(true);
++  });
++
++  it('does not hide a genuinely broken GPU when its fallback rejects the payload', () => {
++    let at = Date.parse('2026-12-14T22:01:37.069Z');
++    const why = "model call failed [broken GPU]: GPU slot's own calls failing; the fallback then said: cheap lane HTTP 413";
++    for (let i = 0; i < 4; i += 1) recordRouteOutcome('brain-a', { ok: false, why }, (at += 1000));
++    expect(routeHold('brain-a', at)).toMatch(/broken GPU/);
++    expect(routeWindowFailing('brain-a', at)).toBe(true);
+   });
+ 
+   it('a failing route does not hold another one', () => {
+@@ -191,6 +217,18 @@
+     for (let i = 0; i < 6; i += 1) await laneRow((at += 1000), 'brain-b', BUSY);
+     expect(await restoreRouteHealth(['brain-b'], at)).toBe(0);
+     expect(routeHold('brain-b', at)).toBeNull();
++  });
++
++  it('replays the two actual HTTP 413 rows without treating them as route failures', async () => {
++    const model = 'groq/openai/gpt-oss-120b';
++    for (const at of ['2026-12-14T21:48:43.265Z', '2026-12-14T22:01:37.069Z']) {
++      await laneRow(Date.parse(at), model, TOO_LARGE);
++    }
++    const at = Date.parse('2026-12-14T22:12:04.391Z');
++    await laneRow(at, model, 'model call failed [provider availability]: The operation was aborted due to timeout');
++    expect(await restoreRouteHealth([model], at)).toBe(3);
++    expect(routeHold(model, at)).toBeNull();
++    expect(routeWindowFailing(model, at)).toBe(false);
+   });
+ 
+   it('Brain\'s own database outage recorded in the rows is still not counted against the route', async () => {
