@@ -1,0 +1,229 @@
+{
+  "observed": {
+    "label": "Actual Closeout attempt 2 captured observation; release detail was not projected. Historical Step10 event text is actual; reconstructed detail in controlled tests is not the historical lease row.",
+    "run": 52060158014,
+    "attempt": 2,
+    "job": 160977784927,
+    "serving": "2107797ca8fc15eafd0e559a47796ee72d0fe530",
+    "packet": "orc_08694634789b4fe28f2a",
+    "sampledAt": "2026-12-27T05:22:52.377Z",
+    "producerLines": [
+      "      producer queue receipts 4 shown, 0 omitted (0 live omitted) \u00b7 sampled 2026-12-27T05:22:52.377Z",
+      "      producer queue wki_061d073349934ca38b33 QUEUED \u00b7 queue ready yes \u00b7 created 2026-12-16T08:30:41.308Z \u00b7 available 2026-12-27T05:19:06.617Z",
+      "        fragment frg_d5924b82e19140e8b286 \u00b7 attempts 0/2 \u00b7 failure category \u2014",
+      "        same-fragment prior exhausted producer no",
+      "      producer lease wki_061d073349934ca38b33 item generation 6 \u00b7 item heartbeat \u2014 expires \u2014",
+      "        latest lease generation 6 worker wkr_fa3e304ea7f04967869d claimed 2026-12-27T05:16:25.531Z \u00b7 heartbeat \u2014 count 0 expires 2026-12-27T05:36:25.531Z \u00b7 ended 2026-12-27T05:19:06.617Z outcome RELEASED",
+      "      producer queue wki_4286aafb1e0e47f9ae54 SUCCEEDED \u00b7 queue ready no \u00b7 created 2026-12-16T07:04:18.571Z \u00b7 available 2026-12-16T08:21:15.172Z",
+      "        fragment frg_282f32d8bb134665a8e7 \u00b7 attempts 1/2 \u00b7 failure category \u2014",
+      "      producer lease wki_4286aafb1e0e47f9ae54 item generation 9 \u00b7 item heartbeat 2026-12-16T08:25:26.953Z expires \u2014",
+      "        latest lease generation 9 worker wkr_fa3e304ea7f04967869d claimed 2026-12-16T08:25:26.953Z \u00b7 heartbeat \u2014 count 0 expires 2026-12-16T08:45:26.953Z \u00b7 ended 2026-12-16T08:28:00.195Z outcome SUCCEEDED",
+      "      producer queue wki_a1d6448f05bf4cfc9858 FAILED \u00b7 queue ready no \u00b7 created 2026-12-14T22:01:36.688Z \u00b7 available 2026-12-16T06:59:22.518Z",
+      "        fragment frg_282f32d8bb134665a8e7 \u00b7 attempts 2/2 \u00b7 failure category ATTEMPTS_EXHAUSTED",
+      "      producer lease wki_a1d6448f05bf4cfc9858 item generation 38 \u00b7 item heartbeat 2026-12-16T07:01:42.563Z expires \u2014",
+      "        latest lease generation 38 worker wkr_fa3e304ea7f04967869d claimed 2026-12-16T07:01:42.563Z \u00b7 heartbeat \u2014 count 0 expires 2026-12-16T07:21:42.563Z \u00b7 ended 2026-12-16T07:02:47.914Z outcome FAILED",
+      "      producer queue wki_54e9c2b8f2c24016ac1d FAILED \u00b7 queue ready no \u00b7 created 2026-12-14T17:38:39.055Z \u00b7 available 2026-12-14T21:48:44.856Z",
+      "        fragment frg_282f32d8bb134665a8e7 \u00b7 attempts 2/2 \u00b7 failure category ATTEMPTS_EXHAUSTED",
+      "      producer lease wki_54e9c2b8f2c24016ac1d item generation 10 \u00b7 item heartbeat 2026-12-14T22:00:15.366Z expires \u2014",
+      "        latest lease generation 10 worker wkr_fa3e304ea7f04967869d claimed 2026-12-14T21:50:15.257Z \u00b7 heartbeat 2026-12-14T22:00:15.366Z count 2 expires 2026-12-14T22:20:15.366Z \u00b7 ended 2026-12-14T22:01:14.868Z outcome FAILED"
+    ],
+    "historicalReference": 160537856729,
+    "actualHistoricalReasons": [
+      "model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)",
+      "model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 56ms) (standing claims extraction)",
+      "threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]"
+    ],
+    "actualGen6Detail": null,
+    "gen6DetailState": "NOT_OBSERVED",
+    "claimsStored": 4,
+    "claimsAccepted": 0
+  },
+  "red": {
+    "mode": "red",
+    "observedGeneration6Cause": "NOT_OBSERVED",
+    "cases": [
+      {
+        "name": "actual_projection_DETAIL_NOT_OBSERVED",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_timeout_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_429_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_db_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_unknown_private",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_shutdown",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_authority",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_source_unknown",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_older_cross_project_poison",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_active_no_release",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "5052678e6538d28781a775d83beff793bff97f3d2e8d0000f0b07a1ab51b9167",
+        "receiptParity": false
+      },
+      {
+        "name": "controlled_item_fence_lease_generation_disambiguation",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "3eb5e3d85e353ae7ed9129503fd1d8405c3cb990ff256c9caf4583abe7ca678a",
+        "receiptParity": false
+      }
+    ]
+  },
+  "green": {
+    "mode": "green",
+    "observedGeneration6Cause": "NOT_OBSERVED",
+    "cases": [
+      {
+        "name": "actual_projection_DETAIL_NOT_OBSERVED",
+        "queryCount": 1,
+        "classifications": [
+          "DETAIL_ABSENT"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_timeout_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [
+          "MODEL_CALL_FAILED / provider availability TIMEOUT"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_429_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [
+          "MODEL_CALL_FAILED / provider availability HTTP_429"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "actual_historical_db_reason_reconstruction",
+        "queryCount": 1,
+        "classifications": [
+          "BRAIN_UNAVAILABLE"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_unknown_private",
+        "queryCount": 1,
+        "classifications": [
+          "UNCLASSIFIED_DETAIL"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_shutdown",
+        "queryCount": 1,
+        "classifications": [
+          "SHUTDOWN_HAND_BACK"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_authority",
+        "queryCount": 1,
+        "classifications": [
+          "AUTHORITY_STOP"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_source_unknown",
+        "queryCount": 1,
+        "classifications": [
+          "NO_READABLE_SOURCE"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_older_cross_project_poison",
+        "queryCount": 1,
+        "classifications": [
+          "BRAIN_UNAVAILABLE"
+        ],
+        "retainedOutputSha256": "8661fa2b6546465e4d556256e5be133bdc2be7a59f173fdf2b80cbb69dbc91e0",
+        "receiptParity": true
+      },
+      {
+        "name": "controlled_active_no_release",
+        "queryCount": 1,
+        "classifications": [],
+        "retainedOutputSha256": "5052678e6538d28781a775d83beff793bff97f3d2e8d0000f0b07a1ab51b9167",
+        "receiptParity": false
+      },
+      {
+        "name": "controlled_item_fence_lease_generation_disambiguation",
+        "queryCount": 1,
+        "classifications": [
+          "BRAIN_UNAVAILABLE"
+        ],
+        "retainedOutputSha256": "3eb5e3d85e353ae7ed9129503fd1d8405c3cb990ff256c9caf4583abe7ca678a",
+        "receiptParity": false
+      }
+    ]
+  },
+  "negative_control_exit": 1,
+  "notes": "Source-isolated Node SQLite replay of actual projected receipt, not production DB. Historical event reason reconstructed into queue's release detail by exact current worker formatting; gen6 detail unknown. Real latest lease output all unchanged other than added classification; controlled fields not observed (project id, database IDs, update order) are labeled in runner. Full V5 integrated test not run."
+}

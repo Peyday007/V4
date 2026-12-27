@@ -1,0 +1,91 @@
+--- a/scripts/packet-report.ts
++++ b/scripts/packet-report.ts
+@@ -47,6 +47,7 @@
+ import { authorityNow } from '../server/repos/russellAuthority.ts';
+ import { getActiveSystemCommercialDiscoveryGrant } from '../server/services/industry/systemCommercialAuthority.ts';
+ import { readStandingVerificationRecovery } from '../server/services/research/packetRunner.ts';
++import { itemFailureClass, providerOwnCause } from '../server/services/freeLane/worker.ts';
+ 
+ function flag(name: string): string | null {
+   const argv = process.argv.slice(2);
+@@ -80,6 +81,31 @@
+ /** Bin states from which no assignment can ever be made again. */
+ const TERMINAL_BIN = new Set(['COMPLETE', 'FAILED', 'CANCELLED']);
+ 
++/**
++ * Observation only, never a refund/routing decision. A release's detail may
++ * contain private worker/provider text; publish fixed classes only, never the
++ * detail. The historical classification of that text is not a proof of cause.
++ */
++function producerReleaseObservation(detail: string | null): string {
++  if (!detail) return 'DETAIL_ABSENT';
++  if (detail === 'free lane: Brain shut down before this item was answered; handed back unworked' ||
++      detail === 'free lane: claimed as Brain shut down; handed back unworked') return 'SHUTDOWN_HAND_BACK';
++  if (detail === 'System commercial discovery authority ended before the next provider action.') return 'AUTHORITY_STOP';
++  if (!detail.startsWith('free lane: ')) return 'UNCLASSIFIED_DETAIL';
++  const why = detail.slice('free lane: '.length);
++  const kind = itemFailureClass(why);
++  if (kind === 'OTHER') return 'UNCLASSIFIED_DETAIL';
++  if (kind === 'MODEL_CALL_FAILED') {
++    const cause = providerOwnCause(why);
++    // Recognize the actual transport forms, without printing arbitrary text.
++    const words = why.replace(/^model call failed(?: \[[^\]]+\])?: /, '');
++    const signal = /^cheap lane HTTP 429(?:[ (]|$)/.test(words) ? ' HTTP_429'
++      : /^The operation was aborted due to timeout(?:[ (]|$)/.test(words) ? ' TIMEOUT' : '';
++    return kind + (cause ? ' / ' + cause : '') + signal;
++  }
++  return kind;
++}
++
+ /** The newest lease per producer, with live queue rows before historical rows. */
+ async function reportStandingProducerQueue(packet: ResearchOrchestration): Promise<void> {
+   const sampledAt = queueNow();
+@@ -91,6 +117,7 @@
+     prior_exhaustion: number;
+     lease_generation: number | null; worker_id: string | null; claimed_at: string | null; last_heartbeat_at: string | null;
+     heartbeat_count: number | null; expires_at: string | null; ended_at: string | null; outcome: string | null;
++    release_detail: string | null;
+   }>(
+     `WITH producers AS (
+        SELECT id, project_id, orchestration_id, work_type, fragment_id, attempt_count, max_attempts, failure_category,
+@@ -110,6 +137,7 @@
+      )
+      SELECT replacement.*, l.lease_generation, l.worker_id, l.claimed_at, l.last_heartbeat_at,
+             l.heartbeat_count, l.expires_at, l.ended_at, l.outcome,
++            CASE WHEN l.outcome = 'RELEASED' THEN l.detail ELSE NULL END AS release_detail,
+             CASE WHEN replacement.live = 1 AND ${STANDING_REPLACEMENT_EXHAUSTION_SQL}
+                  THEN 1 ELSE 0 END AS prior_exhaustion
+        FROM producers replacement LEFT JOIN work_leases l
+@@ -139,6 +167,9 @@
+         ` · heartbeat ${row.last_heartbeat_at ?? '—'} count ${row.heartbeat_count} expires ${row.expires_at}` +
+         ` · ended ${row.ended_at ?? '—'} outcome ${row.outcome ?? '—'}`
+       : '        no producer lease recorded');
++    if (row.outcome === 'RELEASED') {
++      console.log(`        latest lease recorded release class ${producerReleaseObservation(row.release_detail)}`);
++    }
+   }
+ }
+ 
+--- a/tests/packetReportStandingVerifierLease.test.ts
++++ b/tests/packetReportStandingVerifierLease.test.ts
+@@ -141,7 +141,8 @@
+ 
+   // A distinct worker's refunded research lease is enough to exclude that worker.
+   const replacementResearch = await claimResearch(replacement!.id, replacementProducer!.workerId);
+-  expect(await releaseWork(replacementResearch, 'PRIVATE_REPLACEMENT_RESEARCH')).toMatchObject({ ok: true });
++  // Controlled reproduction of the recorded Dec 16 source fetch checkout failure.
++  expect(await releaseWork(replacementResearch, 'free lane: threw: The database pool had no free connection within 10000ms: PRIVATE_REPLACEMENT_RESEARCH')).toMatchObject({ ok: true });
+   await getDb().run('UPDATE work_items SET lease_expires_at = ? WHERE id = ?', ['2000-01-01T00:00:00.000Z', unrelatedResearch.workItemId]);
+   // Many newer terminal rows must neither displace the live producer nor grow the report.
+   for (let index = 0; index < 12; index += 1) {
+@@ -165,6 +166,10 @@
+   const producerLedger = (await listLeases(replacementResearch.workItemId)).find((lease) => lease.projectId === projectId);
+   expect(final).toContain(`latest lease generation 1 worker ${replacementProducer!.workerId} claimed ${producerLedger!.claimedAt}`);
+   expect(final).toContain(`ended ${producerLedger!.endedAt} outcome RELEASED`);
++  expect(final).toContain(`ended ${producerLedger!.endedAt} outcome RELEASED
++        latest lease recorded release class BRAIN_UNAVAILABLE`);
++  expect(final).not.toContain('PRIVATE_OLD_RESEARCH');
++  expect(final).not.toContain('latest lease recorded release class MODEL_CALL_FAILED');
+   expect(final).not.toContain(replacementResearch.leaseId);
+   const lineFor = (id: string) => final.split('\n').find((line) => line.includes(`verifier producer lineage ${id} `))?.trim();
+   expect(lineFor(queued.id)).toBe(
