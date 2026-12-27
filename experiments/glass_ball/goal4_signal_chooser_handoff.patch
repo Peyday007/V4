@@ -1,0 +1,107 @@
+diff --git a/experiments/glass_ball/commercial_screen.py b/experiments/glass_ball/commercial_screen.py
+index 9fc2d81..19a7823 100644
+--- a/experiments/glass_ball/commercial_screen.py
++++ b/experiments/glass_ball/commercial_screen.py
+@@ -216,6 +216,13 @@ _CONTEXT = (
+ def _text(*values):
+     return ' '.join(str(v or '').replace('_',' ') for v in values)
+ 
++@lru_cache(maxsize=1024)
++def _explicit_doubt_matches(revision, patterns, doubt):
++    # Pure literal advisory matches only; no candidate, dossier, history,
++    # source pointer, actionable decision or negative verdict in the cache.
++    return frozenset(key for key,pattern in patterns if pattern.search(doubt))
++
++
+ def _signal_components(candidate, dossiers):
+     latest=dossiers[-1] if dossiers else {}
+     frame=latest.get('frame') or {}
+@@ -224,7 +231,15 @@ def _signal_components(candidate, dossiers):
+                     frame.get('business'),frame.get('job'))
+     doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
+                 model.get('decisive_gap'),model.get('strongest_objection'),model.get('blocker'))
+-    explicit={key for key,(pattern,_,_) in _QUERY_SPEC.items() if pattern.search(doubt)}
++    # The inventory, priced gate and actual next-question selection can
++    # examine the same exact doubt repeatedly. Keep rule and text identity
++    # in a small cache separate from finding pointers. Rebuild context and
++    # history on every call; oversized or instrumented rules are rescanned.
++    patterns=tuple((key,pattern) for key,(pattern,_,_) in _QUERY_SPEC.items())
++    if len(doubt)<=4096 and all(isinstance(pattern,re.Pattern) for _,pattern in patterns):
++        explicit=set(_explicit_doubt_matches(REVISION,patterns,doubt))
++    else:
++        explicit={key for key,pattern in patterns if pattern.search(doubt)}
+     # Do not confuse generic sector mentions with a fatal constraint. An actual
+     # named marketplace or program, or a restricted product, earns a role probe.
+     platform = bool(re.search(r'marketplace|affiliate|white.label|resell',structure,re.I) or
+diff --git a/experiments/glass_ball/test_goal4_signal_reuse.py b/experiments/glass_ball/test_goal4_signal_reuse.py
+new file mode 100644
+index 0000000..ad10a9e
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_signal_reuse.py
+@@ -0,0 +1,66 @@
++"""Bounded advisory doubt matching only, no persisted outcome or evidence."""
++import re
++import unittest
++from unittest.mock import patch, Mock
++import commercial_screen as cs
++
++class SignalReuse(unittest.TestCase):
++    def setUp(self):
++        cs._explicit_doubt_matches.cache_clear()
++
++    def test_inventory_and_probe_share_literal_doubt_not_candidate_scope(self):
++        a={'name':'supplied_service','value':'ordinary service','biggest_doubt':'supplier authorization'}
++        b=dict(a,name='different_service',value='marketplace resell')
++        first=cs.attention_signals(a,[])
++        cs.priority_probe(a,[],set())
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,1)
++        self.assertGreaterEqual(cs._explicit_doubt_matches.cache_info().hits,1)
++        second=cs.attention_signals(b,[])
++        self.assertIn('platform_permissions',second[1])
++        self.assertNotIn('platform_permissions',first[1])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,1)
++        # Sets returned to callers must not poison a cached literal result.
++        first[1].clear()
++        self.assertIn('supplier_access',cs.attention_signals(a,[])[1])
++
++    def test_exact_doubt_revision_rule_and_current_dossier_are_read(self):
++        c={'name':'service_case','value':'ordinary service','biggest_doubt':'supplier authorization'}
++        self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_supplier_access')
++        changed=dict(c,biggest_doubt='refund')
++        self.assertEqual(cs.priority_probe(changed,[],set())['decision_target'],'dimension_refunds_disputes')
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,2)
++        with patch.object(cs,'REVISION','next-policy'):
++            self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_supplier_access')
++            self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,3)
++            _,suffix,question=cs._QUERY_SPEC['platform_permissions']
++            with patch.dict(cs._QUERY_SPEC,{'platform_permissions':(re.compile('supplier authorization'),suffix,question)}):
++                self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_platform_permissions')
++                self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,4)
++        q=cs.priority_probe(c,[],set())
++        self.assertIsNone(cs.priority_probe(c,[{'rounds':[{'searches':[q]}]}],set()))
++        self.assertEqual(cs.priority_probe(c,[{'rounds':[{'searches':[q],'source_pipeline':{'status':'RETRIEVAL_FAILED'}}]}],set()),q)
++        self.assertIsNone(cs.priority_probe(c,[],{('web',q['phrase'].lower())}))
++
++    def test_long_input_and_nonstandard_matcher_are_not_reused(self):
++        c={'name':'case','biggest_doubt':'supplier authorization'+'x'*5000}
++        self.assertIn('supplier_access',cs.attention_signals(c,[])[1])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,0)
++        p,s,q=cs._QUERY_SPEC['supplier_access']; wrapped=Mock(wraps=p)
++        with patch.dict(cs._QUERY_SPEC,{'supplier_access':(wrapped,s,q)}):
++            for _ in range(2):
++                self.assertIn('supplier_access',cs.attention_signals(dict(c,biggest_doubt='supplier authorization'),[])[1])
++            self.assertEqual(wrapped.search.call_count,2)
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,0)
++
++    def test_bounded_eviction_rechecks_without_discarding_uncertainty(self):
++        c={'name':'case','biggest_doubt':'supplier authorization'}
++        first=cs.priority_probe(c,[],set())
++        limit=cs._explicit_doubt_matches.cache_info().maxsize
++        self.assertEqual(limit,1024)
++        for n in range(limit+1):
++            cs.attention_signals(dict(c,biggest_doubt=f'controlled query {n}'),[])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,limit)
++        self.assertEqual(cs.priority_probe(c,[],set()),first)
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,limit+3)
++
++if __name__=='__main__':unittest.main()

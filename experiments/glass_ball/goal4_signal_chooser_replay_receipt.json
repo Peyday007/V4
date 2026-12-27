@@ -1,0 +1,574 @@
+{
+  "after_screen_blob": "19a782350dd700db1bfe1127e5e550de406e58c5",
+  "calls_sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+  "chooser_blob": "05c4bdd67bd9f3ab9c58c02154afe84f4efacc32",
+  "classification": "Paired local warmed chooser CPU on actual retained books and captured chooser replies.\nNo model, fetch, independent qualification, publication, or live time/cost claim.\n",
+  "ledgers": [
+    {
+      "candidate_count": 140,
+      "captures": [
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 1350,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 1,
+          "cold": {
+            "new": {
+              "cpu_ns": 2572411141,
+              "wall_ns": 2581030593
+            },
+            "old": {
+              "cpu_ns": 2543460300,
+              "wall_ns": 2544013462
+            }
+          },
+          "eligible": 128,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 192888698.5,
+              "wall_ns": 192962681.5
+            },
+            "old": {
+              "cpu_ns": 836591102.0,
+              "wall_ns": 836623902.0
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 256740379,
+                "wall_ns": 256727644
+              },
+              "old": {
+                "cpu_ns": 1052324346,
+                "wall_ns": 1057194030
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 260040827,
+                "wall_ns": 260028297
+              },
+              "old": {
+                "cpu_ns": 684487565,
+                "wall_ns": 684487013
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 124997298,
+                "wall_ns": 125090932
+              },
+              "old": {
+                "cpu_ns": 988694639,
+                "wall_ns": 988760791
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 129037018,
+                "wall_ns": 129197719
+              },
+              "old": {
+                "cpu_ns": 349251924,
+                "wall_ns": 349595411
+              }
+            }
+          ],
+          "request_sha256": "03482db1c0f41dd6b5f7ae3bfa283f25db566b79be858e9c7e5bf929e71a4383",
+          "response_sha256": "49c30aae80d5b242a7abc6be82fcb7720d390150506d9def6cba4a2a6dd18782",
+          "result_book_sha256": "465667d6c54f91b7d494c485a08562e9dd93546780ff0ac18050a364084b9a8f",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "last_mile_delivery_services",
+            "print_on_demand_merchandise",
+            "regulatory_compliance_documentation_verification"
+          ],
+          "settled": 2,
+          "warm_wall_wins": 4
+        },
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 2835,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 51,
+          "cold": {
+            "new": {
+              "cpu_ns": 269081105,
+              "wall_ns": 269079817
+            },
+            "old": {
+              "cpu_ns": 459702287,
+              "wall_ns": 467059128
+            }
+          },
+          "eligible": 128,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 254530901.5,
+              "wall_ns": 254702498.5
+            },
+            "old": {
+              "cpu_ns": 528940089.5,
+              "wall_ns": 528934142.0
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 365241964,
+                "wall_ns": 365585684
+              },
+              "old": {
+                "cpu_ns": 676302591,
+                "wall_ns": 676301485
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 463414691,
+                "wall_ns": 463412336
+              },
+              "old": {
+                "cpu_ns": 369610588,
+                "wall_ns": 369601378
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 138597253,
+                "wall_ns": 138917215
+              },
+              "old": {
+                "cpu_ns": 388245771,
+                "wall_ns": 388247340
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 143819839,
+                "wall_ns": 143819313
+              },
+              "old": {
+                "cpu_ns": 669634408,
+                "wall_ns": 669620944
+              }
+            }
+          ],
+          "request_sha256": "03482db1c0f41dd6b5f7ae3bfa283f25db566b79be858e9c7e5bf929e71a4383",
+          "response_sha256": "acfc2de8dc16a46bfcdc53cfe23bdb75300d7d8b44923622f06892969f562bba",
+          "result_book_sha256": "007b97a1d81f21d5d03f568909440bce69d72b9fcc2ff3ffbfd88e2c508af532",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "last_mile_delivery_services",
+            "print_on_demand_merchandise",
+            "mold_remediation"
+          ],
+          "settled": 2,
+          "warm_wall_wins": 3
+        }
+      ],
+      "controlled_changed_scope_output_sha256": "88a95cb0190ce634c8455f341a8ed0be7ab473c842c209987c133eb798808cb6",
+      "dossier_count": 433,
+      "ledger": "public-research-state.json",
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "restored_equal": true
+    },
+    {
+      "candidate_count": 140,
+      "captures": [
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 1370,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 1,
+          "cold": {
+            "new": {
+              "cpu_ns": 702476408,
+              "wall_ns": 703228790
+            },
+            "old": {
+              "cpu_ns": 1418530365,
+              "wall_ns": 1418990331
+            }
+          },
+          "eligible": 126,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 267829469.0,
+              "wall_ns": 268798406.5
+            },
+            "old": {
+              "cpu_ns": 667252570.0,
+              "wall_ns": 673043578.5
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 280454866,
+                "wall_ns": 280611843
+              },
+              "old": {
+                "cpu_ns": 399099754,
+                "wall_ns": 399448178
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 525326723,
+                "wall_ns": 525323835
+              },
+              "old": {
+                "cpu_ns": 670345510,
+                "wall_ns": 681929849
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 118884088,
+                "wall_ns": 118878123
+              },
+              "old": {
+                "cpu_ns": 664159630,
+                "wall_ns": 664157308
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 255204072,
+                "wall_ns": 256984970
+              },
+              "old": {
+                "cpu_ns": 727564158,
+                "wall_ns": 727736185
+              }
+            }
+          ],
+          "request_sha256": "23a8d9c91a420cc0bbcb69832b1c1bbbb4a38c312b23b63df3a625540a5b42bd",
+          "response_sha256": "49c30aae80d5b242a7abc6be82fcb7720d390150506d9def6cba4a2a6dd18782",
+          "result_book_sha256": "d86552b1a62830a539f1eb859740435cd2ec21a34cf5b07dfe282a86c1c69e1a",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "regulatory_compliance_documentation_verification",
+            "freight_brokerage",
+            "independent_service_delivery"
+          ],
+          "settled": 1,
+          "warm_wall_wins": 4
+        },
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 2875,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 51,
+          "cold": {
+            "new": {
+              "cpu_ns": 242489994,
+              "wall_ns": 244207765
+            },
+            "old": {
+              "cpu_ns": 665354265,
+              "wall_ns": 665712851
+            }
+          },
+          "eligible": 126,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 139892550.5,
+              "wall_ns": 144623685.0
+            },
+            "old": {
+              "cpu_ns": 375819829.0,
+              "wall_ns": 375848046.5
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 282663480,
+                "wall_ns": 282660353
+              },
+              "old": {
+                "cpu_ns": 379403233,
+                "wall_ns": 379466975
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 145526080,
+                "wall_ns": 154995099
+              },
+              "old": {
+                "cpu_ns": 533022211,
+                "wall_ns": 533115613
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 134259021,
+                "wall_ns": 134252271
+              },
+              "old": {
+                "cpu_ns": 372236425,
+                "wall_ns": 372229118
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 123574791,
+                "wall_ns": 124038251
+              },
+              "old": {
+                "cpu_ns": 342923228,
+                "wall_ns": 343955632
+              }
+            }
+          ],
+          "request_sha256": "23a8d9c91a420cc0bbcb69832b1c1bbbb4a38c312b23b63df3a625540a5b42bd",
+          "response_sha256": "acfc2de8dc16a46bfcdc53cfe23bdb75300d7d8b44923622f06892969f562bba",
+          "result_book_sha256": "3ac1ebe929cf778c91b52e7365b2885da7f9d5e3d664425b59da1a0a53814098",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "mold_remediation",
+            "access_control_system_install",
+            "garage_floor_coating"
+          ],
+          "settled": 1,
+          "warm_wall_wins": 4
+        }
+      ],
+      "controlled_changed_scope_output_sha256": "307865b0383e5a7ec2ac817b689413bbf640f4c76391df56c7d78c65f88c9689",
+      "dossier_count": 404,
+      "ledger": "native-c8.json",
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "restored_equal": true
+    },
+    {
+      "candidate_count": 140,
+      "captures": [
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 1340,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 1,
+          "cold": {
+            "new": {
+              "cpu_ns": 1330632270,
+              "wall_ns": 1330772592
+            },
+            "old": {
+              "cpu_ns": 1547260054,
+              "wall_ns": 1547322614
+            }
+          },
+          "eligible": 126,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 199633256.5,
+              "wall_ns": 199825515.5
+            },
+            "old": {
+              "cpu_ns": 569895077.5,
+              "wall_ns": 570682722.0
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 144904144,
+                "wall_ns": 145180734
+              },
+              "old": {
+                "cpu_ns": 756438859,
+                "wall_ns": 757716711
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 135080677,
+                "wall_ns": 135192505
+              },
+              "old": {
+                "cpu_ns": 383351296,
+                "wall_ns": 383648733
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 258678742,
+                "wall_ns": 258666465
+              },
+              "old": {
+                "cpu_ns": 378529883,
+                "wall_ns": 379138880
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 254362369,
+                "wall_ns": 254470297
+              },
+              "old": {
+                "cpu_ns": 920849720,
+                "wall_ns": 922100825
+              }
+            }
+          ],
+          "request_sha256": "89f48c16c1fd63065a83c897e509b06fd76138b9bc559e0c7040079074df4ebf",
+          "response_sha256": "49c30aae80d5b242a7abc6be82fcb7720d390150506d9def6cba4a2a6dd18782",
+          "result_book_sha256": "6cbb6225e9ed1cf535da93d53fa40334d3fe61bef50cf8c4a576c3cc98da16b7",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "regulatory_compliance_documentation_verification",
+            "freight_brokerage",
+            "independent_service_delivery"
+          ],
+          "settled": 2,
+          "warm_wall_wins": 4
+        },
+        {
+          "cache_info": {
+            "currsize": 135,
+            "hits": 2815,
+            "maxsize": 1024,
+            "misses": 135
+          },
+          "captured_line": 51,
+          "cold": {
+            "new": {
+              "cpu_ns": 258284294,
+              "wall_ns": 258281251
+            },
+            "old": {
+              "cpu_ns": 681867191,
+              "wall_ns": 681854019
+            }
+          },
+          "eligible": 126,
+          "exact_equal": true,
+          "median": {
+            "new": {
+              "cpu_ns": 253562515.5,
+              "wall_ns": 253549253.0
+            },
+            "old": {
+              "cpu_ns": 686666549.0,
+              "wall_ns": 686655673.0
+            }
+          },
+          "pairs": [
+            {
+              "new": {
+                "cpu_ns": 250876825,
+                "wall_ns": 250863302
+              },
+              "old": {
+                "cpu_ns": 687739197,
+                "wall_ns": 687739039
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 259590679,
+                "wall_ns": 259591143
+              },
+              "old": {
+                "cpu_ns": 894504971,
+                "wall_ns": 898489315
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 249074507,
+                "wall_ns": 249073928
+              },
+              "old": {
+                "cpu_ns": 685593901,
+                "wall_ns": 685572307
+              }
+            },
+            {
+              "new": {
+                "cpu_ns": 256248206,
+                "wall_ns": 256235204
+              },
+              "old": {
+                "cpu_ns": 684041876,
+                "wall_ns": 684654536
+              }
+            }
+          ],
+          "request_sha256": "89f48c16c1fd63065a83c897e509b06fd76138b9bc559e0c7040079074df4ebf",
+          "response_sha256": "acfc2de8dc16a46bfcdc53cfe23bdb75300d7d8b44923622f06892969f562bba",
+          "result_book_sha256": "94bb72781726aa82f58393e63e7f48386ae525d48e0f65a603e7812e65ce9b8b",
+          "selection": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "mold_remediation",
+            "garage_floor_coating",
+            "awning_installation"
+          ],
+          "settled": 2,
+          "warm_wall_wins": 4
+        }
+      ],
+      "controlled_changed_scope_output_sha256": "1e04c5995c6d60130d4cadc3f630b636c960f00353e1b1b0969c77817e10f6df",
+      "dossier_count": 433,
+      "ledger": "native-current-62d5.json",
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "restored_equal": true
+    }
+  ],
+  "parent_screen_blob": "9fc2d81576afe9abfb4dba5beda8416aca59fd87",
+  "protocol": "goal4_explicit_doubt_chooser_replay_v1"
+}
