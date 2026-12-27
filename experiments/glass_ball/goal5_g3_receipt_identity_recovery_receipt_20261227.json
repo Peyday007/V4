@@ -1,0 +1,246 @@
+{
+  "classification": "controlled synthetic fixtures only",
+  "parent": "6d9629f7fe53237ae57fc00b2e63f4538d119b3a",
+  "baseline": "competent manual exact kind/reference group reconciliation hold without deduplicating originals",
+  "parent_rows": [
+    {
+      "fixture": "Fixture equipment access",
+      "false_comparison": true,
+      "record_comparison": true,
+      "cleared_net_cash": "200",
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [],
+      "manual_group_parity": false,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture digital rights",
+      "false_comparison": true,
+      "record_comparison": true,
+      "cleared_net_cash": "200",
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [],
+      "manual_group_parity": false,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture recurring reconciliation",
+      "false_comparison": true,
+      "record_comparison": true,
+      "cleared_net_cash": "200",
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [],
+      "manual_group_parity": false,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture collection coordination",
+      "false_comparison": true,
+      "record_comparison": true,
+      "cleared_net_cash": "200",
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [],
+      "manual_group_parity": false,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    }
+  ],
+  "revised_rows": [
+    {
+      "fixture": "Fixture equipment access",
+      "false_comparison": false,
+      "record_comparison": false,
+      "cleared_net_cash": null,
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "manual_group_parity": true,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture digital rights",
+      "false_comparison": false,
+      "record_comparison": false,
+      "cleared_net_cash": null,
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "manual_group_parity": true,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture recurring reconciliation",
+      "false_comparison": false,
+      "record_comparison": false,
+      "cleared_net_cash": null,
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "manual_group_parity": true,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    },
+    {
+      "fixture": "Fixture collection coordination",
+      "false_comparison": false,
+      "record_comparison": false,
+      "cleared_net_cash": null,
+      "expected_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "actual_reconciliation_groups": [
+        [
+          "fixture_duplicate_payment",
+          "fixture_payment"
+        ],
+        [
+          "fixture_duplicate_settlement",
+          "fixture_settlement"
+        ]
+      ],
+      "manual_group_parity": true,
+      "retained_rows": 4,
+      "units": 2,
+      "held_cents": [
+        20000,
+        20000
+      ],
+      "all_external_authority_false": true
+    }
+  ],
+  "real_world_superiority": "NOT_PROVEN"
+}
