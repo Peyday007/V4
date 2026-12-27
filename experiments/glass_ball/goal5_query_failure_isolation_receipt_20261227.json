@@ -1,0 +1,55 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "failed_prior_retained": 3,
+      "failed_retries": 0,
+      "fixture": "Fixture maintenance membership",
+      "later_explicit_retry_associations": 3,
+      "matches_manual": true,
+      "new_queries": 1,
+      "new_reads": 1,
+      "prior_failed": 3,
+      "prior_reviewed": 3,
+      "unaffected_reviews": 4
+    },
+    {
+      "failed_prior_retained": 3,
+      "failed_retries": 0,
+      "fixture": "Fixture stock exchange",
+      "later_explicit_retry_associations": 3,
+      "matches_manual": true,
+      "new_queries": 1,
+      "new_reads": 1,
+      "prior_failed": 3,
+      "prior_reviewed": 3,
+      "unaffected_reviews": 4
+    },
+    {
+      "failed_prior_retained": 3,
+      "failed_retries": 0,
+      "fixture": "Fixture reporting service",
+      "later_explicit_retry_associations": 3,
+      "matches_manual": true,
+      "new_queries": 1,
+      "new_reads": 1,
+      "prior_failed": 3,
+      "prior_reviewed": 3,
+      "unaffected_reviews": 4
+    },
+    {
+      "failed_prior_retained": 3,
+      "failed_retries": 0,
+      "fixture": "Fixture inspection coordination",
+      "later_explicit_retry_associations": 3,
+      "matches_manual": true,
+      "new_queries": 1,
+      "new_reads": 1,
+      "prior_failed": 3,
+      "prior_reviewed": 3,
+      "unaffected_reviews": 4
+    }
+  ],
+  "external_calls": 0,
+  "protocol": "goal5_query_failure_isolation_fixture_v1"
+}

@@ -95,7 +95,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         max_fresh_reads=max_fresh_reads,query_policy=query_policy)
 
 
-def _prepare_with_projection(retained,request,validated,directives,/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
              defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
     # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
@@ -247,6 +247,18 @@ def _prepare_with_projection(retained,request,validated,directives,/,*,max_queri
         skip=[a for a in _covered_associations(merged,work,changed_urls=body_index[1] if body_index is not None else ())
               if (a["task_id"],a["alternative"]) not in anchored]
         skip+= [a for a in explicit_skip if a not in skip]
+        # Invocation-local holds from exact previous failed leads only.
+        # Keep separate from explicit owner deferrals; a later separately
+        # authorized retry or changed evidence may re-open this association.
+        held_keys=set()
+        for item in temporary_query_holds:
+            _fields(item,("task_id","alternative"))
+            tid,alt=item["task_id"],item["alternative"]
+            if (tid,alt) in held_keys or tid not in pending or alt not in (pending[tid]["alternatives"] or [None]):
+                raise ValueError("temporary prior lead hold must match unique current pending association")
+            held_keys.add((tid,alt))
+            if item not in skip:skip.append(item)
+            unresolved.append(dict(item,reason="PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD"))
         if merged and any(r["pending"] for r in merged["unresolved"]):
             excluded={(a["task_id"],a["alternative"]) for a in defer_associations}
             retained_plan=retained_plan or _pending_review_plan(current,validated,merged,excluded=excluded)

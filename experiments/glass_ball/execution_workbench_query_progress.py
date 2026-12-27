@@ -55,7 +55,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
     prepared=None
     pending_prior=[r for r in plan["leads"] if r["status"] not in _PROGRESS_CLEAR]
-    if plan["directives"] or plan.get("retained_review_plan",{}).get("batches") or pending_prior:
+    # A known failed read awaiting an explicit retry must not force a
+    # redundant query or hold unrelated unknowns. Other retained work still
+    # takes priority. This route carries only invocation-local query holds.
+    failed_only=bool(pending_prior) and all(r["status"]=="FAILED_READ_EXPLICIT_RETRY_REQUIRED" for r in pending_prior)
+    if plan["directives"] or plan.get("retained_review_plan",{}).get("batches") or (pending_prior and not failed_only):
         # Do not start a redundant new query while exact earlier leads still
         # need a read, review, retry permission, or another budget.
         action=bound["next_action"]
@@ -76,10 +80,22 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             max_unique_urls=max_unique_urls,anchors=active,defer_associations=list(explicit.values()),
             max_fresh_reads=max_fresh_reads,query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
             lead_policy="BOUNDED_PRIORITY_COVERAGE")
-        prepared=_prepare_with_projection(merged,request,validated,[],**options)
+        temporary=[]
+        if failed_only:
+            keys={(r["task_id"],r["alternative"]) for r in pending_prior}
+            temporary=[dict(task_id=t,alternative=a) for t,a in sorted(keys,key=lambda k:(k[0],str(k[1])))]
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,**options)
         preview=_preview_prepared(prepared,validated)
-        result.update(next_action=preview["next_action"],round_preview=preview,next_round_options=options,
-                      temporarily_reused_anchors=skipped,pending_prior_leads=[])
+        action=preview["next_action"]
+        if temporary:
+            # This bound path is the only way to reproduce temporary holds;
+            # don't emit ordinary options that would mistake them for an
+            # owner-supplied permanent deferral. Keep original failure rows.
+            if not preview["search_phrases"]:
+                action="REVIEW_PRIOR_LEAD_BLOCKERS";prepared=None
+            result["temporary_prior_query_holds"]=temporary
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary else options,
+                      temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
