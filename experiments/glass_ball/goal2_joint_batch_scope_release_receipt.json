@@ -1,0 +1,87 @@
+{
+  "protocol": "goal2_joint_batch_scope_release_receipt_v1",
+  "time_utc": "2026-12-27T20:59:00Z",
+  "prior_goal2_head": "0284468b55e0aabf42cd5a30bd5abd3544355eb4",
+  "prior_tree": "80be42724822d63812c8d620a97aee77c321746d",
+  "prior_checkpoint_blob": "3cb566da5fbf4fa3b9181ca7758ed28c5065d7c3",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "goal4_head": "321dd4ce7e4522ef478e087bb94dc24e3c24efa7",
+  "v5_production": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "native_input": "Latest actual correlated 52160391740 sampled 19:33:49Z, round2 irn_9bb8756280b8463da429, mission rms_89885c354d4944d2afc9, packet orc_d4fae6294c9249f69f8a, mandatory demand signal MISSING, no accepted claims. No new correlated actual receipt observed at 20:53Z; unrelated integration workflow 52167562435 is not this packet. Supervisor #2024 comment 8129265992 observed read access blocker, not worker failure. Goal4 comment 8129631102 fresh-round selection eligibility is projected, not actual selection.",
+  "failure_register": [
+    {
+      "id": "G2-JOINT-BATCH-SCOPE-17",
+      "causal_defect": "v4 exact transaction line records carry unit transaction identity but no shared batch identifier, original contractual cutoff calendar anchor, complete member roster or shared supplier commitment/cost. Two individually matched deposits/payouts could pass role/cash comparisons; even one unit with explicit modeled cutoff could pass. Nested unresolved batch scope was not consumed by whole-plan gate.",
+      "actual_negative": "Retained actual pooled_local_advertising dossier uses one 9×12 shared-postcard ad slot as revenue unit but entire 5,000-home mailing postage, printing and overhead in same direct-cost expression; existing test_batch_scope_guard actual retained check holds. Actual campaign aggregate SHA256 b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45 is not typed batch evidence; exact immutable negatives unchanged. No real batch transaction receipt available, so failing role examples are explicitly controlled.",
+      "controlled_failing_cases": [
+        "Two distinct controlled buyers and transaction IDs, all 12 role lines exact, two individual 900 gross deposits/payouts with within-bound dates; no common batch/commitment/cutoff, prior statuses DECLARED_ROLE_CLOCK_COMPARISON_ONLY and DECLARED_GROSS_ROLE_COMPARISON_ONLY.",
+        "One individual deposit/payout with explicit modeled cutoff, no shared scope, prior comparison passed.",
+        "Controlled ready consumer receiving explicit nested shared-scope hold still produced INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY; amount/timing discrepancy case lacked shared-scope finding."
+      ],
+      "red": {
+        "methods": 5,
+        "failures": 3,
+        "errors": 1,
+        "sha256": "abda1b995a2d07054ac788bed9e8dbe051274dc6e46f2dbb8a5c2af102d71096"
+      },
+      "focused": {
+        "methods": 52,
+        "passed": 51,
+        "skipped": 1,
+        "sha256": "84536f9f2c7aac7ca3570357fa13a26d7fb06feddc28e07841995a36d86d164f",
+        "duration_seconds": 5.089,
+        "note": "Real-ledger environment absent for one focused test; all executed without skips in full suite."
+      },
+      "full": {
+        "tests": 982,
+        "passed": 982,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "duration_seconds": 78.435,
+        "sha256": "41fe52009eaf29c9702d918358f21b802cd4e5e3613c16de7ee9c04426766e5c"
+      },
+      "result": "Material shared batch scope hold now accompanies every v4 joint-batch role comparison, preserving individual diagnostics. Multiple units or explicit cutoff cannot get compare-only top role/gross status; existing actual amount/clock errors remain visible. Nested gate prevents deterministic whole-plan challenge readiness and stage-clock semantic bypass. Independent one-off positive unchanged, actual aggregate negative unchanged. No assumption of batch ID, funded cutoff, supplier obligation or cost allocation.",
+      "status": "Fixed isolated branch, batch scope fail-closed; original mapped shared-batch proof still unsupported, no real or independently qualified batch.",
+      "next_action": "Prioritize native qualified receipt and governed review; next independent action (if no fresh receipt) implement actual producer-bound shared-batch identity/cutoff/commitment receipt translation only with exact contract scope, or supported earliest commercial route; do not infer missing batch proof or endlessly re-test prior controls."
+    }
+  ],
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "e77798e982b6714d711fc7d2f6a61979678f53e2111598d8f900ba25f488e3bd",
+    "release_paths": 130,
+    "source_data_files": 213,
+    "addendum_blob": "629bb82b9810eb7723ab7efce17f36b5018cb825",
+    "runner_blob": "b55d6fd1272762bef58c1de62a2e922efd62e8ca",
+    "runner_sha256": "34e5b19d86a7eea8dab23931f6b84f44d6027819556f6435a08560be832621f0",
+    "projection_result_sha256": "e83efd2251b24f515d33a8354a69983b3152de56352c6dd3827aaf5736d4d1e4",
+    "source_new_blobs": {
+      "acquisition_cohort.py": "9e22a24e53ed499c25a79d3f077e9cc4db763aad",
+      "plan_integration.py": "b936daf9c03992ad1efd95b1bd0a8e77f1a4acfc",
+      "test_joint_batch_scope_identity.py": "1138dda7a0204f88cf0a809d7a652665a41d2ca2",
+      "goal2_joint_batch_scope_release_addendum.json": "629bb82b9810eb7723ab7efce17f36b5018cb825",
+      "goal2_joint_batch_scope_release_replay.py": "b55d6fd1272762bef58c1de62a2e922efd62e8ca"
+    }
+  },
+  "limitations": [
+    "No original shared batch schema/producer mapping yet; unit diagnostics are not positive joint-batch proof.",
+    "No market receipt newly qualified; prior exact real negatives retained. No paid run, external action, release or independent review."
+  ]
+}

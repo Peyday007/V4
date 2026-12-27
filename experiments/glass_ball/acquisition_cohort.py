@@ -31,7 +31,7 @@ EXPORT_CONTRACT={
     'transaction_record_protocol':TRANSACTION_RECORD_PROTOCOL,
     'transaction_event_fields':['event_id','buyer_id','cohort_paid_event_id','transaction_id','period_id','role','on','recorded_on','currency','amount','cash_class'],
     'transaction_receipt_fields':['event_id','receipt','line_locator'],
-    'transaction_treatment':'One full leg per exact transaction/period/role; separately recovered typed original record (event fields plus protocol, cohort_id and cohort_scope_sha256), exact linked paid cohort identity; same native IDs/dates for generic paid/acceptance/clearance/refund. Distinct physical lines across all maps. Explicit gross decimal amount and cash class for each monetary leg; null for noncash roles. Settlement, restrictions, parties, completeness and real economic amounts still require independent proof. Never equate a deposit, fee, reimbursement, payout, cancellation or refund. Partial/multiple legs are held as unsupported, not added or dropped. Compare only matching roles and exact modeled clocks; v1-v3 omit these role declarations.',
+    'transaction_treatment':'One full leg per exact transaction/period/role; separately recovered typed original record (event fields plus protocol, cohort_id and cohort_scope_sha256), exact linked paid cohort identity; same native IDs/dates for generic paid/acceptance/clearance/refund. Distinct physical lines across all maps. Explicit gross decimal amount and cash class for each monetary leg; null for noncash roles. Settlement, restrictions, parties, completeness and real economic amounts still require independent proof. Never equate a deposit, fee, reimbursement, payout, cancellation or refund. Partial/multiple legs are held as unsupported, not added or dropped. Compare only matching roles and exact modeled clocks. Joint-batch v4 records identify individual transactions only, not a common batch, complete eligible/funded roster, original cutoff anchor, or shared commitment and costs. Explicitly hold shared batch reconciliation; unrelated unit payments cannot establish joint execution. v1-v3 omit these role declarations.',
     'transaction_roles':{'BOOKING':'NON_CASH','PAID_ORDER':'NON_CASH','SUPPLIER_COMMITMENT':'NON_CASH','ACCEPTANCE':'NON_CASH',
         'SALE_CLEARANCE':'UNRESTRICTED_SALE_CASH','RESTRICTED_DEPOSIT':'RESTRICTED_CUSTOMER_FUNDS',
         'FEE_CLEARANCE':'OWN_EARNED_FEE','VENDOR_ADVANCE':'OPERATOR_PRINCIPAL_DISBURSEMENT',
@@ -679,6 +679,28 @@ def unmapped_transaction_roles(mode,group):
     return sorted(foreign & group.keys())
 
 
+def joint_batch_scope_hold(groups,scope):
+    """A transaction identity cannot identify a shared contractual batch.
+
+    Even identical dates, prices and individually matched source lines cannot
+    establish that separate units funded the same commitment at its cutoff.
+    v4 has no separately bound shared-batch original or membership map. Keep
+    unit clock/amount diagnostics, withhold any shared-batch conclusion.
+    """
+    return result('HOLD_BATCH_SCOPE_UNRESOLVED',
+        declared_unit_count=len(groups),
+        declared_transaction_ids=sorted({key[1] for key in groups}),
+        modeled_cutoff_day=scope['stage_timing_terms'].get('batch_contract.booking_cutoff_day'),
+        batch_identity_verified=False,shared_commitment_verified=False,
+        funded_cutoff_verified=False,shared_cost_verified=False,
+        required_original_facts=[
+            'Exact batch identity, contractual calendar anchor and cutoff; no inference from cohort dates.',
+            'Complete independently scoped batch member roster and each transaction/deposit/refund binding.',
+            'Funded eligible members and minimum/maximum commitment at cutoff; distinguish other batches and late deposits.',
+            'One actual shared supplier commitment and cost liability, allocation and cancellation/refund terms tied to that batch.'],
+        limitations='No common batch, shared expense, funded cutoff, or actual cash total established by these individual records.')
+
+
 def compare_declared_gross_roles(groups,scope):
     """Conditional gross-unit comparisons ONLY after exact typed line matching.
 
@@ -773,6 +795,12 @@ def compare_declared_gross_roles(groups,scope):
     if not groups:missing.append(dict(role='TRANSACTION',reason='NO_DECLARED_FULL_TRANSACTION'))
     status=('HOLD_DECLARED_CASH_DISCREPANCY' if issues else
             'HOLD_CASH_ROLE_INCOMPLETE' if missing or not amounts else 'DECLARED_GROSS_ROLE_COMPARISON_ONLY')
+    # An individual-unit diagnostic remains useful, but plural units or an
+    # explicit modeled cutoff require shared batch identity before the
+    # aggregate comparison status can be clear.
+    if (mode=='joint_batch' and status=='DECLARED_GROSS_ROLE_COMPARISON_ONLY'
+            and (len(groups)>1 or 'batch_contract.booking_cutoff_day' in terms)):
+        status='HOLD_BATCH_SCOPE_UNRESOLVED'
     return dict(DENIED,status=status,actual_cash_verified=False,amount_checks=amounts,issues=issues,
                 unresolved_roles=missing,batch_unit_dispositions=batch,
                 limitations='Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.')
@@ -991,7 +1019,13 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                 missing.append(dict(transaction_id=key[1],stage='REFUND_OR_LIABILITY_CLOSURE_UNRESOLVED'))
         status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks+acquisition_checks) else
                 'HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED' if missing or not checks else 'DECLARED_ROLE_CLOCK_COMPARISON_ONLY')
+        batch_scope={}
+        if mode=='joint_batch':
+            batch_scope['batch_scope_reconciliation']=joint_batch_scope_hold(groups,scope)
+            if (status=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'
+                    and (len(groups)>1 or 'batch_contract.booking_cutoff_day' in terms)):
+                status='HOLD_BATCH_SCOPE_UNRESOLVED'
         return dict(DENIED,status=status,timing_verified=False,lineage=line,clock_checks=checks,acquisition_clock_checks=acquisition_checks,unresolved_clocks=missing,
-                    role_discrepancies=issues,cash_reconciliation=compare_declared_gross_roles(groups,scope),limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
+                    role_discrepancies=issues,cash_reconciliation=compare_declared_gross_roles(groups,scope),**batch_scope,limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
     except (ValueError,TypeError,KeyError,OverflowError,InvalidOperation,RecursionError):
         return out('HOLD_INVALID_TRANSACTION_ROLE_EXPORT')

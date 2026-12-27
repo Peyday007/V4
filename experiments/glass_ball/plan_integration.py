@@ -2435,7 +2435,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
     for key in ('stage_timing','occurrence_lineage','remaining_horizon','dated_availability','transaction_role_timing'):
         value=cohort.get(key,{})
         paths.append(('acquisition.'+key,value))
-        for sub in ('lineage','cash_reconciliation'):
+        for sub in ('lineage','cash_reconciliation','batch_scope_reconciliation'):
             if sub in value:paths.append(('acquisition.'+key+'.'+sub,value[sub]))
     # The generic cohort diagnostics deliberately leave future reachability
     # and transaction clock roles unproven. Exact typed date/role comparisons
@@ -2460,6 +2460,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         if (timing.get('status')=='HOLD_STAGE_CLOCK_MAPPING_UNPROVEN'
             and full_lines(occurrence,'ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY')
             and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'
+            and not roles.get('batch_scope_reconciliation',{}).get('status','').startswith('HOLD_')
             and full_lines(role_lineage) and roles.get('required_original_receipts')
             and roles.get('clock_checks') and roles.get('unresolved_clocks')==[]
             and roles.get('role_discrepancies')==[]
