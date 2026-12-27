@@ -2650,12 +2650,25 @@ def whole_plan_challenge_manifest(goal,proposals,result):
             or any(r.get('status')!='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'
                     for r in integration['plan_review_receipts']))
         qualified=integration['authenticated_qualified_count']
+        # A ready local route is not the whole objective if another current
+        # authenticated candidate disappeared from the submitted comparison.
+        # Exact-scope incomplete alternatives are sufficient for review as
+        # holds; do not demand invented numbers or complete every candidate.
+        represented={r['candidate_packet_fingerprint'] for r in rows
+                     if r['candidate_packet_fingerprint'] is not None
+                     and r['binding_status']!='SCOPE_MISMATCH'}
+        unrepresented=[{'candidate':r['candidate'],'packet_fingerprint':r['candidate_packet_fingerprint']}
+                       for r in integration['candidate_review_receipts']
+                       if r['status']=='AUTHENTICATED_PACKET_REVIEW_PASS'
+                       and r['candidate_packet_fingerprint'] not in represented]
         if not qualified:
             status='HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE'
         elif invalid:
             status='HOLD_INVALID_CURRENT_REVIEW_OR_RECOVERY_SET'
         elif not ready:
             status='HOLD_NO_CHALLENGE_READY_ALTERNATIVE'
+        elif unrepresented:
+            status='HOLD_UNREPRESENTED_AUTHENTICATED_CANDIDATE'
         else:
             status='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY'
         packet=dict(denied,status=status,ledger_sha256=integration['ledger_sha256'],
@@ -2675,6 +2688,8 @@ def whole_plan_challenge_manifest(goal,proposals,result):
                 'input':'Exact original objective, ordered proposal input and entire coordinator-recomputed result excluding this manifest; each digest must match. Obtain original evidence bytes and producer lineage separately.',
                 'challenge':'Compare every alternative separately, including held, unauditable and no-action choices; test complete economics, timing, reachable demand, remaining capacity, obligations, downside, counterevidence and minimal validation value. No unsupported transfer, combined cash, or invented alternative.',
                 'response':'Require authenticated independent task and response artifacts and reviewer lineage bound to this exact manifest; explain each alternative and unresolved checks, with actual source and contrary receipts. Any changed input requires regeneration and challenge. No response shape constitutes permission.'})
+        if status=='HOLD_UNREPRESENTED_AUTHENTICATED_CANDIDATE':
+            packet['unrepresented_qualified_candidates']=unrepresented
         # Material only when a whole-objective challenge can be prepared. The
         # real unqualified/held snapshots do not acquire a fabricated forecast.
         if status=='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY':
@@ -2948,6 +2963,10 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                 next_action='Prepare the exact current whole-objective review request and private task (--gb1-whole-review-request --gb1-whole-review-task); independently challenge every alternative and no action. No plan selected or execution authorized.')
             # The action is part of the entire current result. Recompute the
             # manifest after adding it, never patch a signed/hash-bound result.
+            manifest=whole_plan_challenge_manifest(goal,proposals,result)
+        elif manifest['status']=='HOLD_UNREPRESENTED_AUTHENTICATED_CANDIDATE':
+            i.update(next_action_code='ACCOUNT_FOR_UNREPRESENTED_QUALIFIED_CANDIDATES',
+                next_action='Retain the existing ready local route. Include each named current authenticated candidate in the comparison using its exact scope and packet; an explicit incomplete held alternative is acceptable. Do not fabricate economics or repeat already-reviewed work.')
             manifest=whole_plan_challenge_manifest(goal,proposals,result)
         i['whole_plan_challenge_manifest']=manifest
     return result

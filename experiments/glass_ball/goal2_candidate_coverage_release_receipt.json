@@ -1,0 +1,50 @@
+{
+  "actual_negative_pairs": [
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+    },
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+    },
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+    }
+  ],
+  "addendum_sha256": "38ae815cb98fb6faedc02eb16480397362f2ef15ec76d2f5c228c8bcd9d9d640",
+  "authority": "OFFLINE TEST/EXACT RELEASE PROPOSAL ONLY; no live execution, spending, or protection change",
+  "controlled_parent_red": {
+    "failed_subcases": 2,
+    "failure": "locally ready first path incorrectly exposed whole request with second current authenticated controlled candidate absent or wrong scope",
+    "log_sha256": "980c2b0ee2a2b4a66e3839592d628acc3f245692d8542ce5485aebd338e80fab",
+    "tests": 2
+  },
+  "exact_assembly_full": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "1e3c62a71819d6e67d58dea64aa03cad31af2c4afdd60f20ef6e0da44166de10",
+    "passed": 945,
+    "seconds": 101.479,
+    "skips": 0,
+    "tests": 945
+  },
+  "exact_delta_emit_verified": true,
+  "focused_green": {
+    "log_sha256": "1c9455c8143e3c0c5d40f5dc05a68757de85f3cfe73228002903d847e79458c6",
+    "passed": 14,
+    "seconds": 3.145,
+    "tests": 14
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "parent": "aefb889176a07cc460eeb22d877556cce8894458",
+  "protocol": "goal2_whole_candidate_coverage_receipt_v1",
+  "qualification_authority": "CONTROLLED fixture packet identities only; actual D9/C8/native remain unqualified; no reviewed actual plans or market outcomes",
+  "release_paths": 121,
+  "replay_runner_sha256": "65ef44ee569dd7c6f99d35bbce533931d46f93b851c05d7669aa111b5698bc7c",
+  "source_data_files": 204
+}
