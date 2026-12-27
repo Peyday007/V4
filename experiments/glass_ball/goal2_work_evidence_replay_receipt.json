@@ -1,0 +1,542 @@
+{
+  "after": [
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "6908cb0403f97fb4af899df352805a9747d19c3a473cc29e6e34145711356956",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "7326bb97a6fcb12b1de1e6e8e1c01b8f65659ffb7ccfa7b7d1d8cd3702929472",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "28c87b7292cb9a28242ac390c1ea083bf4514134ef8cb47297424059b25f5ae4",
+            "fingerprint": "52c4854f840c8e48453ba4e0ac48f5f73188f34ff406eda4f0238b469c7828d6",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "511fce98d933bcf400811c294947eb1c642a35bc0f08c51bc85a7fbbee59e055",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "1ce8d10e98a6a140f120493e98a278edd379d27d89edda793ec53c4670175d11",
+            "fingerprint": "f0a16897b6eca780785831c46b6de5caa7c91243bd4d05287855a49dc42cb320",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "86f636167a468ab1b82c3452f358ea5d482a43f0c1dc92dcaec4331965368eef",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "0629aa4b83cb3a79ab053967c1ea96e26b41c5e09e4e8130c74063a50bba93a4",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: source not currently admitted or excerpt digest stale"
+            ],
+            "objective_proposal_fingerprint": "b9a5dac38acf5e68cd69b72ea6666206de9045295730760230295457473c638d",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+            "fingerprint": "84a8a1bfdfd853ab884b824cf1c8b782d7975268f6730a2fca6d0b40fd67788e",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "local_term_refs must map only modeled proposal terms"
+            ],
+            "objective_proposal_fingerprint": "44b34bdcf3c556533a86231a3d80df5fa08131c7c183619469dcf93854d73841",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "e027b3f6b438fed5040ea1f44561b368ea522c2a5ab95651591d9aa8a56bada5",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: asserted buyer or transaction unit conflicts with bound offer"
+            ],
+            "objective_proposal_fingerprint": "596984b56100a525a113551a970ea7ed7d616e4f7b419e00eb43cb09a571ee79",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "6908cb0403f97fb4af899df352805a9747d19c3a473cc29e6e34145711356956",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "7326bb97a6fcb12b1de1e6e8e1c01b8f65659ffb7ccfa7b7d1d8cd3702929472",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "28c87b7292cb9a28242ac390c1ea083bf4514134ef8cb47297424059b25f5ae4",
+            "fingerprint": "52c4854f840c8e48453ba4e0ac48f5f73188f34ff406eda4f0238b469c7828d6",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "511fce98d933bcf400811c294947eb1c642a35bc0f08c51bc85a7fbbee59e055",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "1ce8d10e98a6a140f120493e98a278edd379d27d89edda793ec53c4670175d11",
+            "fingerprint": "f0a16897b6eca780785831c46b6de5caa7c91243bd4d05287855a49dc42cb320",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "86f636167a468ab1b82c3452f358ea5d482a43f0c1dc92dcaec4331965368eef",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "0629aa4b83cb3a79ab053967c1ea96e26b41c5e09e4e8130c74063a50bba93a4",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: source not currently admitted or excerpt digest stale"
+            ],
+            "objective_proposal_fingerprint": "b9a5dac38acf5e68cd69b72ea6666206de9045295730760230295457473c638d",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+            "fingerprint": "84a8a1bfdfd853ab884b824cf1c8b782d7975268f6730a2fca6d0b40fd67788e",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "local_term_refs must map only modeled proposal terms"
+            ],
+            "objective_proposal_fingerprint": "44b34bdcf3c556533a86231a3d80df5fa08131c7c183619469dcf93854d73841",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "e027b3f6b438fed5040ea1f44561b368ea522c2a5ab95651591d9aa8a56bada5",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: asserted buyer or transaction unit conflicts with bound offer"
+            ],
+            "objective_proposal_fingerprint": "596984b56100a525a113551a970ea7ed7d616e4f7b419e00eb43cb09a571ee79",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "6908cb0403f97fb4af899df352805a9747d19c3a473cc29e6e34145711356956",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "7326bb97a6fcb12b1de1e6e8e1c01b8f65659ffb7ccfa7b7d1d8cd3702929472",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "28c87b7292cb9a28242ac390c1ea083bf4514134ef8cb47297424059b25f5ae4",
+            "fingerprint": "52c4854f840c8e48453ba4e0ac48f5f73188f34ff406eda4f0238b469c7828d6",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "511fce98d933bcf400811c294947eb1c642a35bc0f08c51bc85a7fbbee59e055",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "1ce8d10e98a6a140f120493e98a278edd379d27d89edda793ec53c4670175d11",
+            "fingerprint": "f0a16897b6eca780785831c46b6de5caa7c91243bd4d05287855a49dc42cb320",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [],
+            "objective_proposal_fingerprint": "86f636167a468ab1b82c3452f358ea5d482a43f0c1dc92dcaec4331965368eef",
+            "reference_status": "RETAINED_CONTEXT_ONLY",
+            "retained_source_ids": [
+              "source-9b263e02f46ae6a3"
+            ]
+          },
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "0629aa4b83cb3a79ab053967c1ea96e26b41c5e09e4e8130c74063a50bba93a4",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: source not currently admitted or excerpt digest stale"
+            ],
+            "objective_proposal_fingerprint": "b9a5dac38acf5e68cd69b72ea6666206de9045295730760230295457473c638d",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+            "fingerprint": "84a8a1bfdfd853ab884b824cf1c8b782d7975268f6730a2fca6d0b40fd67788e",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "local_term_refs must map only modeled proposal terms"
+            ],
+            "objective_proposal_fingerprint": "44b34bdcf3c556533a86231a3d80df5fa08131c7c183619469dcf93854d73841",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": {
+            "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+            "cash_allocation_status": "WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "conditional_operating_plan_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+            "fingerprint": "e027b3f6b438fed5040ea1f44561b368ea522c2a5ab95651591d9aa8a56bada5",
+            "ledger_sha256": "8c4c550f821e7565b6aac3f545b5d51c51621609ade169ce3e0aeb97bc77dd2e",
+            "local_reference_errors": [
+              "preproof_work_contract.draft_cost_per_attempt: asserted buyer or transaction unit conflicts with bound offer"
+            ],
+            "objective_proposal_fingerprint": "596984b56100a525a113551a970ea7ed7d616e4f7b419e00eb43cb09a571ee79",
+            "reference_status": "INVALID_LOCAL_TERM_REFERENCES",
+            "retained_source_ids": []
+          },
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_excerpt_controlled_packet": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "contract": null,
+          "hold_without_new_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "revised_dated_event": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "920833c986362fddf99e3646a7fb06c6c17ff538cb944b427f2f35f740ffd481",
+          "structural_sha256": "b4e17fd4c08d556531123400099f4bd18033c77c391823ddae3a6cb69c950632"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "7d7bc9c04228618f9f970f3b014b39f20d3a2a154f7d3d2fe6b13317e2456b84",
+          "structural_sha256": "e0fdfd7f119fd59df763be807162b938626dc8cf3eecfb79118e9a2a1164f631"
+        },
+        "stale_digest": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        },
+        "unmodeled_cost": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "e7087575cd18268eafda08ccdc5de5e59a78521d9e483827bae54ba209c2bb44",
+          "structural_sha256": "882027a5abd14428e22a40a9747d6e132c5d112d0135476f1e1c47461e6850d0"
+        },
+        "wrong_buyer": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "contract": null,
+          "hold_without_new_contract_sha256": "52e82307b6894045dd97189afef2be162d3eabeb11561a2356688954ff4bb6fc",
+          "structural_sha256": "88407599e392e0355cf4eccf779916533fc1d229aae6e19a828e57a03cb63f48"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Paired real ledger negatives and retained actual excerpt copied into controlled candidate context; no real qualified plan.",
+  "parent_blobs": {
+    "plan_integration.py": "2e26e71bab152c12e1db3834be9dc4556bbdc159",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "protocol": "goal2_work_evidence_replay_v1",
+  "replayed_cases": 21,
+  "result_blobs": {
+    "plan_integration.py": "f4b7cdf70f31555c4f6d91fa77cb4ba5e3adcbee",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "retained_prior_receipt_sha256": "5160f85685130dbc11b5c2c86e7e51ecc87ed810f5bad221dc7bfbd61751dd56"
+}

@@ -1739,6 +1739,60 @@ def work_at_risk_hold(audited):
             'next_action':action,'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
 
 
+def work_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_context,claims):
+    """Exact evidence-recovery address for held work, not a fit request.
+
+    Reuse admitted source/context and proposal identity mechanisms. A work
+    commitment, failed attempt, capture and bank payout are different units;
+    do not flatten the dated ledger into scalar price/cost/fee allocation.
+    """
+    envelope=audited["conditional_preproof_work_audit"]
+    dated=audited.get("conditional_dated_work_audit") or {}
+    worksheet=audited["conditional_operating_plan"]
+    terms={"preproof_work_contract."+k:v for k,v in envelope["contract"].items()}
+    # If the dated basis was unbounded/incomplete, raw events were not
+    # audited; retain them in the proposal fingerprint but not as modeled
+    # reference targets. Never turn an unmodeled scalar into a valid target.
+    terms.update({"dated_work_contract."+k:v for k,v in dated.get("contract",{}).items()})
+    if "standing_cost_contract" in envelope:
+        terms["standing_cost_contract"]=envelope["standing_cost_contract"]
+    if "local_scope" in proposal:
+        terms["local_scope"]=proposal["local_scope"]
+    refs=local_reference_binding(proposal)
+    links,errors=local_evidence_links(proposal["gb2_binding"],proposal,terms,retained_context,claims,
+                                    translation=True,objective_scope=goal.get("objective_scope"))
+    retained={}
+    for rows in links.values():
+        for row in rows:
+            cid=row["source_id"]
+            try:retained_context_quote(cid,retained_context[cid])
+            except (KeyError,ValueError,TypeError,AttributeError):
+                errors.append(cid+": retained excerpt bytes or context invalid")
+                continue
+            retained[cid]=retained_context[cid]
+    # Keep references and errors even on a mixed invalid set, with the entire
+    # route held. No verified local numbers or executable cash allocations.
+    status=("INVALID_LOCAL_TERM_REFERENCES" if errors else
+            "RETAINED_CONTEXT_ONLY" if links else "NO_REFERENCES_SUBMITTED")
+    result={"protocol":"gb1_held_work_at_risk_evidence_v1","candidate":packet["candidate"],
+            "candidate_packet_fingerprint":packet["fingerprint"],"ledger_sha256":ledger_sha256,
+            "objective":goal,"declared_local_scope":proposal.get("local_scope"),
+            "objective_proposal_fingerprint":bound_proposal_fingerprint(goal,ledger_proposals([proposal])[0],packet,refs),
+            "preproof_envelope_sha256":fingerprint(envelope),
+            "dated_audit_sha256":fingerprint(dated) if dated else None,
+            "conditional_operating_plan_sha256":fingerprint(worksheet),
+            "source_term_manifest":source_term_manifest(packet["model"],packet["computed"],packet["findings"]),
+            "local_modeled_terms":terms,"local_reference_binding":refs,"local_evidence_links":links,
+            "local_reference_errors":errors,"retained_source_context":retained,"reference_status":status,
+            "unmodeled_proposal_terms":audited.get("unmodeled_proposal_terms",{}),
+            "evidence_requirements":audited["plan_defensibility"]["required_receipts"],
+            "cash_allocation_status":"WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
+            "authority":"HELD RECOVERY CONTEXT ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS, COMMERCIAL APPROVAL OR AUTHORIZATION",
+            "evidence_verified":False,"independent_lineage_verified":False,"execution_authorized":False}
+    result["fingerprint"]=fingerprint(result)
+    return result
+
+
 def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_context,claims):
     """Held projection of the existing source/cash allocation contract.
 
@@ -1800,6 +1854,13 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
     if audited['verdict']=='PREPROOF_WORK_DIAGNOSTIC_ONLY':
         hold=work_at_risk_hold(audited)
+        try:
+            evidence_contract=work_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_context or {},claims or {})
+        except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation,OverflowError):
+            evidence_contract={"status":"INVALID_WORK_EVIDENCE_CONTRACT","reference_status":"INVALID_LOCAL_TERM_REFERENCES",
+                "local_reference_errors":["Unable to bind exact canonical work evidence declarations."],
+                "evidence_verified":False,"independent_lineage_verified":False,"execution_authorized":False}
+        hold["work_evidence_contract"]=evidence_contract
         return dict(out,status='LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY',work_at_risk_hold=hold,
                     scope_authority='EXACT_LABEL_LINK_ONLY; scenario terms NOT mapped to dossier',
                     missing=['authenticated independent candidate review',*hold['missing_whole_plan_proofs']])
