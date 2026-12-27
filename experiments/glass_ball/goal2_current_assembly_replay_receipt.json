@@ -1,0 +1,105 @@
+{
+  "actual_ledger_negative_pairs": [
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0",
+      "selected_plan": null,
+      "whole_review_task": null
+    }
+  ],
+  "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "assembled_source_count": 41,
+  "authority": "OFFLINE ASSEMBLED SOURCE TEST ONLY; NO PROTECTED INTEGRATION, AUTHENTIC REVIEW OR EXECUTION",
+  "exact_eight_file_change_set": [
+    "acquisition_cohort.py",
+    "plan_integration.py",
+    "planning.py",
+    "runtime.py",
+    "whole_plan_originals.py",
+    "whole_plan_review.py",
+    "work_at_risk_timeline.py",
+    "work_event_receipts.py"
+  ],
+  "g1_exact_source_files": {
+    "baseline.py": "6e3ba6db9d814472736336c5b44af9480c474f22",
+    "brain_handoff.py": "35044762f8c786df950ba316f3a7aae7de9642a7",
+    "candidate_quality.py": "b76de99fbc041e50e02995d4c9faf69a232371d0",
+    "commercial_exam.py": "7895c64c56816b566d77076ad82602da7661bc40",
+    "commercial_screen.py": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "compare_construction.py": "fc2e83eb3b9d111012b735d9156b5a9b63d87e60",
+    "compare_local_reasoning.py": "43f282f8bb2b0a288a04fc842948b85d12841db5",
+    "discover.py": "f9453a3a3a558d50247b79925b5f5d006aed8af0",
+    "frontier_construction_review.py": "6ac79dac739d95d0baa042973bc80b0b1edcd470",
+    "goal4_bundled_cost.py": "e3b80d497909d6318de1ee9699580bdc80bc118d",
+    "goal4_focus_dispatch.py": "1e21c8b859207137ce6dece8dd009d08215f6c04",
+    "goal4_payroll_replay.py": "48d2631117e1e4309c33af24f93c766daa00e762",
+    "goal4_permit_carry.py": "6fa93d2664e030a8dfbcaa38013cb01fed5f0290",
+    "goal4_readiness_replay.py": "87c189c2523687a54c645a31549cc93bc208c701",
+    "goal4_replay.py": "cca7af81bfd55ab1281c2f987769557ee46b6086",
+    "goal4_tier_proxy.py": "1cabc80b3144f1afc55d8e3a78aa0dd4f44b218d",
+    "gpu_session.py": "8ae9eb48169e2bedcf286882619a8f14eac384b8",
+    "inference_timing.py": "010691260e3403d16e1e33cb25903f047ee4e923",
+    "intake.py": "3ed5c4e55d884669d2bc46553d4c7b709ce212b0",
+    "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+    "market_sources.py": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+    "paid_workload.py": "e7c72746d90f5d86b1b3d36ae6ecab840b2b99d2",
+    "planning.py": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60",
+    "pre_rental_replay.py": "c641f8d3729a6770fe08dc5bf61e1c1ba0e9fc39",
+    "public_discovery.py": "6e8deea6b359d34910f4c54534a42ba75d18fb1b",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "qualify_model.py": "9cb515e5644ec3549e8b7e9016fd172a46f7ae30",
+    "research_policy.py": "d22c8c98c5ba9d8deec0ace06798d4b6e59254ae",
+    "research_preflight.py": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+    "review_authority.py": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "reviewed_source_priority.py": "1b61f3dec7fea1d8ba93f64c81b71b8d9f9bf7ea",
+    "runtime.py": "d1211743f298ba32414542bf34c8a9d19cded40e",
+    "self_hosted.py": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+    "surge_qualification.py": "31423459b58630ab6e703dc00e52796180daea9d",
+    "unit_economics.py": "988c25b23d86aadccbd8e06de904ba47cc8d8565"
+  },
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "owned_seven_sources": {
+    "acquisition_cohort.py": "2843e53a7ee7280158511ec41e3eaa6b15d0baa8",
+    "plan_integration.py": "ae0bbe1f72ff5a4c4655cc5947e4e6bfb5e1d783",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "whole_plan_originals.py": "251ab3f229a98f97e8efd9e66d73f201298bb4f8",
+    "whole_plan_review.py": "49460935cd4a06191a5197ea025c9b9657809e8b",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221",
+    "work_event_receipts.py": "f1923ff1106a1a610a6cc492256c4523b228314a"
+  },
+  "patch_only_actual_native_failure": {
+    "error": "ModuleNotFoundError: No module named 'plan_integration'",
+    "returncode": 1
+  },
+  "preserved_g1_source_count": 33,
+  "protocol": "goal2_current_assembly_replay_v1",
+  "runtime_patch_git_blob": "584dd0a282eaa83c8e6b408536593dd291c764e8",
+  "runtime_projection_git_blob": "1c2d396dc6a8cd7be9dc225452adc2d66ad7a731",
+  "whole_review_focused_tests": 20,
+  "whole_review_test_modules": [
+    "test_whole_plan_ready",
+    "test_whole_plan_response",
+    "test_whole_plan_originals",
+    "test_whole_plan_lineage_handoff",
+    "test_whole_no_action_comparator",
+    "test_whole_held_comparison"
+  ]
+}
