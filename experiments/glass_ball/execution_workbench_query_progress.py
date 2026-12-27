@@ -1,0 +1,76 @@
+"""Prepare next research query wave from immutable, explicitly supplied rounds.
+
+Preserve literal query choices, not a perpetual fresh-search override.
+Use existing original-lead and exact retained-review routing first. A reused
+anchor may be deferred only while its own exact supported context is active
+and uncontested. Keep the original rounds to reopen expired/changed context.
+No readers, inferred evidence, or execution authority.
+"""
+from execution_intelligence import _fingerprint,NOT_AUTHORIZED
+from execution_workbench_continuation import _prepare_continuation
+from execution_workbench_round import _covered_associations,_prepare_with_projection,_preview_prepared
+from execution_workbench_cache import _retained_body_index
+
+_PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
+                 "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
+
+def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False):
+    if type(max_queries) is not int or not 1<=max_queries<=36:
+        raise ValueError("explicit bounded query budget required")
+    if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
+        raise ValueError("explicit original rounds and literal anchor history required")
+    budgets=dict(max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+                 max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
+    bound,old,validated,_,_=_prepare_continuation(request,waves,prior_rounds,budgets,multi=True)
+    plan=bound["continuation"];work=old["work"];merged=old["merged"]
+    current_ids={t["task_id"] for t in work["tasks"]}
+    anchors={};explicit={};query_history=[]
+    for r in prior_rounds:
+        if {t["task_id"] for t in r["workbench"]["tasks"]}!=current_ids:
+            raise ValueError("changed execution questions require explicit new scope mapping")
+        qp=r["query_plan"]
+        if qp is not None:
+            query_history.append(qp["query_plan_fingerprint"])
+            for a in qp["anchors"]:
+                key=(a["task_id"],a["alternative"])
+                if key in anchors and anchors[key]!=a:
+                    raise ValueError("changed literal anchor requires explicit new selection")
+                anchors[key]=a
+    if not query_history:raise ValueError("at least one exact prior query plan required")
+    for row in plan["origin_deferrals"]:
+        if not row["resumed"]:
+            key=(row["task_id"],row["alternative"])
+            explicit[key]=dict(task_id=key[0],alternative=key[1])
+    result=dict(protocol="goal5_retained_query_progress_v1",request_fingerprint=_fingerprint(request),
+        history_fingerprint=_fingerprint(validated[0]),original_round_fingerprints=plan["prior_round_fingerprints"],
+        original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
+        explicit_deferrals=list(explicit.values()),continuation=bound,
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    pending_prior=[r for r in plan["leads"] if r["status"] not in _PROGRESS_CLEAR]
+    if plan["directives"] or plan.get("retained_review_plan",{}).get("batches") or pending_prior:
+        # Do not start a redundant new query while exact earlier leads still
+        # need a read, review, retry permission, or another budget.
+        action=bound["next_action"]
+        if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and pending_prior:
+            action="REVIEW_PRIOR_LEAD_BLOCKERS"
+        result.update(next_action=action,round_preview=bound["round_preview"],next_round_options=None,
+                      temporarily_reused_anchors=[],pending_prior_leads=pending_prior)
+    else:
+        body_index=_retained_body_index(validated,merged) if merged else ({},set())
+        covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work,changed_urls=body_index[1])}
+        pending={t["task_id"] for t in work["next_tasks"]}
+        skipped=[a for k,a in anchors.items() if k in covered]
+        active=[a for k,a in anchors.items() if k not in covered and k[0] in pending]
+        # Only old exact literal anchors are carried. Covered anchors are
+        # omitted, never made permanent deferrals, so expiry or changed body
+        # in later validated waves can re-open them using the original round.
+        options=dict(max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+            max_unique_urls=max_unique_urls,anchors=active,defer_associations=list(explicit.values()),
+            max_fresh_reads=max_fresh_reads,query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
+            lead_policy="BOUNDED_PRIORITY_COVERAGE")
+        prepared=_prepare_with_projection(merged,request,validated,[],**options)
+        preview=_preview_prepared(prepared,validated)
+        result.update(next_action=preview["next_action"],round_preview=preview,next_round_options=options,
+                      temporarily_reused_anchors=skipped,pending_prior_leads=[])
+    return dict(result,progress_fingerprint=_fingerprint(result))

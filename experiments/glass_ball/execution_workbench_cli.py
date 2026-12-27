@@ -34,6 +34,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
+from execution_workbench_query_progress import prepare_query_progress
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
 
 
@@ -311,6 +312,9 @@ def dispatch(envelope):
         if used!=set(sources):
             raise ValueError("snapshots must exactly match requested fresh continuation URLs")
         return result
+    if op=="prepare_query_progress":
+        _fields(envelope,("operation","request","waves","prior_rounds","options"))
+        return prepare_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])
     if op=="plan_multi_round_continuation":
         _fields(envelope,("operation","request","waves","prior_rounds","options"))
         return plan_multi_continuation(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])
