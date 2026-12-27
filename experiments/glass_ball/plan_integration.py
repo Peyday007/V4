@@ -2782,65 +2782,86 @@ def route_current_construction(result, qualified):
     for item in result['proposals']:
         link=item.get('gb2_binding',{})
         key=link.get('packet_fingerprint')
-        if key in links:links[key].append(link)
+        if key in links:links[key].append((item['index'],link))
 
-    # A recorded protected fit/translation review is already beyond the
-    # fillable worksheet. Do not dispatch another initial construction for
-    # that same candidate if every explicitly supplied path has a current
-    # protected receipt. If another path has no such receipt, keep the
-    # worksheet available for its unresolved local construction.
-    actions=[]
+    complete='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY'
+    incomplete='DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS'
+    translation='SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
+    staged='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED'
+    actions=[];pending={};fully_routed=set()
+    # Route independently per candidate, even when another qualified packet
+    # has no proposal yet. Partition submitted paths by the exact stage, so
+    # one pending or unauditable alternative cannot reopen completed work.
     for w in i['construction_worksheets']:
-        paths=links.get(w['candidate_packet_fingerprint'],[])
-        if not paths or any(not (p.get('protected_plan_review_request') and
-            p.get('plan_review_resolution',{}).get('review_receipt_fingerprint')) for p in paths):
-            continue
-        rows=[]
-        for p in paths:
-            target=p['protected_plan_review_request'];route=p['plan_review_resolution']
-            stage=p.get('whole_plan_review_preparation',{})
-            rows.append(dict(protected_request_fingerprint=target['fingerprint'],
-                review_receipt_fingerprint=route['review_receipt_fingerprint'],
-                resolution_status=route['status'],preparation_status=stage.get('status'),
-                next_action=stage.get('next_action',route['next_action'])))
-            actions.append(rows[-1]['next_action'])
-        w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED',proposal_template=None,
-                 current_local_review_routes=rows,
-                 next_action='Follow the exact existing local review routes for these submitted alternatives; revise named evidence or terms rather than repeating initial construction.')
+        key=w['candidate_packet_fingerprint']
+        paths=links.get(key,[])
+        if not paths:continue
+        reviewed=[];requests=[];unconstructed=[]
+        for index,link in paths:
+            target=link.get('protected_plan_review_request')
+            route=link.get('plan_review_resolution',{})
+            if not target:
+                unconstructed.append(index)
+                continue
+            if route.get('review_receipt_fingerprint'):
+                stage=link.get('whole_plan_review_preparation',{})
+                row=dict(protected_request_fingerprint=target['fingerprint'],
+                    review_receipt_fingerprint=route['review_receipt_fingerprint'],
+                    resolution_status=route['status'],preparation_status=stage.get('status'),
+                    next_action=stage.get('next_action',route['next_action']))
+                reviewed.append(row);actions.append(row['next_action'])
+            else:
+                row={k:target[k] for k in ('review_purpose','missing_declared_inputs',
+                                          'declared_inputs_complete_for_final_fit_check')}
+                row['protected_request_fingerprint']=target['fingerprint']
+                pending[target['fingerprint']]=row
+                requests.append(row)
+        if not reviewed and not requests:continue
+        if reviewed:w['current_local_review_routes']=reviewed
+        if requests:w['current_local_review_requests']=requests
+        purposes={r['review_purpose'] for r in requests}
+        if unconstructed:
+            w.update(unresolved_local_alternative_indices=unconstructed,
+                next_action='Construct or correct only the named unresolved local alternatives; follow existing exact review routes and pending requests without repeating their construction.')
+        elif not requests:
+            fully_routed.add(key)
+            w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED',proposal_template=None,
+                next_action='Follow the exact existing local review routes for these submitted alternatives; revise named evidence or terms rather than repeating initial construction.')
+        elif reviewed:
+            w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_MIXED',
+                next_action='Follow the existing local review holds and each distinct pending request by its purpose. Do not reconstruct already-addressed paths or treat diagnostic requests as fit.')
+            if purposes<= {complete,staged}:w['proposal_template']=None
+        elif purposes in ({complete},{staged}):
+            w.update(status='AUTHENTICATED_CANDIDATE_STAGED_PILOT_REVIEW_INPUT_ONLY' if purposes=={staged}
+                     else 'AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_REQUEST_READY',proposal_template=None,
+                next_action='Review the bounded pilot diagnostic; do not request final fit or repeat initial construction before actual proof and reconstruction.' if purposes=={staged}
+                else 'Use these exact current local evidence-review requests; no initial construction or final approval.')
+        elif purposes<= {complete,staged}:
+            w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_MIXED',proposal_template=None,
+                next_action='Follow each exact current request by its purpose; distinguish bounded pilot diagnostics from final-fit review input. Do not repeat initial construction.')
+        # Pure incomplete/translation diagnostic still has its existing
+        # template for addressing missing local terms, but explicit requests
+        # identify the exact work already prepared.
         w['fingerprint']=fingerprint({k:v for k,v in w.items() if k!='fingerprint'})
 
-    # Account for all qualified packets before replacing the general
-    # construction action, so an unrelated candidate is not dropped.
-    covered=[w for w in i['construction_worksheets'] if w['status']=='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_ROUTED']
-    if actions and {w['candidate_packet_fingerprint'] for w in covered}==set(qualified):
+    if actions and fully_routed==set(qualified):
         unique=list(dict.fromkeys(actions))
         i.update(next_action_code='FOLLOW_CURRENT_LOCAL_REVIEW_ROUTES',
                  next_action=unique[0] if len(unique)==1 else
                     'Follow each exact current local review route and its named deterministic hold; revise or stop individual alternatives without repeating initial candidate construction. No plan selected.')
         return
 
-    # No earlier-stage work has been silently dropped only when all qualified
-    # candidates have supplied current protected review requests. Retain
-    # distinct current request addresses, not another invented review or
-    # expensive local construction. Diagnostic requests are never final fit.
-    if any(not paths or any(not p.get('protected_plan_review_request') for p in paths)
+    # The global construction action remains available if any qualified
+    # candidate or submitted path is unconstructed. Per-candidate routing
+    # above still preserves already-addressed paths independently.
+    if any(not paths or any(not p.get('protected_plan_review_request') for _,p in paths)
            for paths in links.values()):
+        if actions or pending:
+            i['next_action']+=' Retain the existing exact local review routes/requests in the candidate worksheets; construct only the unresolved alternatives or unrepresented candidates.'
         return
-    pending={}
-    for paths in links.values():
-        for p in paths:
-            if p.get('plan_review_resolution',{}).get('review_receipt_fingerprint'):continue
-            t=p['protected_plan_review_request']
-            pending[t['fingerprint']]={k:t[k] for k in ('review_purpose','missing_declared_inputs',
-                                                        'declared_inputs_complete_for_final_fit_check')}
-            pending[t['fingerprint']]['protected_request_fingerprint']=t['fingerprint']
     if not pending:return
     rows=[pending[k] for k in sorted(pending)]
     purposes={r['review_purpose'] for r in rows}
-    complete='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY'
-    incomplete='DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS'
-    translation='SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
-    staged='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED'
     if purposes=={complete}:
         code='AUTHENTICATE_CURRENT_LOCAL_REVIEW'
         action='Use the exact current local evidence-review request(s) and protected independent reviewer; recover actual original evidence. Do not repeat initial construction or treat review input as fit.'
@@ -2858,17 +2879,6 @@ def route_current_construction(result, qualified):
         action='Follow each exact pending request by its declared purpose; complete missing local declarations or translation rather than requesting premature final fit.'
     if actions:action+=' Also retain and follow already reviewed local paths and their existing holds.'
     i.update(next_action_code=code,next_action=action,next_action_review_requests=rows)
-    for w in i['construction_worksheets']:
-        paths=links.get(w['candidate_packet_fingerprint'],[])
-        if paths and all(p['protected_plan_review_request']['fingerprint'] in pending for p in paths):
-            path_purposes={p['protected_plan_review_request']['review_purpose'] for p in paths}
-            if path_purposes not in ({complete},{staged}):continue
-            w.update(status='AUTHENTICATED_CANDIDATE_STAGED_PILOT_REVIEW_INPUT_ONLY' if path_purposes=={staged}
-                     else 'AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_REQUEST_READY',proposal_template=None,
-                current_local_review_requests=[pending[p['protected_plan_review_request']['fingerprint']] for p in paths],
-                next_action='Review the bounded pilot diagnostic; do not request final fit or repeat initial construction before actual proof and reconstruction.' if path_purposes=={staged}
-                else 'Use these exact current local evidence-review requests; no initial construction or final approval.')
-            w['fingerprint']=fingerprint({k:v for k,v in w.items() if k!='fingerprint'})
 
 
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None,work_receipt_recovery_manifest=None):

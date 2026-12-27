@@ -1,0 +1,76 @@
+{
+  "authority": "ISOLATED OFFLINE ENGINEERING ONLY; no qualified opportunity, independent reviewer, plan selection, release or execution",
+  "combined_distinct_passed": 960,
+  "e2": {
+    "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "elapsed_s": 12.206,
+    "illustrative_not_payment_evidence": true,
+    "includes_full_suite_both_skips": true,
+    "log_sha256": "f787026d7160b51c72f854af135fb2433398a750f3ab2773677be06922166849",
+    "tests_passed": 12
+  },
+  "failure": {
+    "causal_defect": "candidate worksheet routing required all paths at the same stage and all qualified packets represented before processing pending paths; mixed or unrelated unfinished paths reopened work already addressed.",
+    "fix": "partition by exact current candidate/alternative stage; retain existing review hold, separate pending request, explicit unresolved indices; suppress full initial template only for completely addressed fit/pilot paths; retain template for genuine unfinished or incomplete/translation paths.",
+    "red": {
+      "errors": 1,
+      "failures": 2,
+      "log_sha256": "392593ab3e74e48f1e89e078c960806064d86afd2552b3c8b40c038e1902428e",
+      "tests": 3
+    },
+    "status": "FIXED_ISOLATED_BRANCH_ONLY"
+  },
+  "failure_register_id": "G2-MIXED-LOCAL-REVIEW-ROUTING-12",
+  "focused": {
+    "elapsed_s": 5.377,
+    "log_sha256": "9c5c0bb4ebd32d39d84bfb0f44c571183e019be9c1c5ebfb7d1734f18f22565e",
+    "tests_passed": 19
+  },
+  "full": {
+    "elapsed_s": 125.691,
+    "environment": "GOAL2_REAL_LEDGER=D9; GOAL2_LATEST_NATIVE_LEDGER=Run23; E2 omitted in full environment and both skips separately passed below",
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "6e3c13fbe378185c6abda839e8282d4874af60ee02ac4cf01d9d5f3a2231a959",
+    "passed": 958,
+    "skipped": 2,
+    "tests_discovered": 960
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "next": "governed integration; actual independently qualified current packet and separately authenticated whole objective evidence remain absent; supervisor owns new standing-round receipt; no duplicate dispatch",
+  "parent": "ad7b6e0fe5626c4a357730c2abe95dea0ebc57f0",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "03baff8d6a6a1d4f2bf2150ed1e1696b22772e871dbf242ff5a5958ad5d66831",
+    "release_paths": 125,
+    "source_data_files": 208
+  },
+  "projection_sha256": "e23d937679103ff9f6bf7aa4a3d08269c126a45fead32e3ea24d385502a605d9",
+  "protocol": "gb1_goal2_release_verification_v1",
+  "real_historical_aggregate": {
+    "bounced": 19,
+    "campaign_leads": 448,
+    "replies": 13,
+    "sent": 1294,
+    "sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "use": "exact recovered bytes in controlled freight alternative, not actual freight evidence"
+  },
+  "release_addendum_sha256": "03baff8d6a6a1d4f2bf2150ed1e1696b22772e871dbf242ff5a5958ad5d66831",
+  "runner_sha256": "b1e0a8c9da913c213538d9fff58758c8e250204c8dc79525751b49ba9ab7bded"
+}
