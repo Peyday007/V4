@@ -1,0 +1,94 @@
+{
+  "protocol": "goal2_joint_batch_original_release_receipt_v1",
+  "time_utc": "2026-12-27T21:09:00Z",
+  "prior_goal2_head": "4ab9e90cc2d7599c816a655c255d61ee6f8e6002",
+  "prior_tree": "e0f7ba9a0a0aca012a3bfa58516fb85439dc9947",
+  "prior_checkpoint_blob": "81c39da598739c010d29279efbb4032c47bd1194",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "goal4_head": "321dd4ce7e4522ef478e087bb94dc24e3c24efa7",
+  "v5_production": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "native_input": "Rechecked G1 operating head unchanged and latest 10 V5 workflows at 21:08Z. New unrelated Evolution eval 52170474237 completed success; no newer correlated closeout packet after 52160391740 (19:33:49Z). Prior observed MANDATORY demand_signal missing with zero accepted/stored. Observation access gap in supervisor continuation; not evidence of worker failure. No fresh actual qualifying commercial receipt.",
+  "failure_register": [
+    {
+      "id": "G2-JOINT-BATCH-ORIGINAL-18",
+      "causal_defect": "Previous repair safely held every declared joint batch because v4 role records cannot describe the original single shared contractual batch. Even separately recovered matching complete original shared roster, cutoff and supplier commitment could not reach a read-only declared comparison. Descriptor also omitted model minimum/maximum/capacity/shared cost and exact escrow backing scope. Per-unit acceptance anchors do not represent joint acceptance if acceptance dates differ.",
+      "actual_negative": "Actual pooled_local_advertising retained source model mismatched one slot against whole-batch mailing expenses; original historical Instantly aggregate b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45 contains no typed batch receipt. Real D9/C8/native full GB1 negatives byte identical. No genuine original committed single-batch receipt available, every new positive test explicitly controlled.",
+      "controlled_failing_cases": [
+        "Two disjoint unit IDs with 12 exact typed original roles and separately bound complete shared record; parent v4 could only return HOLD_NO_TRANSACTION_ROLE_DECLARATIONS for proposed v5 export. New typed single batch contract rejected/unsupported by design before implementation.",
+        "Same original exact record with nonprepaid/unbacked modeled escrow terms initially compared; backing scope missing in descriptor; focused red before follow-up correction.",
+        "Staggered individual acceptance dates, one actual shared acceptance anchor before payout; unit date alone is not correct modeled joint payout clock."
+      ],
+      "red": {
+        "methods": 13,
+        "failures": 12,
+        "errors": 3,
+        "note": "Subtest failures/errors may exceed method count; parent did not support new v5 protocol. This is a constructive feature gap, not a newly observed market failure.",
+        "sha256": "d63480b1060a1186bd9e1f309b6eb1aaf9aaeafdeb2a3a16f14664d193c85d0a"
+      },
+      "backing_red": {
+        "methods": 2,
+        "failures": 1,
+        "errors": 1,
+        "sha256": "1a44be836ebfd02e0316e9f1566de712f76d72afc7c77b32a80463e85a3cd2f3"
+      },
+      "focused": {
+        "methods": 30,
+        "passed": 30,
+        "skipped": 0,
+        "duration_seconds": 3.518,
+        "sha256": "2216998af94a23c532a7304fa224ca97ca79ffc0a113ac09682c8415443c895b"
+      },
+      "full": {
+        "tests": 996,
+        "passed": 996,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "duration_seconds": 77.519,
+        "sha256": "a0458f9e439fd69691643af41a420e5a6e821727975fa201523824df042a0fd6"
+      },
+      "result": "Add strictly versioned v5 extension to existing exact receipt recovery and v4 role/availability/occurrence contracts for single fully committed, accepted and paid batch. Exact original separate physical line binds scope/cohort/batch, original opening/cutoff, complete unique unit roster, supplier/commitment identity and commitment date, shared cost once and joint acceptance date. Conditional full deposit/paid-order timing funds count vs exact model min/max/delivery capacity; no late or partial deposits, unsupported cancellation or unrelated roster; exact modeled cutoff date offset, commitment at cutoff, shared fulfillment bound, joint acceptance to payout, explicit cash-backed prepay/payout contract, shared cost exact decimal. Preserve v4 hold and independent one-off. Native review input retains separate batch original and explicit mandatory independent semantic challenge, no source authentication or actual settlement inference. Controlled exact comparison-only positive; adversarial mismatch/aggregate/line reuse/underfunded/late/partial/unbacked scope held.",
+      "status": "Fixed independently testable exact comparison interface, isolated branch; does not establish actual batch, qualification, source authenticity, full route or plan. Cancellation/partial/multiple batches remain deliberately unsupported.",
+      "next_action": "Acquire fresh actual independent GB2 and source-bound receipts via existing G1/supervisor; governed release review of exact 131-path handoff. With no fresh qualified packet, next independently runnable targeted boundary: exact shared batch cancellation/refund and partial-retained commitment reconciliation with actual then controlled receipts, without weakening v5 success-only gate or inferring actual market."
+    }
+  ],
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "6ec06b900c3e2f8d26010171ed636aafa11e2d099cb5ce98f2a26a10f2e8847f",
+    "release_paths": 131,
+    "source_data_files": 214,
+    "addendum_blob": "ed76ac5bcc4048e082c39c6ef2e8d328c6d6599b",
+    "runner_blob": "2c4ea57eb4c9e011e4f96e17c0c44e1395ed00a2",
+    "runner_sha256": "683d70a9a39b3bf8fc32b2b6dbb48ee396add6a1d011240146be0fc079435cd1",
+    "projection_result_sha256": "ff766d2ca6c6154aa1dd0e5d8007fb7693bc54fa846766c6053d546868b7bdcf",
+    "source_new_blobs": {
+      "acquisition_cohort.py": "3a323a39c28517951f665c1b2d6cfc22a7ad0ac4",
+      "plan_integration.py": "c8e77bfac2492f98acc1355708a174d2fbb822a0",
+      "test_joint_batch_original.py": "d60b5a6b469da9c3160e14dd73839f4d8e31f605",
+      "goal2_joint_batch_original_release_addendum.json": "ed76ac5bcc4048e082c39c6ef2e8d328c6d6599b",
+      "goal2_joint_batch_original_release_replay.py": "2c4ea57eb4c9e011e4f96e17c0c44e1395ed00a2"
+    }
+  },
+  "limitations": [
+    "The observation owner must produce independently authenticated true batch originals, including complete roster, supplier commitment and actual financial records. No real v5 record presently attested.",
+    "Only single full success path is compared; refunds, cancellations, partial modeled cancellation, multiple batches require separate translation. Exact source-bound declared arithmetic is not actual cash verification, independent review, qualifying opportunity, objective fit or plan authorization.",
+    "No paid run, outreach, change to other branches, normal release or production change."
+  ]
+}

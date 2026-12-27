@@ -407,8 +407,10 @@ def acquisition_cohort_descriptor(request):
                 "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
                 "payer_route_contract.reimbursement_lag_days","payer_route_contract.vendor_amount_per_sale","payer_adverse_contract",
                 "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
-                "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
-                "batch_contract.payout_contract.post_acceptance_payout_days") if k in terms},
+                "batch_contract.minimum_paid_units","batch_contract.maximum_paid_units","batch_contract.delivery_capacity_units",
+                "batch_contract.shared_fulfillment_cost","batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
+                "batch_contract.partial_refund_contract.cancelled_paid_units_at_cutoff",
+                "batch_contract.payout_contract.scope","batch_contract.payout_contract.post_acceptance_payout_days") if k in terms},
             acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
             remaining_contact_requirement=remaining_requirement,
             values={k:terms[k] for k in ACQUISITION_COHORT_TERMS}),
@@ -2452,6 +2454,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         roles=cohort.get('transaction_role_timing',{})
         role_lineage=roles.get('lineage',{})
         cash=roles.get('cash_reconciliation',{})
+        batch_scope=roles.get('batch_scope_reconciliation',{})
         def full_lines(value,status=None):
             n=value.get('required_count')
             return ((status is None or value.get('status')==status)
@@ -2460,7 +2463,8 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         if (timing.get('status')=='HOLD_STAGE_CLOCK_MAPPING_UNPROVEN'
             and full_lines(occurrence,'ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY')
             and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'
-            and not roles.get('batch_scope_reconciliation',{}).get('status','').startswith('HOLD_')
+            and (not batch_scope or (batch_scope.get('status')=='DECLARED_BATCH_SCOPE_COMPARISON_ONLY'
+                and full_lines(batch_scope.get('lineage',{})) and batch_scope.get('issues')==[]))
             and full_lines(role_lineage) and roles.get('required_original_receipts')
             and roles.get('clock_checks') and roles.get('unresolved_clocks')==[]
             and roles.get('role_discrepancies')==[]
@@ -2470,6 +2474,11 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
                 status=timing['status'],comparison='EXACT_DECLARED_ROLE_AND_GROSS_CLOCK_COMPARISONS_ONLY',
                 required_original_receipts=roles['required_original_receipts'],
                 required='Independently authenticate the original role/date/amount lines and verify actual booking, obligations, completion, unrestricted cleared cash, refund tails and modeled clocks.'))
+            if batch_scope:
+                semantic_challenges.append(dict(path='acquisition.transaction_role_timing.batch_scope_reconciliation',
+                    status=batch_scope['status'],comparison='EXACT_DECLARED_SINGLE_BATCH_SCOPE_ONLY',
+                    required_original_receipts=roles['required_original_receipts'],
+                    required='Independently authenticate one original supplier commitment, complete and unique batch funded membership at the actual contractual cutoff, actual escrow/restrictions, one shared cost and all outstanding liabilities, joint acceptance and cleared payout; no unit-to-batch inference or actual authorization.'))
         horizon=cohort.get('remaining_horizon',{})
         dated=cohort.get('dated_availability',{})
         fixed=horizon.get('fixed_pilot_contacts')
