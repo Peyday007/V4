@@ -1,0 +1,95 @@
+{
+  "schema": "goal4-standing-observation-handoff-v1",
+  "observed_at": "2026-12-27T17:18:00Z",
+  "goal4_parent": "b3ae280449883f0fca6aa498464689a13c22de2f",
+  "v5_serving_revision": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal2_head": "73e245311fdfbc9671bdbcca16b996f7496f7b29",
+  "goal3_head": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "supervisor_request": "https://github.com/Peyday007/V5/issues/2024#issuecomment-8125781731",
+  "observed_runs": [
+    {
+      "id": 52141850487,
+      "head_sha": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-27T17:02:10Z",
+      "updated_at": "2026-12-27T17:02:12Z",
+      "run_started_at": "2026-12-27T17:02:10Z",
+      "url": "https://github.com/Peyday007/V5/actions/runs/52141850487"
+    },
+    {
+      "id": 52139999287,
+      "head_sha": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-27T16:47:01Z",
+      "updated_at": "2026-12-27T16:47:11Z",
+      "run_started_at": "2026-12-27T16:47:01Z",
+      "url": "https://github.com/Peyday007/V5/actions/runs/52139999287"
+    }
+  ],
+  "pending_jobs": 0,
+  "observed_pending_lower_bound_seconds": 950,
+  "original_packet": {
+    "run": 52140525183,
+    "job": 161228170515,
+    "packet": "orc_08694634789b4fe28f2a",
+    "actual_terminal_lines": [
+      "SERVING_REVISION f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+      "PACKET-REPORT: OK status=COMPLETE_WITH_GAPS claimable=0 synth=1 audits=1 bytes=10370",
+      "CLOSEOUT-OBSERVATION: OK key=35e1877a8c21dfd5a7b91205bb42283298bf4243faecf074bdbeb322ddde7f6c revision=f17ecc7d69f1215dd53883c907fd37f714cbb5b4 packet=orc_08694634789b4fe28f2a run=52140525183 attempt=1"
+    ],
+    "stored": 6,
+    "accepted": 0,
+    "disposition": "REDO"
+  },
+  "base_blobs": {
+    ".github/workflows/closeout-report.yml": "8e774e862df1a83450b2e0650929130bb8ac9117",
+    "scripts/goals.ts": "2d66cf837ee0656ca7c93d1f3fc005d4b0976423",
+    "scripts/boundedChild.ts": "f6bdeb29111b52dc5bffd65dcdbc4d7117261c76",
+    "server/domain/systemCommercialScope.ts": "a5e057a95a81213aab2f3706b36c34840c547bc4",
+    "tests/closeoutReportMarkers.test.ts": "801db58410d925edf779c43d2ccd6ae7119aa5c0",
+    "scripts/goalsCli.ts": "c9ab1f8729035bfcd61282ae83e740033dbb7717"
+  },
+  "proposed_blobs": {
+    ".github/workflows/closeout-report.yml": "969885c98ccf3781fccc8285f231370a162ee430",
+    "scripts/goals.ts": "fae0dec73eac536881eec6ae069a660657ab8edb",
+    "tests/closeoutStandingObservation.test.ts": "05f9f7a35b53c11cf395eeac7a6c99aad94a52db",
+    "tests/standingYieldBound.test.ts": "1d9a211e154e5392ff589cf7cf6efa3651f779db"
+  },
+  "patch_sha256": "28b0c718dc54c7522bd4ac84d459d8482236806fe40ece1d43166a0dbaecb6b8",
+  "red": {
+    "tests": 24,
+    "failures": 2,
+    "passed": 22,
+    "sha256": "6efafb58064d282d2c7b41dc0bd943b86baab913356d17c79f925a7801d44910",
+    "failure": "Current packet-only gate rejects exact correlated reserved-project observation and genuine empty standing observation before SSH. Controlled standing stdout; actual original packet lines reused."
+  },
+  "green": {
+    "tests": 46,
+    "failures": 0,
+    "files": 3,
+    "duration_seconds": 3.21,
+    "sha256": "6f4db774b1ec3f537648427552604b8ddfe9674dc5313298092621a789476854",
+    "apply_check": true,
+    "identical_proposed_blobs": true,
+    "command": "npx vitest run tests/closeoutReportMarkers.test.ts tests/closeoutStandingObservation.test.ts tests/standingYieldBound.test.ts",
+    "scope": "exact shell gate via local fake SSH; actual packet marker replay; controlled standing output, negative controls and actual local child spawn; no DB/provider"
+  },
+  "failure_register": [
+    {
+      "causal_defect": "Full Goals workflow concurrency serializes the narrow read behind unrelated full integrity check; existing separately governed Closeout allows correlated packet only.",
+      "real_case": "52141850487 was pending with no jobs for at least 950 s; 52139999287 in progress same serving SHA. Actual packet read 52140525183 zero claimable and original round REDO.",
+      "regression": "Exact production-only reserved standing-yield route, stale/wrong keys or scope, malformed and partial observations, packet backward compatibility, bounded child, actual packet lines.",
+      "result": "Red 2/24; applied patch 46/46. Current live read still pending; not a measured time saving.",
+      "status": "Offline fix verified; native owner review/release and live timing pending.",
+      "next_action": "Supervisor to assess/apply patch to actual native V5 revision through normal governed review, then compare actual read latency and observation integrity; meanwhile consume already queued run without another dispatch."
+    }
+  ],
+  "limitations": [
+    "No live standing-yield output captured at observation time; transport and standing payloads are controlled.",
+    "No full V5 typecheck, DB, release, independent challenge, or measured time/cost improvement. Guard may legitimately defer, Closeout can itself queue.",
+    "No commercial qualification, no new spending or model runs, no changes to V5, production, permissions, or other branches. Goal 1 quality and authorized live proof remain prerequisites."
+  ]
+}

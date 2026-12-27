@@ -1,0 +1,419 @@
+diff --git a/.github/workflows/closeout-report.yml b/.github/workflows/closeout-report.yml
+index 8e774e8..969885c 100644
+--- a/.github/workflows/closeout-report.yml
++++ b/.github/workflows/closeout-report.yml
+@@ -48,11 +48,11 @@ on:
+   workflow_dispatch:
+     inputs:
+       what:
+-        description: 'cash | people | fleet | refinement | product | candidate | packet | routing | projects | campaigns | campaign | bins | methods'
++        description: 'cash | people | fleet | refinement | product | candidate | packet | routing | projects | campaigns | campaign | bins | methods | standing-yield'
+         required: true
+         default: cash
+       project:
+-        description: 'Optional project id (prj_...), for cash and refinement'
++        description: 'Optional project id (prj_...), for cash/refinement, or exact reserved project for standing-yield'
+         required: false
+         default: ''
+       ref:
+@@ -64,11 +64,11 @@ on:
+         required: false
+         default: ''
+       expected_revision:
+-        description: 'Optional exact deployed SHA for a correlated packet observation'
++        description: 'Exact deployed SHA for correlated packet or standing-yield observation'
+         required: false
+         default: ''
+       observation_key:
+-        description: 'Optional SHA-256 correlation key for this revision and packet, paired with expected_revision'
++        description: 'SHA-256 correlation key for this revision and packet/reserved-project read, paired with expected_revision'
+         required: false
+         default: ''
+ 
+@@ -137,16 +137,25 @@ jobs:
+             esac
+           done
+ 
+-          if [ -n "$EXPECTED_REVISION" ] || [ -n "$OBSERVATION_KEY" ]; then
+-            if [[ "$GITHUB_REF" != refs/heads/production || "$IN_WHAT" != packet ||
+-                  -n "$project" || -n "$campaign" || ! "$ref" =~ ^orc_[A-Za-z0-9_-]+$ ||
++          # Standing-yield is *always* correlated. It cannot run from a
++          # feature ref, with a different project or an absent/stale key.
++          # This uses the existing read-only CLI; never dispatches a producer.
++          if [ "$IN_WHAT" = standing-yield ] || [ -n "$EXPECTED_REVISION" ] || [ -n "$OBSERVATION_KEY" ]; then
++            if [[ "$GITHUB_REF" != refs/heads/production ||
+                   ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ || ! "$OBSERVATION_KEY" =~ ^[0-9a-f]{64}$ ]]; then
+-              echo "::error::Correlated closeout requires the production workflow, an exact revision, a packet ID and its observation key."
++              echo "::error::Correlated closeout requires the production workflow, an exact revision and its observation key."
++              exit 1
++            fi
++            if [[ "$IN_WHAT" = packet && -z "$project" && -z "$campaign" && "$ref" =~ ^orc_[A-Za-z0-9_-]+$ ]]; then
++              expected_key=$(printf 'closeout-packet-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$ref" | sha256sum | cut -d' ' -f1)
++            elif [[ "$IN_WHAT" = standing-yield && "$project" = prj_10cb43246ad64cc1acaf && -z "$ref" && -z "$campaign" ]]; then
++              expected_key=$(printf 'closeout-standing-yield-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$project" | sha256sum | cut -d' ' -f1)
++            else
++              echo "::error::Correlated closeout needs an exact packet or the reserved standing-yield project and no unrelated inputs."
+               exit 1
+             fi
+-            expected_key=$(printf 'closeout-packet-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$ref" | sha256sum | cut -d' ' -f1)
+             if [ "$OBSERVATION_KEY" != "$expected_key" ]; then
+-              echo "::error::Observation key does not match this revision and packet."
++              echo "::error::Observation key does not match this revision and read scope."
+               exit 1
+             fi
+           fi
+@@ -223,6 +232,12 @@ jobs:
+             # `remote-tick` change rows a deploy could be racing, and they
+             # belong behind the group that waits for one.
+             # ----------------------------------------------------------------
++            standing-yield)
++              # Bounded, current standing round and launch eligibility only.
++              # The exact project is already enforced by the correlated gate.
++              cmd="sh /app/scripts/goals.sh inventory standing-yield --project $project"
++              marker='^GOALS: OK$'
++              ;;
+             routing)
+               cmd="sh /app/scripts/admin.sh routing show"
+               marker='^ADMIN: OK'
+@@ -291,13 +306,77 @@ jobs:
+           command_token=$(cat /proc/sys/kernel/random/uuid)
+           echo "::stop-commands::$command_token"
+           set +e
+-          flyctl ssh console --app "$app" \
+-            -C "sh -c '${gate}BRAIN_DATABASE_POOL_SIZE=1 BRAIN_DATABASE_CONNECT_TIMEOUT_MS=60000 $cmd'" \
++          ssh=(flyctl ssh console --app "$app")
++          # The standing-yield child itself has a memory guard and a
++          # two-minute query bound; also bound the runner's SSH transport.
++          if [ "$IN_WHAT" = standing-yield ]; then
++            ssh=(timeout -k 10s 240s "${ssh[@]}")
++          fi
++          "${ssh[@]}" -C "sh -c '${gate}BRAIN_DATABASE_POOL_SIZE=1 BRAIN_DATABASE_CONNECT_TIMEOUT_MS=60000 $cmd'" \
+             2>&1 | tee closeout-report.txt
+           ssh_status=${PIPESTATUS[0]}
+           set -e
+           echo "::$command_token::"
+-          if [ -n "$EXPECTED_REVISION" ]; then
++          if [ "$IN_WHAT" = standing-yield ]; then
++            # A CLI can return GOALS: OK with a failed individual subread.
++            # Accept only a complete, exact-revision, reserved-project shape.
++            # A literal null SCAN/BOOTSTRAP is a successful empty observation.
++            if [ "$ssh_status" != 0 ] || ! python3 - "$EXPECTED_REVISION" "$project" <<'PY'
++          import json, sys
++          rev, project = sys.argv[1:]
++          try:
++              lines = open('closeout-report.txt', encoding='utf-8').read().splitlines()
++              def one(prefix):
++                  matches = [line[len(prefix):] for line in lines if line.startswith(prefix)]
++                  if len(matches) != 1:
++                      raise ValueError('missing or duplicate ' + prefix)
++                  return matches[0]
++              def unique(pairs):
++                  value = dict(pairs)
++                  if len(value) != len(pairs):
++                      raise ValueError('duplicate JSON key')
++                  return value
++              def row(prefix):
++                  return json.loads(one(prefix), object_pairs_hook=unique)
++              if one('SERVING_REVISION ') != rev or one('GB2 serving revision ') != rev or one('GOALS: ') != 'OK':
++                  raise ValueError('wrong revision or verdict')
++              launch, scan, bootstrap = row('GB2_LAUNCH '), row('GB2_SCAN '), row('GB2_BOOTSTRAP ')
++              if not isinstance(launch, dict) or launch.get('projectId') != project or type(launch.get('eligible')) is not bool:
++                  raise ValueError('invalid launch reading')
++              if 'slots' not in launch or 'candidateId' not in launch or (launch['candidateId'] is not None and not isinstance(launch['candidateId'], str)):
++                  raise ValueError('missing launch fields')
++              slots = launch['slots']
++              if slots is not None and (not isinstance(slots, dict) or 'error' in slots or
++                    not isinstance(slots.get('goalId'), str) or type(slots.get('cap')) is not int or
++                    type(slots.get('live')) is not int or slots['cap'] < 0 or slots['live'] < 0):
++                  raise ValueError('incomplete slot reading')
++              for value, purpose in ((scan, 'SCAN'), (bootstrap, 'BOOTSTRAP')):
++                  if value is None:
++                      continue
++                  if not isinstance(value, dict) or 'error' in value or not isinstance(value.get('round'), dict) or value['round'].get('purpose') != purpose:
++                      raise ValueError('invalid ' + purpose + ' reading')
++                  if not isinstance(value['round'].get('id'), str) or not isinstance(value['round'].get('state'), str) or 'candidate' not in value or 'mission' not in value:
++                      raise ValueError('missing round lineage')
++                  for field in ('candidate', 'mission'):
++                      member = value[field]
++                      if member is not None and (not isinstance(member, dict) or not isinstance(member.get('id'), str)):
++                          raise ValueError('invalid ' + purpose + ' ' + field)
++                  if purpose == 'SCAN' and type(value.get('eligible')) is not bool:
++                      raise ValueError('incomplete SCAN eligibility reading')
++              bootstrap_candidate = bootstrap.get('candidate') if bootstrap is not None else None
++              if launch['candidateId'] != (bootstrap_candidate['id'] if bootstrap_candidate is not None else None):
++                  raise ValueError('mismatched bootstrap candidate')
++          except (ValueError, KeyError, TypeError, OSError, UnicodeError):
++              sys.exit(1)
++          PY
++            then
++              echo "::error::Standing-yield observation did not return complete data from the requested serving revision."
++              exit 1
++            fi
++            receipt="CLOSEOUT-STANDING-OBSERVATION: OK key=$OBSERVATION_KEY revision=$EXPECTED_REVISION project=$project run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT"
++            echo "$receipt" | tee -a closeout-report.txt
++            echo "::notice title=closeout standing observation::$receipt"
++          elif [ -n "$EXPECTED_REVISION" ]; then
+             if [ "$ssh_status" != 0 ] ||
+                [ "$(grep -c '^SERVING_REVISION ' closeout-report.txt)" != 1 ] ||
+                ! grep -Fxq "SERVING_REVISION $EXPECTED_REVISION" closeout-report.txt ||
+diff --git a/scripts/goals.ts b/scripts/goals.ts
+index 2d66cf8..fae0dec 100644
+--- a/scripts/goals.ts
++++ b/scripts/goals.ts
+@@ -18,6 +18,7 @@
+  */
+ import { realpathSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
++import { SYSTEM_COMMERCIAL_PROJECT_ID } from '../server/domain/systemCommercialScope.ts';
+ import { AFTER_VERDICT_GRACE_MS, failureReason, goalsChildHeapMb, MACHINE_MEMORY_GUARD, runBoundedChild, VERDICT_LINE, type MemoryGuard } from './boundedChild.ts';
+ 
+ /**
+@@ -111,6 +112,29 @@ function words(): string[] {
+   return out;
+ }
+ 
++/** The small standing-yield observation uses the same heap and host-memory
++ * guard as full goal checks, but never queues behind their per-goal reads.
++ * Reuse the actual inventory implementation in the child; no second query
++ * implementation or authority. A partial/nonclean child is not an observation.
++ */
++export async function standingYield(io: ReadChildren = spawnedHere(), ms = 120_000): Promise<boolean> {
++  const run = await runBoundedChild({
++    args: [...io.execArgv, io.script, 'inventory', 'standing-yield', '--project', SYSTEM_COMMERCIAL_PROJECT_ID],
++    env: { ...io.env, BRAIN_STANDING_YIELD_CHILD: '1' },
++    ms,
++    heapMb: io.heapMb,
++    memoryGuard: io.memoryGuard,
++  });
++  if (run.verdict !== 'GOALS: OK' || run.exitCode !== 0 || run.signal !== null || run.killed !== null ||
++      run.out.trimEnd().split('\n').filter((line) => line.startsWith('GOALS: ')).length !== 1 ||
++      !run.out.trimEnd().endsWith('\nGOALS: OK')) {
++    io.write(`STANDING-YIELD: FAILED ${failureReason(run, ms, io.heapMb) ?? 'incomplete or unclean inventory read'}\nGOALS: FAILED\n`);
++    return false;
++  }
++  io.write(run.out.trimEnd() + '\n');
++  return true;
++}
++
+ /**
+  * `goals plan <goal>`: the read runs in a child (BRAIN_PLAN_CHILD=1). Goal C's
+  * read in run 44935606985 (2026-11-21) printed its plan and `GOALS: OK` at
+@@ -245,6 +269,15 @@ function exitAfterFlush(code: number): void {
+ async function main(): Promise<void> {
+   const [command, ...rest] = words();
+   const inChild = process.env['BRAIN_PLAN_CHILD'] === '1' || Boolean(process.env['BRAIN_CHECK_CHILD']);
++  if (command === 'inventory' && rest[0] === 'standing-yield' && process.env['BRAIN_STANDING_YIELD_CHILD'] !== '1') {
++    const args = process.argv.slice(2);
++    if (args.length !== 4 || args[0] !== 'inventory' || args[1] !== 'standing-yield' ||
++        args[2] !== '--project' || args[3] !== SYSTEM_COMMERCIAL_PROJECT_ID) {
++      console.error('standing-yield requires the exact reserved --project.');
++      return exitAfterFlush(1);
++    }
++    return exitAfterFlush((await standingYield()) ? 0 : 1);
++  }
+   if (!inChild && command === 'plan') {
+     const goalId = rest[0];
+     if (!goalId) {
+diff --git a/tests/closeoutStandingObservation.test.ts b/tests/closeoutStandingObservation.test.ts
+new file mode 100644
+index 0000000..05f9f7a
+--- /dev/null
++++ b/tests/closeoutStandingObservation.test.ts
+@@ -0,0 +1,126 @@
++import { spawnSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { SYSTEM_COMMERCIAL_PROJECT_ID as project } from '../server/domain/systemCommercialScope.ts';
++
++const workflow = readFileSync('.github/workflows/closeout-report.yml', 'utf8');
++const fullReport = workflow.split('      - name: Report\n')[1]!.split('      # Annotations')[0]!;
++const script = fullReport.slice(fullReport.indexOf('        run: |\n') + '        run: |\n'.length)
++  .replace(/^ {10}/gm, '');
++// Actual serving revision from successful Closeout 52140525183, job 161228170515.
++// The standing-yield stdout below is controlled, not a captured successor or claim.
++const revision = 'f17ecc7d69f1215dd53883c907fd37f714cbb5b4';
++const key = createHash('sha256').update(`closeout-standing-yield-v1\n${revision}\n${project}\n`).digest('hex');
++const packet = 'orc_08694634789b4fe28f2a';
++const packetKey = '35e1877a8c21dfd5a7b91205bb42283298bf4243faecf074bdbeb322ddde7f6c';
++const launch = { projectId: project, candidateId: null, slots: null, eligible: false };
++const scan = { round: { id: 'irn_controlled', purpose: 'SCAN', state: 'HARVESTED' }, candidate: null, mission: null, eligible: false };
++const bootstrap = null;
++const standing = [
++  `SERVING_REVISION ${revision}`, `GB2 serving revision ${revision}`,
++  `GB2_LAUNCH ${JSON.stringify(launch)}`, `GB2_SCAN ${JSON.stringify(scan)}`,
++  `GB2_BOOTSTRAP ${JSON.stringify(bootstrap)}`, 'GOALS: OK',
++].join('\n') + '\n';
++const packetLines = [
++  `SERVING_REVISION ${revision}`,
++  'PACKET-REPORT: OK status=COMPLETE_WITH_GAPS claimable=0 synth=1 audits=1 bytes=10370',
++].join('\n') + '\n';
++
++function read(env: NodeJS.ProcessEnv = {}, output = standing) {
++  const dir = mkdtempSync(join(tmpdir(), 'standing-yield-closeout-'));
++  try {
++    writeFileSync(join(dir, 'fly.toml'), 'app = "brain-fixture"\n');
++    writeFileSync(join(dir, 'fixture-output'), output);
++    writeFileSync(join(dir, 'flyctl'), [
++      '#!/bin/bash', 'printf "%s\n" "$*" > invoked',
++      'cmd="${6}"',
++      // Invoke only the existing revision-gated shell, replacing a fixed
++      // read command with local captured/controlled stdout. No remote calls.
++      'cmd="$(printf "%s" "$cmd" | sed -e \'s|sh /app/scripts/goals.sh inventory standing-yield --project prj_10cb43246ad64cc1acaf|cat fixture-output; exit "$FIXTURE_EXIT"|\' -e \'s|sh /app/scripts/packet-report.sh --orchestration orc_08694634789b4fe28f2a|cat fixture-output; exit "$FIXTURE_EXIT"|\')"',
++      'case "$cmd" in *"/app/"*) exit 97;; esac',
++      'bash -c "$cmd"',
++    ].join('\n'), { mode: 0o755 });
++    const result = spawnSync('bash', ['-e', '-c', script], {
++      cwd: dir, encoding: 'utf8',
++      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, IN_WHAT: 'standing-yield',
++        IN_PROJECT: project, IN_REF: '', IN_CAMPAIGN: '', EXPECTED_REVISION: revision, OBSERVATION_KEY: key,
++        BRAIN_REVISION: revision, FIXTURE_EXIT: '0', GITHUB_REF: 'refs/heads/production',
++        GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1', ...env },
++    });
++    return { ...result, invoked: existsSync(join(dir, 'invoked')) ? readFileSync(join(dir, 'invoked'), 'utf8') : null };
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++}
++
++describe('exact standing-yield read in existing Closeout workflow', () => {
++  it('routes a distinct correlated reserved-project observation and keeps output data inert', () => {
++    const result = read({}, standing.replace('GB2_SCAN ', '::notice title=fake::fake\nGB2_SCAN '));
++    expect(result.status, result.stdout + result.stderr).toBe(0);
++    expect(result.invoked).toContain(`sh /app/scripts/goals.sh inventory standing-yield --project ${project}`);
++    expect(result.invoked).toContain('BRAIN_DATABASE_POOL_SIZE=1');
++    expect(result.stdout).toContain(`CLOSEOUT-STANDING-OBSERVATION: OK key=${key} revision=${revision} project=${project} run=42 attempt=1`);
++    const token = /::stop-commands::([a-z0-9-]+)\n/.exec(result.stdout)?.[1];
++    expect(token).toBeTruthy();
++    expect(result.stdout.split(`::${token}::\n`)[0]).toContain('::notice title=fake::fake');
++    expect(result.stdout.split(`::${token}::\n`)[1]).not.toContain('::notice title=fake::fake');
++  });
++
++  it.each([
++    { OBSERVATION_KEY: '' }, { EXPECTED_REVISION: '' }, { EXPECTED_REVISION: 'b'.repeat(40) },
++    { OBSERVATION_KEY: packetKey }, { GITHUB_REF: 'refs/heads/feature' },
++    { IN_PROJECT: 'prj_wrong' }, { IN_PROJECT: '' }, { IN_REF: packet }, { IN_CAMPAIGN: 'fcp_wrong' },
++  ])('refuses unbound, wrong scope, or wrong revision-key inputs before SSH (%j)', (env) => {
++    const result = read(env);
++    expect(result.status).not.toBe(0);
++    expect(result.invoked).toBeNull();
++  });
++
++  it('rejects stale image before the read', () => {
++    const result = read({ BRAIN_REVISION: 'b'.repeat(40) });
++    expect(result.status).not.toBe(0);
++    expect(result.stdout).not.toContain('GB2_LAUNCH');
++    expect(result.stdout).not.toContain('CLOSEOUT-STANDING-OBSERVATION: OK');
++  });
++
++  it.each([
++    standing.replace(`GB2 serving revision ${revision}`, 'GB2 serving revision UNKNOWN'),
++    standing.replace(`SERVING_REVISION ${revision}`, `SERVING_REVISION ${'b'.repeat(40)}`),
++    standing.replace('GOALS: OK', 'GOALS: FAILED'),
++    standing + 'GOALS: OK\n',
++    standing.replace('GB2_SCAN ' + JSON.stringify(scan), 'GB2_SCAN {"error":"SCAN_LINEAGE_READ_FAILED"}'),
++    standing.replace('GB2_SCAN ' + JSON.stringify(scan), 'GB2_SCAN {'),
++    standing.replace('GB2_SCAN ' + JSON.stringify(scan), ''),
++    standing.replace(project, 'prj_other'),
++    standing.replace('"slots":null', '"slots":{"error":"STANDING_SLOT_READ_FAILED"}'),
++    standing.replace('"eligible":false', '"eligible":{"error":"LAUNCH_ELIGIBILITY_READ_FAILED"}'),
++    standing.replace('"candidateId":null', '"candidateId":"rcn_unrelated"'),
++    standing.replace('"candidate":null', '"candidate":42'),
++  ])('rejects incomplete, failed or mixed stdout without a correlated receipt', (output) => {
++    const result = read({}, output);
++    expect(result.status).not.toBe(0);
++    expect(result.stdout).not.toContain('CLOSEOUT-STANDING-OBSERVATION: OK');
++  });
++
++  it('requires clean transport even when all stdout is present', () => {
++    const result = read({ FIXTURE_EXIT: '1' });
++    expect(result.status).not.toBe(0);
++    expect(result.stdout).not.toContain('CLOSEOUT-STANDING-OBSERVATION: OK');
++  });
++
++  it('a genuinely empty scan is a valid observation, not an accepted opportunity', () => {
++    const result = read({}, standing.replace('GB2_SCAN ' + JSON.stringify(scan), 'GB2_SCAN null'));
++    expect(result.status, result.stdout + result.stderr).toBe(0);
++    expect(result.stdout).toContain('GB2_SCAN null');
++  });
++
++  it('preserves the actual terminal packet marker and key from the captured completed closeout', () => {
++    const result = read({ IN_WHAT: 'packet', IN_REF: packet, IN_PROJECT: '', OBSERVATION_KEY: packetKey }, packetLines);
++    expect(result.status, result.stdout + result.stderr).toBe(0);
++    expect(result.stdout).toContain(`CLOSEOUT-OBSERVATION: OK key=${packetKey} revision=${revision} packet=${packet} run=42 attempt=1`);
++    expect(result.stdout).not.toContain('CLOSEOUT-STANDING-OBSERVATION:');
++  });
++});
+diff --git a/tests/standingYieldBound.test.ts b/tests/standingYieldBound.test.ts
+new file mode 100644
+index 0000000..1d9a211
+--- /dev/null
++++ b/tests/standingYieldBound.test.ts
+@@ -0,0 +1,65 @@
++import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { standingYield, type ReadChildren } from '../scripts/goals.ts';
++import { SYSTEM_COMMERCIAL_PROJECT_ID } from '../server/domain/systemCommercialScope.ts';
++
++describe('standing yield bounded child (no database or provider)', () => {
++  async function run(mode: string, ms = 1000, defer = false) {
++    const dir = mkdtempSync(join(tmpdir(), 'standing-yield-bound-'));
++    try {
++      const script = join(dir, 'child.cjs');
++      const marker = join(dir, 'marker');
++      writeFileSync(script, [
++        'const fs = require("node:fs");',
++        'fs.writeFileSync(process.env.MARKER, JSON.stringify({args:process.argv.slice(2), child:process.env.BRAIN_STANDING_YIELD_CHILD, heap:process.execArgv[0]}));',
++        'const mode=process.env.MODE;',
++        'if (mode === "hang") setInterval(()=>{},100);',
++        'else if (mode === "missing") { console.log("GB2_SCAN null"); }',
++        'else { console.log("GB2_SCAN null"); console.log("GOALS: OK"); if (mode === "dup") console.log("GOALS: OK"); if (mode === "nonzero") process.exitCode=1; }',
++      ].join('\n'));
++      let out = ''; let sacrificed = false;
++      const io: ReadChildren = {
++        script, execArgv: [], env: { ...process.env, MODE: mode, MARKER: marker }, heapMb: 128,
++        write: (text) => { out += text; },
++        memoryGuard: { availableMb: () => defer ? 0 : 4096, headroomMb: 300, waitMs: 0,
++          sacrifice: () => { sacrificed = true; } },
++      };
++      const ok = await standingYield(io, ms);
++      return { ok, out, sacrificed, marker: existsSync(marker) ? JSON.parse(readFileSync(marker, 'utf8')) : null };
++    } finally {
++      rmSync(dir, { recursive: true, force: true });
++    }
++  }
++
++  it('uses one capped child for the existing exact inventory read and returns clean stdout', async () => {
++    const result = await run('ok');
++    expect(result.ok).toBe(true);
++    expect(result.marker).toEqual({ args: ['inventory', 'standing-yield', '--project', SYSTEM_COMMERCIAL_PROJECT_ID], child: '1', heap: '--max-old-space-size=128' });
++    expect(result.sacrificed).toBe(true);
++    expect(result.out).toBe('GB2_SCAN null\nGOALS: OK\n');
++  });
++
++  it.each(['missing', 'dup', 'nonzero'])('never emits a positive receipt for an unclean child (%s)', async (mode) => {
++    const result = await run(mode);
++    expect(result.ok).toBe(false);
++    expect(result.out).not.toContain('GOALS: OK');
++    expect(result.out).toContain('GOALS: FAILED');
++  });
++
++  it('defers before spawn when memory guard refuses', async () => {
++    const result = await run('ok', 1000, true);
++    expect(result.ok).toBe(false);
++    expect(result.marker).toBeNull();
++    expect(result.sacrificed).toBe(false);
++    expect(result.out).toContain('deferred');
++  });
++
++  it('kills an unresponsive child at its read bound', async () => {
++    const result = await run('hang', 200);
++    expect(result.ok).toBe(false);
++    expect(result.out).toContain('was stopped');
++    expect(result.out).not.toContain('GOALS: OK');
++  });
++});
