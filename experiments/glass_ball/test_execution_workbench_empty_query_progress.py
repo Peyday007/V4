@@ -98,13 +98,14 @@ class EmptyQueryProgressTests(unittest.TestCase):
         p=prepare_query_progress(q,[],[r],**BUDGET)
         self.assertNotEqual(p['round_preview']['search_phrases'],t.searches)
         self.assertEqual(p['temporary_empty_query_holds'][0]['task_id'],ids['first_gate'])
-    def test_any_matching_nonempty_failure_prevents_hold(self):
+    def test_mixed_failure_prevents_clean_empty_hold_but_exhausts_no_lead_retry_budget(self):
         q,ids,opts,r,t=first(CASES[0]);e=Reader('error')
         r2=start(q,[],[],**opts,search_reader=e)
         for rounds in ([r,r2],[r2,r]):
             p=prepare_query_progress(q,[],rounds,**BUDGET)
-            self.assertEqual(p['round_preview']['search_phrases'],t.searches)
+            self.assertNotEqual(p['round_preview']['search_phrases'],t.searches)
             self.assertFalse(p.get('temporary_empty_query_holds'))
+            self.assertEqual(p['temporary_failed_search_query_holds'][0]['task_id'],ids['first_gate'])
     def test_new_prerequisite_unlocked_association_can_use_same_literal_phrase(self):
         q,_,_=fixture(CASES[0],anchored=False)
         base=q['supplemental'][0]['lever'];q['supplemental'][1].update(lever=base,depends_on=['bridge'])
