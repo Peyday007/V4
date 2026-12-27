@@ -41,7 +41,42 @@ def _anchor(value, candidates):
     return text
 
 
-_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE")
+_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE")
+_QUERY_SUBSET_CAP=4096
+
+
+def _exact_query_selection(groups,priorities,greedy,max_queries):
+    """Bounded exact lexicographic coverage; preserve greedy on equal scores.
+
+    Query groups are literal transport identities, not evidence equivalence.
+    Distinct tasks dominate alternative depth within each priority tier.
+    """
+    keys=list(groups);size=min(len(keys),max_queries)
+    count=comb(len(keys),size)
+    if count>_QUERY_SUBSET_CAP:
+        return greedy,dict(mode="GREEDY_FALLBACK",subsets_evaluated=0,
+            subset_cap=_QUERY_SUBSET_CAP,exact_priority_coverage=False)
+    task_bits={tid:1<<i for i,tid in enumerate(priorities)}
+    masks={}
+    for k,q in groups.items():
+        bits=[0,0,0];depth=[0,0,0]
+        for a in q["associations"]:
+            tid=a["task_id"];tier=priorities[tid]
+            bits[tier]|=task_bits[tid];depth[tier]+=1
+        masks[k]=(bits,depth)
+    def score(group):
+        union=[0,0,0];counts=[0,0,0]
+        for k in group:
+            bits,depth=masks[k]
+            for i in range(3):union[i]|=bits[i];counts[i]+=depth[i]
+        return tuple(v for i in range(3) for v in (union[i].bit_count(),counts[i]))
+    best=tuple(greedy);best_score=score(best)
+    for group in combinations(keys,size):
+        value=score(group)
+        if value>best_score:best,best_score=group,value
+    return {k:groups[k] for k in best},dict(mode="EXACT_BOUNDED",subsets_evaluated=count,
+        subset_cap=_QUERY_SUBSET_CAP,exact_priority_coverage=True,priority_score=list(best_score))
+
 
 def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED"):
     return _plan_from_work(request,build(request),max_queries=max_queries,anchors=anchors,
@@ -106,7 +141,7 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
         groups[key]["associations"].append(assoc)
     allocation=None
-    if query_policy=="PRIORITY_TASK_COVERAGE":
+    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE"):
         # Select exact shared phrases before provider calls, prioritizing
         # distinct task coverage then alternative depth within each explicit
         # priority tier. Never collapse the underlying associations.
@@ -126,6 +161,10 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
                 if best_score is None or score>best_score:best=k;best_score=score
             selected[best]=groups[best]
             covered.update(a["task_id"] for a in groups[best]["associations"])
+        exact=None
+        if query_policy=="BOUNDED_PRIORITY_TASK_COVERAGE":
+            selected,exact=_exact_query_selection(groups,priorities,selected,max_queries)
+            covered={a["task_id"] for q in selected.values() for a in q["associations"]}
         for k,q in groups.items():
             if k not in selected:
                 deferred.extend({**a,"reason":"QUERY_BUDGET_DEFERRED","proposed_phrase":q["phrase"]} for a in q["associations"])
@@ -133,6 +172,7 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             selected_phrases=len(selected),selected_associations=sum(len(q["associations"]) for q in selected.values()),
             priority_distinct_tasks={t:sum(priorities[k]==i for k in covered) for i,t in enumerate(tiers)},
             limitation="Exact literal phrase allocation only; coverage is not evidence relevance or sufficient research.")
+        if exact is not None:allocation.update(exact)
         groups=selected
     result={"protocol":"goal5_explicit_execution_query_plan_v1","request_fingerprint":_fingerprint(request),
             "scope_fingerprint":work["scope_fingerprint"],"workbench":work,"max_queries":max_queries,"anchors":anchors,

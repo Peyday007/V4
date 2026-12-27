@@ -1,0 +1,210 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "arms": {
+        "BOUNDED_PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 6,
+          "covered_matches_reference": true,
+          "deferred": 9,
+          "distinct_tasks": 6,
+          "median_cpu_ns": 2869403,
+          "median_elapsed_ns": 2870368,
+          "queries": 2,
+          "score": [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 7,
+          "covered_matches_reference": false,
+          "deferred": 8,
+          "distinct_tasks": 5,
+          "median_cpu_ns": 2509862,
+          "median_elapsed_ns": 2510752,
+          "queries": 2,
+          "score": [
+            5,
+            7,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "fixture": "Fixture maintenance membership",
+      "reference_score": [
+        6,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reference_subsets": 3
+    },
+    {
+      "arms": {
+        "BOUNDED_PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 6,
+          "covered_matches_reference": true,
+          "deferred": 9,
+          "distinct_tasks": 6,
+          "median_cpu_ns": 2623882,
+          "median_elapsed_ns": 2625287,
+          "queries": 2,
+          "score": [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 7,
+          "covered_matches_reference": false,
+          "deferred": 8,
+          "distinct_tasks": 5,
+          "median_cpu_ns": 2477316,
+          "median_elapsed_ns": 2478097,
+          "queries": 2,
+          "score": [
+            5,
+            7,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "fixture": "Fixture stock exchange",
+      "reference_score": [
+        6,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reference_subsets": 3
+    },
+    {
+      "arms": {
+        "BOUNDED_PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 6,
+          "covered_matches_reference": true,
+          "deferred": 9,
+          "distinct_tasks": 6,
+          "median_cpu_ns": 2843941,
+          "median_elapsed_ns": 2844905,
+          "queries": 2,
+          "score": [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 7,
+          "covered_matches_reference": false,
+          "deferred": 8,
+          "distinct_tasks": 5,
+          "median_cpu_ns": 2680066,
+          "median_elapsed_ns": 2681657,
+          "queries": 2,
+          "score": [
+            5,
+            7,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "fixture": "Fixture reporting service",
+      "reference_score": [
+        6,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reference_subsets": 3
+    },
+    {
+      "arms": {
+        "BOUNDED_PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 6,
+          "covered_matches_reference": true,
+          "deferred": 9,
+          "distinct_tasks": 6,
+          "median_cpu_ns": 2735434,
+          "median_elapsed_ns": 2736461,
+          "queries": 2,
+          "score": [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "all_associations": 15,
+          "associations": 7,
+          "covered_matches_reference": false,
+          "deferred": 8,
+          "distinct_tasks": 5,
+          "median_cpu_ns": 2697050,
+          "median_elapsed_ns": 2698814,
+          "queries": 2,
+          "score": [
+            5,
+            7,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "fixture": "Fixture inspection coordination",
+      "reference_score": [
+        6,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reference_subsets": 3
+    }
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "limitation": "Offline exact transport allocation; distinct task coverage is not semantic accuracy, commercial proof, or actual human time.",
+  "protocol": "goal5_bounded_query_coverage_fixture_v1",
+  "repeats": 3
+}
