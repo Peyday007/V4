@@ -1,0 +1,122 @@
+{
+  "classification": "controlled_synthetic_fixture_only",
+  "parent": "982daa54357e41f3b777624c5323180b4c297aac",
+  "baseline": "competent manual exact association recheck with retained unrelated deferrals",
+  "parent_rows": [
+    {
+      "mechanism": "Fixture shared equipment access",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture recurring invoice conversion",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture specialist inspection intake",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture course seat allocation",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    }
+  ],
+  "revised_rows": [
+    {
+      "mechanism": "Fixture shared equipment access",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture recurring invoice conversion",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture specialist inspection intake",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture course seat allocation",
+      "explicit_route": "MATCHED_CONTEXT_INCOMPLETE",
+      "expired_mapped_ids": [],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    }
+  ],
+  "real_world_superiority": "NOT_PROVEN"
+}

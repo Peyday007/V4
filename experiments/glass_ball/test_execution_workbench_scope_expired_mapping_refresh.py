@@ -15,13 +15,19 @@ U1="https://fixture.example/fresh1"
 U2="https://fixture.example/fresh2"
 NEW="https://fixture.example/new-exact"
 
-def fixture(case):
+def fixture(case, incomplete=False):
     args,a,_=selected(case)
     q,w,tid,criteria,mappings=args
     p=prepare(*args,a,**OPTIONS)
     task=p["criterion_links"][0]["task_id"];q=p["request"];w=deepcopy(w)
-    for wave in w:wave["recheck_by"]="2026-12-25T14:00:00Z"
-    q=dict(q,as_of="2026-12-26T13:00:00Z")
+    if incomplete:
+        for wave in w:
+            ids={x["review_id"] for x in wave["collection"]["review_items"] if x["alternative"]=="Alternative B" and x["task_id"]==tid}
+            for note in wave["notes"]:
+                if note["review_id"] in ids:note["classification"]="PARTIAL"
+    else:
+        for wave in w:wave["recheck_by"]="2026-12-25T14:00:00Z"
+        q=dict(q,as_of="2026-12-26T13:00:00Z")
     body={U1:"Matched exact A",U2:"Matched exact B"}
     active=capture(q,[dict(task_id=task,alternative=a,urls=[u])
         for a,u in (("Alternative A",U1),("Alternative B",U2))],body)
@@ -35,11 +41,11 @@ def fixture(case):
 
 class ExpiredMappingRefresh(unittest.TestCase):
     def test_exact_refresh_in_four_mechanisms_and_manual_trace(self):
-        for case in CASES:
-            with self.subTest(case=case[0]):
-                args,a,cell,task=fixture(case)
-                self.assertEqual(cell["route"],"REFRESH_INACTIVE_MAPPED_CONTEXT")
-                self.assertTrue(cell["inactive_mapped_review_ids"])
+        for case,incomplete in [(c, i) for c in CASES for i in (False,True)]:
+            with self.subTest(case=case[0],incomplete=incomplete):
+                args,a,cell,task=fixture(case,incomplete)
+                self.assertEqual(cell["route"],"MATCHED_CONTEXT_INCOMPLETE" if incomplete else "REFRESH_INACTIVE_MAPPED_CONTEXT")
+                self.assertTrue(cell["matched_incomplete"] if incomplete else cell["inactive_mapped_review_ids"])
                 self.assertTrue(cell["matched_support"])
                 opts=dict(OPTIONS,cell_ids=[cell["cell_id"]])
                 p=prepare(*args,a,**opts)
@@ -69,6 +75,7 @@ class ExpiredMappingRefresh(unittest.TestCase):
                 self.assertEqual(result["round"]["workbench"],manual["workbench"])
                 current_cell=next(c for c in result["preparation"]["scope_worksheet"]["cells"] if c["cell_id"]==cell["cell_id"])
                 self.assertEqual(current_cell["inactive_mapped_review_ids"],cell["inactive_mapped_review_ids"])
+                self.assertEqual(current_cell["matched_incomplete"],cell["matched_incomplete"])
                 self.assertFalse(result["execution_authorized"])
 
     def test_unassessed_or_already_ready_cells_not_refresh_admitted(self):
