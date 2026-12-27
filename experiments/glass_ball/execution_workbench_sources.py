@@ -18,6 +18,8 @@ from research_preflight import parse_page
 from market_sources import Sources
 
 CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE", "UNKNOWN"}
+_SINGLE_PENDING_SUMMARY = ("Single-wave unresolved exact reads/reviews; earlier support cannot "
+                           "resolve later pending context. Original wave fingerprint: ")
 
 
 def prepare(request, directives):
@@ -224,7 +226,8 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
 
     The cutoff is the caller's explicit recheck deadline, NOT accepted source
     freshness or a provider expiry. Partial/unreviewed/missing work stays in
-    the returned receipt and does not become a lasting blocking assumption.
+    the returned receipt. New exact pending observations reopen previously
+    ready context until scoped recovery or recheck; they do not reject a case.
     A contrary receipt remains visible as CONFLICT (not candidate rejection).
     Keep collection/notes and this receipt alongside the returned request.
     """
@@ -240,6 +243,9 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
     touched={x["task_id"] for field in ("reviewed","unreviewed","missing_reads") for x in routed[field]}
     tasks=work["next_tasks"]+[t for t in work["review_queue"] if t["task_id"] in touched]
     findings, unresolved = [], []
+    wave_identity = _fingerprint(dict(request=request, directives=directives,
+        collection=collection, notes=notes, expected_fingerprint=expected_fingerprint,
+        recheck_by=recheck_by))
     for task in tasks:
         identity = task["task_id"]
         rows = [x for x in routed["reviewed"] if x["task_id"] == identity]
@@ -248,22 +254,30 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
         pending = [x for field in ("unreviewed", "missing_reads", "unassigned_pending_tasks")
                    for x in routed[field] if x["task_id"] == identity]
         states = {x["classification"] for x in rows}
+        explicit_pending = [x for x in pending if "url" in x]
+        mechanical_hold = False
+        detail = {"task_id": identity, "lever": task["lever"],
+                  "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
+                  "pending": pending, "classifications": sorted(states),
+                  "review_ids": [x["review_id"] for x in rows]}
         if "CONTRADICTS" in states:
             status = "CONFLICT"
+            if pending:
+                unresolved.append(detail)
         elif covered == required and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
             status = "CONTEXT_READY"
         else:
-            unresolved.append({"task_id": identity, "lever": task["lever"],
-                               "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
-                               "pending": pending, "classifications": sorted(states),
-                               "review_ids": [x["review_id"] for x in rows]})
-            if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW" and states.intersection({"PARTIAL","UNKNOWN"}):
+            unresolved.append(detail)
+            if (task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+                    and (explicit_pending or states.intersection({"PARTIAL","UNKNOWN"}))):
                 status="UNRESOLVED"
+                mechanical_hold = bool(explicit_pending) and states <= {"SUPPORTS_CONTEXT"}
             else:
                 continue
         findings.append({"task_id": identity, "status": status,
                          "source_ids": [x["review_id"] for x in rows],
-                         "summary": ("Caller-supplied exact quotation review; " + status
+                         "summary": (_SINGLE_PENDING_SUMMARY + wave_identity if mechanical_hold else
+                                     "Caller-supplied exact quotation review; " + status
                                      + ". Preserve receipt and source bodies; no independent admission, "
                                      "actual outcome, source freshness or permission established."),
                          "valid_until": recheck_by})

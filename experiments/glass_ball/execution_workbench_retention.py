@@ -10,7 +10,7 @@ from itertools import groupby
 from execution_workbench_archive import normalize, WAVE_FIELDS
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
 from execution_workbench import _fields, build
-from execution_workbench_sources import review, validate_reused_pages
+from execution_workbench_sources import review, validate_reused_pages, ingest_context, _SINGLE_PENDING_SUMMARY
 
 
 def _validate_history(waves):
@@ -100,36 +100,65 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
     """
     candidates = {_fingerprint(f): f for f in request["findings"]
         if f["task_id"] in ready_tasks and f["status"] == "UNRESOLVED"
-        and f["summary"] == _PENDING_SUMMARY and _time(f["valid_until"]) > _time(request["as_of"]) }
+        and (f["summary"] == _PENDING_SUMMARY or f["summary"].startswith(_SINGLE_PENDING_SUMMARY))
+        and _time(f["valid_until"]) > _time(request["as_of"]) }
     if not candidates:
         return []
     ordered = sorted(validated[1], key=lambda w: (w[4], w[5]))
     resolved = {}
+    times, roots = _capture_times(validated[1])
+    by_identity = {x[1]: x for x in ordered if x[1] in active_ids}
     for i, (wave, identity, _, _, _, _) in enumerate(ordered):
         if not i or identity not in active_ids:
             continue
         carried = {_fingerprint(f) for f in wave["request"]["findings"]}
         for key in (candidates.keys() & carried) - resolved.keys():
             hold = candidates[key]
-            prior_request = {**wave["request"], "findings": [f for f in wave["request"]["findings"]
-                             if _fingerprint(f) != key]}
-            prefix = [x for x in ordered[:i] if (x[4],x[5]) < (ordered[i][4],ordered[i][5])]
-            replay = _project_history(prior_request, ([x[0] for x in prefix], prefix, 0),
-                                      allow_hold_recovery=False)
+            single_origin = None
+            if hold["summary"].startswith(_SINGLE_PENDING_SUMMARY):
+                original = by_identity.get(hold["summary"][len(_SINGLE_PENDING_SUMMARY):])
+                if original is None or times[original[1]] >= times[identity]:
+                    continue
+                root_wave = original[0]
+                if root_wave["collection"].get("reused_pages"):
+                    continue  # Direct ingestion never generates a hold from reused bodies.
+                # The exact source wave, including notes and the prior request,
+                # must reproduce this particular mechanical hold. The marker
+                # cannot independently establish any evidence or permission.
+                replay = ingest_context(root_wave["request"], root_wave["directives"],
+                    root_wave["collection"], root_wave["notes"],
+                    expected_fingerprint=root_wave["expected_fingerprint"],
+                    recheck_by=root_wave["recheck_by"])
+                single_origin = times[original[1]]
+            else:
+                prior_request = {**wave["request"], "findings": [f for f in wave["request"]["findings"]
+                                 if _fingerprint(f) != key]}
+                prefix = [x for x in ordered[:i] if (x[4],x[5]) < (ordered[i][4],ordered[i][5])]
+                replay = _project_history(prior_request, ([x[0] for x in prefix], prefix, 0),
+                                          allow_hold_recovery=False)
             if hold not in replay["findings"]:
                 continue
             pending = next((x for x in replay["unresolved"] if x["task_id"] == hold["task_id"]), None)
-            if not pending or not pending["pending"] or pending["classifications"] != ["SUPPORTS_CONTEXT"]:
+            if not pending or not pending["pending"]:
                 continue
-            reviews = [row for _, wid, receipt, _, at, captured in ordered if wid in active_ids
+            if single_origin is None and pending["classifications"] != ["SUPPORTS_CONTEXT"]:
+                continue
+            if single_origin is not None and not set(pending["classifications"]) <= {"SUPPORTS_CONTEXT"}:
+                continue
+            links = [p for p in pending["pending"] if "url" in p] if single_origin is not None else pending["pending"]
+            if not links:
+                continue
+            reviews = [(row,wid) for _, wid, receipt, _, at, captured in ordered if wid in active_ids
                        and (at,captured)>=(ordered[i][4],ordered[i][5])
                        for row in receipt["reviewed"] if row["task_id"] == hold["task_id"]
                        and row["classification"] == "SUPPORTS_CONTEXT"]
             recovery_ids = set()
-            for missing in pending["pending"]:
-                matching = [row for row in reviews if row["alternative"] == missing["alternative"]
+            for missing in links:
+                matching = [row for row,wid in reviews if row["alternative"] == missing["alternative"]
                             and row["url"] == missing["url"] and
-                            ("text_sha256" not in missing or row["text_sha256"] == missing["text_sha256"])]
+                            ("text_sha256" not in missing or row["text_sha256"] == missing["text_sha256"])
+                            and (single_origin is None or "text_sha256" in missing
+                                 or roots.get((wid,row["url"]),times[wid]) > single_origin)]
                 if not matching:
                     break
                 recovery_ids.update(row["review_id"] for row in matching)
