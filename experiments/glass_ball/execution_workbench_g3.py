@@ -331,10 +331,10 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
 def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records):
     """Reconcile proposed unit records against supplied ledger context, never proof."""
     money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
-    return _review_cohort_records(packet,experiment,cohort,money,records)
+    return _review_cohort_records(packet,experiment,cohort,money,records,g3_scope)
 
 
-def _review_cohort_records(packet,experiment,cohort,money,records):
+def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope):
     from execution_intelligence import _amount
     from execution_workbench_cohort import _validate_record,compare
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
@@ -357,6 +357,37 @@ def _review_cohort_records(packet,experiment,cohort,money,records):
         seen[uid]=row;used.update(ids)
         for field in (*fields,"unpaid_cost_commitments","outstanding_refund_obligations"):cents(row[field])
     indexed={r["row_id"]:r for r in money["row_reviews"]}
+    # Allocation receipts bind an exact asserted portion to one eligible
+    # unit, even if the source opportunity/row is shared or temporally held.
+    # A different record's assertion of that unique receipt must be resolved
+    # before comparison. Binding receipts can be contextual evidence, so
+    # cross-unit binding references receive review without an amount hold.
+    allocation_receipt_owner={a["allocation_receipt_id"]:(r,a)
+        for r in money["row_reviews"] for a in r["allocations"]}
+    binding_receipt_owner={b["binding_receipt_id"]:b for b in g3_scope["bindings"]
+        if b["binding_receipt_id"] is not None}
+    record_fingerprints={uid:_fingerprint(row) for uid,row in seen.items()}
+    receipt_reference_reviews=[];foreign_allocation_hold=False
+    source_status={s["request_id"]:s["source_status"] for s in money["source_reviews"]}
+    for uid,row in seen.items():
+        for receipt in row["receipt_ids"]:
+            allocation_context=allocation_receipt_owner.get(receipt)
+            binding_context=binding_receipt_owner.get(receipt)
+            if allocation_context is not None and allocation_context[1]["unit_id"]!=uid:
+                source,allocation=allocation_context
+                foreign_allocation_hold=True
+                receipt_reference_reviews.append(dict(status="FOREIGN_UNIT_ALLOCATION_RECEIPT_REFERENCE",
+                    receipt_id=receipt,record_unit_id=uid,record_fingerprint=record_fingerprints[uid],
+                    owner_unit_id=allocation["unit_id"],owner_record_fingerprint=record_fingerprints.get(allocation["unit_id"]),
+                    allocation=allocation,row_id=source["row_id"],row_fingerprint=source["row_fingerprint"],
+                    request_id=source["request_id"],export_fingerprint=source["export_fingerprint"],
+                    source_status=source_status[source["request_id"]],opportunity_id=source["opportunity_id"],
+                    kind=source["kind"],flags=source["flags"],receipt_authenticated=False))
+            elif binding_context is not None and binding_context["unit_id"]!=uid:
+                receipt_reference_reviews.append(dict(status="FOREIGN_UNIT_BINDING_RECEIPT_CONTEXT_REVIEW",
+                    receipt_id=receipt,record_unit_id=uid,record_fingerprint=record_fingerprints[uid],
+                    owner_unit_id=binding_context["unit_id"],owner_record_fingerprint=record_fingerprints.get(binding_context["unit_id"]),
+                    owner_binding=binding_context,receipt_authenticated=False))
     missing=[];reviews=[];mismatch=False;receipt_window_hold=False;receipt_identity_hold=False
     for unit in money["units"]:
         uid=unit["unit_id"];row=seen.get(uid);checks={}
@@ -399,18 +430,20 @@ def _review_cohort_records(packet,experiment,cohort,money,records):
             for field in ("unpaid_cost_commitments","outstanding_refund_obligations"):
                 checks[field]=dict(status="G3_OBLIGATION_REVIEW_REQUIRED",declared_cents=cents(row[field]),context_cents=None)
         reviews.append(dict(unit_id=uid,arm=unit["arm"],record_present=row is not None,
-            record_fingerprint=None if row is None else _fingerprint(row),field_reviews=checks,
+            record_fingerprint=record_fingerprints.get(uid),field_reviews=checks,
             source_status=unit["source_status"],requirements=unit["requirements"]))
     route=("RECONCILE_SOURCE_CONTEXT_MISMATCH" if mismatch else "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" if missing
            else "RECONCILE_RECEIPT_WINDOW_ATTRIBUTION" if receipt_window_hold
            else "RECONCILE_MONEY_RECEIPT_IDENTITY" if receipt_identity_hold
+           else "RECONCILE_RECORD_ALLOCATION_RECEIPT_SCOPE" if foreign_allocation_hold
            else "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
     out=dict(protocol="goal5_g3_cohort_record_review_v1",design_fingerprint=cohort["design_fingerprint"],
         money_review_fingerprint=money["money_review_fingerprint"],unit_reviews=reviews,missing_record_unit_ids=missing,
-        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
+        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold or foreign_allocation_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
+    if receipt_reference_reviews:out["receipt_reference_reviews"]=receipt_reference_reviews
     return dict(out,record_review_fingerprint=_fingerprint(out))
 
 
@@ -878,7 +911,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
-    proposed=_review_cohort_records(packet,experiment,cohort,money,records)
+    proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope)
     mrows={r["row_id"]:r for r in money["row_reviews"]}
     jrows={(r["function"],r["row_id"]):r for r in journey["row_reviews"]}
     coverage=_project_cost_owner_coverage(plan)
@@ -1377,6 +1410,14 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 task("REQUEST_SOURCE_EXPORT" if status=="EXPORT_MISSING" else "RECONCILE_SOURCE_HISTORY",
                     dict(request_id=source["request_id"],export_fingerprint=source["export_fingerprint"]),
                     source["consumer_unit_ids"],status)
+    for ref in proposed.get("receipt_reference_reviews",[]):
+        allocation=ref["status"]=="FOREIGN_UNIT_ALLOCATION_RECEIPT_REFERENCE"
+        task("RECONCILE_G3_RECORD_ALLOCATION_RECEIPT_SCOPE" if allocation else "REVIEW_G3_RECORD_BINDING_RECEIPT_CONTEXT",
+            ref,sorted((ref["owner_unit_id"],ref["record_unit_id"])),
+            "G3 owner reconcile the exact allocation receipt and wrong-unit record reference before comparison; "
+            "retain the original allocation and both unit records, never infer a different cash amount or move the receipt automatically."
+            if allocation else "G3 owner determine whether this foreign binding receipt is legitimate shared context or a misattributed outcome reference; "
+            "not a financial contradiction or evidence of either unit's outcome.")
     for unit in proposed["unit_reviews"]:
         uid=unit["unit_id"]
         if not unit["record_present"]:

@@ -1,0 +1,27 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim_id": 8127010951,
+  "clean_same_unit_controls": 8,
+  "corrected_unmet_subcases": 0,
+  "execution_authorized": false,
+  "files": {
+    "execution_workbench_g3.py": "3724adf621c04757f75f057fd54dccad94ff4195424582acca5003b081844211",
+    "record-receipt-all.log": "60ba5cd5a88a24bb002aa41e4b79791202413301f38c58cf709d22de934b161e",
+    "record-receipt-focused.log": "1ceebcb5f628b1d98149958d980733f27f867d45a5c743724dee359712677d8f",
+    "record-receipt-parent-red.log": "85e3f086afff0df637ec8c6c8582a49e19d8faf6c68f8082ff145ddeaef65395",
+    "test_execution_workbench_g3_record_receipt_scope.py": "7c47caf578a4ff14294b1f4b88fe02bf5cb7924aa619daae80db7046ef1c7525"
+  },
+  "fixture_only": true,
+  "focused_methods_passed": 1,
+  "foreign_allocation_subcases": 16,
+  "foreign_binding_subcases": 4,
+  "independent_additional_controls_passed": 32,
+  "independent_focused_passed": 8,
+  "mechanism_count": 4,
+  "paired_subcases": 28,
+  "parent": "0af84b1676c2fed0c54641f936c6e9538a517725",
+  "parent_unmet_subcases": 20,
+  "protocol": "goal5_g3_record_receipt_scope_controlled_receipt_v1",
+  "real_world_superiority": "NOT_PROVEN",
+  "reconstructed_workbench_tests_passed": 91
+}
