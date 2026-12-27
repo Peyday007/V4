@@ -154,6 +154,98 @@ class RefundScope(unittest.TestCase):
                             self.assertEqual(len(ts[0]["scope"]["fulfillments"]),2)
                             self.assertEqual(ts[0]["consumer_unit_ids"],["fixture_a"])
 
+    def test_duplicate_native_request_identity_is_not_two_refund_authorizations(self):
+        second=("REFUND_AUTHORIZED",OTHER,700,BEFORE)
+        for scope in FIXTURES:
+            with self.subTest(scope=scope):
+                args=with_history(scope,[AUTH,second],declared="7")
+                rows=args[7][0]["rows"]
+                rows[1]["requestKeySha256"]=rows[0]["requestKeySha256"]
+                from execution_intelligence import _fingerprint
+                args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+                r=result(args)
+                self.assertFalse(aggregate_conflicts(r))
+                self.assertFalse(conflicts(r))
+                self.assertIsNotNone(r["conditional_comparison"])
+                reviews=[t for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY"]
+                self.assertEqual(len(reviews),2)
+                self.assertEqual(len(r["journey_review"]["event_reviews"]),2)
+                for t in reviews:
+                    self.assertIn("DUPLICATE_FULFILLMENT_REQUEST_KEY",t["scope"]["history_flags"])
+                    ref=t["scope"]["request_identity_conflicts"][0]
+                    self.assertEqual(ref["row_count"],2)
+                    group=next(g for g in r["refund_request_identity_review_groups"] if g["group_id"]==ref["group_id"])
+                    self.assertEqual({x["row_id"] for x in group["rows"]},{x["id"] for x in rows})
+                self.assertFalse(r["actual_receipts_authenticated"])
+                self.assertFalse(r["execution_authorized"])
+
+    def test_same_request_hash_on_distinct_fulfillments_is_not_duplicate(self):
+        for scope in FIXTURES:
+            for key in (KEY,OTHER):
+                with self.subTest(scope=scope,key=key):
+                    args=with_history(scope,[AUTH],declared="7")
+                    p,e,c,g=args[:4]
+                    q=next(q for q in prepare_g3_cohort_review(p,e,c,g)["source_requests"] if q["function"]=="fulfillmentsForOpportunity")
+                    first=args[6][0]["rows"][0]
+                    other=dict(first,id="fixture_ful_other",agreementId="fixture_agreement_other")
+                    args[6]=[export(q,[first,other])]
+                    dep=review_g3_journey_exports(p,e,c,g,args[6],[])["dependent_event_requests"]
+                    q1=next(q for q in dep if q["args"][0]==first["id"])
+                    q2=next(q for q in dep if q["args"][0]==other["id"])
+                    row1=args[7][0]["rows"][0]
+                    row2=dict(row1,id="fixture_other_evt",fulfillmentId=other["id"],refundKeySha256=key)
+                    args[7]=[export(q1,[row1]),export(q2,[row2])]
+                    r=result(args)
+                    self.assertIsNone(r["conditional_comparison"])
+                    tasks=[t for t in r["review_tasks"] if t["action"]=="RECONCILE_DECLARED_MULTI_FULFILLMENT_REFUND_SCOPE"]
+                    self.assertEqual(len(tasks),1);self.assertEqual(tasks[0]["scope"]["aggregate_authorization_cents"],1400)
+                    for t in r["review_tasks"]:
+                        if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY":
+                            self.assertNotIn("DUPLICATE_FULFILLMENT_REQUEST_KEY",t["scope"]["history_flags"])
+
+    def test_request_identity_collision_with_nonrefund_or_late_row_excludes_affected_history_only(self):
+        for kind,key,amount,at in (("WORK_COMPLETE",None,None,BEFORE),("REFUND_CONFIRMED",OTHER,700,LATE)):
+            with self.subTest(kind=kind):
+                args=with_history(FIXTURES[0],[AUTH,(kind,key,amount,at)],declared="0")
+                rows=args[7][0]["rows"]
+                rows[1]["requestKeySha256"]=rows[0]["requestKeySha256"]
+                from execution_intelligence import _fingerprint
+                args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+                r=result(args)
+                self.assertFalse(conflicts(r));self.assertFalse(aggregate_conflicts(r))
+                self.assertEqual(len(r["journey_review"]["event_reviews"]),2)
+                review=next(t for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY")
+                self.assertEqual(review["scope"]["request_identity_conflicts"][0]["row_count"],2)
+                self.assertEqual(len(r["refund_request_identity_review_groups"][0]["rows"]),2)
+        # An unrelated exact clean authorization is still independently held.
+        args=with_history(FIXTURES[1],[AUTH,("WORK_COMPLETE",None,None,BEFORE),
+                                      ("REFUND_AUTHORIZED",OTHER,700,BEFORE)],declared="0")
+        rows=args[7][0]["rows"];rows[1]["requestKeySha256"]=rows[0]["requestKeySha256"]
+        from execution_intelligence import _fingerprint
+        args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+        r=result(args);self.assertEqual(len(conflicts(r)),1)
+        self.assertEqual(conflicts(r)[0]["scope"]["refund_key_sha256"],OTHER)
+        self.assertIsNone(r["conditional_comparison"])
+
+    def test_collision_context_materialized_once_with_linear_references(self):
+        from execution_intelligence import _fingerprint
+        for n in (20,40,80):
+            with self.subTest(n=n):
+                args=with_history(FIXTURES[0],[("REFUND_AUTHORIZED",f"{i+1:064x}",700,BEFORE) for i in range(n)],declared="7")
+                for row in args[7][0]["rows"]:row["requestKeySha256"]="e"*64
+                args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+                r=result(args)
+                self.assertEqual(len(r["journey_review"]["event_reviews"]),n)
+                self.assertFalse(conflicts(r));self.assertFalse(aggregate_conflicts(r))
+                groups=r["refund_request_identity_review_groups"]
+                self.assertEqual(len(groups),1);self.assertEqual(len(groups[0]["rows"]),n)
+                scopes=[t["scope"] for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY"]
+                self.assertEqual(len(scopes),n)
+                for item in scopes:
+                    ref=item["request_identity_conflicts"][0]
+                    self.assertEqual(ref["group_id"],groups[0]["group_id"])
+                    self.assertEqual(ref["row_count"],n);self.assertNotIn("rows",ref)
+
     def test_exact_boundaries_and_no_double_count(self):
         for history,declared,paid,hold in (
             ([AUTH],"0","0",True),

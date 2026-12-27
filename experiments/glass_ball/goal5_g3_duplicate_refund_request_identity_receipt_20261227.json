@@ -1,0 +1,68 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim": 8124574797,
+  "execution_authorized": false,
+  "fixture_results": {
+    "collision_input_rows": [
+      20,
+      40,
+      80
+    ],
+    "cross_fulfillment_same_hash_controls": 8,
+    "four_mechanisms_duplicate_distinct_refund_authorizations_parent_unsupported_aggregate": 4,
+    "nonrefund_or_late_collision_controls": 2,
+    "parent_red_subcases": 7,
+    "reviewer_reproduced_unpublished_inline_draft_context_copies": [
+      400,
+      1600,
+      6400
+    ],
+    "revised_unsupported_aggregate": 0,
+    "revision_reference_counts": [
+      20,
+      40,
+      80
+    ],
+    "revision_shared_group_context_rows": [
+      20,
+      40,
+      80
+    ],
+    "unrelated_clean_authorization_hold_retained": 1
+  },
+  "independent_review": {
+    "fingerprint_and_exact_rows_verified": true,
+    "focused_tests_passed": 18,
+    "focused_tests_total": 18,
+    "full_output_parent_parity_controls": 16,
+    "linear_materialized_context_sizes": [
+      20,
+      40,
+      80
+    ],
+    "native_rule_verified": true,
+    "remaining_material_blocker_in_scope": false
+  },
+  "limitations": "Collision rows are malformed asserted context. Exclusion from derived amount contradiction does not prove liability, clearance, completeness, or superiority. Record-only conditional arithmetic remains conditional; exact owner review remains required. No real opportunity investigated or action performed. Only reconstructed local workbench suite, not full repository.",
+  "native_source": {
+    "blob": "9dedd549230443e894baa569b801f89ada33d438",
+    "path": "server/repos/cashFulfillment.ts",
+    "revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+    "rule": "ON CONFLICT (fulfillment_id, request_key) DO NOTHING; same hash across different fulfillment valid"
+  },
+  "parent_commit": "32036b90d64e9bec058ceb24677eadec4de4aac1",
+  "protocol": "goal5_g3_duplicate_refund_request_identity_receipt_v1",
+  "real_world_gain_proven": false,
+  "synthetic_only": true,
+  "tests": {
+    "compile_passed": true,
+    "focused_methods": 10,
+    "focused_passed": 10,
+    "focused_sha256": "2a9258777d7be2fbcfd53caf4c1d8088babf15f5c3eb2246fba8ac6ad3c829f5",
+    "full_repo_suite_run": false,
+    "parent_red_sha256": "164fa08d9b34d7dcaa493ffa0cdb763f2c4339c3301f8612a7759eb980da94f9",
+    "reconstructed_local_workbench_tests": 84,
+    "reconstructed_passed": 84,
+    "reconstructed_sha256": "e1b0e5180fb3babff5286098f4a5247a870aa8aa193544ed85152dd777d1b80d"
+  }
+}

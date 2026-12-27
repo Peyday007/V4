@@ -1106,6 +1106,30 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     # terminal/refund-paid state. The owner reconstructs the historical
     # reading and performs the native ledger link and unit allocation.
     refund_groups={}
+    # Native request idempotency is unique per fulfillment, across event kinds.
+    # Distinct projected rows reusing that identity are malformed asserted
+    # history, not two events on which to base a cash contradiction. Keep
+    # the full collision (including nonrefund or later rows) for owner review.
+    request_identity_rows=defaultdict(list)
+    for event in journey["event_reviews"]:
+        row=event["projection"]
+        request_identity_rows[(row["fulfillmentId"],row["requestKeySha256"])].append(event)
+    duplicate_request_identities={identity:rows for identity,rows in request_identity_rows.items() if len(rows)>1}
+    refund_identity_review_groups={}
+    def refund_identity_group(fid,digest):
+        identity=(fid,digest)
+        if identity not in refund_identity_review_groups:
+            rows=duplicate_request_identities[identity]
+            scope=dict(project_id=plan["project_id"],opportunity_id=rows[0]["opportunity_id"],
+                fulfillment_id=fid,request_key_sha256=digest,source_revision=plan["g3_revision"],
+                cutoff=plan["cutoff"],rows=[dict(row_id=e["row_id"],row_fingerprint=e["row_fingerprint"],
+                    request_id=e["request_id"],export_fingerprint=e["export_fingerprint"],source_status=e["source_status"],
+                    kind=e["projection"]["kind"],refund_key_sha256=e["projection"]["refundKeySha256"],
+                    amount_cents=e["projection"]["amountCents"],created_at=e["projection"]["createdAt"],flags=e["flags"])
+                    for e in rows])
+            refund_identity_review_groups[identity]=dict(scope,group_id=_fingerprint(
+                {"design":cohort["design_fingerprint"],"group":scope}))
+        return refund_identity_review_groups[identity]
     for event in journey["event_reviews"]:
         row=event["projection"]
         if row["kind"] not in ("REFUND_AUTHORIZED","REFUND_CONFIRMED","REFUND_UNKNOWN","REFUND_FAILED"):
@@ -1129,6 +1153,16 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 created_at=row["createdAt"],timing="AFTER_CUTOFF" if after else "AT_OR_BEFORE_CUTOFF",
                 flags=event["flags"]))
         flags=[]
+        duplicate_keys=list(dict.fromkeys(event["projection"]["requestKeySha256"] for event in events
+            if (fid,event["projection"]["requestKeySha256"]) in duplicate_request_identities))
+        identity_context={}
+        if duplicate_keys:
+            flags.append("DUPLICATE_FULFILLMENT_REQUEST_KEY")
+            # Materialize a malformed identity group once, even if many
+            # distinct refund histories reference it; no quadratic copying.
+            identity_context["request_identity_conflicts"]=[dict(request_key_sha256=digest,
+                group_id=refund_identity_group(fid,digest)["group_id"],
+                row_count=len(duplicate_request_identities[(fid,digest)])) for digest in duplicate_keys]
         if key is None:flags.append("MISSING_REFUND_KEY")
         if at_or_before_cutoff_authorizations==0:flags.append("NO_AUTHORIZATION_AT_OR_BEFORE_CUTOFF")
         elif at_or_before_cutoff_authorizations>1:flags.append("MULTIPLE_AUTHORIZATIONS_AT_OR_BEFORE_CUTOFF")
@@ -1140,7 +1174,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             fulfillment_row_fingerprint=parent["row_fingerprint"],agreement_id=parent["projection"]["agreementId"],
             refund_key_sha256=key,events=history,history_flags=flags,
             owner_review="READ_OBLIGATION_AND_OWED_BACK_AS_OF_CUTOFF",
-            historical_reconstruction_required=True,obligation_closure_proven=False),
+            historical_reconstruction_required=True,obligation_closure_proven=False,**identity_context),
             parent["candidate_unit_ids"],
             "G3 owner must reconstruct exact refund history at cutoff and resolve the native refund ledger link and "
             "eligible-unit allocation; later or unknown events and hashed references do not prove payment, closure, "
@@ -1156,7 +1190,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         # an amount owed, or establish independent source completeness.
         in_window=[h for h in history if h["timing"]=="AT_OR_BEFORE_CUTOFF"]
         consumers=parent["candidate_unit_ids"]
-        if (key is not None and at_or_before_cutoff_authorizations==1
+        if (not duplicate_keys and key is not None and at_or_before_cutoff_authorizations==1
             and in_window and in_window[0]["kind"]=="REFUND_AUTHORIZED"
             and (in_window[0]["amount_cents"] or 0)>0
             and all(h["kind"]=="REFUND_UNKNOWN" for h in in_window[1:])
@@ -1295,6 +1329,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
     if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
+    if refund_identity_review_groups:out["refund_request_identity_review_groups"]=list(refund_identity_review_groups.values())
     if total_review is not None:out["project_cost_total_review"]=total_review
     if row_review is not None:out["project_cost_row_review"]=row_review
     if project_commitments is not None:out["project_commitment_review"]=project_commitments
