@@ -1,0 +1,27 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim_id": 8125888289,
+  "code_sha256": "fb94f355fb8559627db5da1c2eb1c044fb6c132b112912001fc3025d13086914",
+  "execution_authorized": false,
+  "fixture_mechanisms": 4,
+  "logs": {
+    "invoice-key-all.log": "6e767aeab63c5e7f78cd71ad514d246a2daaa4db18be1e1225ebab7f169b938b",
+    "invoice-key-focused.log": "c84e8543b798ece37a47a7874441a7c2212ee664bf3eaf0b32602755f1050c4a",
+    "invoice-key-parent-red.log": "7212031b04307c4693a30345202566a4ccc4c5718dbab7414b89e15d2195ca48"
+  },
+  "native_contract": "cashInvoices.ts 59\u201369,87\u201395 unique (project_id,pipeline_entry_id) excluding VOID/FAILED; mutable capture not atomic history",
+  "native_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "parent_sha": "1237f05283ff386ae5989160e0036f19b3052ed0",
+  "real_world_superiority": "NOT_PROVEN",
+  "scope": "synthetic offline active invoice identity and lifecycle routing; no case application",
+  "test_sha256": "bc538af28016a15b315705fc906be373019dc264bc74e97d490e0393dac80207",
+  "tests": {
+    "independent_adversarial_controls_passed": 16,
+    "independent_fee_task_link_controls": 2,
+    "independent_final_focused_passed": 8,
+    "parent_failing_subcases": 16,
+    "reconstructed_local_passed": 88,
+    "regression_failing_subcases": 0,
+    "total_subcases": 24
+  }
+}

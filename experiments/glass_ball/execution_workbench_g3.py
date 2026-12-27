@@ -874,6 +874,7 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None):
     """One replayable review packet for G3; no real authority or new reader."""
+    from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
@@ -898,6 +899,39 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             group["consumer_unit_ids"],"G3 owner reconcile exact original project-scoped request identities; "
             "preserve each asserted action/observation and link, never infer contact, response, or outcome "
             "or automatically choose or deduplicate conflicting rows.")
+    # The native invoice index permits one non-VOID/FAILED row per project
+    # pipeline entry. Mutable projections captured at different times may
+    # reflect a legitimate replacement, so route history review separately
+    # from same-asserted-capture collisions. Neither proves actual cash.
+    invoice_pipeline_rows=defaultdict(list)
+    invoice_identity_tasks={}
+    captures={source["request_id"]:source["captured_at"] for source in journey["source_reviews"]}
+    for item in journey["row_reviews"]:
+        if item["function"]=="listInvoices":
+            invoice_pipeline_rows[item["projection"]["pipelineEntryId"]].append(item)
+    for pipeline,items in invoice_pipeline_rows.items():
+        active=[item for item in items if item["projection"]["state"] not in ("VOID","FAILED")]
+        if len(active)<2:continue
+        active_captures=defaultdict(list)
+        for item in active:
+            active_captures[_time(captures[item["request_id"]])].append(item["row_id"])
+        same_capture_groups=[dict(captured_at=at.isoformat(),active_invoice_row_ids=ids)
+            for at,ids in active_captures.items() if len(ids)>1]
+        capture_status=("SAME_ASSERTED_CAPTURE_ACTIVE_IDENTITY_CONFLICT" if len(active_captures)==1
+            else "MIXED_CAPTURE_ACTIVE_IDENTITY_AND_LIFECYCLE_REVIEW_REQUIRED" if same_capture_groups
+            else "DIFFERENT_CAPTURES_LIFECYCLE_REVIEW_REQUIRED")
+        rows=[dict({k:item[k] for k in ("row_id","row_fingerprint","request_id","export_fingerprint",
+            "source_status","opportunity_id","projection","flags","candidate_unit_ids")},
+            captured_at=captures[item["request_id"]]) for item in items]
+        task("RECONCILE_G3_INVOICE_PIPELINE_IDENTITY",dict(project_id=plan["project_id"],
+            pipeline_entry_id=pipeline,active_invoice_row_ids=[item["row_id"] for item in active],
+            capture_status=capture_status,same_capture_active_groups=same_capture_groups,rows=rows,cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            historical_reconstruction_required=True,cleared_net_cash_proven=False),
+            sorted({uid for item in items for uid in item["candidate_unit_ids"]}),
+            "G3 owner reconcile exact native invoice lifecycle and pipeline scope; one active row per pipeline "
+            "at a single native state, but mutable projections are not atomic history. Preserve failed/void "
+            "and potentially replaced rows; do not pick a winner, discard receipts, infer cleared cash or collapse invoices.")
+        for item in active:invoice_identity_tasks[item["row_id"]]=tasks[-1]["task_id"]
     for r in money["row_reviews"]:
         if r["kind"] in _RECEIPT_KINDS and _RECEIPT_WINDOW_FLAGS.intersection(r["flags"]):
             task("RECONCILE_RECEIPT_WINDOW_ATTRIBUTION",dict(row_id=r["row_id"],kind=r["kind"],
@@ -1117,6 +1151,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         if group_cutoff_review or any(cutoff_flags.intersection(f["flags"]) for f in fees):
             flags.append("FEE_CUTOFF_REVIEW_REQUIRED")
         if any(cutoff_flags.intersection(x["flags"]) for x in settlements):flags.append("SETTLEMENT_CUTOFF_REVIEW_REQUIRED")
+        identity_context={}
+        if iid in invoice_identity_tasks:
+            flags.append("ACTIVE_PIPELINE_IDENTITY_REVIEW_REQUIRED")
+            identity_context["invoice_pipeline_identity_review_task_id"]=invoice_identity_tasks[iid]
         task("REVIEW_G3_INVOICE_SETTLEMENT_FEE",dict(
             project_id=plan["project_id"],opportunity_id=opp,currency=plan["currency"],cutoff=plan["cutoff"],
             source_revision=plan["g3_revision"],invoice_row_id=iid,invoice_row_fingerprint=invoice["row_fingerprint"],
@@ -1124,7 +1162,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             settlement_candidates=settlements,fee_candidates=fees,
             balance_reference_groups=group_refs,history_flags=flags,
             owner_review="RECONCILE_NATIVE_AVAILABLE_BALANCE_GROSS_SETTLEMENT_AND_FEE",
-            fee_completeness_proven=False,cleared_net_cash_proven=False),invoice["candidate_unit_ids"],
+            fee_completeness_proven=False,cleared_net_cash_proven=False,**identity_context),invoice["candidate_unit_ids"],
             "G3 owner must reconcile the provider balance, the gross settlement and exact fee (including a genuinely "
             "verified zero where applicable), historical recorded/available times and eligible-unit allocation. "
             "A PAID or SETTLED label, matching hashed context or missing fee row does not prove net cleared cash.")
