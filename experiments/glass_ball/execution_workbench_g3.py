@@ -1170,6 +1170,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 refund_key_sha256=key,authorization_row_id=authorization["row_id"],
                 authorization_amount_cents=authorization["amount_cents"],events=history,
                 refund_history_review_task_id=tasks[-1]["task_id"]))
+    covered_fulfillment_scopes=defaultdict(list)
     for (fid,consumers),authorizations in unresolved_refund_scopes.items():
         parent=jrows[("fulfillmentsForOpportunity",fid)]
         declarations=[dict(unit_id=uid,
@@ -1180,6 +1181,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         declared_total=sum(d["paid_refunds_cents"]+d["outstanding_refund_obligations_cents"] for d in declarations)
         aggregate=sum(a["authorization_amount_cents"] for a in authorizations)
         if declared_total>=aggregate:
+            covered_fulfillment_scopes[(parent["opportunity_id"],consumers)].append(dict(
+                fulfillment_id=fid,fulfillment_row_fingerprint=parent["row_fingerprint"],
+                agreement_id=parent["projection"]["agreementId"],
+                aggregate_authorization_cents=aggregate,authorizations=authorizations,
+                declared_paid_plus_outstanding_cents=declared_total,unit_declarations=declarations))
             continue
         contradictions=True
         common=dict(project_id=plan["project_id"],opportunity_id=parent["opportunity_id"],
@@ -1201,6 +1207,28 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 "Distinct exact asserted unresolved refund authorizations within one fulfillment exceed the "
                 "same candidate-group declarations in aggregate. G3 must reconcile native ledger links and "
                 "allocation before a consolidated comparison; no inferred owed amount or automatic allocation.")
+    # Native unresolvedRefundCents keys by (fulfillment_id, refund_key)
+    # across an exact opportunity. The same complete candidate declaration
+    # cannot be reused across these separately covered parents either.
+    for (opp,consumers),parents in covered_fulfillment_scopes.items():
+        if (len(parents)<2 or any(not x["agreement_id"] for x in parents)
+            or len({x["agreement_id"] for x in parents})!=len(parents)):
+            continue
+        aggregate=sum(x["aggregate_authorization_cents"] for x in parents)
+        declared_total=parents[0]["declared_paid_plus_outstanding_cents"]
+        if aggregate<=declared_total:
+            continue
+        contradictions=True
+        task("RECONCILE_DECLARED_MULTI_FULFILLMENT_REFUND_SCOPE",dict(
+            project_id=plan["project_id"],opportunity_id=opp,currency=plan["currency"],
+            cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            aggregate_authorization_cents=aggregate,
+            declared_paid_plus_outstanding_cents=declared_total,
+            unit_declarations=parents[0]["unit_declarations"],fulfillments=parents,
+            obligation_closure_proven=False,allocation_proven=False),list(consumers),
+            "Distinct asserted unresolved fulfillment/refund keys within one exact opportunity and candidate "
+            "scope exceed the same declarations in aggregate. G3 must reconcile all exact native ledger links "
+            "and allocation; no inferred owed amount or automatic allocation.")
     for review in (money,journey):
         for source in review["source_reviews"]:
             status=source["source_status"]

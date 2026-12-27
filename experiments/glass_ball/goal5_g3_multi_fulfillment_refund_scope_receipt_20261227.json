@@ -1,0 +1,20 @@
+{
+  "protocol":"goal5_multi_fulfillment_refund_scope_controlled_v1",
+  "fixture_only":true,
+  "parent":"31ac8140ca6e9b73bc37bb435777f8df443dde2f",
+  "native_revision":"ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "native_semantics_review":"Independent read of server/repos/cashFulfillment.ts 106-110, 259-269, 287-316; services/cash/journey/fulfillment.ts 875-885, 921-928, 948-967, 1197-1198 and position.ts 419-429. Distinct fulfillment/agreement and key scope, sum unresolved exact opportunity.",
+  "four_controlled_mechanisms":4,
+  "matching_and_distinct_key_hash_variants":2,
+  "parent_unsupported_comparisons":8,
+  "revised_unsupported_comparisons":0,
+  "sufficient_declaration_controls_passed":8,
+  "malformed_duplicate_agreement_controls_passed":8,
+  "parent_red_log_sha256":"df1689a46e3dbe8e983473ea8a42081413b8f91b52102c96065469ac46da42df",
+  "local_workbench_regression_tests":80,
+  "local_workbench_regression_passed":80,
+  "local_workbench_regression_log_sha256":"aff6f9f591fed3a8dae6909fa94e4d102d1454a49804b62cabb9868e91bf57de",
+  "external_actions":0,
+  "actual_receipts_authenticated":false,
+  "commercial_superiority_proven":false
+}

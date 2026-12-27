@@ -126,22 +126,33 @@ class RefundScope(unittest.TestCase):
         r=result(with_history(FIXTURES[1],[AUTH,second],declared="7",partial=True))
         self.assertFalse(aggregate_conflicts(r))
 
-    def test_separate_fulfillment_history_not_combined_by_refund_key(self):
-        args=with_history(FIXTURES[2],[AUTH],declared="7")
-        p,e,c,g=args[:4]
-        q=next(q for q in prepare_g3_cohort_review(p,e,c,g)["source_requests"] if q["function"]=="fulfillmentsForOpportunity")
-        rows=args[6][0]["rows"]
-        other=dict(rows[0],id="fixture_ful_other",agreementId="fixture_agreement_other")
-        args[6]=[export(q,[*rows,other])]
-        dep=review_g3_journey_exports(p,e,c,g,args[6],[])["dependent_event_requests"]
-        q2=next(q for q in dep if q["args"][0]=="fixture_ful_other")
-        row2=dict(args[7][0]["rows"][0],id="fixture_other_evt",fulfillmentId="fixture_ful_other",requestKeySha256="f"*64)
-        q1=next(q for q in dep if q["args"][0]=="fixture_ful")
-        args[7]=[export(q1,args[7][0]["rows"]),export(q2,[row2])]
-        r=result(args)
-        self.assertFalse(aggregate_conflicts(r))
-        self.assertEqual(len([t for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY"]),2)
-        self.assertEqual(len(r["journey_review"]["event_reviews"]),2)
+    def test_distinct_fulfillment_keys_share_exact_opportunity_declaration(self):
+        for scope in FIXTURES:
+            for key in (KEY,OTHER):
+                for declared,distinct_agreement,hold in (("7",True,True),("14",True,False),("7",False,False)):
+                    with self.subTest(scope=scope,key=key,declared=declared,distinct_agreement=distinct_agreement):
+                        args=with_history(scope,[AUTH],declared=declared)
+                        p,e,c,g=args[:4]
+                        q=next(q for q in prepare_g3_cohort_review(p,e,c,g)["source_requests"] if q["function"]=="fulfillmentsForOpportunity")
+                        rows=args[6][0]["rows"]
+                        other=dict(rows[0],id="fixture_ful_other",agreementId="fixture_agreement_other" if distinct_agreement else rows[0]["agreementId"])
+                        args[6]=[export(q,[*rows,other])]
+                        dep=review_g3_journey_exports(p,e,c,g,args[6],[])["dependent_event_requests"]
+                        q2=next(q for q in dep if q["args"][0]=="fixture_ful_other")
+                        q1=next(q for q in dep if q["args"][0]=="fixture_ful")
+                        row2=dict(args[7][0]["rows"][0],id="fixture_other_evt",fulfillmentId="fixture_ful_other",requestKeySha256="f"*64,refundKeySha256=key)
+                        args[7]=[export(q1,args[7][0]["rows"]),export(q2,[row2])]
+                        r=result(args)
+                        ts=[t for t in r["review_tasks"] if t["action"]=="RECONCILE_DECLARED_MULTI_FULFILLMENT_REFUND_SCOPE"]
+                        self.assertEqual(bool(ts),hold)
+                        self.assertEqual(r["conditional_comparison"] is None,hold)
+                        self.assertFalse(aggregate_conflicts(r))
+                        self.assertEqual(len([t for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY"]),2)
+                        self.assertEqual(len(r["journey_review"]["event_reviews"]),2)
+                        if hold:
+                            self.assertEqual(ts[0]["scope"]["aggregate_authorization_cents"],1400)
+                            self.assertEqual(len(ts[0]["scope"]["fulfillments"]),2)
+                            self.assertEqual(ts[0]["consumer_unit_ids"],["fixture_a"])
 
     def test_exact_boundaries_and_no_double_count(self):
         for history,declared,paid,hold in (
