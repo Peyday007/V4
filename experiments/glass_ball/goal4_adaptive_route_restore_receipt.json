@@ -1,0 +1,499 @@
+{
+  "observed": {
+    "run": 52072521279,
+    "job": 161010385565,
+    "producer": "wki_061d073349934ca38b33",
+    "bin": "bin_47552bc744ad4b029a76",
+    "packet": "orc_08694634789b4fe28f2a",
+    "source": "df316686af5e309d0e364a48bd1140b64a2abe97",
+    "rows": [
+      {
+        "generation": 2,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 2
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          52256,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2403071Z     2026-12-27T04:45:58.605Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2404542Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":2}"
+      },
+      {
+        "generation": 3,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 3
+        },
+        "category": "HTTP_429",
+        "phase": "standing source discovery",
+        "dimensions": [
+          7542,
+          8000,
+          30000,
+          116
+        ],
+        "line": "2026-12-27T07:03:50.2461873Z     2026-12-27T04:51:56.810Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)",
+        "routeLine": "2026-12-27T07:03:50.2464491Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":3}"
+      },
+      {
+        "generation": 4,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 4
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          52256,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2466571Z     2026-12-27T05:04:25.543Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2468332Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":4}"
+      },
+      {
+        "generation": 5,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "auto/best-coding",
+          "reason": "PREFERRED_COOLING",
+          "leaseGeneration": 5
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          44683,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2469835Z     2026-12-27T05:14:39.030Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2471471Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":5}"
+      },
+      {
+        "generation": 6,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "ALTERNATE_HELD_OR_COOLING",
+          "leaseGeneration": 6
+        },
+        "category": "HTTP_429",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          44683,
+          8000,
+          30000,
+          58
+        ],
+        "line": "2026-12-27T07:03:50.2472892Z     2026-12-27T05:19:07.396Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2522781Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"ALTERNATE_HELD_OR_COOLING\",\"leaseGeneration\":6}"
+      },
+      {
+        "generation": 7,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "auto/best-coding",
+          "reason": "PREFERRED_COOLING",
+          "leaseGeneration": 7
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          57075,
+          8000,
+          30000,
+          30001
+        ],
+        "line": "2026-12-27T07:03:50.2524466Z     2026-12-27T05:33:44.659Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2526465Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":7}"
+      }
+    ]
+  },
+  "red": {
+    "mode": "red",
+    "capSha": "963bf7d2ea3edfc5a77baa6d8eb30a5591bc8114f33127202bf50c7fdc02a511",
+    "workerSha": "d9e70f97496e1e93491d7f2695494e8d783977f93f37048a879f8faf35480e44",
+    "sourceRows": [
+      {
+        "at": "2026-12-27T04:45:58.605Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T04:51:56.810Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)"
+      },
+      {
+        "at": "2026-12-27T05:04:25.543Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:14:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:19:07.396Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:33:44.659Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)"
+      }
+    ],
+    "cases": [
+      {
+        "name": "actual-generations-2-4 cutoff",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "actual-generations-2-6 cutoff",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "actual-first-two only",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "same route success then hold clears",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "expired old failures",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled configured alternate alias",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled transient restore read then retry",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled stop during restore read",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 0,
+        "a": "before-pools",
+        "b": null
+      }
+    ]
+  },
+  "green": {
+    "mode": "green",
+    "capSha": "bcb312535bcef19b050dc1995844d85da5f331e87591e71017cf66dc4581ca88",
+    "workerSha": "d9e70f97496e1e93491d7f2695494e8d783977f93f37048a879f8faf35480e44",
+    "sourceRows": [
+      {
+        "at": "2026-12-27T04:45:58.605Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T04:51:56.810Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)"
+      },
+      {
+        "at": "2026-12-27T05:04:25.543Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:14:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:19:07.396Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:33:44.659Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)"
+      }
+    ],
+    "cases": [
+      {
+        "name": "actual-generations-2-4 cutoff",
+        "first": [
+          true,
+          false
+        ],
+        "second": [
+          true,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "actual-generations-2-6 cutoff",
+        "first": [
+          true,
+          false
+        ],
+        "second": [
+          true,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "actual-first-two only",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "same route success then hold clears",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "expired old failures",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          false,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled configured alternate alias",
+        "first": [
+          false,
+          true
+        ],
+        "second": [
+          false,
+          true
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled transient restore read then retry",
+        "first": [
+          false,
+          false
+        ],
+        "second": [
+          true,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 2,
+        "a": "before-pools",
+        "b": "before-pools"
+      },
+      {
+        "name": "controlled stop during restore read",
+        "first": [
+          true,
+          false
+        ],
+        "second": [
+          true,
+          false
+        ],
+        "later": [
+          false,
+          false
+        ],
+        "reads": 1,
+        "a": null,
+        "b": "before-pools"
+      }
+    ]
+  },
+  "scope": "Actual six recorded same-item release rows; controlled historical startup cutoffs, other route events are not known, synthetic success/alias/db-retry/stop controls. Not a production restore trace or a full V5 integration test."
+}

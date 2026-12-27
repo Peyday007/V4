@@ -1,0 +1,74 @@
+diff --git a/server/services/freeLane/capacity.ts b/server/services/freeLane/capacity.ts
+index f5d5185..a15589d 100644
+--- a/server/services/freeLane/capacity.ts
++++ b/server/services/freeLane/capacity.ts
+@@ -46,6 +46,7 @@ import {
+   closeFiledFreeLaneBins,
+   coolingForEveryModel,
+   ensureFreeWorkers,
++  restoreRouteHealth,
+   takeOne,
+   discoverCandidates,
+   freeLaneSkips,
+@@ -831,6 +832,15 @@ async function runControlStep(gen: number): Promise<ControlReading | null> {
+     if (gen !== generation) return null;
+     workersCache = workers;
+   }
++  // The adaptive production pool calls takeOne directly, not freeLaneTick.
++  // Restore the existing durable route breaker before opening any slots.
++  // Include configured alternate/fallback labels: their actual outcomes may
++  // be recorded under a different route than the worker's slot.
++  await restoreRouteHealth([...new Set([
++    ...workersCache.map((worker) => worker.model),
++    ...[config.alternateModel, config.fallbackModel].filter((model): model is string => Boolean(model)),
++  ])]);
++  if (gen !== generation) return null;
+   const persisted = new Map((await readCapacity()).map((r) => [r.model, r]));
+   // A step still awaiting the database when the lane stopped (a deploy's shutdown, a restart) would otherwise
+   // re-create the pools `stopAdaptivePool` cleared, from the previous run's saved row, and the next start — which
+diff --git a/tests/freeLaneCapacity.test.ts b/tests/freeLaneCapacity.test.ts
+index 32ef694..21f1e90 100644
+--- a/tests/freeLaneCapacity.test.ts
++++ b/tests/freeLaneCapacity.test.ts
+@@ -27,6 +27,7 @@ import {
+   freeLaneSpareSurfaces,
+ } from '../server/services/freeLane/capacity.ts';
+ import { recordBinEvent } from '../server/repos/bins.ts';
++import { resetRouteHealth, routeHold } from '../server/services/freeLane/worker.ts';
+ import type { Completer, LaneConfig } from '../server/services/cheap/lane.ts';
+ import type { SourceFetch } from '../server/services/sources/fetchForWorker.ts';
+ 
+@@ -201,6 +202,33 @@ describe('the adaptive pool on a real queue', () => {
+   }, 60_000);
+ });
+ 
++describe('adaptive pool restart restores recorded provider holds', () => {
++  it('reads the actual route failures before its slots claim, without holding an unrelated route', async () => {
++    resetRouteHealth();
++    const preferred = 'groq/openai/gpt-oss-120b';
++    const alternate = 'auto/best-coding';
++    const failures = [
++      'The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)',
++      'cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)',
++      'The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)',
++    ];
++    try {
++      for (const failure of failures) await recordBinEvent({
++        eventType: 'FREE_LANE_ITEM', workloadClass: 'RESEARCH_FRAGMENT',
++        outcome: 'RELEASED_TRANSIENT', reason: `model ${preferred}: model call failed [provider availability]: ${failure}`,
++      });
++      startAdaptivePool({ config: { ...CONFIG, models: [preferred, alternate] }, completer, fetchSource,
++        search: async () => [], pressure: () => calm, grants: async () => [], poolMax: null }, 60_000);
++      await controlStep();
++      expect(routeHold(preferred)).toContain('provider availability');
++      expect(routeHold(alternate)).toBeNull();
++    } finally {
++      stopAdaptivePool();
++      resetRouteHealth();
++    }
++  });
++});
++
+ describe('the startup hold caps open slots and never erases what the lane learned', () => {
+   async function stepAfterStart(startedAt: number): Promise<void> {
+     const before = lastControlReading();
