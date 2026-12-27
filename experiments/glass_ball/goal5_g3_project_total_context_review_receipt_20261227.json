@@ -1,0 +1,102 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "additional_independently_replayed_controls": [
+    "native safe integer sum overflow held",
+    "early scoped capture with later occurrence before cutoff included in native raw total despite retained source flag",
+    "consolidated contradiction holds conditional comparison while nested supplied-record arithmetic survives",
+    "legacy/no-identity and wrong exact scope/revision/hash/currency/time rejected",
+    "CLI/direct parity including absent optional export"
+  ],
+  "cases": [
+    {
+      "actual_raw_difference_cents": 75,
+      "actual_status": "PROJECT_RESIDUAL_SCOPE_RECONCILIATION_REQUIRED",
+      "aggregate_intake_supported": true,
+      "fixture": "residual_raw_cost",
+      "manual_expected_raw_difference_cents": 75,
+      "manual_expected_status": "PROJECT_RESIDUAL_SCOPE_RECONCILIATION_REQUIRED",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    },
+    {
+      "actual_raw_difference_cents": -50,
+      "actual_status": "PROJECT_TOTAL_BELOW_SCOPED_RAW_CONTEXT",
+      "aggregate_intake_supported": true,
+      "fixture": "complete_contradiction",
+      "manual_expected_raw_difference_cents": -50,
+      "manual_expected_status": "PROJECT_TOTAL_BELOW_SCOPED_RAW_CONTEXT",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    },
+    {
+      "actual_raw_difference_cents": null,
+      "actual_status": "PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT",
+      "aggregate_intake_supported": true,
+      "fixture": "partial_context",
+      "manual_expected_raw_difference_cents": null,
+      "manual_expected_status": "PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    },
+    {
+      "actual_raw_difference_cents": null,
+      "actual_status": "PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT",
+      "aggregate_intake_supported": true,
+      "fixture": "capture_before_cutoff",
+      "manual_expected_raw_difference_cents": null,
+      "manual_expected_status": "PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    },
+    {
+      "actual_raw_difference_cents": null,
+      "actual_status": "PROJECT_KIND_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED",
+      "aggregate_intake_supported": true,
+      "fixture": "missing_commitment_kind",
+      "manual_expected_raw_difference_cents": null,
+      "manual_expected_status": "PROJECT_KIND_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    },
+    {
+      "actual_raw_difference_cents": 0,
+      "actual_status": "RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS",
+      "aggregate_intake_supported": true,
+      "fixture": "matching_raw_total_not_closure",
+      "manual_expected_raw_difference_cents": 0,
+      "manual_expected_status": "RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS",
+      "manual_match": true,
+      "no_authority": true,
+      "parent_aggregate_intake_supported": false,
+      "raw_row_count": 3,
+      "source_request_count": 7
+    }
+  ],
+  "competent_manual_cases": 6,
+  "current_exact_cases": 6,
+  "evidence_class": "CONTROLLED_SYNTHETIC_FIXTURES_ONLY",
+  "execution_authorized": false,
+  "external_reads": 0,
+  "limitation": "Controlled supplied aggregate arithmetic and routing only, not actual receipts, project cost completeness, cash allocation, independently proven real improvement or actual commercial result.",
+  "parent": "793e28657185efafa66edec0b7592d68bd5208f1",
+  "parent_exact_cases": 0,
+  "protocol": "goal5_g3_project_total_context_review_receipt_v1",
+  "source_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf"
+}

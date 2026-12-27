@@ -565,7 +565,71 @@ def _project_cost_owner_coverage(plan):
         unattributed_or_shared_scope_reconciliation_required=True,historical_owner_archive_required=True)
     return dict(result,status=status)
 
-def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records):
+def _review_project_cost_total(plan,coverage,money,export):
+    """Reconcile the exact supplied native project aggregate as raw context.
+
+    No original receipt is authenticated. The project total includes other
+    opportunities and unattributed rows; differences are scope questions,
+    never automatically attributable costs or released obligations.
+    """
+    from execution_intelligence import _time
+    q=coverage["project_total_request"]
+    _fields(export,("request_id","source_revision","source_blob","project_id","currency","cutoff","captured_at",
+        "claimed_complete_as_of","totals_by_kind","export_fingerprint"))
+    totals=export["totals_by_kind"]
+    if (q is None or export["request_id"]!=q["request_id"] or export["source_revision"]!=q["revision"]
+        or export["source_blob"]!=q["blob"] or export["project_id"]!=q["project_id"]
+        or export["currency"]!=q["currency"] or export["cutoff"]!=q["cutoff"]
+        or export["export_fingerprint"]!=_fingerprint({k:v for k,v in export.items() if k!="export_fingerprint"})
+        or type(export["claimed_complete_as_of"]) is not bool or not isinstance(totals,dict)
+        or any(k not in KINDS or type(v) is not int or not 0<=v<=2**53-1 for k,v in totals.items())):
+        raise ValueError("exact inspected project aggregate request and safe cents required")
+    captured=_time(export["captured_at"]);cutoff=_time(plan["cutoff"])
+    complete=export["claimed_complete_as_of"] and captured>=cutoff
+    raw_kinds=("COST","UNPAID_COMMITMENT","COMMITMENT_PAID","COMMITMENT_RELEASED")
+    included=defaultdict(list);excluded=defaultdict(list)
+    # Native project totalsByKind(asOf) selects by occurrence AND recording,
+    # not source admission or unit allocation. Compare raw rows by the same
+    # time criterion; preserve late/held context without backfilling cutoff.
+    # EVENT_AFTER_CAPTURE alone is not a native as-of exclusion: a row
+    # recorded before its occurrence still appears in a later raw cutoff
+    # total if both timestamps are <= cutoff. Preserve that row flag for
+    # independent review without silently changing the native comparison.
+    late_flags={"EVENT_AFTER_CUTOFF","LATE_RECORDED_CORRECTION_REVIEW"}
+    for r in money["row_reviews"]:
+        if r["kind"] in raw_kinds:
+            (excluded if late_flags.intersection(r["flags"]) else included)[r["kind"]].append(r)
+    checks={};contradiction=False
+    for kind in raw_kinds:
+        visible=included[kind];raw=sum(r["amount_cents"] for r in visible)
+        total=totals.get(kind);difference=None
+        if total is None:status="PROJECT_KIND_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED"
+        elif not complete:status="PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT"
+        elif raw>2**53-1:status="SCOPED_RAW_SUM_OUTSIDE_NATIVE_SAFE_RANGE"
+        else:
+            difference=total-raw
+            if difference<0:status="PROJECT_TOTAL_BELOW_SCOPED_RAW_CONTEXT";contradiction=True
+            elif difference>0:status="PROJECT_RESIDUAL_SCOPE_RECONCILIATION_REQUIRED"
+            else:status="RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS"
+        checks[kind]=dict(status=status,project_total_cents=total,scoped_at_cutoff_raw_cents=raw,
+            scoped_at_cutoff_row_ids=[r["row_id"] for r in visible],
+            excluded_late_row_ids=[r["row_id"] for r in excluded[kind]],
+            unreconciled_project_minus_scoped_cents=difference)
+    out=dict(protocol="goal5_g3_project_cost_total_review_v1",design_fingerprint=plan["design_fingerprint"],
+        source_request_id=q["request_id"],source_revision=q["revision"],export_fingerprint=export["export_fingerprint"],
+        project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],captured_at=export["captured_at"],
+        source_status="COMPLETE_PROJECT_AS_OF_ASSERTED_UNAUTHENTICATED" if complete else "PARTIAL_OR_EARLY_PROJECT_TOTAL_CONTEXT",
+        supplied_totals_by_kind=totals,kind_reviews=checks,asserted_context_contradiction=contradiction,
+        mapped_unit_ids=coverage["mapped_unit_ids"],unmapped_unit_ids=coverage["unmapped_unit_ids"],
+        unit_allocations_proven=False,unit_cost_completeness_proven=False,actual_receipts_authenticated=False,
+        execution_authorized=False,limitation="Raw scoped rows and project aggregate are supplied context only. "
+        "A residual may be unrelated or unallocated; missing kinds are unknown, equal totals do not close costs, "
+        "and raw commitment kinds are not incurred/net cash. G3 owner must verify history and allocate once.")
+    return dict(out,project_total_review_fingerprint=_fingerprint(out))
+
+
+def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
+                              *,project_total_export=None):
     """One replayable review packet for G3; no real authority or new reader."""
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations)
@@ -773,8 +837,20 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=unit["unit_id"],
             requirements=[r["requirement"] for r in unit["requirements"]]),[unit["unit_id"]],
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
+    coverage=_project_cost_owner_coverage(plan)
+    total_review=None
+    if project_total_export is not None:
+        total_review=_review_project_cost_total(plan,coverage,money,project_total_export)
+        contradictions=contradictions or total_review["asserted_context_contradiction"]
+        for kind,check in total_review["kind_reviews"].items():
+            if check["status"]!="RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS":
+                task("REVIEW_G3_PROJECT_TOTAL_SCOPE",dict(kind=kind,status=check["status"],
+                    project_total_review_fingerprint=total_review["project_total_review_fingerprint"]),
+                    [u["unit_id"] for u in plan["units"]],
+                    "Review exact supplied aggregate and raw scoped row context with G3; differences are unresolved "
+                    "project scope, never automatic incurred cost or cleared cash.")
     task("RECONCILE_PROJECT_SHARED_COSTS",dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],
-        owner_coverage=_project_cost_owner_coverage(plan)),[u["unit_id"] for u in plan["units"]],
+        owner_coverage=coverage),[u["unit_id"] for u in plan["units"]],
         "Independently reconcile project-wide/unattributed cost and commitment scope, including non-sales and failures. "
         "Project totals are not eligible-unit allocations; a bounded row sample or scoped commitment projection "
         "cannot establish complete historical costs. Allocate each actual relevant amount once, preserve unknowns, "
@@ -790,4 +866,5 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
     if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
+    if total_review is not None:out["project_cost_total_review"]=total_review
     return dict(out,cohort_evidence_review_fingerprint=_fingerprint(out))
