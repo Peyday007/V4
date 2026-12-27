@@ -1,0 +1,177 @@
+diff --git a/scripts/admin.ts b/scripts/admin.ts
+index b76635412059836a6c28c1647446655d47cbb561..087c5d61f1ba158ad5c17e6d15284fa643ed87e7 100644
+--- a/scripts/admin.ts
++++ b/scripts/admin.ts
+@@ -62,8 +62,8 @@
+  *   npm run admin -- cash seed-industry <project> "<subject name>" --admin someone@example.com
+  *   npm run admin -- cash constraints <project> ["<additions, empty clears>"] --admin someone@example.com
+  */
+-import { fragmentYieldByKind, freeLaneReading, freeLaneThroughput } from '../server/services/freeLane/coverage.ts';
+-import { freeLaneTick } from '../server/services/freeLane/worker.ts';
++import { fragmentYieldByKind, freeLaneReading, freeLaneThroughput, readScopedFitness } from '../server/services/freeLane/coverage.ts';
++import { FREE_LANE_WORK_TYPES, freeLaneTick, type FreeLaneWorkType } from '../server/services/freeLane/worker.ts';
+ import { accessWindow, compareReaders, failedUrlSample, laneWindow } from '../server/services/sources/accessReport.ts';
+ import { binPurposeReading, brainOnlyReading, setBrainOnlyMode } from '../server/services/bins/brainOnly.ts';
+ import { ARCHITECTURE_LAYER, ARCHITECTURE_SLUG } from '../server/services/capability/ingest.ts';
+@@ -480,7 +480,7 @@ const HELP = `Usage: npm run admin -- <area> <command> [...] [--admin someone@ex
+   deadline  history | plan --text-b64 <json> | record --text-b64 <json>   (§113: measured estimates, staffing, learning)
+   intent    show | demonstrate <planning goal> [research goal] | resume <planning goal> [research goal]   (§128)
+   execution demonstrate   (a lease-recovery drill in a TECHNICAL scope, synthetic, zero spend; consumption and recovery readings)
+-  free-lane show | run [ticks]             (free models do the displaced research, §85)
++  free-lane show [fitness <work type>] | run [ticks]  (free models do the displaced research, §85)
+   sources   show [hours] | compare [n]     (how research reads public pages, and what each route recovered)
+   capacity  show | adopt <user|email> <trig_…>
+   factory   invite <project> <user|email>
+@@ -1490,6 +1490,17 @@ async function main(): Promise<void> {
+      * one tick now through the same path the loop takes.
+      */
+     case 'free-lane show': {
++      if (rest.length > 0) {
++        const [mode, workType] = rest;
++        if (rest.length !== 2 || mode !== 'fitness' || !FREE_LANE_WORK_TYPES.includes(workType as FreeLaneWorkType)) {
++          throw new Error('Expected free-lane show fitness <work type>.');
++        }
++        const pairs = await readScopedFitness(workType as FreeLaneWorkType);
++        console.log(`  historical fitness ${workType}: judged-answer bar (latest ten per actual model, within 24h); NOT live route holds or alias decisions`);
++        console.log(`  observed pairs    ${pairs.length}; absent pairs UNKNOWN (no judged answers in this read)`);
++        for (const pair of pairs) console.log(`  fitness pair      ${JSON.stringify(pair)}`);
++        break;
++      }
+       const reading = await freeLaneReading();
+       const c = reading.coverage;
+       console.log(`  configured        ${c.configured ? `yes (${c.models} model(s))` : 'no'}`);
+diff --git a/server/services/freeLane/coverage.ts b/server/services/freeLane/coverage.ts
+index b96b1a4817bcb0e8e06ecc5985c4a97e82e0b39e..7d3bc1b373f3734317d7cc854c25c05f4b7a196a 100644
+--- a/server/services/freeLane/coverage.ts
++++ b/server/services/freeLane/coverage.ts
+@@ -23,7 +23,7 @@ import { laneConfig } from '../cheap/lane.ts';
+ import { recordBinEvent } from '../../repos/bins.ts';
+ import { redactCredentials } from '../effects/failureDetail.ts';
+ import { failureClass } from '../goals/researchYield.ts';
+-import { FREE_LANE_WORK_TYPES, answerRows, answerTally, hostClass, isFailing, routeHold } from './worker.ts';
++import { FREE_LANE_WORK_TYPES, answerRows, answerTally, hostClass, isFailing, routeHold, type FreeLaneWorkType } from './worker.ts';
+ import { readStageCapacity, recordedCause, stageCapacityLines, type RecordedStageCapacity } from './stageCapacity.ts';
+ 
+ export interface LaneCoverage {
+@@ -289,6 +289,34 @@ export function modelOutputIncidents(input: {
+   return out;
+ }
+ 
++/** Historical judged-answer bar only; not a reconstruction of live route holds or aliases. */
++export function scopedFitnessPairs(rows: Parameters<typeof answerTally>[0], workType: FreeLaneWorkType) {
++  if (rows.some((row) => row.work_type !== workType)) throw new Error('Fitness report received an out-of-scope work type.');
++  const suffix = `|${workType}`;
++  return [...answerTally(rows)].filter(([, e]) => e.ok + e.bad > 0).map(([key, e]) => {
++    const reasons = new Map<string, number>();
++    for (const [reason, n] of e.reasons) {
++      // Keep the observed zero-character failure distinct from malformed nonempty output.
++      const detail = reason.replace(/^model [^:]+:\s*/, '');
++      const label = /^no JSON in a 0-character reply(?:[:.]|$)/i.test(detail) ? 'EMPTY_JSON_REPLY'
++        : /^no JSON in a [1-9]\d*-character reply(?:[:.]|$)/i.test(detail) ? 'NONEMPTY_JSON_REPLY'
++        : redactCredentials(failureClass(redactCredentials(reason)));
++      reasons.set(label, (reasons.get(label) ?? 0) + n);
++    }
++    return {
++      model: redactCredentials(key.slice(0, -suffix.length)), workType,
++      accepted: e.ok, rejected: e.bad, failsAnswerBar: isFailing(e),
++      reasons: [...reasons].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5)
++        .map(([reason, n]) => ({ reason, n })),
++    };
++  }).sort((a, b) => a.model.localeCompare(b.model));
++}
++
++/** One scoped query; no lifetime counts, route probes, cache resets or model calls. */
++export async function readScopedFitness(workType: FreeLaneWorkType, now = Date.now()) {
++  return scopedFitnessPairs(await answerRows(now, workType), workType);
++}
++
+ /** The incidents true now, from the lane's rows and this process's route holds. */
+ export async function readModelOutput(options: { now?: Date; models?: readonly string[] } = {}): Promise<ModelOutputIncident[]> {
+   const now = options.now ?? new Date();
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index 108add90f7503c7b26a0dc8cd3195225ef645a04..56b7a8163cc04c25e6f0aa808c368250c2445c43 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -3075,13 +3075,13 @@ export async function unfitNow(models: readonly string[], now = Date.now(), fall
+  * does now, and `pairProbeDue` gives a held pair the answers to show it.
+  * Answers that are not the model's own (`notTheAnswer`) do not use up the window.
+  */
+-export async function answerRows(now = Date.now()): Promise<{ model: string; reason: string | null; work_type: string; outcome: string; n: number | string }[]> {
++export async function answerRows(now = Date.now(), workType?: FreeLaneWorkType): Promise<{ model: string; reason: string | null; work_type: string; outcome: string; n: number | string }[]> {
+   const rows = await getDb().all<{ reason: string | null; work_type: string; outcome: string; measures: string | null }>(
+     `SELECT e.reason, w.work_type, e.outcome, e.measures FROM bin_events e
+        JOIN work_items w ON w.id = e.work_item_id
+-      WHERE e.event_type = 'FREE_LANE_ITEM' AND e.at >= ?
++      WHERE e.event_type = 'FREE_LANE_ITEM' AND e.at >= ?${workType === undefined ? '' : ' AND w.work_type = ?'}
+       ORDER BY e.at DESC`,
+-    [new Date(now - 86_400_000).toISOString()],
++    workType === undefined ? [new Date(now - 86_400_000).toISOString()] : [new Date(now - 86_400_000).toISOString(), workType],
+   );
+   return recentAnswers(rows.map(attributeAnswer));
+ }
+diff --git a/tests/freeLaneScopedFitness.test.ts b/tests/freeLaneScopedFitness.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f14c0e657240af809bf41e8f7172b3ed7205bcbd
+--- /dev/null
++++ b/tests/freeLaneScopedFitness.test.ts
+@@ -0,0 +1,60 @@
++import { describe, expect, it, vi } from 'vitest';
++import * as database from '../server/db/database.ts';
++import { answerRows, attributeAnswer, recentAnswers } from '../server/services/freeLane/worker.ts';
++import { readScopedFitness, scopedFitnessPairs } from '../server/services/freeLane/coverage.ts';
++
++const workType = 'RESEARCH_VERIFY' as const;
++const groq = 'groq/openai/gpt-oss-120b';
++const now = Date.parse('2026-12-27T11:49:01Z');
++const row = (reason: string, outcome = 'FAILED_RETRYABLE', type: string = workType, measures: string | null = null) => ({ reason, outcome, work_type: type, measures });
++const empty = `model ${groq}: no JSON in a 0-character reply: empty`;
++const malformed = `model ${groq}: no JSON in a 17-character reply: invalid`;
++// Synthetic controlled mixture, not a claim about the production verifier's answers.
++const history = [
++  row(empty, 'RELEASED_TRANSIENT'), row(`model ${groq}: model call failed: HTTP 429`),
++  ...Array.from({ length: 5 }, () => row(empty)),
++  ...Array.from({ length: 4 }, () => row(malformed)),
++  row(`model runpod/openai/gpt-oss-120b: submitted`, 'SUBMITTED', workType, JSON.stringify({ servedBy: [groq] })),
++  row(`model ${groq}: submitted`, 'SUBMITTED'), // outside latest ten judged
++  row(`model ${groq}: submitted`, 'SUBMITTED', 'RESEARCH_FRAGMENT'),
++];
++
++describe('bounded free-lane fitness report', () => {
++  it('preserves recent judged limits, fallback attribution and actual failure classes', () => {
++    const grouped = recentAnswers(history.map(attributeAnswer));
++    const scoped = recentAnswers(history.filter((r) => r.work_type === workType).map(attributeAnswer));
++    expect(scoped).toEqual(grouped.filter((r) => r.work_type === workType));
++    expect(scopedFitnessPairs(scoped, workType)).toEqual([{ model: groq, workType, accepted: 1, rejected: 9, failsAnswerBar: true, reasons: [{ reason: 'EMPTY_JSON_REPLY', n: 5 }, { reason: 'NONEMPTY_JSON_REPLY', n: 4 }] }]);
++  });
++  it('keeps absent/technical-only pairs unknown and refuses cross-scope data', () => {
++    expect(scopedFitnessPairs([], workType)).toEqual([]);
++    expect(scopedFitnessPairs(recentAnswers([history[0]!, history[1]!]), workType)).toEqual([]);
++    expect(() => scopedFitnessPairs(recentAnswers([history.at(-1)!]), workType)).toThrow(/out-of-scope/);
++  });
++  it('preserves an observed passing pair and never asserts its live route state', () => {
++    const pair = scopedFitnessPairs(recentAnswers([row(`model ${groq}: submitted`, 'SUBMITTED')]), workType)[0];
++    expect(pair).toEqual({ model: groq, workType, accepted: 1, rejected: 0, failsAnswerBar: false, reasons: [] });
++  });
++  it('does not turn a quoted reply phrase into a zero-character failure', () => {
++    const quoted = row(`model ${groq}: refused response quoting no JSON in a 0-character reply: empty`);
++    const pair = scopedFitnessPairs(recentAnswers([quoted]), workType)[0];
++    expect(pair?.reasons[0]?.reason).not.toBe('EMPTY_JSON_REPLY');
++  });
++  it('reads one scoped query, does not filter raw slot name, preserves unscoped call', async () => {
++    const all = vi.fn(async (sql: string, params: readonly unknown[]) => params.length === 2 ? history.filter((r) => r.work_type === params[1]) : history);
++    const mock = vi.spyOn(database, 'getDb').mockReturnValue({ all } as unknown as ReturnType<typeof database.getDb>);
++    try {
++      const pairs = await readScopedFitness(workType, now);
++      expect(pairs[0]?.rejected).toBe(9);
++      expect(all).toHaveBeenCalledTimes(1);
++      expect(all.mock.calls[0]?.[0]).toContain('AND w.work_type = ?');
++      expect(all.mock.calls[0]?.[0]).not.toContain('COUNT(DISTINCT');
++      expect(all.mock.calls[0]?.[0]).not.toMatch(/WHERE[^]*e\.reason\s*=/);
++      expect(all.mock.calls[0]?.[1]).toEqual([new Date(now - 86_400_000).toISOString(), workType]);
++      const full = await answerRows(now);
++      expect(full.some((r) => r.work_type === 'RESEARCH_FRAGMENT')).toBe(true);
++      expect(all.mock.calls[1]?.[0]).not.toContain('AND w.work_type = ?');
++      expect(all.mock.calls[1]?.[1]).toEqual([new Date(now - 86_400_000).toISOString()]);
++    } finally { mock.mockRestore(); }
++  });
++});
