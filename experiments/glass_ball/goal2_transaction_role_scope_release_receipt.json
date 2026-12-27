@@ -1,0 +1,106 @@
+{
+  "protocol": "goal2_transaction_role_scope_release_receipt_v1",
+  "time_utc": "2026-12-27T17:58:50Z",
+  "prior_goal2_head": "73e245311fdfbc9671bdbcca16b996f7496f7b29",
+  "prior_tree": "dd34fce82c63748c3130bef9600ba86223bada75",
+  "prior_checkpoint_blob": "1ad3a94de34c75b804ac492f6dd87814b17f8a4a",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal4_head": "eee114d3f0414a358068e678e6c9d8c0deacd361",
+  "v5_canonical": "cb96ff92691d0543fe66cae38b7d38a654835fad",
+  "v5_native_observation": {
+    "run": 52141850487,
+    "job": 161243878033,
+    "artifact": 17989703146,
+    "artifact_sha256_reported_by_supervisor": "53acfbe06cb9063d85df2794fe139cbaad081764fbcba03b9884287b45499875",
+    "actual_logs_read": true,
+    "serving_revision": "f17ecc7d69f1215dd53883c907fd37f714cbb5b4",
+    "observed_utc": "2026-12-27T17:31:48Z",
+    "round": "irn_b2c40941c14d429fa3f9",
+    "round_state": "HARVESTED",
+    "round_number": 1,
+    "candidate": "rcn_62b5b51f7d1947ba84b6",
+    "mission": "rms_665696285dd0486985e0",
+    "packet": "orc_08694634789b4fe28f2a",
+    "packet_state": "COMPLETE_WITH_GAPS",
+    "eligible": false,
+    "grant_cap": 1,
+    "grant_live": 0,
+    "distinct_successor_observed": false,
+    "previous_goal2_packet": {
+      "run": 52140525183,
+      "stored": 6,
+      "accepted": 0,
+      "claimable": 0,
+      "disposition": "REDO"
+    },
+    "current_deploy": {
+      "run": 52145681844,
+      "status": "in_progress"
+    },
+    "source": "https://github.com/Peyday007/V5/actions/runs/52141850487",
+    "supervisor_handoff": "https://github.com/Peyday007/V5/issues/2024#issuecomment-8126296808"
+  },
+  "failure_register": [
+    {
+      "id": "G2-ROLE-CASH-CLOCK-13",
+      "causal_defect": "Typed exact role lines were parsed and byte bound but mode-specific unmapped vendor cash legs were silently omitted from gross/clock reconciliation. Existing role chronology did not compare booking with supplier commitment or operator-funded advance, nor batch deposit with commitment.",
+      "actual_negative": "Historical Neighbor Card aggregate exact bytes, 1294 sends/19 bounce/13 replies/448 campaign leads, SHA256 b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45; cannot be used to manufacture role events.",
+      "controlled_failing_case": "Fully bound controlled one-off route including one additional $2000 VENDOR_ADVANCE, VENDOR_EXPENSE or DIRECT_VENDOR_PAYMENT separately. Parent accepted gross and role comparisons and created whole request/task for 3/3; no actual authority. Additional controlled supplier commitment before booking, batch commitment before deposit, payer advance before booking and recurring scope. New guard holds, doesn't double-post or invent cost.",
+      "red": {
+        "methods": 6,
+        "subcase_failures": 7,
+        "sha256": "2801b483cd1e775824f892847420a8895cc551c323564c9b6d9ec86d78f9722a"
+      },
+      "focused": {
+        "tests": 36,
+        "passed": 36,
+        "duration_seconds": 7.891,
+        "sha256": "61056b1a0e5c0e83fd767bb974439f5b4065efb85364906b1da0e29eb14e937b"
+      },
+      "full": {
+        "tests": 966,
+        "passed": 966,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0,
+        "duration_seconds": 108.815,
+        "sha256": "b079bdbc60c1178d40189992066319a0e2b19c5ac913d88329c7479e7844128b"
+      },
+      "result": "All three unmodeled vendor cases blocked at both deterministic role-clock and gross role comparison; no whole request/task, plan or execution. Legitimate typed payer route same-day control and prior actual-negative byte comparisons retained.",
+      "status": "fixed isolated branch, proposed release only",
+      "next_action": "G1/supervisor governed integration of exact 126-path proposal; await actual distinct accepted GB2 packet, independent review, and actual source-bound planning. Never treat the old HARVESTED REDO as a qualified packet."
+    }
+  ],
+  "projection": {
+    "source_data_files": 209,
+    "release_paths": 126,
+    "addendum_blob": "a6351b0283647806f408b43c4cbcb7bf716b3064",
+    "addendum_sha256": "c84d4af899d5a01b049ad445783e8263817b7930068772cc8cd094c665734b4b",
+    "runner_blob": "0ba4a12c0e2107470b7443b11a818059ac825624",
+    "runner_sha256": "7fdb7a4653af87f5c3e1338e2cdc9b976a3ea4e4aa3bd8e0cbb99b6156fded97",
+    "projection_result_sha256": "d2d562627accd4c9cb81efa0a891682bbd3522eb07c8cd2493ac5c74cac16f70",
+    "source_prior_blob": "b59b2564cb838e323296594c9560f0cc0bd6379a",
+    "source_new_blob": "51df9d1f557ae72e4104c524231cf980ce6f7aad",
+    "test_new_blob": "ca839688f46f90e859b708f86c6058cc5f89268b",
+    "actual_negative_pairs": [
+      [
+        "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      ],
+      [
+        "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      ],
+      [
+        "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      ]
+    ],
+    "all_exact_prior_equal": true
+  },
+  "limitations": [
+    "Controlled role rows and reviewer claims are not real transactions, independent review, or evidence of commercial qualification.",
+    "Only separate declared cash leg scope/chronology; does not authenticate origin, actual cost, or intraday dates; distinct roles require mapped model rather than double-posting.",
+    "No deployment, hosted inference, new spend, real markets, branch protection or other workstream writes. Actual accepted packet and native independent review required."
+  ]
+}

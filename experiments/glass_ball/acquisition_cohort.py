@@ -662,6 +662,23 @@ def _cash_role_hold():
                 batch_unit_dispositions=[])
 
 
+def unmapped_transaction_roles(mode,group):
+    """A known role is not necessarily mapped by the current cash model.
+
+    Vendor legs have distinct payer-route semantics. Other models may already
+    include vendor costs in a unit term, but there is no typed role-to-cost
+    mapping here; neither silently ignore nor add the leg a second time.
+    Batch-specific cancellation likewise cannot be projected into another
+    transaction model. An independent translation/reconstruction is required.
+    """
+    foreign=set()
+    if mode!='payer_route_one_off':
+        foreign.update({'VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT','VENDOR_EXPENSE','DIRECT_VENDOR_PAYMENT'})
+    if mode!='joint_batch':
+        foreign.update({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'})
+    return sorted(foreign & group.keys())
+
+
 def compare_declared_gross_roles(groups,scope):
     """Conditional gross-unit comparisons ONLY after exact typed line matching.
 
@@ -695,6 +712,8 @@ def compare_declared_gross_roles(groups,scope):
                                 expected_gross=format(expected,'f'),declared_gross=format(observed,'f'),
                                 discrepancy=different))
             if different:issue('GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:'+role)
+        unmapped=unmapped_transaction_roles(mode,g)
+        for role in unmapped:issue('UNMODELED_TRANSACTION_ROLE:'+role)
         cancelled=bool(cancellations&g.keys())
         if 'PAID_ORDER' not in g:need('PAID_ORDER')
         if mode=='joint_batch':
@@ -722,7 +741,7 @@ def compare_declared_gross_roles(groups,scope):
             if len(cancellations&g.keys())>1:issue('CONFLICTING_CANCELLATION_ROLES')
             if not payout and not refund:need('REFUND' if cancelled else 'BATCH_PAYOUT')
             disposition=('CONFLICTING_RELEASE_AND_REFUND_HOLD' if payout and (cancelled or refund) else
-                         'AMOUNT_OR_ORDER_UNRESOLVED' if len(issues)>before_issues or len(missing)>before_missing else
+                         'AMOUNT_OR_ORDER_UNRESOLVED' if unmapped or len(issues)>before_issues or len(missing)>before_missing else
                          'PAYOUT_RELEASE_OF_SAME_DECLARED_DEPOSIT_ONLY' if payout and dep else
                          'REFUND_OF_SAME_DECLARED_DEPOSIT_ONLY' if refund and dep else
                          'RESTRICTED_OR_UNRESOLVED_DEPOSIT_HOLD')
@@ -857,6 +876,17 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             if 'ACCEPTANCE' not in g and not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
                 missing.append(dict(transaction_id=key[1],stage='ACCEPTANCE'))
             order(g,'BOOKING','PAID_ORDER');order(g,'SUPPLIER_COMMITMENT','ACCEPTANCE')
+            # These models reserve the supplier obligation at booking (or
+            # at the funded batch cutoff). A supplier commitment before the
+            # declared order/deposit cannot be reconciled to that cash clock.
+            # The event may be real; hold for a different/translated plan,
+            # rather than treating it as an invented expense or ignoring it.
+            order(g,'BOOKING','SUPPLIER_COMMITMENT')
+            for role in unmapped_transaction_roles(mode,g):
+                issues.append('UNMODELED_TRANSACTION_ROLE:'+role)
+            if mode=='joint_batch':order(g,'RESTRICTED_DEPOSIT','SUPPLIER_COMMITMENT')
+            if mode=='payer_route_one_off':
+                order(g,'BOOKING','VENDOR_ADVANCE');order(g,'BOOKING','VENDOR_EXPENSE')
             if mode=='one_off':
                 if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
                     return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
