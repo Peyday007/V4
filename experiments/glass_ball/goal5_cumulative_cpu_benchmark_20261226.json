@@ -1,0 +1,157 @@
+{
+  "current_blobs": {
+    "execution_workbench_continuation.py": "9eb2158947adf7ef5d472391f2d67e6e0c32a5c0",
+    "execution_workbench_gb1.py": "ecd2e1e196b215b6142de91a3c049203ce6d77af",
+    "execution_workbench_gb1_resolution.py": "731b9d2f0ab79d14d46582a74688890dde3e97b5",
+    "execution_workbench_priority_round.py": "32b4d318aba6a230d7d7ce434860b1b1e429960c",
+    "execution_workbench_tools.py": "c5da15e3b5f0d96b83696a4f0c34a3012b49f9ce"
+  },
+  "fixture_count": 211,
+  "limitation": "Offline fixture replay, including fixture setup and call-count instrumentation; no network, model or market throughput measured.",
+  "medians": {
+    "current": {
+      "cpu_seconds": 2.4725833340000003,
+      "wall_seconds": 2.5004297720006434
+    },
+    "parent": {
+      "cpu_seconds": 2.952378867,
+      "wall_seconds": 3.0108217439992586
+    }
+  },
+  "original_blobs": {
+    "execution_workbench_continuation.py": "efdcf031073da0a9eb90e37b5c07398fd42ce597",
+    "execution_workbench_gb1.py": "353eab3669207c797281378642c1d142a79a65cb",
+    "execution_workbench_gb1_resolution.py": "0d944b7813ebf400b36af8502fc0b181ce35e01d",
+    "execution_workbench_priority_round.py": "eda6ddd51c83c99fb6dbad6c024be5c184eadeff",
+    "execution_workbench_tools.py": "1feaf2eedc3e608151e6ab1958c7d1226303a560"
+  },
+  "parent": "4e8876e50afae0d9b766454f7940c66d07775f60",
+  "parity_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+  "repetitions": 5,
+  "samples": {
+    "current": [
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.4377110949999996,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.4689065599959577
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 4.02843877,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 4.316182897993713
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.4955274239999996,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.540350106995902
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.4725833340000003,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.5004297720006434
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.468130713,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.495810338004958
+      }
+    ],
+    "parent": [
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 5.197677452,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 5.586767146989587
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.952378867,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 3.0108217439992586
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.796455892,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.8233223499992164
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 2.5906698940000004,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 2.6296320599940373
+      },
+      {
+        "counts": [
+          40,
+          30,
+          44,
+          72,
+          25
+        ],
+        "cpu_seconds": 4.545167462,
+        "receipt_digest": "81a9a2183f53057e6acf1f7c07370731fb965265b77fff12f72d0a011cdf764a",
+        "wall_seconds": 4.787228133005556
+      }
+    ]
+  }
+}
