@@ -1,0 +1,150 @@
+{
+  "evaluation": {
+    "added_source_reads": 0,
+    "mechanisms": 4,
+    "parent_conditional_deferrals": 4,
+    "parent_false_conditional_arithmetic": 4,
+    "parent_manual_withhold_parity": 0,
+    "preserved_unaffected_local_quotes": 4,
+    "real_world_improvement_proven": false,
+    "revised_conditional_deferrals": 0,
+    "revised_false_conditional_arithmetic": 0,
+    "revised_manual_withhold_parity": 4
+  },
+  "fixture_only": true,
+  "limitation": "Source-bound synthetic fixtures. Competent manual index mapped the competing exact retained quote; revised route requests review and withholds arithmetic rather than automatically mapping it. No measured human time, semantic authentication, actual costs, cash or superiority.",
+  "parent_commit": "e910a9cc01bd5b1a43d19b3e0717aa20584d78df",
+  "parent_results": [
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": true,
+      "candidate_review_ids": [],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "CONDITIONAL_BREACH",
+      "exact_candidate_review_id": "feb3d9863ceb0d72662c7665652cd8e08201e82d5b7f193d19471ad0f7a80e9a",
+      "fixture_index": 1,
+      "held_local": false,
+      "manual_matches_withhold": false,
+      "other_criterion_route": "DEFER_PENDING_BLOCKER_REVIEW",
+      "priority_route": "VERIFY_CONDITIONAL_BLOCKER",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": true,
+      "candidate_review_ids": [],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "CONDITIONAL_BREACH",
+      "exact_candidate_review_id": "92aae2d9e451933c0bcfb26862756770511f65a1c303fd18bbb13d9373fdc81d",
+      "fixture_index": 2,
+      "held_local": false,
+      "manual_matches_withhold": false,
+      "other_criterion_route": "DEFER_PENDING_BLOCKER_REVIEW",
+      "priority_route": "VERIFY_CONDITIONAL_BLOCKER",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": true,
+      "candidate_review_ids": [],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "CONDITIONAL_BREACH",
+      "exact_candidate_review_id": "129f98c00e1ec4f5004f0a17a85c7ba5239e6b7512f5b63f6fde9d6557fc96c7",
+      "fixture_index": 3,
+      "held_local": false,
+      "manual_matches_withhold": false,
+      "other_criterion_route": "DEFER_PENDING_BLOCKER_REVIEW",
+      "priority_route": "VERIFY_CONDITIONAL_BLOCKER",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": true,
+      "candidate_review_ids": [],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "CONDITIONAL_BREACH",
+      "exact_candidate_review_id": "5688f0ac94ffc9e83d0317e340e6f8b99ebb2a04f6066303593732cbca57f1bf",
+      "fixture_index": 4,
+      "held_local": false,
+      "manual_matches_withhold": false,
+      "other_criterion_route": "DEFER_PENDING_BLOCKER_REVIEW",
+      "priority_route": "VERIFY_CONDITIONAL_BLOCKER",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    }
+  ],
+  "protocol": "goal5_controlled_unmapped_competing_numeric_receipt_v1",
+  "revised_results": [
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": false,
+      "candidate_review_ids": [
+        "feb3d9863ceb0d72662c7665652cd8e08201e82d5b7f193d19471ad0f7a80e9a"
+      ],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "UNKNOWN",
+      "exact_candidate_review_id": "feb3d9863ceb0d72662c7665652cd8e08201e82d5b7f193d19471ad0f7a80e9a",
+      "fixture_index": 1,
+      "held_local": true,
+      "manual_matches_withhold": true,
+      "other_criterion_route": "RETRIEVE_DECISIVE_CONTEXT",
+      "priority_route": "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": false,
+      "candidate_review_ids": [
+        "92aae2d9e451933c0bcfb26862756770511f65a1c303fd18bbb13d9373fdc81d"
+      ],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "UNKNOWN",
+      "exact_candidate_review_id": "92aae2d9e451933c0bcfb26862756770511f65a1c303fd18bbb13d9373fdc81d",
+      "fixture_index": 2,
+      "held_local": true,
+      "manual_matches_withhold": true,
+      "other_criterion_route": "RETRIEVE_DECISIVE_CONTEXT",
+      "priority_route": "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": false,
+      "candidate_review_ids": [
+        "129f98c00e1ec4f5004f0a17a85c7ba5239e6b7512f5b63f6fde9d6557fc96c7"
+      ],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "UNKNOWN",
+      "exact_candidate_review_id": "129f98c00e1ec4f5004f0a17a85c7ba5239e6b7512f5b63f6fde9d6557fc96c7",
+      "fixture_index": 3,
+      "held_local": true,
+      "manual_matches_withhold": true,
+      "other_criterion_route": "RETRIEVE_DECISIVE_CONTEXT",
+      "priority_route": "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    },
+    {
+      "actual_outcome_proven": false,
+      "arithmetic_reported": false,
+      "candidate_review_ids": [
+        "5688f0ac94ffc9e83d0317e340e6f8b99ebb2a04f6066303593732cbca57f1bf"
+      ],
+      "competent_manual_arithmetic_reported": false,
+      "constraint_status": "UNKNOWN",
+      "exact_candidate_review_id": "5688f0ac94ffc9e83d0317e340e6f8b99ebb2a04f6066303593732cbca57f1bf",
+      "fixture_index": 4,
+      "held_local": true,
+      "manual_matches_withhold": true,
+      "other_criterion_route": "RETRIEVE_DECISIVE_CONTEXT",
+      "priority_route": "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT",
+      "retained_shared_source_reads": 1,
+      "unaffected_local": "9.25"
+    }
+  ]
+}

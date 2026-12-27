@@ -11,6 +11,40 @@ from execution_workbench_retention import _validate_history, _project_history
 SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
 
 
+# Shared identity/validation for explicit parent candidates. These are
+# untrusted relevance dispositions, never source or independent approval.
+MAX_PARENT_CANDIDATE_REVIEWS = 16384
+
+
+def _parent_candidate_id(packet,cell,note):
+    return _fingerprint(dict(scope=packet["scope_fingerprint"],task_id=packet["task_id"],
+        criterion=cell["criterion"],alternative=cell["alternative"],review_id=note["review_id"],
+        note_fingerprint=_fingerprint(note),role="UNMAPPED_PARENT_POSITIVE_CANDIDATE"))
+
+
+def _parent_candidate_reviews(reviews):
+    reviews=[] if reviews is None else reviews
+    if not isinstance(reviews,list) or len(reviews)>MAX_PARENT_CANDIDATE_REVIEWS:
+        raise ValueError("bounded explicit parent candidate reviews required")
+    by_candidate={}
+    for a in reviews:
+        _fields(a,("candidate_id","disposition","reason"))
+        aid=_text(a["candidate_id"])
+        if len(aid)!=64 or any(c not in "0123456789abcdef" for c in aid):
+            raise ValueError("exact parent candidate digest required")
+        if a["disposition"] not in ("NOT_RELEVANT","MAP_FOR_REVIEW","UNRESOLVED"):
+            raise ValueError("explicit parent candidate review disposition required")
+        _text(a["reason"])
+        group=by_candidate.setdefault(aid,[])
+        if a not in group:group.append(a)
+    return reviews,by_candidate
+
+
+def _parent_candidate_state(reviews):
+    states={a["disposition"] for a in reviews}
+    return "UNREVIEWED" if not states else next(iter(states)) if len(states)==1 else "CONFLICT"
+
+
 def criterion_task(parent, criterion, priority="BLOCKING"):
     """Stable exact refinement identity; urgency alone never changes evidence scope."""
     return {"key":"g5criterion_"+_fingerprint({"parent":parent["task_id"],"criterion":criterion})[:32],

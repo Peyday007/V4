@@ -10,7 +10,8 @@ import re
 
 from execution_intelligence import _text, _ids, _fingerprint, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_decisions import challenge
+from execution_workbench_decisions import (challenge,_parent_candidate_id,_parent_candidate_reviews,
+                                           _parent_candidate_state, MAX_PARENT_CANDIDATE_REVIEWS)
 
 _AMOUNT = re.compile(r"-?(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,8})?")
 
@@ -54,8 +55,9 @@ def _quoted_amounts(note,basis):
     return {_amount(value) for value in _literal_amounts(note,basis)}
 
 
-def compare(request, waves, task_id, criteria, mappings, measures, observations):
-    return _compare(challenge(request,waves,task_id,criteria,mappings),measures,observations)
+def compare(request, waves, task_id, criteria, mappings, measures, observations, *, parent_candidate_reviews=None):
+    return _compare(challenge(request,waves,task_id,criteria,mappings),measures,observations,
+                    parent_candidate_reviews=parent_candidate_reviews)
 
 
 def _measure_definitions(packet,measures):
@@ -75,11 +77,51 @@ def _measure_definitions(packet,measures):
     return defined
 
 
-def _compare(packet,measures,observations):
+def _competing_parent_candidates(packet,defined,by_candidate):
+    """Find only new exact same-basis literals, without inferring relevance.
+
+    A parent quote has no criterion identity. A different amount in an active
+    positive note for this exact task and alternative requires explicit scope
+    review, even when an older mapped amount already supports triage.
+    """
+    parent={}
+    for h in packet["retained_wave_history"]:
+        if h["status"]!="ACTIVE":continue
+        for n in h["review"]["reviewed"]:
+            if n["task_id"]==packet["task_id"] and n["classification"]=="SUPPORTS_CONTEXT":
+                parent.setdefault(n["alternative"],{})[_fingerprint(n)]=n
+    result={};count=0
+    for cell in packet["cells"]:
+        key=cell["criterion"]["key"]
+        if key not in defined:continue
+        basis=defined[key]["basis"]
+        quoted={v for n in cell["evidence"] for v in _quoted_amounts(n,basis)}
+        if not quoted:continue
+        mapped=set(cell["review_ids"])
+        for digest,note in sorted(parent.get(cell["alternative"],{}).items()):
+            if note["review_id"] in mapped:continue
+            literals=list(dict.fromkeys(_literal_amounts(note,basis)))
+            if not {_amount(v) for v in literals}-quoted:continue
+            count+=1
+            if count>MAX_PARENT_CANDIDATE_REVIEWS:
+                raise ValueError("bounded competing parent numeric candidates required")
+            aid=_parent_candidate_id(packet,cell,note)
+            reviews=by_candidate.get(aid,[])
+            result.setdefault(cell["cell_id"],[]).append(dict(candidate_id=aid,
+                review_id=note["review_id"],note_fingerprint=digest,note=note,
+                literal_values=literals,basis=basis,disposition_status=_parent_candidate_state(reviews),
+                reviews=list(reviews),admitted_as_support=False,
+                action="CHECK_RELEVANCE_AND_EXPLICIT_CRITERION_MAPPING_OR_RECORD_NON_RELEVANCE"))
+    return result
+
+
+def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
     task_id=packet["task_id"]
     cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
     alternatives = packet["alternatives"]
     defined = _measure_definitions(packet,measures)
+    reviews,by_candidate=_parent_candidate_reviews(parent_candidate_reviews)
+    competing=_competing_parent_candidates(packet,defined,by_candidate)
 
     known = {}
     permitted = {task_id, *(c["criterion_task_id"] for c in packet["cells"] if c["criterion_task_id"])}
@@ -156,6 +198,9 @@ def _compare(packet,measures,observations):
             quoted = {v for n in cell["evidence"] for v in _quoted_amounts(n, measure["basis"])}
             if len(values | quoted) > 1:
                 reasons.append("CONFLICTING_VALUES")
+            candidates=competing.get(cell["cell_id"],[])
+            if any(c["disposition_status"]!="NOT_RELEVANT" for c in candidates):
+                reasons.append("UNMAPPED_COMPETING_NUMERIC_CONTEXT")
             # A local exact quoted amount is useful for provisional research
             # triage even while another alternative is missing. Never relax
             # the original all-alternative arithmetic gate. Any task conflict
@@ -171,6 +216,8 @@ def _compare(packet,measures,observations):
             rows.append({"alternative": alternative, "cell_id": cell["cell_id"], "observations": obs,
                          "local_quote_value_for_triage": local_value, "local_reasons": local_reasons,
                          "reasons": reasons, "value": format(next(iter(values)), "f") if len(values) == 1 and not reasons else None})
+            if candidates:
+                rows[-1]["competing_parent_candidates"]=candidates
             if local_value is not None and separate[alternative]:
                 rows[-1]["other_alternative_counterevidence_ids"]=sorted({n["review_id"] for n in adverse})
         differences = []
@@ -183,14 +230,19 @@ def _compare(packet,measures,observations):
         comparisons.append({"criterion": key, "basis": measure["basis"], "baseline": measure["baseline"],
                             "cells": rows, "differences": differences,
                             "status": "CONDITIONAL_ARITHMETIC" if differences else "UNRESOLVED"})
-    return {"protocol": "goal5_untrusted_numeric_comparison_v1", "decision_challenge": packet,
+    out = {"protocol": "goal5_untrusted_numeric_comparison_v1", "decision_challenge": packet,
             "comparisons": comparisons, "selected_alternative": None, "actual_outcome_proven": False,
             "best_proven": False, "independent_review_authenticated": False,
             "matched_scope_authenticated": False, "execution_authorized": False, "authority": NOT_AUTHORIZED,
             "limitation": "Exact conditional arithmetic only; independent review of meaning, scope, qualifiers and all costs is required."}
+    if reviews:
+        ids={c["candidate_id"] for group in competing.values() for c in group}
+        out["parent_candidate_review_history"]=reviews
+        out["inactive_or_unmatched_parent_candidate_reviews"]=[r for r in reviews if r["candidate_id"] not in ids]
+    return out
 
 
-def extract_numeric_observations(request,waves,task_id,criteria,mappings,measures):
+def extract_numeric_observations(request,waves,task_id,criteria,mappings,measures,*,parent_candidate_reviews=None):
     """Extract exact literal decimal candidates for explicitly mapped bases.
 
     Only caller-mapped, active review notes are inspected; no inference of
@@ -198,10 +250,10 @@ def extract_numeric_observations(request,waves,task_id,criteria,mappings,measure
     Preserve all exact lexemes and held cells. The existing comparison gate
     determines whether candidate observations permit conditional arithmetic.
     """
-    return _extract_numeric_observations(challenge(request,waves,task_id,criteria,mappings),measures)
+    return _extract_numeric_observations(challenge(request,waves,task_id,criteria,mappings),measures,parent_candidate_reviews=parent_candidate_reviews)
 
 
-def _extract_numeric_observations(packet,measures):
+def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=None):
     defined=_measure_definitions(packet,measures)
     cells=[];observations=[]
     for cell in packet["cells"]:
@@ -233,7 +285,8 @@ def _extract_numeric_observations(packet,measures):
     # Never silently select a prefix of competing candidate values to meet
     # the existing comparison API bound. All exact candidates remain above.
     capacity=count>512
-    comparison=None if capacity else _compare(packet,measures,observations)
+    reviews,_=_parent_candidate_reviews(parent_candidate_reviews)
+    comparison=None if capacity else _compare(packet,measures,observations,parent_candidate_reviews=reviews)
     unresolved=[c["cell_id"] for c in cells if c["status"]!="LITERAL_CANDIDATES_FOR_CONDITIONAL_ARITHMETIC"]
     if comparison is not None:
         unresolved=list(dict.fromkeys([*unresolved,*(r["cell_id"] for m in comparison["comparisons"] for r in m["cells"]
@@ -252,4 +305,5 @@ def _extract_numeric_observations(packet,measures):
     # include it directly only when the capacity hold prevented comparison.
     if capacity:
         out["decision_challenge"]=packet
+        if reviews:out["parent_candidate_review_history"]=reviews
     return dict(out,extraction_fingerprint=_fingerprint(out))

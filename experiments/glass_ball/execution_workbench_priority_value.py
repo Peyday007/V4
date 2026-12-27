@@ -10,15 +10,15 @@ from execution_workbench import _fields
 from execution_workbench_numeric import compare, _amount, _basis
 
 OPERATORS = {"AT_MOST", "AT_LEAST"}
-ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "MAP_RETAINED_PARENT_COUNTEREVIDENCE": 1, "RECOVER_PENDING_SOURCE_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1,
+ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "MAP_RETAINED_PARENT_COUNTEREVIDENCE": 1, "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT": 1, "RECOVER_PENDING_SOURCE_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1,
          "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3,
          "RESOLVE_DECISIVE_EVIDENCE": 4, "RETRIEVE_UNSPECIFIED_CONTEXT": 5,
          "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT": 6, "REVIEW_UNSPECIFIED_CONTEXT": 7,
          "REVIEW_CONDITIONAL_SATISFACTION": 8, "DEFER_PENDING_BLOCKER_REVIEW": 9}
 
 
-def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy):
-    return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations),policy)
+def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy,*,parent_candidate_reviews=None):
+    return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations,parent_candidate_reviews=parent_candidate_reviews),policy)
 
 
 def _policy_constraints(decision,definitions,policy):
@@ -90,7 +90,7 @@ def _prioritize(packet,policy):
         nondeferrable=cell["criterion"]["key"] in protected
         unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
         contradiction=(unmapped or bool(cell.get("unmapped_parent_counterevidence_ids")) or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
-                       or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE"}))
+                       or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE","UNMAPPED_COMPETING_NUMERIC_CONTEXT"}))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
         if decision["blocked_by"]:
@@ -105,6 +105,8 @@ def _prioritize(packet,policy):
             route="MAP_RETAINED_CRITERION_CONTEXT"
         elif cell.get("unmapped_parent_counterevidence_ids"):
             route="MAP_RETAINED_PARENT_COUNTEREVIDENCE"
+        elif "UNMAPPED_COMPETING_NUMERIC_CONTEXT" in reasons:
+            route="REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
         elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or "BASIS_MISMATCH" in reasons or "CONFLICTING_VALUES" in reasons:
@@ -122,6 +124,8 @@ def _prioritize(packet,policy):
                       "nondeferrable":nondeferrable,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
+        if local.get("competing_parent_candidates"):
+            queue[-1]["competing_parent_candidates"]=local["competing_parent_candidates"]
         if cell.get("unmapped_parent_counterevidence_ids"):
             queue[-1]["unmapped_parent_counterevidence_ids"]=cell["unmapped_parent_counterevidence_ids"]
     queue.sort(key=lambda r:ORDER[r["route"]])
