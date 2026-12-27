@@ -1,0 +1,617 @@
+{
+  "authority": "PROPOSED EXACT REVIEW DELTA ONLY; not a release, protected approval, economic proof, or execution authority",
+  "changes": {
+    "acquisition_cohort.py": {
+      "kind": "production_source",
+      "new_blob": "2843e53a7ee7280158511ec41e3eaa6b15d0baa8",
+      "prior_blob": null
+    },
+    "goal2_captured_dossiers.py": {
+      "kind": "regression_dependency",
+      "new_blob": "b6b6594d9a516a554033224378dee256962766d4",
+      "prior_blob": null
+    },
+    "goal2_receipt_role_replay_receipt.json": {
+      "kind": "regression_dependency",
+      "new_blob": "fd056063e44690a2de3830dd9db2495cc46751fc",
+      "prior_blob": null
+    },
+    "plan_integration.py": {
+      "kind": "production_source",
+      "new_blob": "ae0bbe1f72ff5a4c4655cc5947e4e6bfb5e1d783",
+      "prior_blob": null
+    },
+    "planning.py": {
+      "kind": "production_source",
+      "new_blob": "12ea7259b02303e99f2c07c3955fda701590a957",
+      "prior_blob": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60"
+    },
+    "runtime.py": {
+      "kind": "production_source",
+      "new_blob": "1c2d396dc6a8cd7be9dc225452adc2d66ad7a731",
+      "prior_blob": "d1211743f298ba32414542bf34c8a9d19cded40e"
+    },
+    "test_acceptance.py": {
+      "kind": "test_migration",
+      "new_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688",
+      "prior_blob": "9b928252da6b9df3d76f60493a19ad0e1c4c7993"
+    },
+    "test_acquisition_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "a11f15de5007c6be01b10709ce8d71c829bc4b19",
+      "prior_blob": null
+    },
+    "test_acquisition_cohort_bytes.py": {
+      "kind": "regression_test",
+      "new_blob": "f18315574deb9c0e3529b15b9c300f8729731700",
+      "prior_blob": null
+    },
+    "test_acquisition_dated_pool.py": {
+      "kind": "regression_test",
+      "new_blob": "4144877ea584308fb1a077d98ccd106f6d006d13",
+      "prior_blob": null
+    },
+    "test_acquisition_event_lineage.py": {
+      "kind": "regression_test",
+      "new_blob": "8c0120e5ddc48f4e9dfd2d62d08c28f875d0b84a",
+      "prior_blob": null
+    },
+    "test_acquisition_remaining_pool.py": {
+      "kind": "regression_test",
+      "new_blob": "445b12d14befd71d459be96bebb8acbad91b79f7",
+      "prior_blob": null
+    },
+    "test_acquisition_review_scope.py": {
+      "kind": "regression_test",
+      "new_blob": "e2d2c5bf2d0aac400da8c8151e852845eb34efff",
+      "prior_blob": null
+    },
+    "test_acquisition_role_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "107c26e339e8e53b3d97f08d257834b7bc3f82bf",
+      "prior_blob": null
+    },
+    "test_acquisition_role_clock.py": {
+      "kind": "regression_test",
+      "new_blob": "908f816644e4f7aad07a469daa9ae32a6720092f",
+      "prior_blob": null
+    },
+    "test_acquisition_stage_timing.py": {
+      "kind": "regression_test",
+      "new_blob": "bde929d4cb14eeb77e47171a2c99ef81339d2ca0",
+      "prior_blob": null
+    },
+    "test_batch_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "f3ba42e2718b22080ddd2fc19ec56ea5f8584e72",
+      "prior_blob": null
+    },
+    "test_batch_delivery_rejection.py": {
+      "kind": "regression_test",
+      "new_blob": "62e86ad72365291b47199a3e9406a68a60a52b06",
+      "prior_blob": null
+    },
+    "test_batch_owner_time.py": {
+      "kind": "regression_test",
+      "new_blob": "04b35bec0faf0cbfdb93470dc0255c900e202e55",
+      "prior_blob": null
+    },
+    "test_candidate_construction.py": {
+      "kind": "regression_test",
+      "new_blob": "b7565f5b2c24c294408429cde716775d2a236a89",
+      "prior_blob": null
+    },
+    "test_candidate_review_bridge.py": {
+      "kind": "regression_test",
+      "new_blob": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "prior_blob": null
+    },
+    "test_candidate_review_set_alignment.py": {
+      "kind": "regression_test",
+      "new_blob": "e39b8150135dbc734918e80ff1dcf8d9a2e79664",
+      "prior_blob": null
+    },
+    "test_cash_allocation_review.py": {
+      "kind": "regression_test",
+      "new_blob": "9244484db5d856265727a2b4ac8c29f41f442fd8",
+      "prior_blob": null
+    },
+    "test_committed_target.py": {
+      "kind": "regression_test",
+      "new_blob": "266e1d03aed407a0a10f28216739112bc02e380e",
+      "prior_blob": null
+    },
+    "test_complex_cash_allocation_review.py": {
+      "kind": "regression_test",
+      "new_blob": "6a20568e6ed646fc542cb0e44fe9f8f6f2a910f1",
+      "prior_blob": null
+    },
+    "test_complex_review_recompute.py": {
+      "kind": "regression_test",
+      "new_blob": "4774b2ceb0204c39fe97944215d0da674fd489ae",
+      "prior_blob": null
+    },
+    "test_complex_terminal_review.py": {
+      "kind": "regression_test",
+      "new_blob": "11d2262b9d456676cb0f13989856e4c2e3abf103",
+      "prior_blob": null
+    },
+    "test_construction_routing.py": {
+      "kind": "regression_test",
+      "new_blob": "39b49da54a6c0fd95a46497873f380ff88ad8c60",
+      "prior_blob": null
+    },
+    "test_current_plan_action.py": {
+      "kind": "regression_test",
+      "new_blob": "81e462f7e495d4c979ca8e92ee1c15aa55128423",
+      "prior_blob": null
+    },
+    "test_dated_work_exposure.py": {
+      "kind": "regression_test",
+      "new_blob": "a865484f8adb6f466e408a4dd2e732ca02886e0b",
+      "prior_blob": null
+    },
+    "test_fit_admission_prerequisites.py": {
+      "kind": "regression_test",
+      "new_blob": "29b49db2ad9a200258506f88ffaedbedcb851b6a",
+      "prior_blob": null
+    },
+    "test_fixed_batch_pilot.py": {
+      "kind": "regression_test",
+      "new_blob": "0a02f08ae9f7c7ea8a4218aeecd74ee3fb3c5f30",
+      "prior_blob": null
+    },
+    "test_fixed_batch_review_terms.py": {
+      "kind": "regression_test",
+      "new_blob": "4b7dc40f75f1ee8c15c3f01ef1f90005ca57b484",
+      "prior_blob": null
+    },
+    "test_fixed_constraint_authority.py": {
+      "kind": "regression_test",
+      "new_blob": "19081309cf8a1686964be192c2f9ec21c8149b28",
+      "prior_blob": null
+    },
+    "test_fixed_path_authority.py": {
+      "kind": "regression_test",
+      "new_blob": "cda048aa98a557e682b8e8c56c2d566cec05478f",
+      "prior_blob": null
+    },
+    "test_fixed_pilot_design.py": {
+      "kind": "regression_test",
+      "new_blob": "774328e7bf201ca961255552bc27b56a6975591b",
+      "prior_blob": null
+    },
+    "test_fixed_pool_authority.py": {
+      "kind": "regression_test",
+      "new_blob": "d60f0183d37fded8ee27bd220a36a5c79889c539",
+      "prior_blob": null
+    },
+    "test_fixed_recurring_pilot.py": {
+      "kind": "regression_test",
+      "new_blob": "97122ef0f33f0aeaeb907a69f30f239c5826107b",
+      "prior_blob": null
+    },
+    "test_gb1_exact_inputs.py": {
+      "kind": "regression_test",
+      "new_blob": "c334167ade169fa2365db01b81f5b34564eaa8ca",
+      "prior_blob": null
+    },
+    "test_generic_batch_review_integrity.py": {
+      "kind": "regression_test",
+      "new_blob": "9c7a95e3748a3697751dde0839fa53bcecdc5453",
+      "prior_blob": null
+    },
+    "test_generic_terminal_review.py": {
+      "kind": "regression_test",
+      "new_blob": "0f9dd043300b0c51dfa40a89f84d821336ce787f",
+      "prior_blob": null
+    },
+    "test_joined_owner_allocation.py": {
+      "kind": "regression_test",
+      "new_blob": "cac7767b21d253eebb4d6f07e174c80449a44118",
+      "prior_blob": null
+    },
+    "test_joined_peak_funding.py": {
+      "kind": "regression_test",
+      "new_blob": "05eef7caef09d3911b04c44c738cefc69cec3b40",
+      "prior_blob": null
+    },
+    "test_joined_terminal_cohort.py": {
+      "kind": "regression_test",
+      "new_blob": "1ab52c5f43e19f4e94f8d6f1a174d8cf2cb8e811",
+      "prior_blob": null
+    },
+    "test_local_review_action.py": {
+      "kind": "regression_test",
+      "new_blob": "b1f18aa2031ecf16770133ad6bfb58943efa7656",
+      "prior_blob": null
+    },
+    "test_local_term_refs.py": {
+      "kind": "regression_test",
+      "new_blob": "669e389e33c4472da2ebff3f7a7ee66a0eed2b80",
+      "prior_blob": null
+    },
+    "test_objective_fit_packet.py": {
+      "kind": "regression_test",
+      "new_blob": "6942d35844e3e012823b2c8dde02c0bbffb8f074",
+      "prior_blob": null
+    },
+    "test_objective_funding.py": {
+      "kind": "regression_test",
+      "new_blob": "e681102486200642fe2758d013e5972f51ecf0bb",
+      "prior_blob": null
+    },
+    "test_objective_scope.py": {
+      "kind": "regression_test",
+      "new_blob": "0299533022a5b9a70177bac07c06565fee64f947",
+      "prior_blob": null
+    },
+    "test_omitted_local_review.py": {
+      "kind": "regression_test",
+      "new_blob": "eeef6e8037087dfc41a4849260def26a147bf7f7",
+      "prior_blob": null
+    },
+    "test_operating_plan.py": {
+      "kind": "regression_test",
+      "new_blob": "d5c77396bc2dfc801543123fb2af03fa9301060c",
+      "prior_blob": null
+    },
+    "test_owner_time.py": {
+      "kind": "regression_test",
+      "new_blob": "eaf4a8ac6e1bec3d31509cba08951718d0049a2f",
+      "prior_blob": null
+    },
+    "test_owner_weekly.py": {
+      "kind": "regression_test",
+      "new_blob": "39119b47796f4fd61edf6b5eb7e34cd54e3e6168",
+      "prior_blob": null
+    },
+    "test_partial_refund_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "8becb0b85da1066113317df3388b897613d71a9b",
+      "prior_blob": null
+    },
+    "test_payer_adverse.py": {
+      "kind": "regression_test",
+      "new_blob": "f9fc4603c7ad50f0d3a7153183aa9ed05aedcb75",
+      "prior_blob": null
+    },
+    "test_payer_adverse_joined.py": {
+      "kind": "regression_test",
+      "new_blob": "1df07ceb91a04a86a83eb4388be4feb38e545e97",
+      "prior_blob": null
+    },
+    "test_payer_adverse_owner.py": {
+      "kind": "regression_test",
+      "new_blob": "af8c4a0a8d8e29c1fe1fb8a9e7c73e31d9e33845",
+      "prior_blob": null
+    },
+    "test_payer_fixed_pilot.py": {
+      "kind": "regression_test",
+      "new_blob": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9",
+      "prior_blob": null
+    },
+    "test_payer_owner_time.py": {
+      "kind": "regression_test",
+      "new_blob": "85cb18614f32c5c10e49823d1898ef959a5e07d2",
+      "prior_blob": null
+    },
+    "test_payer_receipt_binding.py": {
+      "kind": "regression_test",
+      "new_blob": "dd3d43c50f774e381485bab4e116e160ec99b6a5",
+      "prior_blob": null
+    },
+    "test_payer_route.py": {
+      "kind": "regression_test",
+      "new_blob": "4e3e35a773789164d785a3f14e2b984512e911f0",
+      "prior_blob": null
+    },
+    "test_peak_funding.py": {
+      "kind": "regression_test",
+      "new_blob": "1999319940ff77e47c4279ea802a2ec1cffa9efb",
+      "prior_blob": null
+    },
+    "test_peak_funding_windows.py": {
+      "kind": "regression_test",
+      "new_blob": "0f0e0522e20f378d81053c49caad668d4a6d925c",
+      "prior_blob": null
+    },
+    "test_pilot_scale_join.py": {
+      "kind": "regression_test",
+      "new_blob": "82e4931f36c94b0a73c38545f8464ca1576d0e42",
+      "prior_blob": null
+    },
+    "test_plan_cash_sequence.py": {
+      "kind": "regression_test",
+      "new_blob": "bdd155831035be22868d2e255d25b251c7a3fce8",
+      "prior_blob": null
+    },
+    "test_plan_integration.py": {
+      "kind": "regression_test",
+      "new_blob": "87786590a817946230fdc5480cc75e6af37c1a1f",
+      "prior_blob": null
+    },
+    "test_plan_receipt_recovery.py": {
+      "kind": "regression_test",
+      "new_blob": "c79662d07d0e593506a5f273cc42774abe296d29",
+      "prior_blob": null
+    },
+    "test_plan_review_dispatch.py": {
+      "kind": "regression_test",
+      "new_blob": "ef04760f30052915e82fff7eabc5369dbc99f552",
+      "prior_blob": null
+    },
+    "test_plan_review_dossier.py": {
+      "kind": "regression_test",
+      "new_blob": "564d20b2260f379b740c11df1739d6d0691e6115",
+      "prior_blob": null
+    },
+    "test_plan_review_response.py": {
+      "kind": "regression_test",
+      "new_blob": "ef88da253d99a4207c943d75e3a9be1f9fea6bd4",
+      "prior_blob": null
+    },
+    "test_plan_review_routing.py": {
+      "kind": "regression_test",
+      "new_blob": "d7d31239c4271e14e280da4bd88608aba34e88fe",
+      "prior_blob": null
+    },
+    "test_plan_review_set_alignment.py": {
+      "kind": "regression_test",
+      "new_blob": "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3",
+      "prior_blob": null
+    },
+    "test_planning.py": {
+      "kind": "test_migration",
+      "new_blob": "7b0ee2a735f56ec799f746bad86827551643a364",
+      "prior_blob": "b1c6b430ca0f28819a9da29a9a0a17cc99bf4ec1"
+    },
+    "test_preproof_work_exposure.py": {
+      "kind": "regression_test",
+      "new_blob": "a91947a4e89188ec0161e3fa91ef267d336029a5",
+      "prior_blob": null
+    },
+    "test_protected_plan_review_bridge.py": {
+      "kind": "regression_test",
+      "new_blob": "733dbb070f28498642e21312e4eb688e219c8317",
+      "prior_blob": null
+    },
+    "test_receipt_span_binding.py": {
+      "kind": "regression_test",
+      "new_blob": "4dcdaab0b3160c5dee685d077d67739edb729272",
+      "prior_blob": null
+    },
+    "test_recurring_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "efe6d1c7aeaa40500def5f2472785b2f80424264",
+      "prior_blob": null
+    },
+    "test_recurring_owner_time.py": {
+      "kind": "regression_test",
+      "new_blob": "f4313c1386c0a31802c7fb1125502224b64cf05d",
+      "prior_blob": null
+    },
+    "test_recurring_service_rejection.py": {
+      "kind": "regression_test",
+      "new_blob": "a3b8c9e1c96ef26ce6f94ae87f1cef0e9279994a",
+      "prior_blob": null
+    },
+    "test_review_local_context_integrity.py": {
+      "kind": "regression_test",
+      "new_blob": "a8f290bb0699d57a5d554322db0cbf001c657d04",
+      "prior_blob": null
+    },
+    "test_review_receipt_role_identity.py": {
+      "kind": "regression_test",
+      "new_blob": "14feb0e52a62c51e41eeb36a21ecfc2af0b3625d",
+      "prior_blob": null
+    },
+    "test_scalar_delivery.py": {
+      "kind": "regression_test",
+      "new_blob": "7cdaeb701186302b6e80066da45186e13167e3e0",
+      "prior_blob": null
+    },
+    "test_scalar_review_recompute.py": {
+      "kind": "regression_test",
+      "new_blob": "d8b433ea88d3d33643408c4ecf96d6dd0c7f24ca",
+      "prior_blob": null
+    },
+    "test_source_capital_balance.py": {
+      "kind": "regression_test",
+      "new_blob": "e5d856dbc11acc2794032e5a73936422b5d80de4",
+      "prior_blob": null
+    },
+    "test_source_contract_coherence.py": {
+      "kind": "regression_test",
+      "new_blob": "8eb5e559967baaf5b6955fd7c47294351eba41a0",
+      "prior_blob": null
+    },
+    "test_source_role_translation.py": {
+      "kind": "regression_test",
+      "new_blob": "d4585e85d0627391a20edacbd9aafcdc291c26fa",
+      "prior_blob": null
+    },
+    "test_standing_cash.py": {
+      "kind": "regression_test",
+      "new_blob": "5f757181d812e532686bc16234a454ea3d0776a6",
+      "prior_blob": null
+    },
+    "test_startup_allocation.py": {
+      "kind": "regression_test",
+      "new_blob": "057e412069b111f02a3a16058584322f6cf31888",
+      "prior_blob": null
+    },
+    "test_startup_dimension.py": {
+      "kind": "regression_test",
+      "new_blob": "6c7fb1b39e140552410ab1066b37e8ed187fba38",
+      "prior_blob": null
+    },
+    "test_startup_source_binding.py": {
+      "kind": "regression_test",
+      "new_blob": "dc0a8915b179cfd28a20e19ccf6c5fa8e8a1f2bf",
+      "prior_blob": null
+    },
+    "test_translation_reconciliation.py": {
+      "kind": "regression_test",
+      "new_blob": "fe9b8f7e8ca4303c3d71e91b5725668af0213bde",
+      "prior_blob": null
+    },
+    "test_translation_request.py": {
+      "kind": "regression_test",
+      "new_blob": "9110679be43964d596b8cb68219ce220a8e904f4",
+      "prior_blob": null
+    },
+    "test_validation_experiment.py": {
+      "kind": "regression_test",
+      "new_blob": "37b01bf5037abe71be0b856f9cda5c9eda12ec72",
+      "prior_blob": null
+    },
+    "test_whole_held_comparison.py": {
+      "kind": "regression_test",
+      "new_blob": "834402022b91c943b13c345f39d909928d58c16b",
+      "prior_blob": null
+    },
+    "test_whole_no_action_comparator.py": {
+      "kind": "regression_test",
+      "new_blob": "27bf13ef0506e5e3f7f9e933fd69e96887ae7829",
+      "prior_blob": null
+    },
+    "test_whole_plan_challenge.py": {
+      "kind": "regression_test",
+      "new_blob": "9fc796d21aab4ac9e700b4c010b2d232dcc13365",
+      "prior_blob": null
+    },
+    "test_whole_plan_lineage_handoff.py": {
+      "kind": "regression_test",
+      "new_blob": "69e83154445a4933fe6193366e7f807cfdc8a8a8",
+      "prior_blob": null
+    },
+    "test_whole_plan_originals.py": {
+      "kind": "regression_test",
+      "new_blob": "185d78b03c8787fafc305b902ee49a5addfb1c54",
+      "prior_blob": null
+    },
+    "test_whole_plan_ready.py": {
+      "kind": "regression_test",
+      "new_blob": "6c50b5384781456ccc8d60ae35fc51bbef53dc6a",
+      "prior_blob": null
+    },
+    "test_whole_plan_recovery.py": {
+      "kind": "regression_test",
+      "new_blob": "97632808a972782fa0a480f40d2ac66a67850379",
+      "prior_blob": null
+    },
+    "test_whole_plan_response.py": {
+      "kind": "regression_test",
+      "new_blob": "f38e577e7a6fe69312def9beb3b54fd8525330a3",
+      "prior_blob": null
+    },
+    "test_whole_plan_review_integrity.py": {
+      "kind": "regression_test",
+      "new_blob": "d2e18694f876974958c3cc880bae9f7e3d445080",
+      "prior_blob": null
+    },
+    "test_work_at_risk_fit_bridge.py": {
+      "kind": "regression_test",
+      "new_blob": "e1a6541f4b44b9f368bac0eb3509d5aeae20e127",
+      "prior_blob": null
+    },
+    "test_work_contract_overlap.py": {
+      "kind": "regression_test",
+      "new_blob": "85c339cf18da943f1f9ddcadc987d97700dd636a",
+      "prior_blob": null
+    },
+    "test_work_deadline_proof.py": {
+      "kind": "regression_test",
+      "new_blob": "dc18c5a573f46ea5a39edda03499619a0c9921d2",
+      "prior_blob": null
+    },
+    "test_work_event_byte_recovery.py": {
+      "kind": "regression_test",
+      "new_blob": "7f95bb2ed9112f725de34646a6936309f8317d11",
+      "prior_blob": null
+    },
+    "test_work_event_receipts.py": {
+      "kind": "regression_test",
+      "new_blob": "ade0e4312cad3a8b90d7553e662858d036025302",
+      "prior_blob": null
+    },
+    "test_work_evidence_contract.py": {
+      "kind": "regression_test",
+      "new_blob": "9aef8cfcaaf120a9eafd24aea98aba6d3b8443d5",
+      "prior_blob": null
+    },
+    "test_work_late_owner_capacity.py": {
+      "kind": "regression_test",
+      "new_blob": "90e786085afa42de62f4b6f6dfa18133dcb7cbfa",
+      "prior_blob": null
+    },
+    "test_work_no_proof_release.py": {
+      "kind": "regression_test",
+      "new_blob": "d6e6424cb8ac7b2a1f989dc0999efdfab67b942c",
+      "prior_blob": null
+    },
+    "test_work_operating_plan.py": {
+      "kind": "regression_test",
+      "new_blob": "55bf83972c4a8040264664793d6fc874798f022e",
+      "prior_blob": null
+    },
+    "test_work_scalar_role.py": {
+      "kind": "regression_test",
+      "new_blob": "b5d87c5a6031aae85b927655e83f0ac7972751af",
+      "prior_blob": null
+    },
+    "test_work_scope_binding.py": {
+      "kind": "regression_test",
+      "new_blob": "3d62728acbd9cf3228036c266d48c5a2a7fd21aa",
+      "prior_blob": null
+    },
+    "test_work_standing.py": {
+      "kind": "regression_test",
+      "new_blob": "7ad5e2af2a0d1f0f46cf344d88b5527be26d5971",
+      "prior_blob": null
+    },
+    "test_work_target_kind.py": {
+      "kind": "regression_test",
+      "new_blob": "c8ef5884f67004aad7bc2328db1b8921fb4e4068",
+      "prior_blob": null
+    },
+    "test_work_unassessed_terms.py": {
+      "kind": "regression_test",
+      "new_blob": "13b40f4b76ffd8d23e86b1135aef10f12bd67a82",
+      "prior_blob": null
+    },
+    "whole_plan_originals.py": {
+      "kind": "production_source",
+      "new_blob": "251ab3f229a98f97e8efd9e66d73f201298bb4f8",
+      "prior_blob": null
+    },
+    "whole_plan_review.py": {
+      "kind": "production_source",
+      "new_blob": "49460935cd4a06191a5197ea025c9b9657809e8b",
+      "prior_blob": null
+    },
+    "work_at_risk_timeline.py": {
+      "kind": "production_source",
+      "new_blob": "6a06dcec95177b1d70351f11796d7e103be49221",
+      "prior_blob": null
+    },
+    "work_event_receipts.py": {
+      "kind": "production_source",
+      "new_blob": "f1923ff1106a1a610a6cc492256c4523b228314a",
+      "prior_blob": null
+    }
+  },
+  "exact_g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "exact_goal2_input": "bbe2a5e8b3116f54b341cd6794c233ff322403a0",
+  "external_real_test_inputs": {
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "path_prefix": "experiments/glass_ball/",
+  "preserve_all_unlisted_paths": true,
+  "prior_full_assembly_manifest_sha256": "6d79f16d1d74ca9af165073ce7c810a173603720e4fe45d17ad9f02537691a3d",
+  "protocol": "gb1_exact_reviewable_release_delta_v1",
+  "runtime_handoff_patch_blob": "584dd0a282eaa83c8e6b408536593dd291c764e8"
+}

@@ -1,0 +1,109 @@
+{
+  "G1_exact_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "actual_cli_negative_pairs": [
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "minimal_delta_pair_equal": true,
+      "qualified": 0,
+      "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "minimal_delta_pair_equal": true,
+      "qualified": 0,
+      "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e",
+      "selected_plan": null,
+      "whole_review_task": null
+    },
+    {
+      "execution_authorized": false,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "minimal_delta_pair_equal": true,
+      "qualified": 0,
+      "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0",
+      "selected_plan": null,
+      "whole_review_task": null
+    }
+  ],
+  "added_test_dependencies": {
+    "goal2_captured_dossiers.py": "b6b6594d9a516a554033224378dee256962766d4",
+    "goal2_receipt_role_replay_receipt.json": "fd056063e44690a2de3830dd9db2495cc46751fc"
+  },
+  "all_119_nonprojected_delta_blobs_match_owned_current_git_tree": true,
+  "all_87_G1_executable_data_pins_match_current_git_tree": true,
+  "change_counts": {
+    "production_source": 8,
+    "regression_dependency": 2,
+    "regression_test": 108,
+    "test_migration": 2
+  },
+  "full_minimal_delta_green": {
+    "elapsed_seconds": 106.701,
+    "errors": 0,
+    "exit_code": 0,
+    "failures": 0,
+    "log_sha256": "6d7b87bd86db0b055ceeb31fa262de14210346e681d7a757d4fb91d4e5cffc80",
+    "passed": 943,
+    "qualification": "Actual D9 and current native negative controls; E-2 original illustrative archive only; positive-path controlled fixtures only.",
+    "skipped": 0,
+    "test_modules": 143,
+    "tested_exact_source_data_files": 203,
+    "tests_run": 943
+  },
+  "initial_red": {
+    "errors": 3,
+    "exit_code": 1,
+    "failures": 0,
+    "log_sha256": "8962afe3f82ebfed8a3e7b369cbc27adda1821563ccded3b5e05ca39a7b848e4",
+    "tests_run": 9
+  },
+  "manifest_git_blob": "eefc10262229b042bc96099afcf914fb72144942",
+  "manifest_sha256": "df23ed29590c3bbca9105fde679145731d894764a8ff1cbc50f32eb838d80752",
+  "next": "Release coordinator/G1 normal review of exact base and full delta; recheck relevant source pins if base changes. Real accepted GB2 packet and current owner objective plus authenticated local/whole-plan proofs remain required.",
+  "original_handoff_failure": "118-path source+test delta lacks existing captured-dossier helper and exact historical receipt fixture; prior broader 356-file rehearsal unintentionally supplied both.",
+  "parent_goal2": "bbe2a5e8b3116f54b341cd6794c233ff322403a0",
+  "protocol": "goal2_exact_release_delta_receipt_v1",
+  "reproducible_focused_green": {
+    "authority": "PROPOSED EXACT REVIEW DELTA ONLY; not a release, protected approval, economic proof, or execution authority",
+    "changed_path_count": 120,
+    "delta_manifest_sha256": "df23ed29590c3bbca9105fde679145731d894764a8ff1cbc50f32eb838d80752",
+    "errors": [],
+    "exit_code": 0,
+    "failures": [],
+    "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "g2_input": "bbe2a5e8b3116f54b341cd6794c233ff322403a0",
+    "log_sha256": "5af28c7a0b15cd9deeeda19883da9df237ac6a3d8aa5f4f9c43ba2707c91b95b",
+    "mode": "focused",
+    "protocol": "gb1_exact_reviewable_release_delta_v1",
+    "test_module_count": 143,
+    "tested_source_data_file_count": 203,
+    "tests_run": 15
+  },
+  "reproducible_red": {
+    "authority": "PROPOSED EXACT REVIEW DELTA ONLY; not a release, protected approval, economic proof, or execution authority",
+    "changed_path_count": 118,
+    "delta_manifest_sha256": "df23ed29590c3bbca9105fde679145731d894764a8ff1cbc50f32eb838d80752",
+    "errors": [
+      "test_exact_captured_archive_is_not_proof_of_claimed_funding",
+      "test_nontext_bytes_with_claimed_text_locator_do_not_resolve",
+      "test_scalar_delivery"
+    ],
+    "exit_code": 1,
+    "failures": [],
+    "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "g2_input": "bbe2a5e8b3116f54b341cd6794c233ff322403a0",
+    "log_sha256": "91b86daea257971f917feee97463f6bac41366203251acc540d889c7de7f6ba1",
+    "mode": "red",
+    "protocol": "gb1_exact_reviewable_release_delta_v1",
+    "test_module_count": 143,
+    "tested_source_data_file_count": 201,
+    "tests_run": 9
+  },
+  "runner_git_blob": "be35a15aa90865ec30cf42d6700a66b9909b05c8",
+  "runner_sha256": "19469ffd0bb2b1a4789049ec123d35ba7f41e65d7e6c04d156e8176d753dc370",
+  "scope": "Minimal exact top-level source/data/test delta for normal reviewed integration only. Preserve other G1 paths, history, workflow/protection, source owner data and current actual ledger. No live changes; no authenticated reviewer or actual commercially qualified candidate."
+}
