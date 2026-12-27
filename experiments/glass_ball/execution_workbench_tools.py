@@ -105,11 +105,15 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
             if _add(spec,specs,known):links[name]=spec["key"]
             else:capacity.add(name)
     expanded={**request,"supplemental":specs}
-    current=_project_history(expanded,validated)["next_request"] if validated[0] else expanded
+    initial_projection=_project_history(expanded,validated) if validated[0] else None
+    current=initial_projection["next_request"] if initial_projection is not None else expanded
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"]}
     ids={name:by_key[k]["task_id"] for name,k in links.items()}
-    merged=_project_history(current,validated) if validated[0] else None
+    # If the first projection did not change the active request, rerunning it
+    # would recompute the identical history and routing. Changed findings and
+    # reconciled holds still require the original second projection.
+    merged=(initial_projection if current==expanded else _project_history(current,validated)) if validated[0] else None
     decision=_challenge(current,validated,parent["task_id"],criteria,mappings,retained=merged)
     routes=[];public=[]
     for cell in decision["cells"]:

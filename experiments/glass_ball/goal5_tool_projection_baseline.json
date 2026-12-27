@@ -1,0 +1,182 @@
+[
+  {
+    "changed_request": false,
+    "choice_fingerprint": "98a2f54146a04ed73f94dcea8c13bba68700317b911d340d32840dba8eb81079",
+    "decision_fingerprint": "772684bbc41dad1798ef9ca00c3d8b98c798e11e947a4d97a22f094cacf759e0",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "clean",
+    "pending_recovery": false,
+    "projections": 0
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "664f46823b45151ada70204972c339670e49560e88c72e13defd96477a071e5c",
+    "decision_fingerprint": "2547a6ff2e7fe4d0396e2974b2005e519cc2fe52a36ec7f224042bde8656c736",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "failed",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "b75d25bfcff36e90ebee9438ccc30e933c31cc3fb264f8d19db2b7ac01a5fd4e",
+    "decision_fingerprint": "f636b0b988edc650ff8d2dc15bc26e00b0461d41ff77dc1c768cb1f83c2415fa",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "captured",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": true,
+    "choice_fingerprint": "02ab965c2bf1a5b2130baf7e180c0aa2bbafd571f2477176befab394f8d82989",
+    "decision_fingerprint": "457880638f2bf1bef2dda16b9a6dac822eb81df73cf67ed80470ebe4d2a9484d",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "new_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "02ab965c2bf1a5b2130baf7e180c0aa2bbafd571f2477176befab394f8d82989",
+    "decision_fingerprint": "457880638f2bf1bef2dda16b9a6dac822eb81df73cf67ed80470ebe4d2a9484d",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "retained_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "791380380ae91393e7aea99885ca6f8e7fb6c4371cf5e7b9858d61b532323328",
+    "decision_fingerprint": "07f49b744a4f614ed157542e7f14501c97dfd4a9d43e035d0177d8dcb703b060",
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "mode": "expired",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "92d33e88e75608992d189672a6e05aee7a07abb1987dbee896bf11a24b118ba9",
+    "decision_fingerprint": "36ab99d178266fc17fca2d94c1052149fdca18b54ee4c06914d1232755b4964e",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "clean",
+    "pending_recovery": false,
+    "projections": 0
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "a74af5185c73017de2106f0198154587ab2dc9e26397b245c36a957494d2980f",
+    "decision_fingerprint": "abd536680c57d0bac7bfee14f091a468525cb7df6b75c06919623528228db933",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "failed",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "bdbe8c10ef93f2e68aa446d7f6ebf53865f26949fe5f746a71131a08b72464f1",
+    "decision_fingerprint": "22c9e4d4061addc3344748fd1deccc122ad118704a69249c61b82ef71c0bae0e",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "captured",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": true,
+    "choice_fingerprint": "ef35f28a02faf3105d34f3c4f9f960981ddf0da2a417a5fe16e4c7e052c7bd0a",
+    "decision_fingerprint": "e23643b20f297a5c82b360894c372f6a8235373bbb97eb4c8042f96c0a2e4036",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "new_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "ef35f28a02faf3105d34f3c4f9f960981ddf0da2a417a5fe16e4c7e052c7bd0a",
+    "decision_fingerprint": "e23643b20f297a5c82b360894c372f6a8235373bbb97eb4c8042f96c0a2e4036",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "retained_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "be52828fc0f7d4a7b69ffdcad47fe39a8814a127b4f62d8231857564cb558e7c",
+    "decision_fingerprint": "9e410b3a45882dfa0b26cb8f198df715b9d17d3c07520f335b36343a9569df94",
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "mode": "expired",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "33eb03e2e86e29905386d70b5175a17f6e61dc841ef359e3f1bb5b0a3e25d5a2",
+    "decision_fingerprint": "71ac29917f30d0e8a2957e2cd992f5bf6d284d40972b027e050c15ad30d49da5",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "clean",
+    "pending_recovery": false,
+    "projections": 0
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "892119fe10db0aec208ba53492c41646aa19283e28d8daa31e294b0da2f31ae4",
+    "decision_fingerprint": "0dbf9e2a6bf0b6f1637fc29591a638a6fbb3b0b7aaeab0c9c360b191e590de6d",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "failed",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "e057f752594d33c9d5a3799f467b151b9209c210e1616de48107066b2cce1d0b",
+    "decision_fingerprint": "a1f5dde074bae4c73da8f1db39efe7e575ade81f31a2ac492e711bab9c35e9ea",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "captured",
+    "pending_recovery": true,
+    "projections": 2
+  },
+  {
+    "changed_request": true,
+    "choice_fingerprint": "011997b4e5f4e028986b2b2ef752554640577771698d9f86d88782a7f41cc590",
+    "decision_fingerprint": "7b6400082fe50304766af163fc3ff2ef5402910f38c1a0a94842cdabd06ebcdd",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "new_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "011997b4e5f4e028986b2b2ef752554640577771698d9f86d88782a7f41cc590",
+    "decision_fingerprint": "7b6400082fe50304766af163fc3ff2ef5402910f38c1a0a94842cdabd06ebcdd",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "retained_contrary",
+    "pending_recovery": false,
+    "projections": 2
+  },
+  {
+    "changed_request": false,
+    "choice_fingerprint": "a6398e269ac907f2d7bc8f3b2bc4fc9811dc7deb80578771aca7dadfdac0bfea",
+    "decision_fingerprint": "5630c79b3a05c5797efc5a1af1cf519685e74bb3b5db88661ae3f7b851d8933f",
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "mode": "expired",
+    "pending_recovery": false,
+    "projections": 2
+  }
+]
