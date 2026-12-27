@@ -2732,6 +2732,51 @@ def route_current_construction(result, qualified):
         i.update(next_action_code='FOLLOW_CURRENT_LOCAL_REVIEW_ROUTES',
                  next_action=unique[0] if len(unique)==1 else
                     'Follow each exact current local review route and its named deterministic hold; revise or stop individual alternatives without repeating initial candidate construction. No plan selected.')
+        return
+
+    # No earlier-stage work has been silently dropped only when all qualified
+    # candidates have supplied current protected review requests. Retain
+    # distinct current request addresses, not another invented review or
+    # expensive local construction. Diagnostic requests are never final fit.
+    if any(not paths or any(not p.get('protected_plan_review_request') for p in paths)
+           for paths in links.values()):
+        return
+    pending={}
+    for paths in links.values():
+        for p in paths:
+            if p.get('plan_review_resolution',{}).get('review_receipt_fingerprint'):continue
+            t=p['protected_plan_review_request']
+            pending[t['fingerprint']]={k:t[k] for k in ('review_purpose','missing_declared_inputs',
+                                                        'declared_inputs_complete_for_final_fit_check')}
+            pending[t['fingerprint']]['protected_request_fingerprint']=t['fingerprint']
+    if not pending:return
+    rows=[pending[k] for k in sorted(pending)]
+    purposes={r['review_purpose'] for r in rows}
+    complete='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY'
+    incomplete='DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS'
+    translation='SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
+    if purposes=={complete}:
+        code='AUTHENTICATE_CURRENT_LOCAL_REVIEW'
+        action='Use the exact current local evidence-review request(s) and protected independent reviewer; recover actual original evidence. Do not repeat initial construction or treat review input as fit.'
+    elif purposes=={incomplete}:
+        code='RESOLVE_CURRENT_LOCAL_DECLARATIONS'
+        action='Complete the named local objective, funding and bounded validation declarations; regenerate the exact request. Existing diagnostic request is not final fit.'
+    elif purposes=={translation}:
+        code='RESOLVE_CURRENT_SOURCE_TRANSLATION'
+        action='Use the exact current source-to-local translation request to resolve transaction-specific economics and evidence; it is not a whole-plan fit review.'
+    else:
+        code='FOLLOW_CURRENT_LOCAL_REVIEW_REQUESTS'
+        action='Follow each exact pending request by its declared purpose; complete missing local declarations or translation rather than requesting premature final fit.'
+    if actions:action+=' Also retain and follow already reviewed local paths and their existing holds.'
+    i.update(next_action_code=code,next_action=action,next_action_review_requests=rows)
+    for w in i['construction_worksheets']:
+        paths=links.get(w['candidate_packet_fingerprint'],[])
+        if paths and all(p['protected_plan_review_request']['fingerprint'] in pending
+            and p['protected_plan_review_request']['review_purpose']==complete for p in paths):
+            w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_REQUEST_READY',proposal_template=None,
+                current_local_review_requests=[pending[p['protected_plan_review_request']['fingerprint']] for p in paths],
+                next_action='Use these exact current local evidence-review requests; no initial construction or final approval.')
+            w['fingerprint']=fingerprint({k:v for k,v in w.items() if k!='fingerprint'})
 
 
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None,work_receipt_recovery_manifest=None):
