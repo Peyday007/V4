@@ -445,7 +445,7 @@ PREPROOF_WORK_FIELDS={
 }
 
 
-def preproof_work_exposure(raw,L):
+def preproof_work_exposure(raw,L,standing=None):
     """Audit a conservative cash-backed work-at-risk envelope, not a sale.
 
     This is a limited maximum exposure calculation for accepted preproof
@@ -474,16 +474,17 @@ def preproof_work_exposure(raw,L):
     if L["default_cash"]:unresolved.append("EXPLICIT_DEPLOYABLE_STARTING_CASH")
     if L["default_preproof"]:unresolved.append("EXPLICIT_PREPROOF_CAP")
     fixed,draft,review,recheck,fee=(v[k] for k in keys)
+    standing_total=standing.total if standing is not None else ZERO
     minimum=None
     if all(x is not None for x in (fixed,draft,review,fee)):
         # Reserve at declared unit ceilings for the required paid intakes,
         # excluding revisions. Not a lower bound on actual realized spend
         # or evidence that these intakes will be accepted/paid.
-        minimum=fixed+proof*(draft+review+fee)
+        minimum=fixed+standing_total+proof*(draft+review+fee)
     maximum=loss=None
     if attempts is not None and revision=="BOUNDED" and all(x is not None for x in v.values()):
         work=draft+review+rounds*recheck
-        loss=fixed+attempts*work
+        loss=fixed+standing_total+attempts*work
         maximum=loss+attempts*fee
     def fits(value,limit):return None if value is None or limit is None else value<=limit
     pre_cap=None if L["default_preproof"] else L["preproof"]
@@ -491,27 +492,35 @@ def preproof_work_exposure(raw,L):
     checks={"preproof_cap_fits":fits(maximum,pre_cap),"total_cap_fits":fits(maximum,L["cap"]),
             "cash_backing_fits":fits(maximum,cash)}
     minimum_fits=[fits(minimum,x) for x in (pre_cap,L["cap"],cash)]
+    if standing is not None:
+        minimum_fits.extend(fits(standing_total,x) for x in (pre_cap,L["cap"],cash))
     peak_terms=L.get("peak_funding")
     peak_max=peak_funding_path_check(peak_terms,maximum) if peak_terms is not None and maximum is not None else None
     peak_min=peak_funding_path_check(peak_terms,minimum) if peak_terms is not None and minimum is not None else None
     peak_fits=None if peak_max is None else peak_max["fits"]
+    standing_peak=peak_funding_path_check(peak_terms,standing_total) if standing is not None and peak_terms is not None else None
     if attempts is not None and attempts<proof:
         status="HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"
     elif False in checks.values() or False in minimum_fits:
         status="HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH"
-    elif peak_fits is False or (peak_min is not None and not peak_min["fits"]):
+    elif peak_fits is False or (peak_min is not None and not peak_min["fits"]) or (standing_peak is not None and not standing_peak["fits"]):
         status="HOLD_PEAK_FUNDING_EXCEEDS_LIMIT"
     elif unresolved:
         status="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE"
     else:
         status="CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF"
     string=lambda x:None if x is None else str(x)
-    return {"protocol":"gb1_preproof_work_exposure_v1","status":status,
+    standing_info={} if standing is None else {
+        "standing_cost_contract":{"scope":STANDING_COST_SCOPE,"payments":standing.rows},
+        "standing_cost_schedule_amount":str(standing_total),
+        "standing_cost_basis":"All declared, disjoint noncancellable standing obligations reserved before proof; no sales credit.",
+        "standing_cost_only_peak_funding":standing_peak}
+    return {**standing_info,"protocol":"gb1_preproof_work_exposure_v1","status":status,
             "authority":"DECLARED WORST-CASE COMMITMENT ENVELOPE ONLY; NOT OBSERVED OUTCOMES OR A FULL PLAN",
             "contract":raw,"required_paid_orders":proof,"maximum_attempted_intakes":attempts,
             "required_paid_threshold_reserve_before_revisions":string(minimum),
             "maximum_no_payment_loss":string(loss),"maximum_preproof_commitment":string(maximum),
-            "maximum_basis":"Fixed cost + all accepted drafts/reviews + all bounded revision rounds + fee reserve for every potentially paid intake; no revenue credit or early release.",
+            "maximum_basis":"Fixed cost + all accepted drafts/reviews + all bounded revision rounds + fee reserve for every potentially paid intake; no revenue credit or early release." + (" Plus all separately declared standing obligations." if standing is not None else ""),
             "remaining_preproof_cap":string(pre_cap),"remaining_total_cap":str(L["cap"]),
             "asserted_deployable_starting_cash":string(cash),**checks,"unresolved":unresolved,
             "peak_funding_cap_fits":peak_fits,"conditional_preproof_peak_funding":{
@@ -536,15 +545,18 @@ def preproof_work_diagnostic(raw,L,budget=None):
     if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
         return dict(scoped_result,verdict=scoped["status"],
                     reason="Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.")
-    envelope=preproof_work_exposure(raw["preproof_work_contract"],L)
+    standing=None
+    if "standing_cost_contract" in raw:
+        standing=StandingFlow({"standing_cost_contract":validate_standing_terms(raw["standing_cost_contract"])},L)
+    envelope=preproof_work_exposure(raw["preproof_work_contract"],L,standing)
     result={**scoped_result,"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
-            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","dated_work_contract","mechanism","local_scope"}),
+            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","dated_work_contract","mechanism","local_scope","standing_cost_contract"}),
             "conditional_preproof_work_audit":envelope,
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}
     if "dated_work_contract" in raw:
         from work_at_risk_timeline import audit_timeline
-        result["conditional_dated_work_audit"]=audit_timeline(raw["dated_work_contract"],raw["preproof_work_contract"],envelope,L,budget)
+        result["conditional_dated_work_audit"]=audit_timeline(raw["dated_work_contract"],raw["preproof_work_contract"],envelope,L,budget,standing=standing)
     return result
 
 

@@ -1,0 +1,1602 @@
+{
+  "after": [
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "707ebe5b9616729a25ede090358d81928d7ada9335e016aeba49ff05e220f2dc",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "duplicate": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "7195dbbd925d339cdabc34ec7ba058f2cc9bc637e4c769f473cc584624a6b858",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "16dc06e82d1ab29395660c9b38212c19ee2d5044f56f3fbb22dd52131dc0600c",
+          "standing_payment_events": [
+            {
+              "amount": "100",
+              "bank_cash_delta": "-100",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "100",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "257",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "200",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "100",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-a"
+            },
+            {
+              "amount": "200",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-b"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "1b64c226c9643f73a3939ae9ee09e8ee21bdd42c39fafc86ea6fd23b06470443",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "2b84adf021676ce62b9d84a81deeba29b05a901095be914835999053a468c098",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "-300",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "357",
+            "cumulative_expense": "300",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-357",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "357",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "357",
+          "proposal_sha256": "1dfcc65b7e82f68d07ac30b445d37546770cf1cd0b0699990ffd7b9c254f9525",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 30,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "707ebe5b9616729a25ede090358d81928d7ada9335e016aeba49ff05e220f2dc",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "duplicate": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "7195dbbd925d339cdabc34ec7ba058f2cc9bc637e4c769f473cc584624a6b858",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "16dc06e82d1ab29395660c9b38212c19ee2d5044f56f3fbb22dd52131dc0600c",
+          "standing_payment_events": [
+            {
+              "amount": "100",
+              "bank_cash_delta": "-100",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "100",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "257",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "200",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "100",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-a"
+            },
+            {
+              "amount": "200",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-b"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "1b64c226c9643f73a3939ae9ee09e8ee21bdd42c39fafc86ea6fd23b06470443",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "2b84adf021676ce62b9d84a81deeba29b05a901095be914835999053a468c098",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "-300",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "357",
+            "cumulative_expense": "300",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-357",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "357",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "357",
+          "proposal_sha256": "1dfcc65b7e82f68d07ac30b445d37546770cf1cd0b0699990ffd7b9c254f9525",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 30,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "707ebe5b9616729a25ede090358d81928d7ada9335e016aeba49ff05e220f2dc",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "duplicate": {
+          "dated_status": null,
+          "deadline": null,
+          "envelope_status": null,
+          "maximum_preproof_commitment": null,
+          "objective": null,
+          "peak_cash": null,
+          "proposal_sha256": "7195dbbd925d339cdabc34ec7ba058f2cc9bc637e4c769f473cc584624a6b858",
+          "standing_payment_events": null,
+          "verdict": "INVALID"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "16dc06e82d1ab29395660c9b38212c19ee2d5044f56f3fbb22dd52131dc0600c",
+          "standing_payment_events": [
+            {
+              "amount": "100",
+              "bank_cash_delta": "-100",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "100",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "257",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "200",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "100",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-a"
+            },
+            {
+              "amount": "200",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing-b"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "1b64c226c9643f73a3939ae9ee09e8ee21bdd42c39fafc86ea6fd23b06470443",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 0,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline": {
+            "bank_cash_delta": "1913",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "599",
+            "cumulative_expense": "587",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-599",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "599",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "599",
+          "proposal_sha256": "2b84adf021676ce62b9d84a81deeba29b05a901095be914835999053a468c098",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "1913",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "599",
+              "cumulative_expense": "587",
+              "day": 29,
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-599",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "599",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "-300",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "357",
+            "cumulative_expense": "300",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-357",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "357",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0",
+            "standing_cost_committed": "300",
+            "standing_cost_outstanding": "0",
+            "standing_cost_schedule_amount": "300",
+            "standing_cost_spend": "300",
+            "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "599",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "357",
+          "proposal_sha256": "1dfcc65b7e82f68d07ac30b445d37546770cf1cd0b0699990ffd7b9c254f9525",
+          "standing_payment_events": [
+            {
+              "amount": "300",
+              "bank_cash_delta": "-300",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "357",
+              "cumulative_expense": "300",
+              "day": 30,
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-357",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "357",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0",
+              "standing_cost_committed": "300",
+              "standing_cost_outstanding": "0",
+              "standing_cost_schedule_amount": "300",
+              "standing_cost_spend": "300",
+              "standing_cost_status": "EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE",
+              "standing_payment_id": "standing"
+            }
+          ],
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "duplicate": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "581c81d4162223c85beda09a4ac0a6dce5967e20635d8a53c79803501baf4b63",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "0",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "57",
+            "cumulative_expense": "0",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-57",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "57",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "57",
+          "proposal_sha256": "610f20cc8d0f2fe9b6ab59358b9b5fb55cf10cc8848c416b1ff718bd5615b641",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "duplicate": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "581c81d4162223c85beda09a4ac0a6dce5967e20635d8a53c79803501baf4b63",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "0",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "57",
+            "cumulative_expense": "0",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-57",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "57",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "57",
+          "proposal_sha256": "610f20cc8d0f2fe9b6ab59358b9b5fb55cf10cc8848c416b1ff718bd5615b641",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "beyond_horizon": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "duplicate": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "exact_affordable": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "581c81d4162223c85beda09a4ac0a6dce5967e20635d8a53c79803501baf4b63",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "initial_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "late_breach": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline": {
+            "bank_cash_delta": "2213",
+            "captured_distinct_unrefunded_payers": 2,
+            "cleared_distinct_unrefunded_payers": 2,
+            "committed_expense": "299",
+            "cumulative_expense": "287",
+            "fixed_reserve_remaining": "0",
+            "gross_cleared_net_refunds": "2500",
+            "net_bank_after_all_retained_reserves": "-299",
+            "net_captured_after_refunds": "2500",
+            "open_intakes": [
+              "a",
+              "b"
+            ],
+            "required_opening_cash": "299",
+            "retained_expense_commitments": "12",
+            "retained_refund_cash_reserve": "2500"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "peak_cash": "299",
+          "proposal_sha256": "e3cc1bde6df4b919ee2f8ea050517cad17567dd3b34b17bfab3d8749ab809251",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_sales": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline": {
+            "bank_cash_delta": "0",
+            "captured_distinct_unrefunded_payers": 0,
+            "cleared_distinct_unrefunded_payers": 0,
+            "committed_expense": "57",
+            "cumulative_expense": "0",
+            "fixed_reserve_remaining": "57",
+            "gross_cleared_net_refunds": "0",
+            "net_bank_after_all_retained_reserves": "-57",
+            "net_captured_after_refunds": "0",
+            "open_intakes": [],
+            "required_opening_cash": "57",
+            "retained_expense_commitments": "57",
+            "retained_refund_cash_reserve": "0"
+          },
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "maximum_preproof_commitment": "299",
+          "objective": {
+            "amount": "0",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "peak_cash": "57",
+          "proposal_sha256": "610f20cc8d0f2fe9b6ab59358b9b5fb55cf10cc8848c416b1ff718bd5615b641",
+          "standing_payment_events": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Paired negative-ledger replay: historical E-2 amounts plus declared controlled standing schedules, not actual trading outcomes.",
+  "parent_blobs": {
+    "plan_integration.py": "5d8ba43c53cf6e98a055de87e28e9907ff537807",
+    "planning.py": "a376807349e3ec5b9c8a64c227eb50dce1d600dd",
+    "work_at_risk_timeline.py": "691189c5daeb124a4613f6e9ccb3adb40574023d"
+  },
+  "prior_full_output_equal": true,
+  "prior_output_sha256": "165c9e25ba31d0c180c55ee1ad0616cae7ed285d092b9d8c4fbb9b6750661bb7",
+  "protocol": "goal2_work_standing_replay_v1",
+  "replayed_cases": 18,
+  "result_blobs": {
+    "plan_integration.py": "5d8ba43c53cf6e98a055de87e28e9907ff537807",
+    "planning.py": "5af1aa9235ef9963cb7b830ae47ff356eae3ebec",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  }
+}

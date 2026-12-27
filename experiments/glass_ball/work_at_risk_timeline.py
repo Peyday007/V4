@@ -25,7 +25,7 @@ ACTIONS = {
 }
 
 
-def audit_timeline(raw, terms, envelope, L, budget=None):
+def audit_timeline(raw, terms, envelope, L, budget=None, *, standing=None):
     # Lazy import avoids creating a second funding/capacity contract.
     from decimal import Decimal
     from planning import num, integer, ZERO, peak_funding_path_check, owner_capacity_read
@@ -56,7 +56,9 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
     orders={};trace=[];violations=[];prior_day=-1;prior_seq=0
     first_capture=first_clear=None;reversals=[];pre_attempts=0
     usage=[0]*(L["deadline"]+1);post_minutes=0
-    pre_peak=peak_expense=peak_cash=fixed
+    # Every disjoint noncancellable obligation is cash-backed from day zero.
+    pre_peak=peak_expense=peak_cash=fixed+(standing.activate() if standing is not None else ZERO)
+    standing_trace=[]
 
     def payers(clear=False):
         return {o["payer"] for o in orders.values() if o["captured"] and not o["refunded"] and o["price"]>=payment_floor
@@ -65,7 +67,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         # Expense and liquidity differ: captured fees are expense already,
         # but the escrowed gross is not deployable. Reserve just the fee
         # before payout or the full possible refund after payout until close.
-        outstanding=fixed;refund_hold=ZERO
+        outstanding=fixed+(standing.reserve if standing is not None else ZERO);refund_hold=ZERO
         for o in orders.values():
             if o["closed"]:continue
             outstanding+=o["work_remaining"]+o["rounds_remaining"]*o["round_cost"]+o["fee_remaining"]
@@ -74,7 +76,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         # Gross cleared net of *cleared* refunds (never subtract uncaptured
         # or never-cleared payment from collected gross).
         cleared_net=gross_cleared-sum((o["price"] for o in orders.values() if o["payout"] and o["refunded"]),ZERO)
-        return {"bank_cash_delta":str(bank),"cumulative_expense":str(paid),
+        return {**(standing.report() if standing is not None else {}),"bank_cash_delta":str(bank),"cumulative_expense":str(paid),
                 "retained_expense_commitments":str(outstanding),"committed_expense":str(paid+outstanding),
                 "retained_refund_cash_reserve":str(refund_hold),"net_bank_after_all_retained_reserves":str(bank-outstanding-refund_hold),
                 "net_captured_after_refunds":str(captured-refunded),"gross_cleared_net_refunds":str(cleared_net),
@@ -83,6 +85,18 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
                 "fixed_reserve_remaining":str(fixed),
                 "required_opening_cash":str(max(ZERO,outstanding+refund_hold-bank))}
     deadline_snapshot=snapshot()
+
+    def pay_standing_through(day):
+        nonlocal paid,bank,deadline_snapshot
+        if standing is None:return
+        for due,row,amount in standing.payments_through(min(day,L["deadline"])):
+            paid+=amount;bank-=amount
+            # Payment converts a reserved liability into expense: committed
+            # expense and required opening cash are unchanged. These are
+            # generated contractual debits, not declared intake events.
+            deadline_snapshot=snapshot()
+            standing_trace.append({"day":due,"standing_payment_id":row["id"],"amount":str(amount),
+                **deadline_snapshot})
 
     def identity(value):
         if not isinstance(value,str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,240}",value):
@@ -101,6 +115,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         if day<prior_day or seq<=prior_seq or day>L["deadline"]+3660:
             fail("explicit strictly increasing event sequence and chronological days required")
         if minutes>1440:fail("one person's event minutes exceed a day")
+        pay_standing_through(day)
         prior_day,prior_seq=day,seq
         loc={"day":day,"sequence":seq}
         before_clear=len(payers(True))>=proof
@@ -199,6 +214,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         else:post_minutes+=minutes
         trace.append(dict(loc,kind=kind,order_id=row.get("order_id"),
                           open_intake_count=len(snap["open_intakes"]),**{k:v for k,v in snap.items() if k!="open_intakes"}))
+    pay_standing_through(L["deadline"])
     final=snapshot()
     def check(value,limit):return None if limit is None else value<=limit
     pre_cap=None if L["default_preproof"] else L["preproof"]
@@ -232,7 +248,10 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         objective={"target_kind":L["mode"],"target":str(L["target"]),
                    "metric":metric_key,"amount":str(objective_metric),"target_met_on_declared_path":objective_metric>=L["target"],
                    "authority":"CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"}
-    return {"protocol":"gb1_dated_work_audit_v1","status":status,
+    standing_info={} if standing is None else {
+        "standing_payment_events":standing_trace,
+        "standing_payment_order":"Reserved at opening; scheduled debits before declared events on the same day, even if no intake occurs."}
+    return {**standing_info,"protocol":"gb1_dated_work_audit_v1","status":status,
             "authority":"DECLARED ORDERED SCENARIO ONLY; NO ACTUAL PAYMENT, REVIEW, SOURCE, CAPACITY OR BUDGET RELEASE AUTHORITY",
             "contract":raw,"conditional_objective_check":objective,
             "preproof_envelope_status":envelope["status"],
