@@ -1,0 +1,983 @@
+diff --git a/experiments/glass_ball/commercial_screen.py b/experiments/glass_ball/commercial_screen.py
+index d73318a9103ae6a92306a9f6ee0f5cfb7f11d8b9..19a782350dd700db1bfe1127e5e550de406e58c5 100644
+--- a/experiments/glass_ball/commercial_screen.py
++++ b/experiments/glass_ball/commercial_screen.py
+@@ -152,13 +152,27 @@ def compact(screen):
+             'all_other_dimensions': 'UNKNOWN; not rejected or waived'}
+ 
+ 
++@lru_cache(maxsize=4096)
++def _inventory_lexical(revision, patterns, text):
++    # Only immutable exact literal-text match results are reusable. The
++    # revision and the complete compiled rule table are part of the key.
++    return frozenset(k for k, pattern in patterns if pattern.search(text))
++
++
+ def inventory(book):
+     # This happens before the priced and prior-verdict scheduling gates.
+-    # Repeated literal public-reference text occurs across retained candidates.
+-    # Memoize only lexical matches within THIS inventory; never cache a
+-    # finding ID, asserted tags, source admission or candidate assessment.
+-    # Bounded eviction just repeats the pure scan, never loses a pointer.
+-    lexical_labels = lru_cache(maxsize=4096)(_lexical_labels)
++    # The same retained literal text recurs on successive selections. Share
++    # only bounded lexical results in this process, explicitly bypass long
++    # text and nonstandard/mocked pattern implementations. Identity, tags,
++    # source admission, scopes and latest candidate facts are read every call.
++    patterns = tuple(_MATCH.items())
++    revision = REVISION
++    fallback = lru_cache(maxsize=4096)(_lexical_labels)
++    standard = all(isinstance(pattern, re.Pattern) for _, pattern in patterns)
++    def lexical_labels(text):
++        if standard and len(text) <= 4096:
++            return _inventory_lexical(revision, patterns, text)
++        return fallback(text)
+     return {name: _assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]), lexical_labels)
+             for name,c in book.get('candidates',{}).items()}
+ 
+@@ -202,6 +216,13 @@ _CONTEXT = (
+ def _text(*values):
+     return ' '.join(str(v or '').replace('_',' ') for v in values)
+ 
++@lru_cache(maxsize=1024)
++def _explicit_doubt_matches(revision, patterns, doubt):
++    # Pure literal advisory matches only; no candidate, dossier, history,
++    # source pointer, actionable decision or negative verdict in the cache.
++    return frozenset(key for key,pattern in patterns if pattern.search(doubt))
++
++
+ def _signal_components(candidate, dossiers):
+     latest=dossiers[-1] if dossiers else {}
+     frame=latest.get('frame') or {}
+@@ -210,7 +231,15 @@ def _signal_components(candidate, dossiers):
+                     frame.get('business'),frame.get('job'))
+     doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
+                 model.get('decisive_gap'),model.get('strongest_objection'),model.get('blocker'))
+-    explicit={key for key,(pattern,_,_) in _QUERY_SPEC.items() if pattern.search(doubt)}
++    # The inventory, priced gate and actual next-question selection can
++    # examine the same exact doubt repeatedly. Keep rule and text identity
++    # in a small cache separate from finding pointers. Rebuild context and
++    # history on every call; oversized or instrumented rules are rescanned.
++    patterns=tuple((key,pattern) for key,(pattern,_,_) in _QUERY_SPEC.items())
++    if len(doubt)<=4096 and all(isinstance(pattern,re.Pattern) for _,pattern in patterns):
++        explicit=set(_explicit_doubt_matches(REVISION,patterns,doubt))
++    else:
++        explicit={key for key,pattern in patterns if pattern.search(doubt)}
+     # Do not confuse generic sector mentions with a fatal constraint. An actual
+     # named marketplace or program, or a restricted product, earns a role probe.
+     platform = bool(re.search(r'marketplace|affiliate|white.label|resell',structure,re.I) or
+diff --git a/experiments/glass_ball/goal4_attempt_attribution.py b/experiments/glass_ball/goal4_attempt_attribution.py
+index ce1c6366c239797bfa6703f6c8745b1c58508e73..f01fe418e69f82b25aa826e607d0d83a7a23d68c 100644
+--- a/experiments/glass_ball/goal4_attempt_attribution.py
++++ b/experiments/glass_ball/goal4_attempt_attribution.py
+@@ -8,6 +8,7 @@ merged on a single monotonic clock.
+ import argparse
+ from collections import defaultdict
+ import json
++from math import isfinite
+ from pathlib import Path
+ 
+ 
+@@ -24,25 +25,193 @@ def union_ns(intervals):
+     return total
+ 
+ 
+-def attribution(rows):
++def text_id(value):
++    return isinstance(value,str) and bool(value.strip())
++
++
++def attempt_valid(row):
++    trace=row.get('trace')
++    start=row.get('attempt_started_monotonic_ns')
++    stop=row.get('attempt_finished_monotonic_ns')
++    return (isinstance(trace,dict) and text_id(trace.get('session_id'))
++            and text_id(row.get('logical_call_id')) and type(row.get('attempt')) is int and row['attempt']>0
++            and type(start) is int and type(stop) is int and 0<=start<=stop
++            and all(trace.get(k) is None or text_id(trace[k]) for k in ('step','candidate','dossier_id')))
++
++
++PUB_VERSION='ledger-publication-v1'
++APPEND_KEYS=('dossier_append_lock_requested_monotonic_ns',
++             'dossier_append_lock_acquired_monotonic_ns','dossier_append_finished_monotonic_ns')
++FINAL_KEYS=('publication_lock_requested_monotonic_ns','publication_lock_acquired_monotonic_ns',
++            'finished_monotonic_ns','ledger_persist_started_monotonic_ns','ledger_persist_finished_monotonic_ns')
++
++
++def publication_intervals(row):
++    # A failed investigation has no successful append, but can still durably
++    # publish an error row and ledger. No interval inferred from integer seconds.
++    error='error' in row
++    if error and any(k in row for k in APPEND_KEYS):
++        return None
++    keys=('started_monotonic_ns',)+(() if error else APPEND_KEYS)+FINAL_KEYS
++    times=[row.get(k) for k in keys]
++    if (not all(text_id(row.get(k)) for k in ('name','session_trace_id','dossier_trace_id'))
++        or (error and 'verdict' in row) or (not error and not text_id(row.get('verdict')))
++        or any(type(t) is not int or t<0 for t in times)
++        or times!=sorted(times)):
++        return None
++    start=times[0]
++    request,acquire,finished,persist_start,persist_stop=times[-5:]
++    waits=[(request,acquire)]
++    locked=[(acquire,persist_stop)]
++    candidate_end=request
++    if not error:
++        app_request,app_acquire,app_stop=times[1:4]
++        waits.append((app_request,app_acquire))
++        locked.append((app_acquire,app_stop))
++        candidate_end=app_request
++    return {'persist':(persist_start,persist_stop),'waits':waits,'locked':locked,
++            'candidate_window':(start,candidate_end)}
++
++
++def publication_attribution(rows,publications):
++    reports={}
++    candidates=defaultdict(list)
++    calls=defaultdict(list)
++    reasons=defaultdict(set)
++    legacy=invalid=0
++    for row in publications:
++        if not isinstance(row,dict):
++            invalid+=1
++            continue
++        version=row.get('publication_clock_version')
++        if version is None and not any(k in row for k in APPEND_KEYS+FINAL_KEYS
++                                       if k!='finished_monotonic_ns'):
++            legacy+=1
++            continue
++        session=row.get('session_trace_id')
++        info=publication_intervals(row) if version==PUB_VERSION else None
++        if info is None:
++            invalid+=1
++            if text_id(session):
++                reasons[session].add('MALFORMED_OR_UNSUPPORTED_PUBLICATION')
++            continue
++        candidates[session].append((row,info))
++    legacy_attempts=bad_attempts=0
++    for row in rows:
++        if not isinstance(row,dict):
++            bad_attempts+=1
++            continue
++        if row.get('clock_version')!='attempt-v1':
++            legacy_attempts+=1
++            continue
++        if not attempt_valid(row):
++            bad_attempts+=1
++            trace=row.get('trace')
++            if isinstance(trace,dict) and text_id(trace.get('session_id')):
++                reasons[trace['session_id']].add('MALFORMED_ATTEMPT')
++            continue
++        calls[row['trace']['session_id']].append(row)
++
++    def seconds(ns): return round(ns/1e9,9)
++    for session in sorted(set(candidates)|set(calls)|set(reasons)):
++        pubs=candidates[session]
++        attempts=calls[session]
++        issues=reasons[session]
++        by_id={}
++        for row,info in pubs:
++            dossier=row['dossier_trace_id']
++            if dossier in by_id:issues.add('DUPLICATE_PUBLICATION_IDENTITY')
++            by_id[dossier]=(row['name'],info)
++        attempt_ids=set()
++        observed={}
++        all_model=[]
++        for row in attempts:
++            key=(row['logical_call_id'],row['attempt'])
++            if key in attempt_ids:issues.add('DUPLICATE_ATTEMPT_IDENTITY')
++            attempt_ids.add(key)
++            trace=row['trace']
++            dossier=trace.get('dossier_id')
++            name=trace.get('candidate')
++            interval=(row['attempt_started_monotonic_ns'],row['attempt_finished_monotonic_ns'])
++            all_model.append(interval)
++            if dossier is None and name is None:continue  # session-wide scheduling request
++            if not text_id(dossier) or not text_id(name):
++                issues.add('INCOMPLETE_CANDIDATE_ATTEMPT_IDENTITY')
++                continue
++            if dossier in observed and observed[dossier]!=name:
++                issues.add('CONFLICTING_CANDIDATE_ATTEMPT_IDENTITY')
++            observed[dossier]=name
++            if dossier in by_id:
++                expected,info=by_id[dossier]
++                start,stop=info['candidate_window']
++                if name!=expected or interval[0]<start or interval[1]>stop:
++                    issues.add('ATTEMPT_PUBLICATION_SCOPE_OR_CLOCK_MISMATCH')
++        locked=sorted(x for _,info in pubs for x in info['locked'])
++        # Both append and final persist run under the same lock. Overlap
++        # contradicts this producer contract; unknown later output work is
++        # intentionally outside these recorded intervals.
++        if any(a[1]>b[0] for a,b in zip(locked,locked[1:])):
++            issues.add('OVERLAPPING_SERIALIZED_LOCK_INTERVALS')
++        rr={'valid_publications':len(pubs),
++            'error_publications':sum('error' in row for row,_ in pubs),
++            'observed_valid_model_attempts':len(attempts),
++            'matched_candidate_attempt_identities':len(set(observed)&set(by_id)),
++            'observed_candidate_attempt_identities_without_valid_publication':len(set(observed)-set(by_id)),
++            'publication_identities_without_candidate_attempt':len(set(by_id)-set(observed))}
++        if issues:
++            reports[session]=dict(rr,status='INVALID_SESSION_PUBLICATION_ATTRIBUTION',reasons=sorted(issues),
++                valid_publications=0,individually_well_formed_publication_rows=len(pubs))
++            continue
++        if not pubs:
++            reports[session]=dict(rr,status='NO_VALID_PUBLICATION_INTERVALS')
++            continue
++        persist=[info['persist'] for _,info in pubs]
++        wait=[x for _,info in pubs for x in info['waits']]
++        writes=union_ns(persist)
++        model=union_ns(all_model)
++        combined=union_ns(persist+all_model)
++        reports[session]=dict(rr,status='OBSERVED_PUBLICATION_INTERVALS',
++            ledger_persist_union_seconds=seconds(writes),
++            worker_lock_wait_aggregate_seconds=seconds(sum(b-a for a,b in wait)),
++            worker_lock_wait_union_seconds=seconds(union_ns(wait)),
++            observed_model_request_union_seconds=seconds(model) if attempts else None,
++            ledger_model_request_overlap_seconds=seconds(writes+model-combined) if attempts else None,
++            ledger_or_model_request_union_seconds=seconds(combined) if attempts else None)
++    return {'protocol':'goal4-publication-attribution-v1',
++            'supplied_publication_rows':legacy+invalid+sum(map(len,candidates.values())),
++            'legacy_publication_rows_without_intervals':legacy,
++            'invalid_publication_rows':invalid,
++            'legacy_model_attempt_rows_without_intervals':legacy_attempts,
++            'invalid_model_attempt_rows':bad_attempts,'sessions':reports,
++            'limits':'Observed completed intervals only. A candidate attempt without a valid publication is unresolved in the supplied receipts, not proof of termination, interruption or a missing ledger write. Completely unlogged work is unobservable. Worker waits can overlap each other and model requests; never add them to paid wall time. No later output/queue work, GPU utilization or cost attribution claimed.'}
++
++
++def attribution(rows,publications=None):
++    if publications is not None:
++        rows=list(rows)
+     sessions=defaultdict(list)
+     old=0
+     invalid=0
+     aggregate_seconds=0.0
++    invalid_duration=0
+     for row in rows:
+-        aggregate_seconds+=float(row.get('seconds') or 0)
++        if not isinstance(row,dict):
++            invalid+=1
++            invalid_duration+=1
++            continue
++        try:
++            duration=float(row.get('seconds') or 0)
++            if isfinite(duration) and duration>=0:aggregate_seconds+=duration
++            else:invalid_duration+=1
++        except (ValueError,TypeError,OverflowError):
++            invalid_duration+=1
+         if row.get('clock_version')!='attempt-v1':
+             old+=1
+             continue
+-        trace=row.get('trace') or {}
+-        start=row.get('attempt_started_monotonic_ns')
+-        stop=row.get('attempt_finished_monotonic_ns')
+-        if (not isinstance(trace.get('session_id'),str) or not trace['session_id']
+-            or not isinstance(row.get('logical_call_id'),str) or not row['logical_call_id']
+-            or type(start) is not int or type(stop) is not int or stop<start):
++        if not attempt_valid(row):
+             invalid+=1
+             continue
+-        sessions[trace['session_id']].append(row)
++        sessions[row['trace']['session_id']].append(row)
+     report={}
+     for session,attempts in sessions.items():
+         # Reject a duplicate attempt identity rather than double-count it.
+@@ -67,14 +236,24 @@ def attribution(rows):
+         report[session]=dict(describe(attempts),status='OBSERVED_COMPLETED_ATTEMPT_INTERVALS',
+             by_step={k:describe(v) for k,v in steps.items()},
+             by_dossier=[dict(describe(v),candidate=k[0],dossier_id=k[1]) for k,v in dossiers.items()])
+-    return {'recorded_attempts_aggregate_seconds':round(aggregate_seconds,2),
++    result={'recorded_attempts_aggregate_seconds':round(aggregate_seconds,2),
+         'legacy_attempts_without_intervals':old,'invalid_or_unscoped_attempts':invalid,
+         'sessions':report,
+         'limits':'Request-in-flight is not GPU utilization, server service time, complete paid wall time, or standalone attributable cost. Unlogged interrupted attempts cannot be counted. Stage unions overlap; never sum them as paid wall time.'}
++    if invalid_duration:
++        result['invalid_reported_duration_rows']=invalid_duration
++    if publications is not None:
++        result['publication_attribution']=publication_attribution(rows,publications)
++    return result
+ 
+ 
+ if __name__=='__main__':
+     p=argparse.ArgumentParser(description=__doc__)
+     p.add_argument('calls',type=Path)
+-    with p.parse_args().calls.open() as source:
+-        print(json.dumps(attribution(json.loads(line) for line in source),indent=2))
++    p.add_argument('--publications',type=Path,help='Exact investigations.json receipt (optional)')
++    a=p.parse_args()
++    pubs=json.loads(a.publications.read_text()) if a.publications is not None else None
++    if a.publications is not None and not isinstance(pubs,list):
++        p.error('publications receipt must be a JSON list')
++    with a.calls.open() as source:
++        print(json.dumps(attribution((json.loads(line) for line in source),pubs),indent=2))
+diff --git a/experiments/glass_ball/gpu_session.py b/experiments/glass_ball/gpu_session.py
+index 0d0561badc6851824ab1dfe16be18f56698b6150..35184ca57b7d82e3ee879aa337212d3344bb8a1f 100644
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -155,6 +155,13 @@ def rounds(state, endpoint, model, out, *, reserve=120):
+ EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
+ 
+ 
++def selection_view(ledger):
++    """Private scheduler snapshot; propose/choose depend on the entire investigation
++    book only. Take this deep copy under the existing ledger lock so worker
++    appends cannot change the scheduler's evidence or candidates mid-selection."""
++    return {'investigations': copy.deepcopy(ledger['investigations'])}
++
++
+ def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None, reviewed=None, native_frames=None):
+     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
+     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
+@@ -219,13 +226,31 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+             else:
+                 row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'stressed': d['stressed'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
+                 d['throughput_trace_id'] = dossier_id
++                append_requested = time.monotonic_ns()
+                 with lock:
++                    append_acquired = time.monotonic_ns()
+                     book['dossiers'].setdefault(name, []).append(d)
++                    append_finished = time.monotonic_ns()
++                row.update(dossier_append_lock_requested_monotonic_ns=append_requested,
++                           dossier_append_lock_acquired_monotonic_ns=append_acquired,
++                           dossier_append_finished_monotonic_ns=append_finished)
++        publication_requested = time.monotonic_ns()
+         with lock:
++            publication_acquired = time.monotonic_ns()
+             row.update(session_trace_id=session_trace_id, dossier_trace_id=dossier_id,
+                        started_epoch_ns=started_epoch, finished_epoch_ns=time.time_ns(),
+                        started_monotonic_ns=started_monotonic, finished_monotonic_ns=time.monotonic_ns())
++            # Keep the existing completion boundary. This separate interval covers
++            # the final publication-lock wait and the durable ledger write. Earlier
++            # successful dossier-append lock timing is recorded separately. Neither
++            # is later queue/output work or GPU time.
++            persist_started = time.monotonic_ns()
+             runtime.persist_state(state, ledger)
++            row.update(publication_clock_version='ledger-publication-v1',
++                       publication_lock_requested_monotonic_ns=publication_requested,
++                       publication_lock_acquired_monotonic_ns=publication_acquired,
++                       ledger_persist_started_monotonic_ns=persist_started,
++                       ledger_persist_finished_monotonic_ns=time.monotonic_ns())
+             rows.append(row)
+             (out / 'investigations.json').write_text(json.dumps(rows, indent=2))
+             (out / 'independent-review-queue.json').write_text(json.dumps(qualification.review_packets(ledger),indent=2))
+@@ -271,7 +296,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+                 if not running:break
+             elif len(running) < width and not queue:
+                 with lock:
+-                    view = copy.deepcopy(ledger)
++                    view = selection_view(ledger)
+                 busy = set(running.values())
+                 mine = view['investigations']
+                 if sum(n not in mine['dossiers'] and n not in busy and investigation.priced(c, []) for n, c in mine['candidates'].items()) < width:
+diff --git a/experiments/glass_ball/runtime.py b/experiments/glass_ball/runtime.py
+index 11981f6f0690c316e4cf6200f3201bc6bb27e056..a4371839a31aea589eda9944c2c77334311aac34 100644
+--- a/experiments/glass_ball/runtime.py
++++ b/experiments/glass_ball/runtime.py
+@@ -3,6 +3,7 @@ No provider API, secrets, paid calls, or production dependencies. A working
+ llama.cpp CLI and model are explicit prerequisites. Private goal/state stay local.
+ """
+ import argparse, hashlib, json, os, re, subprocess, sys, tempfile, time
++from itertools import islice
+ from decimal import Decimal, ROUND_CEILING
+ from datetime import datetime, timezone
+ from html.parser import HTMLParser
+@@ -1109,9 +1110,7 @@ def review_due_candidate(args,sources,target=None):
+                        'model':args.model,'review':review,'ready_to_compare':validate_candidate_review(packet,review),
+                        'numeric_authority':'exact_source_quotes_only','independent_provider_verification':False}
+         # Retain evidence and the review result; it is analysis, not a source fact.
+-        fd,tmp=tempfile.mkstemp(dir=str(Path(args.state).resolve().parent))
+-        with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-        os.replace(tmp,args.state)
++        persist_state(args.state,state)
+         return True
+     return False
+ 
+@@ -1388,9 +1387,7 @@ def review_priority_due(args,sources,target=None):
+         screen={'error':str(exc)[:180]}
+     screens[name]={'fingerprint':packet['fingerprint'],'screen':screen,'attempts':attempts+1,
+                    'last_cycle':len(state['cycles']),'authority':'UNVERIFIED_RESEARCH_PRIORITY_ONLY'}
+-    fd,tmp=tempfile.mkstemp(dir=str(Path(args.state).resolve().parent))
+-    with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-    os.replace(tmp,args.state)
++    persist_state(args.state,state)
+     return True
+ 
+ FACET_DIMENSIONS={
+@@ -1434,9 +1431,25 @@ def reuse_eligible(name,facet,c):
+     return candidate_facet_matches({'business_model':name,'mechanism':facet},c)
+ 
+ def persist_state(path,state):
++    # Keep the exact existing JSON encoding, indentation and insertion order.
++    # json.dump writes every encoder chunk individually; on a retained ledger
++    # this means over a million Python write calls per durable snapshot.
++    # Coalesce at most 1024 chunks per write, without materializing the whole
++    # encoded document or batching away any durable research checkpoint.
+     fd,tmp=tempfile.mkstemp(dir=str(Path(path).resolve().parent))
+-    with os.fdopen(fd,'w') as f:json.dump(state,f,indent=2);f.flush();os.fsync(f.fileno())
+-    os.replace(tmp,path)
++    try:
++        with os.fdopen(fd,'w') as f:
++            chunks=json.JSONEncoder(indent=2).iterencode(state)
++            for first in chunks:
++                f.write(first+''.join(islice(chunks,1023)))
++            f.flush();os.fsync(f.fileno())
++        os.replace(tmp,path)
++    except BaseException:
++        # No partial snapshot can replace the original. Remove our own
++        # unpublished temporary file on encoding/write/sync/rename failure.
++        try:os.unlink(tmp)
++        except OSError:pass
++        raise
+ 
+ def reuse_scope(args,name,facet,cid,sources):
+     state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
+diff --git a/experiments/glass_ball/test_candidate_review_bridge.py b/experiments/glass_ball/test_candidate_review_bridge.py
+index dcce5a0112461e42f9ea50a440646ed4fa7129af..5aae5b80d77e3d893ffd3156e663efb0af124ef1 100644
+--- a/experiments/glass_ball/test_candidate_review_bridge.py
++++ b/experiments/glass_ball/test_candidate_review_bridge.py
+@@ -9,11 +9,11 @@ import unittest
+ 
+ import qualification
+ import runtime
+-from test_objective_fit_packet import ObjectiveFitPacket
++import test_objective_fit_packet as fixtures_objective_fit_packet
+ 
+ 
+ def fixture():
+-    s,packet,p,g=ObjectiveFitPacket().feasible()
++    s,packet,p,g=fixtures_objective_fit_packet.ObjectiveFitPacket().feasible()
+     return s,packet,p,g
+ 
+ 
+diff --git a/experiments/glass_ball/test_goal4_attempt_attribution.py b/experiments/glass_ball/test_goal4_attempt_attribution.py
+index 89ad8f3487f79609f5b10cdb5cd1e907f9934dcf..0269f714c1c458bb4b15298a3abeeeb91db55308 100644
+--- a/experiments/glass_ball/test_goal4_attempt_attribution.py
++++ b/experiments/glass_ball/test_goal4_attempt_attribution.py
+@@ -32,5 +32,115 @@ class Attribution(unittest.TestCase):
+         self.assertEqual(got['sessions']['s']['status'],'INVALID_DUPLICATE_ATTEMPT_IDENTITY')
+         self.assertEqual(got['sessions']['t']['request_in_flight_union_seconds'],4)
+ 
++class PublicationAttribution(unittest.TestCase):
++    row=Attribution.row
++    def pub(self, name='case', dossier='d', session='s', *, start=0,
++            append=(1,2,3), final=(3,4,5,5,8), error=False):
++        names=('publication_lock_requested_monotonic_ns','publication_lock_acquired_monotonic_ns',
++               'finished_monotonic_ns','ledger_persist_started_monotonic_ns','ledger_persist_finished_monotonic_ns')
++        r={'publication_clock_version':'ledger-publication-v1','name':name,
++           'session_trace_id':session,'dossier_trace_id':dossier,'started_monotonic_ns':start*10**9}
++        r.update({k:v*10**9 for k,v in zip(names,final)})
++        if error:r['error']='controlled failure'
++        else:
++            r['verdict']='OPEN'
++            r.update({k:v*10**9 for k,v in zip(('dossier_append_lock_requested_monotonic_ns',
++                'dossier_append_lock_acquired_monotonic_ns','dossier_append_finished_monotonic_ns'),append)})
++        return r
++
++    def second(self):
++        return self.pub('other','e',start=1,append=(5,8,9),final=(9,10,10,11,13))
++
++    def model(self,start,end,call,name,dossier,session='s'):
++        r=self.row(start,end,call,session=session)
++        r['trace'].update(candidate=name,dossier_id=dossier)
++        return r
++
++    def test_publication_union_overlap_and_worker_wait_separate(self):
++        calls=[self.model(0,1,'a','case','d'),self.model(1,5,'b','other','e'),
++               self.model(6,10,'c',None,None)]
++        got=attribution(calls,[self.pub(),self.second()])['publication_attribution']
++        s=got['sessions']['s']
++        self.assertEqual(s['status'],'OBSERVED_PUBLICATION_INTERVALS')
++        self.assertEqual(s['valid_publications'],2)
++        self.assertEqual(s['ledger_persist_union_seconds'],5)
++        self.assertEqual(s['worker_lock_wait_aggregate_seconds'],6)
++        self.assertEqual(s['worker_lock_wait_union_seconds'],6)
++        self.assertEqual(s['ledger_model_request_overlap_seconds'],2)
++        self.assertEqual(s['ledger_or_model_request_union_seconds'],12)
++        self.assertEqual(s['matched_candidate_attempt_identities'],2)
++
++    def test_legacy_and_unmatched_only_not_fabricated(self):
++        calls=[{'seconds':4},self.model(1,2,'unmatched','new','unpublished')]
++        got=attribution(calls,[{'name':'case','seconds':1}])['publication_attribution']
++        self.assertEqual(got['legacy_publication_rows_without_intervals'],1)
++        s=got['sessions']['s']
++        self.assertEqual(s['valid_publications'],0)
++        self.assertEqual(s['observed_candidate_attempt_identities_without_valid_publication'],1)
++        self.assertNotIn('ledger_persist_union_seconds',s)
++        self.assertEqual(s['status'],'NO_VALID_PUBLICATION_INTERVALS')
++        self.assertNotIn('publication_attribution',attribution(calls))
++
++    def test_error_publication_no_append_still_counted(self):
++        p=self.pub(error=True)
++        got=attribution([], [p])['publication_attribution']['sessions']['s']
++        self.assertEqual(got['error_publications'],1)
++        self.assertEqual(got['valid_publications'],1)
++        self.assertEqual(got['worker_lock_wait_aggregate_seconds'],1)
++        self.assertEqual(got['publication_identities_without_candidate_attempt'],1)
++
++    def test_bad_intervals_and_incomplete_identity_not_counted(self):
++        for invalid in (
++            {'ledger_persist_finished_monotonic_ns':True},
++            {'ledger_persist_started_monotonic_ns':-1},
++            {'dossier_append_finished_monotonic_ns':99*10**9},
++            {'dossier_trace_id':None},
++            {'publication_clock_version':'future'},
++            {'dossier_append_lock_requested_monotonic_ns':None},
++        ):
++            with self.subTest(invalid=invalid):
++                p=self.pub();p.update(invalid)
++                got=attribution([], [p])['publication_attribution']
++                self.assertEqual(got['invalid_publication_rows'],1)
++                if 's' in got['sessions']:
++                    self.assertNotIn('ledger_persist_union_seconds',got['sessions']['s'])
++
++    def test_duplicates_cross_scope_and_overlap_refuse_session_metrics(self):
++        for calls,pubs in (
++            ([],[self.pub(),self.pub()]),
++            ([],[self.pub(),self.pub('other','e')]),
++            ([self.model(0,1,'a','not-case','d')],[self.pub()]),
++            ([self.model(0,1,'a','case','d')]*2,[self.pub()]),
++        ):
++            with self.subTest(calls=calls,pubs=pubs):
++                got=attribution(calls,pubs)['publication_attribution']['sessions']['s']
++                self.assertEqual(got['status'],'INVALID_SESSION_PUBLICATION_ATTRIBUTION')
++                self.assertNotIn('ledger_persist_union_seconds',got)
++
++    def test_malformed_model_receipt_or_out_of_window_is_not_silently_joined(self):
++        malformed=self.model(0,1,'a','case','d')
++        malformed['attempt']=True
++        for calls in ([malformed], [self.model(0,2,'outside','case','d')]):
++            got=attribution(calls,[self.pub()])['publication_attribution']['sessions']['s']
++            self.assertEqual(got['status'],'INVALID_SESSION_PUBLICATION_ATTRIBUTION')
++            self.assertEqual(got['valid_publications'],0)
++            self.assertNotIn('ledger_persist_union_seconds',got)
++        partial=self.pub('other','e'); partial['ledger_persist_finished_monotonic_ns']=None
++        got=attribution([], [self.pub(),partial])['publication_attribution']
++        self.assertEqual(got['invalid_publication_rows'],1)
++        self.assertEqual(got['sessions']['s']['status'],'INVALID_SESSION_PUBLICATION_ATTRIBUTION')
++
++    def test_malformed_duration_is_explicit_not_nan_or_reconstructed(self):
++        got=attribution([{'seconds':'NaN'}, {'seconds':3}, []], [])
++        self.assertEqual(got['recorded_attempts_aggregate_seconds'],3)
++        self.assertEqual(got['invalid_reported_duration_rows'],2)
++        self.assertEqual(got['publication_attribution']['invalid_model_attempt_rows'],1)
++
++
++    def test_sessions_separate_even_when_clock_and_dossier_id_match(self):
++        got=attribution([], [self.pub(),self.pub(session='t')])['publication_attribution']['sessions']
++        self.assertEqual(set(got),{'s','t'})
++        self.assertEqual([got[k]['ledger_persist_union_seconds'] for k in ('s','t')],[3,3])
++
+ if __name__=='__main__':
+     unittest.main()
+diff --git a/experiments/glass_ball/test_goal4_lexical_inventory_cache.py b/experiments/glass_ball/test_goal4_lexical_inventory_cache.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2570af2d91bae20d4293653097b742ab658fa33
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_lexical_inventory_cache.py
+@@ -0,0 +1,62 @@
++"""Exact bounded lexical cache only, never candidate or evidence identity."""
++import re
++import unittest
++from unittest.mock import patch
++import commercial_screen as cs
++
++def book(quote='Actual paid orders and supplier delivery schedule.'):
++    row={'url':'https://example.invalid/controlled','quote':quote,'scope':'one transaction'}
++    return {'candidates':{'a':{'value':'one service'},'b':{'value':'other service'}},
++            'dossiers':{'a':[{'findings':[dict(row,id='first',commercial_dimensions=['liability'])]}],
++                        'b':[{'findings':[dict(row,id='second',commercial_dimensions=['capacity'])]}]}}
++
++class LexicalCache(unittest.TestCase):
++    def test_reuse_across_inventory_not_candidate_or_tags(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        first=cs.inventory(b)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,1)
++        b['dossiers']['a'][0]['findings'][0]['id']='updated'
++        b['dossiers']['a'][0]['findings'][0]['commercial_dimensions']=['refunds_disputes']
++        second=cs.inventory(b)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,1)
++        self.assertEqual(second,{n:cs.assessment(dict(c,name=n),b['dossiers'][n]) for n,c in b['candidates'].items()})
++        self.assertEqual(first['a']['dimensions']['paid_demand']['finding_ids'],['first'])
++        self.assertEqual(second['a']['dimensions']['paid_demand']['finding_ids'],['updated'])
++        self.assertEqual(second['b']['dimensions']['paid_demand']['finding_ids'],['second'])
++
++    def test_exact_text_and_pattern_table_and_revision_invalidate(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        self.assertTrue(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++        b['dossiers']['a'][0]['findings'][0]['quote']='Unrelated receipt'
++        self.assertFalse(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,2)
++        with patch.object(cs,'REVISION','controlled-next-revision'):
++            self.assertEqual(cs.inventory(b)['a']['revision'],'controlled-next-revision')
++            self.assertEqual(cs._inventory_lexical.cache_info().misses,4)
++            with patch.dict(cs._MATCH,{'paid_demand':re.compile('Unrelated')}):
++                self.assertTrue(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++                self.assertEqual(cs._inventory_lexical.cache_info().misses,6)
++        self.assertFalse(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++
++    def test_oversized_text_not_retained_but_exact_result(self):
++        cs._inventory_lexical.cache_clear()
++        b=book('Actual paid orders '+ 'x'*10000)
++        expected={n:cs.assessment(dict(c,name=n),b['dossiers'][n]) for n,c in b['candidates'].items()}
++        self.assertEqual(cs.inventory(b),expected)
++        self.assertEqual(cs._inventory_lexical.cache_info().currsize,0)
++        self.assertLessEqual(cs._inventory_lexical.cache_info().maxsize,4096)
++
++    def test_eviction_never_suppresses_a_pointer(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        baseline=cs.inventory(b)
++        patterns=tuple(cs._MATCH.items())
++        for i in range(4097):
++            cs._inventory_lexical(cs.REVISION,patterns,f'controlled unique text {i}')
++        self.assertEqual(cs._inventory_lexical.cache_info().currsize,4096)
++        self.assertEqual(cs.inventory(b),baseline)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,4099)
++
++if __name__=='__main__':unittest.main()
+diff --git a/experiments/glass_ball/test_goal4_selection_snapshot.py b/experiments/glass_ball/test_goal4_selection_snapshot.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..efff035be811a3dce5b6542a3fe4a8593331d6d2
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_selection_snapshot.py
+@@ -0,0 +1,42 @@
++"""Scheduler snapshot contract: retain the *entire* investigation book, not unrelated ledger history."""
++import copy
++import unittest
++
++import gpu_session
++
++
++class SelectionSnapshot(unittest.TestCase):
++    def test_complete_book_isolated_from_live_workers(self):
++        ledger = {
++            'claims': {'unrelated': {'text': 'kept in original'}},
++            'cycles': ['unrelated'],
++            'investigations': {
++                'candidates': {'candidate': {'frame': {'payer': 'buyer'}}},
++                'dossiers': {'candidate': [{'findings': [{'source': 'receipt'}]}]},
++                'decisions': [{'chosen': ['candidate']}],
++                'standing': {'costs': [{'amount': 3}]},
++                'future_book_field': {'data': [1, 2]},
++            },
++        }
++        old_book = copy.deepcopy(ledger['investigations'])
++        view = gpu_session.selection_view(ledger)
++        self.assertEqual(view, {'investigations': old_book})
++        book = view['investigations']
++        book['candidates']['candidate']['frame']['payer'] = 'different'
++        book['dossiers']['candidate'][0]['findings'].append({'source': 'new'})
++        book['decisions'][0]['chosen'].append('other')
++        book['standing']['costs'][0]['amount'] = 10
++        book['future_book_field']['data'].append(3)
++        self.assertEqual(ledger['investigations'], old_book)
++        ledger['investigations']['dossiers']['candidate'].append({'new': True})
++        self.assertEqual(len(book['dossiers']['candidate']), 1)
++
++    def test_unrelated_data_is_not_copied(self):
++        class Unrelated:
++            def __deepcopy__(self, memo):
++                raise AssertionError('not a scheduler dependency')
++        book = {'candidates': {}, 'dossiers': {}, 'decisions': []}
++        self.assertEqual(gpu_session.selection_view({'investigations': book, 'claims': Unrelated()}),
++                         {'investigations': book})
++        with self.assertRaises(KeyError):
++            gpu_session.selection_view({'claims': {}})
+diff --git a/experiments/glass_ball/test_goal4_signal_reuse.py b/experiments/glass_ball/test_goal4_signal_reuse.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad10a9e0ea2d266f20205b9fd280ef3c887d8791
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_signal_reuse.py
+@@ -0,0 +1,66 @@
++"""Bounded advisory doubt matching only, no persisted outcome or evidence."""
++import re
++import unittest
++from unittest.mock import patch, Mock
++import commercial_screen as cs
++
++class SignalReuse(unittest.TestCase):
++    def setUp(self):
++        cs._explicit_doubt_matches.cache_clear()
++
++    def test_inventory_and_probe_share_literal_doubt_not_candidate_scope(self):
++        a={'name':'supplied_service','value':'ordinary service','biggest_doubt':'supplier authorization'}
++        b=dict(a,name='different_service',value='marketplace resell')
++        first=cs.attention_signals(a,[])
++        cs.priority_probe(a,[],set())
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,1)
++        self.assertGreaterEqual(cs._explicit_doubt_matches.cache_info().hits,1)
++        second=cs.attention_signals(b,[])
++        self.assertIn('platform_permissions',second[1])
++        self.assertNotIn('platform_permissions',first[1])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,1)
++        # Sets returned to callers must not poison a cached literal result.
++        first[1].clear()
++        self.assertIn('supplier_access',cs.attention_signals(a,[])[1])
++
++    def test_exact_doubt_revision_rule_and_current_dossier_are_read(self):
++        c={'name':'service_case','value':'ordinary service','biggest_doubt':'supplier authorization'}
++        self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_supplier_access')
++        changed=dict(c,biggest_doubt='refund')
++        self.assertEqual(cs.priority_probe(changed,[],set())['decision_target'],'dimension_refunds_disputes')
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,2)
++        with patch.object(cs,'REVISION','next-policy'):
++            self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_supplier_access')
++            self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,3)
++            _,suffix,question=cs._QUERY_SPEC['platform_permissions']
++            with patch.dict(cs._QUERY_SPEC,{'platform_permissions':(re.compile('supplier authorization'),suffix,question)}):
++                self.assertEqual(cs.priority_probe(c,[],set())['decision_target'],'dimension_platform_permissions')
++                self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,4)
++        q=cs.priority_probe(c,[],set())
++        self.assertIsNone(cs.priority_probe(c,[{'rounds':[{'searches':[q]}]}],set()))
++        self.assertEqual(cs.priority_probe(c,[{'rounds':[{'searches':[q],'source_pipeline':{'status':'RETRIEVAL_FAILED'}}]}],set()),q)
++        self.assertIsNone(cs.priority_probe(c,[],{('web',q['phrase'].lower())}))
++
++    def test_long_input_and_nonstandard_matcher_are_not_reused(self):
++        c={'name':'case','biggest_doubt':'supplier authorization'+'x'*5000}
++        self.assertIn('supplier_access',cs.attention_signals(c,[])[1])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,0)
++        p,s,q=cs._QUERY_SPEC['supplier_access']; wrapped=Mock(wraps=p)
++        with patch.dict(cs._QUERY_SPEC,{'supplier_access':(wrapped,s,q)}):
++            for _ in range(2):
++                self.assertIn('supplier_access',cs.attention_signals(dict(c,biggest_doubt='supplier authorization'),[])[1])
++            self.assertEqual(wrapped.search.call_count,2)
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,0)
++
++    def test_bounded_eviction_rechecks_without_discarding_uncertainty(self):
++        c={'name':'case','biggest_doubt':'supplier authorization'}
++        first=cs.priority_probe(c,[],set())
++        limit=cs._explicit_doubt_matches.cache_info().maxsize
++        self.assertEqual(limit,1024)
++        for n in range(limit+1):
++            cs.attention_signals(dict(c,biggest_doubt=f'controlled query {n}'),[])
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().currsize,limit)
++        self.assertEqual(cs.priority_probe(c,[],set()),first)
++        self.assertEqual(cs._explicit_doubt_matches.cache_info().misses,limit+3)
++
++if __name__=='__main__':unittest.main()
+diff --git a/experiments/glass_ball/test_goal4_state_persistence.py b/experiments/glass_ball/test_goal4_state_persistence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9751ce2f1822248dea420d8702f3b69852dc187
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_state_persistence.py
+@@ -0,0 +1,56 @@
++"""Offline exact state serialization and durability boundary; no market claims."""
++import hashlib
++import io
++import json
++import os
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++import runtime
++
++class StatePersistence(unittest.TestCase):
++    def test_exact_bytes_and_bounded_write_calls(self):
++        # Include order, Unicode, escaping, nested structures and zero/float semantics.
++        state={'z':[{'key':i,'text':'a\n\t\\"é😀','v':[None,False,-0.0,0.125]} for i in range(400)],'a':[]}
++        expected=json.dumps(state,indent=2).encode()
++        with TemporaryDirectory() as d:
++            path=Path(d)/'ledger.json';original=os.fdopen;calls=[]
++            class Counting:
++                def __init__(self,f):self.f=f
++                def __enter__(self):return self
++                def __exit__(self,*args):return self.f.__exit__(*args)
++                def write(self,chunk):calls.append(len(chunk));return self.f.write(chunk)
++                def flush(self):return self.f.flush()
++                def fileno(self):return self.f.fileno()
++            with patch.object(runtime.os,'fdopen',side_effect=lambda *a,**k:Counting(original(*a,**k))):
++                runtime.persist_state(path,state)
++            self.assertEqual(path.read_bytes(),expected)
++            self.assertEqual(json.loads(path.read_bytes()),state)
++            self.assertGreater(len(expected),40000)
++            self.assertLess(len(calls),100)
++            self.assertEqual(list(Path(d).iterdir()),[path])
++
++    def test_failed_encoder_or_fsync_keeps_previous_ledger_and_no_partial_file(self):
++        with TemporaryDirectory() as d:
++            path=Path(d)/'ledger.json';path.write_bytes(b'{"prior":true}')
++            for state,fail_sync in [({'bad':object()},False),({'new':1},True)]:
++                with self.subTest(fail_sync=fail_sync):
++                    sync=(patch.object(runtime.os,'fsync',side_effect=OSError('controlled fsync failure')) if fail_sync else patch.object(runtime.os,'fsync',wraps=os.fsync))
++                    with sync,self.assertRaises((TypeError,OSError)):runtime.persist_state(path,state)
++                    self.assertEqual(path.read_bytes(),b'{"prior":true}')
++                    self.assertEqual(list(Path(d).iterdir()),[path])
++            with patch.object(runtime.os,'replace',side_effect=OSError('controlled rename failure')),self.assertRaises(OSError):
++                runtime.persist_state(path,{'new':1})
++            self.assertEqual(path.read_bytes(),b'{"prior":true}')
++            self.assertEqual(list(Path(d).iterdir()),[path])
++
++    @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'immutable actual ledger required')
++    def test_exact_retained_real_ledger_roundtrip(self):
++        raw=Path(os.environ['GOAL2_REAL_LEDGER']).read_bytes();state=json.loads(raw)
++        with TemporaryDirectory() as d:
++            path=Path(d)/'state.json';runtime.persist_state(path,state)
++            expected=json.dumps(state,indent=2).encode()
++            self.assertEqual(hashlib.sha256(path.read_bytes()).digest(),hashlib.sha256(expected).digest())
++            self.assertEqual(json.loads(path.read_bytes()),state)
++            self.assertEqual(hashlib.sha256(Path(os.environ['GOAL2_REAL_LEDGER']).read_bytes()).digest(),hashlib.sha256(raw).digest())
+diff --git a/experiments/glass_ball/test_native_frame_replay.py b/experiments/glass_ball/test_native_frame_replay.py
+index f939cdda0d58f7f320ccb16d878040573d96bdc8..9e58fb69eece71d80ddef7bebdfe9af20fe16449 100644
+--- a/experiments/glass_ball/test_native_frame_replay.py
++++ b/experiments/glass_ball/test_native_frame_replay.py
+@@ -12,11 +12,11 @@ import native_direct_preflight as direct
+ import runtime
+ from exclusive_task_preflight import _window
+ from reviewed_source_priority import fingerprint
+-from test_native_direct_preflight import NativeDirectPreflightTest
++import test_native_direct_preflight as fixtures_native_direct_preflight
+ 
+ class NativeFrameReplayTests(unittest.TestCase):
+     def setUp(self):
+-        f=NativeDirectPreflightTest();f.setUp();self.f=f
++        f=fixtures_native_direct_preflight.NativeDirectPreflightTest();f.setUp();self.f=f
+         self.now=datetime.now(timezone.utc).replace(microsecond=0)
+         self.stamp=self.now.strftime('%Y-%m-%dT%H:%M:%SZ')
+         self.origin={'run_id':'1','run_attempt':'1','producer_sha':'a'*40,
+diff --git a/experiments/glass_ball/test_native_public_replay_runner.py b/experiments/glass_ball/test_native_public_replay_runner.py
+index e0139638f254048aa3bf0e2b125db5d3acf1406c..7a3e53112156f59f8981b3243073d98ad133b5ff 100644
+--- a/experiments/glass_ball/test_native_public_replay_runner.py
++++ b/experiments/glass_ball/test_native_public_replay_runner.py
+@@ -9,13 +9,13 @@ from unittest.mock import patch
+ import native_public_replay_runner as runner
+ import native_frame_replay
+ import runtime
+-from test_native_frame_replay import NativeFrameReplayTests
++import test_native_frame_replay as fixtures_native_frame_replay
+ import test_native_review_outcomes as fixture_outcomes
+ import native_review_outcomes as outcomes
+ 
+ class NativePublicRunnerTests(unittest.TestCase):
+     def setUp(self):
+-        fixture=NativeFrameReplayTests();fixture.setUp();self.f=fixture
++        fixture=fixtures_native_frame_replay.NativeFrameReplayTests();fixture.setUp();self.f=fixture
+ 
+     def run_replay(self,root,mutate=None):
+         f=self.f;input_paths=[root/(k+'.json') for k in ('ledger','catalog','packet')]
+diff --git a/experiments/glass_ball/test_peer_g4_source_trace.py b/experiments/glass_ball/test_peer_g4_source_trace.py
+index 80b7811e2bbad56d2700aa2f82b193667a07f231..bbcd4e58ec749ae1a7cbb487661ad527779e50cc 100644
+--- a/experiments/glass_ball/test_peer_g4_source_trace.py
++++ b/experiments/glass_ball/test_peer_g4_source_trace.py
+@@ -5,6 +5,7 @@ No authentication, commercial qualification, network, or GPU work occurs.
+ """
+ import json
+ import os
++import time
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+ from types import SimpleNamespace
+@@ -19,6 +20,15 @@ from reviewed_source_priority import ReviewedSources
+ 
+ class TelemetryComposition(unittest.TestCase):
+     def test_focused_dispatch_preserved_and_retry_bound_to_dossier(self):
++        self._exercise(False)
++
++    def test_failed_persistence_never_publishes_a_completed_dossier(self):
++        self._exercise(True)
++
++    def test_failed_investigation_has_no_dossier_append_interval(self):
++        self._exercise(False, fail_investigation=True)
++
++    def _exercise(self, fail_persist, fail_investigation=False):
+         frame = {'customer': 'operator', 'job': 'one service'}
+         question = {'kind': 'web', 'phrase': 'operator service pricing',
+                     'decision_target': 'dimension_unit_margin', 'to_learn': 'What does the operator pay?'}
+@@ -47,6 +57,8 @@ class TelemetryComposition(unittest.TestCase):
+             self.assertEqual(candidate['value'], 'one service')
+             self.assertEqual(kwargs['focus_question'], question)
+             self.assertEqual(ask('read', 'synthetic test', {}, 30), {'answer': 1})
++            if fail_investigation:
++                raise ValueError('controlled investigation failure')
+             return {'verdict': 'OPEN', 'reason': 'fixture only', 'result': None,
+                     'stressed': None, 'findings': [], 'rounds': []}
+         reply = iter([{'model': 'm', 'finish': 'length', 'content': '{'},
+@@ -58,7 +70,17 @@ class TelemetryComposition(unittest.TestCase):
+             out.mkdir()
+             state = root / 'ledger.json'
+             state.write_text(json.dumps(ledger))
++            original_bytes = state.read_bytes()
++            persist_intervals = []
++            real_persist = gpu.runtime.persist_state
++            def record_persist(path, payload):
++                start = time.monotonic_ns()
++                if fail_persist:
++                    raise OSError('controlled persistence failure')
++                real_persist(path, payload)
++                persist_intervals.append((start, time.monotonic_ns()))
+             with patch.object(gpu.runtime, 'state_at', return_value=ledger), \
++                 patch.object(gpu.runtime, 'persist_state', side_effect=record_persist), \
+                  patch.object(gpu.runtime, 'commercial_model_maps', return_value={}), \
+                  patch.object(gpu.investigation, 'legacy_contexts', return_value={}), \
+                  patch.object(gpu.investigation, 'adopt'), \
+@@ -70,15 +92,47 @@ class TelemetryComposition(unittest.TestCase):
+                  patch.object(self_hosted, '_record', side_effect=lambda row: calls.append(row)), \
+                  patch.object(self_hosted.time, 'sleep'), \
+                  patch.dict(os.environ, {'GB2_LLM_KEY': 'synthetic-only'}):
+-                observed = gpu.investigations(state, 'https://abcd1234efgh-8000.proxy.runpod.net/v1/chat/completions',
++                def run():
++                    return gpu.investigations(state, 'https://abcd1234efgh-8000.proxy.runpod.net/v1/chat/completions',
+                                               'm', out, width=1, prepared=prepared, reviewed=reviewed)
++                if fail_persist:
++                    with self.assertRaisesRegex(OSError, 'controlled persistence failure'):
++                        run()
++                    self.assertFalse((out/'investigations.json').exists())
++                    self.assertFalse((out/'independent-review-queue.json').exists())
++                    self.assertEqual(state.read_bytes(), original_bytes)
++                    return
++                observed = run()
+             self.assertEqual(invoked, ['ready'])
+             self.assertEqual([r['name'] for r in observed], ['ready'])
+             dispatch = json.loads((out/'focus-dispatch.json').read_text())
++            if fail_investigation:
++                self.assertEqual(dispatch['error_count'], 1)
++                row = observed[0]
++                self.assertIn('controlled investigation failure',row['error'])
++                self.assertNotIn('dossier_append_lock_requested_monotonic_ns',row)
++                self.assertNotIn('dossier_append_lock_acquired_monotonic_ns',row)
++                self.assertNotIn('dossier_append_finished_monotonic_ns',row)
++                self.assertEqual(len(persist_intervals),1)
++                self.assertEqual(row['publication_clock_version'],'ledger-publication-v1')
++                return
+             self.assertEqual((dispatch['ready_count'], dispatch['completed_count'],
+                               dispatch['not_dispatched_count']), (1, 1, 2))
+             self.assertEqual(dispatch['authority'], 'FOCUS_ROUTING_ACCOUNTING_ONLY_NOT_QUALIFICATION')
+             row = observed[0]
++            self.assertEqual(len(persist_intervals), 1)
++            self.assertEqual(row['publication_clock_version'], 'ledger-publication-v1')
++            self.assertTrue(row['started_monotonic_ns']
++                            <= row['dossier_append_lock_requested_monotonic_ns']
++                            <= row['dossier_append_lock_acquired_monotonic_ns']
++                            <= row['dossier_append_finished_monotonic_ns']
++                            <= row['publication_lock_requested_monotonic_ns']
++                            <= row['publication_lock_acquired_monotonic_ns']
++                            <= row['finished_monotonic_ns']
++                            <= row['ledger_persist_started_monotonic_ns']
++                            <= persist_intervals[0][0] <= persist_intervals[0][1]
++                            <= row['ledger_persist_finished_monotonic_ns'])
++            self.assertEqual(json.loads((out/'investigations.json').read_text()), observed)
+             self.assertEqual(len(calls), 2)
+             self.assertEqual(len({c['logical_call_id'] for c in calls}), 1)
+             self.assertEqual([c['attempt'] for c in calls], [1, 2])
+diff --git a/experiments/glass_ball/test_source_role_translation.py b/experiments/glass_ball/test_source_role_translation.py
+index d4585e85d0627391a20edacbd9aafcdc291c26fa..da47e63bac178aa11df659ee343a241b7e2cd14f 100644
+--- a/experiments/glass_ball/test_source_role_translation.py
++++ b/experiments/glass_ball/test_source_role_translation.py
+@@ -2,14 +2,14 @@
+ import copy, unittest
+ import investigation, qualification
+ import plan_integration as p
+-from test_objective_fit_packet import ObjectiveFitPacket
++import test_objective_fit_packet as fixtures_objective_fit_packet
+ from test_plan_integration import invoke
+ from test_plan_review_response import shaped, fake_receipt
+ from test_investigation import finding
+ 
+ 
+ def role_case(complex=True):
+-    s,_,proposal,g=ObjectiveFitPacket().feasible()
++    s,_,proposal,g=fixtures_objective_fit_packet.ObjectiveFitPacket().feasible()
+     d=s['investigations']['dossiers']['freight'][-1]
+     d['findings'].append(dict(finding('remittance','Shippers take 30 to 90 days to remit payment.',30,90),unit='days'))
+     d['model']['inputs'].extend([

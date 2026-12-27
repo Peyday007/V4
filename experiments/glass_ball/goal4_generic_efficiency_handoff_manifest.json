@@ -1,0 +1,116 @@
+{
+  "protocol": "goal4_exact_generic_efficiency_handoff_v1",
+  "base_commit": "6fe807cd6e9ad021f848eaee89d1c4b9a0b8437e",
+  "authority": "OPTIONAL_ISOLATED_HANDOFF_NOT_REVIEW_APPROVAL_OR_RENTAL",
+  "patch": "goal4_generic_efficiency_consolidated_handoff.patch",
+  "patch_sha256": "1db87c485832a058eca18516f492b1103e489608e54dedf37f457aa4c54e74d4",
+  "ordered_originals": [
+    {
+      "name": "goal4_test_duplicate_discovery_handoff.patch",
+      "sha256": "ac4226eb3a53760233b23dd58c09ee444c0f5c0d7d55fad2ed94f23965b27301"
+    },
+    {
+      "name": "goal4_state_persistence_handoff.patch",
+      "sha256": "258b15bc708ee34d8bf8a6eb6e56f4030efeeb91a93eca936fc2ed9c149428bc"
+    },
+    {
+      "name": "goal4_ledger_publication_handoff.patch",
+      "sha256": "a371168329bbbead675f16fa03421fe079a0231b584dbdeb2c3e24d82e459d88"
+    },
+    {
+      "name": "goal4_publication_attribution_handoff.patch",
+      "sha256": "50e8ff541bc78332f9c721efb154da74cd6bcb21d46c509939f953fe6d06788c"
+    },
+    {
+      "name": "goal4_selection_snapshot_handoff.patch",
+      "sha256": "817b404c6158bed7f3ae1d29ba2b457d841af94ea3a47b36d0a64be274775231"
+    },
+    {
+      "name": "goal4_lexical_inventory_handoff.patch",
+      "sha256": "40ce7e9b409527a3a3d7a3aebf342707d535a94648cf7f0b1a27b839a413e77d"
+    },
+    {
+      "name": "goal4_signal_chooser_handoff.patch",
+      "sha256": "c74d860c4d427ed224e2e76a053cc0682cafdb6a6869bba68c73bf6456c6029f"
+    }
+  ],
+  "files": [
+    {
+      "path": "experiments/glass_ball/commercial_screen.py",
+      "before": "d73318a9103ae6a92306a9f6ee0f5cfb7f11d8b9",
+      "after": "19a782350dd700db1bfe1127e5e550de406e58c5"
+    },
+    {
+      "path": "experiments/glass_ball/goal4_attempt_attribution.py",
+      "before": "ce1c6366c239797bfa6703f6c8745b1c58508e73",
+      "after": "f01fe418e69f82b25aa826e607d0d83a7a23d68c"
+    },
+    {
+      "path": "experiments/glass_ball/gpu_session.py",
+      "before": "0d0561badc6851824ab1dfe16be18f56698b6150",
+      "after": "35184ca57b7d82e3ee879aa337212d3344bb8a1f"
+    },
+    {
+      "path": "experiments/glass_ball/runtime.py",
+      "before": "11981f6f0690c316e4cf6200f3201bc6bb27e056",
+      "after": "a4371839a31aea589eda9944c2c77334311aac34"
+    },
+    {
+      "path": "experiments/glass_ball/test_candidate_review_bridge.py",
+      "before": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "after": "5aae5b80d77e3d893ffd3156e663efb0af124ef1"
+    },
+    {
+      "path": "experiments/glass_ball/test_goal4_attempt_attribution.py",
+      "before": "89ad8f3487f79609f5b10cdb5cd1e907f9934dcf",
+      "after": "0269f714c1c458bb4b15298a3abeeeb91db55308"
+    },
+    {
+      "path": "experiments/glass_ball/test_goal4_lexical_inventory_cache.py",
+      "before": null,
+      "after": "a2570af2d91bae20d4293653097b742ab658fa33"
+    },
+    {
+      "path": "experiments/glass_ball/test_goal4_selection_snapshot.py",
+      "before": null,
+      "after": "efff035be811a3dce5b6542a3fe4a8593331d6d2"
+    },
+    {
+      "path": "experiments/glass_ball/test_goal4_signal_reuse.py",
+      "before": null,
+      "after": "ad10a9e0ea2d266f20205b9fd280ef3c887d8791"
+    },
+    {
+      "path": "experiments/glass_ball/test_goal4_state_persistence.py",
+      "before": null,
+      "after": "b9751ce2f1822248dea420d8702f3b69852dc187"
+    },
+    {
+      "path": "experiments/glass_ball/test_native_frame_replay.py",
+      "before": "f939cdda0d58f7f320ccb16d878040573d96bdc8",
+      "after": "9e58fb69eece71d80ddef7bebdfe9af20fe16449"
+    },
+    {
+      "path": "experiments/glass_ball/test_native_public_replay_runner.py",
+      "before": "e0139638f254048aa3bf0e2b125db5d3acf1406c",
+      "after": "7a3e53112156f59f8981b3243073d98ad133b5ff"
+    },
+    {
+      "path": "experiments/glass_ball/test_peer_g4_source_trace.py",
+      "before": "80b7811e2bbad56d2700aa2f82b193667a07f231",
+      "after": "bbcd4e58ec749ae1a7cbb487661ad527779e50cc"
+    },
+    {
+      "path": "experiments/glass_ball/test_source_role_translation.py",
+      "before": "d4585e85d0627391a20edacbd9aafcdc291c26fa",
+      "after": "da47e63bac178aa11df659ee343a241b7e2cd14f"
+    }
+  ],
+  "negative_control": {
+    "base_screen": "d73318a9103ae6a92306a9f6ee0f5cfb7f11d8b9",
+    "last_only_screen": "0399efae262098ede181d0c4ce0cdeb88fc32506",
+    "expected_screen": "19a782350dd700db1bfe1127e5e550de406e58c5",
+    "git_apply_check_passed": true,
+    "red_log_sha256": "75528854997a40cb3fa15588a31ffe67fd6f8d3f17a6606f4167f10f68a0965a"
+  }
+}
