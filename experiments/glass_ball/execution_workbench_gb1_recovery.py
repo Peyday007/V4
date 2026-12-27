@@ -17,6 +17,25 @@ MAX_TOTAL_BYTES=64*1024*1024
 MAX_MANIFEST_BYTES=90*1024*1024
 
 
+def _prepare_original_pool(required,originals):
+    """Common exact original address/digest and local byte limits."""
+    supplied={};size={};pool_bytes=0
+    for doc in originals:
+        _fields(doc,("id","sha256","data_base64"))
+        _require(all(isinstance(doc[k],str) for k in doc),"exact receipt address and base64 text required")
+        key=(doc["id"],doc["sha256"]);encoded=doc["data_base64"]
+        _require(key in required and key not in supplied and len(encoded)<=4*((MAX_DOCUMENT_BYTES+2)//3),
+                 "unrequested, duplicate or oversized original receipt")
+        try:raw=base64.b64decode(encoded,validate=True)
+        except (ValueError,binascii.Error) as exc:raise ValueError("malformed supplied receipt bytes") from exc
+        _require(0<len(raw)<=MAX_DOCUMENT_BYTES and hashlib.sha256(raw).hexdigest()==key[1],
+                 "supplied original receipt digest or byte bound mismatch")
+        _require(base64.b64encode(raw).decode()==encoded,"canonical supplied receipt base64 required")
+        supplied[key]=dict(doc);size[key]=len(raw);pool_bytes+=len(raw)
+        _require(pool_bytes<=MAX_TOTAL_BYTES,"supplied receipt pool exceeds byte bound")
+    return supplied,size,pool_bytes
+
+
 def prepare_recovery_manifest(routes, originals, *, origin, as_of):
     """Match explicit original-byte pool to exact current supplied route addresses.
 
@@ -47,20 +66,7 @@ def prepare_recovery_manifest(routes, originals, *, origin, as_of):
             scoped.append((res,addresses))
         except (KeyError,TypeError,AttributeError,OverflowError) as exc:
             raise ValueError("malformed current protected recovery route") from exc
-    supplied={};size={};pool_bytes=0
-    for doc in originals:
-        _fields(doc,("id","sha256","data_base64"))
-        _require(all(isinstance(doc[k],str) for k in doc),"exact receipt address and base64 text required")
-        key=(doc["id"],doc["sha256"]);encoded=doc["data_base64"]
-        _require(key in required and key not in supplied and len(encoded)<=4*((MAX_DOCUMENT_BYTES+2)//3),
-                 "unrequested, duplicate or oversized original receipt")
-        try:raw=base64.b64decode(encoded,validate=True)
-        except (ValueError,binascii.Error) as exc:raise ValueError("malformed supplied receipt bytes") from exc
-        _require(0<len(raw)<=MAX_DOCUMENT_BYTES and hashlib.sha256(raw).hexdigest()==key[1],
-                 "supplied original receipt digest or byte bound mismatch")
-        _require(base64.b64encode(raw).decode()==encoded,"canonical supplied receipt base64 required")
-        supplied[key]=dict(doc);size[key]=len(raw);pool_bytes+=len(raw)
-        _require(pool_bytes<=MAX_TOTAL_BYTES,"supplied receipt pool exceeds byte bound")
+    supplied,size,pool_bytes=_prepare_original_pool(required,originals)
     entries=[];diagnostics=[];routed_count=missing_count=routed_bytes=0
     for res,addresses in scoped:
         id_fields={k:res[k] for k in ("protected_request_fingerprint","review_receipt_fingerprint","response_fingerprint")}

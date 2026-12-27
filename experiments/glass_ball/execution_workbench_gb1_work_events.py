@@ -109,3 +109,68 @@ def event_recovery_inventory(hold):
         unresolved_requirements=missing,receipt_authenticated=False,receipt_lines_verified=False,
         actual_observations=False,evidence_verified=False,independent_lineage_verified=False,execution_authorized=False,
         authority=NOT_AUTHORIZED)
+
+
+def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
+    """Prepare a single current G2 invocation's caller-supplied local manifest.
+
+    Claims and original byte integrity are separate from actual receipt scope,
+    semantics, independent authentication and execution. G2 regenerates the
+    current declarations and claim reconciliation before validating spans.
+    """
+    from execution_workbench_gb1_held_work import prepare_held_work
+    from execution_workbench_gb1_recovery import _prepare_original_pool,MAX_TOTAL_BYTES,MAX_MANIFEST_BYTES
+    from execution_workbench_gb1_resolution import _canonical
+    require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36
+            and isinstance(originals,list) and len(originals)<=4096,"bounded explicit current GB1 held routes and originals required")
+    scoped=[];seen=set();required=set();invocation=None
+    for route in routes:
+        _fields(route,("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256"))
+        require(isinstance(route["contract_json"],str) and isinstance(route["candidate_packet_json"],str),
+                "exact current held contract and candidate packet text required")
+        p=prepare_held_work(route["contract_json"].encode(),route["contract_sha256"],
+              route["candidate_packet_json"].encode(),route["candidate_packet_sha256"],
+              origin=origin,as_of=as_of,check_ids=[])
+        c=p["contract"];w=p.get("work_event_recovery")
+        require(w is not None,"current G2 event claim audit required")
+        key=(c["ledger_sha256"],_gb1_digest(c["objective"]))
+        require(invocation is None or key==invocation,"separate objective or ledger needs separate current GB1 invocation")
+        invocation=key
+        ident=(w["work_event_contract_fingerprint"],w["submitted_claims_sha256"])
+        require(ident not in seen,"duplicate current work event recovery route")
+        seen.add(ident)
+        addresses={(x["id"],x["sha256"]):x for x in w["receipt_addresses"]}
+        required.update(addresses)
+        scoped.append((c["fingerprint"],w,addresses))
+    supplied,size,pool_bytes=_prepare_original_pool(required,originals)
+    entries=[];diagnostics=[];routed_count=missing_count=routed_bytes=unresolved=0
+    held_claim_set=False
+    for hold_fp,w,addresses in scoped:
+        key={k:w[k] for k in ("work_event_contract_fingerprint","submitted_claims_sha256")}
+        docs=[supplied[addr] for addr in addresses if addr in supplied]
+        missing=[value for addr,value in addresses.items() if addr not in supplied]
+        count=len(w["unresolved_requirements"]);unresolved+=count
+        held_claim_set=held_claim_set or w["claim_status"]!="CLAIM_RECONCILIATION_ONLY"
+        if addresses:
+            routed_bytes+=sum(size[addr] for addr in addresses if addr in supplied)
+            require(routed_bytes<=MAX_TOTAL_BYTES,"routed recovery manifest exceeds G2 aggregate byte bound")
+            entries.append(dict(key,receipts=docs))
+            routed_count+=len(docs);missing_count+=len(missing)
+        diagnostics.append(dict(key,hold_fingerprint=hold_fp,claim_status=w["claim_status"],
+                           requirement_count=w["requirement_count"],claimed_row_count=w["claimed_row_count"],
+                           unresolved_requirements=w["unresolved_requirements"],
+                           required_count=len(addresses),supplied_count=len(docs),missing=missing,
+                           receipt_addresses=w["receipt_addresses"],receipt_authenticated=False,
+                           evidence_verified=False,execution_authorized=False))
+    manifest=dict(protocol="gb1_held_work_receipt_recovery_v1",routes=entries) if entries else None
+    require(manifest is None or len(_canonical(manifest))<=MAX_MANIFEST_BYTES,"canonical work event recovery manifest exceeds G2 file byte bound")
+    return dict(protocol="goal5_gb1_work_event_recovery_manifest_preflight_v1",manifest=manifest,
+        status=("HOLD_NO_RECOVERABLE_ORIGINAL_ADDRESSES" if manifest is None else
+                "HOLD_MISSING_ORIGINAL_BYTES" if missing_count else
+                "HOLD_UNRESOLVED_EVENT_CLAIMS" if held_claim_set or unresolved else "ADDRESS_AND_DIGEST_MATCH_ONLY"),
+        route_diagnostics=diagnostics,unique_supplied_count=len(supplied),routed_receipt_count=routed_count,
+        unique_supplied_bytes=pool_bytes,routed_bytes=routed_bytes,missing_count=missing_count,
+        unresolved_requirement_count=unresolved,actual_observations=False,receipt_lines_verified=False,
+        receipt_authenticated=False,evidence_verified=False,independent_lineage_verified=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Local manifest contains explicitly supplied bytes. G2 must regenerate current routes and validate spans; even matching bytes cannot prove occurrence, settlement, scope, complete cohort or independent review. No receipt fetch or action.")
