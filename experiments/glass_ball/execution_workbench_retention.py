@@ -144,7 +144,15 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
             if not pending or not pending["pending"]:
                 continue
             if single_origin is None and pending["classifications"] != ["SUPPORTS_CONTEXT"]:
-                continue
+                # The prior multi-wave projection may contain a distinct
+                # neutral exclusion before a mechanical hold was generated.
+                # Recheck the exact prior active rows, not merely the labels:
+                # only fully covered alternatives and undisputed bodies qualify.
+                prior_rows=[row for entry in replay["history"] if entry["status"]=="ACTIVE"
+                            for row in entry["review"]["reviewed"] if row["task_id"]==hold["task_id"]]
+                if (set(pending["classifications"])!={"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}
+                        or pending["uncovered_alternatives"] or not _undisputed_neutral_coverage(prior_rows)):
+                    continue
             if single_origin is not None and not set(pending["classifications"]) <= {"SUPPORTS_CONTEXT"}:
                 continue
             links = [p for p in pending["pending"] if "url" in p] if single_origin is not None else pending["pending"]
