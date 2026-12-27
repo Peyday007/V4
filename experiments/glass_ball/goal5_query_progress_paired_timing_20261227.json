@@ -1,0 +1,540 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "exact_parity": true,
+      "fixture": "Fixture maintenance membership",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 46091651,
+          "elapsed_ns": 46098958
+        },
+        "indexed_manual": {
+          "cpu_ns": 19365510,
+          "elapsed_ns": 19422489
+        }
+      },
+      "queries": 1,
+      "reads": 0,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 49427441,
+            "elapsed_ns": 50894481
+          },
+          {
+            "cpu_ns": 44664900,
+            "elapsed_ns": 44726893
+          },
+          {
+            "cpu_ns": 46091651,
+            "elapsed_ns": 46098958
+          },
+          {
+            "cpu_ns": 45966635,
+            "elapsed_ns": 45952731
+          },
+          {
+            "cpu_ns": 47175921,
+            "elapsed_ns": 47226474
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 19406794,
+            "elapsed_ns": 19422489
+          },
+          {
+            "cpu_ns": 19365510,
+            "elapsed_ns": 20058968
+          },
+          {
+            "cpu_ns": 20798701,
+            "elapsed_ns": 20838360
+          },
+          {
+            "cpu_ns": 14675828,
+            "elapsed_ns": 16147252
+          },
+          {
+            "cpu_ns": 11978910,
+            "elapsed_ns": 18501695
+          }
+        ]
+      },
+      "scenario": "retained_clear",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture stock exchange",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 48362679,
+          "elapsed_ns": 49696064
+        },
+        "indexed_manual": {
+          "cpu_ns": 17344941,
+          "elapsed_ns": 20328843
+        }
+      },
+      "queries": 1,
+      "reads": 0,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 44662633,
+            "elapsed_ns": 50241975
+          },
+          {
+            "cpu_ns": 45933495,
+            "elapsed_ns": 49696064
+          },
+          {
+            "cpu_ns": 49802786,
+            "elapsed_ns": 49814421
+          },
+          {
+            "cpu_ns": 48426005,
+            "elapsed_ns": 49488455
+          },
+          {
+            "cpu_ns": 48362679,
+            "elapsed_ns": 48424256
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 17137490,
+            "elapsed_ns": 22159922
+          },
+          {
+            "cpu_ns": 17344941,
+            "elapsed_ns": 17369902
+          },
+          {
+            "cpu_ns": 17729780,
+            "elapsed_ns": 20328843
+          },
+          {
+            "cpu_ns": 16999765,
+            "elapsed_ns": 20246549
+          },
+          {
+            "cpu_ns": 20633348,
+            "elapsed_ns": 20658863
+          }
+        ]
+      },
+      "scenario": "retained_clear",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture reporting service",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 48500378,
+          "elapsed_ns": 48545862
+        },
+        "indexed_manual": {
+          "cpu_ns": 14505543,
+          "elapsed_ns": 16626991
+        }
+      },
+      "queries": 1,
+      "reads": 0,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 50643314,
+            "elapsed_ns": 50677703
+          },
+          {
+            "cpu_ns": 48500378,
+            "elapsed_ns": 48520212
+          },
+          {
+            "cpu_ns": 45518678,
+            "elapsed_ns": 45513509
+          },
+          {
+            "cpu_ns": 47892105,
+            "elapsed_ns": 53464519
+          },
+          {
+            "cpu_ns": 48539288,
+            "elapsed_ns": 48545862
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 14392846,
+            "elapsed_ns": 18057072
+          },
+          {
+            "cpu_ns": 16611392,
+            "elapsed_ns": 16626991
+          },
+          {
+            "cpu_ns": 20284789,
+            "elapsed_ns": 20302887
+          },
+          {
+            "cpu_ns": 13670906,
+            "elapsed_ns": 13667733
+          },
+          {
+            "cpu_ns": 14505543,
+            "elapsed_ns": 15000592
+          }
+        ]
+      },
+      "scenario": "retained_clear",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture inspection coordination",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 45389425,
+          "elapsed_ns": 45403277
+        },
+        "indexed_manual": {
+          "cpu_ns": 17591701,
+          "elapsed_ns": 18538397
+        }
+      },
+      "queries": 1,
+      "reads": 0,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 45389425,
+            "elapsed_ns": 45403277
+          },
+          {
+            "cpu_ns": 47771981,
+            "elapsed_ns": 47838428
+          },
+          {
+            "cpu_ns": 43141295,
+            "elapsed_ns": 43166298
+          },
+          {
+            "cpu_ns": 49833885,
+            "elapsed_ns": 49847403
+          },
+          {
+            "cpu_ns": 41688363,
+            "elapsed_ns": 43413697
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 18063513,
+            "elapsed_ns": 18538397
+          },
+          {
+            "cpu_ns": 19829168,
+            "elapsed_ns": 20923065
+          },
+          {
+            "cpu_ns": 16434332,
+            "elapsed_ns": 20661916
+          },
+          {
+            "cpu_ns": 15674721,
+            "elapsed_ns": 18247107
+          },
+          {
+            "cpu_ns": 17591701,
+            "elapsed_ns": 17590345
+          }
+        ]
+      },
+      "scenario": "retained_clear",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture maintenance membership",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 25096523,
+          "elapsed_ns": 25132773
+        },
+        "indexed_manual": {
+          "cpu_ns": 9448414,
+          "elapsed_ns": 9496259
+        }
+      },
+      "queries": 1,
+      "reads": 1,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 25096523,
+            "elapsed_ns": 25132773
+          },
+          {
+            "cpu_ns": 24661434,
+            "elapsed_ns": 24698301
+          },
+          {
+            "cpu_ns": 26936965,
+            "elapsed_ns": 26962862
+          },
+          {
+            "cpu_ns": 24751273,
+            "elapsed_ns": 24778327
+          },
+          {
+            "cpu_ns": 27832678,
+            "elapsed_ns": 27864902
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 9112683,
+            "elapsed_ns": 9185704
+          },
+          {
+            "cpu_ns": 9501963,
+            "elapsed_ns": 9522286
+          },
+          {
+            "cpu_ns": 9086267,
+            "elapsed_ns": 9104346
+          },
+          {
+            "cpu_ns": 10589394,
+            "elapsed_ns": 10834326
+          },
+          {
+            "cpu_ns": 9448414,
+            "elapsed_ns": 9496259
+          }
+        ]
+      },
+      "scenario": "isolated_failed_source",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture stock exchange",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 25913099,
+          "elapsed_ns": 26768396
+        },
+        "indexed_manual": {
+          "cpu_ns": 9755256,
+          "elapsed_ns": 9785619
+        }
+      },
+      "queries": 1,
+      "reads": 1,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 26737990,
+            "elapsed_ns": 26768396
+          },
+          {
+            "cpu_ns": 25913099,
+            "elapsed_ns": 25962808
+          },
+          {
+            "cpu_ns": 24802749,
+            "elapsed_ns": 24828389
+          },
+          {
+            "cpu_ns": 37102938,
+            "elapsed_ns": 37136750
+          },
+          {
+            "cpu_ns": 24683977,
+            "elapsed_ns": 27146089
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 9460578,
+            "elapsed_ns": 9488501
+          },
+          {
+            "cpu_ns": 31786420,
+            "elapsed_ns": 31970658
+          },
+          {
+            "cpu_ns": 9755256,
+            "elapsed_ns": 9785619
+          },
+          {
+            "cpu_ns": 9973010,
+            "elapsed_ns": 11221065
+          },
+          {
+            "cpu_ns": 9722835,
+            "elapsed_ns": 9757608
+          }
+        ]
+      },
+      "scenario": "isolated_failed_source",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture reporting service",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 26032534,
+          "elapsed_ns": 26047568
+        },
+        "indexed_manual": {
+          "cpu_ns": 9931029,
+          "elapsed_ns": 9961659
+        }
+      },
+      "queries": 1,
+      "reads": 1,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 25708615,
+            "elapsed_ns": 25737054
+          },
+          {
+            "cpu_ns": 30247800,
+            "elapsed_ns": 30268147
+          },
+          {
+            "cpu_ns": 26032534,
+            "elapsed_ns": 26047568
+          },
+          {
+            "cpu_ns": 28022011,
+            "elapsed_ns": 28051260
+          },
+          {
+            "cpu_ns": 25767967,
+            "elapsed_ns": 25795299
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 11244147,
+            "elapsed_ns": 11280990
+          },
+          {
+            "cpu_ns": 9286636,
+            "elapsed_ns": 9301245
+          },
+          {
+            "cpu_ns": 9931029,
+            "elapsed_ns": 9961659
+          },
+          {
+            "cpu_ns": 9647365,
+            "elapsed_ns": 9674560
+          },
+          {
+            "cpu_ns": 10413363,
+            "elapsed_ns": 10437503
+          }
+        ]
+      },
+      "scenario": "isolated_failed_source",
+      "tasks": 25
+    },
+    {
+      "exact_parity": true,
+      "fixture": "Fixture inspection coordination",
+      "medians": {
+        "bound_workbench": {
+          "cpu_ns": 25827949,
+          "elapsed_ns": 25855446
+        },
+        "indexed_manual": {
+          "cpu_ns": 11062183,
+          "elapsed_ns": 11092090
+        }
+      },
+      "queries": 1,
+      "reads": 1,
+      "reviews": 4,
+      "samples": {
+        "bound_workbench": [
+          {
+            "cpu_ns": 27510489,
+            "elapsed_ns": 27544696
+          },
+          {
+            "cpu_ns": 24473137,
+            "elapsed_ns": 24504648
+          },
+          {
+            "cpu_ns": 25563778,
+            "elapsed_ns": 25766545
+          },
+          {
+            "cpu_ns": 33991286,
+            "elapsed_ns": 43059252
+          },
+          {
+            "cpu_ns": 25827949,
+            "elapsed_ns": 25855446
+          }
+        ],
+        "indexed_manual": [
+          {
+            "cpu_ns": 10155187,
+            "elapsed_ns": 10393122
+          },
+          {
+            "cpu_ns": 11352055,
+            "elapsed_ns": 11380686
+          },
+          {
+            "cpu_ns": 11062183,
+            "elapsed_ns": 11092090
+          },
+          {
+            "cpu_ns": 9966318,
+            "elapsed_ns": 10002034
+          },
+          {
+            "cpu_ns": 11083749,
+            "elapsed_ns": 11112692
+          }
+        ]
+      },
+      "scenario": "isolated_failed_source",
+      "tasks": 25
+    }
+  ],
+  "exact_cases": 8,
+  "external_calls": 0,
+  "limitation": "Fixture CPU and elapsed time including exact review/current preview; no real network/model/human time. Reference already competent, not the old repeated-anchor path.",
+  "protocol": "goal5_query_progress_paired_timing_fixture_v1",
+  "repeats": 5,
+  "total_median_ns": {
+    "bound_workbench": {
+      "cpu_ns": 292166224,
+      "elapsed_ns": 296215501
+    },
+    "indexed_manual": {
+      "cpu_ns": 108973238,
+      "elapsed_ns": 118526197
+    }
+  }
+}
