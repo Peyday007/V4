@@ -1,0 +1,77 @@
+--- a/experiments/glass_ball/test_acceptance.py
++++ b/experiments/glass_ball/test_acceptance.py
+@@ -71,7 +71,12 @@
+     def test_collections_are_not_net_cash(self):
+         sample=dict(BROKER,price=500,cost_per_sale=100,fee_rate=.1,market_sales=2,
+                     setup_cost=0,collection_days=1)
+-        goal=dict(GOAL,cap=400,starting_cash=400)
++        # A 150 first-order commitment cannot fit the original 50 proof cap.
++        blocked=self.invoke("collected-cash-preproof-block",dict(GOAL,cap=400,starting_cash=400,target_kind="collected_cash"),[sample])["proposals"][0]
++        self.assertEqual(blocked["conditional_cash"]["settled_sales"],0)
++        self.assertIn("PREPROOF_COMMITMENT_CAP",blocked["conditional_cash"]["binding"])
++        # Distinct hypothetical authorization, not a change to the original goal.
++        goal=dict(GOAL,cap=400,starting_cash=400,preproof_cap=150)
+         a=self.invoke("collected-cash",dict(goal,target_kind="collected_cash"),[sample])["proposals"][0]
+         b=self.invoke("net-cash",goal,[sample])["proposals"][0]
+         self.assertEqual(a["verdict"],"CONDITIONAL_ARITHMETIC_PASS")
+@@ -90,7 +95,13 @@
+         self.assertIn("SETTLEMENT_DEADLINE",a["conditional_cash"]["binding"])
+         self.assertEqual(b["conditional_cash"]["settled_sales"],0)
+         self.assertIn("SPENDING_OR_WORKING_CAPITAL",b["conditional_cash"]["binding"])
+-        self.assertGreater(c["conditional_cash"]["settled_sales"],0)
++        self.assertEqual(c["conditional_cash"]["settled_sales"],0)
++        self.assertIn("PREPROOF_COMMITMENT_CAP",c["conditional_cash"]["binding"])
++        # Prepayment does change working-capital feasibility, once the
++        # same total commitment fits the explicitly supplied proof ceiling.
++        separate=self.invoke("working-cash-vs-prepaid",dict(GOAL,deadline_days=7,cap=1000,preproof_cap=105,starting_cash=50),[no_cash,prepay])["proposals"]
++        self.assertEqual(separate[0]["conditional_cash"]["settled_sales"],0)
++        self.assertGreater(separate[1]["conditional_cash"]["settled_sales"],0)
+ 
+     def test_missing_invalid_and_unmodeled_terms_do_not_pass(self):
+         r=self.invoke("missing-objective-capacity",dict(GOAL,starting_cash=None))
+--- a/experiments/glass_ball/test_planning.py
++++ b/experiments/glass_ball/test_planning.py
+@@ -69,20 +69,19 @@
+         self.assertEqual(b['max_sales_under_total_cap_at_original_terms'],3)
+         self.assertEqual(b['total_expense_excess_at_original_terms'],'405.00')
+         self.assertEqual(b['market_sale_shortfall_at_original_price'],1)
+-        route=d['closest_target_reaching']; self.assertIsNotNone(route)
+-        self.assertEqual(route['status'],'MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED')
+-        self.assertEqual(set(x['variable'] for x in route['changes']),{'setup_cost','collection_days','price'})
+-        self.assertEqual(route['decision_values']['price'],'635.30')
+-        self.assertEqual(route['decision_values']['setup_cost'],'0')
+-        self.assertEqual(route['decision_values']['collection_days'],3)
+-        self.assertEqual(route['fixed_unverified_conditions']['reply_rate'],'0.4')
+-        self.assertEqual(route['fixed_unverified_conditions']['close_rate'],'0.25')
+-        self.assertEqual(route['fixed_unverified_conditions']['market_sales'],8)
+-        self.assertEqual(route['fixed_unverified_conditions']['cost_per_sale'],'40')
+-        self.assertGreaterEqual(D(route['reading']['net_cash']),1000)
+-        self.assertLessEqual(D(route['reading']['committed_spend']),300)
+-        self.assertLessEqual(route['reading']['first_target_day'],30)
+-        self.assertEqual(r['conditional_reconstruction']['closest_target_reaching_mechanism'],c['id'])
++        # Previous grid's $635.30 route required a $135.295 per-order
++        # commitment before the first cleared receipt, exceeding the original
++        # $50 cap even with zero setup. Keep the real failed proposal, don't
++        # silently expand authorization or report an impossible reconstruction.
++        self.assertIsNone(d['closest_target_reaching'])
++        self.assertEqual(D(d['highest_tested_outcome']['reading']['net_cash']),0)
++        from planning import candidate,contract,read
++        prior_route=dict(proposal,price=635.30,setup_cost=0,collection_days=3)
++        rr=read(candidate(prior_route,{},excluded_affiliate),contract(goal),trace=True)
++        self.assertEqual(rr['settled_sales'],0)
++        self.assertIn('PREPROOF_COMMITMENT_CAP',rr['binding'])
++        self.assertFalse(rr['meets_target'])
++        self.assertIsNone(r['conditional_reconstruction']['closest_target_reaching_mechanism'])
+         self.assertEqual(d['evaluations'],45)
+         self.assertEqual(r,map_mechanisms(goal,[proposal],{},excluded_affiliate))
+         json.dumps(r)  # Must persist through the actual receipt.
+@@ -114,7 +113,8 @@
+         byname={c['mechanism']:c for c in r['candidates']}
+         m=byname[match['mechanism']]; l=byname[logistics['mechanism']]
+         self.assertEqual(m['scenarios']['base']['net_cash'],'-50.00')
+-        self.assertEqual(l['scenarios']['base']['net_cash'],'350.00')
++        self.assertEqual(l['scenarios']['base']['net_cash'],'-40.00')
++        self.assertIn('PREPROOF_COMMITMENT_CAP',l['scenarios']['base']['binding'])
+         self.assertEqual(set(x['code'] for x in l['commercial_review']['flags']),{'UNVERIFIED_MAJORITY_REPLY','UNVERIFIED_MAJORITY_CLOSE','MECHANISM_OFFER_MISMATCH'})
+         self.assertEqual(set(x['code'] for x in m['commercial_review']['flags']),{'UNVERIFIED_MAJORITY_REPLY','UNVERIFIED_MAJORITY_CLOSE'})
+         self.assertFalse(m['commercial_review']['conditional_rank_eligible'])

@@ -1,0 +1,96 @@
+{
+  "base_g1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "base_g2": "0c036b62a3b44f83d38872b3e798cc8982ef49a7",
+  "current_g1_public_state_blob": "a1f58010b97751f90114a7ad4436552d6de11d88",
+  "current_g1_public_status_blob": "0c30274b8b7bb06224ecf8f4f6518fc816fb475f",
+  "current_g1_qualified_count": 0,
+  "exact_verification": {
+    "assembled_file_count": 356,
+    "authority": "OFFLINE TEST ASSEMBLY ONLY; NOT RELEASE, INDEPENDENT REVIEW, COMMERCIAL PROOF OR EXECUTION",
+    "exact_file_manifest_sha256": "6d79f16d1d74ca9af165073ce7c810a173603720e4fe45d17ad9f02537691a3d",
+    "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "g2_head": "0c036b62a3b44f83d38872b3e798cc8982ef49a7",
+    "mode": "verify",
+    "test_migration_patch_sha256": "17f8fdf3065d12a4e0de9a9b79d115278803f37acfb551d20509a252c4ee7f54",
+    "test_module_count": 143
+  },
+  "four_causal_mismatches": [
+    {
+      "current": "first $135.295 order commitment exceeds original $50 preproof cap; zero sales; no route",
+      "old": "reachable $635.30 route",
+      "test": "test_failed_native_proposal_explores_decisions_without_promoting"
+    },
+    {
+      "current": "-40.00, PREPROOF_COMMITMENT_CAP; offer/majority warning remains",
+      "old": "350.00 conditional net",
+      "test": "test_native_unverified_majority_rates_and_wrong_offer_not_ranked"
+    },
+    {
+      "current": "zero paid sales under original cap; separate expressly hypothetical $150 cap isolates $1000 gross vs $700 net",
+      "old": "two $500 payments with $150 initial per-order commitment under $50 cap",
+      "test": "test_collections_are_not_net_cash"
+    },
+    {
+      "current": "zero under original cap; independent $105 cap controlled comparison keeps liquidity-vs-prepayment distinction",
+      "old": "prepayment enables sales despite $105 order commitment and $50 cap",
+      "test": "test_timing_and_working_cash_gates"
+    }
+  ],
+  "g1_test_files_replaced": 2,
+  "g1_tests_preserved": 33,
+  "g2_only_test_modules_added": 108,
+  "green": {
+    "all_distinct_cases_passed": 943,
+    "discovered": 943,
+    "elapsed_seconds_full": 107.473,
+    "errors": 0,
+    "failures": 0,
+    "not_a_single_no_skip_run": true,
+    "original_full_log_sha256": "9598aacb0f549f7985625a240d67832f0074d2cbb6ceb8b9b147b43c9461840e",
+    "passed_in_full": 942,
+    "remaining_skips": 0,
+    "separately_passed_skipped_case": {
+      "elapsed_seconds": 2.522,
+      "log_sha256": "68c4206b22c51c9d312e3d8a54f3922a900595c385ab261491ea88016475f3dd",
+      "name": "test_construction_routing.ConstructionRouting.test_real_dossier_hold_preserves_actual_objection"
+    },
+    "skipped_in_full": 1
+  },
+  "limits": "Existing original retained real ledgers are negative controls; commercial cash hypotheses are controlled examples. No deployed change, accepted plan, actual independent review, authorized action or paid inference.",
+  "pinned_actual_native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+  "protocol": "goal2_current_full_assembly_receipt_v1",
+  "red": {
+    "assembled_file_count": 356,
+    "authority": "OFFLINE TEST ASSEMBLY ONLY; NOT RELEASE, INDEPENDENT REVIEW, COMMERCIAL PROOF OR EXECUTION",
+    "errors": [],
+    "exact_file_manifest_sha256": "6d79f16d1d74ca9af165073ce7c810a173603720e4fe45d17ad9f02537691a3d",
+    "exit_code": 1,
+    "failures": [
+      "test_collections_are_not_net_cash",
+      "test_failed_native_proposal_explores_decisions_without_promoting",
+      "test_native_unverified_majority_rates_and_wrong_offer_not_ranked",
+      "test_timing_and_working_cash_gates"
+    ],
+    "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "g2_head": "0c036b62a3b44f83d38872b3e798cc8982ef49a7",
+    "log_sha256": "8a0e8411e0b9691d03e7e1b449113260f15e3f8691d8297a4fa82c7c4d5e7235",
+    "mode": "red",
+    "test_migration_patch_sha256": "17f8fdf3065d12a4e0de9a9b79d115278803f37acfb551d20509a252c4ee7f54",
+    "test_module_count": 143,
+    "tests_run": 15
+  },
+  "red_original_log_sha256": "40ef2d0060ea72bb551aace47c820cec9f801dcf2e752c2089c2edf116bd8b02",
+  "runner_sha256": "58b5cba8b06053f45593822459849aed3629019ca4709907bdea21e5f9765f88",
+  "source_and_test_fixture_count": 356,
+  "test_migration_patch_blob_inputs": {
+    "test_acceptance.py": [
+      "9b928252da6b9df3d76f60493a19ad0e1c4c7993",
+      "0c5790beef0ca7c6d0c99374fec65da9066f3688"
+    ],
+    "test_planning.py": [
+      "b1c6b430ca0f28819a9da29a9a0a17cc99bf4ec1",
+      "7b0ee2a735f56ec799f746bad86827551643a364"
+    ]
+  },
+  "test_modules": 143
+}
