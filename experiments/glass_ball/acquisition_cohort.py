@@ -6,7 +6,7 @@ receipt lineage. Even internally consistent event exports do not prove them.
 """
 from collections import Counter
 from heapq import heappop, heappush
-from datetime import date
+from datetime import date, timedelta
 from fractions import Fraction
 from decimal import Decimal, InvalidOperation
 import json
@@ -44,7 +44,7 @@ EXPORT_CONTRACT={
     'joint_batch_refund_protocol':BATCH_REFUND_PROTOCOL,
     'joint_batch_refund_record_protocol':BATCH_REFUND_RECORD_PROTOCOL,
     'joint_batch_refund_record_fields':list(BATCH_REFUND_RECORD_FIELDS),
-    'joint_batch_refund_treatment':'v6 separately recovered exact v2 batch original plus typed unit roles. Only cutoff cancellation below retained minimum without supplier commitment or liability, or cutoff partial full-gross refunds with an accepted retained batch, one shared cost and joint escrow payout. Exact voluntary cancellation roster, funded/retained/refunded sets, gross amounts, modeled refund-cost exposure and declared supplier disposition must reconcile. Even a complete declared comparison holds for independent liability authentication/reconstruction; never proves actual cash, extinguishes obligations or releases execution. Declared additional refund fee total is not an actual expense receipt. After-commitment rejection, partial monetary legs, other cancellations and multiple batches remain held.',
+    'joint_batch_refund_treatment':'v6 separately recovered exact v2 batch original plus typed unit roles. Only cutoff cancellation below retained minimum without supplier commitment or liability, or cutoff partial full-gross refunds with an accepted retained batch, one shared cost and joint escrow payout. Exact voluntary cancellation roster, funded/retained/refunded sets, gross amounts, modeled refund-cost exposure and declared supplier disposition must reconcile. Even a complete declared comparison holds for independent liability authentication/reconstruction; never proves actual cash, extinguishes obligations or releases execution. Declared additional refund fee total is not an actual expense receipt. Where the cancellation identity, funded roster and scoped contract reconcile, preserve per-unit unreconciled modeled gross refund exposure from exact declared partial, late or missing refund evidence; never net excess from one buyer against another or infer actual unpaid debt, expense or unrestricted cash. After-commitment rejection, other cancellations, multi-leg refunds and multiple batches remain held.',
     'joint_batch_treatment':'v5 extends v4 only for the explicitly scoped single committed, accepted batch. Separately recover an exact typed original line (record fields plus protocol, cohort_id and cohort_scope_sha256); complete unit transaction IDs refer to exactly the matched paid unit roles. Shared commitment at original cutoff anchor, funded full deposits within modeled unit bounds, shared liability once and common acceptance before payout must reconcile. Partial batches, multiple batches, cancellation/refund and unbound originals remain held in v5. Declared record comparison only, never producer authentication, completeness, cleared funds, expense proof, objective fit, or authority.',
     'transaction_record_protocol':TRANSACTION_RECORD_PROTOCOL,
     'transaction_event_fields':['event_id','buyer_id','cohort_paid_event_id','transaction_id','period_id','role','on','recorded_on','currency','amount','cash_class'],
@@ -679,8 +679,8 @@ def audit_recovered(canonical,supplied,matched,line_span):
                 (r['id'],r['sha256']) for r in roles['required_original_receipts']})]
     batch_scope=roles.get('batch_scope_reconciliation',{})
     if (doc['protocol']==BATCH_REFUND_PROTOCOL
-            and batch_scope.get('status')=='HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED'
-            and batch_scope.get('declared_comparison_complete') is True):
+            and (batch_scope.get('declared_comparison_complete') is True
+                 or isinstance(batch_scope.get('declared_refund_exposure'),dict))):
         keys={(r['id'],r['sha256']) for r in originals('occurrence_receipts','transaction_receipts')}
         receipt=doc['joint_batch_receipt']['receipt'];keys.add((receipt['id'],receipt['sha256']))
         batch_scope['required_original_receipts']=[dict(id=i,sha256=d) for i,d in sorted(keys)]
@@ -908,7 +908,12 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
         if commit!=cutoff:issues.append('COMMITMENT_NOT_AT_CUTOFF')
         if not 0<=(accepted-commit).days<=fulfill:issues.append('JOINT_ACCEPTANCE_OUTSIDE_FULFILLMENT_BOUND')
         if actual!=modeled:issues.append('SHARED_COST_DIFFERS_FROM_MODEL')
-    funded=0;refunded=0;retained=0
+    funded=0;refunded=0;retained=0;cancelled_count=0;refund_role_count=0
+    # Separate scope/identity defects from actual refund discrepancies. A
+    # valid cancellation can have incomplete or late refund evidence; retain
+    # a conditional exposure even then, without treating it as settled.
+    refund_issues=[];exposure_units=[]
+    through=day(scope['objective_scope']['as_of'])
     common={'BOOKING','PAID_ORDER','RESTRICTED_DEPOSIT'}
     for key,g in sorted(groups.items()):
         tid=key[1]
@@ -926,19 +931,40 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
         role='FULL_BATCH_CANCELLATION' if full_cancel else 'UNIT_CANCELLATION_AT_CUTOFF'
         cancellation_roles={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}
         if cancelled:
+            cancelled_count+=1
+            def refund_issue(code):refund_issues.append(code+':'+tid)
             if role not in g or (cancellation_roles&g.keys())!={role}:
                 issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
             elif day(g[role]['on'])!=cutoff:issue('CANCELLATION_NOT_AT_CUTOFF')
             if {'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}&g.keys():
                 issue('CANCELLED_MEMBER_HAS_COMMITMENT_ACCEPTANCE_OR_PAYOUT')
-            if 'REFUND' not in g:issue('MISSING_FULL_REFUND_ROLE')
+            due=cutoff+timedelta(days=full_lag if full_cancel else partial_lag)
+            refund=g.get('REFUND')
+            declared=Decimal(0)
+            is_late=False
+            if refund is None:
+                refund_issue('MISSING_FULL_REFUND_ROLE')
             else:
-                refund=g['REFUND']
-                if Decimal(refund['amount'])!=price:issue('REFUND_NOT_FULL_MODELED_GROSS')
-                if not 0<=(day(refund['on'])-cutoff).days<=(full_lag if full_cancel else partial_lag):
-                    issue('REFUND_OUTSIDE_CUTOFF_BOUND')
+                refund_role_count+=1
+                declared=Decimal(refund['amount'])
+                if declared!=price:refund_issue('REFUND_NOT_FULL_MODELED_GROSS')
+                when=day(refund['on']);is_late=when>due
+                if when<cutoff:issue('REFUND_OUTSIDE_CUTOFF_BOUND')
+                elif is_late:refund_issue('REFUND_OUTSIDE_CUTOFF_BOUND')
                 if day(refund['recorded_on'])>recorded:issue('BATCH_ORIGINAL_PREDATES_DECLARED_REFUND_RECORD')
-                refunded+=1
+                # A mismatched amount is not a fully refunded unit.
+                if declared==price and when>=cutoff and day(refund['recorded_on'])<=recorded:refunded+=1
+            gap=max(Decimal(0),price-declared)
+            exposure_units.append(dict(transaction_id=tid,buyer_id=key[0],
+                deposit_event_id=g['RESTRICTED_DEPOSIT']['event_id'],
+                cancellation_event_id=g.get(role,{}).get('event_id'),
+                refund_event_id=refund['event_id'] if refund else None,
+                refund_on=refund['on'] if refund else None,due_on=due.isoformat(),
+                modeled_full_refund_gross=format(price,'f'),declared_refund_role_gross=format(declared,'f') if refund else None,
+                unreconciled_modeled_refund_gross=format(gap,'f'),
+                declared_excess_refund_gross=format(max(Decimal(0),declared-price),'f'),
+                past_due_unreconciled_modeled_refund_gross=format(gap if through>due else Decimal(0),'f'),
+                declared_late_refund_gross=format(declared if is_late else Decimal(0),'f')))
             if g.keys()-(common|{role,'REFUND'}):issue('UNMAPPED_CANCELLED_MEMBER_ROLE')
         else:
             if cancellation_roles&g.keys() or 'REFUND' in g:issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
@@ -954,17 +980,40 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
     if len(requested)!=voluntary_count:issues.append('REQUESTED_CANCELLATION_COUNT_DIFFERS_FROM_MODEL')
     if full_cancel:
         if funded-len(requested)>=min_units:issues.append('FULL_CANCELLATION_NOT_BELOW_RETAINED_MINIMUM')
-        if retained or refunded!=funded:issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
-    elif not (0<len(requested)==refunded and retained==funded-refunded and min_units<=retained<=max_units):
+        if retained or cancelled_count!=funded:issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
+        elif refunded!=funded:refund_issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
+    elif not (0<len(requested)==cancelled_count and retained==funded-cancelled_count and min_units<=retained<=max_units):
         issues.append('RETAINED_OR_REFUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
-    if refund_fee!=fee*refunded:issues.append('REFUND_FEE_LIABILITY_DIFFERS_FROM_MODEL')
-    kw=dict(lineage=lineage,issues=issues,declared_comparison_complete=not issues,
+    elif refunded!=cancelled_count:refund_issues.append('RETAINED_OR_REFUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
+    # The model's full-refund fee exposure follows cancellation obligations,
+    # not the number of refund roles whose payment has already been recorded.
+    modeled_fee=fee*cancelled_count
+    if refund_fee!=modeled_fee:refund_issues.append('REFUND_FEE_LIABILITY_DIFFERS_FROM_MODEL')
+    all_issues=issues+refund_issues
+    kw=dict(lineage=lineage,issues=all_issues,declared_comparison_complete=not all_issues,
         declared_batch_id=record['batch_id'],declared_supplier_id=record['supplier_id'],declared_commitment_id=record['commitment_id'],
         declared_cutoff_on=record['cutoff_on'],declared_joint_acceptance_on=record['accepted_on'],
         funded_unit_count=funded,refunded_unit_count=refunded,retained_unit_count=retained,
+        recorded_refund_role_count=refund_role_count,
         requested_cancelled_transaction_ids=sorted(requested),declared_disposition=record['disposition'],
         liability_extinguished=False,actual_cash_verified=False)
-    if issues:return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',**kw)
+    # Only an internally reconciled cancellation identity and scope can
+    # produce this arithmetic. Unmatched/missing evidence is not proof a
+    # payment was never made; excess from one buyer cannot offset another.
+    if not issues and len(exposure_units)==cancelled_count:
+        def total(field):
+            return format(sum((Decimal(u[field]) for u in exposure_units if u[field] is not None),Decimal(0)),'f')
+        kw['declared_refund_exposure']=dict(currency=record['currency'],cutoff_on=cutoff.isoformat(),
+            observed_through=through.isoformat(),units=exposure_units,
+            **{field:total(field) for field in ('modeled_full_refund_gross','declared_refund_role_gross',
+                'unreconciled_modeled_refund_gross','declared_excess_refund_gross',
+                'past_due_unreconciled_modeled_refund_gross','declared_late_refund_gross')},
+            declared_shared_supplier_liability=format(actual,'f'),
+            modeled_additional_refund_fee_exposure=format(modeled_fee,'f'),
+            declared_additional_refund_fee_liability=format(refund_fee,'f'),
+            actual_cash_verified=False,liability_extinguished=False,execution_authorized=False,
+            limitations='Modeled conditional refund exposure less exact declared role amounts on each cancelled unit; refunded_unit_count counts exact full-gross roles, not partial or excess amounts. Missing lines do not prove nonpayment; late means later date bin than modeled due day; due day remains censored. Supplier and fee amounts are separate declared/model liabilities, not verified payments or net cash. Authenticate completeness, actual bank/escrow movement, fees and obligations before reconstruction.')
+    if all_issues:return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',**kw)
     return out('HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED',**kw,
         declared_amounts=dict(restricted_gross=format(price*funded,'f'),refunded_gross=format(price*refunded,'f'),
             payout_gross=format(price*retained,'f'),shared_supplier_liability=format(actual,'f'),

@@ -1,0 +1,122 @@
+{
+  "addendum_sha256": "4df03992388797f3c8dd5c66156bdf83edcce9b446abc321a8bdf2752a896d38",
+  "authority": "No actual cash or modeled liability authenticated; no whole plan execution, qualification, production write, spend, external business action or independent review claimed for this change. Exact independent code and commercial review pending.",
+  "changed_blobs": {
+    "acquisition_cohort.py": "f3926ccb8df8e83b2fa5fce185c9a8e8d40b4364",
+    "test_joint_batch_refund_exposure.py": "438363d677b493459d8d841605f41f3d7487d4bd"
+  },
+  "compile_and_whitespace": "PASS",
+  "conditional_diagnostic_examples": {
+    "late_full_refund_900": {
+      "declared_late_refund_gross": "900",
+      "still_hold": true,
+      "unreconciled_modeled_refund_gross": "0"
+    },
+    "limitation": "All examples controlled; not observed unpaid debt, actual cleared funds, cash availability, verified expenses, full liabilities or commercially defensible plan.",
+    "one_1000_declared_refund_against_900_one_missing": {
+      "declared_excess_refund_gross": "100",
+      "unreconciled_modeled_refund_gross": "900"
+    },
+    "two_cancelled_900_each_one_300_declared_refund_one_missing": {
+      "declared_refund_role_gross": "300",
+      "exact_full_refund_units": 0,
+      "modeled_additional_refund_fee_exposure": "10",
+      "modeled_full_refund_gross": "1800",
+      "unreconciled_modeled_refund_gross": "1500"
+    }
+  },
+  "failure_register": {
+    "actual_case": "Historical real unqualified shared-mailing scope and Instantly aggregate cannot prove original batch transactions; no actual original cancelled batch available. New positives/amounts are controlled source-bound exact-line fixtures only.",
+    "causal_defect": "v6 counted every refund role as a full refund, computed fee exposure from recorded refund roles instead of modeled cancellations, discarded conditional per-unit unreconciled gross exposure from partial/missing/late exact records. Existing HOLD not permissive; lack of exposure obstructs reconstruction.",
+    "green": {
+      "exit": 0,
+      "focused_count": 40,
+      "full_count": 1014,
+      "full_seconds": "82.315",
+      "full_sha256": "e7befefc7957d91c274f4f86128fc4b9699bef457def584115a3131e2a98f5ee",
+      "seconds": "4.254",
+      "sha256": "80454b546f0b4b47b61957a203dcee50156ca06783e540da3296dca3de75edbe",
+      "skips": 0
+    },
+    "id": "G2-JOINT-BATCH-REFUND-EXPOSURE-20",
+    "next": "Persist and hand off exact release delta; consume corrected native independent qualified candidate/actual original plan receipts. If absent, next test actual postcommit rejection or captured supplier payable/rejection scope; avoid fabricating actual evidence.",
+    "red": {
+      "errors": 5,
+      "failures": 1,
+      "methods": 7,
+      "sha256": "53fe3d8ba5ecf8ac2b56f98ab077c7791144fb466a5cb67c18ffe6a2495c8788"
+    },
+    "regression": "Seven methods: partial and absent, over-refund no cross-unit netting, late full, censored due day, wrong scope/receipt/order/deposit, fee liability, whole-plan hold."
+  },
+  "full_test_inputs": {
+    "D9": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "865d0654be97250990b437e95310b9624e7c8609",
+  "goal4_head": "66c17d6587360fc790bcfb80e7894bf8d7f3dcff",
+  "native_actual_read": {
+    "accepted": 0,
+    "audits": 0,
+    "decoded_log_sha256": "9aba328ddcf75f72d0d7fbd03b8aa90a11f7f4a0582b7e9fd9e084a8450ea32b",
+    "existing_successor": {
+      "gen": 3,
+      "heartbeat": null,
+      "id": "wki_18ed0aa96048406d8388",
+      "queue_ready": true,
+      "state": "QUEUED"
+    },
+    "job": 161367890672,
+    "limitation": "No independent accepted candidate or live repaired extraction observed. Existing owner owns release and verification; no competing dispatch.",
+    "mandatory_market_signal": "MISSING",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "packet_state": "RESEARCHING",
+    "previous_producer": {
+      "attempt": "2/2",
+      "gen": 8,
+      "id": "wki_aae00287733d47d4be25",
+      "state": "FAILED"
+    },
+    "root_fix": {
+      "canonical_merge": "a721ddf1be703993daa4ab82df70df1399fda21a",
+      "independently_approved_head": "c0c61fd7c61f9798040c119c6a8a7f9753160fb7",
+      "pr": 2048,
+      "release_run": 52184108277,
+      "state_at_listing": "in_progress",
+      "supervisor_issue_comment": 8132516756
+    },
+    "run": 52184002404,
+    "sample_at": "2026-12-27T22:52:43Z",
+    "serving_revision": "7f5dace221db62decf7f257d6da37063bf066f97",
+    "stored": 0
+  },
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "4df03992388797f3c8dd5c66156bdf83edcce9b446abc321a8bdf2752a896d38",
+    "release_paths": 133,
+    "source_data_files": 216
+  },
+  "projection_sha256": "2d1092e4b246f821a9f43f74433521bb15a19f496b5f0f9bec0d80d4b71f2132",
+  "runner_sha256": "f057c70264ba863cc30ddf0f2714ed0bb854fb4eebe851b18c178bc753ec321e",
+  "starting_checkpoint_blob": "5c7a97ed31eed3de0260ce4c60be0608e4ca1ebf",
+  "starting_head": "db2fb8b4ac0941f0bb3b28c7bbeeadf33213613b",
+  "starting_tree": "1165170c990ac38734b2e88936b746e68972a2df",
+  "status": "TESTED_ISOLATED_PROPOSAL_NOT_RELEASED"
+}
