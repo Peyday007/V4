@@ -526,9 +526,19 @@ def preproof_work_exposure(raw,L):
 
 
 def preproof_work_diagnostic(raw,L,budget=None):
+    # Same mutually exclusive model and objective-scope boundary even when
+    # opening cash or another objective input is missing. Never compare
+    # stated money against an incompatible currency/market/reference date.
+    if "payer_route_contract" in raw or "payer_adverse_contract" in raw:
+        raise ValueError("payer route cannot overlap preproof work diagnostic")
+    scoped=scope_match(L,raw)
+    scoped_result={} if scoped["status"]=="UNSCOPED_CONDITIONAL_ONLY" else {"scope_contract":scoped}
+    if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
+        return dict(scoped_result,verdict=scoped["status"],
+                    reason="Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.")
     envelope=preproof_work_exposure(raw["preproof_work_contract"],L)
-    result={"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
-            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","dated_work_contract","mechanism"}),
+    result={**scoped_result,"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
+            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","dated_work_contract","mechanism","local_scope"}),
             "conditional_preproof_work_audit":envelope,
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}
@@ -3742,7 +3752,6 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if not isinstance(raw,dict) or "preproof_work_contract" not in raw:continue
             one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
             try:
-                if "payer_route_contract" in raw:raise ValueError("payer route cannot overlap preproof work diagnostic")
                 one.update(preproof_work_diagnostic(raw,L,time_budget))
             except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
                 one.update(verdict="INVALID",reason=str(exc))
@@ -3753,8 +3762,6 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
         try:
             if not isinstance(raw,dict):raise ValueError("proposal not an object")
-            if ("payer_route_contract" in raw or "payer_adverse_contract" in raw) and "preproof_work_contract" in raw:
-                raise ValueError("payer route cannot overlap preproof work diagnostic")
             if "preproof_work_contract" in raw:
                 # This distinct structure cannot be silently projected into
                 # scalar/batch/renewal successful-sale arithmetic.

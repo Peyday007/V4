@@ -84,11 +84,11 @@ class PreproofWork(unittest.TestCase):
 
 
     def test_existing_spend_and_held_cash_are_not_replenished(self):
-        from test_objective_funding import funded
+        from test_objective_funding import funded, MARKET
         t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=2)
         goal=funded(dict(GOAL,starting_cash=350),prior_goal_spent=1,prior_goal_held_unpaid=1,
                     other_unavailable_cash_excluding_goal_held_unpaid=60)
-        _,p=audit(t,goal)
+        _,p=audit(t,goal,{"local_scope":MARKET})
         a=p['conditional_preproof_work_audit']
         self.assertEqual(a['remaining_preproof_cap'],'298')
         self.assertEqual(a['remaining_total_cap'],'1998')
@@ -119,7 +119,7 @@ class PreproofWork(unittest.TestCase):
             self.assertNotIn('protected_plan_review_request',p['gb2_binding'])
 
     def test_existing_peak_constraints_apply_to_work_envelope(self):
-        from test_objective_funding import funded
+        from test_objective_funding import funded, MARKET
         from test_peak_funding_windows import windowed
         t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=2)
         base=funded(dict(GOAL,starting_cash=500),prior_goal_spent=0,prior_goal_held_unpaid=0,
@@ -129,7 +129,7 @@ class PreproofWork(unittest.TestCase):
                 (309,308,305,False),(309,309,304,False)]:
             with self.subTest(total=total,before=before,weekly=weekly):
                 g=windowed(base,total=total,before=before,weekly=weekly)
-                _,p=audit(t,g)
+                _,p=audit(t,g,{"local_scope":MARKET})
                 a=p['conditional_preproof_work_audit']
                 self.assertEqual(a['peak_funding_cap_fits'],expected)
                 self.assertEqual(a['status'],'CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF' if expected
@@ -137,18 +137,18 @@ class PreproofWork(unittest.TestCase):
                 self.assertFalse(p['execution_authorized'])
         # An unknown maximum never passes even where the paid threshold reserve fits.
         g=windowed(base,total=310,before=310,weekly=310)
-        _,p=audit(HISTORICAL,g)
+        _,p=audit(HISTORICAL,g,{"local_scope":MARKET})
         a=p['conditional_preproof_work_audit']
         self.assertIsNone(a['peak_funding_cap_fits'])
         self.assertEqual(a['status'],'HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE')
         # Even the known paid threshold reserve alone cannot fit these ceilings.
         g=windowed(base,total=296,before=310,weekly=310)
-        _,p=audit(HISTORICAL,g)
+        _,p=audit(HISTORICAL,g,{"local_scope":MARKET})
         a=p['conditional_preproof_work_audit']
         self.assertEqual(a['status'],'HOLD_PEAK_FUNDING_EXCEEDS_LIMIT')
 
     def test_zero_new_allocation_does_not_hide_existing_peak_breach(self):
-        from test_objective_funding import funded
+        from test_objective_funding import funded, MARKET
         from test_peak_funding_windows import windowed
         t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=0,
                fixed_preproof_spend=0,draft_cost_per_attempt=0,review_cost_per_attempt=0,
@@ -156,7 +156,7 @@ class PreproofWork(unittest.TestCase):
         base=funded(dict(GOAL,starting_cash=500),prior_goal_spent=0,prior_goal_held_unpaid=0,
                     other_unavailable_cash_excluding_goal_held_unpaid=0)
         g=windowed(base,total=100,before=9,weekly=100)
-        _,p=audit(t,g)
+        _,p=audit(t,g,{"local_scope":MARKET})
         a=p['conditional_preproof_work_audit']
         self.assertFalse(a['peak_funding_cap_fits'])
         self.assertEqual(a['status'],'HOLD_PEAK_FUNDING_EXCEEDS_LIMIT')

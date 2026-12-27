@@ -17,8 +17,10 @@ def intake(order,payer,**kw):
                   revision_round_limit=2,revision_cost_ceiling=3,fee_ceiling=5,
                   close_not_before_day=37,**kw)
 
-def model(events,terms=TERMS,goal=G,**kw):
-    return audit(terms,goal,{'dated_work_contract':dict(dict(scope=SCOPE,events=events,minimum_paid_amount_per_order=1250,capture_proof_deadline_day=14),**kw)})[1]
+def model(events,terms=TERMS,goal=G,*,local_scope=None,**kw):
+    extra={'dated_work_contract':dict(dict(scope=SCOPE,events=events,minimum_paid_amount_per_order=1250,capture_proof_deadline_day=14),**kw)}
+    if local_scope is not None:extra['local_scope']=local_scope
+    return audit(terms,goal,extra)[1]
 
 def timeline(p):return p['conditional_dated_work_audit']
 
@@ -140,7 +142,7 @@ class DatedWork(unittest.TestCase):
 
     def test_daily_total_owner_and_peak_cash_limits_reused(self):
         from planning import OWNER_TIME_SCOPE
-        from test_objective_funding import funded
+        from test_objective_funding import funded, MARKET
         from test_peak_funding_windows import windowed
         rows=two_orders()
         rows[1]['owner_minutes']=5;rows[2]['owner_minutes']=6
@@ -153,7 +155,7 @@ class DatedWork(unittest.TestCase):
                     other_unavailable_cash_excluding_goal_held_unpaid=0)
         for total,expected in [(309,True),(308,False)]:
             gg=windowed(base,total=total,before=309,weekly=305)
-            a=timeline(model(rows,goal=gg));self.assertEqual(a['peak_funding_check']['fits'],expected)
+            a=timeline(model(rows,goal=gg,local_scope=MARKET));self.assertEqual(a['peak_funding_check']['fits'],expected)
 
 
     def test_proof_payment_floor_and_capture_deadline_are_not_guessed(self):

@@ -1,0 +1,1440 @@
+{
+  "after": [
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "explicit uppercase three-letter currency identifier required",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "ASSERTED_SCOPE_MATCH_NOT_VERIFIED",
+            "verified": false
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "payer route cannot overlap preproof work diagnostic",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "EUR",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": null,
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": null,
+            "status": "OBJECTIVE_SCOPE_REQUIRED",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-12-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "as_of"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "France"
+            },
+            "mismatched_fields": [
+              "geography"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "explicit uppercase three-letter currency identifier required",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "ASSERTED_SCOPE_MATCH_NOT_VERIFIED",
+            "verified": false
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "payer route cannot overlap preproof work diagnostic",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "EUR",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": null,
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": null,
+            "status": "OBJECTIVE_SCOPE_REQUIRED",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-12-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "as_of"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "France"
+            },
+            "mismatched_fields": [
+              "geography"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "explicit uppercase three-letter currency identifier required",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "ASSERTED_SCOPE_MATCH_NOT_VERIFIED",
+            "verified": false
+          },
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "payer route cannot overlap preproof work diagnostic",
+          "scope_contract": null,
+          "verdict": "INVALID"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "EUR",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": null,
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "objective_scope": null,
+            "status": "OBJECTIVE_SCOPE_REQUIRED",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": null,
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "MISSING_LOCAL_SCOPE",
+            "verified": false
+          },
+          "verdict": "MISSING_LOCAL_SCOPE"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "EUR",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "currency"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-12-26",
+              "currency": "USD",
+              "geography": "United States E-2 business-plan service"
+            },
+            "mismatched_fields": [
+              "as_of"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": null,
+          "envelope_status": null,
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": "Work-at-risk terms and objective require the same explicitly declared currency, market and reference date; no monetary comparison across incompatible scope.",
+          "scope_contract": {
+            "authority": "ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION",
+            "currency": "USD",
+            "local_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "geography": "France"
+            },
+            "mismatched_fields": [
+              "geography"
+            ],
+            "objective_scope": {
+              "as_of": "2026-11-26",
+              "currency": "USD",
+              "evidence_not_before": "2026-11-26",
+              "geography": "United States E-2 business-plan service"
+            },
+            "status": "OBJECTIVE_SCOPE_MISMATCH",
+            "verified": false
+          },
+          "verdict": "OBJECTIVE_SCOPE_MISMATCH"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "archive_and_prior_replay_sha256": "9c4252067795be946d532fee90c6726619e656085d5daedb3cfd780c17f2fbb3",
+  "archive_blobs": {
+    "LEDGER.md": "af7d413dedaaeba706a3dcdeed4db1d5af41d6cf",
+    "PLAN.md": "4cf607405f19aff724549bfc4554cf7799147a70",
+    "ledger-output.txt": "082b7e6145deeba3dd521d6f63a18804668cc332",
+    "ledger.py": "c1c3b2e84e737f6489071dd9f35feb332bcc634a"
+  },
+  "archived_scenario_equal": 12,
+  "before": [
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": "c36dc56392f5e404b477263d765a9e1c92c49d4f2e770e04f0c824a05112c94d",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": "c36dc56392f5e404b477263d765a9e1c92c49d4f2e770e04f0c824a05112c94d",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "authenticated_qualified_count": 0,
+      "cases": {
+        "malformed_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "matching": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_overlapping_adverse": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "missing_cash_wrong_objective_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "75138d6571aeb5a4b6e0fcdb452b24b735b22c638ab18f9f6267798cb2e581c7",
+          "envelope_sha256": "0dacb2676dc5d65372d7afcc4c49480fac24ca0388dff053a03719aca36a0d19",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "no_objective_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "original_unbounded_no_local_scope": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": null,
+          "dated_sha256": null,
+          "envelope_sha256": "c36dc56392f5e404b477263d765a9e1c92c49d4f2e770e04f0c824a05112c94d",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "execution_authorized": false,
+          "maximum_commitment": null,
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_currency": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_date": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        },
+        "wrong_market": {
+          "binding_status": "NO_PACKET_BINDING",
+          "commercially_supported": false,
+          "dated_metric": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "dated_sha256": "ae5b35110e925ab1d02185ac795f6b93c6a66292d99c9f0832e3f19201df5568",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "execution_authorized": false,
+          "maximum_commitment": "299",
+          "reason": null,
+          "scope_contract": null,
+          "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Paired immutable E-2 archive and actual GB2 negative ledgers.\nControlled local scope declarations on original planning terms are not\nmarket evidence, actual payments, independent review, or authorization.\n",
+  "parent_planning_blob": "3ae9fc8b9b4b1abb10408aef0abc6316aa539af9",
+  "previous_controlled_no_release_equal": 4,
+  "prior_actual_negative_equal": 6,
+  "protocol": "goal2_work_scope_replay_v1",
+  "result_planning_blob": "0a9862f8705d4323963808c6721e9884be13633e",
+  "scope_case_comparisons": 30
+}
