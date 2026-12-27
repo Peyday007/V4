@@ -74,7 +74,16 @@ def prepare_tool_choice(request,waves,profile,implementations,mappings):
     return _prepare_tool_choice(request,_validate_history(waves),profile,implementations,mappings)
 
 
-def _prepare_tool_choice(request,validated,profile,implementations,mappings):
+def _prepare_tool_choice(request,validated,profile,implementations,mappings,*,_projection_cache=None):
+    # Only internal callers may share this invocation-local cache. History
+    # is validated once and fixed; exact request equality includes scope/time.
+    def project(active):
+        if _projection_cache is None:return _project_history(active,validated)
+        for prior,projection in _projection_cache:
+            if prior==active:return projection
+        projection=_project_history(active,validated)
+        _projection_cache.append((active,projection))
+        return projection
     work=build(request); p=_profile(profile); impls=_implementations(implementations)
     names=[a["name"] for a in impls]
     kinds={a["name"]:a["kind"] for a in impls}
@@ -105,7 +114,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
             if _add(spec,specs,known):links[name]=spec["key"]
             else:capacity.add(name)
     expanded={**request,"supplemental":specs}
-    initial_projection=_project_history(expanded,validated) if validated[0] else None
+    initial_projection=project(expanded) if validated[0] else None
     current=initial_projection["next_request"] if initial_projection is not None else expanded
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"]}
@@ -113,7 +122,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
     # If the first projection did not change the active request, rerunning it
     # would recompute the identical history and routing. Changed findings and
     # reconciled holds still require the original second projection.
-    merged=(initial_projection if current==expanded else _project_history(current,validated)) if validated[0] else None
+    merged=(initial_projection if current==expanded else project(current)) if validated[0] else None
     decision=_challenge(current,validated,parent["task_id"],criteria,mappings,retained=merged)
     routes=[];public=[]
     for cell in decision["cells"]:
@@ -218,9 +227,10 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
 def map_tool_choice_parent_counterevidence_context(request,waves,profile,implementations,mappings,assessments):
     """Use the same exact current parent-cell assessment for tool choices."""
     validated=_validate_history(waves)
-    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    projection_cache=[]
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings,_projection_cache=projection_cache)
     result,conflicts=_merge_parent_assessments(choice["decision_challenge"],mappings,assessments)
-    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result)
+    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result,_projection_cache=projection_cache)
     out=dict(protocol="goal5_exact_tool_parent_counterevidence_mapping_v1",prior_mappings=mappings,
              assessments=assessments,mappings=result,assessment_conflicts=conflicts,choice=updated,
              matched_scope_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
@@ -234,9 +244,10 @@ def map_tool_choice_context(request,waves,profile,implementations,mappings,asses
     Original mappings and assessments remain separately visible for challenge.
     """
     validated=_validate_history(waves)
-    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    projection_cache=[]
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings,_projection_cache=projection_cache)
     result,conflicts=_merge_child_assessments(choice["decision_challenge"],mappings,assessments)
-    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result)
+    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result,_projection_cache=projection_cache)
     out=dict(protocol="goal5_exact_child_scope_mapping_v1",prior_mappings=mappings,assessments=assessments,
         mappings=result,assessment_conflicts=conflicts,choice=updated,matched_scope_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED)

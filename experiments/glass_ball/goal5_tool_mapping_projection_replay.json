@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "parent",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "parent",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "parent",
+      "mode": "pending",
+      "pending_recovery": true
+    },
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "child",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "child",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture assigned equipment",
+      "kind": "child",
+      "mode": "pending",
+      "pending_recovery": true
+    },
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "parent",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "parent",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "parent",
+      "mode": "pending",
+      "pending_recovery": true
+    },
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "child",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "child",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture recurring document handling",
+      "kind": "child",
+      "mode": "pending",
+      "pending_recovery": true
+    },
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "parent",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "parent",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "parent",
+      "mode": "pending",
+      "pending_recovery": true
+    },
+    {
+      "actual_projections": 2,
+      "baseline_projections": 3,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "child",
+      "mode": "new_contrary",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "child",
+      "mode": "retained_partial",
+      "pending_recovery": false
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "complete_receipt_equal": true,
+      "fixture": "Fixture licensed digital delivery",
+      "kind": "child",
+      "mode": "pending",
+      "pending_recovery": true
+    }
+  ],
+  "count": 18,
+  "execution_authorized": false,
+  "protocol": "goal5_tool_mapping_projection_replay_v1"
+}
