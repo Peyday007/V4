@@ -152,7 +152,7 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             cell["cell_id"] = _fingerprint(cell if child else original_cell)
             cells.append(cell)
             (review_queue if status == "CONTEXT_FOR_INDEPENDENT_REVIEW" else research).append(cell)
-    return {"protocol": "goal5_untrusted_decision_challenge_v1", "origin": request["origin"],
+    out={"protocol": "goal5_untrusted_decision_challenge_v1", "origin": request["origin"],
             "scope": retained["workbench"]["scope"], "scope_fingerprint": retained["workbench"]["scope_fingerprint"],
             "task_id": task_id, "lever": task["lever"], "question": task["question"], "decision": task["decision"],
             "task_route": task["route"], "blocked_by": task["blocked_by"], "alternatives": task["alternatives"],
@@ -163,6 +163,28 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             "matched_scope_authenticated": False, "source_context_authenticated": False,
             "independent_review_authenticated": False, "selected_alternative": None,
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+ 
+    # One retained source review may need many distinct scope assessments.
+    # Reference exact original counterevidence positions rather than copying
+    # its quote/body into every criterion's work item.
+    groups={}
+    for cell in cells:
+        for rid in cell.get("unmapped_parent_counterevidence_ids",[]):
+            key=(cell["alternative"],rid)
+            group=groups.setdefault(key,dict(review_id=rid,alternative=cell["alternative"],cells=[]))
+            group["cells"].append(dict(cell_id=cell["cell_id"],criterion=cell["criterion"]))
+    if groups:
+        indices={}
+        for i,note in enumerate(counterevidence):
+            if note["task_id"]==task_id:
+                indices.setdefault((note["alternative"],note["review_id"]),[]).append(i)
+        work=[]
+        for key,g in groups.items():
+            g.update(counterevidence_indices=indices[key],
+                     required_check="Assess exact retained quote separately against each stated matched basis and decision consequence; declare scope explicitly.")
+            work.append(dict(g,work_fingerprint=_fingerprint(g)))
+        out["parent_counterevidence_scope_worklist"]=work
+    return out
 
 
 def _merge_child_assessments(packet,mappings,assessments):
@@ -245,6 +267,19 @@ def map_parent_counterevidence_context(request,waves,task_id,criteria,mappings,a
     if merged is None:
         raise ValueError("retained parent evidence required")
     prior=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
+    result,conflicts=_merge_parent_assessments(prior,mappings,assessments)
+    updated=_challenge(request,validated,task_id,criteria,result,retained=merged)
+    out=dict(protocol="goal5_exact_parent_counterevidence_scope_mapping_v1",prior_mappings=mappings,
+             assessments=assessments,mappings=result,assessment_conflicts=conflicts,
+             decision_challenge=updated,matched_scope_authenticated=False,
+             execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,context_mapping_fingerprint=_fingerprint(out))
+
+
+def _merge_parent_assessments(prior,mappings,assessments):
+    """Shared exact parent assessment association validation."""
+    if not isinstance(assessments,list) or not 1<=len(assessments)<=2048:
+        raise ValueError("bounded explicit parent counterevidence scope assessments required")
     cells={c["cell_id"]:c for c in prior["cells"] if c.get("unmapped_parent_counterevidence_ids")}
     grouped={};seen=set()
     for a in assessments:
@@ -256,13 +291,7 @@ def map_parent_counterevidence_context(request,waves,task_id,criteria,mappings,a
             raise ValueError("unique exact current cell and unmapped active parent counterevidence ID required")
         seen.add((cid,rid))
         grouped.setdefault((cell["criterion"]["key"],cell["alternative"]),[]).append(a)
-    result,conflicts=_merge_explicit_assessment_groups(mappings,grouped)
-    updated=_challenge(request,validated,task_id,criteria,result,retained=merged)
-    out=dict(protocol="goal5_exact_parent_counterevidence_scope_mapping_v1",prior_mappings=mappings,
-             assessments=assessments,mappings=result,assessment_conflicts=conflicts,
-             decision_challenge=updated,matched_scope_authenticated=False,
-             execution_authorized=False,authority=NOT_AUTHORIZED)
-    return dict(out,context_mapping_fingerprint=_fingerprint(out))
+    return _merge_explicit_assessment_groups(mappings,grouped)
 
 
 def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,cell_ids,max_batches):

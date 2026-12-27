@@ -24,7 +24,7 @@ from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exp
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution, prepare_persisted_fixture_resolution
-from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
+from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
 from execution_workbench_sources import prepare, collect, review, ingest_context
@@ -77,10 +77,10 @@ def dispatch(envelope):
         keys=("request","waves","profile","implementations","mappings","measures","observations","policy")
         _fields(envelope,("operation",)+keys)
         return compare_tool_terms(*(envelope[k] for k in keys))
-    if op in ("prepare_tool_choice","map_tool_choice_context"):
-        keys=("request","waves","profile","implementations","mappings")+ (("assessments",) if op=="map_tool_choice_context" else ())
+    if op in ("prepare_tool_choice","map_tool_choice_context","map_tool_choice_parent_counterevidence_context"):
+        keys=("request","waves","profile","implementations","mappings")+ (("assessments",) if op!="prepare_tool_choice" else ())
         _fields(envelope,("operation",)+keys)
-        return (map_tool_choice_context if op=="map_tool_choice_context" else prepare_tool_choice)(*(envelope[k] for k in keys))
+        return (map_tool_choice_parent_counterevidence_context if op=="map_tool_choice_parent_counterevidence_context" else map_tool_choice_context if op=="map_tool_choice_context" else prepare_tool_choice)(*(envelope[k] for k in keys))
     if op == "build":
         _fields(envelope, ("operation", "request"))
         return build(envelope["request"])

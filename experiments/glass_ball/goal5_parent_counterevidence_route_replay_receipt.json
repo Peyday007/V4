@@ -1,0 +1,172 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "PARTIAL",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "CONTRADICTS",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    },
+    {
+      "classification": "UNKNOWN",
+      "exact_cell_links": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "reads": 0,
+      "searches": 0,
+      "unique_review_groups": 1
+    }
+  ],
+  "cell_associations": 36,
+  "count": 18,
+  "execution_authorized": false,
+  "protocol": "goal5_parent_counterevidence_review_routing_v1",
+  "unique_review_groups": 18
+}

@@ -8,7 +8,7 @@ import json
 import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids,_text
 from execution_workbench import _fields,build
-from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments
+from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments, _merge_parent_assessments
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_automation import MANDATORY
 
@@ -119,11 +119,14 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
             route="LOCAL_SPEC_OR_ACTUAL_RECEIPT_REQUIRED"
         elif name in capacity:route="SUPPLEMENTAL_CAPACITY_DEFERRED"
         elif unmapped:route="MAP_RETAINED_CONTEXT"
+        elif cell.get("unmapped_parent_counterevidence_ids"):route="MAP_RETAINED_PARENT_COUNTEREVIDENCE"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":route="PUBLIC_CONTEXT_NEEDED"
         elif cell["status"]=="CONTEXT_FOR_INDEPENDENT_REVIEW":route="INDEPENDENT_CONTEXT_REVIEW_REQUIRED"
         else:route="RESOLVE_CONTEXT_CONFLICT_OR_SCOPE"
         row=dict(criterion=name,alternative=a,task_id=tid,cell_id=cell["cell_id"],route=route,
                  unmapped_child_review_ids=unmapped,actual_proof="NOT_ESTABLISHED",resolved=False,nondeferrable=name in ("provider_terms","actual_permission"))
+        if cell.get("unmapped_parent_counterevidence_ids"):
+            row["unmapped_parent_counterevidence_ids"]=cell["unmapped_parent_counterevidence_ids"]
         routes.append(row)
         if route=="PUBLIC_CONTEXT_NEEDED":
             public.append(dict(criterion=name,alternative=a,task_id=tid,question=cell["criterion"]["question"]))
@@ -200,6 +203,18 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
             if (r["task_id"],r["alternative"]) not in supplied],
         execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,tool_choice_round_fingerprint=_fingerprint(out))
+
+
+def map_tool_choice_parent_counterevidence_context(request,waves,profile,implementations,mappings,assessments):
+    """Use the same exact current parent-cell assessment for tool choices."""
+    validated=_validate_history(waves)
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    result,conflicts=_merge_parent_assessments(choice["decision_challenge"],mappings,assessments)
+    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result)
+    out=dict(protocol="goal5_exact_tool_parent_counterevidence_mapping_v1",prior_mappings=mappings,
+             assessments=assessments,mappings=result,assessment_conflicts=conflicts,choice=updated,
+             matched_scope_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,context_mapping_fingerprint=_fingerprint(out))
 
 
 def map_tool_choice_context(request,waves,profile,implementations,mappings,assessments):
