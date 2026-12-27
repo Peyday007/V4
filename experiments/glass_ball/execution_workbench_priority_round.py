@@ -59,7 +59,7 @@ def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=
         # dispatch. New findings/holds must be replayed against current input.
         if _handoff is not None and current==expanded:_handoff.append((current,retained))
     else:current=expanded
-    work=build(current)
+    work=retained["workbench"] if validated[0] else build(current)
     by_key={t.get("key"):t for t in work["tasks"] if t.get("key")}
     pending={t["task_id"] for t in work["next_tasks"]}
     skips=[]

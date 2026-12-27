@@ -1,0 +1,332 @@
+[
+  {
+    "digest": "d82a16042077f3fea5543e2495f6160c56991b2653a9780c43e2069dae00429f",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "normal",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "5dc17bd5c56bb740a033a628d2c34b117bac4821d067ad131bf082d9a8b57c84",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "normal",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "e93a231f963a093c79d29eaf819e57598f81ae3125043501db8c07d2a99f9c85",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "failed_parent",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "63fd9cef3a4d14ee902e925cb9de7b1a238fbcbdb098e2bcfb41b6a2bec2fb45",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "failed_parent",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "b9861839de2fd78b251c8788331eb2b062a07a4d105df02e823d5bf6339de174",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "unreviewed_child",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "d593df94ada4f4050b0c5a4708e0f645efb1708176ae40f31d471eb613ba9ddb",
+    "direct_builds": 1,
+    "label": [
+      "Fixture assigned equipment",
+      "unreviewed_child",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "b1af64530fe83b362753b633b5220a063cfada66f367eacc1254b3ad304acbcd",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "normal",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "e6a789140fe6adb5540337c284d438f21b48f53885fa99463115d8a2e415b53b",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "normal",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "ec34d985d78d7ce677354dc9c20a09e4ee050b476b7edaa02efaa2a1520bfbd4",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "failed_parent",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "b76d65e934e79d6d2993e0b988b53a386cfe288041568c75daae8ec17ea8ec0e",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "failed_parent",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "4dac4b67a4e11f46d79e8ea58d262e627bd5680151e3f1272c6040203fef3b3d",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "unreviewed_child",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "9d4fdf99575ebc5f3b0b886d6afa95b09724b6af51c453e37ca06b7d06b0854a",
+    "direct_builds": 1,
+    "label": [
+      "Fixture recurring document handling",
+      "unreviewed_child",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "7d15d531b7e8b86e7c33ff2cd7394238fd345eca1df152ab79aef8d35424091d",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "normal",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "81fecee16b2951728579ca48a6a81ee1bf2d8a55eb1f3d4c165d77a3f02c8edc",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "normal",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "cb5d4c4fb45b3ad436cf466b5de0497890fe1a07f3c39f182166f4ee8c4b9d0e",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "failed_parent",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "c8d36cbe4538ec4fb272c6fb30350aab440bbdb15cc58c069b127001d3e885d7",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "failed_parent",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "946253c2f5d071b06b5c0d82b0785262afcc6b0a6836f4f813f618a2b9a92896",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "unreviewed_child",
+      "priority"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "2350896d4b96b27b41f9da314cfef5238260d1efaccc836046275bdbcd082d63",
+    "direct_builds": 1,
+    "label": [
+      "Fixture licensed digital delivery",
+      "unreviewed_child",
+      "literal"
+    ],
+    "projected_builds": 4,
+    "retained": true
+  },
+  {
+    "digest": "b13a1260e6c6d3803a55c618b46ad01dfd53e84f26a040080da9ef5989e4a398",
+    "direct_builds": 3,
+    "label": [
+      "Fixture assigned equipment",
+      "clean",
+      "tool"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "83bf51846ddac94c0df0a0d0b69eada46b65187fdd528c40e72a9b546ac5eea7",
+    "direct_builds": 3,
+    "label": [
+      "Fixture assigned equipment",
+      "quoted",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "2a83a1bad40dffa4433239b35b0ba9d4dbe4a44bc92503db12837e8f5af523b5",
+    "direct_builds": 3,
+    "label": [
+      "Fixture assigned equipment",
+      "failed_parent",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "cc05372295a44004c6991d7d973bfa78b017e0fd60aacf3998ab26c0a8dea7fb",
+    "direct_builds": 3,
+    "label": [
+      "Fixture assigned equipment",
+      "captured_child",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "dbe34740c99d933a168f3605c60418dee113046affc18f58681fc0bb79eb958f",
+    "direct_builds": 3,
+    "label": [
+      "Fixture recurring document handling",
+      "clean",
+      "tool"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "7b979f982d4d983e85993ee00cf374558b938ffe2ef29d2acaa0210e3d0eac96",
+    "direct_builds": 3,
+    "label": [
+      "Fixture recurring document handling",
+      "quoted",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "8c692c6e54b2a1df1daa5a0f78458b02285ec0007c60d3795cbc14d738fd62a0",
+    "direct_builds": 3,
+    "label": [
+      "Fixture recurring document handling",
+      "failed_parent",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "58a6269934c6ca4bf5c8843f53eb7d7c52f6df68b90f47cb546d7a3ebd5044fd",
+    "direct_builds": 3,
+    "label": [
+      "Fixture recurring document handling",
+      "captured_child",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "5291685efdc5305e9a90be38ff79c6bfecbd2c32a0e17282da25916177903738",
+    "direct_builds": 3,
+    "label": [
+      "Fixture licensed digital delivery",
+      "clean",
+      "tool"
+    ],
+    "projected_builds": 0,
+    "retained": false
+  },
+  {
+    "digest": "938c6b5dc932cb1fa86f7929976bb2369e39d0c2624bf38e0b3ef5ca3ce0251c",
+    "direct_builds": 3,
+    "label": [
+      "Fixture licensed digital delivery",
+      "quoted",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "0f3c86c2fa2a13d68c561450c9bfabcc1c174d5c87a752a9ce40d88909324421",
+    "direct_builds": 3,
+    "label": [
+      "Fixture licensed digital delivery",
+      "failed_parent",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  },
+  {
+    "digest": "d1364ca22574ef988920c8e1c742ba27818df4628304aba4c0a01e4626a345a6",
+    "direct_builds": 3,
+    "label": [
+      "Fixture licensed digital delivery",
+      "captured_child",
+      "tool"
+    ],
+    "projected_builds": 2,
+    "retained": true
+  }
+]

@@ -116,7 +116,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings,*,_p
     expanded={**request,"supplemental":specs}
     initial_projection=project(expanded) if validated[0] else None
     current=initial_projection["next_request"] if initial_projection is not None else expanded
-    work=build(current)
+    work=initial_projection["workbench"] if initial_projection is not None else build(current)
     by_key={t.get("key"):t for t in work["tasks"]}
     ids={name:by_key[k]["task_id"] for name,k in links.items()}
     # If the first projection did not change the active request, rerunning it
