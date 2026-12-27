@@ -55,7 +55,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None, *, standing=None):
     paid=bank=captured=refunded=gross_cleared=ZERO
     orders={};trace=[];violations=[];prior_day=-1;prior_seq=0
     first_capture=first_clear=None;reversals=[];pre_attempts=0
-    usage=[0]*(L["deadline"]+1);post_minutes=0
+    usage=[0]*(L["deadline"]+1);post_minutes=0;post_usage={}
     # Every disjoint noncancellable obligation is cash-backed from day zero.
     pre_peak=peak_expense=peak_cash=fixed+(standing.activate() if standing is not None else ZERO)
     standing_trace=[]
@@ -211,7 +211,9 @@ def audit_timeline(raw, terms, envelope, L, budget=None, *, standing=None):
         if not before_clear or not after_clear:pre_peak=max(pre_peak,exposure)
         if day<=L["deadline"]:
             usage[day]+=minutes;deadline_snapshot=snap
-        else:post_minutes+=minutes
+        else:
+            post_minutes+=minutes
+            if minutes:post_usage[day]=post_usage.get(day,0)+minutes
         trace.append(dict(loc,kind=kind,order_id=row.get("order_id"),
                           open_intake_count=len(snap["open_intakes"]),**{k:v for k,v in snap.items() if k!="open_intakes"}))
     pay_standing_through(L["deadline"])
@@ -223,7 +225,22 @@ def audit_timeline(raw, terms, envelope, L, budget=None, *, standing=None):
     total_fits=peak_expense<=L["cap"];cash_fits=check(peak_cash,opening)
     peak=peak_funding_path_check(L["peak_funding"],peak_cash) if L.get("peak_funding") else None
     capacity=owner_capacity_read(budget,usage,0,0) if budget else None
-    owner_fits=None if capacity is None else capacity["fits"] and not post_minutes
+    # The owner budget ends at the objective deadline. Later required
+    # reconciliation is a retained workload with unknown availability,
+    # not a demonstrated breach of the declared earlier window. A single
+    # owner still cannot perform more than 1440 minutes on any one day.
+    physical=[{"day":day,"minutes":minutes} for day,minutes in enumerate(usage) if minutes>1440]
+    physical.extend({"day":day,"minutes":minutes} for day,minutes in sorted(post_usage.items()) if minutes>1440)
+    owner_fits=(False if physical or (capacity is not None and not capacity["fits"])
+                else None if capacity is None or post_minutes else True)
+    later_info={}
+    if post_minutes:
+        later_info["postdeadline_owner_capacity"]={
+            "status":"PHYSICAL_DAY_LIMIT_EXCEEDED" if any(r["day"]>L["deadline"] for r in physical)
+                     else "UNRESOLVED_OUTSIDE_DECLARED_WINDOW",
+            "minutes_by_day":[{"day":day,"minutes":minutes} for day,minutes in sorted(post_usage.items())],
+            "authority":"DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED"}
+    if physical:later_info["physical_owner_day_violations"]=physical
     hold=(False in (before_fits,strict_fits,total_fits,cash_fits,owner_fits) or violations
           or (peak is not None and not peak["fits"])
           or envelope["status"] in ("HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH","HOLD_PEAK_FUNDING_EXCEEDS_LIMIT","HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"))
@@ -251,7 +268,7 @@ def audit_timeline(raw, terms, envelope, L, budget=None, *, standing=None):
     standing_info={} if standing is None else {
         "standing_payment_events":standing_trace,
         "standing_payment_order":"Reserved at opening; scheduled debits before declared events on the same day, even if no intake occurs."}
-    return {**standing_info,"protocol":"gb1_dated_work_audit_v1","status":status,
+    return {**standing_info,**later_info,"protocol":"gb1_dated_work_audit_v1","status":status,
             "authority":"DECLARED ORDERED SCENARIO ONLY; NO ACTUAL PAYMENT, REVIEW, SOURCE, CAPACITY OR BUDGET RELEASE AUTHORITY",
             "contract":raw,"conditional_objective_check":objective,
             "preproof_envelope_status":envelope["status"],

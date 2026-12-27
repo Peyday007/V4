@@ -1,0 +1,2156 @@
+{
+  "after": [
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1c9e4989f5cac11375ad2a1fe00b0a296fc29813a111e4c09a5514d2fe6ed3da",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 1,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "7cb3a15975587fb63e98c4c1e241b8c7fee4e234c90bd12b1465feee917b4b16",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "d119d812160a3fd408dfea698cff99c16a8efee9dd3bdfd3e656cf534ea72c90",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "42cfac191fa8101b238caf6a875c15b37616cf7174950da977727cce4a1b3a2e",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "4eba348680ad1b7909c323c138daf29aa07f8de913e54bfd653243325b7cc4b8",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "007b7fcfc45e389675fa06509bb51a1f14b6c1fcdb9c1ddcdb25be718a865728",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1c9e4989f5cac11375ad2a1fe00b0a296fc29813a111e4c09a5514d2fe6ed3da",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 1,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "7cb3a15975587fb63e98c4c1e241b8c7fee4e234c90bd12b1465feee917b4b16",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "d119d812160a3fd408dfea698cff99c16a8efee9dd3bdfd3e656cf534ea72c90",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "42cfac191fa8101b238caf6a875c15b37616cf7174950da977727cce4a1b3a2e",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "4eba348680ad1b7909c323c138daf29aa07f8de913e54bfd653243325b7cc4b8",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "007b7fcfc45e389675fa06509bb51a1f14b6c1fcdb9c1ddcdb25be718a865728",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1c9e4989f5cac11375ad2a1fe00b0a296fc29813a111e4c09a5514d2fe6ed3da",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 1,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "7cb3a15975587fb63e98c4c1e241b8c7fee4e234c90bd12b1465feee917b4b16",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "d119d812160a3fd408dfea698cff99c16a8efee9dd3bdfd3e656cf534ea72c90",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": false,
+          "physical_owner_day_violations": [
+            {
+              "day": 37,
+              "minutes": 2000
+            }
+          ],
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 2000
+              }
+            ],
+            "status": "PHYSICAL_DAY_LIMIT_EXCEEDED"
+          },
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "42cfac191fa8101b238caf6a875c15b37616cf7174950da977727cce4a1b3a2e",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "4eba348680ad1b7909c323c138daf29aa07f8de913e54bfd653243325b7cc4b8",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": {
+            "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+            "minutes_by_day": [
+              {
+                "day": 37,
+                "minutes": 1
+              }
+            ],
+            "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+          },
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "007b7fcfc45e389675fa06509bb51a1f14b6c1fcdb9c1ddcdb25be718a865728",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1243b58abcc1045049d7d54b57e638ec7ca26e2e6741bede7e1dc2251e1d1472",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "1e8cc043050916b074dc1706ab30dbaffa04f40f485fcc318d085e52d79acb83",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "ca2fa1a8de821d8da460800641c996938a450b52e2b36096ca7833567171e74b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "67002ad16a09676e151e33066ff8a404fe650663352befe0c32172f934560fe3",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "492586225d9c7ed2b3dc25a508b44d260037d0ecc97bcea9ba9f2b441168538a",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "9ea73036b49ffbb334ffc74388eeb8375bc86084a95705db32fad497c9868c02",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1243b58abcc1045049d7d54b57e638ec7ca26e2e6741bede7e1dc2251e1d1472",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "1e8cc043050916b074dc1706ab30dbaffa04f40f485fcc318d085e52d79acb83",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "ca2fa1a8de821d8da460800641c996938a450b52e2b36096ca7833567171e74b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "67002ad16a09676e151e33066ff8a404fe650663352befe0c32172f934560fe3",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "492586225d9c7ed2b3dc25a508b44d260037d0ecc97bcea9ba9f2b441168538a",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "9ea73036b49ffbb334ffc74388eeb8375bc86084a95705db32fad497c9868c02",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "before_known_breach": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [
+              1
+            ],
+            "fits": false,
+            "minutes_by_day": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": true,
+            "total_minutes": 1,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "1243b58abcc1045049d7d54b57e638ec7ca26e2e6741bede7e1dc2251e1d1472",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "before_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "1e8cc043050916b074dc1706ab30dbaffa04f40f485fcc318d085e52d79acb83",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "ca2fa1a8de821d8da460800641c996938a450b52e2b36096ca7833567171e74b",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_physical_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 2000,
+          "proposal_sha256": "67002ad16a09676e151e33066ff8a404fe650663352befe0c32172f934560fe3",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown": {
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": false,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "492586225d9c7ed2b3dc25a508b44d260037d0ecc97bcea9ba9f2b441168538a",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "late_unknown_no_budget": {
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "10000",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": false
+          },
+          "owner_time_check": null,
+          "owner_time_fits": null,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 1,
+          "proposal_sha256": "9ea73036b49ffbb334ffc74388eeb8375bc86084a95705db32fad497c9868c02",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        },
+        "no_late_work": {
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "deadline_sha256": "5e306c3d8d190c232f162dc5cec92e273277afcf76a5d4b4b0fd455b6c3c4627",
+          "final_sha256": "9a915480527fc9d2f0b4e9df9d2e6dd8a8f5dbea160b6cce21c5ced1747bb039",
+          "objective": {
+            "amount": "2500",
+            "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+            "metric": "gross_cleared_net_refunds",
+            "target": "2500",
+            "target_kind": "collected_cash",
+            "target_met_on_declared_path": true
+          },
+          "owner_time_check": {
+            "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+            "daily_limit_exceeded": [],
+            "fits": true,
+            "minutes_by_day": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outstanding_acceptance_minutes": 0,
+            "outstanding_clearance_minutes": 0,
+            "total_limit_exceeded": false,
+            "total_minutes": 0,
+            "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+            "weekly_limit_exceeded": [],
+            "weekly_usage": []
+          },
+          "owner_time_fits": true,
+          "physical_owner_day_violations": null,
+          "postdeadline_owner_capacity": null,
+          "postdeadline_owner_minutes": 0,
+          "proposal_sha256": "d08979a2c89091a2d45da1b750b2cb5ccdd19cd3aeb7749f157acf38b769d90f",
+          "trace_sha256": "6a9de016340d6d7a3c5bba47e5c6b8293bfec453a84dafeac8a450eee24700ec"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Actual negative ledgers; controlled E-2 owner minutes outside objective horizon, not work receipts.",
+  "parent_blobs": {
+    "plan_integration.py": "8e3ca2ef3fa2318c06f57d0a9bbf3f0b40b33cd6",
+    "planning.py": "b9b6d37fe173c165d94c5a9030359448f2bb6054",
+    "work_at_risk_timeline.py": "80b674c6c1c11ed68dbc1c25db889565ec2b1e20"
+  },
+  "protocol": "goal2_work_late_owner_replay_v1",
+  "replayed_cases": 21,
+  "result_blobs": {
+    "plan_integration.py": "58eae6e6d752ce7db80cca48d20cf2f69f36832a",
+    "planning.py": "b9b6d37fe173c165d94c5a9030359448f2bb6054",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "retained_prior_receipt_sha256": "a3a7f0d35b1f9925d8d4387aa4e1502eb218f3deabd344d25eee2b3d92f2e45c"
+}

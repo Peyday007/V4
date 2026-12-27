@@ -1719,10 +1719,14 @@ def work_at_risk_hold(audited):
             <= d['final']['cleared_distinct_unrefunded_payers']):
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
         action='The modeled qualifying cleared-payer threshold is missing at the objective deadline; late reconciliation or replacement cannot backfill that proof. Retain outstanding obligations, revise the bounded plan or stop. No plan review dispatch.'
+    elif d.get('postdeadline_owner_capacity',{}).get('status')=='UNRESOLVED_OUTSIDE_DECLARED_WINDOW':
+        status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
+        action='Establish actual post-deadline owner capacity for the retained dated work and reconciliation obligations, or revise the path without dropping those obligations. No plan review dispatch.'
     else:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
         action='Resolve missing bounded declarations, local transaction evidence and complete joint work-at-risk model; no plan review dispatch on conditional arithmetic.'
-    return {'status':status,'authority':'DECLARED_LOCAL_DIAGNOSTIC_ONLY_NOT_PACKET_REJECTION_OR_FIT',
+    return {**({k:d[k] for k in ('postdeadline_owner_capacity','physical_owner_day_violations') if k in d}),
+            'status':status,'authority':'DECLARED_LOCAL_DIAGNOSTIC_ONLY_NOT_PACKET_REJECTION_OR_FIT',
             'preproof_envelope_status':envelope['status'],'preproof_envelope_sha256':fingerprint(envelope),
             'dated_status':d.get('status'),'dated_audit_sha256':None if dated is None else fingerprint(dated),
             'conditional_objective_check':metric,'failed_limit_checks':failed,'unresolved_limit_checks':unresolved,
