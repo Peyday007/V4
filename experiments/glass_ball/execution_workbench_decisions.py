@@ -184,6 +184,11 @@ def _merge_child_assessments(packet,mappings,assessments):
         if rid in seen or rid not in cells or a["scope_match"] not in SCOPE_MATCH:
             raise ValueError("unique active exact child review ID and explicit scope assessment required")
         seen.add(rid);grouped.setdefault(cells[rid],[]).append(a)
+    return _merge_explicit_assessment_groups(mappings,grouped)
+
+
+def _merge_explicit_assessment_groups(mappings,grouped):
+    """Reuse exact whole-cell merge discipline after association validation."""
     result=[{**m,"review_ids":list(m["review_ids"])} for m in mappings]
     existing={(m["criterion"],m["alternative"]):m for m in result}
     conflicts=[]
@@ -222,6 +227,41 @@ def map_criterion_context(request,waves,task_id,criteria,mappings,assessments):
         assessments=assessments,mappings=result,assessment_conflicts=conflicts,
         decision_challenge=updated,matched_scope_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,context_mapping_fingerprint=_fingerprint(out))
+
+
+def map_parent_counterevidence_context(request,waves,task_id,criteria,mappings,assessments):
+    """Explicitly assess retained adverse parent evidence against exact cells.
+
+    Parent review IDs are not criterion IDs. Assessments must identify the
+    exact current cell and an unmapped active adverse parent review in that
+    cell. One source can be assessed separately for multiple criteria; no
+    blanket assignment or extension of prior scope is inferred.
+    """
+    if not isinstance(assessments,list) or not 1<=len(assessments)<=2048:
+        raise ValueError("bounded explicit parent counterevidence scope assessments required")
+    validated=_validate_history(waves)
+    merged=_project_history(request,validated) if validated[0] else None
+    if merged is None:
+        raise ValueError("retained parent evidence required")
+    prior=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
+    cells={c["cell_id"]:c for c in prior["cells"] if c.get("unmapped_parent_counterevidence_ids")}
+    grouped={};seen=set()
+    for a in assessments:
+        _fields(a,("cell_id","review_id","scope_match"))
+        cid=_text(a["cell_id"]);rid=_text(a["review_id"])
+        cell=cells.get(cid)
+        if ((cid,rid) in seen or cell is None or rid not in cell["unmapped_parent_counterevidence_ids"]
+            or not isinstance(a["scope_match"],str) or a["scope_match"] not in SCOPE_MATCH):
+            raise ValueError("unique exact current cell and unmapped active parent counterevidence ID required")
+        seen.add((cid,rid))
+        grouped.setdefault((cell["criterion"]["key"],cell["alternative"]),[]).append(a)
+    result,conflicts=_merge_explicit_assessment_groups(mappings,grouped)
+    updated=_challenge(request,validated,task_id,criteria,result,retained=merged)
+    out=dict(protocol="goal5_exact_parent_counterevidence_scope_mapping_v1",prior_mappings=mappings,
+             assessments=assessments,mappings=result,assessment_conflicts=conflicts,
+             decision_challenge=updated,matched_scope_authenticated=False,
+             execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,context_mapping_fingerprint=_fingerprint(out))
 
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
-from execution_workbench_decisions import challenge, map_criterion_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
+from execution_workbench_decisions import challenge, map_criterion_context, map_parent_counterevidence_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority, start_literal_priority
@@ -128,10 +128,10 @@ def dispatch(envelope):
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
-    if op == "map_criterion_context":
+    if op in ("map_criterion_context","map_parent_counterevidence_context"):
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation",)+keys)
-        return map_criterion_context(*(envelope[k] for k in keys))
+        return (map_parent_counterevidence_context if op=="map_parent_counterevidence_context" else map_criterion_context)(*(envelope[k] for k in keys))
     if op=="prepare_pending_decision_recovery":
         keys=("request","waves","task_id","criteria","mappings")
         _fields(envelope,("operation",)+keys+("cell_ids","max_batches"))
