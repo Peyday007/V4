@@ -1,0 +1,88 @@
+diff --git a/server/services/sources/discover.ts b/server/services/sources/discover.ts
+index c07899b..e8228c5 100644
+--- a/server/services/sources/discover.ts
++++ b/server/services/sources/discover.ts
+@@ -135,7 +135,7 @@ let lastAt = 0;
+ let turn = 0;
+ const pausedUntil = new Map<string, number>();
+ const refusalStreak = new Map<string, number>();
+-const remembered = new Map<string, { at: number; urls: string[] }>();
++const remembered = new Map<string, { at: number; urls: string[]; queuedReusable?: boolean }>();
+ 
+ /** What the last searches did, for tests and the capability map. */
+ export const searchStats = { queries: 0, withResults: 0, empty: 0, refused: 0, skipped: 0, cached: 0, keyed: 0 };
+@@ -310,6 +310,15 @@ export async function webSearch(query: string, deps: SearchDeps = {}): Promise<s
+   }
+   waiting += 1;
+   const run = chain.then(async () => {
++    // An identical query may have been queued before its predecessor finished.
++    // Reuse only an already successful, still-fresh candidate list under the
++    // existing TTL; an empty or failed predecessor does not suppress this
++    // independently reserved attempt. No facts are admitted by search itself.
++    const queuedHit = remembered.get(q);
++    if (queuedHit?.queuedReusable && queuedHit.urls.length > 0 && now() - queuedHit.at < rememberedFor(queuedHit.urls)) {
++      searchStats.cached += 1;
++      return queuedHit.urls;
++    }
+     const wait = lastAt + spacingMs - now();
+     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, Math.min(wait, spacingMs)));
+     // Each endpoint at most once before a rest and once after it.
+@@ -356,7 +365,7 @@ export async function webSearch(query: string, deps: SearchDeps = {}): Promise<s
+           provider: endpoint.name, outcome: urls.length > 0 ? 'ANSWERED' : 'EMPTY', status: response.status, results: urls.length,
+           detail: `search endpoint ${endpoint.name} answered ${urls.length} page(s)`,
+         });
+-        remembered.set(q, { at: now(), urls });
++        remembered.set(q, { at: now(), urls, queuedReusable: response.ok });
+         if (remembered.size > 2000) remembered.clear();
+         return urls;
+       } catch (error) {
+diff --git a/tests/freeLaneQueuedSearchReuse.test.ts b/tests/freeLaneQueuedSearchReuse.test.ts
+new file mode 100644
+index 0000000..834fb6e
+--- /dev/null
++++ b/tests/freeLaneQueuedSearchReuse.test.ts
+@@ -0,0 +1,44 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { resetSearchState, searchStats, webSearch } from '../server/services/sources/discover.ts';
++
++// Exact query and candidate URLs retained in V4's public research ledger; the
++// overlapping queue and HTTP response envelope here are controlled, not historical.
++const query = 'print on demand merchandise price cost to provide service';
++const urls = [
++  'https://www.sec.gov/Archives/edgar/data/818813/000104746903011144/a2107055z10-k.htm',
++  'https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm',
++];
++const answer = (links: string[]) => new Response(links.map(u => `<a href="/?uddg=${encodeURIComponent(u)}">candidate</a>`).join(''));
++afterEach(() => { resetSearchState(); vi.useRealTimers(); });
++
++describe('queued exact-query candidate reuse', () => {
++  it('reuses a successful unexpired answer without a second endpoint request', async () => {
++    vi.useFakeTimers(); const transport = vi.fn(async () => answer(urls));
++    const deps = { env: {}, fetchImpl: transport };
++    const pending = Promise.all([webSearch(query, deps), webSearch(query, deps)]);
++    await vi.runAllTimersAsync();
++    expect(await pending).toEqual([urls, urls]);
++    expect(transport).toHaveBeenCalledTimes(1);
++    expect(searchStats.cached).toBe(1);
++  });
++
++  it('does not substitute an empty answer for the next reserved attempt', async () => {
++    vi.useFakeTimers(); const transport = vi.fn().mockResolvedValueOnce(answer([])).mockResolvedValueOnce(answer(urls));
++    const deps = { env: {}, fetchImpl: transport };
++    const pending = Promise.all([webSearch(query, deps), webSearch(query, deps)]);
++    await vi.runAllTimersAsync();
++    expect(await pending).toEqual([[], urls]);
++    expect(transport).toHaveBeenCalledTimes(2);
++  });
++
++  it('does not share different queries or extend the existing six-hour TTL', async () => {
++    vi.useFakeTimers(); const transport = vi.fn(async () => answer(urls));
++    const deps = { env: {}, fetchImpl: transport };
++    const pending = Promise.all([webSearch(query, deps), webSearch(query+' other buyer', deps)]);
++    await vi.runAllTimersAsync(); expect(await pending).toEqual([urls, urls]);
++    expect(transport).toHaveBeenCalledTimes(2);
++    vi.setSystemTime(Date.now()+6*3600000+1);
++    const late = webSearch(query, deps); await vi.runAllTimersAsync();
++    expect(await late).toEqual(urls); expect(transport).toHaveBeenCalledTimes(3);
++  });
++});

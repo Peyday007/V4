@@ -1,0 +1,249 @@
+{
+  "scope": "Actual retained V4 search receipts (not V5 native DuckDuckGo transport); actual query text and candidate URLs only, chronology between decisions and concurrency unknown. V5 paired queue timing and response format controlled. No source authority/qualification.",
+  "source_ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "source_search_receipts": 218,
+  "actual_duplicate_pairs": [
+    {
+      "query": "data datasets operational logs price cost to provide service",
+      "rows": [
+        {
+          "id": "niche_data_aggregation_licensing|service_unit_economics|0|transaction-topic-v2",
+          "decision_index": 50,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "niche_data_aggregation_licensing|service_unit_economics|0|market-language-v3",
+          "decision_index": 168,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "print on demand merchandise price cost to provide service",
+      "rows": [
+        {
+          "id": "print_on_demand_merchandise|service_unit_economics|0|transaction-topic-v2",
+          "decision_index": 52,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "print_on_demand_merchandise|service_unit_economics|0|transaction-topic-v3",
+          "decision_index": 347,
+          "urls": [
+            "https://www.sec.gov/Archives/edgar/data/818813/000104746903011144/a2107055z10-k.htm",
+            "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm"
+          ],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "franchise brokers franchise sales broker commission supplier payment",
+      "rows": [
+        {
+          "id": "franchise_brokerage|brokerage_spread|0|transaction-topic-v2",
+          "decision_index": 58,
+          "urls": [
+            "https://www.franchise.com/"
+          ],
+          "provider_errors": []
+        },
+        {
+          "id": "franchise_brokerage|brokerage_spread|0|transaction-topic-v3",
+          "decision_index": 341,
+          "urls": [
+            "https://www.sec.gov/Archives/edgar/data/704508/000070450802000002/exh1036.htm",
+            "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm"
+          ],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "paid event ticket sales venue rental price cost to provide service",
+      "rows": [
+        {
+          "id": "prepaid_event_access|service_unit_economics|0|transaction-topic-v2",
+          "decision_index": 63,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "prepaid_event_access|service_unit_economics|0|transaction-topic-v3",
+          "decision_index": 366,
+          "urls": [
+            "https://www.sec.gov/Archives/edgar/data/1674227/000114420416122126/v447872_s1a.htm",
+            "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+          ],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "industrial tool sharing cost power tools broker commission supplier payment",
+      "rows": [
+        {
+          "id": "niche_industrial_tool_sharing_access|brokerage_spread|0|transaction-topic-v2",
+          "decision_index": 64,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "niche_industrial_tool_sharing_access|brokerage_spread|0|market-language-v3",
+          "decision_index": 176,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "regulatory compliance documentation sign off industry broker commission supplier payment",
+      "rows": [
+        {
+          "id": "regulatory_compliance_documentation_verification|brokerage_spread|0|transaction-topic-v2",
+          "decision_index": 65,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "regulatory_compliance_documentation_verification|brokerage_spread|0|market-language-v3",
+          "decision_index": 177,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "industrial component sourcing quality components broker commission supplier payment",
+      "rows": [
+        {
+          "id": "specialized_industrial_component_sourcing|brokerage_spread|0|transaction-topic-v2",
+          "decision_index": 66,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "specialized_industrial_component_sourcing|brokerage_spread|0|market-language-v3",
+          "decision_index": 184,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "skill practical demonstrations mentorship price cost to provide service",
+      "rows": [
+        {
+          "id": "certified_skill_transfer_platform|service_unit_economics|0|transaction-topic-v2",
+          "decision_index": 94,
+          "urls": [
+            "https://skill.com/"
+          ],
+          "provider_errors": []
+        },
+        {
+          "id": "certified_skill_transfer_platform|service_unit_economics|0|market-language-v3",
+          "decision_index": 167,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "data datasets operational logs operator pricing direct costs",
+      "rows": [
+        {
+          "id": "niche_data_aggregation_licensing|service_unit_economics|1|transaction-topic-v2",
+          "decision_index": 98,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "niche_data_aggregation_licensing|service_unit_economics|1|market-language-v3",
+          "decision_index": 239,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "industrial tool sharing cost power tools intermediary fee customer charges",
+      "rows": [
+        {
+          "id": "niche_industrial_tool_sharing_access|brokerage_spread|1|transaction-topic-v2",
+          "decision_index": 110,
+          "urls": [
+            "https://www.grainger.com/"
+          ],
+          "provider_errors": []
+        },
+        {
+          "id": "niche_industrial_tool_sharing_access|brokerage_spread|1|market-language-v3",
+          "decision_index": 240,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "regulatory compliance documentation sign off industry intermediary fee customer charges",
+      "rows": [
+        {
+          "id": "regulatory_compliance_documentation_verification|brokerage_spread|1|transaction-topic-v2",
+          "decision_index": 112,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "regulatory_compliance_documentation_verification|brokerage_spread|1|market-language-v3",
+          "decision_index": 241,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "industrial component sourcing quality components intermediary fee customer charges",
+      "rows": [
+        {
+          "id": "specialized_industrial_component_sourcing|brokerage_spread|1|transaction-topic-v2",
+          "decision_index": 121,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "specialized_industrial_component_sourcing|brokerage_spread|1|market-language-v3",
+          "decision_index": 243,
+          "urls": [],
+          "provider_errors": []
+        }
+      ]
+    },
+    {
+      "query": "last mile courier delivery price cost to provide service",
+      "rows": [
+        {
+          "id": "last_mile_delivery_services|service_unit_economics|0|transaction-topic-v2",
+          "decision_index": 193,
+          "urls": [],
+          "provider_errors": []
+        },
+        {
+          "id": "last_mile_delivery_services|service_unit_economics|0|transaction-topic-v3",
+          "decision_index": 357,
+          "urls": [
+            "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+            "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm"
+          ],
+          "provider_errors": []
+        }
+      ]
+    }
+  ],
+  "source_v5_discover_blob": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+  "source_v5": "fc23efc63ccb2e28722f60efea610a9b001fd7e2",
+  "historical_native_failure": "V5 discover.ts documents 650 DDG refusals in Nov20 24h; 1773 no-readable fragments and 2627 transient handbacks in Nov25 24h; source comments describe same-fragment same-query repeated keyed ceiling. No recorded overlapping same query in V5."
+}
