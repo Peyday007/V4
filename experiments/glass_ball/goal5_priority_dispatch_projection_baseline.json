@@ -1,0 +1,630 @@
+[
+  {
+    "execution_authorized": false,
+    "fixture": "Calibration service",
+    "full_digest": "7ffc0efa30a906b95f56888d60aaf9b978f3c987275ef0c3d2c570a145fc5f1e",
+    "preparation_projections": 2,
+    "queries": [
+      "Calibration service Route B Check handling time",
+      "Calibration service Route A Check operator documentation",
+      "Calibration service Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Calibration service",
+    "full_digest": "42fb063665d9d1c1d630530030c05cf09f22ff82ac5c85afa84be3ee94d193d0",
+    "preparation_projections": 1,
+    "queries": [
+      "Calibration service Route B Check handling time",
+      "Calibration service Route A Check operator documentation",
+      "Calibration service Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Calibration service",
+    "full_digest": "26a61a8f6cdc06accbfa05ed1c4178d89453bcc365400950b863ddb70a91c6e1",
+    "preparation_projections": 2,
+    "queries": [
+      "Calibration service Route B Check handling time",
+      "Calibration service Route A Check operator documentation",
+      "Calibration service Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Calibration service",
+    "full_digest": "1a925ae20d3304bd94aaf1b4f689c9a735f85fa929c2f0ffd670c0697fa85d45",
+    "preparation_projections": 1,
+    "queries": [
+      "Calibration service Route B Check handling time",
+      "Calibration service Route A Check operator documentation",
+      "Calibration service Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Digital licensing",
+    "full_digest": "d844b6834fa7ceeea5f9075fa21c3ecefe254774a213b068d689722a08ae946e",
+    "preparation_projections": 2,
+    "queries": [
+      "Digital licensing Route B Check handling time",
+      "Digital licensing Route A Check operator documentation",
+      "Digital licensing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Digital licensing",
+    "full_digest": "6bfcfd923b8ede71ef2c4aa13e4655ee646638994fe5fd07e772e2d73664015f",
+    "preparation_projections": 1,
+    "queries": [
+      "Digital licensing Route B Check handling time",
+      "Digital licensing Route A Check operator documentation",
+      "Digital licensing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Digital licensing",
+    "full_digest": "06aa6cdf123bf212f4b9fc550fbe533fb4530fc0e301c015dba4e6fbc7062809",
+    "preparation_projections": 2,
+    "queries": [
+      "Digital licensing Route B Check handling time",
+      "Digital licensing Route A Check operator documentation",
+      "Digital licensing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Digital licensing",
+    "full_digest": "9083341bcfc12c484cebfe6f895850b25a44ca9f06423bdaddd3d2b6c7209747",
+    "preparation_projections": 1,
+    "queries": [
+      "Digital licensing Route B Check handling time",
+      "Digital licensing Route A Check operator documentation",
+      "Digital licensing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/1",
+      "https://fixture.example/new/0"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Data processing",
+    "full_digest": "3bad9d3b2846afcf465b2b4a9c6d6e7b21717a8560a77cb7f4e219f8973a74bc",
+    "preparation_projections": 2,
+    "queries": [
+      "Data processing Route A Check cash term",
+      "Data processing Route B Check cash term",
+      "Data processing Route A Check handling time",
+      "Data processing Route B Check handling time",
+      "Data processing Route A Check operator documentation",
+      "Data processing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Data processing",
+    "full_digest": "44888362eb7e93e65e6c7fadc4fb1429352c0738422b36f21cca821b6d91f145",
+    "preparation_projections": 1,
+    "queries": [
+      "Data processing Route A Check cash term",
+      "Data processing Route B Check cash term",
+      "Data processing Route A Check handling time",
+      "Data processing Route B Check handling time",
+      "Data processing Route A Check operator documentation",
+      "Data processing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Data processing",
+    "full_digest": "a1561e6e9f58dfa513d7ed31b16c679b7fed1cd5747b6efdd3129a9aa7c7d838",
+    "preparation_projections": 2,
+    "queries": [
+      "Data processing Route A Check cash term",
+      "Data processing Route B Check cash term",
+      "Data processing Route A Check handling time",
+      "Data processing Route B Check handling time",
+      "Data processing Route A Check operator documentation",
+      "Data processing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Data processing",
+    "full_digest": "04a743a7fbbd094715b3997dd20a970cd94fe47eb9a4b9e334ed22fee271d071",
+    "preparation_projections": 1,
+    "queries": [
+      "Data processing Route A Check cash term",
+      "Data processing Route B Check cash term",
+      "Data processing Route A Check handling time",
+      "Data processing Route B Check handling time",
+      "Data processing Route A Check operator documentation",
+      "Data processing Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Storage coordination",
+    "full_digest": "3f91a0a38874841714a0bba17b3e084e0ceaacb050dcde8606ef84e09c136a84",
+    "preparation_projections": 2,
+    "queries": [
+      "Storage coordination Route A Check handling time",
+      "Storage coordination Route B Check handling time",
+      "Storage coordination Route A Check operator documentation",
+      "Storage coordination Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Storage coordination",
+    "full_digest": "48f12ad4a25d446e2ab8e5e90f7f9a67c84c9ae5ccdf68d62b3438e1de3f56af",
+    "preparation_projections": 1,
+    "queries": [
+      "Storage coordination Route A Check handling time",
+      "Storage coordination Route B Check handling time",
+      "Storage coordination Route A Check operator documentation",
+      "Storage coordination Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Storage coordination",
+    "full_digest": "d041de18b29407a9b34a0dc54f9f57fef8c17ef67256ba5808430f037f76e5f8",
+    "preparation_projections": 2,
+    "queries": [
+      "Storage coordination Route A Check handling time",
+      "Storage coordination Route B Check handling time",
+      "Storage coordination Route A Check operator documentation",
+      "Storage coordination Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Storage coordination",
+    "full_digest": "8ebef2a948fa18240a41a52855c3ce2152ca337008f8447bd7a23859a2e6ad47",
+    "preparation_projections": 1,
+    "queries": [
+      "Storage coordination Route A Check handling time",
+      "Storage coordination Route B Check handling time",
+      "Storage coordination Route A Check operator documentation",
+      "Storage coordination Route B Check operator documentation"
+    ],
+    "reads": [
+      "https://fixture.example/new/0",
+      "https://fixture.example/new/1"
+    ],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:failed_parent",
+    "full_digest": "4c962953660294827373d6d2afa017db1cbb1e53aff49c4cf5c92c3b76d55b53",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:failed_parent",
+    "full_digest": "fc2b1fa88b49b509a3be8688d00186e69b5d72cb63ea6bd59ecb9f04dd6166da",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:failed_parent",
+    "full_digest": "b823397d51949a0f135e8e83bc635f8a283eff4d11c9bf28d582cce810a1695c",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:failed_parent",
+    "full_digest": "6a36e3f6a2344accaade0df056c8ef35b1b5d1d60605080f51bdac74db2f624f",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:unmapped_child",
+    "full_digest": "79d41bdc6a02780b8a1e4f65d03db47be92ad1ee864afe34507469ff62d11d54",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture assigned equipment Owned Check operating time",
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:unmapped_child",
+    "full_digest": "f9a58eb00f7e1604106f76eae29f641bc2e6838d6f2d0d9eb04a7bbdfbbc8a51",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture assigned equipment Owned Check operating time",
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:unmapped_child",
+    "full_digest": "b685b0ef797580e28b75a622e321795817cca8b9a612d670e6434e10377efc91",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture assigned equipment Owned Check operating time",
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment:unmapped_child",
+    "full_digest": "14d6205d0efd35603b7e5a433c7cf7e2f0cfb0f7f561f3ca2f1638f2a8076c7b",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture assigned equipment Owned Check operating time",
+      "Fixture assigned equipment Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:failed_parent",
+    "full_digest": "713a718fe2986fd8f604751ac27308e06e1ab176067a4dca6ebccfbdbfeb694c",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:failed_parent",
+    "full_digest": "540968acd0284296284d30af74050289ed5cf74472a65216b2333df0d39260e8",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:failed_parent",
+    "full_digest": "6e19d58b5e50b3db5d7341182d57a80eb248981dfe62448be60b4fb32b18d492",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:failed_parent",
+    "full_digest": "f2ad4f406500f9d032d4fa2a764d7a6d2753c7b9333130271a9f1e5ef6f03728",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:unmapped_child",
+    "full_digest": "4f9fe3906b1dc45357a7213469afd7f7f9ff7cda98cd0b665e88bb79bfc2d950",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture recurring document handling Owned Check operating time",
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:unmapped_child",
+    "full_digest": "b868a742799441dcd69a9f34f566b883a7650dbd5a5a76d0dcc8c32d64546776",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture recurring document handling Owned Check operating time",
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:unmapped_child",
+    "full_digest": "2b9d8a8d08ea38693924563e00d4370734e7d43510cc1b7f3cd93dfb5247f284",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture recurring document handling Owned Check operating time",
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling:unmapped_child",
+    "full_digest": "ebdfef38072a91c19cdcee8e468be41bd367b824eb8b229f5d1dd00456d98208",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture recurring document handling Owned Check operating time",
+      "Fixture recurring document handling Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:failed_parent",
+    "full_digest": "440d6f35c187ea694aa51adc215f78b343808400a0e9a5852d6e18bdd1a80380",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:failed_parent",
+    "full_digest": "363d744e53920d6815a1aaf14e2c0c6c1b2bb51746efe7bd37b93ee848f308a0",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:failed_parent",
+    "full_digest": "8078620ea17cd567aaeab876d4f77e3935fa01d2312b6f9a2c3b1430005e7243",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:failed_parent",
+    "full_digest": "374259adaed1d1593dfffae6547542ebdad0c2aeeede0b63f54012478022aa62",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:unmapped_child",
+    "full_digest": "f827f05b768699b83ee3729b1c171272a2cf71fca3d8d6b7bc6cf3267274242a",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture licensed digital delivery Owned Check operating time",
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:unmapped_child",
+    "full_digest": "06a5bfddf36fa0c98609eed538a11c5deb0eabcd3e92e45ff345b8fcbfc630e7",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture licensed digital delivery Owned Check operating time",
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "priority",
+    "stage": "repeat"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:unmapped_child",
+    "full_digest": "987fddd875da55c59e6110538e2746151335fcfb4bcec418c435257f05f65d5c",
+    "preparation_projections": 2,
+    "queries": [
+      "Fixture licensed digital delivery Owned Check operating time",
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "initial"
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery:unmapped_child",
+    "full_digest": "137b715ae219039374f6cad38cae0ae99083371ff27452ace7a5901b0072b1e6",
+    "preparation_projections": 1,
+    "queries": [
+      "Fixture licensed digital delivery Owned Check operating time",
+      "Fixture licensed digital delivery Authorized brokerage Check operating time"
+    ],
+    "reads": [],
+    "round_projections": 1,
+    "route": "literal",
+    "stage": "repeat"
+  }
+]

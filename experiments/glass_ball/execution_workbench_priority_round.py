@@ -11,7 +11,7 @@ from execution_workbench_decisions import criterion_task, _challenge, _attached_
 from execution_workbench_priority_value import _prioritize, _policy_constraints
 from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
 from execution_workbench_retention import _validate_history, _project_history
-from execution_workbench_round import _start
+from execution_workbench_round import _start, _start_with_projection
 
 RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_UNSPECIFIED_CONTEXT"}
 
@@ -20,15 +20,15 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
     return _prepare_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,observations,policy)
 
 
-def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy):
+def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None):
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     priority=_prioritize(_compare(decision,measures,observations),policy)
     return _materialize_priority(request,validated,task_id,priority,
-        original_projection=merged,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+        original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
 
 
-def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None,original_projection=None):
+def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None,original_projection=None,_handoff=None):
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)
     for row in priority["queue"]:groups[row["criterion"]["key"]].append(row)
@@ -55,6 +55,9 @@ def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=
         # New/changed questions must still be replayed against original waves.
         retained=original_projection if original_projection is not None and expanded==request else _project_history(expanded,validated)
         current=retained["next_request"]
+        # Only the exact unchanged request can reuse this projection during
+        # dispatch. New findings/holds must be replayed against current input.
+        if _handoff is not None and current==expanded:_handoff.append((current,retained))
     else:current=expanded
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"] if t.get("key")}
@@ -80,7 +83,7 @@ def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,po
     return _prepare_literal_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,policy)
 
 
-def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy):
+def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,*,_handoff=None):
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     extraction=_extract_numeric_observations(decision,measures)
@@ -91,7 +94,7 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
         status="OBSERVATION_CAPACITY_DEFERRED"
     else:
         preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy),
-            original_projection=merged,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+            original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
         status="UNTRUSTED_PRIORITY_PREPARED"
     # The full comparison resides in preparation.priority.numeric_comparison.
     # Keep the exact original extraction fingerprint and all other fields
@@ -108,8 +111,9 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
                    search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                    source_capture_origin="CALLER_SUPPLIED_READER"):
     validated=_validate_history(waves)
-    prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy)
-    return {**prepared,**_dispatch_prepared_priority(prepared,validated,directives=directives,options=options,
+    handoff=[]
+    prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,_handoff=handoff)
+    return {**prepared,**_dispatch_prepared_priority(prepared,validated,handoff,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
         source_capture_origin=source_capture_origin)}
 
@@ -127,14 +131,15 @@ def start_literal_priority(request,waves,task_id,criteria,mappings,measures,poli
     if not isinstance(options,dict) or options.get("dispatch_scope")!="EXACT_PRIORITY_CRITERIA":
         raise ValueError("explicit EXACT_PRIORITY_CRITERIA dispatch scope required")
     validated=_validate_history(waves)
-    literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy)
+    handoff=[]
+    literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,_handoff=handoff)
     prepared=literal["preparation"]
     if prepared is None:
         if directives!=[] or options.get("anchors")!=[]:
             raise ValueError("no focused transport permitted while observation capacity held")
         dispatch=None
     else:
-        dispatch=_dispatch_prepared_priority(prepared,validated,directives=directives,options=options,
+        dispatch=_dispatch_prepared_priority(prepared,validated,handoff,directives=directives,options=options,
             search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
             source_capture_origin=source_capture_origin)
     out=dict(protocol="goal5_literal_priority_round_v1",literal_priority=literal,dispatch=dispatch,
@@ -142,7 +147,7 @@ def start_literal_priority(request,waves,task_id,criteria,mappings,measures,poli
     return dict(out,literal_priority_round_fingerprint=_fingerprint(out))
 
 
-def _dispatch_prepared_priority(prepared,validated,*,directives,options,search_reader,source_reader,
+def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,options,search_reader,source_reader,
                                 search_capture_origin,source_capture_origin):
     if not isinstance(options,dict):
         raise ValueError("explicit round options required")
@@ -176,7 +181,10 @@ def _dispatch_prepared_priority(prepared,validated,*,directives,options,search_r
                     deferrals.append(row)
         focus=dict(dispatch_scope=scope,allowed_associations=[dict(task_id=t,alternative=a) for t,a in sorted(allowed)],
                    other_associations_retained=deferrals,execution_authorized=False)
-    r=_start(prepared["request"],validated,directives,**opts,search_reader=search_reader,source_reader=source_reader,
+    retained=next((projection for active,projection in handoff if active==prepared["request"]),None)
+    args=(prepared["request"],validated,directives)
+    dispatch_options=dict(**opts,search_reader=search_reader,source_reader=source_reader,
             search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
             defer_associations=deferrals)
+    r=_start(*args,**dispatch_options) if retained is None else _start_with_projection(retained,*args,**dispatch_options)
     return {"round":r,"execution_authorized":False,**({"focused_dispatch":focus} if focus else {})}
