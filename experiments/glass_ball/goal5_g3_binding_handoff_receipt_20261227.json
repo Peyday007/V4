@@ -1,0 +1,29 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim_id": 8127010951,
+  "clean_disjoint_controls": 4,
+  "corrected_unmet_task_subcases": 0,
+  "execution_authorized": false,
+  "files": {
+    "binding-handoff-all.log": "924bb4d7a818676864ed5f7112b59d6e286034e06444a1442d42d8dcbde80b5b",
+    "binding-handoff-focused.log": "26ac156b994e0ca622891b36ccd966a50a0e457a3a0b20fbaaaa96e23b6b13ec",
+    "binding-handoff-parent-red.log": "9691ea46084084d02f5687d0f967a73d85809186cd2f2aac7e1cf72c733e696a",
+    "execution_workbench_g3.py": "2a9d5c2a6511be2e093ee2732118b44ec179f418e8f6c54a7238afd606e46fab",
+    "test_execution_workbench_g3_binding_handoff.py": "9bc3a0cb1886edf8ea37242c9456375c4aa48881f733905d48bab0429f03e9ce"
+  },
+  "fixture_only": true,
+  "focused_methods_passed": 2,
+  "g2_head": "9fa97c1b20efb372540841136c67e788bf476bc5",
+  "g2_plan_integration_blob": "26b8bf4803dfc1305954a7db3267abb5521f2686",
+  "independent_additional_controls_passed": 12,
+  "independent_focused_passed": 16,
+  "independent_two_group_control": true,
+  "measured_real_time_gain": null,
+  "mechanism_count": 4,
+  "paired_subcases": 24,
+  "parent": "70ec12cbc40db856ac096309b212ffb8acc7b13c",
+  "parent_unmet_task_subcases": 20,
+  "protocol": "goal5_g3_binding_handoff_controlled_receipt_v1",
+  "real_world_superiority": "NOT_PROVEN",
+  "reconstructed_workbench_tests_passed": 90
+}

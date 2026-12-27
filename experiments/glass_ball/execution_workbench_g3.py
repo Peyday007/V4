@@ -1384,13 +1384,57 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         for field,check in unit["field_reviews"].items():
             if check["status"]!="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED":
                 task("REVIEW_DECLARED_FIELD",dict(unit_id=uid,field=field,field_review=check),[uid],check["status"])
+    # The summary binding status prioritizes shared opportunity allocation,
+    # so receipt absence must be tested independently. A known opportunity
+    # does not authenticate a unit binding; route receipt and any unresolved
+    # contacts together instead of asking the owner to infer missing work.
+    planned_units={u["unit_id"]:u for u in plan["units"]}
+    shared_bindings=defaultdict(list)
     for unit in journey["unit_reviews"]:
-        if unit["binding_status"]=="G3_IDENTITY_MISSING" or unit["unresolved_declared_contact_ids"]:
-            task("RESOLVE_UNIT_SOURCE_IDENTITY",dict(unit_id=unit["unit_id"],unresolved_contact_ids=unit["unresolved_declared_contact_ids"]),
-                [unit["unit_id"]],unit["binding_status"])
-        task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=unit["unit_id"],
-            requirements=[r["requirement"] for r in unit["requirements"]]),[unit["unit_id"]],
+        uid=unit["unit_id"];planned=planned_units[uid]
+        binding=planned["binding"]
+        known_missing_receipt=(planned["binding_receipt_missing"] and binding is not None
+            and binding["opportunity_id"] is not None)
+        if known_missing_receipt:
+            task("RESOLVE_UNIT_SOURCE_IDENTITY",dict(unit_id=uid,opportunity_id=binding["opportunity_id"],
+                binding_receipt_missing=True,unresolved_contact_ids=unit["unresolved_declared_contact_ids"],
+                review_request_fingerprint=plan["review_request_fingerprint"],binding_authenticated=False),
+                [uid],"G3 owner retrieve and independently verify the exact unit-to-opportunity binding receipt "
+                "and reconcile any unresolved contact IDs; opportunity identity alone cannot establish attribution.")
+        elif unit["binding_status"]=="G3_IDENTITY_MISSING" or unit["unresolved_declared_contact_ids"]:
+            task("RESOLVE_UNIT_SOURCE_IDENTITY",dict(unit_id=uid,unresolved_contact_ids=unit["unresolved_declared_contact_ids"]),
+                [uid],unit["binding_status"])
+        if unit["binding_status"]=="SHARED_OPPORTUNITY_ALLOCATION_REQUIRED":
+            shared_bindings[binding["opportunity_id"]].append(dict(unit_id=uid,arm=planned["arm"],
+                match_id=planned["match_id"],binding_status=planned["binding_status"],
+                binding_receipt_id=binding["binding_receipt_id"],binding_receipt_missing=planned["binding_receipt_missing"],
+                contact_action_ids=binding["contact_action_ids"],
+                unresolved_contact_ids=unit["unresolved_declared_contact_ids"]))
+        task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=uid,
+            requirements=[r["requirement"] for r in unit["requirements"]]),[uid],
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
+    # One owner allocation task per exact opportunity, distinct from the
+    # wider project-cost review. Reference the full money/journey/record
+    # packets once, not copied rows per unit. Keep preassigned non-sales and
+    # missing records in the group, and no allocation inferred from sharing.
+    shared_unit_opp={member["unit_id"]:opp for opp,members in shared_bindings.items() for member in members}
+    shared_requests=defaultdict(list)
+    for q in (*plan["source_requests"],*journey["dependent_event_requests"]):
+        for opp in dict.fromkeys(shared_unit_opp[uid] for uid in q["consumer_unit_ids"] if uid in shared_unit_opp):
+            shared_requests[opp].append(q["request_id"])
+    for opp,members in shared_bindings.items():
+        task("RECONCILE_G3_SHARED_OPPORTUNITY_ALLOCATION",dict(project_id=plan["project_id"],
+            opportunity_id=opp,currency=plan["currency"],cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            binding_members=members,source_request_ids=shared_requests[opp],
+            review_request_fingerprint=plan["review_request_fingerprint"],
+            money_review_fingerprint=money["money_review_fingerprint"],
+            journey_review_fingerprint=journey["journey_review_fingerprint"],
+            record_review_fingerprint=proposed["record_review_fingerprint"],allocation_authenticated=False),
+            [member["unit_id"] for member in members],
+            "G3 owner independently reconcile exact source rows, bindings and allocations across every preassigned "
+            "unit sharing this opportunity. Include non-sales, failures, missing records, held/unallocated amounts "
+            "and all obligations; do not treat a shared opportunity or absent row as proof of any unit outcome "
+            "or zero cost, and allocate each relevant amount only once.")
     total_review=None
     eligible=[u["unit_id"] for u in plan["units"]]
     if project_commitments is not None:
