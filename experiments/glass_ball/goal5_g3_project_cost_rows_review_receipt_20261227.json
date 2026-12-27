@@ -1,0 +1,118 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "cases": [
+    {
+      "actual": {
+        "difference": 10,
+        "duplicates": 1,
+        "held": false,
+        "row_tasks": 2,
+        "status": "PROJECT_RESIDUAL_SCOPE_RECONCILIATION_REQUIRED"
+      },
+      "eligible_unit_count": 2,
+      "fixture": "duplicate_and_distinct_shared",
+      "manual_expected": {
+        "difference": 10,
+        "duplicates": 1,
+        "held": false,
+        "row_tasks": 2,
+        "status": "PROJECT_RESIDUAL_SCOPE_RECONCILIATION_REQUIRED"
+      },
+      "match": true,
+      "parent_intake_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "difference": null,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 1,
+        "status": "DISPUTED_PROJECT_ROW_CONTEXT"
+      },
+      "eligible_unit_count": 2,
+      "fixture": "identical_id_conflict",
+      "manual_expected": {
+        "difference": null,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 1,
+        "status": "DISPUTED_PROJECT_ROW_CONTEXT"
+      },
+      "match": true,
+      "parent_intake_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "difference": -10,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 2,
+        "status": "PROJECT_TOTAL_BELOW_DISTINCT_VISIBLE_RAW_CONTEXT"
+      },
+      "eligible_unit_count": 2,
+      "fixture": "known_cost_exceeds_total_late_excluded",
+      "manual_expected": {
+        "difference": -10,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 2,
+        "status": "PROJECT_TOTAL_BELOW_DISTINCT_VISIBLE_RAW_CONTEXT"
+      },
+      "match": true,
+      "parent_intake_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "difference": null,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 1,
+        "status": "DISPUTED_PROJECT_ROW_CONTEXT"
+      },
+      "eligible_unit_count": 2,
+      "fixture": "mapped_missing_from_claimed_complete_scope",
+      "manual_expected": {
+        "difference": null,
+        "duplicates": 0,
+        "held": true,
+        "row_tasks": 1,
+        "status": "DISPUTED_PROJECT_ROW_CONTEXT"
+      },
+      "match": true,
+      "parent_intake_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "difference": 0,
+        "duplicates": 1,
+        "held": false,
+        "row_tasks": 1,
+        "status": "VISIBLE_RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS"
+      },
+      "eligible_unit_count": 2,
+      "fixture": "all_visible_raw_not_completeness",
+      "manual_expected": {
+        "difference": 0,
+        "duplicates": 1,
+        "held": false,
+        "row_tasks": 1,
+        "status": "VISIBLE_RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS"
+      },
+      "match": true,
+      "parent_intake_supported": false,
+      "source_request_count": 7
+    }
+  ],
+  "classification": "SYNTHETIC_CONTROLLED_SOURCE_SCOPE_FIXTURES_NOT_COMMERCIAL_RESEARCH",
+  "independent_focused_tests": 32,
+  "manual_exact_matches": 5,
+  "parent": "6caeda108bb3733b2a30a46b0a28cc2a8455392e",
+  "parent_exact_matches": 0,
+  "protocol": "goal5_controlled_project_cost_row_context_receipt_v1"
+}
