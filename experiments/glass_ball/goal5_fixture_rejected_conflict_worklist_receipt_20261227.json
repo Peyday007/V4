@@ -1,0 +1,449 @@
+{
+  "evaluation": {
+    "accepted_recovery_semantics_unchanged": true,
+    "actual_external_effects": 0,
+    "additional_fixture_attempts": 0,
+    "competent_manual_conflicts": 12,
+    "exact_manual_parity_mechanisms": 4,
+    "mechanisms": 4,
+    "parent_actionable_conflicts": 0,
+    "real_outcome_improvement_proven": false,
+    "revised_actionable_conflicts": 12
+  },
+  "fixture_only": true,
+  "limitation": "Synthetic history only; no live retry, permission, effect, operator-time proof or commercial performance. Conflict review is explicit, not auto-adjudicated.",
+  "parent": [
+    {
+      "accepted_recovery_count": 0,
+      "actual": [],
+      "exact_manual_parity": false,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 1,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "953d8bb3873c6e137603d50348492b4230f381ece182a958c52813f5037daa92",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "a2aecdfeea5c7275d4bc1ef4e92e9361cc73907b087c3ea6dc1e3dddfc54ffd4",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "db5c821e475b8d8f8d0d9d84b9313affb195ad4159d936a88208850f5c67c5ec",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "ACKNOWLEDGED",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 0
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [],
+      "exact_manual_parity": false,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 2,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "46560793ab434d3ed27c3f32fa7cebe85b212ee21aeca5b68cabfb154d4ed90b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "cd7ff75820b42accef1d523664826cdb6e4121dd676d9b44f7a7cb8d3ddd179b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "f950b0f7ee0e51e1ec56632ce47dde9782b840658dfcdf6c662d15354e2f8fe8",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "NO_EFFECT",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 0
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [],
+      "exact_manual_parity": false,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 3,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "1ac119e702dfbdd7ea0879a1e2939f4f00a6c00daf6e2f80b00277dc2bd285d7",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "474ae96cb846d3c253005a5f9715f94acfd32c6e7535635175a17c47ecb9c30e",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "9284851a2af848059fb1acdffb1f3fa5fb4c1ddde8038fff80df509d439b5533",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "AMBIGUOUS",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 0
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [],
+      "exact_manual_parity": false,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 4,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "9cb2cb6251ef046f427f09b696f24f512006e22359844a24272a596ba318026b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "aa9c5d52f0c45dc405ba1846fc300e36abfd7f7028da23a3276933726b151d77",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "0e7ae0c3e174f9976d6f006ce8ecc1687f9d44a68cf3c394a3df0f0fb2d412a6",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 0,
+      "owner_state": "GATE_HOLD",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 0,
+      "worklist_count": 0
+    }
+  ],
+  "parent_commit": "4a9886b2bd644b4f50e8fd2471845406873c672a",
+  "protocol": "goal5_fixture_rejected_conflict_worklist_controlled_v1",
+  "revised": [
+    {
+      "accepted_recovery_count": 0,
+      "actual": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "953d8bb3873c6e137603d50348492b4230f381ece182a958c52813f5037daa92",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "a2aecdfeea5c7275d4bc1ef4e92e9361cc73907b087c3ea6dc1e3dddfc54ffd4",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "db5c821e475b8d8f8d0d9d84b9313affb195ad4159d936a88208850f5c67c5ec",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "exact_manual_parity": true,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 1,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "953d8bb3873c6e137603d50348492b4230f381ece182a958c52813f5037daa92",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "a2aecdfeea5c7275d4bc1ef4e92e9361cc73907b087c3ea6dc1e3dddfc54ffd4",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "db5c821e475b8d8f8d0d9d84b9313affb195ad4159d936a88208850f5c67c5ec",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "ACKNOWLEDGED",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 3
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "46560793ab434d3ed27c3f32fa7cebe85b212ee21aeca5b68cabfb154d4ed90b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "cd7ff75820b42accef1d523664826cdb6e4121dd676d9b44f7a7cb8d3ddd179b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "f950b0f7ee0e51e1ec56632ce47dde9782b840658dfcdf6c662d15354e2f8fe8",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "exact_manual_parity": true,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 2,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "46560793ab434d3ed27c3f32fa7cebe85b212ee21aeca5b68cabfb154d4ed90b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "cd7ff75820b42accef1d523664826cdb6e4121dd676d9b44f7a7cb8d3ddd179b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "f950b0f7ee0e51e1ec56632ce47dde9782b840658dfcdf6c662d15354e2f8fe8",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "NO_EFFECT",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 3
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "1ac119e702dfbdd7ea0879a1e2939f4f00a6c00daf6e2f80b00277dc2bd285d7",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "474ae96cb846d3c253005a5f9715f94acfd32c6e7535635175a17c47ecb9c30e",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "9284851a2af848059fb1acdffb1f3fa5fb4c1ddde8038fff80df509d439b5533",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "exact_manual_parity": true,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 3,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "1ac119e702dfbdd7ea0879a1e2939f4f00a6c00daf6e2f80b00277dc2bd285d7",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "474ae96cb846d3c253005a5f9715f94acfd32c6e7535635175a17c47ecb9c30e",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "9284851a2af848059fb1acdffb1f3fa5fb4c1ddde8038fff80df509d439b5533",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 1,
+      "owner_state": "AMBIGUOUS",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 1,
+      "worklist_count": 3
+    },
+    {
+      "accepted_recovery_count": 1,
+      "actual": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "9cb2cb6251ef046f427f09b696f24f512006e22359844a24272a596ba318026b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "aa9c5d52f0c45dc405ba1846fc300e36abfd7f7028da23a3276933726b151d77",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "0e7ae0c3e174f9976d6f006ce8ecc1687f9d44a68cf3c394a3df0f0fb2d412a6",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "exact_manual_parity": true,
+      "execution_authorized": false,
+      "external_effects": 0,
+      "fixture_index": 4,
+      "manual_expected": [
+        [
+          "fixture_conflict_request",
+          "REQUEST_ID_CONFLICT",
+          "9cb2cb6251ef046f427f09b696f24f512006e22359844a24272a596ba318026b",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_cross",
+          "CROSS_ALTERNATIVE_UNIT_REVIEW",
+          "aa9c5d52f0c45dc405ba1846fc300e36abfd7f7028da23a3276933726b151d77",
+          [
+            "fixture_r1"
+          ]
+        ],
+        [
+          "fixture_conflict_duplicate",
+          "DUPLICATE_UNIT_HOLD",
+          "0e7ae0c3e174f9976d6f006ce8ecc1687f9d44a68cf3c394a3df0f0fb2d412a6",
+          [
+            "fixture_r1"
+          ]
+        ]
+      ],
+      "new_fixture_attempts": 0,
+      "original_fixture_attempts": 0,
+      "owner_state": "GATE_HOLD",
+      "retained_event_count": 4,
+      "same_history": true,
+      "total_fixture_attempts": 0,
+      "worklist_count": 3
+    }
+  ]
+}

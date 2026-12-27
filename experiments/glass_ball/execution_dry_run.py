@@ -152,6 +152,13 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
     alts = {a["id"] for a in p["alternatives"]}
     requests, units, seen, trace = {}, {}, {}, []
     total_attempts = 0
+    conflict_work=[]
+
+    def owner_context(rid,roles):
+        rec=requests[rid];aid,unit,op=rec["intent"]
+        return dict(request_id=rid,roles=list(roles),alternative_id=aid,unit_id=unit,operator_id=op,
+            accepted_event=rec["accepted_event"],attempts=rec["attempts"],effect=rec["effect"],
+            latest_gate_observation=rec["latest_gate_observation"],latest_effect_receipt=rec.get("latest_effect_receipt"))
 
     for event in scenario["events"]:
         # Generic rehearsal alone may simulate exact independent
@@ -215,6 +222,8 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 if rec is None:
                     rec = {"intent": intent, "attempts": 0, "effect": None}
                     requests[rid], units[unit] = rec, rid
+                    if allow_fixture_resolution:
+                        rec["accepted_event"]=dict(event_id=eid,event_fingerprint=event_fp)
                 if rec["effect"] == "ACKNOWLEDGED":
                     status = "ALREADY_ACKNOWLEDGED"
                 elif rec["effect"] == "AMBIGUOUS":
@@ -241,6 +250,27 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 if allow_fixture_resolution and (status=="GATE_HOLD" or row["fixture_attempted"]):
                     rec["latest_gate_observation"]=dict(event_id=eid,event_fingerprint=event_fp,
                         fixture_gate_values=dict(gates),held_gates=list(held))
+            if allow_fixture_resolution and status in ("REQUEST_ID_CONFLICT",cross_hold,"DUPLICATE_UNIT_HOLD"):
+                # A rejected intent has no accepted request state and cannot
+                # enter retry/reconciliation pathways. Persist exact review
+                # work from its original event, including both existing
+                # request and unit owners if the collision involves two.
+                roles={}
+                if rec is not None:roles.setdefault(rid,[]).append("REQUEST_ID_OWNER")
+                if owner is not None:roles.setdefault(owner,[]).append("UNIT_OWNER")
+                if not roles:raise ValueError("fixture conflict missing exact existing owner")
+                original_owners=[owner_context(r,role) for r,role in roles.items()]
+                identity=dict(blueprint_fingerprint=p["blueprint_fingerprint"],
+                    rejected_event_id=eid,rejected_event_fingerprint=event_fp)
+                conflict_work.append(dict(identity,conflict_id=_fingerprint(identity),rejection_status=status,
+                    rejected_intent=dict(request_id=rid,operator_id=op,unit_id=unit,alternative_id=aid,
+                        fixture_gate_values=dict(gates),held_gates=list(held),
+                        requested_fixture_effect_not_attempted=effect),
+                    owners_at_rejection=original_owners,status="FIXTURE_CONFLICT_REVIEW_REQUIRED",
+                    required_action="Review the original rejected intent against exact existing owner history. "
+                        "No rejected effect was attempted; no retry, reassignment or authority is implied.",
+                    fixture_attempted=False,fixture_retry_permitted=False,actual_receipts_authenticated=False,
+                    execution_authorized=False))
         row["status"] = status
         row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", cross_hold,
             "DUPLICATE_UNIT_HOLD", "GATE_HOLD", "RECONCILIATION_HOLD", "FIXTURE_AMBIGUOUS", "RETRY_LIMIT_HOLD"}
@@ -279,6 +309,12 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 fixture_attempt_possible_after_fresh_gates=possible,requires_all_gates_rechecked=True,
                 required_action=action,actual_receipts_authenticated=False,execution_authorized=False)
             recovery_work.append(dict(work,work_fingerprint=_fingerprint(work)))
+        # Original conflict review survives later accepted-owner transitions.
+        # No automatic resolution or new authority; the current owner context
+        # helps reviewers assess the same original immutable rejection.
+        for work in conflict_work:
+            work["current_owner_context"]=[owner_context(o["request_id"],o["roles"]) for o in work["owners_at_rejection"]]
+            work["work_fingerprint"]=_fingerprint(work)
     return {"protocol": trace_protocol, "blueprint_fingerprint": p["blueprint_fingerprint"],
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
@@ -286,6 +322,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
             "authority": NOT_AUTHORIZED,
             **({"pending_ambiguous_request_ids":[row["request_id"] for row in review_work],
                 "pending_ambiguous_reviews":review_work,"current_fixture_recovery_worklist":recovery_work,
+                "unadjudicated_fixture_conflict_worklist":conflict_work,
                 "current_recovery_scope":"Observed accepted fixture intents only; not evidence of whole-cohort completeness or real retry permission."}
                if allow_fixture_resolution else {})}
 
