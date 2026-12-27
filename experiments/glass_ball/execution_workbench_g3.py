@@ -1114,6 +1114,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         group=(fid,key,event["row_id"] if key is None else None)
         refund_groups.setdefault(group,[]).append(event)
     refund_record_reviews={u["unit_id"]:u for u in proposed["unit_reviews"]}
+    unresolved_refund_scopes=defaultdict(list)
     for (fid,key,_),events in refund_groups.items():
         parent=jrows[("fulfillmentsForOpportunity",fid)]
         history=[];at_or_before_cutoff_authorizations=0
@@ -1149,8 +1150,9 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         # A later confirmation cannot retrospectively close that context.
         # Only a single well-ordered, non-null-key authorization in asserted
         # complete cutoff history is unambiguous enough for this narrow hold.
-        # Compare against ALL exact candidate unit declarations as a group;
-        # never allocate the authorization, sum unrelated histories, assert
+        # Collect distinct eligible keys, then compare once against ALL exact
+        # candidate unit declarations within this fulfillment. Never allocate
+        # the authorizations, sum unrelated histories, assert
         # an amount owed, or establish independent source completeness.
         in_window=[h for h in history if h["timing"]=="AT_OR_BEFORE_CUTOFF"]
         consumers=parent["candidate_unit_ids"]
@@ -1163,26 +1165,42 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             and _time(parent["projection"]["createdAt"])<=_time(history[0]["created_at"])
             and all(_time(left["created_at"])<=_time(right["created_at"]) for left,right in zip(history,history[1:]))
             and all(refund_record_reviews[uid]["record_present"] for uid in consumers)):
-            declarations=[dict(unit_id=uid,
-                record_fingerprint=refund_record_reviews[uid]["record_fingerprint"],
-                paid_refunds_cents=refund_record_reviews[uid]["field_reviews"]["paid_refunds"]["declared_cents"],
-                outstanding_refund_obligations_cents=refund_record_reviews[uid]["field_reviews"]["outstanding_refund_obligations"]["declared_cents"])
-                for uid in consumers]
-            declared_total=sum(d["paid_refunds_cents"]+d["outstanding_refund_obligations_cents"] for d in declarations)
             authorization=in_window[0]
-            if declared_total<authorization["amount_cents"]:
-                contradictions=True
-                task("RECONCILE_DECLARED_REFUND_SCOPE",dict(project_id=plan["project_id"],
-                    opportunity_id=parent["opportunity_id"],currency=plan["currency"],cutoff=plan["cutoff"],
-                    source_revision=plan["g3_revision"],fulfillment_id=fid,
-                    fulfillment_row_fingerprint=parent["row_fingerprint"],refund_key_sha256=key,
-                    authorization_row_id=authorization["row_id"],authorization_amount_cents=authorization["amount_cents"],
-                    declared_paid_plus_outstanding_cents=declared_total,unit_declarations=declarations,
-                    events=history,refund_history_review_task_id=tasks[-1]["task_id"],
-                    obligation_closure_proven=False,allocation_proven=False),
-                    consumers,"Exact asserted unresolved authorization exceeds all declared paid and outstanding refund "
-                    "context for candidate units. G3 must reconcile historical scope, native ledger link and allocation "
-                    "before a consolidated comparison; no inferred owed amount or automatic allocation.")
+            unresolved_refund_scopes[(fid,tuple(consumers))].append(dict(
+                refund_key_sha256=key,authorization_row_id=authorization["row_id"],
+                authorization_amount_cents=authorization["amount_cents"],events=history,
+                refund_history_review_task_id=tasks[-1]["task_id"]))
+    for (fid,consumers),authorizations in unresolved_refund_scopes.items():
+        parent=jrows[("fulfillmentsForOpportunity",fid)]
+        declarations=[dict(unit_id=uid,
+            record_fingerprint=refund_record_reviews[uid]["record_fingerprint"],
+            paid_refunds_cents=refund_record_reviews[uid]["field_reviews"]["paid_refunds"]["declared_cents"],
+            outstanding_refund_obligations_cents=refund_record_reviews[uid]["field_reviews"]["outstanding_refund_obligations"]["declared_cents"])
+            for uid in consumers]
+        declared_total=sum(d["paid_refunds_cents"]+d["outstanding_refund_obligations_cents"] for d in declarations)
+        aggregate=sum(a["authorization_amount_cents"] for a in authorizations)
+        if declared_total>=aggregate:
+            continue
+        contradictions=True
+        common=dict(project_id=plan["project_id"],opportunity_id=parent["opportunity_id"],
+            currency=plan["currency"],cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            fulfillment_id=fid,fulfillment_row_fingerprint=parent["row_fingerprint"],
+            declared_paid_plus_outstanding_cents=declared_total,unit_declarations=declarations,
+            obligation_closure_proven=False,allocation_proven=False)
+        if len(authorizations)==1:
+            task("RECONCILE_DECLARED_REFUND_SCOPE",dict(common,**authorizations[0]),
+                list(consumers),"Exact asserted unresolved authorization exceeds all declared paid and outstanding refund "
+                "context for candidate units. G3 must reconcile historical scope, native ledger link and allocation "
+                "before a consolidated comparison; no inferred owed amount or automatic allocation.")
+        else:
+            # One aggregate task, with every original per-key owner review
+            # preserved. The same declaration cannot cover each distinct key
+            # independently. No aggregation across fulfillment parents.
+            task("RECONCILE_DECLARED_AGGREGATE_REFUND_SCOPE",dict(common,
+                aggregate_authorization_cents=aggregate,authorizations=authorizations),list(consumers),
+                "Distinct exact asserted unresolved refund authorizations within one fulfillment exceed the "
+                "same candidate-group declarations in aggregate. G3 must reconcile native ledger links and "
+                "allocation before a consolidated comparison; no inferred owed amount or automatic allocation.")
     for review in (money,journey):
         for source in review["source_reviews"]:
             status=source["source_status"]

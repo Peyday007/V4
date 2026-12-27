@@ -1,0 +1,72 @@
+{
+  "protocol": "goal5_multi_key_refund_scope_controlled_v1",
+  "fixture_only": true,
+  "parent": "209fbd0d11c9c5f3367ab3831cbe0308f7dfa21c",
+  "parent_red_log_sha256": "865ec922ee811a87f936397faa05c55d62a158153f403f2a2790d51665775faf",
+  "focused_g3_regression_log_sha256": "2b96d2c291999a85a3b46303d6f3879fb303574e8ff57f624f3ee6e737b5b1ae",
+  "cases": [
+    {
+      "synthetic_mechanism_index": 1,
+      "parent_exposes_consolidated_cash": true,
+      "revised_exposes_consolidated_cash": false,
+      "manual_scope_hold": true,
+      "record_only_diagnostic_unchanged": true,
+      "all_source_reviews_unchanged": true,
+      "per_key_owner_tasks_unchanged": true,
+      "retained_events": 5,
+      "retained_eligible_units": 2,
+      "aggregate_task_id": "444a2343d39bed8ab24776ec0ae6513e4f65ffe33ddaf86000c62f7058532b1f",
+      "distinct_authorizations": 2
+    },
+    {
+      "synthetic_mechanism_index": 2,
+      "parent_exposes_consolidated_cash": true,
+      "revised_exposes_consolidated_cash": false,
+      "manual_scope_hold": true,
+      "record_only_diagnostic_unchanged": true,
+      "all_source_reviews_unchanged": true,
+      "per_key_owner_tasks_unchanged": true,
+      "retained_events": 5,
+      "retained_eligible_units": 2,
+      "aggregate_task_id": "5995a84afd008176d9cd2a3d1be5cda0c1b78ed9724bab9585384c5a2a37b7bd",
+      "distinct_authorizations": 2
+    },
+    {
+      "synthetic_mechanism_index": 3,
+      "parent_exposes_consolidated_cash": true,
+      "revised_exposes_consolidated_cash": false,
+      "manual_scope_hold": true,
+      "record_only_diagnostic_unchanged": true,
+      "all_source_reviews_unchanged": true,
+      "per_key_owner_tasks_unchanged": true,
+      "retained_events": 5,
+      "retained_eligible_units": 2,
+      "aggregate_task_id": "c85ff50bae7d41480aff2dae61be4ed323987957690c4801f824dd0c1a6bd871",
+      "distinct_authorizations": 2
+    },
+    {
+      "synthetic_mechanism_index": 4,
+      "parent_exposes_consolidated_cash": true,
+      "revised_exposes_consolidated_cash": false,
+      "manual_scope_hold": true,
+      "record_only_diagnostic_unchanged": true,
+      "all_source_reviews_unchanged": true,
+      "per_key_owner_tasks_unchanged": true,
+      "retained_events": 5,
+      "retained_eligible_units": 2,
+      "aggregate_task_id": "f6fd1cf08e9f1401a84859bf8957c6de2d9377f6089522f4b43c319fb5af6b29",
+      "distinct_authorizations": 2
+    }
+  ],
+  "independent_review": {
+    "focused": 13,
+    "passed": 13,
+    "single_key_exact_output_parity": 4,
+    "separate_parent_adversarial_controls": 2
+  },
+  "scope": "Same exact fulfillment and complete candidate set, distinct positive pending/unknown keys only.",
+  "external_source_reads": 0,
+  "real_effects": 0,
+  "actual_receipts_authenticated": false,
+  "commercial_superiority_proven": false
+}
