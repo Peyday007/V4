@@ -1,0 +1,46 @@
+{
+  "old_standing_run": 51921501228,
+  "old_standing_line": "2026-12-26T08:25:49.0435726Z GB2_SCAN {\"round\":{\"id\":\"irn_b2c40941c14d429fa3f9\",\"purpose\":\"SCAN\",\"state\":\"OPEN\",\"openedAt\":\"2026-12-14T09:55:40.054Z\",\"nodeId\":\"ind_2808fd2725f549d19597\",\"bucketId\":\"quick-new-rule\",\"number\":1},\"candidate\":{\"id\":\"rcn_62b5b51f7d1947ba84b6\",\"state\":\"QUEUED\",\"priority\":\"WORTH_DOING\",\"ordinal\":500,\"reason\":\"useful strengthening work with nothing blocking it\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-14T09:55:39.937Z\",\"updatedAt\":\"2026-12-14T17:38:40.165Z\"},\"mission\":{\"id\":\"rms_665696285dd0486985e0\",\"state\":\"RUNNING\",\"createdAt\":\"2026-12-14T17:38:25.637Z\",\"updatedAt\":\"2026-12-14T17:38:40.071Z\",\"completedAt\":null,\"orchestrationId\":\"orc_08694634789b4fe28f2a\",\"packet\":{\"state\":\"RESEARCHING\",\"createdAt\":\"2026-12-14T17:38:28.884Z\",\"updatedAt\":\"2026-12-14T17:38:39.219Z\",\"completedAt\":null}},\"eligible\":false}",
+  "old_standing_log_sha256": "68c09c6ba06dc269ac0c982231b106d0df5a79a61d7949736415a6c88b3c019a",
+  "new_standing_run": 52160290345,
+  "new_standing_line": "GB2_SCAN {\"round\":{\"id\":\"irn_9bb8756280b8463da429\",\"purpose\":\"SCAN\",\"state\":\"OPEN\",\"openedAt\":\"2026-12-27T18:38:15.492Z\",\"nodeId\":\"ind_2808fd2725f549d19597\",\"bucketId\":\"quick-new-rule\",\"number\":2},\"candidate\":{\"id\":\"rcn_1eb11ea531ed41a99846\",\"state\":\"QUEUED\",\"priority\":\"WORTH_DOING\",\"ordinal\":500,\"reason\":\"useful strengthening work with nothing blocking it\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-27T18:38:15.421Z\",\"updatedAt\":\"2026-12-27T19:30:56.728Z\"},\"mission\":{\"id\":\"rms_89885c354d4944d2afc9\",\"state\":\"RUNNING\",\"createdAt\":\"2026-12-27T19:30:51.370Z\",\"updatedAt\":\"2026-12-27T19:30:56.693Z\",\"completedAt\":null,\"orchestrationId\":\"orc_d4fae6294c9249f69f8a\",\"packet\":{\"state\":\"RESEARCHING\",\"createdAt\":\"2026-12-27T19:30:53.029Z\",\"updatedAt\":\"2026-12-27T19:30:56.395Z\",\"completedAt\":null}},\"eligible\":false}",
+  "new_standing_zip_sha256": "a619569dcc43de60c3da685ee0519b0db3f7dfa992b5ae81a6760981775afe34",
+  "packet_scope_records": [
+    {
+      "run": 52107834501,
+      "decoded_log_sha256": "20356cfb45f7e252fb55048eefab3669aead38bd097f6fbfa9207555050a8103",
+      "lines": [
+        "2026-12-27T12:43:35.9390189Z   standing mission rms_665696285dd0486985e0 RUNNING",
+        "2026-12-27T12:43:35.9391456Z   standing round   irn_b2c40941c14d429fa3f9 OPEN SCAN \u00b7 node ind_2808fd2725f549d19597 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+        "2026-12-27T12:43:35.9392342Z   standing grant  rgl_system_commercial_discovery   active for mission yes",
+        "2026-12-27T12:43:35.9393227Z   mission hold    rrv_5720a30116b1400f84da MISSION HELD \u00b7 expires 2026-12-27T14:35:29.895Z \u00b7 held and unexpired yes \u00b7 matching mission key yes",
+        "2026-12-27T12:43:38.5891904Z         same-fragment prior exhausted producer yes",
+        "2026-12-27T12:43:38.5892635Z         producer continuation lineage matches \u00b7 recorded parent fragment frg_282f32d8bb134665a8e7"
+      ]
+    },
+    {
+      "run": 52119615693,
+      "decoded_log_sha256": "4594956e289ddcecdbcd83716afe704dd0f463ab264ae41c22acc18bc0baf1d4",
+      "lines": [
+        "2026-12-27T14:02:30.2953653Z   standing mission rms_665696285dd0486985e0 RUNNING",
+        "2026-12-27T14:02:30.2955393Z   standing round   irn_b2c40941c14d429fa3f9 OPEN SCAN \u00b7 node ind_2808fd2725f549d19597 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+        "2026-12-27T14:02:30.2976100Z   standing grant  rgl_system_commercial_discovery   active for mission yes",
+        "2026-12-27T14:02:30.2977065Z   mission hold    rrv_5720a30116b1400f84da MISSION HELD \u00b7 expires 2026-12-27T15:19:26.843Z \u00b7 held and unexpired yes \u00b7 matching mission key yes",
+        "2026-12-27T14:02:31.3893968Z         same-fragment prior exhausted producer yes",
+        "2026-12-27T14:02:31.3894686Z         producer continuation lineage matches \u00b7 recorded parent fragment frg_282f32d8bb134665a8e7"
+      ]
+    },
+    {
+      "run": 52160391740,
+      "decoded_log_sha256": "993e858b76a66949602e83f7860204bf3dbb8bc47d04f8ed11f7a40584974e28",
+      "lines": [
+        "2026-12-27T19:33:48.7475124Z   standing mission rms_89885c354d4944d2afc9 RUNNING",
+        "2026-12-27T19:33:48.7476257Z   standing round   irn_9bb8756280b8463da429 OPEN SCAN \u00b7 node ind_2808fd2725f549d19597 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+        "2026-12-27T19:33:48.7477457Z   standing grant  rgl_system_commercial_discovery   active for mission yes",
+        "2026-12-27T19:33:48.7478265Z   mission hold    rrv_fad66705dcfb436a8b66 MISSION HELD \u00b7 expires 2026-12-27T21:30:51.236Z \u00b7 held and unexpired yes \u00b7 matching mission key yes",
+        "2026-12-27T19:33:49.2136386Z         same-fragment prior exhausted producer no",
+        "2026-12-27T19:33:49.2136771Z         producer continuation lineage does not match \u00b7 recorded parent fragment \u2014"
+      ]
+    }
+  ]
+}

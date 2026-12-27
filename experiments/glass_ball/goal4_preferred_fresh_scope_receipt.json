@@ -1,0 +1,99 @@
+{
+  "worker_blob": "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+  "queue_blob": "c601485325616e8e2d8a7fe0752b13bb644f6a98",
+  "sql_sha256": "85206b21ae9e4914409f9a026235914cc2284f3417e0b312a53cb20ef2ddc52c",
+  "cases": [
+    {
+      "name": "actual_52107834501",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "actual_52119615693",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "actual_52160391740",
+      "selected": [
+        [
+          "orc_d4fae6294c9249f69f8a",
+          null
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "controlled_expired_fresh_no_prior",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_expired_exact_same_fragment_exhaustion",
+      "selected": [
+        [
+          "orc_d4fae6294c9249f69f8a",
+          "wki_aae00287733d47d4be25"
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "controlled_foreign_packet",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_foreign_project",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_other_grant",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_released_hold",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_not_standing_scope",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_harvested_round",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_terminal_mission",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_delayed_work",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_attempt_exhausted",
+      "selected": [],
+      "expected": false
+    },
+    {
+      "name": "controlled_lease_expired_under_current_hold",
+      "selected": [
+        [
+          "orc_d4fae6294c9249f69f8a",
+          null
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "actual_scope": "Receipt projection of one live producer per snapshot; two old held-leased negatives and current fresh SCAN positive. Old prior lineage not reconstructed; unexpired holds make it irrelevant.",
+  "limitations": "SELECT only, not actual live read, claim, grant availability check, route/capacity, worker refusal, model or commercial proof. Controlled cases explicitly labeled. No code change justified by this selector."
+}
