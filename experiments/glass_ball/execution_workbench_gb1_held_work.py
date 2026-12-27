@@ -197,3 +197,100 @@ def prepare_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
             "dispatch_instruction":"Only explicitly selected context IDs are eligible for a future scoped public read; no automatic dispatch, private receipts, or other actions."}
     result["fingerprint"]=_fingerprint(result)
     return result
+
+
+def _prepare_held_round(contract_bytes,contract_sha256,packet_bytes,packet_sha256,*,origin,as_of,check_ids,waves):
+    from execution_workbench_retention import _validate_history,_project_history
+    from execution_workbench_gb1 import _context_route
+    prepared=prepare_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
+                               origin=origin,as_of=as_of,check_ids=check_ids)
+    _require(prepared["request"] is not None,"no eligible selected scoped public-context tasks; inspect held recovery routes")
+    base=prepared["request"]
+    validated=_validate_history(waves)
+    merged=_project_history(base,validated) if validated[0] else None
+    request=merged["next_request"] if merged else base
+    work=merged["workbench"] if merged else build(base)
+    by_id={r["task_id"]:r for r in work["tasks"]}
+    checks={}
+    for cid,row in prepared["routes"].items():
+        tid=prepared["selected_context_task_ids"].get(cid);active=[];inactive=[]
+        if tid and merged:
+            for h in merged["history"]:
+                for n in h["review"]["reviewed"]:
+                    if n["task_id"]==tid:
+                        (active if h["status"]=="ACTIVE" else inactive).append(n)
+        route=_context_route("RETRIEVE_EXACT_PUBLIC_CONTEXT" if tid else row["route"],
+                             by_id[tid] if tid else None,bool(active))
+        checks[cid]={**row,"route":route,"task_id":tid,"active_context":active,"inactive_context":inactive,
+                     "resolved":False}
+    current={"prepared":prepared,"request":request,"workbench":work,"checks":checks,
+             "retained_wave_history":merged["history"] if merged else [],"execution_authorized":False}
+    return current,(validated,merged if request==base else None)
+
+
+def start_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,*,origin,as_of,check_ids,
+                    waves,directives,options,search_reader=None,source_reader=None,
+                    search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                    source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Use the existing bounded transport only for explicitly selected check IDs."""
+    from execution_workbench_gb1 import _start_prepared_gb1_checks
+    _require(isinstance(options,dict) and options.get("association_key","GB1_CHECK_ID")=="GB1_CHECK_ID",
+             "held work context requires explicitly check-keyed leads/anchors")
+    current,handoff=_prepare_held_round(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
+                                       origin=origin,as_of=as_of,check_ids=check_ids,waves=waves)
+    dispatch=_start_prepared_gb1_checks(current,waves,directives=directives,
+                 options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,
+                 source_reader=source_reader,search_capture_origin=search_capture_origin,
+                 source_capture_origin=source_capture_origin,_handoff=handoff)
+    result={**current,"protocol":"goal5_gb1_held_work_context_round_v1","round":dispatch["round"],
+            "unanchored_public_checks":dispatch["unanchored_public_checks"],
+            "authority":NOT_AUTHORIZED}
+    return dict(result,held_round_fingerprint=_fingerprint(result))
+
+
+def complete_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,held_round,notes,*,
+                       expected_fingerprint,recheck_by):
+    """Reproduce the exact hold and complete a context-only wave, never a G2 review."""
+    from execution_workbench_round import complete
+    try:
+        outer=held_round
+        _require(isinstance(outer,dict) and outer.get("protocol")=="goal5_gb1_held_work_context_round_v1"
+                 and outer.get("held_round_fingerprint")==expected_fingerprint and
+                 expected_fingerprint==_fingerprint({k:v for k,v in outer.items() if k!="held_round_fingerprint"}),
+                 "changed or unpinned held-work context round")
+        p=outer["prepared"];rnd=outer["round"]
+        ids=[k for k,v in p["routes"].items() if v["selected"]]
+        current,_=_prepare_held_round(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
+             origin=p["origin"],as_of=p["as_of"],check_ids=ids,waves=rnd["prior_waves"])
+        recorded={k:v for k,v in outer.items() if k not in ("protocol","round","unanchored_public_checks",
+                                                            "authority","held_round_fingerprint")}
+        _require(_fingerprint(recorded)==_fingerprint(current) and
+                 _fingerprint(rnd["active_request"])==_fingerprint(current["request"]),
+                 "held contract and scoped round do not reproduce")
+        pending={t["task_id"] for t in current["workbench"]["next_tasks"]}
+        allowed={row["task_id"]:cid for cid,row in current["checks"].items()
+                 if row["route"] in ("RETRIEVE_EXACT_PUBLIC_CONTEXT","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+                 and row["task_id"] in pending}
+        _require(all(d["task_id"] in allowed and d["alternative"] is None for d in rnd["directives"]) and
+                 all(a["task_id"] in allowed and a["alternative"] is None
+                     for q in (rnd["query_plan"] or {}).get("queries",[]) for a in q["associations"]),
+                 "round contains outside-held-check query/read scope")
+        completed=complete(rnd,notes,recheck_by=recheck_by)
+        wave=completed["waves"][-1];identity=_fingerprint(wave)
+        matching=[e for e in completed["history"] if e["wave_fingerprint"]==identity]
+        _require(len(matching)==1,"completed exact context wave missing")
+        queue={cid:{**row,"reviewed":[],"unreviewed":[],"missing_reads":[]}
+               for cid,row in p["routes"].items()}
+        for field in ("reviewed","unreviewed","missing_reads"):
+            for item in matching[0]["review"][field]:
+                _require(item["task_id"] in allowed,"outside-held-check source review")
+                queue[allowed[item["task_id"]]][field].append(item)
+        result={"protocol":"goal5_gb1_held_work_context_completion_v1","contract":current["prepared"]["contract"],
+                "candidate_packet":current["prepared"]["candidate_packet"],"context_by_check":queue,
+                "waves":completed["waves"],"wave_fingerprint":identity,
+                "held_round_fingerprint":expected_fingerprint,"execution_authorized":False,
+                "evidence_verified":False,"independent_lineage_verified":False,
+                "review_request_created":False,"authority":NOT_AUTHORIZED}
+        return dict(result,fingerprint=_fingerprint(result))
+    except (KeyError,TypeError,AttributeError,OverflowError) as exc:
+        raise ValueError("malformed held-work context round") from exc

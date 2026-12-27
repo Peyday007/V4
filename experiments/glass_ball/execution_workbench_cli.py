@@ -18,7 +18,7 @@ from execution_workbench_priority_round import prepare_priority, start_priority,
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
 from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks, complete_resolution_checks, index_resolution_completions
 from execution_workbench_gb1_recovery import prepare_recovery_manifest
-from execution_workbench_gb1_held_work import prepare_held_work
+from execution_workbench_gb1_held_work import prepare_held_work, start_held_work, complete_held_work
 from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prepare_whole_alternative_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
@@ -308,9 +308,9 @@ def dispatch(envelope):
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])
-    if op in ("pending_decision_fresh_round_snapshot","research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot"):
+    if op in ("pending_decision_fresh_round_snapshot","research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot","gb1_held_work_round_snapshot"):
         fields=("operation", "waves", "directives", "options", "search_snapshots", "source_snapshots")
-        if op!="gb1_resolution_round_snapshot":fields+=("request",)
+        if op not in ("gb1_resolution_round_snapshot","gb1_held_work_round_snapshot"):fields+=("request",)
         fresh_fields=("task_id","criteria","mappings","cell_ids","max_batches","expected_recovery_fingerprint","fresh_work_fingerprints")
         if op=="pending_decision_fresh_round_snapshot":fields=tuple(k for k in fields if k!="directives")+fresh_fields
         decision_fields=("task_id","criteria","mappings","measures","observations","policy")
@@ -318,8 +318,9 @@ def dispatch(envelope):
         tool_fields=("profile","implementations","mappings")
         gb1_fields=("gb1_request_json","gb1_request_sha256","check_ids")
         resolution_fields=("protected_request_json","protected_request_sha256","resolution_json","resolution_sha256","origin","as_of","focus","check_ids")
+        held_fields=("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256","origin","as_of","check_ids")
         extra=("terms",) if op in ("tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else ("search_result",) if op=="research_round_snapshot" and "search_result" in envelope else ()
-        _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else ()) + extra)
+        _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else held_fields if op=="gb1_held_work_round_snapshot" else ()) + extra)
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
@@ -346,6 +347,12 @@ def dispatch(envelope):
         elif op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot"):
             result=(start_tool_choice_compact if op=="tool_choice_priority_compact_round_snapshot" else start_tool_choice)(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
                                      directives=envelope["directives"],options=envelope["options"],**{k:envelope[k] for k in extra},**readers)
+        elif op=="gb1_held_work_round_snapshot":
+            if not all(isinstance(envelope[k],str) for k in ("contract_json","candidate_packet_json")):
+                raise ValueError("exact held work input JSON text required")
+            result=start_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
+                envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
+                **{k:envelope[k] for k in ("origin","as_of","check_ids","waves","directives","options")},**readers)
         elif op=="gb1_resolution_round_snapshot":
             result=start_resolution_checks(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
                 envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],
@@ -365,6 +372,14 @@ def dispatch(envelope):
         return index_resolution_completions(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
             envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],
             **{k:envelope[k] for k in ("origin","as_of","focus","archive","expected_archive_fingerprint","sidecars")})
+    if op=="complete_gb1_held_work_round":
+        _fields(envelope,("operation","contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256",
+                          "held_round","notes","expected_fingerprint","recheck_by"))
+        if not all(isinstance(envelope[k],str) for k in ("contract_json","candidate_packet_json")):
+            raise ValueError("exact held work input JSON text required")
+        return complete_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
+            envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
+            envelope["held_round"],envelope["notes"],expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
     if op=="complete_gb1_resolution_round":
         _fields(envelope,("operation","protected_request_json","protected_request_sha256","resolution_json",
                           "resolution_sha256","resolution_round","notes","expected_resolution_round_fingerprint","recheck_by"))
