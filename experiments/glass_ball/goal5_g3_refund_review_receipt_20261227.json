@@ -1,0 +1,180 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "cases": [
+    {
+      "actual_exact_groups": [
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          3
+        ]
+      ],
+      "competent_manual_groups": [
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          3
+        ]
+      ],
+      "fixture": "supplier_late_confirmation",
+      "manual_groups_match": true,
+      "parent_exact_groups": [],
+      "raw_event_count": 3,
+      "real_authority": false,
+      "refund_event_count": 3,
+      "source_requests": 8
+    },
+    {
+      "actual_exact_groups": [
+        [
+          "fixture_ful_1",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ],
+        [
+          "fixture_ful_1",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          1
+        ],
+        [
+          "fixture_ful_2",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ]
+      ],
+      "competent_manual_groups": [
+        [
+          "fixture_ful_1",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ],
+        [
+          "fixture_ful_1",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          1
+        ],
+        [
+          "fixture_ful_2",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ]
+      ],
+      "fixture": "software_shared_keys",
+      "manual_groups_match": true,
+      "parent_exact_groups": [],
+      "raw_event_count": 5,
+      "real_authority": false,
+      "refund_event_count": 5,
+      "source_requests": 9
+    },
+    {
+      "actual_exact_groups": [
+        [
+          "fixture_ful",
+          null,
+          1
+        ],
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          1
+        ],
+        [
+          "fixture_ful",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          2
+        ]
+      ],
+      "competent_manual_groups": [
+        [
+          "fixture_ful",
+          null,
+          1
+        ],
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          1
+        ],
+        [
+          "fixture_ful",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          2
+        ]
+      ],
+      "fixture": "person_missing_key",
+      "manual_groups_match": true,
+      "parent_exact_groups": [],
+      "raw_event_count": 5,
+      "real_authority": false,
+      "refund_event_count": 4,
+      "source_requests": 8
+    },
+    {
+      "actual_exact_groups": [
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ],
+        [
+          "fixture_ful",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          1
+        ],
+        [
+          "fixture_ful",
+          null,
+          1
+        ],
+        [
+          "fixture_ful",
+          null,
+          1
+        ]
+      ],
+      "competent_manual_groups": [
+        [
+          "fixture_ful",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          2
+        ],
+        [
+          "fixture_ful",
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          1
+        ],
+        [
+          "fixture_ful",
+          null,
+          1
+        ],
+        [
+          "fixture_ful",
+          null,
+          1
+        ]
+      ],
+      "fixture": "research_prior_liability",
+      "manual_groups_match": true,
+      "parent_exact_groups": [],
+      "raw_event_count": 5,
+      "real_authority": false,
+      "refund_event_count": 5,
+      "source_requests": 8
+    }
+  ],
+  "competent_manual_group_count": 11,
+  "current_exact_group_count": 11,
+  "evidence_class": "CONTROLLED_SYNTHETIC_FIXTURES_ONLY",
+  "execution_authorized": false,
+  "external_reads": 0,
+  "limitation": "Exact owner review group coverage only; no actual time or cash improvement measured. Manual oracle is the explicitly enumerated correct group membership based on synthetic input. Neither version authenticates or adjudicates refund obligations.",
+  "parent": "430ffecfa666b65cdde85cc993d62eb7095a7bfe",
+  "parent_exact_group_count": 0,
+  "protocol": "goal5_g3_refund_review_heldout_receipt_v1",
+  "refund_event_rows": 17,
+  "source_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf"
+}

@@ -561,6 +561,51 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             task("REVIEW_SHARED_LEDGER_REFERENCE",dict(row_id=rid,source_row_ids=[l["source_row_id"] for l in links]),
                 sorted({uid for l in links for uid in l["consumer_unit_ids"]}),
                 "Same ledger reference is asserted by multiple invoice links; reconcile historical duplicates or sharing with G3, never count twice.")
+    # An ordered native refund history is available but its hashed key cannot
+    # be joined to the ledger idempotency key by G5. Route one exact owner
+    # review per (fulfillment, refund key), not one generic review per unit.
+    # Keep unknown/malformed keys separate (never merge them as one refund);
+    # preserve the original export order and cutoff flags, not a guessed
+    # terminal/refund-paid state. The owner reconstructs the historical
+    # reading and performs the native ledger link and unit allocation.
+    refund_groups={}
+    for event in journey["event_reviews"]:
+        row=event["projection"]
+        if row["kind"] not in ("REFUND_AUTHORIZED","REFUND_CONFIRMED","REFUND_UNKNOWN","REFUND_FAILED"):
+            continue
+        fid=row["fulfillmentId"];key=row["refundKeySha256"]
+        group=(fid,key,event["row_id"] if key is None else None)
+        refund_groups.setdefault(group,[]).append(event)
+    for (fid,key,_),events in refund_groups.items():
+        parent=jrows[("fulfillmentsForOpportunity",fid)]
+        history=[];at_or_before_cutoff_authorizations=0
+        for event in events:
+            row=event["projection"]
+            after="EVENT_AFTER_CUTOFF" in event["flags"]
+            if not after and row["kind"]=="REFUND_AUTHORIZED":
+                at_or_before_cutoff_authorizations+=1
+            history.append(dict(row_id=event["row_id"],row_fingerprint=event["row_fingerprint"],
+                request_id=event["request_id"],export_fingerprint=event["export_fingerprint"],
+                source_status=event["source_status"],kind=row["kind"],amount_cents=row["amountCents"],
+                created_at=row["createdAt"],timing="AFTER_CUTOFF" if after else "AT_OR_BEFORE_CUTOFF",
+                flags=event["flags"]))
+        flags=[]
+        if key is None:flags.append("MISSING_REFUND_KEY")
+        if at_or_before_cutoff_authorizations==0:flags.append("NO_AUTHORIZATION_AT_OR_BEFORE_CUTOFF")
+        elif at_or_before_cutoff_authorizations>1:flags.append("MULTIPLE_AUTHORIZATIONS_AT_OR_BEFORE_CUTOFF")
+        if any(row["timing"]=="AFTER_CUTOFF" for row in history):
+            flags.append("POST_CUTOFF_CONTEXT_REQUIRES_SEPARATE_REVIEW")
+        task("REVIEW_G3_REFUND_EVENT_HISTORY",dict(
+            project_id=plan["project_id"],opportunity_id=parent["opportunity_id"],currency=plan["currency"],
+            cutoff=plan["cutoff"],source_revision=plan["g3_revision"],fulfillment_id=fid,
+            fulfillment_row_fingerprint=parent["row_fingerprint"],agreement_id=parent["projection"]["agreementId"],
+            refund_key_sha256=key,events=history,history_flags=flags,
+            owner_review="READ_OBLIGATION_AND_OWED_BACK_AS_OF_CUTOFF",
+            historical_reconstruction_required=True,obligation_closure_proven=False),
+            parent["candidate_unit_ids"],
+            "G3 owner must reconstruct exact refund history at cutoff and resolve the native refund ledger link and "
+            "eligible-unit allocation; later or unknown events and hashed references do not prove payment, closure, "
+            "or an obligation amount. No resend, new refund, or authoritative outcome inferred.")
     for review in (money,journey):
         for source in review["source_reviews"]:
             status=source["source_status"]
