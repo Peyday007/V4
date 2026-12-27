@@ -1,0 +1,992 @@
+{
+  "observed": {
+    "run": 52072521279,
+    "job": 161010385565,
+    "producer": "wki_061d073349934ca38b33",
+    "bin": "bin_47552bc744ad4b029a76",
+    "packet": "orc_08694634789b4fe28f2a",
+    "source": "df316686af5e309d0e364a48bd1140b64a2abe97",
+    "rows": [
+      {
+        "generation": 2,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 2
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          52256,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2403071Z     2026-12-27T04:45:58.605Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2404542Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":2}"
+      },
+      {
+        "generation": 3,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 3
+        },
+        "category": "HTTP_429",
+        "phase": "standing source discovery",
+        "dimensions": [
+          7542,
+          8000,
+          30000,
+          116
+        ],
+        "line": "2026-12-27T07:03:50.2461873Z     2026-12-27T04:51:56.810Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)",
+        "routeLine": "2026-12-27T07:03:50.2464491Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":3}"
+      },
+      {
+        "generation": 4,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "PREFERRED_NO_ITEM_FAILURE",
+          "leaseGeneration": 4
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          52256,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2466571Z     2026-12-27T05:04:25.543Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2468332Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":4}"
+      },
+      {
+        "generation": 5,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "auto/best-coding",
+          "reason": "PREFERRED_COOLING",
+          "leaseGeneration": 5
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          44683,
+          8000,
+          30000,
+          30003
+        ],
+        "line": "2026-12-27T07:03:50.2469835Z     2026-12-27T05:14:39.030Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2471471Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":5}"
+      },
+      {
+        "generation": 6,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "groq/openai/gpt-oss-120b",
+          "reason": "ALTERNATE_HELD_OR_COOLING",
+          "leaseGeneration": 6
+        },
+        "category": "HTTP_429",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          44683,
+          8000,
+          30000,
+          58
+        ],
+        "line": "2026-12-27T07:03:50.2472892Z     2026-12-27T05:19:07.396Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2522781Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"ALTERNATE_HELD_OR_COOLING\",\"leaseGeneration\":6}"
+      },
+      {
+        "generation": 7,
+        "route": {
+          "preferred": "groq/openai/gpt-oss-120b",
+          "alternate": "auto/best-coding",
+          "selected": "auto/best-coding",
+          "reason": "PREFERRED_COOLING",
+          "leaseGeneration": 7
+        },
+        "category": "TIMEOUT",
+        "phase": "standing claims extraction",
+        "dimensions": [
+          57075,
+          8000,
+          30000,
+          30001
+        ],
+        "line": "2026-12-27T07:03:50.2524466Z     2026-12-27T05:33:44.659Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)",
+        "routeLine": "2026-12-27T07:03:50.2526465Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":7}"
+      }
+    ]
+  },
+  "observed_transport_elapsed_ms": 120184,
+  "observed_counts": {
+    "TIMEOUT": 4,
+    "HTTP_429": 2
+  },
+  "replay_controlled_only": true,
+  "replay_cases": [
+    {
+      "generation": 2,
+      "red": {
+        "sha256": "59e7b6326eedcd6b0837baab77b21878118d67d9cc41161609a62c0daa386051",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "40356a0f2b536957dfdaaef99d2a85318ade7343ba9aa9eceae884763bfd21c5",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 52256; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generation": 3,
+      "red": {
+        "sha256": "c4ceb1c36cf7ef1798c97cff05af05d29b36490e181503b2e5b971ce0e5028ef",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing source discovery)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing source discovery)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing source discovery)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing source discovery; 7542 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing source discovery)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "767fd457aeadb6e64776f8c1a306335cbe570620fe95ea98552f03ac842ec966",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 7542; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing source discovery)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing source discovery)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing source discovery; 7542 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing source discovery)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generation": 4,
+      "red": {
+        "sha256": "46c027e8c4cb15e7668f9bd2e338f7572b4409dc2341d302a96e9c24c0db579e",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "43aa27e96070bb5e43cd069702e34274f41121d9f3e86532817942437a9c4e17",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 52256; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 52256 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generation": 5,
+      "red": {
+        "sha256": "eaac07ae7df33dd9bc51234f713ebe7d4f9187122140e98abb96aadddd6a2d3a",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 44683 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "f5b9c4245d4a0076e0a88909e3b9f865a094c75247c363b0d6c7d6510d604092",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 44683 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generation": 6,
+      "red": {
+        "sha256": "f81790599481ef97f9deb4fc352b3f883efde5cf671cbd5d3c85f0c1f687f2f2",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 44683 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "bd6c888eb4982955f782a3ccd014db3f37ba6c3959c4b98955ffabc548d0724f",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 44683 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generation": 7,
+      "red": {
+        "sha256": "eba4d31fffccf705d574351b6002fc0815a39b6caf4a72d5a42aa96c77948a7e",
+        "source_blob": "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 57075 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      },
+      "green": {
+        "sha256": "7815a7b3038d98f7da636c959bd5777751e14e146bc3105cb1305af4bc200007",
+        "source_blob": "d212e38a66d4c50b500a316f5e75be474daeb349",
+        "checks": {
+          "delayed": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "immediate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": true,
+            "failures": []
+          },
+          "timeout": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "rate": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: cheap lane HTTP 429 (request chars 57075; requested output tokens 8000; transport deadline 180000ms; elapsed 0ms) (standing claims extraction)"
+            ]
+          },
+          "size": {
+            "calls": 1,
+            "timeout_ms": 180000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: cheap lane HTTP 413 (standing claims extraction; 57075 input characters; 8000 requested completion tokens before fitting)"
+            ]
+          },
+          "nonfragment": {
+            "calls": 1,
+            "timeout_ms": 30000,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+            ]
+          },
+          "denied": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: controlled grant lost",
+              "model call failed [unclassified]: controlled grant lost"
+            ]
+          },
+          "wrong": {
+            "calls": 0,
+            "timeout_ms": null,
+            "parsed_response": false,
+            "failures": [
+              "model call failed [unclassified]: System commercial discovery requires a free model route.",
+              "model call failed [unclassified]: System commercial discovery requires a free model route."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "negative_base_green_exit": 1,
+  "negative_stderr_sha256": "09b5ce6451ec98a10aac040b91916a1bf3280b391b36911cac824a1178179bd0",
+  "historical_red_sha256": "ffd544576b586a643596dcb1cf892260c2aed4573e1c54e2a8c23bad41ac4c47",
+  "historical_green_sha256": "0ac7f3c3e8db17c13cf635a3e3c77c755f3d0a957e7b3f4c5028977b6a0a60f0",
+  "runner_sha256": "ae4e4da1ddfb926808d8ba6582918f759b8e116395d0f8c034a83c91118eb2a1",
+  "source_patch_sha256": "c68459d5f773729bb4825aff82c268f7578f60f141dd911931e4c2156d0ce54f"
+}
