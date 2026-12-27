@@ -1,0 +1,575 @@
+{
+  "origin": "SYNTHETIC_CONTROLLED_FIXTURES_ONLY",
+  "cases": [
+    {
+      "fixture": "Fixture parts return consolidation",
+      "lever": "fulfillment",
+      "legacy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Supported-One Terms",
+              "Fixture parts return consolidation Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Supported-One Terms",
+              "Fixture parts return consolidation Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "live_or_independent_superiority_proven": false
+      },
+      "focused": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms",
+              "Fixture parts return consolidation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms",
+              "Fixture parts return consolidation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms",
+              "Fixture parts return consolidation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms",
+              "Fixture parts return consolidation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      }
+    },
+    {
+      "fixture": "Fixture paid workshop scheduling",
+      "lever": "payment",
+      "legacy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Supported-One Terms",
+              "Fixture paid workshop scheduling Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Supported-One Terms",
+              "Fixture paid workshop scheduling Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "live_or_independent_superiority_proven": false
+      },
+      "focused": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms",
+              "Fixture paid workshop scheduling Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms",
+              "Fixture paid workshop scheduling Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms",
+              "Fixture paid workshop scheduling Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms",
+              "Fixture paid workshop scheduling Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      }
+    },
+    {
+      "fixture": "Fixture data export service",
+      "lever": "permissions",
+      "legacy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Supported-One Terms",
+              "Fixture data export service Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Supported-One Terms",
+              "Fixture data export service Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "live_or_independent_superiority_proven": false
+      },
+      "focused": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms",
+              "Fixture data export service Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms",
+              "Fixture data export service Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms",
+              "Fixture data export service Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms",
+              "Fixture data export service Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      }
+    },
+    {
+      "fixture": "Fixture contract translation",
+      "lever": "price",
+      "legacy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Supported-One Terms",
+              "Fixture contract translation Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Supported-One Terms",
+              "Fixture contract translation Supported-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "new_alternatives": [],
+            "repeated_supported": [
+              "Supported-One",
+              "Supported-Two"
+            ],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "live_or_independent_superiority_proven": false
+      },
+      "focused": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms",
+              "Fixture contract translation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms",
+              "Fixture contract translation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms",
+              "Fixture contract translation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms",
+              "Fixture contract translation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed",
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "repeated_supported": [],
+            "conflict_route": "RESOLVE_CONFLICT",
+            "task_count": 20,
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "live_or_independent_superiority_proven": false
+      }
+    }
+  ],
+  "totals": {
+    "legacy": {
+      "queries": 16,
+      "reads": 0,
+      "reviewed": 16,
+      "newly_covered": 0,
+      "repeated_supported": 16,
+      "disputed_reviews": 0,
+      "remaining_unknown": 8
+    },
+    "focused": {
+      "queries": 16,
+      "reads": 0,
+      "reviewed": 16,
+      "newly_covered": 8,
+      "repeated_supported": 0,
+      "disputed_reviews": 8,
+      "remaining_unknown": 0
+    },
+    "competent_manual_reference": {
+      "queries": 16,
+      "reads": 0,
+      "reviewed": 16,
+      "newly_covered": 8,
+      "repeated_supported": 0,
+      "disputed_reviews": 8,
+      "remaining_unknown": 0
+    }
+  },
+  "limitations": "Same deliberate conflict topology across four distinct mechanisms. Context-only classifications supplied by fixture. No actual research-time, source authenticity, market outcome or commercial superiority proven."
+}

@@ -83,6 +83,8 @@ def _extend_validated_wave(validated,wave):
     return waves,[*checked,_check_wave(w,identity,origins)],duplicates
 
 
+_RETAINED_SUMMARY = ("Retained caller-reviewed exact quotes from active scoped waves; "
+                     "no source, reviewer, freshness, commercial or execution authority established.")
 _PENDING_SUMMARY = ("Retained unresolved reads/reviews from active scoped waves; "
                     "earlier support cannot resolve later pending context.")
 
@@ -316,8 +318,7 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
                          "source_ids": sorted({x["review_id"] for x in rows}),
                          "summary": (_PENDING_SUMMARY
                                      if status=="UNRESOLVED" and pending else
-                                     "Retained caller-reviewed exact quotes from active scoped waves; "
-                                     "no source, reviewer, freshness, commercial or execution authority established."),
+                                     _RETAINED_SUMMARY),
                          "valid_until": min([x["recheck_by"] for x in rows]+
                                             ([cutoff for _,cutoff in pending_receipts] if status=="UNRESOLVED" else []),key=_time)})
     # Repeat the same merge against the returned request without accumulating

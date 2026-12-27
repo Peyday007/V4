@@ -16,6 +16,7 @@ from execution_intelligence import (
 ORIGINS = {"OWNER_SUPPLIED", "GB1_SUPPLIED", "FIXTURE"}
 STATUSES = {"CONTEXT_READY", "UNRESOLVED", "CONFLICT"}
 PRIORITY_POLICIES = {"DECLARED_ONLY", "INHERIT_BLOCKING_PREREQUISITES"}
+CONFLICT_POLICIES = {"RECHECK_ALL_ALTERNATIVES", "FOCUS_EXACT_RETAINED_CONFLICT"}
 
 
 def _fields(value, expected):
@@ -55,13 +56,16 @@ def build(request):
     independent review, admit a source, establish feasibility or prove a winner.
     """
     required = {"origin", "scope", "as_of", "focus", "findings"}
-    if not isinstance(request, dict) or not required <= set(request) <= required | {"supplemental", "priority_policy"}:
+    if not isinstance(request, dict) or not required <= set(request) <= required | {"supplemental", "priority_policy", "conflict_policy"}:
         raise ValueError("unexpected or missing fields")
     if request["origin"] not in ORIGINS:
         raise ValueError("explicit supplied opportunity or labeled fixture required")
     policy = request.get("priority_policy", "DECLARED_ONLY")
     if not isinstance(policy, str) or policy not in PRIORITY_POLICIES:
         raise ValueError("explicit supported scheduling priority policy required")
+    conflict_policy = request.get("conflict_policy", "RECHECK_ALL_ALTERNATIVES")
+    if not isinstance(conflict_policy, str) or conflict_policy not in CONFLICT_POLICIES:
+        raise ValueError("explicit supported conflict research policy required")
     now = _time(request["as_of"])
     packet = research_packet(request["scope"])
     focus = request["focus"]
@@ -181,6 +185,7 @@ def build(request):
     next_tasks.sort(key=lambda task: order[task.get("priority", "MATERIAL")])
     return {
         **({"priority_policy": policy} if "priority_policy" in request else {}),
+        **({"conflict_policy": conflict_policy} if "conflict_policy" in request else {}),
         "protocol": "goal5_execution_workbench_v1",
         "origin": request["origin"], "scope": packet["scope"],
         "scope_fingerprint": packet["scope_fingerprint"], "as_of": request["as_of"],

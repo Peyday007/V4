@@ -8,9 +8,9 @@ from collections import defaultdict
 from copy import deepcopy
 from threading import Lock
 
-from execution_intelligence import _fingerprint, NOT_AUTHORIZED
+from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave
+from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave, _RETAINED_SUMMARY
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
@@ -21,17 +21,51 @@ _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage}
 
 
+def _exact_local_conflict(task, active, now):
+    """Recognize only adverse findings attributable to active exact reviews.
+
+    Reuse is scheduling only. The complete conflict, adverse notes, uncovered
+    alternatives and independent-review requirement remain in the workbench.
+    A broad/unattributed finding or an unresolved status is not localized.
+    """
+    rows=defaultdict(list)
+    for alt in task["alternatives"]:
+        for n in active[task["task_id"],alt]:rows[n["review_id"]].append(n)
+    conflicts=[]
+    for f in task["source_context"]:
+        if _time(f["valid_until"])<=now:continue
+        if f["status"]=="UNRESOLVED":return False
+        if f["status"]!="CONFLICT":continue
+        ids=f["source_ids"]
+        if (f["summary"]!=_RETAINED_SUMMARY or not ids or not set(ids)<=rows.keys()
+                or not any(n["classification"]=="CONTRADICTS" for i in ids for n in rows[i])):
+            return False
+        # A retained finding is bound to the earliest cutoff of its notes.
+        # If the same review ID was captured in multiple waves, require an
+        # exact eligible cutoff combination rather than infer provenance.
+        cutoff=_time(f["valid_until"])
+        if (not all(any(_time(n["recheck_by"])>=cutoff for n in rows[i]) for i in ids)
+                or not any(_time(n["recheck_by"])==cutoff for i in ids for n in rows[i])):
+            return False
+        conflicts.append(f)
+    return bool(conflicts)
+
+
 def _covered_associations(merged, current, *, changed_urls=()):
     if not merged:return []
     active=defaultdict(list)
     for h in merged["history"]:
         if h["status"]=="ACTIVE":
             for n in h["review"]["reviewed"]:
-                active[n["task_id"],n["alternative"]].append(n)
+                active[n["task_id"],n["alternative"]].append({**n,"recheck_by":h["recheck_by"]})
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
     result=[]
     for t in current["next_tasks"]:
-        if t["route"]=="RESOLVE_CONFLICT":continue
+        if t["route"]=="RESOLVE_CONFLICT":
+            if (current.get("conflict_policy")!="FOCUS_EXACT_RETAINED_CONFLICT"
+                    or not t["alternatives"]
+                    or not _exact_local_conflict(t,active,_time(current["as_of"]))):
+                continue
         for a in t["alternatives"] or [None]:
             key=(t["task_id"],a)
             rows=active[key]
