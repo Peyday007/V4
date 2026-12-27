@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import build, _fields
-from execution_workbench_decisions import criterion_task, _challenge, _pending_recovery_from_challenge
+from execution_workbench_decisions import criterion_task, _challenge, _attached_pending_recovery
 from execution_workbench_priority_value import _prioritize, _policy_constraints
 from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
 from execution_workbench_retention import _validate_history, _project_history
@@ -25,16 +25,7 @@ def _prepare_priority(request,validated,task_id,criteria,mappings,measures,obser
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     priority=_prioritize(_compare(decision,measures,observations),policy)
     return _materialize_priority(request,validated,task_id,priority,
-        pending_recovery=_attached_pending_recovery(request,validated,merged,decision))
-
-
-def _attached_pending_recovery(request,validated,merged,decision):
-    if not any(c.get("pending_source_context") for c in decision["cells"]):return None
-    recovery=_pending_recovery_from_challenge(request,validated,merged,decision,cell_ids=None,max_batches=36)
-    return dict(receipt={k:v for k,v in recovery.items() if k!="decision_challenge"},
-                decision_challenge_location="priority.numeric_comparison.decision_challenge",
-                dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES",
-                max_batches=36)
+        pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
 
 
 def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None):
@@ -95,7 +86,7 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
         status="OBSERVATION_CAPACITY_DEFERRED"
     else:
         preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy),
-            pending_recovery=_attached_pending_recovery(request,validated,merged,decision))
+            pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
         status="UNTRUSTED_PRIORITY_PREPARED"
     # The full comparison resides in preparation.priority.numeric_comparison.
     # Keep the exact original extraction fingerprint and all other fields

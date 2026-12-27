@@ -8,7 +8,7 @@ import json
 import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids,_text
 from execution_workbench import _fields,build
-from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments, _merge_parent_assessments
+from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments, _merge_parent_assessments, _attached_pending_recovery
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_automation import MANDATORY
 
@@ -109,7 +109,8 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"]}
     ids={name:by_key[k]["task_id"] for name,k in links.items()}
-    decision=_challenge(current,validated,parent["task_id"],criteria,mappings)
+    merged=_project_history(current,validated) if validated[0] else None
+    decision=_challenge(current,validated,parent["task_id"],criteria,mappings,retained=merged)
     routes=[];public=[]
     for cell in decision["cells"]:
         name=cell["criterion"]["key"];a=cell["alternative"];tid=ids.get(name)
@@ -118,6 +119,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
         elif kinds[a] not in ("PROVIDER","HYBRID"):
             route="LOCAL_SPEC_OR_ACTUAL_RECEIPT_REQUIRED"
         elif name in capacity:route="SUPPLEMENTAL_CAPACITY_DEFERRED"
+        elif cell.get("pending_source_context"):route="RECOVER_PENDING_SOURCE_CONTEXT"
         elif unmapped:route="MAP_RETAINED_CONTEXT"
         elif cell.get("unmapped_parent_counterevidence_ids"):route="MAP_RETAINED_PARENT_COUNTEREVIDENCE"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":route="PUBLIC_CONTEXT_NEEDED"
@@ -125,6 +127,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
         else:route="RESOLVE_CONTEXT_CONFLICT_OR_SCOPE"
         row=dict(criterion=name,alternative=a,task_id=tid,cell_id=cell["cell_id"],route=route,
                  unmapped_child_review_ids=unmapped,actual_proof="NOT_ESTABLISHED",resolved=False,nondeferrable=name in ("provider_terms","actual_permission"))
+        if cell.get("pending_source_context"):row["pending_source_recovery_required"]=True
         if cell.get("unmapped_parent_counterevidence_ids"):
             row["unmapped_parent_counterevidence_ids"]=cell["unmapped_parent_counterevidence_ids"]
         routes.append(row)
@@ -141,6 +144,9 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
         automation_action=action,rehearsal_requirements={k:p[k] for k in PROFILE_FIELDS if k!="additional_gates"},
         selected_alternative=None,best_proven=False,actual_outcomes_authenticated=False,execution_authorized=False,
         authority=NOT_AUTHORIZED)
+    recovery=_attached_pending_recovery(current,validated,merged,decision,
+        location="decision_challenge",dispatch_input="CHOICE_REQUEST_AND_ORIGINAL_WAVES")
+    if recovery is not None:out["pending_recovery"]=recovery
     return dict(out,tool_choice_fingerprint=_fingerprint(out))
 
 

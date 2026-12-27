@@ -1,0 +1,116 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture assigned equipment",
+      "mode": "captured_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture assigned equipment",
+      "mode": "captured_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture recurring document handling",
+      "mode": "captured_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture recurring document handling",
+      "mode": "captured_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "captured_parent",
+      "pending_cells": 11,
+      "public_recovery_cells": 5,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    },
+    {
+      "actual_gates_preserved": true,
+      "exact_recovery": true,
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "captured_child",
+      "pending_cells": 1,
+      "public_recovery_cells": 1,
+      "source_reads": 0
+    }
+  ],
+  "count": 12,
+  "execution_authorized": false,
+  "protocol": "goal5_tool_pending_recovery_replay_v1"
+}

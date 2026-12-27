@@ -372,6 +372,14 @@ def _pending_recovery_from_challenge(request,validated,merged,packet,*,cell_ids,
     return dict(out,pending_recovery_fingerprint=_fingerprint(out))
 
 
+def _attached_pending_recovery(request,validated,merged,decision,*,location,dispatch_input):
+    """Attach the shared exact receipt without copying its full challenge."""
+    if not any(c.get("pending_source_context") for c in decision["cells"]):return None
+    recovery=_pending_recovery_from_challenge(request,validated,merged,decision,cell_ids=None,max_batches=36)
+    return dict(receipt={k:v for k,v in recovery.items() if k!="decision_challenge"},
+                decision_challenge_location=location,dispatch_input=dispatch_input,max_batches=36)
+
+
 def start_pending_decision_fresh_round(request,waves,task_id,criteria,mappings,*,cell_ids,max_batches,
                                        expected_recovery_fingerprint,fresh_work_fingerprints,options,
                                        source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
