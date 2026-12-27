@@ -1,0 +1,84 @@
+{
+  "protocol": "goal2_delivery_role_clock_release_receipt_v1",
+  "time_utc": "2026-12-27 19:00:10 UTC",
+  "prior_goal2_head": "9fa97c1b20efb372540841136c67e788bf476bc5",
+  "prior_tree": "04855db1d84abc6fe75831836f2969e9b5d38de0",
+  "prior_checkpoint_blob": "4d9aa5b88fa7c7ad12090dc87e25e9f235b84f37",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal4_head": "0dcbc09fac7d9665aa9a8e4df78eb455dd8b350f",
+  "v5_canonical": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "latest_deploy_run": 52151745400,
+  "latest_deploy_read": "in_progress",
+  "latest_postgres_run": 52151696913,
+  "latest_postgres_conclusion": "success",
+  "native_inventory_note": "Prior original round HARVESTED, 6 stored/0 accepted, REDO; no verified distinct successor or qualified packet. Supervisor owns allocator and standing observation.",
+  "failure_register": {
+    "cause": "Separate fulfillment and clearance bounds were checked against a later commitment or ignored in payer route, allowing compensating delays to pass while end-to-end collection time remained in scope.",
+    "controlled_case": "Same exact receipt-backed controlled freight cohort and price as parent; booking Dec 2, commitment and acceptance Dec 3 (modeled same-day), clearance Dec 3 (expected no later than next day). All 10 role lines matched; parent whole challenge input ready, request/task emitted, execution false. All three payer-route diagnostic variants also failed stage-specific holds.",
+    "actual_negative": "Captured Instantly aggregate SHA256 b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45, 1294 sends, 19 bounced, 13 replies, 448 campaign leads; exact bytes do not establish transaction chronology.",
+    "regression": "test_delivery_role_clock.py",
+    "before": "3 test methods, 4 subcase failures, actual negative passes",
+    "after": "31/31 focused; 969/969 full, zero skips, failures or errors; payer alternatives still diagnostic-only; no request/task/selected plan/authority on controlled discrepancy.",
+    "status": "fixed in isolated proposed delta, not deployed",
+    "next": "Consume authenticated qualified packet and original receipts for actual whole-plan challenge when available; otherwise next material scope/reconciliation defect with specific failing case."
+  },
+  "test_receipts": {
+    "red_sha256": "f4f532425f9e2f2e9cfae79dc449421eb0a853cc306af55666b424e69a52e05c",
+    "focused": {
+      "count": 31,
+      "seconds": 4.109,
+      "sha256": "ef69d5622b13a859876fdd217917ac9f65a5d414d0949391ea6a770dce72f34b"
+    },
+    "full": {
+      "count": 969,
+      "seconds": 117.769,
+      "sha256": "34c6693276a78f52f31000a375aadd4a84e04f20a05cc786299e446c8ff4f60c",
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "real_ledger_env": "D9, native, E2 illustrative archive"
+    },
+    "compile": "PASS",
+    "whitespace": "PASS"
+  },
+  "source_data_projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "8273039e4df1eaffa111c5533ca68178158a573e4c592aa72689c7398d2006cf",
+    "release_paths": 127,
+    "source_data_files": 210
+  },
+  "projection_sha256": "ce740fa0b64d35872edaed2310ccd3e0dd04a05090c510d780ddf79123098ed6",
+  "blobs": {
+    "acquisition_cohort.py": "2e4d99905661ab83f0d41c4cc6fc51236beb7ba9",
+    "test_delivery_role_clock.py": "82dd2104dec46c9224dab9d9728c0aa52c7fed86",
+    "goal2_delivery_role_clock_release_addendum.json": "fdce2110ae026eef92841b6a1c513af95724ba81",
+    "goal2_delivery_role_clock_release_replay.py": "be792bd8319a86e0d10ff8b40e53cd1e1eb6033d"
+  },
+  "independent_review": false,
+  "release": false,
+  "execution_authorized": false,
+  "goal2_status": "NOT_PROVEN",
+  "remaining": [
+    "real authenticated GB2 candidate and actual objective evidence",
+    "original transaction/demand/acquisition/fulfillment/settlement receipts",
+    "independent whole-plan review across actual objectives",
+    "stale approvals invalidation on actual revisions",
+    "governed integration"
+  ]
+}

@@ -870,6 +870,22 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             checks.append(dict(transaction_id=key[1],period_id=key[2],anchor=a,stage=b,bound_days=bound,observed_days=delta,discrepancy=not 0<=delta<=bound))
         def order(g,a,b):
             if a in g and b in g and day(g[b]['on'])<day(g[a]['on']):issues.append('CHRONOLOGY:'+a+'>'+b)
+        def explicit_delivery_clocks(key,g,clearance_role):
+            delivery=terms.get('delivery_contract')
+            if delivery is None:return False
+            if (not isinstance(delivery,dict) or terms.get('customer_prepay') is not False
+                or delivery.get('scope')!='CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO'):
+                raise ValueError('unmapped explicit delivery contract')
+            acceptance=delivery['acceptance_lag_days'];clearance=delivery['post_acceptance_clearance_days']
+            if any(type(n) is not int or not 0<=n<=3660 for n in (acceptance,clearance)) or acceptance+clearance!=collection:
+                raise ValueError('invalid explicit delivery clock')
+            # The cash-backed model commits at booking and models acceptance
+            # from that day, not from a later actual commitment. A faster
+            # clearance cannot compensate for a missed fulfillment deadline.
+            clock(key,g,'SUPPLIER_COMMITMENT','ACCEPTANCE',acceptance)
+            clock(key,g,'ACCEPTANCE',clearance_role,clearance)
+            clock(key,g,'BOOKING','ACCEPTANCE',acceptance)
+            return True
         for key,g in sorted(groups.items()):
             # Paid orders do not prove booking or cleared unrestricted cash.
             if 'PAID_ORDER' not in g:missing.append(dict(transaction_id=key[1],stage='PAID_ORDER'))
@@ -891,17 +907,16 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                 if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
                     return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
                 if 'SALE_CLEARANCE' in g or 'CANCELLATION' not in g:clock(key,g,'BOOKING','SALE_CLEARANCE',collection)
-                delivery=terms.get('delivery_contract')
-                if delivery and terms.get('customer_prepay') is False:
-                    clock(key,g,'SUPPLIER_COMMITMENT','ACCEPTANCE',delivery['acceptance_lag_days'])
-                    clock(key,g,'ACCEPTANCE','SALE_CLEARANCE',delivery['post_acceptance_clearance_days'])
-                elif terms.get('customer_prepay') is False:order(g,'ACCEPTANCE','SALE_CLEARANCE')
+                if not explicit_delivery_clocks(key,g,'SALE_CLEARANCE') and terms.get('customer_prepay') is False:
+                    order(g,'ACCEPTANCE','SALE_CLEARANCE')
             elif mode=='payer_route_one_off':
                 route=terms.get('payer_route_contract.route')
                 if 'SALE_CLEARANCE' in g or 'RESTRICTED_DEPOSIT' in g or 'BATCH_PAYOUT' in g:
                     return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
                 if route not in ('COORDINATOR_ADVANCES_REIMBURSED','BUYER_PAYS_VENDOR_DIRECT','COORDINATOR_BEAR_UNREIMBURSED'):raise ValueError('missing payer route')
-                clock(key,g,'BOOKING','FEE_CLEARANCE',collection);order(g,'ACCEPTANCE','FEE_CLEARANCE')
+                clock(key,g,'BOOKING','FEE_CLEARANCE',collection)
+                if not explicit_delivery_clocks(key,g,'FEE_CLEARANCE'):
+                    order(g,'ACCEPTANCE','FEE_CLEARANCE')
                 if route=='COORDINATOR_ADVANCES_REIMBURSED':
                     clock(key,g,'BOOKING','PRINCIPAL_REIMBURSEMENT',terms['payer_route_contract.reimbursement_lag_days'])
                     order(g,'VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT')
