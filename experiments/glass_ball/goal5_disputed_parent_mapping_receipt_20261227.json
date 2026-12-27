@@ -1,0 +1,37 @@
+{
+  "actual_performance_authenticated": false,
+  "changed_blobs": {
+    "execution_workbench_decisions.py": "a73a554188b1812681e6dce0cc194bcd43c54e94",
+    "test_execution_workbench_disputed_parent_mapping.py": "eb7bd83837968f7456e62c873304da291d3c2d28"
+  },
+  "claim": 8128250009,
+  "execution_authorized": false,
+  "fixture_only": true,
+  "focused_tests": 2,
+  "independent_other_alternative_cells_preserved": 4,
+  "independent_review": {
+    "additional_controls": [
+      "distinct task",
+      "distinct alternative",
+      "different review IDs for exact proposition",
+      "pending original",
+      "numeric hold",
+      "granular exact dispositions"
+    ],
+    "blocking_defect_found": false,
+    "focused_tests": 8
+  },
+  "limitation": "Exact scope disputes in active retained task-bound propositions require independent criterion adjudication; counterevidence means review work, not an adverse substantive finding. No new eligibility/selection or authority. No actual human minutes or verified commercial accuracy.",
+  "logs": {
+    "disputed-parent-mapping-focused.log": "3d38282c751732c9af3f486d091e6fa34e0ebb84d1c7f998396144e5ec25a4f7",
+    "disputed-parent-mapping-parent-red.log": "f75ad546e83c1e4941a171879cbd42255600358f92595dd584c0d01198fbbb57",
+    "disputed-parent-mapping-regression.log": "87af864e7ca19f370f2cfd866558a3576a939d3e48ca680eda145d762c7cbdee"
+  },
+  "mechanisms": 4,
+  "new_false_ready_cells": 0,
+  "nonconflicting_controls": 2,
+  "parent": "6e513a80441a0661258eac1edc371645a7bb1035",
+  "parent_decision_blob": "d12f3a6cddcd5caf13c5eccb7960091576f77184",
+  "parent_false_ready_cells": 4,
+  "reconstructed_regression_tests": 222
+}

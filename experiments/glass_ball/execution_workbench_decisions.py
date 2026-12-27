@@ -6,7 +6,7 @@ winner, market claim, plan selection or live action is produced.
 """
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
 from execution_workbench import _fields, build
-from execution_workbench_retention import _validate_history, _project_history
+from execution_workbench_retention import _validate_history, _project_history, _exact_scope_disputes
 
 SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
 
@@ -86,7 +86,8 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             children[key]=by_key[spec["key"]]
     eligible_tasks={task_id,*(t["task_id"] for t in children.values())}
     known, active = {}, {}
-    counterevidence = []
+    active_notes=[]
+    active_by_task={}
     for entry in retained["history"]:
         for note in entry["review"]["reviewed"]:
             if note["task_id"] not in eligible_tasks:
@@ -95,8 +96,19 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             known.setdefault(rid, []).append(note)
             if entry["status"] == "ACTIVE":
                 active.setdefault(rid, {})[_fingerprint(note)] = note
-                if note["classification"] in ("CONTRADICTS", "PARTIAL", "UNKNOWN"):
-                    counterevidence.append(note)
+                active_notes.append(note)
+                active_by_task.setdefault(note["task_id"],[]).append(note)
+    # A disputed exact proposition is evidence requiring scope adjudication,
+    # not an adverse substantive fact. Preserve both original verdict versions
+    # even if a different supporting review was mapped to this criterion.
+    scope_fields=("task_id","alternative","url","text_sha256","quote","claim","decision_effect")
+    scope_disputes=[dict(task_id=tid,**d) for tid,notes in active_by_task.items()
+                    for d in _exact_scope_disputes(notes)]
+    disputed_keys={tuple(d[k] for k in scope_fields) for d in scope_disputes}
+    counterevidence=[n for n in active_notes
+        if n["classification"] in ("CONTRADICTS","PARTIAL","UNKNOWN")
+        or (n["classification"] in ("SUPPORTS_CONTEXT","OUT_OF_SCOPE")
+            and tuple(n[k] for k in scope_fields) in disputed_keys)]
     if not isinstance(mappings, list) or len(mappings) > len(defined) * len(task["alternatives"]):
         raise ValueError("bounded explicit criterion-to-alternative mappings")
     assigned = {}
@@ -198,6 +210,8 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             "independent_review_authenticated": False, "selected_alternative": None,
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
  
+    if scope_disputes:
+        out["active_scope_disputes"]=scope_disputes
     # One retained source review may need many distinct scope assessments.
     # Reference exact original counterevidence positions rather than copying
     # its quote/body into every criterion's work item.
