@@ -1,162 +1,105 @@
 diff --git a/experiments/glass_ball/commercial_screen.py b/experiments/glass_ball/commercial_screen.py
+index d73318a9103ae6a92306a9f6ee0f5cfb7f11d8b9..9fc2d81576afe9abfb4dba5beda8416aca59fd87 100644
 --- a/experiments/glass_ball/commercial_screen.py
 +++ b/experiments/glass_ball/commercial_screen.py
-@@ -6,6 +6,7 @@
- are leads for review, never a PASS, REJECT or proof of inapplicability.
- """
- import re
-+from functools import lru_cache
- 
- REVISION = 'commercial-dimensions-v2'
- DIMENSIONS = (
-@@ -107,7 +108,17 @@
-     return False
+@@ -152,13 +152,27 @@
+             'all_other_dimensions': 'UNKNOWN; not rejected or waived'}
  
  
-+def _lexical_labels(text):
-+    # This is purely lexical; source identity, explicit tags, and candidate
-+    # scope stay outside this result even when the literal text is identical.
-+    return frozenset(k for k, pattern in _MATCH.items() if pattern.search(text))
++@lru_cache(maxsize=4096)
++def _inventory_lexical(revision, patterns, text):
++    # Only immutable exact literal-text match results are reusable. The
++    # revision and the complete compiled rule table are part of the key.
++    return frozenset(k for k, pattern in patterns if pattern.search(text))
 +
 +
- def assessment(candidate, dossiers=()):
-+    return _assessment(candidate, dossiers, _lexical_labels)
-+
-+
-+def _assessment(candidate, dossiers, lexical_labels):
-     """Pure bounded indexing over retained rows, no network or reasoning call.
-     A quote pointer may be irrelevant, hypothetical or wrong-scope: review it.
-     Do not infer a PASS, applicability or a negative finding from its existence.
-@@ -117,7 +128,7 @@
-     for f in found.values():
-         text = ' '.join(str(f.get(k) or '') for k in ('what','quote','scope'))
-         labels = set(valid_tags(f.get('commercial_dimensions'))) | set(_SUPPORT.get(f.get('supports'), ()))
--        labels.update(k for k, pattern in _MATCH.items() if pattern.search(text))
-+        labels.update(lexical_labels(text))
-         for k in labels:
-             pointers[k].append(f['id'])
-     latest = dossiers[-1] if dossiers else {}
-@@ -143,7 +154,12 @@
- 
  def inventory(book):
      # This happens before the priced and prior-verdict scheduling gates.
--    return {name: assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]))
-+    # Repeated literal public-reference text occurs across retained candidates.
-+    # Memoize only lexical matches within THIS inventory; never cache a
-+    # finding ID, asserted tags, source admission or candidate assessment.
-+    # Bounded eviction just repeats the pure scan, never loses a pointer.
-+    lexical_labels = lru_cache(maxsize=4096)(_lexical_labels)
-+    return {name: _assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]), lexical_labels)
+-    # Repeated literal public-reference text occurs across retained candidates.
+-    # Memoize only lexical matches within THIS inventory; never cache a
+-    # finding ID, asserted tags, source admission or candidate assessment.
+-    # Bounded eviction just repeats the pure scan, never loses a pointer.
+-    lexical_labels = lru_cache(maxsize=4096)(_lexical_labels)
++    # The same retained literal text recurs on successive selections. Share
++    # only bounded lexical results in this process, explicitly bypass long
++    # text and nonstandard/mocked pattern implementations. Identity, tags,
++    # source admission, scopes and latest candidate facts are read every call.
++    patterns = tuple(_MATCH.items())
++    revision = REVISION
++    fallback = lru_cache(maxsize=4096)(_lexical_labels)
++    standard = all(isinstance(pattern, re.Pattern) for _, pattern in patterns)
++    def lexical_labels(text):
++        if standard and len(text) <= 4096:
++            return _inventory_lexical(revision, patterns, text)
++        return fallback(text)
+     return {name: _assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]), lexical_labels)
              for name,c in book.get('candidates',{}).items()}
  
- # Material decision questions, in priority order. The broad mechanism cues
-@@ -186,7 +202,7 @@
- def _text(*values):
-     return ' '.join(str(v or '').replace('_',' ') for v in values)
- 
--def attention_signals(candidate, dossiers):
-+def _signal_components(candidate, dossiers):
-     latest=dossiers[-1] if dossiers else {}
-     frame=latest.get('frame') or {}
-     model=latest.get('model') or {}
-@@ -195,15 +211,19 @@
-     doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
-                 model.get('decisive_gap'),model.get('strongest_objection'),model.get('blocker'))
-     explicit={key for key,(pattern,_,_) in _QUERY_SPEC.items() if pattern.search(doubt)}
--    attention=explicit | {k for pattern,keys in _CONTEXT if re.search(pattern,structure+' '+doubt,re.I) for k in keys}
-     # Do not confuse generic sector mentions with a fatal constraint. An actual
-     # named marketplace or program, or a restricted product, earns a role probe.
-     platform = bool(re.search(r'marketplace|affiliate|white.label|resell',structure,re.I) or
-                     re.search(r'\(online[^)]*platform|\b[\w-]+\.com\b',str(frame.get('business') or ''),re.I))
-     restricted = bool(re.search(r'proprietary|exclusive supplier|authorized dealer|franchise',structure,re.I))
--    if platform: attention.add('platform_permissions')
--    if restricted: attention.add('supplier_access')
--    return attention, explicit | ({'platform_permissions'} if platform else set()) | ({'supplier_access'} if restricted else set())
-+    actionable = explicit | ({'platform_permissions'} if platform else set()) | ({'supplier_access'} if restricted else set())
-+    return structure,doubt,explicit,actionable
+diff --git a/experiments/glass_ball/test_goal4_lexical_inventory_cache.py b/experiments/glass_ball/test_goal4_lexical_inventory_cache.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2570af2d91bae20d4293653097b742ab658fa33
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_lexical_inventory_cache.py
+@@ -0,0 +1,62 @@
++"""Exact bounded lexical cache only, never candidate or evidence identity."""
++import re
++import unittest
++from unittest.mock import patch
++import commercial_screen as cs
 +
++def book(quote='Actual paid orders and supplier delivery schedule.'):
++    row={'url':'https://example.invalid/controlled','quote':quote,'scope':'one transaction'}
++    return {'candidates':{'a':{'value':'one service'},'b':{'value':'other service'}},
++            'dossiers':{'a':[{'findings':[dict(row,id='first',commercial_dimensions=['liability'])]}],
++                        'b':[{'findings':[dict(row,id='second',commercial_dimensions=['capacity'])]}]}}
 +
-+def attention_signals(candidate, dossiers):
-+    structure,doubt,_,actionable=_signal_components(candidate,dossiers)
-+    attention=actionable | {k for pattern,keys in _CONTEXT if re.search(pattern,structure+' '+doubt,re.I) for k in keys}
-+    return attention, actionable
- 
- def priority_probe(candidate, dossiers, done):
-     """One targeted material question per visit, before ordinary arithmetic.
-@@ -213,13 +233,12 @@
-     """
-     latest=dossiers[-1] if dossiers else {}
-     frame=latest.get('frame') or {}
--    _, actionable=attention_signals(candidate,dossiers)
-+    # Full broad contextual attention is only needed by the complete
-+    # inventory. The scheduler consumes actionable + explicit signals only.
-+    _,_,explicit,actionable=_signal_components(candidate,dossiers)
-     found=None
-     # Retained exact leads should be read and challenged; a new search is only
-     # warranted where the recorded doubt remains explicit.
--    doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
--                (latest.get('model') or {}).get('decisive_gap'),(latest.get('model') or {}).get('strongest_objection'),
--                (latest.get('model') or {}).get('blocker'))
-     # For actual platform terms, carry the named business from the frame
-     # rather than just a generic candidate key (e.g. ShareGrid, MovingHelp).
-     base=candidate.get('test_terms') or candidate.get('name') or frame.get('business')
-@@ -230,7 +249,7 @@
-     order=list(_QUERY_SPEC)
-     # A specific unresolved supplier-access question can disprove the entire
-     # mechanism before searching generic licensing costs.
--    if 'supplier_access' in actionable and _QUERY_SPEC['supplier_access'][0].search(doubt):
-+    if 'supplier_access' in explicit:
-         order.remove('supplier_access'); order.insert(1,'supplier_access')
-     for dim in order:
-         _,suffix,question=_QUERY_SPEC[dim]
-@@ -240,7 +259,7 @@
-         # of any retained pointer. Only context-only actionable dimensions
-         # need a pointer-existence check. Do not rescan all twenty dimensions
-         # or recompute the inventory; retain the identical deduplication.
--        if not _QUERY_SPEC[dim][0].search(doubt):
-+        if dim not in explicit:
-             if found is None:
-                 found=_retained_findings(dossiers)
-             if _has_retained_lead(found,dim):
-diff --git a/experiments/glass_ball/test_commercial_screen.py b/experiments/glass_ball/test_commercial_screen.py
---- a/experiments/glass_ball/test_commercial_screen.py
-+++ b/experiments/glass_ball/test_commercial_screen.py
-@@ -35,6 +35,38 @@
-                              'dimension_platform_permissions')
-             self.assertIsNone(cs.priority_probe(c,[{'findings':[ptr],'rounds':[{'searches':[q]}]}],set()))
- 
-+    def test_inventory_reuses_only_exact_lexical_text_not_identity_or_tags(self):
-+        from unittest.mock import patch,Mock
-+        shared={'url':'https://example.com/terms','quote':'Actual paid orders and a supplier delivery schedule.','scope':'Exact text'}
-+        a=dict(shared,id='a',commercial_dimensions=['liability'])
-+        b=dict(shared,id='b',commercial_dimensions=['capacity'])
-+        data=book({'one':{'value':'service'},'two':{'value':'service'}},
-+                  {'one':[{'findings':[a]}],'two':[{'findings':[b]}]})['investigations']
-+        wrapped={k:Mock(wraps=v) for k,v in cs._MATCH.items()}
-+        with patch.object(cs,'_MATCH',wrapped):
-+            inventory=cs.inventory(data)
-+            self.assertEqual(sum(v.search.call_count for v in wrapped.values()),len(cs.KEYS))
-+            self.assertEqual(inventory['one']['dimensions']['paid_demand']['finding_ids'],['a'])
-+            self.assertEqual(inventory['two']['dimensions']['paid_demand']['finding_ids'],['b'])
-+            self.assertEqual(inventory['one']['dimensions']['liability']['finding_ids'],['a'])
-+            self.assertEqual(inventory['two']['dimensions']['liability']['finding_ids'],[])
-+            self.assertEqual(inventory['two']['dimensions']['capacity']['finding_ids'],['b'])
-+            b['quote']='Unrelated text.'
-+            revised=cs.inventory(data)
-+            self.assertEqual(revised['two']['dimensions']['paid_demand']['finding_ids'],[])
-+            self.assertEqual(revised['one']['dimensions']['paid_demand']['finding_ids'],['a'])
-+            self.assertEqual(sum(v.search.call_count for v in wrapped.values()),3*len(cs.KEYS))
++class LexicalCache(unittest.TestCase):
++    def test_reuse_across_inventory_not_candidate_or_tags(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        first=cs.inventory(b)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,1)
++        b['dossiers']['a'][0]['findings'][0]['id']='updated'
++        b['dossiers']['a'][0]['findings'][0]['commercial_dimensions']=['refunds_disputes']
++        second=cs.inventory(b)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,1)
++        self.assertEqual(second,{n:cs.assessment(dict(c,name=n),b['dossiers'][n]) for n,c in b['candidates'].items()})
++        self.assertEqual(first['a']['dimensions']['paid_demand']['finding_ids'],['first'])
++        self.assertEqual(second['a']['dimensions']['paid_demand']['finding_ids'],['updated'])
++        self.assertEqual(second['b']['dimensions']['paid_demand']['finding_ids'],['second'])
 +
-+    def test_probe_only_needs_actionable_signals_not_full_attention(self):
-+        from unittest.mock import patch
-+        candidate={'name':'platform_service','value':'marketplace','biggest_doubt':'supplier authorization'}
-+        attention,actionable=cs.attention_signals(candidate,[])
-+        self.assertIn('platform_reliability',attention)
-+        self.assertNotIn('platform_reliability',actionable)
-+        original=cs.priority_probe(candidate,[],set())
-+        with patch.object(cs,'attention_signals',side_effect=AssertionError('unneeded full context')):
-+            self.assertEqual(cs.priority_probe(candidate,[],set()),original)
++    def test_exact_text_and_pattern_table_and_revision_invalidate(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        self.assertTrue(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++        b['dossiers']['a'][0]['findings'][0]['quote']='Unrelated receipt'
++        self.assertFalse(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,2)
++        with patch.object(cs,'REVISION','controlled-next-revision'):
++            self.assertEqual(cs.inventory(b)['a']['revision'],'controlled-next-revision')
++            self.assertEqual(cs._inventory_lexical.cache_info().misses,4)
++            with patch.dict(cs._MATCH,{'paid_demand':re.compile('Unrelated')}):
++                self.assertTrue(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
++                self.assertEqual(cs._inventory_lexical.cache_info().misses,6)
++        self.assertFalse(cs.inventory(b)['a']['dimensions']['paid_demand']['finding_count'])
 +
-     def test_complete_inventory_includes_even_unpriced_and_historical_rejection(self):
-         candidates={'unpriced':{'business':'Unverified idea'},
-                     'historical':{'origin':'existing_ledger','payer':'buyer','value':'service'}}
++    def test_oversized_text_not_retained_but_exact_result(self):
++        cs._inventory_lexical.cache_clear()
++        b=book('Actual paid orders '+ 'x'*10000)
++        expected={n:cs.assessment(dict(c,name=n),b['dossiers'][n]) for n,c in b['candidates'].items()}
++        self.assertEqual(cs.inventory(b),expected)
++        self.assertEqual(cs._inventory_lexical.cache_info().currsize,0)
++        self.assertLessEqual(cs._inventory_lexical.cache_info().maxsize,4096)
++
++    def test_eviction_never_suppresses_a_pointer(self):
++        cs._inventory_lexical.cache_clear()
++        b=book()
++        baseline=cs.inventory(b)
++        patterns=tuple(cs._MATCH.items())
++        for i in range(4097):
++            cs._inventory_lexical(cs.REVISION,patterns,f'controlled unique text {i}')
++        self.assertEqual(cs._inventory_lexical.cache_info().currsize,4096)
++        self.assertEqual(cs.inventory(b),baseline)
++        self.assertEqual(cs._inventory_lexical.cache_info().misses,4099)
++
++if __name__=='__main__':unittest.main()
