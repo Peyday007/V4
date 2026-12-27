@@ -2289,6 +2289,27 @@ def read_recovery_manifest(path):
         return {}
 
 
+def decode_receipt_recovery_rows(rows,required,remaining):
+    """Shared bounded coordinator-local receipt byte decoding; no IO."""
+    if not isinstance(rows,list) or len(rows)>len(required):
+        raise ValueError("unexpected recovery rows")
+    seen=set();docs=[];total=0
+    for row in rows:
+        if (not isinstance(row,dict) or set(row)!={"id","sha256","data_base64"}
+                or not all(isinstance(row[k],str) for k in row)):
+            raise ValueError("malformed receipt recovery row")
+        addr=(row["id"],row["sha256"]);encoded=row["data_base64"]
+        if addr not in required or addr in seen or len(encoded)>4*((32*1024*1024+2)//3):
+            raise ValueError("unknown, duplicate or excessive receipt")
+        raw=base64.b64decode(encoded,validate=True)
+        if not raw or len(raw)>32*1024*1024:
+            raise ValueError("invalid receipt bytes")
+        total+=len(raw)
+        if total>remaining:raise ValueError("aggregate recovery exceeds byte bound")
+        seen.add(addr);docs.append(dict(id=addr[0],sha256=addr[1],data=raw))
+    return docs,total
+
+
 def apply_current_receipt_recovery(routes, manifest):
     """Bind the complete supplied set to fresh internally generated routes.
 
@@ -2315,22 +2336,8 @@ def apply_current_receipt_recovery(routes, manifest):
                 or entry['response_fingerprint']!=receipt['response_fingerprint']):
                 return invalid,{}
             required={(row['id'],row['sha256']) for row in route['external_receipt_requirements']}
-            if len(entry['receipts'])>len(required):return invalid,{}
-            seen=set();docs=[]
-            for row in entry['receipts']:
-                if (not isinstance(row,dict) or set(row)!={'id','sha256','data_base64'}
-                    or not all(isinstance(row[k],str) for k in row)):
-                    return invalid,{}
-                addr=(row['id'],row['sha256'])
-                encoded=row['data_base64']
-                if addr not in required or addr in seen or len(encoded)>4*((32*1024*1024+2)//3):
-                    return invalid,{}
-                raw=base64.b64decode(encoded,validate=True)
-                if not raw or len(raw)>32*1024*1024:return invalid,{}
-                total+=len(raw)
-                if total>RECOVERY_TOTAL_BYTES:return invalid,{}
-                seen.add(addr);docs.append(dict(id=addr[0],sha256=addr[1],data=raw))
-            supplied[key]=docs
+            docs,size=decode_receipt_recovery_rows(entry['receipts'],required,RECOVERY_TOTAL_BYTES-total)
+            total+=size;supplied[key]=docs
         bindings={key:bind_plan_review_receipt_bytes(*routes[key],docs) for key,docs in supplied.items()}
         if any(b['status'] in ('HOLD_INVALID_CURRENT_REVIEW_BINDING','HOLD_INVALID_RECOVERY_SET') for b in bindings.values()):
             return invalid,{}
@@ -2520,7 +2527,9 @@ def whole_plan_challenge_manifest(goal,proposals,result):
         # Individual route dispositions remain visible, but nothing is ready
         # from a stale/incomplete supplied reference set.
         recovery=integration.get('receipt_recovery_set',{})
+        work_recovery=integration.get('work_event_receipt_recovery_set',{})
         invalid=(recovery.get('status')=='HOLD_INVALID_RECEIPT_RECOVERY_SET'
+            or work_recovery.get('status')=='HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET'
             or integration.get('candidate_review_reference_set_status') is not None
             or integration.get('plan_review_reference_set_status') is not None
             or any(r.get('status')!='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'
@@ -2589,7 +2598,7 @@ def whole_plan_challenge_matches_inputs(expected_fingerprint,goal,proposals,curr
     return whole_plan_challenge_manifest(goal,proposals,sibling)==integration['whole_plan_challenge_manifest']
 
 
-def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None):
+def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None,work_receipt_recovery_manifest=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
     packets=qualification.review_packets(state)
@@ -2695,6 +2704,8 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
             link['plan_review_resolution']=route
             if recovery_set is not None:
                 link['whole_plan_review_preparation']=whole_plan_review_preparation(target,receipt,route,recovery_set)
+    from work_event_receipts import apply_current_work_recovery
+    apply_current_work_recovery(result,proposals,work_receipt_recovery_manifest)
     if recovery_set is not None:
         result['gb2_integration']['whole_plan_challenge_manifest']=whole_plan_challenge_manifest(goal,proposals,result)
     return result

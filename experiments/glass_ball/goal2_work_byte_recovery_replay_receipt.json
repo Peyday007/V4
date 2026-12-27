@@ -1,0 +1,1345 @@
+{
+  "actual_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "after": [
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "b69cb620f1f2cd960465fbec161f7140b58826a521d45c5e3ca198865fea9a00",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "2e43940e73f72ba5d2dfe759e9473988c0113146b3de80fea0b8a3070bef8d01",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "RECEIPT_DIGEST_MISMATCH"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "67f8fda7c45583adcb7279b0330996ea13f0806ab0f1fe7683da1548d22c92e5",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 28,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "07970a490adc4ad62a596d3bd9d4962adb643d183c50417046324b75be3cea31",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY",
+            "submitted_claims_sha256": "48f02a53662b0b927813363f662b53e0b80e4130c5b2537567dc7ae8015e6a43",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "3c45083d28a285c2ad4126f5027cadb6e78aee73d1088b8ef4c5dd50720e711a",
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "94bcadf6c93a243653d8df3e353dcd8876bf234420c9c7d89660ea1fb30a5000",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY",
+                  "SPAN_UNRESOLVED"
+                ],
+                "status": "CLAIM_SPAN_UNRESOLVED"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "e58a506a7c88e2d7a49737dc2d6eba7508c01c2f2ed898778aa5ff28d6d0c5f3",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "86c78fac7c8d9ce6b5424f0d500f3d416defbdd683a9afc3bc7ee40cb3fdac96",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+    },
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "b69cb620f1f2cd960465fbec161f7140b58826a521d45c5e3ca198865fea9a00",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "2e43940e73f72ba5d2dfe759e9473988c0113146b3de80fea0b8a3070bef8d01",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "RECEIPT_DIGEST_MISMATCH"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "67f8fda7c45583adcb7279b0330996ea13f0806ab0f1fe7683da1548d22c92e5",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 28,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "07970a490adc4ad62a596d3bd9d4962adb643d183c50417046324b75be3cea31",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY",
+            "submitted_claims_sha256": "48f02a53662b0b927813363f662b53e0b80e4130c5b2537567dc7ae8015e6a43",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "3c45083d28a285c2ad4126f5027cadb6e78aee73d1088b8ef4c5dd50720e711a",
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "94bcadf6c93a243653d8df3e353dcd8876bf234420c9c7d89660ea1fb30a5000",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY",
+                  "SPAN_UNRESOLVED"
+                ],
+                "status": "CLAIM_SPAN_UNRESOLVED"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "e58a506a7c88e2d7a49737dc2d6eba7508c01c2f2ed898778aa5ff28d6d0c5f3",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "86c78fac7c8d9ce6b5424f0d500f3d416defbdd683a9afc3bc7ee40cb3fdac96",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+    },
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "b69cb620f1f2cd960465fbec161f7140b58826a521d45c5e3ca198865fea9a00",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "2e43940e73f72ba5d2dfe759e9473988c0113146b3de80fea0b8a3070bef8d01",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "RECEIPT_DIGEST_MISMATCH"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "67f8fda7c45583adcb7279b0330996ea13f0806ab0f1fe7683da1548d22c92e5",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 1,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 28,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "07970a490adc4ad62a596d3bd9d4962adb643d183c50417046324b75be3cea31",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY"
+                ],
+                "status": "EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY",
+            "submitted_claims_sha256": "48f02a53662b0b927813363f662b53e0b80e4130c5b2537567dc7ae8015e6a43",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "3c45083d28a285c2ad4126f5027cadb6e78aee73d1088b8ef4c5dd50720e711a",
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 1,
+            "matched_count": 0,
+            "missing_count": 0,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "byte_count": 6842,
+                "claim_span_count": 29,
+                "exact_bytes_match": true,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "94bcadf6c93a243653d8df3e353dcd8876bf234420c9c7d89660ea1fb30a5000",
+                "span_statuses": [
+                  "SPAN_MATCH_ONLY",
+                  "SPAN_UNRESOLVED"
+                ],
+                "status": "CLAIM_SPAN_UNRESOLVED"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "e58a506a7c88e2d7a49737dc2d6eba7508c01c2f2ed898778aa5ff28d6d0c5f3",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "86c78fac7c8d9ce6b5424f0d500f3d416defbdd683a9afc3bc7ee40cb3fdac96",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY",
+            "supplied_route_count": 1
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 0,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": {
+            "actual_observations": false,
+            "authority": "EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED",
+            "evidence_verified": false,
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "invalid_count": 0,
+            "matched_count": 0,
+            "missing_count": 1,
+            "receipt_authenticated": false,
+            "receipts": [
+              {
+                "claim_span_count": 0,
+                "exact_bytes_match": false,
+                "id": "controlled-document",
+                "receipt_authenticated": false,
+                "semantic_scope_verified": false,
+                "sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+                "span_map_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "span_statuses": [],
+                "status": "MISSING_ORIGINAL_BYTES"
+              }
+            ],
+            "semantic_scope_verified": false,
+            "status": "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+            "submitted_claims_sha256": "7013bdee8281e70d9578fd27fc07c7bec9397c5f1f2dc374bb7cd030df80fcb2",
+            "unresolved_requirements": [],
+            "work_event_contract_fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf"
+          },
+          "byte_binding_sha256": "59c91b69e9634980a251f11708b6833edb8877251f77ab7f9dc554b6525e29ee",
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": {
+            "current_route_count": 1,
+            "execution_authorized": false,
+            "status": "HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET",
+            "supplied_route_count": 0
+          },
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+    }
+  ],
+  "before": [
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+    },
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+    },
+    {
+      "admitted_public_source_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+      "cases": {
+        "actual_illustrative_archive_exact_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "corrupt_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "missing_bytes": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "omitted_fee": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INCOMPLETE_CLAIM_SET",
+          "execution_authorized": false,
+          "old_hold_sha256": "bd7deac6cb4fa01e43acfc17fd2f69bd8acdbab77e0f828709db64105c6d7ba1",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "out_of_range": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "205344304deebb139f6edf2c056b0424e3656593f8580a8691549839eed7e363",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "real_ledger": {
+          "binding_status": "PACKET_NOT_CURRENT",
+          "byte_binding": null,
+          "claim_status": null,
+          "execution_authorized": false,
+          "old_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "retained_source_miscast": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "426c03386ac7a699f79f2f17f3eabb96c8acfb8a7c12392cd0d2f40a1858d9b8",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        },
+        "revised_objective": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "INVALID_EVENT_RECEIPT_CLAIMS",
+          "execution_authorized": false,
+          "old_hold_sha256": "e6e3a36659159b62c7466568043b91ee0b146b87d4b9f85c555baf58b80dea84",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd"
+        },
+        "stale_claim_address": {
+          "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+          "byte_binding": null,
+          "claim_status": "CLAIM_RECONCILIATION_ONLY",
+          "execution_authorized": false,
+          "old_hold_sha256": "e37e4b23d9cae7613069a03e56832176ebfbfcc8a1f42df4214c6f470f0189c0",
+          "qualified": 0,
+          "recovery_set": null,
+          "selected_plan": null,
+          "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+    }
+  ],
+  "classification": "Paired real immutable negative ledgers and exact illustrative archive bytes, not actual event evidence.",
+  "paired_cases": 27,
+  "parent_blobs": {
+    "plan_integration.py": "235f0fc1f09fae3896ec1f211d458aad84343899",
+    "runtime.py": "95e70526d2912414fc257dc5e81425688e922dc8",
+    "work_event_receipts.py": "6a9c496b7f8353be009d22ada45a2da98334bd8c"
+  },
+  "protocol": "goal2_work_event_recovery_replay_v1",
+  "real_ledger_count": 3,
+  "result_blobs": {
+    "plan_integration.py": "c23ee41c9f61dd565edfe8fffcb020909ce7f8fa",
+    "runtime.py": "c8d34e52810e13be75e4f73580bfe24e22a5f6e4",
+    "work_event_receipts.py": "94ba11beff1cff13c13f3998fd419a2b0a72a158"
+  },
+  "retained_prior_receipt_sha256": "6ce73f592ce8f07cf41ef1687811bb69e47b4be315bf93fbae13d0e8842f3b73"
+}

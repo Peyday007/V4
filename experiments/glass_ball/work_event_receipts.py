@@ -201,3 +201,125 @@ def reconcile(manifest, submitted, *, provided=False):
         reason=str(exc)[:300] if isinstance(exc,ValueError) else 'Malformed work event receipt claims'
         return output('INVALID_EVENT_RECEIPT_CLAIMS',unresolved_requirements=list(req),
                       submitted_claims_sha256=submitted_digest,reason=reason)
+
+
+RECOVERY_PROTOCOL='gb1_held_work_receipt_recovery_v1'
+RECOVERABLE_CLAIM_STATUSES={'CLAIM_RECONCILIATION_ONLY','INCOMPLETE_CLAIM_SET','EVENT_SCOPE_UNRESOLVED'}
+
+
+def bind_claim_bytes(manifest,submitted,audit,recovered):
+    """Bind exact already-supplied bytes to regenerated held event claims.
+
+    This is byte integrity only, not authentication of the supplier, semantic
+    verification, actual observation, or a protected independent task.
+    """
+    import hashlib
+    from plan_integration import fingerprint,receipt_span_bytes,RECOVERY_TOTAL_BYTES
+    flags={'authority':'EXACT BYTE/SPAN INTEGRITY ONLY; ACTUAL OCCURRENCE, SCOPE, SETTLEMENT AND LINEAGE UNVERIFIED',
+        'evidence_verified':False,'receipt_authenticated':False,'semantic_scope_verified':False,
+        'independent_lineage_verified':False,'actual_observations':False,'execution_authorized':False}
+    def hold(status,reason):return dict(flags,status=status,reason=reason)
+    try:
+        if (manifest['protocol']!='gb1_held_work_event_receipt_contract_v1'
+                or manifest['fingerprint']!=fingerprint({k:v for k,v in manifest.items() if k!='fingerprint'})
+                or audit!=reconcile(manifest,submitted,provided=True)
+                or audit['status'] not in RECOVERABLE_CLAIM_STATUSES):
+            return hold('HOLD_INVALID_CURRENT_WORK_EVENT_BINDING','Current event declaration or claim reconciliation changed or is unresolved.')
+        required={(r['id'],r['sha256']):[] for r in audit['external_receipt_addresses']}
+        if not required:return hold('HOLD_NO_EVENT_RECEIPT_ADDRESSES','No valid claimed original event receipt addresses.')
+        for row in audit['claimed_rows']:
+            ref=row['receipt'];required[(ref['id'],ref['sha256'])].append(row)
+        if not isinstance(recovered,list) or len(recovered)>len(required):
+            return hold('HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET','Unexpected recovered document set.')
+        supplied={};size=0
+        for row in recovered:
+            if (not isinstance(row,dict) or set(row)!={'id','sha256','data'}
+                    or not isinstance(row['id'],str) or not isinstance(row['sha256'],str)):
+                return hold('HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET','Malformed receipt address.')
+            addr=(row['id'],row['sha256']);raw=row['data']
+            if addr not in required or addr in supplied or not isinstance(raw,bytes) or not raw or len(raw)>32*1024*1024:
+                return hold('HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET','Unrequested, duplicate or invalid original bytes.')
+            size+=len(raw)
+            if size>RECOVERY_TOTAL_BYTES:return hold('HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET','Aggregate receipt byte ceiling exceeded.')
+            supplied[addr]=raw
+        rows=[];matched=missing=invalid=0
+        for addr,claims in sorted(required.items()):
+            result={'id':addr[0],'sha256':addr[1],'exact_bytes_match':False,'claim_spans':[],
+                'receipt_authenticated':False,'semantic_scope_verified':False}
+            raw=supplied.get(addr)
+            if raw is None:
+                missing+=1;result['status']='MISSING_ORIGINAL_BYTES'
+            elif hashlib.sha256(raw).hexdigest()!=addr[1]:
+                invalid+=1;result['status']='RECEIPT_DIGEST_MISMATCH'
+            else:
+                result.update(exact_bytes_match=True,byte_count=len(raw));bad=False
+                for claim in claims:
+                    item={'requirement_id':claim['requirement_id'],'occurrence_id':claim['occurrence_id'],
+                          'claim_fingerprint':fingerprint(claim),'line_locator':claim['line_locator']}
+                    try:item.update(status='SPAN_MATCH_ONLY',span=receipt_span_bytes(raw,addr[1],claim['line_locator']))
+                    except ValueError:item.update(status='SPAN_UNRESOLVED');bad=True
+                    result['claim_spans'].append(item)
+                if bad:
+                    result['status']='CLAIM_SPAN_UNRESOLVED';invalid+=1
+                else:
+                    result['status']='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY';matched+=1
+            rows.append(result)
+        status=('HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES' if missing or invalid else
+                'HOLD_UNSCOPED_EVENT_CLAIMS_BYTES_MATCH_ONLY' if audit['status']=='EVENT_SCOPE_UNRESOLVED' else
+                'HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY' if audit['unresolved_requirements'] else
+                'ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY')
+        return dict(flags,status=status,work_event_contract_fingerprint=manifest['fingerprint'],
+            submitted_claims_sha256=audit['submitted_claims_sha256'],unresolved_requirements=audit['unresolved_requirements'],
+            matched_count=matched,missing_count=missing,invalid_count=invalid,receipts=rows)
+    except (ValueError,KeyError,TypeError,AttributeError,OverflowError):
+        return hold('HOLD_INVALID_CURRENT_WORK_EVENT_BINDING','Malformed current event contract or claim binding.')
+
+
+def apply_current_work_recovery(result,proposals,supplied_manifest):
+    """Regenerate route addresses from this invocation only; no fetched IO.
+
+    A malformed, duplicate or stale route invalidates the entire supplied set.
+    Partial valid documents remain explicit holds; never expose original data.
+    """
+    from plan_integration import decode_receipt_recovery_rows,RECOVERY_TOTAL_BYTES
+    routes={};duplicates=False;targets=[]
+    # Contract and claim audit come from the canonical current GB1 result.
+    for item in result.get('proposals',[]):
+        hold=item.get('gb2_binding',{}).get('work_at_risk_hold')
+        if not hold:continue
+        c=hold.get('work_evidence_contract',{})
+        manifest=c.get('work_event_receipt_contract');audit=c.get('work_event_receipt_claim_audit',{})
+        if not manifest or audit.get('status') not in RECOVERABLE_CLAIM_STATUSES or not audit.get('external_receipt_addresses'):continue
+        submitted=proposals[item['index']]['gb2_binding']['work_event_receipt_claims']
+        key=(manifest['fingerprint'],audit['submitted_claims_sha256'])
+        triple=(manifest,submitted,audit);targets.append((hold,key,triple))
+        if key in routes:duplicates=True
+        routes[key]=triple
+    bindings={};invalid=False
+    if supplied_manifest is not None:
+        try:
+            doc=supplied_manifest
+            if (duplicates or not isinstance(doc,dict) or set(doc)!={'protocol','routes'}
+                    or doc['protocol']!=RECOVERY_PROTOCOL or not isinstance(doc['routes'],list)
+                    or not doc['routes'] or len(doc['routes'])>len(routes)):
+                raise ValueError('invalid work recovery route set')
+            total=0;supplied={}
+            for entry in doc['routes']:
+                if (not isinstance(entry,dict) or set(entry)!={'work_event_contract_fingerprint','submitted_claims_sha256','receipts'}
+                        or not all(isinstance(entry[k],str) for k in ('work_event_contract_fingerprint','submitted_claims_sha256'))):
+                    raise ValueError('malformed route')
+                key=(entry['work_event_contract_fingerprint'],entry['submitted_claims_sha256'])
+                if key in supplied or key not in routes:raise ValueError('stale or duplicate current route')
+                required={(r['id'],r['sha256']) for r in routes[key][2]['external_receipt_addresses']}
+                docs,size=decode_receipt_recovery_rows(entry['receipts'],required,RECOVERY_TOTAL_BYTES-total)
+                total+=size;supplied[key]=docs
+            bindings={k:bind_claim_bytes(*routes[k],docs) for k,docs in supplied.items()}
+            if any(v['status'] in ('HOLD_INVALID_CURRENT_WORK_EVENT_BINDING','HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET') for v in bindings.values()):
+                raise ValueError('invalid current byte binding')
+        except (ValueError,KeyError,TypeError,AttributeError,OverflowError):
+            invalid=True;bindings={}
+        result['gb2_integration']['work_event_receipt_recovery_set']={
+            'status':'HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET' if invalid else 'CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY',
+            'current_route_count':len(routes),'supplied_route_count':len(bindings),'execution_authorized':False}
+    for hold,key,triple in targets:
+        hold['work_event_receipt_byte_binding']=bindings.get(key) or bind_claim_bytes(*triple,[])
