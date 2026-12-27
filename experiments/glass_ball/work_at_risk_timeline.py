@@ -213,6 +213,9 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
           or envelope["status"] in ("HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH","HOLD_PEAK_FUNDING_EXCEEDS_LIMIT","HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"))
     incomplete=(opening is None or pre_cap is None or L["default_target_kind"] or capacity is None or final["open_intakes"]
                 or fixed or post_minutes or first_clear is None or len(payers(True))<proof
+                # Post-deadline reconciliation may close real liabilities in
+                # this declared scenario but cannot backfill timed proof.
+                or deadline_snapshot["cleared_distinct_unrefunded_payers"]<proof
                 or envelope["status"]=="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE")
     status=("HOLD_DATED_LIMIT_OR_CONTRACT_BREACH" if hold else
             "HOLD_DATED_WORK_UNRESOLVED" if incomplete else "CONDITIONAL_DATED_DIAGNOSTIC_ONLY")

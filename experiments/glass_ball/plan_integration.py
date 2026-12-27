@@ -1709,6 +1709,11 @@ def work_at_risk_hold(audited):
     elif metric is not None and metric['target_met_on_declared_path'] is None:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
         action='Declare whether the financial target is collected_cash or net_cash; retain cash and obligation diagnostics without comparing an inferred metric. No plan review dispatch.'
+    elif (metric is not None and d['at_objective_deadline']['cleared_distinct_unrefunded_payers']
+            < d['proof_threshold_basis']['minimum_distinct_payers']
+            <= d['final']['cleared_distinct_unrefunded_payers']):
+        status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
+        action='The modeled qualifying cleared-payer threshold is missing at the objective deadline; late reconciliation or replacement cannot backfill that proof. Retain outstanding obligations, revise the bounded plan or stop. No plan review dispatch.'
     else:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
         action='Resolve missing bounded declarations, local transaction evidence and complete joint work-at-risk model; no plan review dispatch on conditional arithmetic.'
