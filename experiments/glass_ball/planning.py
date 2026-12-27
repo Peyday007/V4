@@ -563,9 +563,46 @@ def preproof_work_diagnostic(raw,L,budget=None):
             "conditional_preproof_work_audit":envelope,
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}
+    # Known scalar proposal fields are still explicitly unassessed: they
+    # describe the separate legacy sale model, not additional disjoint cash
+    # flows. A new declaration outside those fields and known metadata may
+    # change the economics, authority or capacity; never silently treat it
+    # as zero or invent its amount/due date/scope.
+    unknown=sorted(set(result["unassessed_proposal_fields"])-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id")))
+    if unknown:
+        result["unmodeled_proposal_terms"]={k:raw[k] for k in unknown}
+        envelope["modeled_subset_only"]=True
+        envelope["authority"]="MODELED SUBSET OF DECLARED COMMITMENTS ONLY; ADDITIONAL TERMS UNRESOLVED; NOT A COMPLETE EXPOSURE BOUND OR PLAN"
+        envelope["unresolved"].append("UNBOUND_ADDITIONAL_PROPOSAL_TERMS")
+        if envelope["status"]=="CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF":
+            envelope["status"]="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE"
     if "dated_work_contract" in raw:
         from work_at_risk_timeline import audit_timeline
         result["conditional_dated_work_audit"]=audit_timeline(raw["dated_work_contract"],raw["preproof_work_contract"],envelope,L,budget,standing=standing)
+    if unknown:
+        # Run the existing monetary model first so known violations and
+        # partial cash traces are retained. A passing subset check cannot
+        # establish a passing combined check. A known modeled breach is
+        # still a reason to revise/stop the stated path.
+        def mark_subset(a,keys):
+            a["modeled_subset_limit_checks"]={k:a[k] for k in keys if k in a}
+            for k,v in a["modeled_subset_limit_checks"].items():
+                if v is True:a[k]=None
+        mark_subset(envelope,("preproof_cap_fits","total_cap_fits","cash_backing_fits","peak_funding_cap_fits"))
+        dated=result.get("conditional_dated_work_audit")
+        if dated is not None:
+            dated["modeled_subset_only"]=True
+            dated["authority"]="MODELED SUBSET OF DECLARED ORDERED SCENARIO; ADDITIONAL TERMS UNRESOLVED; NO COMPLETE CASH, CAPACITY OR OBJECTIVE PROOF OR AUTHORITY"
+            if dated["status"]=="CONDITIONAL_DATED_DIAGNOSTIC_ONLY":
+                dated["status"]="HOLD_DATED_WORK_UNRESOLVED"
+            mark_subset(dated,("before_cleared_threshold_cap_fits","no_proof_release_cap_fits",
+                              "total_expense_cap_fits","cash_backing_fits","owner_time_fits"))
+            peak=dated.get("peak_funding_check")
+            if peak is not None:mark_subset(peak,("fits",))
+            metric=dated.get("conditional_objective_check")
+            if metric is not None:
+                metric.update(modeled_subset_amount=metric["amount"],amount=None,target_met_on_declared_path=None,
+                              authority="ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY")
     return result
 
 

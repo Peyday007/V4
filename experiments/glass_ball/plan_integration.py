@@ -1703,6 +1703,11 @@ def work_at_risk_hold(audited):
     if breach:
         status='HOLD_LOCAL_WORK_AT_RISK_LIMIT_OR_CONTRACT_BREACH'
         action='Revise or stop this declared local path at its exact budget, cash, capacity or contract breach; no plan review dispatch.'
+    elif audited.get('unmodeled_proposal_terms'):
+        status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
+        action=('Reconcile additional declared terms ('+', '.join(sorted(audited['unmodeled_proposal_terms']))+
+                ') into nonduplicated, bounded dated economics and capacity, or establish they have no effect. '
+                'Retain modeled-subset arithmetic; no combined target comparison or plan review dispatch.')
     elif metric is not None and metric['target_met_on_declared_path'] is False:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARED_PATH_MISSES_GOAL'
         action='This declared path misses the objective; revise the dated economics or stop it, without rejecting the candidate on this arithmetic alone; no plan review dispatch.'
