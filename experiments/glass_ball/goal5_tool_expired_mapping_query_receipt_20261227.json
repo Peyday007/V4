@@ -1,0 +1,114 @@
+{
+  "classification": "controlled synthetic fixtures only",
+  "parent": "5e00c61653af2b60f4f16f4e74e2fb9bb7ea27c7",
+  "baseline": "manual exact explicit recheck using same bounded transport and every other association deferred; identical fixture clocks",
+  "parent_rows": [
+    {
+      "fixture": "Fixture equipment access",
+      "queries": 0,
+      "reads": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": false,
+      "exact_manual_transport": false,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": false,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture digital rights",
+      "queries": 0,
+      "reads": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": false,
+      "exact_manual_transport": false,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": false,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture recurring reconciliation",
+      "queries": 0,
+      "reads": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": false,
+      "exact_manual_transport": false,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": false,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture collection coordination",
+      "queries": 0,
+      "reads": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": false,
+      "exact_manual_transport": false,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": false,
+      "execution_authorized": false
+    }
+  ],
+  "revised_rows": [
+    {
+      "fixture": "Fixture equipment access",
+      "queries": 1,
+      "reads": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": true,
+      "exact_manual_transport": true,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": true,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture digital rights",
+      "queries": 1,
+      "reads": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": true,
+      "exact_manual_transport": true,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": true,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture recurring reconciliation",
+      "queries": 1,
+      "reads": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": true,
+      "exact_manual_transport": true,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": true,
+      "execution_authorized": false
+    },
+    {
+      "fixture": "Fixture collection coordination",
+      "queries": 1,
+      "reads": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "exact_manual_round": true,
+      "exact_manual_transport": true,
+      "retained_expired_mapping": true,
+      "unreplaced_route": "PUBLIC_CONTEXT_NEEDED",
+      "only_fresh_source": true,
+      "execution_authorized": false
+    }
+  ],
+  "real_world_superiority": "NOT_PROVEN"
+}

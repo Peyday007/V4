@@ -430,10 +430,10 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
 
 def _start_with_projection(retained,request,validated,directives,/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     p=_prepare_with_projection(retained,request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,
-        lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+        lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
                          search_capture_origin,source_capture_origin)
 

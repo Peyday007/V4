@@ -214,8 +214,18 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     defer=[dict(task_id=t["task_id"],alternative=a)
            for t in choice["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
            if (t["task_id"],a) not in anchored|direct]
+    # An exact public-context-needed cell may retain expired mapped evidence
+    # even though its refinement has newer support and is already review-ready.
+    # Only a still-selected literal public anchor can recheck that exact cell;
+    # normal ready cells, semantic holds and conditional deferrals stay closed.
+    ready={t["task_id"] for t in choice["workbench"]["review_queue"]}
+    inactive={(c["criterion_task_id"],c["alternative"]) for c in choice["decision_challenge"]["cells"]
+              if c["inactive_review_ids"] and c["status"]=="MISSING_ACTIVE_CONTEXT"}
+    rechecks=[dict(task_id=a["task_id"],alternative=a["alternative"]) for a in options["anchors"]
+              if a["task_id"] in ready and (a["task_id"],a["alternative"]) in inactive]
     retained=next((projection for active,projection in projection_cache if active==choice["request"]),None)
     round_=_start_with_projection(retained,choice["request"],validated,directives,**options,defer_associations=defer,
+        recheck_associations=rechecks or None,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
         source_capture_origin=source_capture_origin)
     out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,
