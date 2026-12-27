@@ -1,0 +1,365 @@
+{
+  "after": {
+    "actual": [
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "f4565fbdb469a9671eeabad1244b20a68ba3c0a5e95a45f5f6f45ba5ecad1624",
+          "prior_manifest_fields_sha256": "f4565fbdb469a9671eeabad1244b20a68ba3c0a5e95a45f5f6f45ba5ecad1624",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+          "selected_plan": null,
+          "sibling_sha256": "61bf27e715550b185f14dfc284746fd8bfb87e37f4e31b20c176d45e639cf6bb",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "unbound_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0"
+      },
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "e683f4e4fa3230805571a411a77827c6ded30b31c6432264daad7f36e3f5f762",
+          "prior_manifest_fields_sha256": "e683f4e4fa3230805571a411a77827c6ded30b31c6432264daad7f36e3f5f762",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+          "selected_plan": null,
+          "sibling_sha256": "810df052908f2a6e548f3f5bbf8fe6bb2bef355eee456aca5cabfa628d41921c",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "unbound_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186"
+      },
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "c7b2df1e2e0226b68eb18eb9d1cf07035d06202bec9f94f2bf5de76fa1ad74ad",
+          "prior_manifest_fields_sha256": "c7b2df1e2e0226b68eb18eb9d1cf07035d06202bec9f94f2bf5de76fa1ad74ad",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+          "selected_plan": null,
+          "sibling_sha256": "44101b06e3bc56d0e4f67ba2929cc78bfa7945ac35d5855ff14319b18f77ee1d",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "unbound_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5"
+      }
+    ],
+    "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "cases": {
+      "actual_aggregate": {
+        "comparator": null,
+        "execution_authorized": false,
+        "manifest_fingerprint": "3edef288c06c9ec250a0ebb498483aac72be583e77e5210e042ed86b6f058585",
+        "prior_manifest_fields_sha256": "3edef288c06c9ec250a0ebb498483aac72be583e77e5210e042ed86b6f058585",
+        "qualified": 1,
+        "request_fingerprint": null,
+        "result_sha256": "df1c893c9247c98580860bc165a382fdf9d123024ba7382b93530bf50961a9ca",
+        "selected_plan": null,
+        "sibling_sha256": "4fd30b3fea7e1402ed3fbb773482426fd29a6ddfd04940f848502bd77607638a",
+        "status": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE"
+      },
+      "gross_with_prior_commitments": {
+        "comparator": {
+          "actual_future_cash_balance": null,
+          "authority": "No new plan activity assumed; positive incremental objective remains unmet by this comparator. Existing commitments, revenues, standing liabilities and balances continue to require separate current reconciliation. No release, payment, forecast, permission or verified cash.",
+          "cash_basis": "GROSS_CURRENT_CASH_INCLUDES_RESERVES_AFTER_HISTORICAL_EXPENSES",
+          "deadline_days": 4,
+          "deployable_starting_cash_snapshot": "30",
+          "execution_authorized": false,
+          "existing_inflight_peak_funding_snapshot": "10",
+          "existing_obligations_reconciled": false,
+          "funding_verified": false,
+          "incremental_target_met": false,
+          "new_plan_collected_cash": "0",
+          "new_plan_committed_expense": "0",
+          "new_plan_net_cash": "0",
+          "new_plan_peak_funding": "0",
+          "new_plan_spend": "0",
+          "objective_contract_sha256": "34ef765ab7181e894b47e15bd868ff2854a3419b2fd0db2d3dec53a314eba351",
+          "objective_sha256": "053e485ba95cde1110f713ef813c80e87ad6a541790cd8abc899aa9e2111a708",
+          "other_unavailable_cash_snapshot": "40",
+          "prior_commitment_release_assumed": false,
+          "prior_goal_held_unpaid_snapshot": "30",
+          "prior_goal_spent_snapshot": "20",
+          "protocol": "gb1_no_new_commitment_comparison_v1",
+          "remaining_incremental_target": "75",
+          "remaining_incremental_target_gap": "75",
+          "remaining_new_plan_peak_funding_snapshot": "30",
+          "remaining_preproof_cap_snapshot": "25",
+          "remaining_spending_cap_snapshot": "50",
+          "scope": {
+            "as_of": "2026-12-24",
+            "currency": "USD",
+            "evidence_not_before": "2026-12-01",
+            "geography": "Detroit, Michigan"
+          },
+          "status": "CONDITIONAL_INCREMENTAL_NO_NEW_PLAN_ONLY",
+          "target_kind": "net_cash"
+        },
+        "objective_contract_sha256": "34ef765ab7181e894b47e15bd868ff2854a3419b2fd0db2d3dec53a314eba351"
+      },
+      "mixed_held_illustrative_archive": {
+        "comparator": {
+          "actual_future_cash_balance": null,
+          "authority": "No new plan activity assumed; positive incremental objective remains unmet by this comparator. Existing commitments, revenues, standing liabilities and balances continue to require separate current reconciliation. No release, payment, forecast, permission or verified cash.",
+          "cash_basis": "GROSS_CURRENT_CASH_INCLUDES_RESERVES_AFTER_HISTORICAL_EXPENSES",
+          "deadline_days": 60,
+          "deployable_starting_cash_snapshot": "2500",
+          "execution_authorized": false,
+          "existing_inflight_peak_funding_snapshot": null,
+          "existing_obligations_reconciled": false,
+          "funding_verified": false,
+          "incremental_target_met": false,
+          "new_plan_collected_cash": "0",
+          "new_plan_committed_expense": "0",
+          "new_plan_net_cash": "0",
+          "new_plan_peak_funding": "0",
+          "new_plan_spend": "0",
+          "objective_contract_sha256": "d072b1cea2dadb18af1c78cf9a8c6d49f467899af54d301182291484b7adc5b9",
+          "objective_sha256": "12ec8e44c6a3dede6a19b8c62783e2ceb69d559432e2650610c9eb2b1a962aac",
+          "other_unavailable_cash_snapshot": "0",
+          "prior_commitment_release_assumed": false,
+          "prior_goal_held_unpaid_snapshot": "0",
+          "prior_goal_spent_snapshot": "0",
+          "protocol": "gb1_no_new_commitment_comparison_v1",
+          "remaining_incremental_target": "500",
+          "remaining_incremental_target_gap": "500",
+          "remaining_new_plan_peak_funding_snapshot": null,
+          "remaining_preproof_cap_snapshot": "1240",
+          "remaining_spending_cap_snapshot": "2500",
+          "scope": {
+            "as_of": "2026-12-24",
+            "currency": "USD",
+            "evidence_not_before": "2026-12-01",
+            "geography": "Detroit, Michigan"
+          },
+          "status": "CONDITIONAL_INCREMENTAL_NO_NEW_PLAN_ONLY",
+          "target_kind": "net_cash"
+        },
+        "execution_authorized": false,
+        "handoff_comparison_sha256": "58be830e31bde9a4b2ff0ada320a958385ed07fa7274433e7a782e8abc5afaad",
+        "manifest_fingerprint": "7dd561029ea260adedfec39a3fbd5547937dca95ece1f5eefcb90b16f1800cc9",
+        "original_count": 48,
+        "prior_manifest_fields_sha256": "5251435d2884c044698b1d4a9ed9e0753f295911e330799bf92ae5378b138833",
+        "qualified": 1,
+        "request_fingerprint": "025b0bed70800f4e0f9aa670d7b4e5aff4dd4321deb0cc4c91e689fe5afbf252",
+        "result_sha256": "44b28869eed84907db3f28eb0801279c9c51fc38e045ca57b25b76d607f44e91",
+        "selected_plan": null,
+        "sibling_sha256": "a898d4b2bf6240910913d523549347390666e52ebe335311e3ea8f3efb84d591",
+        "status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "unresolved_findings": 30
+      },
+      "net_deployable_with_prior_commitments": {
+        "comparator": {
+          "actual_future_cash_balance": null,
+          "authority": "No new plan activity assumed; positive incremental objective remains unmet by this comparator. Existing commitments, revenues, standing liabilities and balances continue to require separate current reconciliation. No release, payment, forecast, permission or verified cash.",
+          "cash_basis": "NET_DEPLOYABLE_CASH_AFTER_ALL_EXISTING_RESERVES",
+          "deadline_days": 4,
+          "deployable_starting_cash_snapshot": "100",
+          "execution_authorized": false,
+          "existing_inflight_peak_funding_snapshot": null,
+          "existing_obligations_reconciled": false,
+          "funding_verified": false,
+          "incremental_target_met": false,
+          "new_plan_collected_cash": "0",
+          "new_plan_committed_expense": "0",
+          "new_plan_net_cash": "0",
+          "new_plan_peak_funding": "0",
+          "new_plan_spend": "0",
+          "objective_contract_sha256": "b85c99380fde4df50f0aa98687472eb0550861ef069cdc4b0aafb820291bf8ae",
+          "objective_sha256": "8da43c16de7f460000900f849b463e2f137401214bf58d5f97caa32330bba46e",
+          "other_unavailable_cash_snapshot": null,
+          "prior_commitment_release_assumed": false,
+          "prior_goal_held_unpaid_snapshot": "30",
+          "prior_goal_spent_snapshot": "20",
+          "protocol": "gb1_no_new_commitment_comparison_v1",
+          "remaining_incremental_target": "75",
+          "remaining_incremental_target_gap": "75",
+          "remaining_new_plan_peak_funding_snapshot": null,
+          "remaining_preproof_cap_snapshot": "25",
+          "remaining_spending_cap_snapshot": "50",
+          "scope": {
+            "as_of": "2026-12-24",
+            "currency": "USD",
+            "evidence_not_before": "2026-12-01",
+            "geography": "Detroit, Michigan"
+          },
+          "status": "CONDITIONAL_INCREMENTAL_NO_NEW_PLAN_ONLY",
+          "target_kind": "net_cash"
+        },
+        "objective_contract_sha256": "b85c99380fde4df50f0aa98687472eb0550861ef069cdc4b0aafb820291bf8ae"
+      },
+      "ready": {
+        "comparator": {
+          "actual_future_cash_balance": null,
+          "authority": "No new plan activity assumed; positive incremental objective remains unmet by this comparator. Existing commitments, revenues, standing liabilities and balances continue to require separate current reconciliation. No release, payment, forecast, permission or verified cash.",
+          "cash_basis": "GROSS_CURRENT_CASH_INCLUDES_RESERVES_AFTER_HISTORICAL_EXPENSES",
+          "deadline_days": 60,
+          "deployable_starting_cash_snapshot": "2500",
+          "execution_authorized": false,
+          "existing_inflight_peak_funding_snapshot": null,
+          "existing_obligations_reconciled": false,
+          "funding_verified": false,
+          "incremental_target_met": false,
+          "new_plan_collected_cash": "0",
+          "new_plan_committed_expense": "0",
+          "new_plan_net_cash": "0",
+          "new_plan_peak_funding": "0",
+          "new_plan_spend": "0",
+          "objective_contract_sha256": "d072b1cea2dadb18af1c78cf9a8c6d49f467899af54d301182291484b7adc5b9",
+          "objective_sha256": "12ec8e44c6a3dede6a19b8c62783e2ceb69d559432e2650610c9eb2b1a962aac",
+          "other_unavailable_cash_snapshot": "0",
+          "prior_commitment_release_assumed": false,
+          "prior_goal_held_unpaid_snapshot": "0",
+          "prior_goal_spent_snapshot": "0",
+          "protocol": "gb1_no_new_commitment_comparison_v1",
+          "remaining_incremental_target": "500",
+          "remaining_incremental_target_gap": "500",
+          "remaining_new_plan_peak_funding_snapshot": null,
+          "remaining_preproof_cap_snapshot": "1240",
+          "remaining_spending_cap_snapshot": "2500",
+          "scope": {
+            "as_of": "2026-12-24",
+            "currency": "USD",
+            "evidence_not_before": "2026-12-01",
+            "geography": "Detroit, Michigan"
+          },
+          "status": "CONDITIONAL_INCREMENTAL_NO_NEW_PLAN_ONLY",
+          "target_kind": "net_cash"
+        },
+        "execution_authorized": false,
+        "manifest_fingerprint": "00a59cfbc4bc835bf550f5890bdb26050faa521ba9e91db1f3079dd2a071f2a0",
+        "prior_manifest_fields_sha256": "286aab6c38dc3f405512983a7f629040cdf7ecb5533a6c65cfd7439b8449a3f9",
+        "qualified": 1,
+        "request_fingerprint": "cd9db9c658503739cee5f8ed9d3e91d4d5647dbe168c1f31d1bc84905b120aae",
+        "result_sha256": "c6dd50c31fa41cd8fc1fc9db3a6d09c5e46b7d8628b9df171e3767336ec806c9",
+        "selected_plan": null,
+        "sibling_sha256": "18cb22fe654d5f8795772d91e821b47852ec04d12dc92e901b08eb804941ff52",
+        "status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY"
+      }
+    }
+  },
+  "before": {
+    "actual": [
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "f4565fbdb469a9671eeabad1244b20a68ba3c0a5e95a45f5f6f45ba5ecad1624",
+          "prior_manifest_fields_sha256": "f4565fbdb469a9671eeabad1244b20a68ba3c0a5e95a45f5f6f45ba5ecad1624",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+          "selected_plan": null,
+          "sibling_sha256": "61bf27e715550b185f14dfc284746fd8bfb87e37f4e31b20c176d45e639cf6bb",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "unbound_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0"
+      },
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "e683f4e4fa3230805571a411a77827c6ded30b31c6432264daad7f36e3f5f762",
+          "prior_manifest_fields_sha256": "e683f4e4fa3230805571a411a77827c6ded30b31c6432264daad7f36e3f5f762",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+          "selected_plan": null,
+          "sibling_sha256": "810df052908f2a6e548f3f5bbf8fe6bb2bef355eee456aca5cabfa628d41921c",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "unbound_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186"
+      },
+      {
+        "bound": {
+          "comparator": null,
+          "execution_authorized": false,
+          "manifest_fingerprint": "c7b2df1e2e0226b68eb18eb9d1cf07035d06202bec9f94f2bf5de76fa1ad74ad",
+          "prior_manifest_fields_sha256": "c7b2df1e2e0226b68eb18eb9d1cf07035d06202bec9f94f2bf5de76fa1ad74ad",
+          "qualified": 0,
+          "request_fingerprint": null,
+          "result_sha256": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+          "selected_plan": null,
+          "sibling_sha256": "44101b06e3bc56d0e4f67ba2929cc78bfa7945ac35d5855ff14319b18f77ee1d",
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "unbound_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5"
+      }
+    ],
+    "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "cases": {
+      "actual_aggregate": {
+        "comparator": null,
+        "execution_authorized": false,
+        "manifest_fingerprint": "3edef288c06c9ec250a0ebb498483aac72be583e77e5210e042ed86b6f058585",
+        "prior_manifest_fields_sha256": "3edef288c06c9ec250a0ebb498483aac72be583e77e5210e042ed86b6f058585",
+        "qualified": 1,
+        "request_fingerprint": null,
+        "result_sha256": "df1c893c9247c98580860bc165a382fdf9d123024ba7382b93530bf50961a9ca",
+        "selected_plan": null,
+        "sibling_sha256": "4fd30b3fea7e1402ed3fbb773482426fd29a6ddfd04940f848502bd77607638a",
+        "status": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE"
+      },
+      "gross_with_prior_commitments": {
+        "comparator": null,
+        "objective_contract_sha256": "34ef765ab7181e894b47e15bd868ff2854a3419b2fd0db2d3dec53a314eba351"
+      },
+      "mixed_held_illustrative_archive": {
+        "comparator": null,
+        "execution_authorized": false,
+        "handoff_comparison_sha256": "f9dc81b828c01c1e8e7429dde54d06da2dbc40d3a8592867423dc64ab962fc15",
+        "manifest_fingerprint": "5251435d2884c044698b1d4a9ed9e0753f295911e330799bf92ae5378b138833",
+        "original_count": 48,
+        "prior_manifest_fields_sha256": "5251435d2884c044698b1d4a9ed9e0753f295911e330799bf92ae5378b138833",
+        "qualified": 1,
+        "request_fingerprint": "5540715131fb72139b4b909e5c7d1bb8c2a9f55ea16c6fbe0c7fed5be724f255",
+        "result_sha256": "2426d28a7dbbb068433e5ea1b8a1259ce04a178f3953bf00876aff1b667a3da2",
+        "selected_plan": null,
+        "sibling_sha256": "a898d4b2bf6240910913d523549347390666e52ebe335311e3ea8f3efb84d591",
+        "status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "unresolved_findings": 30
+      },
+      "net_deployable_with_prior_commitments": {
+        "comparator": null,
+        "objective_contract_sha256": "b85c99380fde4df50f0aa98687472eb0550861ef069cdc4b0aafb820291bf8ae"
+      },
+      "ready": {
+        "comparator": null,
+        "execution_authorized": false,
+        "manifest_fingerprint": "286aab6c38dc3f405512983a7f629040cdf7ecb5533a6c65cfd7439b8449a3f9",
+        "prior_manifest_fields_sha256": "286aab6c38dc3f405512983a7f629040cdf7ecb5533a6c65cfd7439b8449a3f9",
+        "qualified": 1,
+        "request_fingerprint": "4883b8817b709ddbacea7723ce3929aa5cc6d83de872a1135529e0b50b5ee8a3",
+        "result_sha256": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "selected_plan": null,
+        "sibling_sha256": "18cb22fe654d5f8795772d91e821b47852ec04d12dc92e901b08eb804941ff52",
+        "status": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY"
+      }
+    }
+  },
+  "classification": "Paired current whole-plan no-new-commitment comparator. Pinned actual\nledgers/aggregate negative controls; historical E-2 archive illustrative only;\nfunding, review, positive economic cases controlled, never real cash.",
+  "paired_cases": 8,
+  "parent": {
+    "plan_integration.py": "dfd0b274770f8ff3b18e46eeb3dd81783986488f",
+    "whole_plan_originals.py": "4e84939e6eba7537ef88183a81873a2363818e47",
+    "whole_plan_review.py": "1d33cb81c5c8bdc697046e2327eb7b37dee17cbc"
+  },
+  "protocol": "goal2_no_action_comparison_replay_v1",
+  "source": {
+    "plan_integration.py": "ae0bbe1f72ff5a4c4655cc5947e4e6bfb5e1d783",
+    "whole_plan_originals.py": "251ab3f229a98f97e8efd9e66d73f201298bb4f8",
+    "whole_plan_review.py": "49460935cd4a06191a5197ea025c9b9657809e8b"
+  }
+}

@@ -2530,6 +2530,47 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
 WHOLE_CHALLENGE_PROTOCOL='gb1_whole_objective_challenge_manifest_v1'
 
 
+def no_action_comparison(goal,current_contract):
+    """Conditional no-new-plan comparator, not a forecast of existing business.
+
+    Derive only from the exact explicit incremental objective/funding contract.
+    Existing cash, expenses and held commitments are not released, repeated as
+    fresh costs, or counted as new receipts. Existing obligations and future
+    balances still require their own cash-owner reconciliation.
+    """
+    L=contract(goal)
+    f=L['funding'];peak=peak_funding_terms(goal,L)
+    if (any(L[k] for k in ('default_cash','default_preproof','default_target_kind'))
+        or not L['scope'] or f['status']!='ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED'):
+        raise ValueError('exact declared incremental funding is required')
+    expected={'target':str(L['target']),'target_kind':L['mode'],'deadline_days':L['deadline'],
+              'starting_cash':str(L['cash']),'spending_cap':str(L['cap']),
+              'preproof_cap':str(L['preproof']),'scope':L['scope'],
+              'funding_basis':f,'peak_funding_contract':peak}
+    if not isinstance(current_contract,dict) or any(k not in current_contract or current_contract[k]!=v for k,v in expected.items()):
+        raise ValueError('objective/funding snapshot mismatch')
+    return {'protocol':'gb1_no_new_commitment_comparison_v1',
+        'status':'CONDITIONAL_INCREMENTAL_NO_NEW_PLAN_ONLY',
+        'objective_sha256':fingerprint(goal),'objective_contract_sha256':fingerprint(current_contract),
+        'scope':L['scope'],'target_kind':L['mode'],'remaining_incremental_target':str(L['target']),
+        'deadline_days':L['deadline'],
+        'new_plan_collected_cash':'0','new_plan_committed_expense':'0','new_plan_spend':'0',
+        'new_plan_net_cash':'0','new_plan_peak_funding':'0',
+        'remaining_incremental_target_gap':str(L['target']),'incremental_target_met':False,
+        'cash_basis':f['cash_basis'],'prior_goal_spent_snapshot':f['prior_goal_spent'],
+        'prior_goal_held_unpaid_snapshot':f['prior_goal_held_unpaid'],
+        'other_unavailable_cash_snapshot':f['other_unavailable_cash_excluding_goal_held_unpaid'],
+        'deployable_starting_cash_snapshot':f['deployable_starting_cash'],
+        'remaining_spending_cap_snapshot':f['remaining_spending_cap'],
+        'remaining_preproof_cap_snapshot':f['remaining_preproof_cap'],
+        'existing_inflight_peak_funding_snapshot':peak['existing_inflight_peak_funding'] if peak else None,
+        'remaining_new_plan_peak_funding_snapshot':peak['remaining_new_plan_peak_funding'] if peak else None,
+        'prior_commitment_release_assumed':False,'actual_future_cash_balance':None,
+        'existing_obligations_reconciled':False,'funding_verified':False,
+        'execution_authorized':False,
+        'authority':'No new plan activity assumed; positive incremental objective remains unmet by this comparator. Existing commitments, revenues, standing liabilities and balances continue to require separate current reconciliation. No release, payment, forecast, permission or verified cash.'}
+
+
 def whole_plan_challenge_manifest(goal,proposals,result):
     """Bind the ENTIRE current objective decision input, not just one fit.
 
@@ -2634,9 +2675,13 @@ def whole_plan_challenge_manifest(goal,proposals,result):
                 'input':'Exact original objective, ordered proposal input and entire coordinator-recomputed result excluding this manifest; each digest must match. Obtain original evidence bytes and producer lineage separately.',
                 'challenge':'Compare every alternative separately, including held, unauditable and no-action choices; test complete economics, timing, reachable demand, remaining capacity, obligations, downside, counterevidence and minimal validation value. No unsupported transfer, combined cash, or invented alternative.',
                 'response':'Require authenticated independent task and response artifacts and reviewer lineage bound to this exact manifest; explain each alternative and unresolved checks, with actual source and contrary receipts. Any changed input requires regeneration and challenge. No response shape constitutes permission.'})
+        # Material only when a whole-objective challenge can be prepared. The
+        # real unqualified/held snapshots do not acquire a fabricated forecast.
+        if status=='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY':
+            packet['no_action_comparison']=no_action_comparison(goal,result.get('objective_contract'))
         packet['fingerprint']=fingerprint(packet)
         return packet
-    except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
+    except (ValueError,InvalidOperation,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
         # Noncanonical or unaddressable input cannot be a trusted challenge.
         return dict(denied,status='HOLD_INVALID_WHOLE_OBJECTIVE_INPUT',fingerprint=None,
                     challenge_ready_alternative_indices=[])

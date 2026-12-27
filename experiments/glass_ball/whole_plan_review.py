@@ -51,7 +51,7 @@ def request(goal,proposals,result):
         q=dict(DENIED,protocol=REQUEST,manifest_fingerprint=m['fingerprint'],alternatives=rows,
             objective_sha256=m['objective_sha256'],all_proposals_sha256=m['all_proposals_sha256'],
             current_result_sha256=m['current_result_sha256'],independent_task_requirement=m['independent_task_requirement'],
-            no_action_comparison_required=True,response_protocol=PROTOCOL,
+            no_action_comparison_required=True,no_action_comparison=m['no_action_comparison'],response_protocol=PROTOCOL,
             authority='CURRENT_EXACT_WHOLE_OBJECTIVE_INDEPENDENT_REVIEW_INPUT_ONLY',
             response_contract={'required_fields':['protocol','request_fingerprint','manifest_fingerprint','decision','recommended_index','alternatives','no_action_analysis','task_artifact','response_artifact'],
                 'decision':['RECOMMEND_CONDITIONAL_PATH','NEEDS_EVIDENCE','REJECT'],

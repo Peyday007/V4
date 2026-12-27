@@ -30,7 +30,7 @@ class WholeLineageHandoff(unittest.TestCase):
         self.assertEqual(h['claimed_recommended_index'],response['recommended_index'])
         self.assertEqual([a['index'] for a in h['alternatives']],[a['index'] for a in q['alternatives']])
         self.assertEqual(h['no_action_analysis_sha256'],fingerprint(response['no_action_analysis']))
-        self.assertEqual(h['no_action_comparison_sha256'],fingerprint(o['gb2_integration']['whole_plan_challenge_manifest']['no_action_alternative']))
+        self.assertEqual(h['no_action_comparison_sha256'],fingerprint(o['gb2_integration']['whole_plan_challenge_manifest']['no_action_comparison']))
         self.assertEqual(len(h['prior_reviews']),2)
         self.assertEqual({p['identity']['comment_id'] for p in h['prior_reviews']},{42,43})
         self.assertEqual(len(h['originals']),b['required_count'])

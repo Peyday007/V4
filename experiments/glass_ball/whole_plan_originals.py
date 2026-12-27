@@ -211,7 +211,7 @@ def _protected_lineage_request(current,q,claim,binding):
         whole_reviewer=claim['review_identity'],prior_reviews=prior,
         task_artifact=response['task_artifact'],response_artifact=response['response_artifact'],
         originals=originals,alternatives=alternatives,
-        no_action_comparison_sha256=fingerprint(m['no_action_alternative']),
+        no_action_comparison_sha256=fingerprint(m['no_action_comparison']),
         no_action_analysis_sha256=fingerprint(response['no_action_analysis']),
         required_protected_checks={
             'task_origin':['immutable_repository_workflow_run_attempt_artifact_address',
