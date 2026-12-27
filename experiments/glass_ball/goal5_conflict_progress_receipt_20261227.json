@@ -1,0 +1,448 @@
+{
+  "origin": "SYNTHETIC_CONTROLLED_FIXTURES_ONLY",
+  "cases": [
+    {
+      "fixture": "Fixture parts return consolidation",
+      "previous_policy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "next_action": "IMPORT_EXACT_SEARCH_RESULT",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 1
+      },
+      "automatic": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture parts return consolidation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture parts return consolidation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "MANUAL_SUPPLY_DISTINCT_CONFLICT_EVIDENCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      }
+    },
+    {
+      "fixture": "Fixture paid workshop scheduling",
+      "previous_policy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "next_action": "IMPORT_EXACT_SEARCH_RESULT",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 1
+      },
+      "automatic": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture paid workshop scheduling Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "MANUAL_SUPPLY_DISTINCT_CONFLICT_EVIDENCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      }
+    },
+    {
+      "fixture": "Fixture data export service",
+      "previous_policy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "next_action": "IMPORT_EXACT_SEARCH_RESULT",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 1
+      },
+      "automatic": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture data export service Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture data export service Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "MANUAL_SUPPLY_DISTINCT_CONFLICT_EVIDENCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      }
+    },
+    {
+      "fixture": "Fixture contract translation",
+      "previous_policy": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Disputed Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Disputed"
+            ],
+            "new_alternatives": [],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [
+          "Unexamined-One",
+          "Unexamined-Two"
+        ],
+        "next_action": "IMPORT_EXACT_SEARCH_RESULT",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 1
+      },
+      "automatic": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      },
+      "competent_manual_reference": {
+        "waves": [
+          {
+            "queries": [
+              "Fixture contract translation Unexamined-One Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-One"
+            ],
+            "new_alternatives": [
+              "Unexamined-One"
+            ],
+            "retained_waves": 2
+          },
+          {
+            "queries": [
+              "Fixture contract translation Unexamined-Two Terms"
+            ],
+            "reads": [],
+            "reviewed": [
+              "Unexamined-Two"
+            ],
+            "new_alternatives": [
+              "Unexamined-Two"
+            ],
+            "retained_waves": 3
+          }
+        ],
+        "untouched_remaining": [],
+        "next_action": "MANUAL_SUPPLY_DISTINCT_CONFLICT_EVIDENCE",
+        "remaining_dispute": "Disputed",
+        "next_query_count": 0
+      }
+    }
+  ],
+  "totals": {
+    "previous_policy": {
+      "queries": 8,
+      "reads": 0,
+      "newly_covered": 0,
+      "repeated_disputed": 8,
+      "remaining_untouched": 8,
+      "additional_automatic_queries": 4
+    },
+    "automatic": {
+      "queries": 8,
+      "reads": 0,
+      "newly_covered": 8,
+      "repeated_disputed": 0,
+      "remaining_untouched": 0,
+      "additional_automatic_queries": 0
+    },
+    "competent_manual_reference": {
+      "queries": 8,
+      "reads": 0,
+      "newly_covered": 8,
+      "repeated_disputed": 0,
+      "remaining_untouched": 0,
+      "additional_automatic_queries": 0
+    }
+  },
+  "limitations": "Same conflict topology across four distinct fixture mechanisms; no commercial outcome, live time advantage, or authenticated independent evidence shown. Explicit changed query/source needed for remaining disputes; no source exhaustiveness claim."
+}

@@ -51,18 +51,23 @@ def _exact_local_conflict(task, active, now):
     return bool(conflicts)
 
 
-def _covered_associations(merged, current, *, changed_urls=()):
-    if not merged:return []
+def _active_review_rows(merged):
     active=defaultdict(list)
     for h in merged["history"]:
         if h["status"]=="ACTIVE":
             for n in h["review"]["reviewed"]:
                 active[n["task_id"],n["alternative"]].append({**n,"recheck_by":h["recheck_by"]})
+    return active
+
+
+def _covered_associations(merged, current, *, changed_urls=()):
+    if not merged:return []
+    active=_active_review_rows(merged)
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
     result=[]
     for t in current["next_tasks"]:
         if t["route"]=="RESOLVE_CONFLICT":
-            if (current.get("conflict_policy")!="FOCUS_EXACT_RETAINED_CONFLICT"
+            if (current.get("conflict_policy") not in {"FOCUS_EXACT_RETAINED_CONFLICT","FOCUS_NEW_CONFLICT_EVIDENCE"}
                     or not t["alternatives"]
                     or not _exact_local_conflict(t,active,_time(current["as_of"]))):
                 continue
@@ -129,7 +134,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         max_fresh_reads=max_fresh_reads,query_policy=query_policy)
 
 
-def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),temporary_conflict_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
              defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
     # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
@@ -285,14 +290,14 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         # Keep separate from explicit owner deferrals; a later separately
         # authorized retry or changed evidence may re-open this association.
         held_keys=set()
-        for item in temporary_query_holds:
+        for item,reason in [(x,"PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD") for x in temporary_query_holds]+[(x,"EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE") for x in temporary_conflict_holds]:
             _fields(item,("task_id","alternative"))
             tid,alt=item["task_id"],item["alternative"]
             if (tid,alt) in held_keys or tid not in pending or alt not in (pending[tid]["alternatives"] or [None]):
                 raise ValueError("temporary prior lead hold must match unique current pending association")
             held_keys.add((tid,alt))
             if item not in skip:skip.append(item)
-            unresolved.append(dict(item,reason="PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD"))
+            unresolved.append(dict(item,reason=reason))
         if merged and any(r["pending"] for r in merged["unresolved"]):
             excluded={(a["task_id"],a["alternative"]) for a in defer_associations}
             retained_plan=retained_plan or _pending_review_plan(current,validated,merged,excluded=excluded)

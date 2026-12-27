@@ -6,13 +6,57 @@ anchor may be deferred only while its own exact supported context is active
 and uncontested. Keep the original rounds to reopen expired/changed context.
 No readers, inferred evidence, or execution authority.
 """
-from execution_intelligence import _fingerprint,NOT_AUTHORIZED
+from collections import defaultdict
+from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
-from execution_workbench_round import _covered_associations,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
+from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
 from execution_workbench_cache import _retained_body_index
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
                  "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
+
+def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,explicit):
+    """Stop only automatic repetition of exact, already-reviewed disputed leads.
+
+    An active unresolved conflict remains a conflict. A fresh explicit anchor
+    or source can still be supplied to ordinary research rounds; this does not
+    mark a search exhaustive or permit any decision. Missing/partial/changed
+    bodies and unattributed adverse findings never enter this hold.
+    """
+    if not merged or work.get("conflict_policy")!="FOCUS_NEW_CONFLICT_EVIDENCE":return []
+    active=_active_review_rows(merged)
+    pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
+    # Only previously executed queries carrying the same exact literal anchor
+    # qualify. Original rounds have already passed exact receipt replay.
+    queried=defaultdict(set)
+    for r in prior_rounds:
+        qp=r["query_plan"]
+        if qp is None or r["search_result"] is None:continue
+        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        for query in qp["queries"]:
+            for a in query["associations"]:
+                key=(a["task_id"],a["alternative"])
+                if key in bound and bound[key]==anchors.get(key):
+                    queried[key].add((r["round_fingerprint"],query["query_id"]))
+    by_assoc=defaultdict(list)
+    for row in leads:by_assoc[row["task_id"],row["alternative"]].append(row)
+    result=[]
+    for task in work["next_tasks"]:
+        if task["route"]!="RESOLVE_CONFLICT" or not _exact_local_conflict(task,active,_time(work["as_of"])):continue
+        for alt in task["alternatives"]:
+            key=(task["task_id"],alt);rows=active[key];known=by_assoc[key]
+            if key in explicit or key in pending or not queried[key] or not rows or not known:continue
+            states={n["classification"] for n in rows}
+            if "CONTRADICTS" not in states or not states<={"SUPPORTS_CONTEXT","CONTRADICTS"}:continue
+            versions=defaultdict(set)
+            for n in rows:versions[n["url"]].add(n["text_sha256"])
+            if any(len(v)!=1 for v in versions.values()) or set(versions).intersection(changed_urls):continue
+            if not all(l["status"]=="BODY_ALREADY_REVIEWED" for l in known):continue
+            if not any((src.get("origin_round_fingerprint"),src.get("query_id")) in queried[key]
+                       and src.get("kind")=="RETAINED_SEARCH_LEAD" for l in known for src in l["sources"]):continue
+            result.append(dict(task_id=key[0],alternative=alt))
+    return result
+
 
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
                            max_unique_urls,max_fresh_reads=None,retry_failed=False):
@@ -84,7 +128,8 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         if failed_only:
             keys={(r["task_id"],r["alternative"]) for r in pending_prior}
             temporary=[dict(task_id=t,alternative=a) for t,a in sorted(keys,key=lambda k:(k[0],str(k[1])))]
-        prepared=_prepare_with_projection(merged,request,validated,[],temporary,**options)
+        conflict_holds=_spent_disputed_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],explicit)
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -94,7 +139,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             if not preview["search_phrases"]:
                 action="REVIEW_PRIOR_LEAD_BLOCKERS";prepared=None
             result["temporary_prior_query_holds"]=temporary
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary else options,
+        if conflict_holds:
+            result["temporary_conflict_query_holds"]=conflict_holds
+            if not preview["search_phrases"] and not temporary:
+                action="SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE";prepared=None
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
