@@ -95,7 +95,9 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
     The original finding must survive verbatim in a fully replayed archived
     request. Reproduce its generation by removing that one finding and
     replaying the preceding observations, then require genuinely later active
-    supporting reviews for every pending association (exact body if known).
+    reviewed support or an undisputed neutral exclusion for every pending
+    association (exact body if known). Neutral exclusions require separately
+    retained support for every required alternative.
     No independent or semantic hold is retired; no authority is granted.
     """
     candidates = {_fingerprint(f): f for f in request["findings"]
@@ -151,7 +153,7 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
             reviews = [(row,wid) for _, wid, receipt, _, at, captured in ordered if wid in active_ids
                        and (at,captured)>=(ordered[i][4],ordered[i][5])
                        for row in receipt["reviewed"] if row["task_id"] == hold["task_id"]
-                       and row["classification"] == "SUPPORTS_CONTEXT"]
+                       and row["classification"] in ("SUPPORTS_CONTEXT","OUT_OF_SCOPE")]
             recovery_ids = set()
             for missing in links:
                 matching = [row for row,wid in reviews if row["alternative"] == missing["alternative"]
@@ -228,6 +230,24 @@ def _expired_original_changes(checked, history):
         competing=[(h,wid) for t,h,wid in expired[url] if t>=latest and h not in hashes]
         if competing:barriers[url]=sorted(set(competing))
     return barriers
+
+
+def _undisputed_neutral_coverage(rows):
+    """Only for mechanical recovery: no conflicting body or review identity.
+
+    Coverage of all required alternatives is separately checked by the caller.
+    Do not let exclusion itself supply support, adjudicate a semantic hold,
+    or treat different active versions of an exact association as settled.
+    """
+    versions=defaultdict(set);dispositions=defaultdict(set);identities=defaultdict(set)
+    for row in rows:
+        link=(row["alternative"],row["url"]);body=(*link,row["text_sha256"])
+        versions[link].add(row["text_sha256"])
+        dispositions[body].add(row["classification"])
+        identities[row["review_id"]].add(row["classification"])
+    return (all(len(s)==1 for s in versions.values())
+            and all(len(s)==1 for s in dispositions.values())
+            and all(len(s)==1 for s in identities.values()))
 
 
 def _project_history(request, validated, *, allow_hold_recovery=True):
@@ -329,7 +349,8 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
                                    "pending": pending, "classifications": sorted(states)})
         elif required == covered and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
             status = "CONTEXT_READY"
-            if states == {"SUPPORTS_CONTEXT"}:
+            if states == {"SUPPORTS_CONTEXT"} or (states == {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}
+                    and _undisputed_neutral_coverage(rows)):
                 ready_tasks.add(tid)
         else:
             unresolved.append({"task_id": tid, "lever": task["lever"],
