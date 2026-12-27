@@ -242,9 +242,10 @@ def map_criterion_context(request,waves,task_id,criteria,mappings,assessments):
     review. Shares the exact mapper of the specialized tool-choice workbench.
     """
     validated=_validate_history(waves)
-    prior=_challenge(request,validated,task_id,criteria,mappings)
+    retained=_project_history(request,validated) if validated[0] else None
+    prior=_challenge(request,validated,task_id,criteria,mappings,retained=retained)
     result,conflicts=_merge_child_assessments(prior,mappings,assessments)
-    updated=_challenge(request,validated,task_id,criteria,result)
+    updated=_challenge(request,validated,task_id,criteria,result,retained=retained)
     out=dict(protocol="goal5_exact_criterion_scope_mapping_v1",prior_mappings=mappings,
         assessments=assessments,mappings=result,assessment_conflicts=conflicts,
         decision_challenge=updated,matched_scope_authenticated=False,

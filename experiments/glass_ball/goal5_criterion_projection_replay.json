@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture assigned equipment",
+      "full_receipt_equal": true,
+      "mode": "matched",
+      "pending_cells": 0,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture assigned equipment",
+      "full_receipt_equal": true,
+      "mode": "conflicting_scope",
+      "pending_cells": 0,
+      "scope_conflicts": 1
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture assigned equipment",
+      "full_receipt_equal": true,
+      "mode": "pending_parent",
+      "pending_cells": 2,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture assigned equipment",
+      "full_receipt_equal": true,
+      "mode": "pending_child",
+      "pending_cells": 1,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture recurring document handling",
+      "full_receipt_equal": true,
+      "mode": "matched",
+      "pending_cells": 0,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture recurring document handling",
+      "full_receipt_equal": true,
+      "mode": "conflicting_scope",
+      "pending_cells": 0,
+      "scope_conflicts": 1
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture recurring document handling",
+      "full_receipt_equal": true,
+      "mode": "pending_parent",
+      "pending_cells": 2,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture recurring document handling",
+      "full_receipt_equal": true,
+      "mode": "pending_child",
+      "pending_cells": 1,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "full_receipt_equal": true,
+      "mode": "matched",
+      "pending_cells": 0,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "full_receipt_equal": true,
+      "mode": "conflicting_scope",
+      "pending_cells": 0,
+      "scope_conflicts": 1
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "full_receipt_equal": true,
+      "mode": "pending_parent",
+      "pending_cells": 2,
+      "scope_conflicts": 0
+    },
+    {
+      "actual_projections": 1,
+      "baseline_projections": 2,
+      "fixture": "Fixture licensed digital delivery",
+      "full_receipt_equal": true,
+      "mode": "pending_child",
+      "pending_cells": 1,
+      "scope_conflicts": 0
+    }
+  ],
+  "count": 12,
+  "execution_authorized": false,
+  "protocol": "goal5_generic_criterion_projection_replay_v1"
+}
