@@ -29,7 +29,7 @@
   },
   "sha256": {
     "goal4_verifier_quote_context_handoff.patch": "dce30fbbd1bdf2fa5e70e4049eef4358f9153663564048bccfd8b55c3c04754d",
-    "goal4_verifier_quote_context_replay.cjs": "872ee834fae11ed848252d53bab849500325b0d549f71b0c0c03656f579b0590",
+    "goal4_verifier_quote_context_replay.cjs": "f1ae0713fa5887648b0bc7eac849e2c25cd59e01eb562cd642a5ca0d1e56e283",
     "red.json": "668d4d1a168181aa82c2d4daf05fdd3f8917bbf6f83f2b28e46c6376d2c44c49",
     "green.json": "ddea6a109e149c7ca23f015884e489f8d6c31a8bc279bdd7fe3313e5921d8a7d",
     "combined.json": "1eb6089c25e0d0655e231fd53c70d55813c95da4d592923ee7dcd13b1ae86b62",
@@ -318,5 +318,93 @@
     "bounded cap 2000 additional characters per URL, 600 characters max quoted excerpt, source read cap unchanged; some quotes not locatable or too long may remain unresolved",
     "no real source refetch, paid model request, financial action, release, independent review or qualified candidate"
   ],
-  "next": "Supervisor owns protected f17ecc7d deployment and distinct standing follow-up readback for named demand gap. Do not dispatch a duplicate; consume actual gap/result and independently verify. Optional source context handoff to native source owner, not gate delaying critical path."
+  "next": "Supervisor owns protected f17ecc7d deployment and distinct standing follow-up readback for named demand gap. Do not dispatch a duplicate; consume actual gap/result and independently verify. Optional source context handoff to native source owner, not gate delaying critical path.",
+  "heldout": {
+    "prior_runner_sha256": "872ee834fae11ed848252d53bab849500325b0d549f71b0c0c03656f579b0590",
+    "run": 51676648454,
+    "artifact": 17805828659,
+    "calls_sha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+    "predeclared_controls": "retain all prior selected bytes; no supplement matching nonexistent source quote; all new spans literal; preserve output for already shown exact quotes",
+    "red": {
+      "cohort": "heldout",
+      "mode": "red",
+      "classification": "held-out archived raw extraction cases mapped to native verifier; no live model or source request",
+      "totals": {
+        "groups": 4,
+        "raw": 4,
+        "exact": 4,
+        "shown": 4,
+        "missing": 0,
+        "nonExact": 0,
+        "nonExactShown": 0,
+        "baseChars": 27421,
+        "pairedChars": 27421,
+        "addedChars": 0,
+        "changedGroups": 0,
+        "unchangedGroups": 4
+      },
+      "rows": [],
+      "controls": {
+        "allRawAddedSpans": true,
+        "originalSelectionRetained": true,
+        "noNewSupportForAbsentQuote": true
+      }
+    },
+    "green": {
+      "cohort": "heldout",
+      "mode": "green",
+      "classification": "held-out archived raw extraction cases mapped to native verifier; no live model or source request",
+      "totals": {
+        "groups": 4,
+        "raw": 4,
+        "exact": 4,
+        "shown": 4,
+        "missing": 0,
+        "nonExact": 0,
+        "nonExactShown": 0,
+        "baseChars": 27421,
+        "pairedChars": 27421,
+        "addedChars": 0,
+        "changedGroups": 0,
+        "unchangedGroups": 4
+      },
+      "rows": [],
+      "controls": {
+        "allRawAddedSpans": true,
+        "originalSelectionRetained": true,
+        "noNewSupportForAbsentQuote": true
+      }
+    },
+    "combined": {
+      "cohort": "heldout",
+      "mode": "green",
+      "classification": "held-out archived raw extraction cases mapped to native verifier; no live model or source request",
+      "totals": {
+        "groups": 4,
+        "raw": 4,
+        "exact": 4,
+        "shown": 4,
+        "missing": 0,
+        "nonExact": 0,
+        "nonExactShown": 0,
+        "baseChars": 27421,
+        "pairedChars": 27421,
+        "addedChars": 0,
+        "changedGroups": 0,
+        "unchangedGroups": 4
+      },
+      "rows": [],
+      "controls": {
+        "allRawAddedSpans": true,
+        "originalSelectionRetained": true,
+        "noNewSupportForAbsentQuote": true
+      }
+    },
+    "hashes": {
+      "red": "991bfaec19dfddb3cf5380f18189c2d8443afd8390d629f1d2151778ac13b619",
+      "green": "4bc338ae76e0a49ad79d03596f2ccbed8ea44b05cef3fa63ed6d47929c3ffaf1",
+      "combined": "4bc338ae76e0a49ad79d03596f2ccbed8ea44b05cef3fa63ed6d47929c3ffaf1"
+    },
+    "limits": "Only four actual raw findings in preceding run, all exact and already exposed. 110 other parsed extraction calls output empty lists, not applicable to verifier quote context. Negative cohort remains unqualified. Not a new live case or independent review."
+  }
 }

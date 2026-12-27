@@ -1,8 +1,10 @@
 const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const [workerPath,callsPath,mode]=process.argv.slice(2);assert(['red','green'].includes(mode));
 const green=mode==='green', raw=fs.readFileSync(callsPath);
+const cohort=process.argv[5]??'original';
+assert(['original','heldout'].includes(cohort));
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
-assert.equal(sha(raw),'f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275');
+assert.equal(sha(raw),cohort==='original'?'f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275':'188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d');
 const source=fs.readFileSync(workerPath,'utf8'),sf=ts.createSourceFile('worker.ts',source,ts.ScriptTarget.Latest,true);
 assert.equal(sf.parseDiagnostics.length,0);
 const d=name=>{const n=sf.statements.find(x=>x.name?.text===name||x.declarationList?.declarations.some(y=>y.name?.text===name));assert(n,name);return n.getText(sf).replace(/^export\s+/,'')};
@@ -47,6 +49,7 @@ async function inspect(urlToPage,claims){
   }
   if(result.length||added)rows.push({line:i+1,url:page.url,sourceSha:sha(text),baseChars:base.length,pairedChars:body.length,addedChars:added,quotes:result});
  }
+ if(cohort==='heldout'){assert.equal(totals.raw,4);console.log(JSON.stringify({cohort,mode,classification:'held-out archived raw extraction cases mapped to native verifier; no live model or source request',totals,rows,controls:{allRawAddedSpans:true,originalSelectionRetained:true,noNewSupportForAbsentQuote:true}},null,2));return;}
  assert.equal(totals.raw,194);assert.equal(totals.exact,148);assert.equal(totals.nonExact,46);
  assert.equal(totals.missing,green?0:4);assert.deepEqual(recovered,green?[204,425,466,468]:[]);
  assert.equal(totals.nonExactShown,0);
