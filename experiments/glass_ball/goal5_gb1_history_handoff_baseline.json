@@ -1,0 +1,1226 @@
+[
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "8bbaf240760e7f607ac805c1717bbce06f17350995d27e7689980026a45297fd",
+    "dispatch_projections": 0,
+    "label": [
+      "scalar",
+      "clean",
+      "direct"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "00c5d8ced8c1876b8bd32faae157acb9f1921261073e2796191934183674bca7",
+    "dispatch_projections": 0,
+    "label": [
+      "scalar",
+      "clean",
+      "anchor"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "d2b23321a698d76df118f55e94b6e01979b9f366c0939140962707645f457017",
+    "dispatch_projections": 0,
+    "label": [
+      "scalar",
+      "clean",
+      "none"
+    ],
+    "prep_projections": 0,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "8542e7cffc6438f2e4293398963d23978141700793c754f08036787670d257da",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "pending",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "fbb02f5c1e8bdb3bf2d166e2437b5e68d45ea3c59137828e3417eb1ff1267628",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "pending",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "dae26f194c9cc5e2d75bb9b24fbc35ebecb5d8ac340abea4015982c51b398fe5",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "pending",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "d8d84852259725a112db060a2f5c7579c7074c5296071561d8009fe721f770e2",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "failed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "70f66c5429fdd74f3eb2e1b8eb0bb2edb8e1a45c1c6258843ecf200cd82da7d8",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "failed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "0ddb5bd1e5eaa63574ebc038e89c96019ab8cc7734b2b91a272c2bf52690481c",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "failed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "da175d218b02ac9178546016d01ea01e44977b1d2fedb8e335497de3aed76922",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "reviewed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "5780a17820db8f4c9c39b7eb6eac5081bd9e445b3e9431f0e68cb0e89f4053eb",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "reviewed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "15bd870ddb620b1172a4d7437eed37bdb0d4694a67973481b64ca74c4c135f68",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "reviewed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "da175d218b02ac9178546016d01ea01e44977b1d2fedb8e335497de3aed76922",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "changed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "5780a17820db8f4c9c39b7eb6eac5081bd9e445b3e9431f0e68cb0e89f4053eb",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "changed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "15bd870ddb620b1172a4d7437eed37bdb0d4694a67973481b64ca74c4c135f68",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "changed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "da175d218b02ac9178546016d01ea01e44977b1d2fedb8e335497de3aed76922",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "archive",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "5780a17820db8f4c9c39b7eb6eac5081bd9e445b3e9431f0e68cb0e89f4053eb",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "archive",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "15bd870ddb620b1172a4d7437eed37bdb0d4694a67973481b64ca74c4c135f68",
+    "dispatch_projections": 1,
+    "label": [
+      "scalar",
+      "archive",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "3e9276b65d813254a689d332a496e8fe73f95f8346bc6ed3ca98f04c64f77793",
+    "dispatch_projections": 0,
+    "label": [
+      "translated",
+      "clean",
+      "direct"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "d4e0f4f609bc7fa27acc79824526f119e55a5ccae4aa2fed3ae2c0cd59cbdcc7",
+    "dispatch_projections": 0,
+    "label": [
+      "translated",
+      "clean",
+      "anchor"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "53cfdfa0522bc7662fcc1aab27e0b8e55682a2ac4b0f6611d06124d9bea30f85",
+    "dispatch_projections": 0,
+    "label": [
+      "translated",
+      "clean",
+      "none"
+    ],
+    "prep_projections": 0,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "6f2d7eda23ac4aabfdeefef2668387a1443f5657ae87f132535e63b5e43c70a5",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "pending",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "f490d86b82d25ae63d08e6ba77d8653a918fd9187df3f1a3bfb4123e5232fbb3",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "pending",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "ddb26ae84c056e0e95ee59dace73886fca40b73a48940608ae35cdb687707609",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "pending",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "67882c8605e824f55633f783558d8343b8a83c68d904b830e1f28af2fed79d10",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "failed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "93d4560d7e4a24531af800320b0e8f9f457f59e0b5c5c4c9044cc95f2afadc4b",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "failed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "29b1a5e5c949a41a810c5465602e655229b6e22eaa85ebfec3790e314d68c254",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "failed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d757bf86f5177a8940eb9146f3976f889470b6414474b6dbafc33d9cc2f22de",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "reviewed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "32ffb8f4d10b09950cdc6545248b1e4496aca3df7273bd707602b49c767ba2f1",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "reviewed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d160c3ae5aec3f745b20275f5249d79cb108fc0da4d284b840b56071155cba6",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "reviewed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d757bf86f5177a8940eb9146f3976f889470b6414474b6dbafc33d9cc2f22de",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "changed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "32ffb8f4d10b09950cdc6545248b1e4496aca3df7273bd707602b49c767ba2f1",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "changed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d160c3ae5aec3f745b20275f5249d79cb108fc0da4d284b840b56071155cba6",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "changed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d757bf86f5177a8940eb9146f3976f889470b6414474b6dbafc33d9cc2f22de",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "archive",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "32ffb8f4d10b09950cdc6545248b1e4496aca3df7273bd707602b49c767ba2f1",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "archive",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "7d160c3ae5aec3f745b20275f5249d79cb108fc0da4d284b840b56071155cba6",
+    "dispatch_projections": 1,
+    "label": [
+      "translated",
+      "archive",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "addb36e24f23184e60fa09e70a9763c3014ce946cd78fe9543b8902e3faf10ca",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-fit",
+      "clean",
+      "direct"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "c8e3c3d4f8a85d065f50ea147d3b038a2e64ddc691c76b342196b9e6fa42a63d",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-fit",
+      "clean",
+      "anchor"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "4de78a3209a6cf68a1e331fdd3a4723f89b68da5de741748a45d38ed33e03758",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-fit",
+      "clean",
+      "none"
+    ],
+    "prep_projections": 0,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "d880ce64776d99882e223462a9ed60473dbc5c92229af79be88e227e0bd363a3",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "pending",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "6ecc8fbce62905155e7c4f8fc2ac19ec958d47886460ba3743af67d5ad83610c",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "pending",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "f9c541bda7f808f2c488719639d169e064cf6830090d9352a12a2ffcf5d0e180",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "pending",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "b7d190902b72f175a334dd1157345a331edd523a8a2f0d0857c84e33d0bf2a84",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "failed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "907a071be454887a87385f40ed5b8f102eb7d18350560319deb84c8e5d5df7d7",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "failed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "ae03897e71c3d3421ef8082a11b0da0003bce55c07a144e2b2324825d22a19fd",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "failed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "e660c1a21d53cb5ea921d42ee52c32d0530f497a3c88797f74911f74aa49dd55",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "reviewed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "cb097235594d4d2a0635d116f0b94293b988cb1bdadde64ffc1de73e25c0ef97",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "reviewed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "35bd8cf7fe5f50fc36e3890cc456ce823926fc903d146719bb51ce62543da8f1",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "reviewed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "e660c1a21d53cb5ea921d42ee52c32d0530f497a3c88797f74911f74aa49dd55",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "changed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "cb097235594d4d2a0635d116f0b94293b988cb1bdadde64ffc1de73e25c0ef97",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "changed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "35bd8cf7fe5f50fc36e3890cc456ce823926fc903d146719bb51ce62543da8f1",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "changed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "e660c1a21d53cb5ea921d42ee52c32d0530f497a3c88797f74911f74aa49dd55",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "archive",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "cb097235594d4d2a0635d116f0b94293b988cb1bdadde64ffc1de73e25c0ef97",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "archive",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "35bd8cf7fe5f50fc36e3890cc456ce823926fc903d146719bb51ce62543da8f1",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-fit",
+      "archive",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "1753b75d458589b17f96ca7943229bb9440e1eef10b9a1e8a4b82bfde4606f49",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-translation",
+      "clean",
+      "direct"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "b13ead1f4f54fb8ccc77789701a63d28922b1ae2129707c95fc4fea3b2f87ef6",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-translation",
+      "clean",
+      "anchor"
+    ],
+    "prep_projections": 0,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 0,
+    "digest": "b2948103bb7f4a31351bc4d6b8a976aff52698419e6d839229b46410a06edeb5",
+    "dispatch_projections": 0,
+    "label": [
+      "stage-translation",
+      "clean",
+      "none"
+    ],
+    "prep_projections": 0,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "6433e366adc3660e025b56914ee1a0f847474f328d11be62e9232b9cafe7cc93",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "pending",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "e0037797f47f757a90136868820c7057d6d5f9e06f067a6691c9533bec880d99",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "pending",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "c7e0cca7270ee308a62b0c9ae169b4333943783b76902ca28972047e2ce7db68",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "pending",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "24c8944898e5c3a044e2276b289d17b1ddd23dbb350288f2db67e8ac11f1beab",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "failed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "f859bbacab49f33b27cfdd3232089ad186ec6d0d01e4552c42ee6a7391df45c0",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "failed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "4d26fbfec390e9b893de156cfe48d77565345d9b6e6cbf8f06ee1202d0d92337",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "failed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "1ed4c2804108341ab5b1d5eadf573499dd806eb2e34896c7ab0afb003333596a",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "reviewed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "3a0b9ba097aa81203d666cc5623df7bfe2c1ad1fa33d8d6ceac9153c0cd867c0",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "reviewed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "376fa040dd97351840fb95df86face0c001a4a7618e87a7874a46035473cc04c",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "reviewed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "1ed4c2804108341ab5b1d5eadf573499dd806eb2e34896c7ab0afb003333596a",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "changed",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "3a0b9ba097aa81203d666cc5623df7bfe2c1ad1fa33d8d6ceac9153c0cd867c0",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "changed",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "376fa040dd97351840fb95df86face0c001a4a7618e87a7874a46035473cc04c",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "changed",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "1ed4c2804108341ab5b1d5eadf573499dd806eb2e34896c7ab0afb003333596a",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "archive",
+      "direct"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": []
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "3a0b9ba097aa81203d666cc5623df7bfe2c1ad1fa33d8d6ceac9153c0cd867c0",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "archive",
+      "anchor"
+    ],
+    "prep_projections": 1,
+    "reads": [
+      "https://two.example/terms"
+    ],
+    "search": [
+      {
+        "kind": "web",
+        "phrase": "freight brokerage Verify cost per sale"
+      }
+    ]
+  },
+  {
+    "authorized": false,
+    "checks": 2,
+    "digest": "376fa040dd97351840fb95df86face0c001a4a7618e87a7874a46035473cc04c",
+    "dispatch_projections": 1,
+    "label": [
+      "stage-translation",
+      "archive",
+      "none"
+    ],
+    "prep_projections": 1,
+    "reads": [],
+    "search": []
+  }
+]

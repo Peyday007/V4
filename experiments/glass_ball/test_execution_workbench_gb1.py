@@ -297,7 +297,7 @@ class GB1ContextTests(unittest.TestCase):
                     receipt="proof:opening_funding" if name=="scalar_opening_funding" else "translation:costs"
                     ids=["local:price",receipt]
                     for mode in ("direct","anchor"):
-                        with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as prepares:
+                        with patch.object(gb1,"_prepare_checks",wraps=gb1._prepare_checks) as prepares:
                             prev=gb1.prepare_checks(b,d,req,[],ids)
                             task=prev["checks"]["local:price"]["task_id"]
                             old_direct=[dict(task_id=task,alternative=None,urls=[A])] if mode=="direct" else []
@@ -310,7 +310,7 @@ class GB1ContextTests(unittest.TestCase):
                         keyed_opts=dict(opts,association_key="GB1_CHECK_ID",anchors=[] if mode=="direct" else
                             [dict(check_id="local:price",scope_anchor=req["scope"]["business"],intent="Verify price")])
                         search=Search([dict(kind="web",url=A)]);read=Reader({A:"Synthetic matched context"})
-                        with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as prepares:
+                        with patch.object(gb1,"_prepare_checks",wraps=gb1._prepare_checks) as prepares:
                             got=start_gb1_checks(b,d,req,[],ids,directives=direct,options=keyed_opts,search_reader=search,source_reader=read)
                             self.assertEqual(prepares.call_count,1)
                         self.assertEqual(got,old)

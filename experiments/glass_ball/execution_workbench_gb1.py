@@ -438,8 +438,12 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     A public-context task may retrieve exact applicable terms; no actual
     outcome, protected external receipt or independent approval is inferred.
     """
-    from execution_workbench_archive import normalize
-    from execution_workbench_retention import merge_context
+    return _prepare_checks(raw,digest,request,waves,check_ids)[0]
+
+
+def _prepare_checks(raw,digest,request,waves,check_ids):
+    """Private invocation-local validated history and exact projection handoff."""
+    from execution_workbench_retention import _validate_history,_project_history
     r,checks,allocations=_read(raw,digest,origin=request.get("origin"))
     if request.get("origin") not in ("GB1_SUPPLIED","FIXTURE") or request.get("scope")!=_scope(r):
         raise ValueError("workbench must match exact current GB1 request scope")
@@ -510,8 +514,8 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 links[cid]=key;route="RETRIEVE_EXACT_PUBLIC_CONTEXT"
         routes[cid]=route
     expanded={**request,"supplemental":specs}
-    waves=normalize(waves)
-    merged=merge_context(expanded,waves) if waves else None
+    validated=_validate_history(waves)
+    merged=_project_history(expanded,validated) if validated[0] else None
     current=merged["next_request"] if merged else expanded
     work=merged["workbench"] if merged else build(current);by_key={t.get("key"):t for t in work["tasks"]}
     results={}
@@ -527,12 +531,15 @@ def prepare_checks(raw,digest,request,waves,check_ids):
         results[cid]=dict(original_check=descriptor,route=route,task_id=task["task_id"] if task else None,
                           active_context=rows,inactive_context=inactive,external_receipt_required=True,resolved=False,
                           **({"cash_allocation_requirements":allocations[1][cid]} if allocations else {}))
-    return dict(protocol="goal5_gb1_selected_check_tasks_v1",gb1_request_sha256=digest,
+    result=dict(protocol="goal5_gb1_selected_check_tasks_v1",gb1_request_sha256=digest,
                 gb1_request_fingerprint=r["fingerprint"],original_gb1_request=r,request=current,workbench=work,
                 checks=results,retained_wave_history=merged["history"] if merged else [],
                 plan_approved=False,source_context_authenticated=False,
                 independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
                 **({"cash_allocation_contract":allocations[0]} if allocations else {}))
+    # Only an unchanged active request may consume the existing projection.
+    # A new finding or changed hold needs the original second projection.
+    return result,(validated,merged if current==expanded else None)
 
 
 def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
@@ -549,17 +556,17 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     caller-provided mapping is needed. No whole opportunity search,
     source-to-local cash interpretation, proof or action.
     """
-    current=prepare_checks(raw,digest,request,waves,check_ids)
+    current,handoff=_prepare_checks(raw,digest,request,waves,check_ids)
     return _start_prepared_gb1_checks(current,waves,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin)
+        source_capture_origin=source_capture_origin,_handoff=handoff)
 
 
 def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,source_reader,
-                              search_capture_origin,source_capture_origin):
+                              search_capture_origin,source_capture_origin,_handoff=None):
     """Internal transport path using freshly prepared exact check associations."""
     from execution_workbench_archive import normalize
-    from execution_workbench_round import start
+    from execution_workbench_round import start,_start,_start_with_projection
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
             tuple(k for k in ("query_policy","lead_policy","max_fresh_reads","association_key") if k in options))
     options=dict(options)
@@ -603,9 +610,14 @@ def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,
     deferred=[dict(task_id=t["task_id"],alternative=a)
               for t in current["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
               if (t["task_id"],a) not in supplied]
-    rnd=start(current["request"],normalize(waves),directives,**options,
-              defer_associations=deferred,search_reader=search_reader,source_reader=source_reader,
+    dispatch_options=dict(options,defer_associations=deferred,search_reader=search_reader,source_reader=source_reader,
               search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
+    if _handoff is None:
+        rnd=start(current["request"],normalize(waves),directives,**dispatch_options)
+    else:
+        validated,exact=_handoff
+        if exact is None:rnd=_start(current["request"],validated,directives,**dispatch_options)
+        else:rnd=_start_with_projection(exact,current["request"],validated,directives,**dispatch_options)
     return {**current,"protocol":"goal5_scoped_gb1_check_round_v1","round":rnd,
             "unanchored_public_checks":[cid for key,cid in allowed.items() if key not in supplied],
             "execution_authorized":False,"authority":NOT_AUTHORIZED}
