@@ -1,0 +1,307 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "exact_frontier_match": true,
+      "exact_timing_pairs": 5,
+      "exact_trace_match": true,
+      "expected": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "fixture": "fixture_asset_subscription",
+      "manual": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "partial_hold": false,
+      "timing_ms": {
+        "manual": {
+          "cpu": 0.037117,
+          "elapsed": 0.03726
+        },
+        "workbench": {
+          "cpu": 27.129262,
+          "elapsed": 27.267551
+        }
+      },
+      "workbench": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      }
+    },
+    {
+      "exact_frontier_match": true,
+      "exact_timing_pairs": 5,
+      "exact_trace_match": true,
+      "expected": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "fixture": "fixture_service_coordination",
+      "manual": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "partial_hold": true,
+      "timing_ms": {
+        "manual": {
+          "cpu": 0.025375,
+          "elapsed": 0.025343
+        },
+        "workbench": {
+          "cpu": 17.429251,
+          "elapsed": 17.533549
+        }
+      },
+      "workbench": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      }
+    },
+    {
+      "exact_frontier_match": true,
+      "exact_timing_pairs": 5,
+      "exact_trace_match": true,
+      "expected": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "fixture": "fixture_usage_licensing",
+      "manual": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "partial_hold": false,
+      "timing_ms": {
+        "manual": {
+          "cpu": 0.030905,
+          "elapsed": 0.031029
+        },
+        "workbench": {
+          "cpu": 24.785481,
+          "elapsed": 26.370585
+        }
+      },
+      "workbench": {
+        "association_reviews": 4,
+        "dependent_reviewed": true,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "RETRIEVE_PRIMARY_CONTEXT"
+          ],
+          [
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW",
+            "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      }
+    },
+    {
+      "exact_frontier_match": true,
+      "exact_timing_pairs": 5,
+      "exact_trace_match": true,
+      "expected": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "fixture": "fixture_recurring_replenishment",
+      "manual": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      },
+      "partial_hold": true,
+      "timing_ms": {
+        "manual": {
+          "cpu": 0.025166,
+          "elapsed": 0.025296
+        },
+        "workbench": {
+          "cpu": 15.64778,
+          "elapsed": 16.714622
+        }
+      },
+      "workbench": {
+        "association_reviews": 3,
+        "dependent_reviewed": false,
+        "frontiers": [
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ],
+          [
+            "RETRIEVE_PRIMARY_CONTEXT",
+            "DEFER_PREREQUISITES"
+          ]
+        ],
+        "no_hit_unknown": true,
+        "search_calls": 3,
+        "source_reads": 2
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "limitation": "Explicit labels and injected transports; indexed manual baseline omits workbench provenance validation. Timing measures controlled CPU/elapsed overhead, not human time, semantic correctness, real research or commercial outcomes.",
+  "matched_cases": 4,
+  "origin": "INDEPENDENTLY_PRESPECIFIED_SYNTHETIC_TOPOLOGY_NO_COMMERCIAL_FINDINGS",
+  "protocol": "goal5_empty_search_dependency_manual_benchmark_v1"
+}
