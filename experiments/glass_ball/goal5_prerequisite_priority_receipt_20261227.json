@@ -1,0 +1,611 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "actual_superiority_proven": false,
+      "external_calls": 0,
+      "fixture": "Fixture equipment access",
+      "inherited": {
+        "all_scope_tasks": 23,
+        "critical_ready_wave": 3,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 6,
+        "read_calls": 6,
+        "retained_waves": 3,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 5,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "right_gate",
+              "cash_gate"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "bridge",
+              "buyer"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "decisive",
+              "competitors"
+            ],
+            "wave": 3
+          }
+        ]
+      },
+      "legacy": {
+        "all_scope_tasks": 23,
+        "critical_ready_wave": null,
+        "execution_authorized": false,
+        "first_critical_coverage": 0,
+        "query_calls": 14,
+        "read_calls": 14,
+        "retained_waves": 7,
+        "waves": [
+          {
+            "critical_coverage": 0,
+            "pending": 5,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "buyer",
+              "competitors"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "permissions",
+              "cash_gate"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "offer",
+              "right_gate"
+            ],
+            "wave": 3
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "price",
+              "fulfillment"
+            ],
+            "wave": 4
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "positioning",
+              "trust"
+            ],
+            "wave": 5
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "channel",
+              "payment"
+            ],
+            "wave": 6
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "lead_quality",
+              "tooling"
+            ],
+            "wave": 7
+          }
+        ]
+      },
+      "reference": {
+        "all_scope_tasks": 23,
+        "critical_ready_wave": 3,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 6,
+        "read_calls": 6,
+        "retained_waves": 3,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 5,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "cash_gate",
+              "right_gate"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "buyer",
+              "bridge"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 23,
+            "reviewed": [
+              "decisive",
+              "competitors"
+            ],
+            "wave": 3
+          }
+        ]
+      }
+    },
+    {
+      "actual_superiority_proven": false,
+      "external_calls": 0,
+      "fixture": "Fixture asset licensing",
+      "inherited": {
+        "all_scope_tasks": 21,
+        "critical_ready_wave": 2,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 4,
+        "read_calls": 4,
+        "retained_waves": 2,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 4,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "permissions",
+              "license_terms"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "decisive",
+              "buyer"
+            ],
+            "wave": 2
+          }
+        ]
+      },
+      "legacy": {
+        "all_scope_tasks": 21,
+        "critical_ready_wave": 3,
+        "execution_authorized": false,
+        "first_critical_coverage": 0,
+        "query_calls": 6,
+        "read_calls": 6,
+        "retained_waves": 3,
+        "waves": [
+          {
+            "critical_coverage": 0,
+            "pending": 4,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "buyer",
+              "competitors"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "permissions",
+              "license_terms"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "decisive",
+              "offer"
+            ],
+            "wave": 3
+          }
+        ]
+      },
+      "reference": {
+        "all_scope_tasks": 21,
+        "critical_ready_wave": 2,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 4,
+        "read_calls": 4,
+        "retained_waves": 2,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 4,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "permissions",
+              "license_terms"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 3,
+            "preserved_scope_tasks": 21,
+            "reviewed": [
+              "decisive",
+              "buyer"
+            ],
+            "wave": 2
+          }
+        ]
+      }
+    },
+    {
+      "actual_superiority_proven": false,
+      "external_calls": 0,
+      "fixture": "Fixture field service",
+      "inherited": {
+        "all_scope_tasks": 22,
+        "critical_ready_wave": 4,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 8,
+        "read_calls": 8,
+        "retained_waves": 4,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 4,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "buyer",
+              "permissions"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "availability",
+              "competitors"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "delivery_match",
+              "offer"
+            ],
+            "wave": 3
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "decisive",
+              "price"
+            ],
+            "wave": 4
+          }
+        ]
+      },
+      "legacy": {
+        "all_scope_tasks": 22,
+        "critical_ready_wave": 4,
+        "execution_authorized": false,
+        "first_critical_coverage": 1,
+        "query_calls": 8,
+        "read_calls": 8,
+        "retained_waves": 4,
+        "waves": [
+          {
+            "critical_coverage": 1,
+            "pending": 4,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "buyer",
+              "competitors"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "permissions",
+              "availability"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "offer",
+              "delivery_match"
+            ],
+            "wave": 3
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "decisive",
+              "price"
+            ],
+            "wave": 4
+          }
+        ]
+      },
+      "reference": {
+        "all_scope_tasks": 22,
+        "critical_ready_wave": 4,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 8,
+        "read_calls": 8,
+        "retained_waves": 4,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 4,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "buyer",
+              "permissions"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "competitors",
+              "availability"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 2,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "offer",
+              "delivery_match"
+            ],
+            "wave": 3
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 22,
+            "reviewed": [
+              "decisive",
+              "price"
+            ],
+            "wave": 4
+          }
+        ]
+      }
+    },
+    {
+      "actual_superiority_proven": false,
+      "external_calls": 0,
+      "fixture": "Fixture reporting subscription",
+      "inherited": {
+        "all_scope_tasks": 25,
+        "critical_ready_wave": 3,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 6,
+        "read_calls": 6,
+        "retained_waves": 3,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "data_rights",
+              "settlement_rule"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "data_scope",
+              "cash_scope"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "decisive",
+              "buyer"
+            ],
+            "wave": 3
+          }
+        ]
+      },
+      "legacy": {
+        "all_scope_tasks": 25,
+        "critical_ready_wave": null,
+        "execution_authorized": false,
+        "first_critical_coverage": 0,
+        "query_calls": 14,
+        "read_calls": 14,
+        "retained_waves": 7,
+        "waves": [
+          {
+            "critical_coverage": 0,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "buyer",
+              "competitors"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "permissions",
+              "data_rights"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "offer",
+              "data_scope"
+            ],
+            "wave": 3
+          },
+          {
+            "critical_coverage": null,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "price",
+              "fulfillment"
+            ],
+            "wave": 4
+          },
+          {
+            "critical_coverage": null,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "positioning",
+              "trust"
+            ],
+            "wave": 5
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "channel",
+              "payment"
+            ],
+            "wave": 6
+          },
+          {
+            "critical_coverage": null,
+            "pending": 4,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "lead_quality",
+              "tooling"
+            ],
+            "wave": 7
+          }
+        ]
+      },
+      "reference": {
+        "all_scope_tasks": 25,
+        "critical_ready_wave": 3,
+        "execution_authorized": false,
+        "first_critical_coverage": 2,
+        "query_calls": 6,
+        "read_calls": 6,
+        "retained_waves": 3,
+        "waves": [
+          {
+            "critical_coverage": 2,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "data_rights",
+              "settlement_rule"
+            ],
+            "wave": 1
+          },
+          {
+            "critical_coverage": null,
+            "pending": 6,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "data_scope",
+              "cash_scope"
+            ],
+            "wave": 2
+          },
+          {
+            "critical_coverage": null,
+            "pending": 5,
+            "preserved_scope_tasks": 25,
+            "reviewed": [
+              "decisive",
+              "buyer"
+            ],
+            "wave": 3
+          }
+        ]
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "limitation": "Controlled exact work scheduling only; fixture quotes do not establish commercial feasibility or actual market superiority.",
+  "protocol": "goal5_prerequisite_priority_fixture_v1"
+}
