@@ -157,6 +157,65 @@ class ScopeRoundTests(unittest.TestCase):
                 start_scope_research_round(*now,a,expected_fingerprint=dp["scope_research_fingerprint"],source_reader=rd2,**direct)
                 self.assertEqual(rd2.reads,[])
 
+    def test_replacement_child_mapping_handoff_preserves_legacy_conflicts(self):
+        from execution_workbench_decisions import map_criterion_context
+        for case in CASES[1:]:
+            with self.subTest(case=case[0]):
+                args,a,cid=selected(case);q,w,tid,criteria,mappings=args
+                p=prepare_scope_research_round(*args,a,**OPTIONS);link=p["criterion_links"][0]
+                wrong="https://fixture.example/mismatched-child";right="https://fixture.example/replacement-child"
+                wave=capture(p["request"],[dict(task_id=link["task_id"],alternative="Alternative B",urls=[wrong,right])],
+                             {wrong:"Wrong unit quote",right:"Matched unit quote"})
+                now=(p["request"],w+[wave],tid,criteria,mappings)
+                fresh=prepare_scope_adjudication(*now,a)
+                work=fresh["legacy_child_mapping_worklist"]
+                self.assertEqual(len(work),2)
+                self.assertTrue(all(x["mapper_assessment"] is None for x in work))
+                b=next(x for x in fresh["cells"] if x["criterion"]["key"]=="unit" and x["alternative"]=="Alternative B")
+                child={x["assessment_id"]:x["note"]["url"] for x in b["scope_records"] if x["note"]["task_id"]==link["task_id"]}
+                amended=a+[dict(assessment_id=k,scope_match="MISMATCH" if u==wrong else "MATCHED_CONTEXT",reason="Controlled exact disposition") for k,u in child.items()]
+                ready=prepare_scope_adjudication(*now,amended)
+                cell=next(x for x in ready["cells"] if x["criterion"]["key"]=="unit" and x["alternative"]=="Alternative B")
+                self.assertEqual(cell["legacy_status"],"UNMAPPED_ACTIVE_CHILD_CONTEXT")
+                self.assertEqual(cell["route"],"INDEPENDENT_SCOPE_EXCLUSION_REVIEW")
+                work=ready["legacy_child_mapping_worklist"]
+                self.assertEqual({x["mapper_assessment"]["scope_match"] for x in work},{"MATCHED_CONTEXT","MISMATCH"})
+                self.assertTrue(all(x["prior_legacy_scope_disagreement_ids"] for x in work))
+                action=next(x for x in ready["next_actions"] if x["cell_id"]==cell["cell_id"])
+                self.assertEqual(set(action["legacy_child_mapping_review_ids"]),{x["review_id"] for x in work})
+                # Explicit reviewer applies existing mapper; mixed exact dispositions
+                # remain a legacy whole-cell hold, not invented matched evidence.
+                mapped=map_criterion_context(*now,[x["mapper_assessment"] for x in work])
+                self.assertTrue(mapped["assessment_conflicts"])
+                updated=prepare_scope_adjudication(*now[:4],mapped["mappings"],amended)
+                self.assertFalse(updated.get("legacy_child_mapping_worklist"))
+                c=next(x for x in updated["cells"] if x["criterion"]["key"]=="unit" and x["alternative"]=="Alternative B")
+                self.assertEqual(c["route"],"INDEPENDENT_SCOPE_EXCLUSION_REVIEW")
+                self.assertEqual(c["legacy_status"],"SCOPE_RECHECK_REQUIRED")
+                self.assertFalse(updated["execution_authorized"])
+
+    def test_changed_child_review_version_never_silently_maps(self):
+        from copy import deepcopy
+        args,a,_=selected(CASES[2]);q,w,tid,criteria,mappings=args
+        p=prepare_scope_research_round(*args,a,**OPTIONS);link=p["criterion_links"][0]
+        fresh=capture(p["request"],[dict(task_id=link["task_id"],alternative="Alternative B",urls=[URL])],
+                      {URL:"Controlled original child quote"})
+        initial=prepare_scope_adjudication(p["request"],w+[fresh],tid,criteria,mappings,a)
+        item=initial["legacy_child_mapping_worklist"][0];first=item["scope_versions"][0]["assessment_id"]
+        a=a+[dict(assessment_id=first,scope_match="MATCHED_CONTEXT",reason="Controlled first interpretation")]
+        changed=deepcopy(fresh);changed["notes"][0]["classification"]="PARTIAL"
+        now=(p["request"],w+[fresh,changed],tid,criteria,mappings)
+        revised=prepare_scope_adjudication(*now,a)["legacy_child_mapping_worklist"][0]
+        self.assertEqual(revised["review_id"],item["review_id"])
+        self.assertEqual(len(revised["scope_versions"]),2)
+        self.assertIsNone(revised["mapper_assessment"])
+        self.assertEqual(revised["action"],"EXACT_SCOPE_ASSESSMENT_REQUIRED")
+        new=next(v["assessment_id"] for v in revised["scope_versions"] if v["assessment_id"]!=first)
+        a=a+[dict(assessment_id=new,scope_match="MISMATCH",reason="Controlled changed interpretation")]
+        conflicted=prepare_scope_adjudication(*now,a)["legacy_child_mapping_worklist"][0]
+        self.assertEqual(conflicted["action"],"REVIEW_VERSION_SCOPE_CONFLICT")
+        self.assertIsNone(conflicted["mapper_assessment"])
+
     def test_cli_and_repeat(self):
         from execution_workbench_cli import dispatch
         args,a,_=selected(CASES[0]);keys=("request","waves","task_id","criteria","mappings")

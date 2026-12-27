@@ -143,12 +143,38 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
     # must not be mistaken for an automatic new source fetch. No executor
     # or approval is dispatched by this worksheet.
     parent=next(t for t in decision["all_execution_tasks"] if t["task_id"]==task_id)
-    actions=[];candidate_work=[]
+    actions=[];candidate_work=[];legacy_mapping_work=[]
+    legacy_cells={c["cell_id"]:c for c in decision["cells"]}
     for c in cells:
         route=c["route"]
         row=dict(cell_id=c["cell_id"],criterion=c["criterion"],alternative=c["alternative"],
             action=route,assessment_ids=[e["assessment_id"] for e in c["scope_records"]],
             independent_review_required=True)
+        # A new child quote is not automatically a legacy criterion mapping.
+        # Expose exact existing mapper inputs only after every active reviewed
+        # version has an explicit consistent disposition. Retain prior whole-
+        # cell assessments unchanged and require independent review of conflicts.
+        old=legacy_cells[c["cell_id"]]
+        unmapped=set(old["available_child_review_ids"])-set(old["review_ids"])
+        by_review=defaultdict(list)
+        for e in c["scope_records"]:
+            if e["review_id"] in unmapped:by_review[e["review_id"]].append(e)
+        if by_review:
+            row["legacy_child_mapping_review_ids"]=list(by_review)
+            disagreements=[e["assessment_id"] for e in c["scope_records"] if e["review_id"] in old["review_ids"]
+                           and e["assessment_status"] not in ("UNASSESSED","CONFLICT",old["scope_match"])]
+            for rid,versions in by_review.items():
+                states={v["assessment_status"] for v in versions}
+                status=("EXACT_SCOPE_ASSESSMENT_REQUIRED" if states.intersection({"UNASSESSED","CONFLICT"})
+                        else "REVIEW_VERSION_SCOPE_CONFLICT" if len(states)!=1 else "EXPLICIT_LEGACY_MAPPING_REVIEW")
+                legacy_mapping_work.append(dict(cell_id=c["cell_id"],criterion=c["criterion"],alternative=c["alternative"],
+                    review_id=rid,scope_versions=[dict(assessment_id=v["assessment_id"],note_fingerprint=v["note_fingerprint"],
+                                                      disposition=v["assessment_status"]) for v in versions],
+                    prior_legacy_status=old["status"],prior_legacy_scope_match=old["scope_match"],
+                    prior_legacy_review_ids=old["review_ids"],prior_legacy_scope_disagreement_ids=disagreements,
+                    action=status,operation="map_criterion_context",
+                    mapper_assessment=(dict(review_id=rid,scope_match=next(iter(states))) if status=="EXPLICIT_LEGACY_MAPPING_REVIEW" else None),
+                    requires_explicit_reviewer_application=True,independent_review_required=True,execution_authorized=False))
         if route in research_routes:
             spec=criterion_task(parent,c["criterion"])
             row.update(work_type="EXACT_MATCHED_CONTEXT_RESEARCH",criterion_refinement=spec,
@@ -180,6 +206,7 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
         independent_review_authenticated=False,selected_alternative=None,best_proven=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Scope dispositions are explicit caller assertions for routing only. Review exclusions and all actual counterevidence independently; legacy commercial, numeric, qualification and execution gates remain unchanged. No search exhaustiveness or commercial performance established.")
+    if legacy_mapping_work:out["legacy_child_mapping_worklist"]=legacy_mapping_work
     return dict(out,scope_adjudication_fingerprint=_fingerprint(out))
 
 
