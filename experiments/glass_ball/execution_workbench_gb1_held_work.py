@@ -127,7 +127,9 @@ def prepare_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
              and len(set(check_ids))==len(check_ids),"unique explicit held check IDs required")
     c=_exact_json(contract_bytes,contract_sha256);p=_exact_json(packet_bytes,packet_sha256)
     try:
-        _fields(c,_FIELDS)
+        from execution_workbench_gb1_work_events import EVENT_FIELDS,event_recovery_inventory
+        current_events=any(k in c for k in EVENT_FIELDS)
+        _fields(c,_FIELDS+EVENT_FIELDS if current_events else _FIELDS)
         _require(c["protocol"]==PROTOCOL and c["authority"]==AUTHORITY and c["cash_allocation_status"]==CASH_STATUS
                  and all(c[k] is False for k in _FALSE),"exact unverified G2 hold required")
         _require(all(_digest(c[k]) for k in ("candidate_packet_fingerprint","ledger_sha256",
@@ -152,6 +154,7 @@ def prepare_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
             _require(row["verified"] is False,"required held proof cannot be marked verified")
         _retained_context(c)
         blockers=_scope_blockers(c,frame,as_of)
+        events=event_recovery_inventory(c) if current_events else None
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed held contract or packet") from exc
 
@@ -195,6 +198,7 @@ def prepare_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,
             "execution_authorized":False,"evidence_verified":False,"independent_lineage_verified":False,
             "authority":NOT_AUTHORIZED,
             "dispatch_instruction":"Only explicitly selected context IDs are eligible for a future scoped public read; no automatic dispatch, private receipts, or other actions."}
+    if events is not None:result["work_event_recovery"]=events
     result["fingerprint"]=_fingerprint(result)
     return result
 
