@@ -1,0 +1,172 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture assigned equipment",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture recurring document handling",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "failed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "PARTIAL",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "UNKNOWN",
+      "exact_local_quote_preserved": true,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    },
+    {
+      "affected_local_held": true,
+      "classification": "CONTRADICTS",
+      "exact_local_quote_preserved": false,
+      "fixture": "Fixture licensed digital delivery",
+      "full_arithmetic_held": true,
+      "mode": "unreviewed_parent",
+      "original_counterevidence_retained": true
+    }
+  ],
+  "count": 18,
+  "execution_authorized": false,
+  "full_arithmetic_held": 18,
+  "protocol": "goal5_local_alternative_triage_replay_v1",
+  "unaffected_quote_restorations": 12
+}

@@ -105,6 +105,31 @@ def _compare(packet,measures,observations):
             raise ValueError("duplicate numeric observation")
         items.append(obs)
 
+    # An incomplete review explicitly bound to a different alternative
+    # does not by itself invalidate a local quote, provided there is no
+    # shared source identity within this decision. Keep actual contrary
+    # reviews, unknown associations, task conflicts and all global
+    # arithmetic gates conservative. Include pending source identities
+    # so a source shared by an unreviewed alternative is not treated as
+    # independently attributable.
+    adverse=packet["active_counterevidence"]
+    separate={a:False for a in alternatives}
+    if adverse and packet["task_route"] not in ("RESOLVE_CONFLICT","DEFER_PREREQUISITES") and all(
+        n["classification"] in ("PARTIAL","UNKNOWN") and n["alternative"] in alternatives
+        and n.get("url") and n.get("text_sha256") for n in adverse):
+        source_identities={a:(set(),set()) for a in alternatives}
+        for h in packet["retained_wave_history"]:
+            if h["status"]!="ACTIVE":continue
+            for field in ("reviewed","unreviewed","missing_reads"):
+                for n in h["review"][field]:
+                    if n["task_id"] in permitted and n["alternative"] in source_identities:
+                        urls,hashes=source_identities[n["alternative"]]
+                        if n.get("url"):urls.add(n["url"])
+                        if n.get("text_sha256"):hashes.add(n["text_sha256"])
+        for alternative,(urls,hashes) in source_identities.items():
+            separate[alternative]=all(n["alternative"]!=alternative and n["url"] not in urls
+                and n["text_sha256"] not in hashes for n in adverse)
+
     comparisons = []
     for key, measure in defined.items():
         rows = []
@@ -134,9 +159,10 @@ def _compare(packet,measures,observations):
             # A local exact quoted amount is useful for provisional research
             # triage even while another alternative is missing. Never relax
             # the original all-alternative arithmetic gate. Any task conflict
-            # or contrary/partial evidence prevents even local triage.
+            # or adverse evidence that cannot be isolated to a different
+            # alternative prevents even local triage.
             local_reasons = list(reasons)
-            if packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT", "DEFER_PREREQUISITES") or set(cell["evidence_task_routes"]) & {"RESOLVE_CONFLICT","DEFER_PREREQUISITES"}:
+            if (adverse and not separate[alternative]) or packet["task_route"] in ("RESOLVE_CONFLICT", "DEFER_PREREQUISITES") or set(cell["evidence_task_routes"]) & {"RESOLVE_CONFLICT","DEFER_PREREQUISITES"}:
                 local_reasons.append("TASK_CONTEXT_CONFLICT_OR_PREREQUISITE")
             local_value = format(next(iter(values)), "f") if len(values) == 1 and not local_reasons else None
             if (packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT","DEFER_PREREQUISITES")
@@ -145,6 +171,8 @@ def _compare(packet,measures,observations):
             rows.append({"alternative": alternative, "cell_id": cell["cell_id"], "observations": obs,
                          "local_quote_value_for_triage": local_value, "local_reasons": local_reasons,
                          "reasons": reasons, "value": format(next(iter(values)), "f") if len(values) == 1 and not reasons else None})
+            if local_value is not None and separate[alternative]:
+                rows[-1]["other_alternative_counterevidence_ids"]=sorted({n["review_id"] for n in adverse})
         differences = []
         if all(r["value"] is not None for r in rows):
             with localcontext() as context:
