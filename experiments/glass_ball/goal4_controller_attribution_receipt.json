@@ -1,0 +1,785 @@
+{
+  "observed": {
+    "run": 52072521279,
+    "job": 161010385565,
+    "source": "df316686af5e309d0e364a48bd1140b64a2abe97",
+    "receipt": "57 FREE_LANE_ITEM entries projected on actual Step10 job from 2026-12-14 through 2026-12-27; no private worker/session IDs retained; item outcomes not all system capacity events.",
+    "rows": [
+      {
+        "at": "2026-12-14T19:43:42.954Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T19:50:04.473Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:01:03.606Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:24:39.689Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T20:51:39.035Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:26:39.324Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T21:48:43.265Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:01:37.069Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [unclassified]: cheap lane HTTP 413"
+      },
+      {
+        "at": "2026-12-14T22:12:04.391Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T22:23:15.718Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T22:40:15.252Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:13:28.220Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-14T23:22:17.753Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-14T23:27:46.003Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T00:10:59.340Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-15T03:57:08.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-15T04:20:40.666Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:19:11.130Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T01:38:54.972Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T01:47:21.791Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:01:21.568Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:08:10.216Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T02:29:18.376Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T03:20:45.215Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T03:31:01.729Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:04:35.289Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout"
+      },
+      {
+        "at": "2026-12-16T04:16:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:26:39.613Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429"
+      },
+      {
+        "at": "2026-12-16T04:31:21.623Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:36:55.042Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:48:30.834Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T04:50:55.353Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:20:48.722Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:35:03.727Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:49:08.788Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T05:54:01.836Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:12:06.405Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:27:05.298Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:32:01.499Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:38:37.813Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:57:58.040Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T06:59:26.117Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:04:22.619Z",
+        "outcome": "FAILED_RETRYABLE",
+        "reason": "model auto/best-coding: the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl"
+      },
+      {
+        "at": "2026-12-16T07:11:51.354Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:24:03.845Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:39:03.283Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T07:58:58.901Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:21:15.661Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 56ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-16T08:29:02.620Z",
+        "outcome": "SUBMITTED",
+        "reason": "model auto/best-coding"
+      },
+      {
+        "at": "2026-12-16T08:30:44.146Z",
+        "outcome": "SUBMITTED",
+        "reason": "model groq/openai/gpt-oss-120b"
+      },
+      {
+        "at": "2026-12-16T08:46:16.208Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]"
+      },
+      {
+        "at": "2026-12-27T04:45:58.605Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T04:51:56.810Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 7542; requested output tokens 8000; transport deadline 30000ms; elapsed 116ms) (standing source discovery)"
+      },
+      {
+        "at": "2026-12-27T05:04:25.543Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 52256; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:14:39.030Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 30003ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:19:07.396Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 44683; requested output tokens 8000; transport deadline 30000ms; elapsed 58ms) (standing claims extraction)"
+      },
+      {
+        "at": "2026-12-27T05:33:44.659Z",
+        "outcome": "RELEASED_TRANSIENT",
+        "reason": "model auto/best-coding: model call failed [provider availability]: The operation was aborted due to timeout (request chars 57075; requested output tokens 8000; transport deadline 30000ms; elapsed 30001ms) (standing claims extraction)"
+      }
+    ],
+    "sourceHashes": {
+      "server/services/freeLane/capacity.ts": "f5d5185e040fbe2c5f3a90a827e8252a880f53f1",
+      "server/services/freeLane/worker.ts": "d212e38a66d4c50b500a316f5e75be474daeb349",
+      "tests/freeLaneCapacity.test.ts": "32ef6944ae7de70625eca3da51205b8e9b466870"
+    }
+  },
+  "results": {
+    "red": {
+      "sha256": "ff9a6d2091a272bb5bd2e7bd9f7d4a15e36ffda2836b4f68b6ad7451f6bb8551",
+      "attributed": {
+        "provider": 52,
+        "database": 0,
+        "transient": 52,
+        "ok": 2,
+        "content": 3
+      },
+      "controls": [
+        {
+          "name": "controlled unaffected provider overload",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled database failure burst using actual reason",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled unattributed handbacks",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled mixed causes (embedded text not a call)",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled live database saturation",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "Brain database saturated",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled no demand",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          }
+        },
+        {
+          "name": "controlled recovered route",
+          "window": {
+            "ok": 8,
+            "content": 0,
+            "transient": 2
+          },
+          "decision": {
+            "target": 32,
+            "reason": "useful research waiting (100), errors acceptable",
+            "stable": false
+          },
+          "answering": true,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 8,
+            "content": 0,
+            "transient": 2
+          }
+        },
+        {
+          "name": "controlled actual GPU call counter unaffected",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 7,
+            "content": 0,
+            "transient": 2
+          }
+        },
+        {
+          "name": "controlled other-route wildcard and prefix exclusion",
+          "window": {
+            "ok": 1,
+            "content": 0,
+            "transient": 3
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 75% of 4 calls failed",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 1,
+            "content": 0,
+            "transient": 3
+          }
+        },
+        {
+          "name": "controlled future timestamps excluded",
+          "window": {
+            "ok": 1,
+            "content": 0,
+            "transient": 1
+          },
+          "decision": {
+            "target": 32,
+            "reason": "useful research waiting (100), errors acceptable",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 1,
+            "content": 0,
+            "transient": 1
+          }
+        }
+      ]
+    },
+    "green": {
+      "sha256": "b9bf9c2a8db28dd542c183d3294b9f0ebf12d8b78a9b7f14cfde756dfea8691b",
+      "attributed": {
+        "provider": 51,
+        "database": 1,
+        "transient": 52,
+        "ok": 2,
+        "content": 3
+      },
+      "controls": [
+        {
+          "name": "controlled unaffected provider overload",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 4,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 8,
+            "reason": "provider overloaded: 67% of 6 item outcomes were provider availability failures",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 4,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled database failure burst using actual reason",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "4 of 6 item outcomes were handed back (0 provider availability, 4 database, 0 other/unattributed); shrinking on database failure",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 4
+          }
+        },
+        {
+          "name": "controlled unattributed handbacks",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 16,
+            "reason": "4 of 6 item outcomes were handed back (0 provider availability, 0 database, 4 other/unattributed); holding without attributing this to the provider",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled mixed causes (embedded text not a call)",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 1,
+            "databaseTransient": 1
+          },
+          "decision": {
+            "target": 8,
+            "reason": "4 of 6 item outcomes were handed back (1 provider availability, 1 database, 2 other/unattributed); shrinking on database failure",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 1,
+            "databaseTransient": 1
+          }
+        },
+        {
+          "name": "controlled live database saturation",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 8,
+            "reason": "Brain database saturated",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled no demand",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 8,
+            "reason": "4 of 6 item outcomes were handed back (0 provider availability, 0 database, 4 other/unattributed); shrinking unused capacity",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled recovered route",
+          "window": {
+            "ok": 8,
+            "content": 0,
+            "transient": 2,
+            "providerTransient": 1,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 32,
+            "reason": "useful research waiting (100), errors acceptable",
+            "stable": false
+          },
+          "answering": true,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 8,
+            "content": 0,
+            "transient": 2,
+            "providerTransient": 1,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled actual GPU call counter unaffected",
+          "window": {
+            "ok": 2,
+            "content": 0,
+            "transient": 4,
+            "providerTransient": 0,
+            "databaseTransient": 4
+          },
+          "decision": {
+            "target": 8,
+            "reason": "4 of 6 item outcomes were handed back (0 provider availability, 4 database, 0 other/unattributed); shrinking on database failure",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 7,
+            "content": 0,
+            "transient": 2
+          }
+        },
+        {
+          "name": "controlled other-route wildcard and prefix exclusion",
+          "window": {
+            "ok": 1,
+            "content": 0,
+            "transient": 1,
+            "providerTransient": 1,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 32,
+            "reason": "useful research waiting (100), errors acceptable",
+            "stable": false
+          },
+          "answering": false,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 1,
+            "content": 0,
+            "transient": 1,
+            "providerTransient": 1,
+            "databaseTransient": 0
+          }
+        },
+        {
+          "name": "controlled future timestamps excluded",
+          "window": {
+            "ok": 1,
+            "content": 0,
+            "transient": 0,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          },
+          "decision": {
+            "target": 32,
+            "reason": "useful research waiting (100), errors acceptable",
+            "stable": false
+          },
+          "answering": true,
+          "reads": 1,
+          "gpuWindow": {
+            "ok": 1,
+            "content": 0,
+            "transient": 0,
+            "providerTransient": 0,
+            "databaseTransient": 0
+          }
+        }
+      ]
+    },
+    "paired_actual": {
+      "chronological_each": 57,
+      "isolated_each": 57,
+      "windows_with_target_change": 0,
+      "windows_with_answering_change": 0,
+      "valid_item_submissions_retained": 2,
+      "retryable_failures_retained": 3,
+      "transient_handbacks_retained": 52,
+      "note": "Partial actual Step10 packet event projection, not full live controller input; pressure and target controlled, no known live decision reconstructed."
+    },
+    "controls_each": 10,
+    "forced_green_against_base": "exit 1",
+    "patch_sha256": "99695a4a6c9f64e1d775da503bc1952ed53c7d1065f6abbe1f808d442a31221e",
+    "runner_sha256": "ff9e40e58b3b1afe4fe28e7f7c8d8d94395977c9630fabc156e878cdbf8eae70",
+    "source_files": {
+      "capacity": "f5d5185e040fbe2c5f3a90a827e8252a880f53f1",
+      "worker": "d212e38a66d4c50b500a316f5e75be474daeb349",
+      "test": "32ef6944ae7de70625eca3da51205b8e9b466870",
+      "proposedCapacity": "ef8a7f0998a7f011b09ea765a00b8ae8d0c6ad13",
+      "proposedTest": "0cc08bdf41522d3c0c671bdef32f4f09d02685bf"
+    }
+  }
+}

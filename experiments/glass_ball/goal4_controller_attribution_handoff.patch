@@ -1,0 +1,155 @@
+diff --git a/server/services/freeLane/capacity.ts b/server/services/freeLane/capacity.ts
+index f5d5185..ef8a7f0 100644
+--- a/server/services/freeLane/capacity.ts
++++ b/server/services/freeLane/capacity.ts
+@@ -42,6 +42,8 @@ import { setSearchEventRecorder } from '../sources/discover.ts';
+ import { firecrawlSearch, FIRECRAWL_PROVIDER_ID, KEYED_SEARCH_PROVIDERS, seedKeyedSearchUsage } from '../sources/keyedSearch.ts';
+ import { FIRECRAWL_SCRAPE_COST, FIRECRAWL_SCRAPE_EVENT } from '../sources/firecrawl.ts';
+ import {
++  BRAIN_UNAVAILABLE,
++  causeOfReason,
+   cancelStandingFragmentOpportunity,
+   closeFiledFreeLaneBins,
+   coolingForEveryModel,
+@@ -81,7 +83,12 @@ export const GPU_FLOOR = 8;
+ export interface Window {
+   ok: number;
+   content: number;
++  /** All refunded handbacks, not necessarily provider faults. */
+   transient: number;
++  /** Attributed availability failures. Absent for legacy inputs or actual GPU call counters. */
++  providerTransient?: number;
++  /** Known Brain/database failures, not provider availability. */
++  databaseTransient?: number;
+ }
+ 
+ export interface Pressure {
+@@ -167,6 +174,9 @@ function decideCore(input: Parameters<typeof decideTarget>[0]): Decision & { bel
+   const { target, active, waiting, window, pressure } = input;
+   const samples = window.ok + window.content + window.transient;
+   const transientRate = samples > 0 ? window.transient / samples : 0;
++  const providerTransient = window.providerTransient ?? window.transient;
++  const databaseTransient = window.databaseTransient ?? 0;
++  const providerRate = samples > 0 ? providerTransient / samples : 0;
+   const okRate = samples > 0 ? window.ok / samples : 1;
+   const half = Math.max(MIN_TARGET, Math.floor(target / 2));
+   if (pressure.db) return { target: half, reason: 'Brain database saturated', stable: false, belowFloor: true };
+@@ -175,8 +185,19 @@ function decideCore(input: Parameters<typeof decideTarget>[0]): Decision & { bel
+   // 2026-11-14: halved at 474–974 ms with highest stable targets of 19–26).
+   if (pressure.lagMs > LAG_SHRINK_MS) return { target: half, reason: `Brain event loop lagging ${Math.round(pressure.lagMs)} ms`, stable: false };
+   if (pressure.cpu > 0.85) return { target: half, reason: cpuReason(pressure), stable: false };
++  if (samples >= 4 && providerRate >= 0.3) {
++    const reason = window.providerTransient === undefined
++      ? `provider overloaded: ${Math.round(providerRate * 100)}% of ${samples} calls failed`
++      : `provider overloaded: ${Math.round(providerRate * 100)}% of ${samples} item outcomes were provider availability failures`;
++    return { target: half, reason, stable: false, belowFloor: true };
++  }
+   if (samples >= 4 && transientRate >= 0.3) {
+-    return { target: half, reason: `provider overloaded: ${Math.round(transientRate * 100)}% of ${samples} calls failed`, stable: false, belowFloor: true };
++    // Do not multiply unsuccessful work, but do not diagnose an unobserved
++    // transport outage. A known database failure still shrinks conservatively,
++    // even if the live pool-pressure reading has already cleared.
++    const other = window.transient - providerTransient - databaseTransient;
++    const reason = `${window.transient} of ${samples} item outcomes were handed back (${providerTransient} provider availability, ${databaseTransient} database, ${other} other/unattributed)`;
++    return { target: databaseTransient > 0 || waiting <= 0 ? half : target, reason: `${reason}; ${databaseTransient > 0 ? 'shrinking on database failure' : waiting <= 0 ? 'shrinking unused capacity' : 'holding without attributing this to the provider'}`, stable: false, belowFloor: true };
+   }
+   const stable = samples >= 4 && transientRate < 0.1;
+   if (waiting <= 0) {
+@@ -551,15 +572,37 @@ function activeRecipe(): PodRecipe | null {
+   }
+ }
+ 
+-async function windowFor(model: string, now = Date.now()): Promise<Window> {
+-  const rows = await getDb().all<{ outcome: string; n: number | string }>(
+-    `SELECT outcome, COUNT(*) AS n FROM bin_events
+-      WHERE event_type = 'FREE_LANE_ITEM' AND at >= ? AND (reason = ? OR reason LIKE ?)
+-      GROUP BY outcome`,
+-    [new Date(now - WINDOW_MS).toISOString(), `model ${model}`, `model ${model}:%`],
++/**
++ * The same route-scoped item window the controller uses, retaining total
++ * handbacks while attributing provider availability only from the recorded
++ * model-call reason. Search, item and database failures cannot masquerade as
++ * provider overload. Missing reasons stay unattributed, never healthy.
++ */
++export async function windowFor(model: string, now = Date.now()): Promise<Window> {
++  const prefix = `model ${model}`;
++  const rows = await getDb().all<{ outcome: string; reason: string; n: number | string }>(
++    `SELECT outcome, reason, COUNT(*) AS n FROM bin_events
++      WHERE event_type = 'FREE_LANE_ITEM' AND at >= ? AND at <= ? AND (reason = ? OR reason LIKE ?)
++      GROUP BY outcome, reason`,
++    [new Date(now - WINDOW_MS).toISOString(), new Date(now).toISOString(), prefix, `${prefix}: %`],
+   );
+-  const get = (outcome: string): number => Number(rows.find((r) => r.outcome === outcome)?.n ?? 0);
+-  return { ok: get('SUBMITTED'), content: get('FAILED_RETRYABLE'), transient: get('RELEASED_TRANSIENT') };
++  const window = { ok: 0, content: 0, transient: 0, providerTransient: 0, databaseTransient: 0 };
++  for (const row of rows) {
++    // SQL LIKE may match wildcard characters in a route label; require the
++    // exact durable route spelling before counting anything.
++    if (row.reason !== prefix && !row.reason.startsWith(`${prefix}: `)) continue;
++    const n = Number(row.n);
++    if (row.outcome === 'SUBMITTED') window.ok += n;
++    else if (row.outcome === 'FAILED_RETRYABLE') window.content += n;
++    else if (row.outcome === 'RELEASED_TRANSIENT') {
++      window.transient += n;
++      const reason = row.reason.slice(prefix.length).replace(/^:\s*/, '');
++      const cause = /^model call failed/.test(reason) ? causeOfReason(reason) : null;
++      if (BRAIN_UNAVAILABLE.test(reason) || cause === 'database') window.databaseTransient += n;
++      else if (cause === 'provider availability' || cause === 'broken GPU') window.providerTransient += n;
++    }
++  }
++  return window;
+ }
+ 
+ /** Free-lane jobs queued and claimable now. */
+diff --git a/tests/freeLaneCapacity.test.ts b/tests/freeLaneCapacity.test.ts
+index 32ef694..0cc08bd 100644
+--- a/tests/freeLaneCapacity.test.ts
++++ b/tests/freeLaneCapacity.test.ts
+@@ -24,6 +24,7 @@ import {
+   startAdaptivePool,
+   stopAdaptivePool,
+   waitingNow,
++  windowFor,
+   freeLaneSpareSurfaces,
+ } from '../server/services/freeLane/capacity.ts';
+ import { recordBinEvent } from '../server/repos/bins.ts';
+@@ -87,6 +88,39 @@ describe('the decision', () => {
+     expect(decideTarget({ target: 32, active: 32, waiting: 99, window: { ok: 9, content: 0, transient: 0 }, pressure: { ...calm, db: true } }).target).toBe(16);
+     expect(decideTarget({ target: 32, active: 32, waiting: 99, window: { ok: 9, content: 0, transient: 0 }, pressure: { ...calm, lagMs: 1_500 } }).target).toBe(16);
+   });
++  it('keeps transport, database and unattributed handbacks distinct in the decision', () => {
++    const input = { target: 16, active: 16, waiting: 99, pressure: calm };
++    const unknown = { ok: 2, content: 0, transient: 4, providerTransient: 0, databaseTransient: 0 };
++    const held = decideTarget({ ...input, window: unknown });
++    expect(held).toMatchObject({ target: 16, stable: false });
++    expect(held.reason).toMatch(/other\/unattributed.*holding without attributing/);
++    const database = decideTarget({ ...input, window: { ...unknown, databaseTransient: 1 } });
++    expect(database).toMatchObject({ target: 8, stable: false });
++    expect(database.reason).toMatch(/shrinking on database failure/);
++    const provider = decideTarget({ ...input, window: { ...unknown, providerTransient: 4 } });
++    expect(provider).toMatchObject({ target: 8, stable: false });
++    expect(provider.reason).toMatch(/provider overloaded/);
++    expect(decideTarget({ ...input, pressure: { ...calm, db: true }, window: unknown }).target).toBe(8);
++    expect(decideTarget({ ...input, waiting: 0, window: unknown }).target).toBe(8);
++  });
++
++  it('counts actual Step 10 failure reasons in the route window without borrowing another route', async () => {
++    const model = 'g4-controller_attribution';
++    const modelReason = (why: string) => `model ${model}: ${why}`;
++    const rows = [
++      { outcome: 'SUBMITTED', reason: `model ${model}` },
++      { outcome: 'FAILED_RETRYABLE', reason: modelReason('model call failed [unclassified]: cheap lane HTTP 413') },
++      { outcome: 'RELEASED_TRANSIENT', reason: modelReason('model call failed [provider availability]: cheap lane HTTP 429') },
++      { outcome: 'RELEASED_TRANSIENT', reason: modelReason('model call failed [provider availability]: The operation was aborted due to timeout') },
++      { outcome: 'RELEASED_TRANSIENT', reason: modelReason('threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. [from source fetch]') },
++      { outcome: 'RELEASED_TRANSIENT', reason: modelReason('no readable source among the source candidates') },
++      // SQL LIKE would match this because '_' is a wildcard.
++      { outcome: 'RELEASED_TRANSIENT', reason: 'model g4-controllerXattribution: model call failed [provider availability]: cheap lane HTTP 429' },
++    ];
++    for (const row of rows) await recordBinEvent({ eventType: 'FREE_LANE_ITEM', ...row });
++    expect(await windowFor(model)).toEqual({ ok: 1, content: 1, transient: 4, providerTransient: 2, databaseTransient: 1 });
++  });
++
+   it('holds, rather than shrinks, while database connections are only contended', () => {
+     const d = decideTarget({ target: 16, active: 16, waiting: 99, window: { ok: 9, content: 1, transient: 0 }, pressure: { ...calm, dbContended: true } });
+     expect(d.target).toBe(16);
