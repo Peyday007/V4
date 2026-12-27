@@ -214,6 +214,13 @@ def _export_summary(ex,requests,seen,row_count,cutoff):
             else "COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED")
     summary=dict(request_id=q["request_id"],export_fingerprint=ex["export_fingerprint"],source_status=status,
                  captured_at=ex["captured_at"],row_count=len(ex["rows"]),consumer_unit_ids=q["consumer_unit_ids"])
+    # An early capture and a declared partial history are independent
+    # prerequisites. Keep the primary status for existing admission logic,
+    # but don't lose the partial-history assertion behind the timing hold.
+    if status!="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED":
+        summary.update(claimed_complete_history=ex["claimed_complete_history"],
+            history_review_reasons=(["CAPTURE_BEFORE_CUTOFF"] if captured<cutoff else [])
+                +([] if ex["claimed_complete_history"] else ["PARTIAL_HISTORY_DECLARED"]))
     return q,captured,summary
 
 
@@ -1403,13 +1410,20 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             "Distinct asserted unresolved fulfillment/refund keys within one exact opportunity and candidate "
             "scope exceed the same declarations in aggregate. G3 must reconcile all exact native ledger links "
             "and allocation; no inferred owed amount or automatic allocation.")
+    source_requests={q["request_id"]:q for q in (*plan["source_requests"],*journey["dependent_event_requests"])}
     for review in (money,journey):
         for source in review["source_reviews"]:
             status=source["source_status"]
             if status!="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED":
+                scope=dict(request_id=source["request_id"],export_fingerprint=source["export_fingerprint"])
+                if status!="EXPORT_MISSING":
+                    q=source_requests[source["request_id"]]
+                    scope.update(captured_at=source["captured_at"],cutoff=q["cutoff"],row_count=source["row_count"],
+                        source_function=q["function"],source_revision=q["revision"],source_blob=q["blob"],
+                        claimed_complete_history=source["claimed_complete_history"],
+                        history_review_reasons=source["history_review_reasons"])
                 task("REQUEST_SOURCE_EXPORT" if status=="EXPORT_MISSING" else "RECONCILE_SOURCE_HISTORY",
-                    dict(request_id=source["request_id"],export_fingerprint=source["export_fingerprint"]),
-                    source["consumer_unit_ids"],status)
+                    scope,source["consumer_unit_ids"],status)
     for ref in proposed.get("receipt_reference_reviews",[]):
         allocation=ref["status"]=="FOREIGN_UNIT_ALLOCATION_RECEIPT_REFERENCE"
         task("RECONCILE_G3_RECORD_ALLOCATION_RECEIPT_SCOPE" if allocation else "REVIEW_G3_RECORD_BINDING_RECEIPT_CONTEXT",
