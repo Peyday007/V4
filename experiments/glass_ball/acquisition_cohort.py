@@ -738,6 +738,9 @@ def compare_declared_gross_roles(groups,scope):
                     issue('BATCH_REFUND_BEFORE_CANCELLATION')
             if dep and 'BOOKING' in g and day(dep['on'])<day(g['BOOKING']['on']):issue('BATCH_DEPOSIT_BEFORE_BOOKING')
             if dep and 'ACCEPTANCE' in g and day(g['ACCEPTANCE']['on'])<day(dep['on']):issue('BATCH_ACCEPTANCE_BEFORE_DEPOSIT')
+            if dep and any(day(g[r]['on'])<day(dep['on']) for r in
+                           {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'}&g.keys()):
+                issue('BATCH_CANCELLATION_BEFORE_DEPOSIT')
             if len(cancellations&g.keys())>1:issue('CONFLICTING_CANCELLATION_ROLES')
             if not payout and not refund:need('REFUND' if cancelled else 'BATCH_PAYOUT')
             disposition=('CONFLICTING_RELEASE_AND_REFUND_HOLD' if payout and (cancelled or refund) else
@@ -963,6 +966,17 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                     lag=terms.get('batch_contract.payout_contract.post_acceptance_payout_days')
                     if lag is not None:clock(key,g,'ACCEPTANCE','BATCH_PAYOUT',lag)
                     else:missing.append(dict(transaction_id=key[1],stage='EXACT_BATCH_PAYOUT_CLOCK_UNRESOLVED'))
+                    # Native successful batch has a separate commitment-to-
+                    # acceptance clock. The protected scope supplies this
+                    # explicit bound; do not infer it from payout duration.
+                    if 'batch_contract.fulfillment_days' in terms:
+                        clock(key,g,'SUPPLIER_COMMITMENT','ACCEPTANCE',terms['batch_contract.fulfillment_days'])
+                # A fully funded order must reach restricted deposit within
+                # the modeled booking-to-deposit window, even when refunded.
+                # A quick payout/refund cannot compensate for a late deposit.
+                clock(key,g,'BOOKING','RESTRICTED_DEPOSIT',collection)
+                for role in ('FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'):
+                    order(g,'RESTRICTED_DEPOSIT',role)
             elif mode=='recurring_initial_cohort':
                 if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
                     return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)

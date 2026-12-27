@@ -1,0 +1,80 @@
+{
+  "protocol": "goal2_batch_deposit_delivery_clock_release_receipt_v1",
+  "time_utc": "2026-12-27T20:03:25Z",
+  "prior_goal2_head": "ff052ec1fdc2acfd1153844ced6fa2abfb7dc3f0",
+  "prior_tree": "3d8de5ea9100bcf3c6f35e725accec120b3c6e62",
+  "prior_checkpoint_blob": "afa9358c9adfbb6741da377ed390c9ef6d6a716b",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "goal4_head": "e87d247fb4460a4942571b40e383ed28827fc075",
+  "native_input": "Actual latest read as recorded in prior checkpoint, no renewed current proof. 52160391740 (19:33:49Z) RESEARCHING, market-signal MANDATORY MISSING, zero accepted. Supervisor #2024 comment 8129093003 distinguishes mandatory demand and separate structural audit; observation access dependency remains.",
+  "failure_register": [
+    {
+      "id": "G2-BATCH-DEPOSIT-DELIVERY-CLOCK-16",
+      "causal_defect": "Joint batch used acceptance-to-payout or cancellation-to-refund only, ignoring modeled booking-to-restricted-deposit lag and explicit supplier commitment-to-accepted batch lag; gross role comparisons permitted cancellation of a funded unit before deposit.",
+      "actual_negative": "Same immutable original campaign aggregate b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45 not a typed transaction record; three actual ledger replay negatives remained byte identical.",
+      "controlled_failing_cases": [
+        "Booking Dec3, restricted deposit Dec5 (model 1d), same-day commitment/acceptance, payout Dec6 on time; all six role lines matched and gross comparison passed, old role timing accepted.",
+        "Supplier commitment Dec4 to acceptance Dec5, modeled fulfillment 0d, payout still timely. Old role timing accepted; missing commitment with explicit bound also passed.",
+        "Full batch cancellation Dec3, deposit Dec4, refund Dec5. Old gross role parity accepted and old role discrepancy only generic refund liability."
+      ],
+      "red": {
+        "methods": 4,
+        "subcase_failures": 3,
+        "sha256": "98f899f53a16213be4a269f73f37d97f40d2e3fe9f4fe216ec0dec062758efd7"
+      },
+      "focused": {
+        "passed": 39,
+        "tests": 39,
+        "duration_seconds": 4.192,
+        "sha256": "7a2906d7013a64642c0c568ccfbf71e0c1b9c4d50519c65cf07a254d3ea4fc62"
+      },
+      "full": {
+        "tests": 977,
+        "passed": 977,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "duration_seconds": 84.391,
+        "sha256": "55abc82c224263a09552b832a0a931ed360626f61ddae337808d2190122a73b9"
+      },
+      "result": "Deposit and explicit successful batch fulfillment delays now separately hold, missing commitment with explicit fulfillment bound unresolved, cancellation before deposit held both role and gross reconciliation. Existing refund liability holds and same-day valid funded examples retained. No transaction aggregation/authority.",
+      "status": "fixed isolated branch; controlled batch diagnostic only; not a real batch or independent review",
+      "next_action": "G1/supervisor governed review exact 129-path revision and new current independently accepted GB2 packet; first genuine qualified source-bound plan remains priority."
+    }
+  ],
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "76834c011f1af42ba7fa9e442f136e5a742034db8ffcb337aa7199b03ca54e25",
+    "release_paths": 129,
+    "source_data_files": 212,
+    "addendum_blob": "88cba2a74b2cf4f42904993abd4c9d1f3b88693a",
+    "runner_blob": "ada272bbedfd3aee79a7ba12d7faf3a2970f9f71",
+    "runner_sha256": "ec85f4d66a4240ff71b25c33b1d3544eab07682b74cbb2469b612572314efa46",
+    "projection_result_sha256": "86773ca082e056df84f3340cd4323dcd9afe224caf3ad2d80f4e829d534ea415",
+    "source_prior_blob": "e043f96fa6cbb7448c4be8ed3a379cb83e3083c9",
+    "source_new_blob": "40897800efcb229ff28f77a558d9d724f4de909e",
+    "test_new_blob": "61fce88d007e877026c25b8f8cb8475feaf3061c"
+  },
+  "limitations": [
+    "Historical batch date bins not proof of the new objective cutoff or common cross-buyer batch identity; absolute cutoff not projected onto historical receipts.",
+    "Supplier fulfillment bound compared only where exact model provides it. Controlled diagnostic missing bound does not establish fulfillment.",
+    "No external spend, release, execution, actual sale, independent review or commercial qualification."
+  ]
+}
