@@ -62,6 +62,46 @@ def prepare_local_fixture(request,profile,implementations,fixture):
     return dict(out,design_fingerprint=_fingerprint(out))
 
 
+
+def _paired_comparison(by_unit,baseline,path,trials,units):
+    """Compare preassigned exact unit/trial pairs; keep aggregate all-unit totals separate."""
+    counts=dict(both_correct=0,baseline_only_correct=0,candidate_only_correct=0,neither_correct=0)
+    transitions={};regressed=[];improved=[]
+    times=dict(paired_unit_trials=0,baseline_wall_ns=0,candidate_wall_ns=0,
+               baseline_cpu_ns=0,candidate_cpu_ns=0)
+    def outcome(row):
+        return "CORRECT" if row["correct"] else "WRONG_OUTPUT" if row["status"]=="COMPLETED" else row["status"]
+    for trial in range(trials):
+        for uid in units:
+            a=by_unit[baseline,trial,uid];b=by_unit[path,trial,uid]
+            states=(outcome(a),outcome(b))
+            transitions[states]=transitions.get(states,0)+1
+            if a["correct"] and b["correct"]:
+                counts["both_correct"]+=1
+                times["paired_unit_trials"]+=1
+                for k in ("wall_ns","cpu_ns"):
+                    times["baseline_"+k]+=a[k];times["candidate_"+k]+=b[k]
+            elif a["correct"] or b["correct"]:
+                row=dict(trial=trial,unit_id=uid,baseline_status=states[0],candidate_status=states[1])
+                if a["correct"]:
+                    counts["baseline_only_correct"]+=1;regressed.append(row)
+                else:
+                    counts["candidate_only_correct"]+=1;improved.append(row)
+            else:
+                counts["neither_correct"]+=1
+    for k in ("wall_ns","cpu_ns"):
+        if times["paired_unit_trials"]:
+            times[k+"_delta"]=times["candidate_"+k]-times["baseline_"+k]
+        else:
+            # No common successful trial is not evidence of zero latency.
+            times["baseline_"+k]=times["candidate_"+k]=times[k+"_delta"]=None
+    return dict(eligible_unit_trials=trials*len(units),correctness_counts=counts,
+        regressed_unit_trials=regressed,improved_unit_trials=improved,
+        status_transitions=[dict(baseline_status=a,candidate_status=b,count=n)
+                            for (a,b),n in sorted(transitions.items())],
+        both_correct_timing=times)
+
+
 def compare_local_fixture(request,profile,implementations,fixture,design,records):
     if design!=prepare_local_fixture(request,profile,implementations,fixture):
         raise ValueError("changed fixture design")
@@ -72,7 +112,7 @@ def compare_local_fixture(request,profile,implementations,fixture,design,records
     results={p:dict(implementation=p,eligible_unit_trials=n,correct_count=0,wrong_output_count=0,
         error_count=0,handoff_count=0,timeout_count=0,wall_ns=0,cpu_ns=0,trial_wall_ns=[0]*trials,trial_cpu_ns=[0]*trials)
              for p in paths}
-    seen=set();audit=[]
+    seen=set();audit=[];by_unit={}
     for row in records:
         _fields(row,("design_fingerprint","implementation","trial","unit_id","input_fingerprint","status","output","wall_ns","cpu_ns"))
         path,trial,uid=row["implementation"],row["trial"],row["unit_id"]
@@ -92,8 +132,10 @@ def compare_local_fixture(request,profile,implementations,fixture,design,records
         target=results[path];target[status]+=1
         for k in ("wall_ns","cpu_ns"):
             target[k]+=row[k];target["trial_"+k][trial]+=row[k]
-        audit.append(dict(implementation=path,trial=trial,unit_id=uid,status=row["status"],correct=correct,
-                          input_fingerprint=row["input_fingerprint"],output_fingerprint=output))
+        observation=dict(implementation=path,trial=trial,unit_id=uid,status=row["status"],correct=correct,
+                         input_fingerprint=row["input_fingerprint"],output_fingerprint=output,
+                         wall_ns=row["wall_ns"],cpu_ns=row["cpu_ns"])
+        audit.append(observation);by_unit[path,trial,uid]=observation
     baseline=results[design["baseline"]]
     for path in paths:
         r=results[path]
@@ -104,6 +146,7 @@ def compare_local_fixture(request,profile,implementations,fixture,design,records
         r["median_low_trial_cpu_ns"]=median_low(r["trial_cpu_ns"])
         r["comparison_to_baseline"]={k+"_delta":r[k]-baseline[k] for k in (
             "correct_count","wrong_output_count","error_count","handoff_count","timeout_count","wall_ns","cpu_ns")}
+        r["paired_comparison_to_baseline"]=_paired_comparison(by_unit,design["baseline"],path,trials,units)
     out=dict(protocol="goal5_local_fixture_measurement_comparison_v1",design_fingerprint=design["design_fingerprint"],
         records_fingerprint=_fingerprint(records),baseline=design["baseline"],implementations=list(results.values()),
         audit=audit,fixture_only=True,actual_performance_authenticated=False,human_minutes_measured=False,
@@ -132,15 +175,21 @@ def review_local_fixture(request,waves,profile,implementations,mappings,fixture_
         if path not in by_path or key not in ("measured_quality","measured_latency","exceptions"):continue
         r=by_path[path]
         failure=r["correct_count"]!=r["eligible_unit_trials"]
+        paired=r["paired_comparison_to_baseline"]
         if key=="measured_quality":
             detail={k:r[k] for k in ("eligible_unit_trials","correct_count","wrong_output_count","correct_fraction")}
+            detail.update(paired_correctness=paired["correctness_counts"],
+                          regressed_unit_trials=paired["regressed_unit_trials"],
+                          improved_unit_trials=paired["improved_unit_trials"])
             status="FIXTURE_FAILURE_REVIEW_REQUIRED" if failure else "FIXTURE_OUTPUT_REVIEW_REQUIRED"
         elif key=="measured_latency":
             detail={k:r[k] for k in ("eligible_unit_trials","wall_ns","cpu_ns","trial_wall_ns","trial_cpu_ns",
                                       "median_low_trial_wall_ns","median_low_trial_cpu_ns","comparison_to_baseline")}
+            detail["both_correct_timing"]=paired["both_correct_timing"]
             status="FIXTURE_TIMING_REVIEW_REQUIRED"
         else:
             detail={k:r[k] for k in ("eligible_unit_trials","error_count","handoff_count","timeout_count","wrong_output_count")}
+            detail["paired_status_transitions"]=paired["status_transitions"]
             status="FIXTURE_FAILURE_REVIEW_REQUIRED" if failure else "FIXTURE_EXCEPTION_COVERAGE_REVIEW_REQUIRED"
         diagnostics.append(dict(criterion=key,alternative=path,cell_id=cell["cell_id"],fixture_status=status,
             measurement=detail,actual_route=cell["route"],actual_proof=cell["actual_proof"],resolved=False))

@@ -1,0 +1,39 @@
+{
+  "actual_performance_authenticated": false,
+  "additional_three_path_control": 1,
+  "changed_blobs": {
+    "execution_workbench_measurement.py": "fb4a4cc0df39de76c25d1f60c2888f82643b5e70",
+    "test_execution_workbench_paired_measurement.py": "f7f0ed1f6db98c7a38d9dceabf99ab2e2ff1f50f"
+  },
+  "claim": 8128250009,
+  "common_success_timing_reversal_cases": 4,
+  "equal_accuracy_cases": 4,
+  "example_caller_supplied_timing_ns": {
+    "all_unit_wall_baseline": 400,
+    "all_unit_wall_candidate": 330,
+    "both_correct_wall_baseline": 100,
+    "both_correct_wall_candidate": 150
+  },
+  "execution_authorized": false,
+  "fixture_only": true,
+  "focused_tests": 2,
+  "independent_review": {
+    "blocking_defect_found": false,
+    "focused_tests": 5,
+    "randomized_parent_aggregate_parity_trials": 100
+  },
+  "limitation": "Exact grouping of caller-supplied synthetic output and timing records; previous baseline aggregate retains audit components but requires joining them manually. No real time, effort, accuracy, cost or cash superiority established. No common correct pair returns null, not zero.",
+  "logs": {
+    "paired-measurement-focused.log": "b711bbf9acd59b7b9cb8a42674b8e3e566bcee589ed6473ef9504a55514d1637",
+    "paired-measurement-parent-red.log": "8d2b6d7b7792a10a97e90aaed8f9d6e301b1c98da29bfb25d149cb0b4a7e5d84",
+    "paired-measurement-regression.log": "0e4c4231149d85878baa1905e091d8975627cc73daf91c7664d5922a48218716"
+  },
+  "mechanisms": 4,
+  "new_improved_unit_trials_exposed": 4,
+  "new_missing_diagnostic_subcases": 0,
+  "new_regressed_unit_trials_exposed": 4,
+  "parent": "4972baa373271a6bb5abf85ffa9c065b50d1a38c",
+  "parent_measurement_blob": "8e2b456638e41149b8372b7cdc0a878bc9d653d5",
+  "parent_missing_diagnostic_subcases": 5,
+  "reconstructed_regression_tests": 207
+}
