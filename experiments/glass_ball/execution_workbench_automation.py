@@ -95,6 +95,7 @@ def _prepare_fixture_resolution(b,history,selections):
     result=dict(protocol="goal5_fixture_resolution_preparation_v1",
         blueprint_fingerprint=b["blueprint_fingerprint"],history_scenario_fingerprint=_fingerprint(history),
         resolution_scenario=scenario,remaining_pending_request_ids=after["pending_ambiguous_request_ids"],
+        remaining_fixture_recovery_worklist=after["current_fixture_recovery_worklist"],
         requires_fresh_gates_for_any_retry=True,fixture_attempts=0,external_effects=0,
         actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(result,preparation_fingerprint=_fingerprint(result))

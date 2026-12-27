@@ -176,6 +176,9 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 rec["effect"]=resolution["outcome"]
                 rec.pop("ambiguous_event")
                 status="FIXTURE_RECONCILED_"+rec["effect"]
+                rec["latest_effect_receipt"]=dict(event_id=eid,event_fingerprint=event_fp,
+                    effect=rec["effect"],status=status,
+                    reconciled_ambiguity=dict(event_id=original,event_fingerprint=resolution["ambiguous_event_fingerprint"]))
                 seen[eid]=(event_fp,False)
             trace.append(dict(event_id=eid,request_id=rid,unit_id=unit,alternative_id=aid,
                 event_fingerprint=event_fp,held_gates=[],fixture_attempted=False,human_review_required=False,
@@ -228,6 +231,16 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                     row["fixture_attempted"] = True
                     row["fixture_attempt_number"] = rec["attempts"]
                     status = "FIXTURE_" + effect
+                    if allow_fixture_resolution:
+                        rec["latest_effect_receipt"]=dict(event_id=eid,event_fingerprint=event_fp,
+                            effect=effect,status=status)
+                # Only a gate decision or an attempted effect on the exact
+                # accepted intent can update the latest gate observation.
+                # Replays, conflicting requests and ignored attempts do not
+                # replace the original current recovery references.
+                if allow_fixture_resolution and (status=="GATE_HOLD" or row["fixture_attempted"]):
+                    rec["latest_gate_observation"]=dict(event_id=eid,event_fingerprint=event_fp,
+                        fixture_gate_values=dict(gates),held_gates=list(held))
         row["status"] = status
         row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", cross_hold,
             "DUPLICATE_UNIT_HOLD", "GATE_HOLD", "RECONCILIATION_HOLD", "FIXTURE_AMBIGUOUS", "RETRY_LIMIT_HOLD"}
@@ -236,23 +249,44 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
         else:
             seen[eid] = (event_fp, row["human_review_required"])
         trace.append(row)
-    review_work=[]
+    review_work=[]; recovery_work=[]
     if allow_fixture_resolution:
         for rid,rec in requests.items():
-            if rec["effect"]!="AMBIGUOUS":continue
-            aid,unit,op=rec["intent"];eid,fp=rec["ambiguous_event"]
-            review_work.append(dict(request_id=rid,operator_id=op,unit_id=unit,alternative_id=aid,
-                ambiguous_event_id=eid,ambiguous_event_fingerprint=fp,attempts=rec["attempts"],
-                allowed_simulated_outcomes=["ACKNOWLEDGED","NO_EFFECT"],selected_outcome=None,
-                retry_possible_if_no_effect=rec["attempts"]<2,requires_all_gates_rechecked=True,
-                status="FIXTURE_RECONCILIATION_REQUIRED",execution_authorized=False))
+            if rec["effect"]=="ACKNOWLEDGED":continue
+            aid,unit,op=rec["intent"]
+            if rec["effect"]=="AMBIGUOUS":
+                eid,fp=rec["ambiguous_event"]
+                review_work.append(dict(request_id=rid,operator_id=op,unit_id=unit,alternative_id=aid,
+                    ambiguous_event_id=eid,ambiguous_event_fingerprint=fp,attempts=rec["attempts"],
+                    allowed_simulated_outcomes=["ACKNOWLEDGED","NO_EFFECT"],selected_outcome=None,
+                    retry_possible_if_no_effect=rec["attempts"]<2,requires_all_gates_rechecked=True,
+                    status="FIXTURE_RECONCILIATION_REQUIRED",execution_authorized=False))
+                status="FIXTURE_RECONCILIATION_REQUIRED"
+                action="Explicitly reconcile the exact original ambiguous fixture effect; no retry while unresolved."
+            elif rec["attempts"]>=2:
+                status="FIXTURE_RETRY_EXHAUSTED_REVIEW"
+                action="Review the exhausted fixture failure; no third attempt permitted."
+            elif rec["effect"]=="NO_EFFECT":
+                status="FIXTURE_RETRY_GATE_REVIEW"
+                action="Review the exact confirmed no-effect and recheck every gate before an explicit bounded fixture retry."
+            else:
+                status="FIXTURE_FIRST_ATTEMPT_GATE_REVIEW"
+                action="Review the denied or unknown gates and recheck every gate before any explicit first fixture attempt."
+            possible=status in ("FIXTURE_FIRST_ATTEMPT_GATE_REVIEW","FIXTURE_RETRY_GATE_REVIEW")
+            work=dict(blueprint_fingerprint=p["blueprint_fingerprint"],request_id=rid,operator_id=op,
+                unit_id=unit,alternative_id=aid,attempts=rec["attempts"],status=status,
+                latest_gate_observation=rec["latest_gate_observation"],latest_effect_receipt=rec.get("latest_effect_receipt"),
+                fixture_attempt_possible_after_fresh_gates=possible,requires_all_gates_rechecked=True,
+                required_action=action,actual_receipts_authenticated=False,execution_authorized=False)
+            recovery_work.append(dict(work,work_fingerprint=_fingerprint(work)))
     return {"protocol": trace_protocol, "blueprint_fingerprint": p["blueprint_fingerprint"],
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
             "actual_comparison": None, "best_proven": False, "execution_authorized": False,
             "authority": NOT_AUTHORIZED,
             **({"pending_ambiguous_request_ids":[row["request_id"] for row in review_work],
-                "pending_ambiguous_reviews":review_work}
+                "pending_ambiguous_reviews":review_work,"current_fixture_recovery_worklist":recovery_work,
+                "current_recovery_scope":"Observed accepted fixture intents only; not evidence of whole-cohort completeness or real retry permission."}
                if allow_fixture_resolution else {})}
 
 

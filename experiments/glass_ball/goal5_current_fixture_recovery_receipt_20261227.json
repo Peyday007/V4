@@ -1,0 +1,355 @@
+{
+  "actual_time_or_outcome_improvement_proven": false,
+  "additional_effect_attempts": 0,
+  "competent_indexed_manual_coverage": 20,
+  "execution_authorized": false,
+  "fixtures": [
+    {
+      "actual": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "exact_open_worklist": true,
+      "execution_authorized": false,
+      "expected_open": 5,
+      "manual_expected": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "mechanism": "Fixture equipment access",
+      "new_effect_attempts": 0,
+      "observed_accepted_intents": 6,
+      "parent_current_actionable": 1,
+      "preexisting_event_visits": 8,
+      "revised_current_actionable": 5,
+      "source_worklist_fingerprint": "8ff025893118001b78801dc524c71af9bc222590343a4efdeed1e6e336fd6026"
+    },
+    {
+      "actual": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "exact_open_worklist": true,
+      "execution_authorized": false,
+      "expected_open": 5,
+      "manual_expected": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "mechanism": "Fixture document processing",
+      "new_effect_attempts": 0,
+      "observed_accepted_intents": 6,
+      "parent_current_actionable": 1,
+      "preexisting_event_visits": 8,
+      "revised_current_actionable": 5,
+      "source_worklist_fingerprint": "5e2466aa8ce1366934d2e26f4f5aeeefcab3663ce2aa6052c0ee244d430779d2"
+    },
+    {
+      "actual": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "exact_open_worklist": true,
+      "execution_authorized": false,
+      "expected_open": 5,
+      "manual_expected": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "mechanism": "Fixture media licensing",
+      "new_effect_attempts": 0,
+      "observed_accepted_intents": 6,
+      "parent_current_actionable": 1,
+      "preexisting_event_visits": 8,
+      "revised_current_actionable": 5,
+      "source_worklist_fingerprint": "49894425dd5d51f6c17525ad2ce6072f9657212955ec581b247596459d218801"
+    },
+    {
+      "actual": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "exact_open_worklist": true,
+      "execution_authorized": false,
+      "expected_open": 5,
+      "manual_expected": [
+        [
+          "fixture_denied",
+          "FIXTURE_FIRST_ATTEMPT_GATE_REVIEW",
+          0,
+          "fixture_denied_1",
+          null
+        ],
+        [
+          "fixture_retry",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_retry_1",
+          "fixture_retry_1"
+        ],
+        [
+          "fixture_exhausted",
+          "FIXTURE_RETRY_EXHAUSTED_REVIEW",
+          2,
+          "fixture_exhausted_2",
+          "fixture_exhausted_2"
+        ],
+        [
+          "fixture_resolved",
+          "FIXTURE_RETRY_GATE_REVIEW",
+          1,
+          "fixture_resolved_1",
+          "fixture_resolved_note"
+        ],
+        [
+          "fixture_ambiguous",
+          "FIXTURE_RECONCILIATION_REQUIRED",
+          1,
+          "fixture_ambiguous_1",
+          "fixture_ambiguous_1"
+        ]
+      ],
+      "mechanism": "Fixture account setup",
+      "new_effect_attempts": 0,
+      "observed_accepted_intents": 6,
+      "parent_current_actionable": 1,
+      "preexisting_event_visits": 8,
+      "revised_current_actionable": 5,
+      "source_worklist_fingerprint": "65ad492146454ef38e59e94a266e3673e6ea2278de7d33b78903f12a88a95df3"
+    }
+  ],
+  "prior_open_work_coverage": 4,
+  "protocol": "goal5_fixture_current_recovery_controlled_v1",
+  "revised_open_work_coverage": 20
+}
