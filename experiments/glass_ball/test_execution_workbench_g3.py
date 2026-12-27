@@ -95,7 +95,7 @@ class G3MoneyReviewTests(unittest.TestCase):
         q=next(q for q in req["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
         rows=[money_row("paid","CUSTOMER_PAYMENT",10000,ref="same-payment"),
               money_row("duplicate","CUSTOMER_PAYMENT",10000,ref="same-payment"),
-              money_row("settled","SETTLEMENT",8000,ref="settlement-1"),
+              money_row("settled","SETTLEMENT",8000,ref="settlement-1",available="2026-12-26T12:00:02Z"),
               money_row("future-clear","SETTLEMENT",2000,ref="settlement-2",available="2027-01-03T00:00:00Z"),
               money_row("cost","COST",2000),
               money_row("late-refund","REFUND",500,created="2027-01-02T10:00:00Z"),
@@ -108,6 +108,7 @@ class G3MoneyReviewTests(unittest.TestCase):
         a={x["row_id"]:x for x in r["row_reviews"]}
         self.assertIn("DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",a["paid"]["flags"])
         self.assertIn("DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",a["duplicate"]["flags"])
+        self.assertEqual(a["settled"]["flags"],[])
         self.assertIn("CLEARANCE_AFTER_CUTOFF",a["future-clear"]["flags"])
         self.assertIn("LATE_RECORDED_CORRECTION_REVIEW",a["late-refund"]["flags"])
         self.assertIn("EVENT_AFTER_CUTOFF",a["future-event"]["flags"])
@@ -126,6 +127,16 @@ class G3MoneyReviewTests(unittest.TestCase):
         self.assertTrue(r["shared_project_cost_allocation_required"])
         env=dict(operation="review_g3_money_exports",packet=p,experiment=e,design=d,g3_scope=g3,exports=[export],allocations=allocations)
         self.assertEqual(dispatch(env),r)
+
+    def test_settlement_without_clearance_remains_held(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_money_exports
+        p,e,o,d,g3=setup();req=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in req["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        r=review_g3_money_exports(p,e,d,g3,[money_export(q,[money_row("settled","SETTLEMENT",8000,ref="settlement-1")])],[alloc("settled","c1",8000)])
+        self.assertIn("CLEARANCE_TIME_MISSING",r["row_reviews"][0]["flags"])
+        unit=next(u for u in r["units"] if u["unit_id"]=="c1")
+        self.assertIsNone(unit["context_allocated_cents"]["SETTLEMENT"])
+        self.assertEqual(unit["held_allocated_cents"]["SETTLEMENT"],8000)
 
     def test_snapshot_and_row_binding_reject_wrong_scope_overallocation_or_mutation(self):
         from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_money_exports
