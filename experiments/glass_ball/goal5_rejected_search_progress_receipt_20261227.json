@@ -1,0 +1,45 @@
+{
+  "actual_commercial_outcomes": false,
+  "actual_human_time_savings_measured": false,
+  "changed_blobs": {
+    "execution_workbench_continuation.py": "27500a137bcbbf5f443a9faed0db4ccb72d69bc8",
+    "execution_workbench_query_progress.py": "9d1829f63c053bed9483d9ba42f409b592bfdbe2",
+    "test_execution_workbench_rejected_search_progress.py": "38b87ba39038c17bc8faf6c38d6f936db07d636b"
+  },
+  "claim": 8128250009,
+  "comparison": {
+    "parent_third_repeated_query": 4,
+    "workbench_different_pending_query_scheduled": 4,
+    "workbench_third_repeated_query": 0
+  },
+  "execution_authorized": false,
+  "fixture_only": true,
+  "focused_tests": 2,
+  "independent_review": {
+    "additional_controls": [
+      "clean empty",
+      "changed literal",
+      "mixed safe selected and remaining",
+      "duplicate receipt",
+      "explicit retry",
+      "forged rejects"
+    ],
+    "blocking_defect_found": false,
+    "focused_methods": 2
+  },
+  "limitation": "Four synthetic search receipt patterns; prior automated continuation baseline and exact independent routing checks. Different pending query scheduled, not verified useful commercial evidence, observed human work savings or live superiority.",
+  "logs": {
+    "rejected-search-focused.log": "c199149229f09344cfaa0e46a1d5732039c7d0d8050d39a836fa1594b04c65f6",
+    "rejected-search-parent-red.log": "6339cc0c769f4a1a8ac9a983484b63790446e1b60f54432e88d33dba683c9ac2",
+    "rejected-search-regression.log": "c6c54a2c374695e0499947edf433582d4bbacf7686835c7b7c1bf7c0a525be14"
+  },
+  "mechanisms": 4,
+  "new_failed_subcases": 0,
+  "parent": "57354aaadef5525074bc0bbe5c21ef27f7b8601d",
+  "parent_blobs": {
+    "execution_workbench_continuation.py": "3007a4813dd1e51c740289f57cf89ea305680475",
+    "execution_workbench_query_progress.py": "75a35a3d6c8acb04f820afe8ec6ed32195915650"
+  },
+  "parent_failed_subcases": 5,
+  "reconstructed_regression_tests": 203
+}

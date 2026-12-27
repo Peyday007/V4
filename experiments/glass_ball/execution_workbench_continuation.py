@@ -36,8 +36,12 @@ def _prior_leads(round_):
             if source not in sources:sources.append(source)
     qp=round_["query_plan"];sr=round_["search_result"]
     if sr is not None:
-        candidates,_=_validated_route_candidates(prior,qp,sr,max_urls_per_association=4,max_unique_urls=36)
+        candidates,rejected=_validated_route_candidates(prior,qp,sr,max_urls_per_association=4,max_unique_urls=36)
         routing=round_["lead_routing"]
+        # The rejected rows are part of the exact search-routing evidence,
+        # not an independent caller assertion that a usable lead was absent.
+        if routing.get("rejected_leads")!=rejected:
+            raise ValueError("original rejected lead receipt mismatch")
         ledger=routing["lead_routing"]
         if len(ledger)!=len(candidates) or routing["search_result"]!=sr or routing["query_plan"]!=qp:
             raise ValueError("inconsistent original lead receipt")

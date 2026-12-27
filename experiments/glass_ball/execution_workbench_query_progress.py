@@ -143,8 +143,10 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
 
     Count each exact receipt/query once, not each copy in retained history.
     Mixed failed and clean-empty results exhaust the same retry budget.
-    Any hit or malformed attempt metadata prevents this hold. This is a
-    local scheduling decision, never negative evidence or permanent deferral.
+    A wholly rejected exact routing receipt also has no usable lead; preserve
+    that distinction from a clean empty response. Any usable hit or malformed
+    metadata prevents this hold. This is local scheduling, not negative
+    evidence or permanent deferral.
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
     attempts=defaultdict(dict);uncertain=set()
@@ -152,21 +154,35 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
         qp,sr=r["query_plan"],r["search_result"]
         if qp is None or sr is None:continue
         bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        routing=r.get("lead_routing") or {}
+        rejected=defaultdict(list)
+        for lead in routing.get("rejected_leads",[]):
+            if lead.get("reason")=="UNSUPPORTED_OR_UNSAFE_URL":
+                rejected[lead["query_id"]].append(lead["lead"])
+        allocations={(l["query_id"],l["task_id"],l["alternative"]):l for l in routing.get("lead_routing",[])}
         for query,row in zip(qp["queries"],sr["queries"]):
             err=row.get("error",False);invalid=row.get("invalid_row_count");overflow=row.get("overflow_count")
-            valid=(row["hits"]==[] and (err is None or isinstance(err,str))
-                   and type(invalid) is int and invalid>=0 and type(overflow) is int and overflow>=0)
+            qid=query["query_id"];hits=row["hits"]
+            all_rejected=bool(hits) and rejected[qid]==hits
+            valid_metadata=((err is None or isinstance(err,str)) and type(invalid) is int and invalid>=0
+                            and type(overflow) is int and overflow>=0)
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
                 if key not in pending or key in excluded or bound.get(key)!=anchors.get(key):continue
-                if not valid:
+                ledger=allocations.get((qid,*key))
+                # _prior_leads has independently replayed the rejection list
+                # and every allocation, including already-reviewed safe links.
+                rejected_only=(all_rejected and ledger is not None
+                    and all(ledger.get(k,[])==[] for k in ("selected_urls","remaining_urls","already_reviewed_urls")))
+                if not valid_metadata or (hits and not rejected_only):
                     uncertain.add(key);continue
-                identity=(sr["search_fingerprint"],query["query_id"])
+                identity=(sr["search_fingerprint"],qid)
                 classes=[kind for kind,flag in (("TRANSPORT_ERROR",err is not None),
-                    ("INVALID_ROWS",invalid>0),("OVERFLOW",overflow>0)) if flag]
+                    ("INVALID_ROWS",invalid>0),("OVERFLOW",overflow>0),("REJECTED_LEADS",rejected_only)) if flag]
                 record=attempts[key].setdefault(identity,dict(
                     origin_round_fingerprints=[],search_fingerprint=identity[0],query_id=identity[1],
-                    phrase=query["phrase"],captured_at=sr["captured_at"],outcomes=classes or ["CLEAN_EMPTY"]))
+                    phrase=query["phrase"],captured_at=sr["captured_at"],outcomes=classes or ["CLEAN_EMPTY"],
+                    **({"rejected_lead_count":len(hits),"rejected_leads_fingerprint":_fingerprint(hits)} if rejected_only else {})))
                 if r["round_fingerprint"] not in record["origin_round_fingerprints"]:
                     record["origin_round_fingerprints"].append(r["round_fingerprint"])
     return [dict(task_id=t,alternative=a,attempts=list(rows.values())) for (t,a),rows in attempts.items()
