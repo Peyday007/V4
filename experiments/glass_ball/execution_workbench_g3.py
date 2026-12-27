@@ -562,8 +562,89 @@ def _project_cost_owner_coverage(plan):
         owner_side_sha256_fields=commitq["owner_side_sha256_fields"],reuse_existing_reader_invocation=True,
         owner_capture_reuse_if_available=True,prior_scoped_projection_not_project_complete=True,
         mapped_opportunity_ids=mapped_opps,
-        unattributed_or_shared_scope_reconciliation_required=True,historical_owner_archive_required=True)
+        unattributed_or_shared_scope_reconciliation_required=True,historical_owner_archive_required=True,
+        project_id=project,currency=currency,cutoff=cutoff,maximum_projected_rows=2000,
+        owner_projection_scope="DECISION_RELEVANT_PROJECT_COMMITMENTS_INCLUDING_UNATTRIBUTED",
+        complete_history_proven=False)
+    projection=result["commitment_owner_projection"]
+    projection["owner_projection_id"]=_fingerprint(dict(design=plan["design_fingerprint"],owner_projection=projection))
     return dict(result,status=status)
+
+def _review_project_commitments(plan,coverage,journey,export):
+    """Reuse a decision-relevant projection of the same native owner capture.
+
+    A project commitment can have null opportunity identity. Mutable snapshots
+    at different capture times can legitimately differ; never replace history
+    or count the same commitment twice. No authority/held-balance read here.
+    """
+    from execution_intelligence import _time
+    q=coverage["commitment_owner_projection"]
+    _fields(export,("request_id","owner_projection_id","source_revision","source_blob","cutoff","captured_at",
+        "claimed_complete_history","rows","export_fingerprint"))
+    if (q is None or export["request_id"]!=q["existing_request_id"] or export["owner_projection_id"]!=q["owner_projection_id"]
+        or export["source_revision"]!=q["revision"] or export["source_blob"]!=q["blob"] or export["cutoff"]!=q["cutoff"]
+        or export["export_fingerprint"]!=_fingerprint({k:v for k,v in export.items() if k!="export_fingerprint"})
+        or export["claimed_complete_history"] is not False or not isinstance(export["rows"],list)
+        or len(export["rows"])>q["maximum_projected_rows"]):
+        raise ValueError("exact bounded owner commitment projection, not complete history, required")
+    captured=_time(export["captured_at"]);cutoff=_time(plan["cutoff"])
+    indexed={r["row_id"]:r for r in journey["row_reviews"] if r["function"]=="listCommitments"}
+    scoped_source=next(r for r in journey["source_reviews"] if r["request_id"]==q["existing_request_id"])
+    mapped=set(q["mapped_opportunity_ids"]);eligible=[u["unit_id"] for u in plan["units"]]
+    seen=set();reviews=[];duplicates=[];contradiction=False
+    immutable=("projectId","opportunityId","amountCents","currency","createdAt","idempotencyKeySha256")
+    for row in export["rows"]:
+        _fields(row,q["minimum_projection_fields"])
+        rid=_ids([row["id"]])[0];opp=row["opportunityId"]
+        if opp is not None:_ids([opp])
+        if (rid in seen or row["projectId"]!=plan["project_id"] or row["currency"]!=plan["currency"]
+            or row["state"] not in _JOURNEY_ENUMS["listCommitments"]["state"]):
+            raise ValueError("unique exact project/currency native commitment required")
+        seen.add(rid);_sha256(row["idempotencyKeySha256"])
+        for field in ("amountCents","spentCents"):
+            val=row[field]
+            if field=="spentCents" and val is None:continue
+            if type(val) is not int or not 0<=val<=2**53-1:raise ValueError("exact native commitment cents required")
+        created=_time(row["createdAt"]);updated=_time(row["updatedAt"])
+        if updated<created or updated>captured:raise ValueError("invalid mutable commitment timing")
+        flags=["AS_OF_STATE_REQUIRES_OWNER_RECONSTRUCTION"]
+        if created>cutoff:flags.append("EVENT_AFTER_CUTOFF")
+        if updated>cutoff:flags.append("MUTABLE_STATE_AFTER_CUTOFF")
+        for field in ("settledAt","releasedAt"):
+            if row[field] is not None:
+                at=_time(row[field])
+                if at>captured:raise ValueError("commitment state timestamp exceeds capture")
+                if at>cutoff:flags.append(field.upper()+"_AFTER_CUTOFF")
+        digest=_fingerprint(row);prior=indexed.get(rid)
+        if prior is not None:
+            if prior["row_fingerprint"]==digest:
+                status="DUPLICATE_SCOPED_COMMITMENT";duplicates.append(rid)
+            elif any(row[k]!=prior["projection"][k] for k in immutable) or captured==_time(scoped_source["captured_at"]):
+                status="CONFLICTING_COMMITMENT_IDENTITY_OR_SAME_CAPTURE";contradiction=True
+            else:status="MUTABLE_SNAPSHOT_HISTORY_RECONCILIATION_REQUIRED"
+        else:
+            status=("UNATTRIBUTED_PROJECT_COMMITMENT_SCOPE_REVIEW" if opp is None else
+                "OTHER_OPPORTUNITY_COMMITMENT_SCOPE_REVIEW" if opp not in mapped else
+                "MAPPED_COMMITMENT_NOT_IN_SCOPED_PROJECTION")
+            if (opp in mapped and created<=cutoff and scoped_source["source_status"]=="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED"
+                and created<=_time(scoped_source["captured_at"])):
+                status="MISSING_FROM_ASSERTED_COMPLETE_SCOPED_COMMITMENT_PROJECTION";contradiction=True
+        reviews.append(dict(function="listCommitments",row_id=rid,opportunity_id=opp,projection=row,
+            row_fingerprint=digest,request_id=q["existing_request_id"],export_fingerprint=export["export_fingerprint"],
+            source_status="BOUNDED_OWNER_PROJECT_COMMITMENT_CONTEXT_UNAUTHENTICATED",candidate_unit_ids=eligible,
+            flags=flags,status=status,prior_scoped_row_fingerprint=None if prior is None else prior["row_fingerprint"],
+            prior_scoped_export_fingerprint=None if prior is None else prior["export_fingerprint"]))
+    out=dict(protocol="goal5_g3_project_commitment_context_review_v1",design_fingerprint=plan["design_fingerprint"],
+        source_request_id=q["existing_request_id"],owner_projection_id=q["owner_projection_id"],
+        source_revision=q["revision"],source_blob=q["blob"],export_fingerprint=export["export_fingerprint"],
+        project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],captured_at=export["captured_at"],
+        row_reviews=reviews,duplicate_scoped_commitment_ids=duplicates,asserted_context_contradiction=contradiction,
+        existing_reader_request_id_reused=True,reader_invocation_reuse_proven=False,native_reader_executed=False,bounded_projection_only=True,historical_obligations_closed=False,
+        unit_allocations_proven=False,actual_receipts_authenticated=False,execution_authorized=False,
+        limitation="Supplied project commitment snapshots only. No grant, incurred cost, historical outstanding liability, "
+        "unit attribution, completeness or authorization established by state or row absence; G3 owner must reconcile.")
+    return dict(out,project_commitment_review_fingerprint=_fingerprint(out))
+
 
 _PROJECT_COST_KINDS=("COST","UNPAID_COMMITMENT","COMMITMENT_PAID","COMMITMENT_RELEASED")
 
@@ -731,7 +812,7 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 
 
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
-                              *,project_total_export=None,project_row_export=None):
+                              *,project_total_export=None,project_row_export=None,project_commitment_export=None):
     """One replayable review packet for G3; no real authority or new reader."""
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations)
@@ -742,7 +823,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     coverage=_project_cost_owner_coverage(plan)
     row_review=(_review_project_cost_rows(plan,coverage,money,project_row_export)
                 if project_row_export is not None else None)
-    references=[];tasks=[];contradictions=bool(row_review and row_review["asserted_context_contradiction"]);invoice_targets=defaultdict(list)
+    project_commitments=(_review_project_commitments(plan,coverage,journey,project_commitment_export)
+                         if project_commitment_export is not None else None)
+    references=[];tasks=[];contradictions=bool(row_review and row_review["asserted_context_contradiction"]
+        or project_commitments and project_commitments["asserted_context_contradiction"]);invoice_targets=defaultdict(list)
     def task(action,scope,units,reason):
         spec=dict(action=action,scope=scope,consumer_unit_ids=units,reason=reason)
         tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"task":spec})))
@@ -843,8 +927,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             allocation_status="PROJECT_SCOPE_NOT_ALLOCATED",unallocated_cents=r["amount_cents"],
             opportunity_id=row["opportunityId"],commitment_id=row["commitmentId"])
     cutoff=_time(plan["cutoff"])
-    for item in journey["row_reviews"]:
-        if item["function"]!="listCommitments":continue
+    commitment_items=[r for r in journey["row_reviews"] if r["function"]=="listCommitments"]
+    if project_commitments is not None:
+        commitment_items.extend(r for r in project_commitments["row_reviews"] if r["prior_scoped_row_fingerprint"] is None)
+    for item in commitment_items:
         p=item["projection"];cid=item["row_id"];opp=item["opportunity_id"]
         key=sha256(("settle:"+cid).encode()).hexdigest()
         ids=by_native_key[key];idset=set(ids)
@@ -1022,6 +1108,13 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
     total_review=None
     eligible=[u["unit_id"] for u in plan["units"]]
+    if project_commitments is not None:
+        for r in project_commitments["row_reviews"]:
+            if r["status"]!="DUPLICATE_SCOPED_COMMITMENT":
+                task("RECONCILE_PROJECT_COMMITMENT_SCOPE",dict(row_id=r["row_id"],row_fingerprint=r["row_fingerprint"],
+                    status=r["status"],project_commitment_review_fingerprint=project_commitments["project_commitment_review_fingerprint"]),
+                    eligible,"G3 owner reconcile exact project commitment scope and history including non-sales and failures. "
+                    "A current HELD, SETTLED or RELEASED label is not historical liability or unit allocation.")
     if row_review is not None:
         for r in row_review["row_reviews"]:
             if r["status"]!="DUPLICATE_SCOPED_ROW":
@@ -1060,4 +1153,5 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
     if total_review is not None:out["project_cost_total_review"]=total_review
     if row_review is not None:out["project_cost_row_review"]=row_review
+    if project_commitments is not None:out["project_commitment_review"]=project_commitments
     return dict(out,cohort_evidence_review_fingerprint=_fingerprint(out))

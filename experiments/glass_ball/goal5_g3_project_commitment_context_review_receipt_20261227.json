@@ -1,0 +1,115 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "additional_project_only_native_cost_reuse": true,
+  "cases": [
+    {
+      "actual": {
+        "held": false,
+        "status": "UNATTRIBUTED_PROJECT_COMMITMENT_SCOPE_REVIEW",
+        "task_count": 1
+      },
+      "fixture": "unattributed_held",
+      "manual_expected": {
+        "held": false,
+        "status": "UNATTRIBUTED_PROJECT_COMMITMENT_SCOPE_REVIEW",
+        "task_count": 1
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "held": false,
+        "status": "OTHER_OPPORTUNITY_COMMITMENT_SCOPE_REVIEW",
+        "task_count": 1
+      },
+      "fixture": "other_opportunity",
+      "manual_expected": {
+        "held": false,
+        "status": "OTHER_OPPORTUNITY_COMMITMENT_SCOPE_REVIEW",
+        "task_count": 1
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "held": false,
+        "status": "DUPLICATE_SCOPED_COMMITMENT",
+        "task_count": 0
+      },
+      "fixture": "identical_duplicate",
+      "manual_expected": {
+        "held": false,
+        "status": "DUPLICATE_SCOPED_COMMITMENT",
+        "task_count": 0
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "held": false,
+        "status": "MUTABLE_SNAPSHOT_HISTORY_RECONCILIATION_REQUIRED",
+        "task_count": 1
+      },
+      "fixture": "older_mutable_held",
+      "manual_expected": {
+        "held": false,
+        "status": "MUTABLE_SNAPSHOT_HISTORY_RECONCILIATION_REQUIRED",
+        "task_count": 1
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "held": true,
+        "status": "CONFLICTING_COMMITMENT_IDENTITY_OR_SAME_CAPTURE",
+        "task_count": 1
+      },
+      "fixture": "immutable_mismatch",
+      "manual_expected": {
+        "held": true,
+        "status": "CONFLICTING_COMMITMENT_IDENTITY_OR_SAME_CAPTURE",
+        "task_count": 1
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "held": true,
+        "status": "MISSING_FROM_ASSERTED_COMPLETE_SCOPED_COMMITMENT_PROJECTION",
+        "task_count": 1
+      },
+      "fixture": "missing_in_complete_scope",
+      "manual_expected": {
+        "held": true,
+        "status": "MISSING_FROM_ASSERTED_COMPLETE_SCOPED_COMMITMENT_PROJECTION",
+        "task_count": 1
+      },
+      "match": true,
+      "native_commitment_request_count": 1,
+      "parent_project_projection_supported": false,
+      "source_request_count": 7
+    }
+  ],
+  "classification": "SYNTHETIC_CONTROLLED_SOURCE_SCOPE_FIXTURES_NOT_COMMERCIAL_RESEARCH",
+  "manual_exact_matches": 6,
+  "parent": "6abc89cbf0696485525ba57f41a044e1f8249be5",
+  "parent_exact_matches": 0,
+  "protocol": "goal5_controlled_project_commitments_context_receipt_v1"
+}
