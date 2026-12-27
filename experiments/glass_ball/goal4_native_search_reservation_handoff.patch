@@ -1,0 +1,48 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1545,6 +1545,8 @@
+   config: LaneConfig;
+   /** Why the item was not answered, for its event. Never a payload or a credential. */
+   why: string;
++  /** Idempotently return this fragment's source-stage reservation once all reads finish. */
++  releaseFragmentReservation?: () => void;
+   /** How sources were found for a fragment: search results, and which of the read pages came from them. */
+   discovery?: { searched: number; readFromSearch: number; readFromModel: number };
+   /**
+@@ -2154,6 +2156,10 @@
+     // Enough pages were read on the first round, so the second round's model call was not needed.
+     ctx.usage.modelCallsAvoided += 1;
+   }
++  // Source discovery and every fetch/retry above have finished. Extraction and claim repair
++  // only consume the captured pages; do not reserve a web-search slot during those calls.
++  // The worker's outer finally still returns the same slot on early failure.
++  ctx.releaseFragmentReservation?.();
+   const readFromSearch = readable.filter((one) => fromSearch.has(one.url)).length;
+   ctx.discovery = { searched: fromSearch.size, readFromSearch, readFromModel: readable.length - readFromSearch };
+   // A page skipped because its host is known shut was never a candidate Brain could have read.
+@@ -3821,7 +3827,7 @@
+ }
+ 
+ /**
+- * Research fragments this process is working now, against `fragmentSearchRoom`:
++ * Research fragments this process is sourcing now, against `fragmentSearchRoom`:
+  * a fragment is admitted only while web search can feed it, and one that cannot
+  * stays QUEUED — no lease, no attempt, no model call — while the slot takes
+  * other work. Counted synchronously at admission (`FragmentSlot`), so slots
+@@ -3838,7 +3844,7 @@
+ export const SEARCH_CANNOT_FEED = 'web search can feed no more fragments now; this one waits queued for it';
+ 
+ /**
+- * Whether one more research fragment may be admitted: fewer are being worked
++ * Whether one more research fragment may be admitted: fewer are sourcing
+  * than web search can feed (`fragmentSearchRoom`). Pure.
+  */
+ export function fragmentAdmissible(inFlight: number, room: number): boolean {
+@@ -4564,6 +4570,7 @@
+     search: io.search,
+     config,
+     why: 'the model returned no usable JSON',
++    ...(one.workType === 'RESEARCH_FRAGMENT' ? { releaseFragmentReservation: () => releaseFragmentSlot(fragmentSlot) } : {}),
+     usage,
+     ...(route !== worker.model ? { route } : {}),
+   };

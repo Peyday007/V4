@@ -1,0 +1,159 @@
+{
+  "schema": "goal4_native_search_reservation_handoff_v1",
+  "observed": {
+    "kind": "allowlisted observed counters; no personal data or raw environment",
+    "read_only_liveness_job": "https://github.com/Peyday007/V5/actions/runs/51921753158/job/160530397601",
+    "worker_0": [
+      {
+        "timestamp": "2026-12-26T08:27:54.6125295Z",
+        "workerIndex": 0,
+        "spillover": false,
+        "producerTurns": 1253,
+        "producerTurnsWithoutSearchRoom": 1138,
+        "lastProducerCapacityRefusal": {
+          "at": "2026-12-26T08:20:51.912Z",
+          "fragmentsInFlight": 2,
+          "ordinaryLimit": 2
+        },
+        "producerLookup": {
+          "attempts": 36,
+          "found": 0,
+          "empty": 30,
+          "noGrant": 0,
+          "error": 0,
+          "timeout": 6
+        }
+      },
+      {
+        "timestamp": "2026-12-26T08:27:54.6139827Z",
+        "workerIndex": 0,
+        "spillover": true,
+        "producerTurns": 1167,
+        "producerTurnsWithoutSearchRoom": 1166,
+        "lastProducerCapacityRefusal": {
+          "at": "2026-12-26T08:20:52.128Z",
+          "fragmentsInFlight": 2,
+          "ordinaryLimit": 2
+        },
+        "producerLookup": {
+          "attempts": 0,
+          "found": 0,
+          "empty": 0,
+          "noGrant": 0,
+          "error": 0,
+          "timeout": 0
+        }
+      }
+    ],
+    "total": {
+      "producer_turns": 2420,
+      "turns_without_search_room": 2304,
+      "percent": 95.20661157024793
+    },
+    "trace_job": "https://github.com/Peyday007/V5/actions/runs/51924053836/job/160537856729",
+    "trace": {
+      "bin_and_packet": [
+        "2026-12-26T08:49:52.3819082Z BIN bin_47552bc744ad4b029a76  READY  gen 0",
+        "2026-12-26T08:49:52.4143293Z   packet     orc_08694634789b4fe28f2a RESEARCHING verdict=\u2014 updated=2026-12-14T17:38:39.219Z"
+      ],
+      "source_fetch_failure": "2026-12-26T08:49:52.9008854Z     2026-12-16T08:46:16.208Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: threw: The database pool had no free connection within 10000ms: 8/8 connection(s) in use, 0 idle, 7 caller(s) waiting, ceiling 8. Every connection was checked out, so this is the ceiling or something holding one too long, not an unreachable database. BRAIN_DATABASE_POOL_SIZE sets the ceiling. [from source fetch]",
+      "producer": "2026-12-26T08:49:52.9010456Z       standing producer wki_061d073349934ca38b33 {\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":1}",
+      "extraction_timeout": "2026-12-26T08:49:52.9000386Z     2026-12-16T07:58:58.901Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  RELEASED_TRANSIENT  model groq/openai/gpt-oss-120b: model call failed [provider availability]: The operation was aborted due to timeout (request chars 43255; requested output tokens 8000; transport deadline 30000ms; elapsed 30002ms) (standing claims extraction)"
+    },
+    "limits": "These are worker-turn readings from one process, not unique tasks, blocked seconds, qualifications or attribution to post-fetch occupancy. Separate extraction and DB source-fetch failures are recorded; neither is repaired by the proposal."
+  },
+  "controlled_replay": {
+    "base": {
+      "blob": "4910df93d2fed6329e8cd1cc3c59c9c7fa15c0e9",
+      "mode": "red",
+      "controlledOnly": true,
+      "occupancyAtExtraction": 2,
+      "thirdAdmissibleAtExtraction": false,
+      "wakeAtExtraction": 0,
+      "thirdCompletedBeforeFirstExtraction": false,
+      "occupancyAtSubmission": 2,
+      "allSlotsReleased": true,
+      "firstTwoOutput": [
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        },
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        }
+      ],
+      "retryHeldUntilFinalFetch": true,
+      "sourceFailureCleaned": true,
+      "emptySourcesNoSubmission": true,
+      "ordinaryExtractionFailureCleaned": true
+    },
+    "proposed": {
+      "blob": "2641b4a6edc3c82168c9843dde6fa4e47fec8598",
+      "mode": "green",
+      "controlledOnly": true,
+      "occupancyAtExtraction": 1,
+      "thirdAdmissibleAtExtraction": true,
+      "wakeAtExtraction": 1,
+      "thirdCompletedBeforeFirstExtraction": true,
+      "occupancyAtSubmission": 1,
+      "allSlotsReleased": true,
+      "firstTwoOutput": [
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        },
+        {
+          "claims": [
+            {
+              "claim": "controlled claim",
+              "evidence_lane": "lane",
+              "source_url": "https://example.invalid/a",
+              "evidence_excerpt": "A controlled diagnostic page.",
+              "evidence_locator": "sentence 1",
+              "retrieval_state": "RETRIEVED"
+            }
+          ]
+        }
+      ],
+      "retryHeldUntilFinalFetch": true,
+      "sourceFailureCleaned": true,
+      "emptySourcesNoSubmission": true,
+      "ordinaryExtractionFailureCleaned": true
+    },
+    "expected_green_on_base_exit": 1,
+    "expected_failure": "2/2 cap still held during extraction",
+    "same_controlled_claim_submissions": true,
+    "source_patch_applies_to_exact_base": true,
+    "test_scope": "Actual fragment, answerItem, takeOne, reservation release, admission predicate, takeWave and listedClaims from verified source; takeOneWith reservation and context hook extracted; database, authority, search, model, citation/gate dependencies and submit/repair mocked. Not an integration or a market replay. No source pages or model outputs captured by the observed counter logs."
+  },
+  "files_sha256": {
+    "goal4_native_search_reservation_handoff.patch": "2604683a2270553565e77c1a95cef9df8a8b4d38b7a1f9e6c38badc464c8f4fc",
+    "goal4_native_search_reservation_replay.cjs": "6de574cb22fb1ad2dd0e955a283e0a450990df64a9a4803060ddb60189771019"
+  },
+  "status": "OWNER_REVIEW_REQUIRED; no V5 change or deployment; actual wall-clock/qualification effect unmeasured"
+}
