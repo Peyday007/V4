@@ -565,6 +565,7 @@ def contract(goal):
         raise ValueError("preproof cap exceeds spending ceiling")
     L={"target": target, "cap": cap, "deadline": days, "mode": mode, "preproof": preproof, "cash": cash,
        "default_preproof": "preproof_cap" not in goal, "default_cash": "starting_cash" not in goal,
+       "default_target_kind":goal.get("target_kind") is None,
        "scope":validate_scope(goal["objective_scope"],objective=True) if "objective_scope" in goal else None}
     funding=funding_contract(goal,L)
     if "objective_funding_basis" in goal:

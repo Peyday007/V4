@@ -1,0 +1,2255 @@
+{
+  "after": [
+    {
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "9079a424d9dc7c08c5c04502d60671232f2b2473d53bd5f0230a06b5dc815de4",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "41dd5b85d9f4e145e786583cfaf7d06c5b90248de77016de5ae39845e6a38e00",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "8f75e67ad22714928960e669616ec71214731bf8f86d120620e134db7f7c675c",
+            "metric": {
+              "amount": null,
+              "authority": "TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY",
+              "metric": null,
+              "target": "10000",
+              "target_kind": null,
+              "target_met_on_declared_path": null
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "fad73be283fa32f0d4617cb093b01b3411cfa72a3ea5578af2c5154f2c29c17b",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "modes": {
+        "explicit_collected": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "2dc3d8172f308515094b5919339b749ab450f56d65d795a43895fa3e35a0681e",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+            "metric": {
+              "amount": "10400.00",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "10000",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "372e89be28124608578f24056d7bf30d448cabbc6cfed6c7f57c6716ee64c126",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "explicit_net": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "missing": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ],
+        "null": [
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "e7993f44b02ca7af0770737b0aeac367b64bbd64a17906291a040e40d3eb082b",
+            "deadline": {
+              "bank_cash_delta": "8889.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1558.15",
+              "cumulative_expense": "1510.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1558.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1558.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "0d82108c8c0ba956686ab511a1f11a0e0f6cd5f268459abda605ac8b18ae5caf",
+            "metric": {
+              "amount": "-1558.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "e58b8d362820fdf77fac5c005f2f126689693aae94f3463360a18727033ae4fd",
+            "scenario": "T2",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          },
+          {
+            "actual_observations": false,
+            "common_audit_sha256": "d7f1321d82ddf82e59e044497c72e64eca1eeeaf033f49c01202017a35aec125",
+            "deadline": {
+              "bank_cash_delta": "8449.85",
+              "captured_distinct_unrefunded_payers": 3,
+              "cleared_distinct_unrefunded_payers": 3,
+              "committed_expense": "1998.15",
+              "cumulative_expense": "1950.15",
+              "fixed_reserve_remaining": "0.00",
+              "gross_cleared_net_refunds": "10400.00",
+              "net_bank_after_all_retained_reserves": "-1998.15",
+              "net_captured_after_refunds": "10400.00",
+              "open_intakes": [
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5",
+                "a8",
+                "a9",
+                "d6"
+              ],
+              "required_opening_cash": "1998.15",
+              "retained_expense_commitments": "48.00",
+              "retained_refund_cash_reserve": "10400.00"
+            },
+            "execution_authorized": false,
+            "full_audit_sha256": "121c60f47f25b98f960cc9747d7e6294798db375318e7a7082d8e2739dede73e",
+            "metric": {
+              "amount": "-1998.15",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "net_bank_after_all_retained_reserves",
+              "target": "10000",
+              "target_kind": "net_cash",
+              "target_met_on_declared_path": false
+            },
+            "objective_missing": [
+              "starting_cash",
+              "target_kind"
+            ],
+            "result_sha256": "37d01d26e95c8051fe311e2e30e01024643770557b1cb9267de52e47867139b3",
+            "scenario": "T3",
+            "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH"
+          }
+        ]
+      },
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Replay immutable archived E-2 cash scenarios with the objective kind removed.\nThe original archive is a plan, not live transaction evidence. Ordered events\nare explicitly controlled translations; no payment or review authorization.\n",
+  "explicit_metric_cases_equal": 12,
+  "missing_metric_cases_corrected": 12,
+  "parent_blobs": {
+    "plan_integration.py": "d8504c9d1e1e09ba5f39073f971fd46d5d3327b2",
+    "planning.py": "0a9862f8705d4323963808c6721e9884be13633e",
+    "work_at_risk_timeline.py": "f1b282eae1b9f1dba2480e9a57082a017bcf77ec"
+  },
+  "previous_actual_negative_equal": 6,
+  "previous_archive_scenario_equal": 12,
+  "previous_scope_cases_equal": 30,
+  "protocol": "goal2_work_target_kind_replay_v1",
+  "result_blobs": {
+    "plan_integration.py": "4ee49ba026e59ca5c3e2f729c20bea7a7582f243",
+    "planning.py": "a376807349e3ec5b9c8a64c227eb50dce1d600dd",
+    "work_at_risk_timeline.py": "0de665a5c1de5fceed16d4e3adfb526e573164f0"
+  }
+}

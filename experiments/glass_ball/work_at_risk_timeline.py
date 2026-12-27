@@ -211,18 +211,27 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
     hold=(False in (before_fits,strict_fits,total_fits,cash_fits,owner_fits) or violations
           or (peak is not None and not peak["fits"])
           or envelope["status"] in ("HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH","HOLD_PEAK_FUNDING_EXCEEDS_LIMIT","HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"))
-    incomplete=(opening is None or pre_cap is None or capacity is None or final["open_intakes"]
+    incomplete=(opening is None or pre_cap is None or L["default_target_kind"] or capacity is None or final["open_intakes"]
                 or fixed or post_minutes or first_clear is None or len(payers(True))<proof
                 or envelope["status"]=="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE")
     status=("HOLD_DATED_LIMIT_OR_CONTRACT_BREACH" if hold else
             "HOLD_DATED_WORK_UNRESOLVED" if incomplete else "CONDITIONAL_DATED_DIAGNOSTIC_ONLY")
-    metric_key="gross_cleared_net_refunds" if L["mode"]=="collected_cash" else "net_bank_after_all_retained_reserves"
-    objective_metric=Decimal(deadline_snapshot[metric_key])
+    # The generic contract's legacy text hint is not a declared financial
+    # metric. Retain both exact cash totals and definite cap breaches but
+    # do not compare either to the objective until its kind is supplied.
+    if L["default_target_kind"]:
+        objective={"target_kind":None,"target":str(L["target"]),"metric":None,"amount":None,
+                   "target_met_on_declared_path":None,
+                   "authority":"TARGET_KIND_REQUIRED; DECLARE COLLECTED_CASH OR NET_CASH; NO TARGET COMPARISON OR AUTHORITY"}
+    else:
+        metric_key="gross_cleared_net_refunds" if L["mode"]=="collected_cash" else "net_bank_after_all_retained_reserves"
+        objective_metric=Decimal(deadline_snapshot[metric_key])
+        objective={"target_kind":L["mode"],"target":str(L["target"]),
+                   "metric":metric_key,"amount":str(objective_metric),"target_met_on_declared_path":objective_metric>=L["target"],
+                   "authority":"CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"}
     return {"protocol":"gb1_dated_work_audit_v1","status":status,
             "authority":"DECLARED ORDERED SCENARIO ONLY; NO ACTUAL PAYMENT, REVIEW, SOURCE, CAPACITY OR BUDGET RELEASE AUTHORITY",
-            "contract":raw,"conditional_objective_check":{"target_kind":L["mode"],"target":str(L["target"]),
-                "metric":metric_key,"amount":str(objective_metric),"target_met_on_declared_path":objective_metric>=L["target"],
-                "authority":"CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"},
+            "contract":raw,"conditional_objective_check":objective,
             "preproof_envelope_status":envelope["status"],
             "proof_threshold_basis":{"minimum_distinct_payers":proof,"minimum_paid_amount_per_order":str(payment_floor),
                                      "capture_proof_deadline_day":cutoff,"excludes_refunded_orders":True,"conditional_only":True},

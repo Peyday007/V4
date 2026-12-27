@@ -1706,6 +1706,9 @@ def work_at_risk_hold(audited):
     elif metric is not None and metric['target_met_on_declared_path'] is False:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARED_PATH_MISSES_GOAL'
         action='This declared path misses the objective; revise the dated economics or stop it, without rejecting the candidate on this arithmetic alone; no plan review dispatch.'
+    elif metric is not None and metric['target_met_on_declared_path'] is None:
+        status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
+        action='Declare whether the financial target is collected_cash or net_cash; retain cash and obligation diagnostics without comparing an inferred metric. No plan review dispatch.'
     else:
         status='HOLD_LOCAL_WORK_AT_RISK_DECLARATIONS_OR_MODEL'
         action='Resolve missing bounded declarations, local transaction evidence and complete joint work-at-risk model; no plan review dispatch on conditional arithmetic.'
