@@ -908,6 +908,13 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
         "A residual may be unrelated or unallocated; missing kinds are unknown, equal totals do not close costs, "
         "and raw commitment kinds are not incurred/net cash. G3 owner must verify history and allocate once.")
     if project_rows is not None:out["project_row_review_fingerprint"]=project_rows["project_row_review_fingerprint"]
+    omitted=[kind for kind in raw_kinds if kind not in totals]
+    history_reasons=(["CAPTURE_BEFORE_CUTOFF"] if captured<cutoff else [])
+    if not export["claimed_complete_as_of"]:history_reasons.append("PARTIAL_PROJECT_AS_OF_DECLARED")
+    if omitted:history_reasons.append("PROJECT_COST_KINDS_OMITTED")
+    if history_reasons:
+        out.update(claimed_complete_as_of=export["claimed_complete_as_of"],history_review_reasons=history_reasons,
+            supplied_project_cost_kinds=[kind for kind in raw_kinds if kind in totals],missing_project_cost_kinds=omitted)
     return dict(out,project_total_review_fingerprint=_fingerprint(out))
 
 
@@ -1507,19 +1514,39 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                     project_row_review_fingerprint=row_review["project_row_review_fingerprint"]),eligible,
                     "Independently reconcile this exact project row and scope; allocate any eligible portion once, "
                     "including no-sales and failures. No attribution or exclusion by opportunity identity alone.")
+    project_total_history_task_id=None
     if project_total_export is not None:
         total_review=_review_project_cost_total(plan,coverage,money,project_total_export,row_review)
         contradictions=contradictions or total_review["asserted_context_contradiction"]
+        if total_review.get("history_review_reasons"):
+            # One exact native source prerequisite for all affected kinds.
+            # Retain the independent kind questions, including absent kinds;
+            # neither a claimed complete export nor absence establishes zero.
+            q=coverage["project_total_request"]
+            task("RECONCILE_G3_PROJECT_TOTAL_HISTORY",dict(
+                source_request_id=q["request_id"],source_function=q["function"],source_revision=q["revision"],
+                source_blob=q["blob"],export_fingerprint=total_review["export_fingerprint"],
+                project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],
+                captured_at=total_review["captured_at"],claimed_complete_as_of=total_review["claimed_complete_as_of"],
+                history_review_reasons=total_review["history_review_reasons"],
+                supplied_project_cost_kinds=total_review["supplied_project_cost_kinds"],
+                missing_project_cost_kinds=total_review["missing_project_cost_kinds"],
+                project_total_review_fingerprint=total_review["project_total_review_fingerprint"]),
+                eligible,"G3 owner reconcile the exact aggregate history through cutoff once for all affected kinds; "
+                "independently establish completeness and resolve omitted categories rather than treating them as zero. "
+                "No unit allocation, incurred amount or receipt is proven.")
+            project_total_history_task_id=tasks[-1]["task_id"]
         for kind,check in total_review["kind_reviews"].items():
             status=check.get("visible_context_status",check["status"])
             if status not in ("RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS","VISIBLE_RAW_TOTALS_MATCH_NOT_COST_COMPLETENESS"):
-                task("REVIEW_G3_PROJECT_TOTAL_SCOPE",dict(kind=kind,status=status,
-                    project_total_review_fingerprint=total_review["project_total_review_fingerprint"]),
-                    [u["unit_id"] for u in plan["units"]],
+                scope=dict(kind=kind,status=status,project_total_review_fingerprint=total_review["project_total_review_fingerprint"])
+                if project_total_history_task_id is not None:scope["source_history_task_id"]=project_total_history_task_id
+                task("REVIEW_G3_PROJECT_TOTAL_SCOPE",scope,eligible,
                     "Review exact supplied aggregate and raw scoped row context with G3; differences are unresolved "
                     "project scope, never automatic incurred cost or cleared cash.")
-    task("RECONCILE_PROJECT_SHARED_COSTS",dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],
-        owner_coverage=coverage),[u["unit_id"] for u in plan["units"]],
+    shared_scope=dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],owner_coverage=coverage)
+    if project_total_history_task_id is not None:shared_scope["source_history_task_id"]=project_total_history_task_id
+    task("RECONCILE_PROJECT_SHARED_COSTS",shared_scope,eligible,
         "Independently reconcile project-wide/unattributed cost and commitment scope, including non-sales and failures. "
         "Project totals are not eligible-unit allocations; a bounded row sample or scoped commitment projection "
         "cannot establish complete historical costs. Allocate each actual relevant amount once, preserve unknowns, "

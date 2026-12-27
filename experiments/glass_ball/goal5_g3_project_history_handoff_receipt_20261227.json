@@ -1,0 +1,28 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim_id": 8127010951,
+  "complete_absent_controls": 8,
+  "corrected_unmet_subcases": 0,
+  "distinct_kind_questions_preserved": true,
+  "execution_authorized": false,
+  "files": {
+    "execution_workbench_g3.py": "c159dcbcc27114a816f308e4601c13fdc874eaeadf3582ffec7aa79a64515e93",
+    "project-history-all.log": "fcf1d62b9016b30f0c79be2a17cdcea8c468e1ff7a23c213a1612129288132fc",
+    "project-history-focused.log": "d577ce294f5fbd4e9ad4ab464851155181041ed5a059d6760ac0dd7b0b801765",
+    "project-history-parent-red.log": "cec3332e4acc4afca2bb58f3e65e9d5a86c83b8ffedfa4a3e43c8dbfc1c8cf23",
+    "test_execution_workbench_g3_project_history_handoff.py": "5af86839297569c59f72a2a651b132f16085809b0dd418575eba98ea1fc44d17"
+  },
+  "fixture_only": true,
+  "focused_methods_passed": 1,
+  "independent_focused_passed": 15,
+  "independent_tamper_rejections": 16,
+  "independent_visible_context_controls_passed": 20,
+  "mechanism_count": 4,
+  "paired_subcases": 24,
+  "parent": "a8adf9721697322bc8ea5ec3d43ee62af581dbee",
+  "parent_unmet_subcases": 16,
+  "protocol": "goal5_g3_project_history_handoff_controlled_receipt_v1",
+  "real_world_superiority": "NOT_PROVEN",
+  "reconstructed_workbench_tests_passed": 93,
+  "unique_prerequisite_tasks_per_incomplete_aggregate": 1
+}
