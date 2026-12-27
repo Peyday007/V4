@@ -1,0 +1,2663 @@
+{
+  "after": [
+    {
+      "cases": {
+        "archived_unbounded": {
+          "capture_cutoff": null,
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": null,
+            "conditional_objective_check": null,
+            "dated_status": null,
+            "final": null,
+            "maximum_no_payment_loss": null,
+            "maximum_preproof_commitment": null,
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": null,
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": null,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": [
+              "MAXIMUM_ATTEMPTED_INTAKES",
+              "FINITE_REVISION_OBLIGATION",
+              "EXPLICIT_DEPLOYABLE_STARTING_CASH"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d63c31c81bac29dc308460a7a67f05b412ca74113daa1db78b1be48fab322295",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "bounded_target_arithmetic": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "known_breach": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "bed798c181fc7d5f10d1238ce3abc64f28cabaa208e54bfcd5d964187d36b7e4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_capacity": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": {
+              "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+              "minutes_by_day": [
+                {
+                  "day": 37,
+                  "minutes": 1
+                }
+              ],
+              "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+            },
+            "postdeadline_owner_minutes": 1,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "782566fbcd42e84ede1439b5b8ce059148a35204315b3fd95cae21a261ddee52",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_payout": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-277",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "10"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e59735c72fcba4598ac848b4c95aa8453c9b9e76432bb978e13f77c25f59c3a4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "no_run": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "57",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "6978fff05c4de17f6c4e4ba7760c74d48f5287beebeee5a40c07f53b78452079",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "refund": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "conditional_objective_check": {
+              "amount": "1250",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d74153fa3afb930437e754223c13f3b452237ad618e56e5467465ca5cf6b87e2",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unmodeled_terms": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": null,
+              "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "modeled_subset_amount": "2500",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": null
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": true,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {
+              "setup_cost": 0
+            },
+            "unresolved_envelope_inputs": [
+              "UNBOUND_ADDITIONAL_PROPOSAL_TERMS"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unpaid_or_rejected": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "178",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-178",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [
+                "a"
+              ],
+              "required_opening_cash": "178",
+              "retained_expense_commitments": "11",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "167",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-167",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "167",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "178",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e13700946f238e92ae3b49a5d5effffd59ec77000f3109e23bb4fdb4f935339a",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "archived_unbounded": {
+          "capture_cutoff": null,
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": null,
+            "conditional_objective_check": null,
+            "dated_status": null,
+            "final": null,
+            "maximum_no_payment_loss": null,
+            "maximum_preproof_commitment": null,
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": null,
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": null,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": [
+              "MAXIMUM_ATTEMPTED_INTAKES",
+              "FINITE_REVISION_OBLIGATION",
+              "EXPLICIT_DEPLOYABLE_STARTING_CASH"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d63c31c81bac29dc308460a7a67f05b412ca74113daa1db78b1be48fab322295",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "bounded_target_arithmetic": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "known_breach": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "bed798c181fc7d5f10d1238ce3abc64f28cabaa208e54bfcd5d964187d36b7e4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_capacity": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": {
+              "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+              "minutes_by_day": [
+                {
+                  "day": 37,
+                  "minutes": 1
+                }
+              ],
+              "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+            },
+            "postdeadline_owner_minutes": 1,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "782566fbcd42e84ede1439b5b8ce059148a35204315b3fd95cae21a261ddee52",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_payout": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-277",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "10"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e59735c72fcba4598ac848b4c95aa8453c9b9e76432bb978e13f77c25f59c3a4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "no_run": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "57",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "6978fff05c4de17f6c4e4ba7760c74d48f5287beebeee5a40c07f53b78452079",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "refund": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "conditional_objective_check": {
+              "amount": "1250",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d74153fa3afb930437e754223c13f3b452237ad618e56e5467465ca5cf6b87e2",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unmodeled_terms": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": null,
+              "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "modeled_subset_amount": "2500",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": null
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": true,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {
+              "setup_cost": 0
+            },
+            "unresolved_envelope_inputs": [
+              "UNBOUND_ADDITIONAL_PROPOSAL_TERMS"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unpaid_or_rejected": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "178",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-178",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [
+                "a"
+              ],
+              "required_opening_cash": "178",
+              "retained_expense_commitments": "11",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "167",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-167",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "167",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "178",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e13700946f238e92ae3b49a5d5effffd59ec77000f3109e23bb4fdb4f935339a",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "archived_unbounded": {
+          "capture_cutoff": null,
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": null,
+            "conditional_objective_check": null,
+            "dated_status": null,
+            "final": null,
+            "maximum_no_payment_loss": null,
+            "maximum_preproof_commitment": null,
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": null,
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": null,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": [
+              "MAXIMUM_ATTEMPTED_INTAKES",
+              "FINITE_REVISION_OBLIGATION",
+              "EXPLICIT_DEPLOYABLE_STARTING_CASH"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d63c31c81bac29dc308460a7a67f05b412ca74113daa1db78b1be48fab322295",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "bounded_target_arithmetic": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "5158fda7acf6443385ebce6253f33a70576961a07789cebd70091f5756262320",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "known_breach": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "bed798c181fc7d5f10d1238ce3abc64f28cabaa208e54bfcd5d964187d36b7e4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_capacity": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": "2500",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": true
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": {
+              "authority": "DECLARED WORKLOAD ONLY; NO POST-DEADLINE AVAILABILITY OR AUTHORIZATION ESTABLISHED",
+              "minutes_by_day": [
+                {
+                  "day": 37,
+                  "minutes": 1
+                }
+              ],
+              "status": "UNRESOLVED_OUTSIDE_DECLARED_WINDOW"
+            },
+            "postdeadline_owner_minutes": 1,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "782566fbcd42e84ede1439b5b8ce059148a35204315b3fd95cae21a261ddee52",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "late_payout": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-277",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "10"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e59735c72fcba4598ac848b4c95aa8453c9b9e76432bb978e13f77c25f59c3a4",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "no_run": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "0",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "57",
+              "cumulative_expense": "0",
+              "fixed_reserve_remaining": "57",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-57",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "57",
+              "retained_expense_commitments": "57",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "57",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "6978fff05c4de17f6c4e4ba7760c74d48f5287beebeee5a40c07f53b78452079",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "refund": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "conditional_objective_check": {
+              "amount": "1250",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "963",
+              "captured_distinct_unrefunded_payers": 1,
+              "cleared_distinct_unrefunded_payers": 1,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "1250",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "1250",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "1250"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "d74153fa3afb930437e754223c13f3b452237ad618e56e5467465ca5cf6b87e2",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unmodeled_terms": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "299",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "-299",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [
+                "a",
+                "b"
+              ],
+              "required_opening_cash": "299",
+              "retained_expense_commitments": "12",
+              "retained_refund_cash_reserve": "2500"
+            },
+            "conditional_objective_check": {
+              "amount": null,
+              "authority": "ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "modeled_subset_amount": "2500",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": null
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "2213",
+              "captured_distinct_unrefunded_payers": 2,
+              "cleared_distinct_unrefunded_payers": 2,
+              "committed_expense": "287",
+              "cumulative_expense": "287",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "2500",
+              "net_bank_after_all_retained_reserves": "2213",
+              "net_captured_after_refunds": "2500",
+              "open_intakes": [],
+              "required_opening_cash": "0",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": true,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "299",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {
+              "setup_cost": 0
+            },
+            "unresolved_envelope_inputs": [
+              "UNBOUND_ADDITIONAL_PROPOSAL_TERMS"
+            ]
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e37fad9c0665070e67385a144a3a1c7fd9c2bf7584a9558919e469973d069cac",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        },
+        "unpaid_or_rejected": {
+          "capture_cutoff": 14,
+          "comparison": {
+            "selected_approach": null,
+            "status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "modeled_outcome": {
+            "at_objective_deadline": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "178",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-178",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [
+                "a"
+              ],
+              "required_opening_cash": "178",
+              "retained_expense_commitments": "11",
+              "retained_refund_cash_reserve": "0"
+            },
+            "conditional_objective_check": {
+              "amount": "0",
+              "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+              "metric": "gross_cleared_net_refunds",
+              "target": "2500",
+              "target_kind": "collected_cash",
+              "target_met_on_declared_path": false
+            },
+            "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+            "final": {
+              "bank_cash_delta": "-167",
+              "captured_distinct_unrefunded_payers": 0,
+              "cleared_distinct_unrefunded_payers": 0,
+              "committed_expense": "167",
+              "cumulative_expense": "167",
+              "fixed_reserve_remaining": "0",
+              "gross_cleared_net_refunds": "0",
+              "net_bank_after_all_retained_reserves": "-167",
+              "net_captured_after_refunds": "0",
+              "open_intakes": [],
+              "required_opening_cash": "167",
+              "retained_expense_commitments": "0",
+              "retained_refund_cash_reserve": "0"
+            },
+            "maximum_no_payment_loss": "289",
+            "maximum_preproof_commitment": "299",
+            "meets_target": false,
+            "missing_dated_basis": [],
+            "modeled_subset_only": false,
+            "no_proof_release_meets_target": false,
+            "peak_required_opening_cash": "178",
+            "postdeadline_owner_capacity": null,
+            "postdeadline_owner_minutes": 0,
+            "preproof_envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+            "standing_cost_contract": null,
+            "unmodeled_proposal_terms": {},
+            "unresolved_envelope_inputs": []
+          },
+          "proof_count": 10,
+          "reconcile_day": 30,
+          "terminal_branches": [
+            "NOT_RUN",
+            "STOPPED_OR_BELOW_THRESHOLD",
+            "CENSORED_OR_UNRECONCILED",
+            "COMPLETE",
+            "ZERO_PAID_OR_REJECTED",
+            "REFUNDED_OR_REVERSED"
+          ],
+          "worksheet_sha256": "e13700946f238e92ae3b49a5d5effffd59ec77000f3109e23bb4fdb4f935339a",
+          "worksheet_status": "HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE"
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "before": [
+    {
+      "cases": {
+        "archived_unbounded": {
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "bounded_target_arithmetic": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "known_breach": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_capacity": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_payout": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "no_run": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "refund": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unmodeled_terms": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unpaid_or_rejected": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        }
+      },
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "archived_unbounded": {
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "bounded_target_arithmetic": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "known_breach": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_capacity": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_payout": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "no_run": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "refund": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unmodeled_terms": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unpaid_or_rejected": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        }
+      },
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    },
+    {
+      "cases": {
+        "archived_unbounded": {
+          "comparison": null,
+          "dated_sha256": null,
+          "dated_status": null,
+          "envelope_sha256": "0d8731317f687174809e09d18f98e10a9d876a1814c38100c39f05adec8271f2",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "bounded_target_arithmetic": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "808616650a21563516a488a278a6d856bce0bb27c48421b72aefce465e1e5b97",
+          "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "known_breach": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "993469b557ad102899766930047f95ed4650ed794bebfcfac1d5fc9e98ff4741",
+          "dated_status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+          "envelope_sha256": "e9a34f642404ab1cdad42eb4aa438aae39b5a48bc71361b5c741ed45a1f3dfaa",
+          "envelope_status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_capacity": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "606d80aa6fe0f49ee11354298f7376f1889c590c8ed34dc720301e623b73bd9a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "late_payout": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "22f9f04bb6cced0b01074a599696f9bbe65e2ab3129f71b34ba64ff2487a88a0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "no_run": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "ade47262f535096c2be1a518e8d25b98157871892688070a7df81907e950515e",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "refund": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "e6849fcec4c0ab93e55d4a44352f16f90e1b92bf797c574e60d61e628964994a",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unmodeled_terms": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "c214b8551790059ac5a8808050d11d9ac7112b710b7bde55358cd9b65a50bab0",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "e47bd44c46be5f33f1b06cba92818caa8ca6e1d0c1e819cbe8b0a52f8c1f2f6c",
+          "envelope_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        },
+        "unpaid_or_rejected": {
+          "comparison": {
+            "audited_approaches": [],
+            "authority": "CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "execution_authorized": false,
+            "not_auditable": [
+              {
+                "index": 0,
+                "verdict": "PREPROOF_WORK_DIAGNOSTIC_ONLY"
+              }
+            ],
+            "selected_approach": null
+          },
+          "dated_sha256": "9cc3663e1289809465b5f2b8f45f77ede76db80d9dd25b0742669638810f65b9",
+          "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+          "envelope_sha256": "79126709c9dc414d8a3a81284e52ca02eb6a034505633ed5909604745138fcd4",
+          "envelope_status": "CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF",
+          "proof_count": 0,
+          "worksheet_sha256": null
+        }
+      },
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "review_reads": 0,
+      "selected_plan": null
+    }
+  ],
+  "classification": "Actual unchanged negative ledgers; archived E-2 terms and controlled timelines, not trade receipts.",
+  "parent_blobs": {
+    "plan_integration.py": "58eae6e6d752ce7db80cca48d20cf2f69f36832a",
+    "planning.py": "b9b6d37fe173c165d94c5a9030359448f2bb6054",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "protocol": "goal2_work_operating_replay_v1",
+  "replayed_cases": 27,
+  "result_blobs": {
+    "plan_integration.py": "2e26e71bab152c12e1db3834be9dc4556bbdc159",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "retained_prior_receipt_sha256": "fa56f660f1788e467ad9b8b2a3e367ff252cb012a14378889af84ce16da35355"
+}

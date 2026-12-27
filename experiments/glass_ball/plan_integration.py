@@ -1729,6 +1729,7 @@ def work_at_risk_hold(audited):
             'status':status,'authority':'DECLARED_LOCAL_DIAGNOSTIC_ONLY_NOT_PACKET_REJECTION_OR_FIT',
             'preproof_envelope_status':envelope['status'],'preproof_envelope_sha256':fingerprint(envelope),
             'dated_status':d.get('status'),'dated_audit_sha256':None if dated is None else fingerprint(dated),
+            'conditional_operating_plan_sha256':fingerprint(audited['conditional_operating_plan']) if 'conditional_operating_plan' in audited else None,
             'conditional_objective_check':metric,'failed_limit_checks':failed,'unresolved_limit_checks':unresolved,
             'unresolved_envelope_inputs':envelope['unresolved'],'missing_dated_basis':d.get('missing',[]),
             'declared_preproof_term_violations':d.get('declared_preproof_term_violations',[]),

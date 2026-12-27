@@ -534,7 +534,7 @@ def preproof_work_exposure(raw,L,standing=None):
             "next_action":"Resolve exact bounded intake, revision and payment obligations, including failed drafts; confirm disjoint costs, actual cash/authority, and jointly model dated payment, capacity, refund and postproof open liabilities. Do not flatten into settled-sale costs."}
 
 
-def preproof_work_diagnostic(raw,L,budget=None):
+def preproof_work_diagnostic(raw,L,budget=None,*,goal):
     # Same mutually exclusive model and objective-scope boundary even when
     # opening cash or another objective input is missing. Never compare
     # stated money against an incompatible currency/market/reference date.
@@ -604,6 +604,7 @@ def preproof_work_diagnostic(raw,L,budget=None):
             if metric is not None:
                 metric.update(modeled_subset_amount=metric["amount"],amount=None,target_met_on_declared_path=None,
                               authority="ADDITIONAL_PROPOSAL_TERMS_UNRESOLVED; MODELED SUBSET AMOUNT ONLY; NO OBJECTIVE COMPARISON OR AUTHORITY")
+    result["conditional_operating_plan"]=held_work_operating_plan(goal,raw,L,result)
     return result
 
 
@@ -3325,6 +3326,8 @@ def generic_terminal_resolution(kind,deadline,*,review):
     proof or authorize a follow-on commitment merely because review is recorded.
     """
     scope={
+        "work_at_risk": ["record_every_attempt_including_unpaid_rejected_refunded_and_unreconciled_intakes",
+                         "reconcile_incurred_work_revisions_fees_standing_costs_refund_reserves_and_open_obligations"],
         "scalar": ["record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
                    "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"],
         "batch": ["record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
@@ -3341,6 +3344,10 @@ def generic_terminal_resolution(kind,deadline,*,review):
             "CENSORED_OR_UNRECONCILED":[*scope,"retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"],
             "COMPLETE":[*scope,"compare_actual_remaining_objective_without_imputed_payment"]},
         "established":False}
+    if kind=="work_at_risk":
+        result["required_resolutions_by_branch"].update(
+            ZERO_PAID_OR_REJECTED=[*scope,"record_zero_qualifying_paid_orders_or_rejection_stop_new_intakes_no_proof_release"],
+            REFUNDED_OR_REVERSED=[*scope,"invalidate_affected_payment_proof_retain_refund_and_closure_obligations_no_replacement"])
     if review:
         result.update(conditional_review_day=None,review_due_no_later_than_day=deadline,
             review_trigger="On missing prerequisite, stop, decisive adverse outcome or at latest the objective deadline; an actual bounded review date must be declared in the reconstructed plan. Review before any proposed further commitment.",
@@ -3350,6 +3357,98 @@ def generic_terminal_resolution(kind,deadline,*,review):
     else:
         result.update(day=deadline,required_evidence="Reconcile actual objective and all incurred or outstanding liabilities by the deadline even if no work, successful review, delivery, refund or payment occurred. Keep unresolved items open after deadline; no inferred financial or market success.")
     return result
+
+
+def held_work_operating_plan(goal,raw,L,audited):
+    """Expose a held work worksheet via the existing operating-plan interface.
+
+    Only audited event references and declared bounds enter the worksheet.
+    They are not actual observations, a joint commercial model or an approved
+    schedule. In particular capture does not release a commitment cap.
+    """
+    e=audited["conditional_preproof_work_audit"]
+    d=audited.get("conditional_dated_work_audit") or {}
+    terms=e["contract"]
+    proofs={
+        "local_scope":"Authenticate exact local buyer, payer, offer, unit, geography, currency, date and matching source/transaction evidence.",
+        "funding_and_authority":"Establish deployable remaining cash, disjoint funding and existing commitments, preproof and total caps, peak cash allocation, current permission and owner authorization.",
+        "bounded_contract":"Authenticate finite all-attempt intake, work, review, revision and cancellation obligations, costs, fees and disjoint standing costs; no unlimited-revision or unpriced liabilities.",
+        "eligible_cohort":"Prove eligible distinct prospects and acquisition channel, denominators including nonresponses and failures, exact contact costs and conservative paid demand; no substitution of acceptance for payment.",
+        "work_and_acceptance":"Receipt-link each intake, work, review, revision, actual cost, labor, acceptance or rejection, including unpaid and failed work.",
+        "capture_and_payout":"Obtain original capture, fee and bank-cleared payout receipts linked to distinct eligible payers, amounts and dates; compare against declared cutoff and objective deadline separately.",
+        "refund_and_closure":"Verify refund, reversal, dispute, tax, chargeback, closure and all outstanding liabilities including unused reserves and obligations beyond the deadline.",
+        "capacity":"Prove actual owner and provider labor/capacity including setup, failures, concurrent commitments and postdeadline reconciliation and delivery.",
+        "joint_economics":"Reconcile all declared and omitted economic terms in a complete dated model with downside, no-proof-release funding and exact objective metric; resolve every unmodeled or conflicting term.",
+        "independent_challenge":"Authenticate independent candidate evidence, objective fit, whole-plan commercial challenge and separate current authorization before any new commitment.",
+    }
+    audited["plan_defensibility"]["required_receipts"]={k:{"requirement":v,"verified":False} for k,v in proofs.items()}
+    def refs(*kinds):
+        return [{k:r.get(k) for k in ("day","sequence","kind","order_id")}
+                for r in d.get("events",[]) if r["kind"] in kinds]
+    def stage(id,role,deps,proof,events=(),**kw):
+        return {"id":id,"responsible_role":role,"depends_on":deps,
+                "conditional_event_refs":refs(*events),
+                "required_evidence":proofs[proof],"established":False,**kw}
+    basis=d.get("proof_threshold_basis",{})
+    stages=[
+        stage("scope","plan owner and independent reviewer",[],"local_scope"),
+        stage("terms","plan owner and providers",["scope"],"bounded_contract"),
+        stage("cohort_and_capacity","research and fulfillment owners",["scope","terms"],"eligible_cohort",
+              capacity_evidence=proofs["capacity"]),
+        stage("authorization","owner and independent reviewer",["terms","cohort_and_capacity"],"funding_and_authority",
+              authorization_established=False,additional_gate=proofs["independent_challenge"]),
+        stage("reserve_commitments","cash and reconciliation owner",["authorization"],"funding_and_authority",
+              ("FIXED_SPEND",),standing_cost_contract=e.get("standing_cost_contract"),
+              rule="Reserve all fixed and standing obligations before intake; the references indicate asserted debit dates, not a requirement to pay every future bill before intake. Reconcile already incurred costs even if not run."),
+        stage("bounded_intake","acquisition and intake owner",["authorization","reserve_commitments"],"eligible_cohort",("INTAKE",),
+              maximum_attempted_intakes=e["maximum_attempted_intakes"],minimum_paid_orders=e["required_paid_orders"],
+              rule="All attempts consume the declared maximum, including abandoned, unpaid, rejected and refunded orders. No replacement, scale or automatic cap release."),
+        stage("work_and_acceptance","fulfillment owner",["bounded_intake"],"work_and_acceptance",
+              ("WORK_SPEND","REVISION_SPEND","ACCEPT"),
+              revision_scope=terms["revision_scope"],revision_round_limit=terms["revision_round_limit"],
+              rule="Retain each incurred work or revision cost even without acceptance; do not start an unfunded or unauthorized intake."),
+        stage("capture","payment reconciliation owner",["work_and_acceptance"],"capture_and_payout",("CAPTURE",),
+              rule="Require actual matched acceptance and payment; captured or promised amounts are not bank clearance."),
+        stage("capture_checkpoint","plan owner and independent reviewer",[],"capture_and_payout",
+              day=basis.get("capture_proof_deadline_day"),minimum_paid_amount_per_order=basis.get("minimum_paid_amount_per_order"),
+              resolution_rule="Record actual qualifying capture or absence at the declared cutoff, even if not run, rejected or refunded. If no validated cutoff exists require one before authorization. No release of proof or spending cap."),
+        stage("payout","payment reconciliation owner",["capture"],"capture_and_payout",("PAYOUT",),
+              rule="Retain actual bank clearance, fees, distinct payer identity and refund reversals separately."),
+        stage("refund","payment reconciliation owner",[],"refund_and_closure",("REFUND",),
+              rule="Resolve refunds and reversals whenever due, including before payout; original proof is not immutable."),
+        stage("closure","fulfillment and reconciliation owners",[],"refund_and_closure",("CLOSE",),
+              rule="Discharge or retain every obligation, including rejected/unpaid work and postdeadline obligations; no new intake."),
+        {"id":"proof_review","responsible_role":"plan owner and independent reviewer",
+         **generic_terminal_resolution("work_at_risk",L["deadline"],review=True)},
+        {"id":"reconcile","responsible_role":"plan owner and independent reviewer",
+         **generic_terminal_resolution("work_at_risk",L["deadline"],review=False)},
+    ]
+    # Distinguish the audit's conditional arithmetic from a proved plan or
+    # a fixed pilot authorizing further exposure. Do not turn True here into
+    # generic meets_target: the work path is intentionally not fit-verifiable.
+    outcome={"preproof_envelope_status":e["status"],"dated_status":d.get("status"),
+             "maximum_preproof_commitment":e["maximum_preproof_commitment"],
+             "maximum_no_payment_loss":e["maximum_no_payment_loss"],
+             "unresolved_envelope_inputs":e["unresolved"],
+             "missing_dated_basis":d.get("missing",[]),
+             "unmodeled_proposal_terms":audited.get("unmodeled_proposal_terms",{}),
+             "modeled_subset_only":e.get("modeled_subset_only",False),
+             "conditional_objective_check":d.get("conditional_objective_check"),
+             "peak_required_opening_cash":d.get("peak_required_opening_cash"),
+             "at_objective_deadline":d.get("at_objective_deadline"),"final":d.get("final"),
+             "postdeadline_owner_minutes":d.get("postdeadline_owner_minutes"),
+             "postdeadline_owner_capacity":d.get("postdeadline_owner_capacity"),
+             "standing_cost_contract":e.get("standing_cost_contract"),
+             "meets_target":False,"no_proof_release_meets_target":False}
+    return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,
+            "status":"HOLD_WORK_AT_RISK_REQUIRES_JOINT_MODEL_AND_EVIDENCE",
+            "authority":"HELD WORK-AT-RISK WORKSHEET; ASSERTED TERMS AND CONDITIONAL EVENTS ONLY; NO FIT OR PLAN PROOF",
+            "roles_assigned":False,"stages":stages,"modeled_outcome":outcome,
+            "next_action":"RESOLVE EXACT BOUNDED TERMS, JOINT CASH, CAPACITY AND ORIGINAL RECEIPTS OR STOP; NO FIT DISPATCH OR COMMITMENT",
+            "alternatives":[{"decision":"RECONSTRUCT","condition":"Only with evidence of disjoint finite terms, eligible cohort, realistic dates, cash and capacity under original objective constraints; recompute and independently challenge."},
+                            {"decision":"HOLD_OR_STOP","condition":"If decisive evidence is absent, exposure, capacity or objective fails, stop new intake and reconcile existing obligations; compare a separately evidenced mechanism without assuming better conversion."}],
+            "fallback":"Missing authorization, failed proof, reversal or cap/contract breach stops new commitments; record and reconcile even if not run. Retain late obligations and require independent revalidation before any new path.",
+            "proof_release_authorized":False,"execution_authorized":False,"commercially_supported":False}
 
 
 def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
@@ -3812,7 +3911,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if not isinstance(raw,dict) or "preproof_work_contract" not in raw:continue
             one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
             try:
-                one.update(preproof_work_diagnostic(raw,L,time_budget))
+                one.update(preproof_work_diagnostic(raw,L,time_budget,goal=goal))
             except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
                 one.update(verdict="INVALID",reason=str(exc))
             result["proposals"].append(one)
@@ -3825,7 +3924,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if "preproof_work_contract" in raw:
                 # This distinct structure cannot be silently projected into
                 # scalar/batch/renewal successful-sale arithmetic.
-                one.update(preproof_work_diagnostic(raw,L,time_budget))
+                one.update(preproof_work_diagnostic(raw,L,time_budget,goal=goal))
                 result["proposals"].append(one);continue
             missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
             if missing:
