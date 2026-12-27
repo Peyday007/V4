@@ -15,7 +15,7 @@ import hashlib
 from io import BytesIO
 import re
 
-from planning import binomial_upper_tail, PAYOUT_SCOPE
+from planning import binomial_upper_tail, PAYOUT_SCOPE, PARTIAL_REFUND_SCOPE
 
 LEGACY_PROTOCOL='gb1_acquisition_observation_export_v1'
 LINEAGE_PROTOCOL='gb1_acquisition_observation_export_v2'
@@ -23,8 +23,12 @@ DATED_PROTOCOL='gb1_acquisition_observation_export_v3'
 PROTOCOL='gb1_acquisition_observation_export_v4'
 BATCH_PROTOCOL='gb1_acquisition_observation_export_v5'
 BATCH_RECORD_PROTOCOL='gb1_acquisition_joint_batch_record_v1'
+BATCH_REFUND_PROTOCOL='gb1_acquisition_observation_export_v6'
+BATCH_REFUND_RECORD_PROTOCOL='gb1_acquisition_joint_batch_record_v2'
+BATCH_PROTOCOLS=(BATCH_PROTOCOL,BATCH_REFUND_PROTOCOL)
 BATCH_RECORD_FIELDS=('batch_id','contract_open_on','cutoff_on','recorded_on','commitment_id','supplier_id',
     'commitment_on','shared_cost','currency','disposition','accepted_on','unit_transaction_ids')
+BATCH_REFUND_RECORD_FIELDS=BATCH_RECORD_FIELDS+('requested_cancelled_transaction_ids','refund_fee_total','supplier_obligation')
 TRANSACTION_RECORD_PROTOCOL='gb1_acquisition_transaction_role_record_v1'
 AVAILABILITY_PROTOCOL='gb1_acquisition_availability_record_v1'
 OCCURRENCE_PROTOCOL='gb1_acquisition_occurrence_record_v1'
@@ -37,7 +41,11 @@ EXPORT_CONTRACT={
     'joint_batch_record_protocol':BATCH_RECORD_PROTOCOL,
     'joint_batch_record_fields':list(BATCH_RECORD_FIELDS),
     'joint_batch_receipt_fields':['batch_id','receipt','line_locator'],
-    'joint_batch_treatment':'v5 extends v4 only for the explicitly scoped single committed, accepted batch. Separately recover an exact typed original line (record fields plus protocol, cohort_id and cohort_scope_sha256); complete unit transaction IDs refer to exactly the matched paid unit roles. Shared commitment at original cutoff anchor, funded full deposits within modeled unit bounds, shared liability once and common acceptance before payout must reconcile. Partial batches, multiple batches, cancellation/refund and unbound originals remain held. Declared record comparison only, never producer authentication, completeness, cleared funds, expense proof, objective fit, or authority.',
+    'joint_batch_refund_protocol':BATCH_REFUND_PROTOCOL,
+    'joint_batch_refund_record_protocol':BATCH_REFUND_RECORD_PROTOCOL,
+    'joint_batch_refund_record_fields':list(BATCH_REFUND_RECORD_FIELDS),
+    'joint_batch_refund_treatment':'v6 separately recovered exact v2 batch original plus typed unit roles. Only cutoff cancellation below retained minimum without supplier commitment or liability, or cutoff partial full-gross refunds with an accepted retained batch, one shared cost and joint escrow payout. Exact voluntary cancellation roster, funded/retained/refunded sets, gross amounts, modeled refund-cost exposure and declared supplier disposition must reconcile. Even a complete declared comparison holds for independent liability authentication/reconstruction; never proves actual cash, extinguishes obligations or releases execution. Declared additional refund fee total is not an actual expense receipt. After-commitment rejection, partial monetary legs, other cancellations and multiple batches remain held.',
+    'joint_batch_treatment':'v5 extends v4 only for the explicitly scoped single committed, accepted batch. Separately recover an exact typed original line (record fields plus protocol, cohort_id and cohort_scope_sha256); complete unit transaction IDs refer to exactly the matched paid unit roles. Shared commitment at original cutoff anchor, funded full deposits within modeled unit bounds, shared liability once and common acceptance before payout must reconcile. Partial batches, multiple batches, cancellation/refund and unbound originals remain held in v5. Declared record comparison only, never producer authentication, completeness, cleared funds, expense proof, objective fit, or authority.',
     'transaction_record_protocol':TRANSACTION_RECORD_PROTOCOL,
     'transaction_event_fields':['event_id','buyer_id','cohort_paid_event_id','transaction_id','period_id','role','on','recorded_on','currency','amount','cash_class'],
     'transaction_receipt_fields':['event_id','receipt','line_locator'],
@@ -125,7 +133,7 @@ def declares_typed_cohort(raw):
         pairs=json.loads(raw,object_pairs_hook=ObjectPairs,parse_int=lambda _:None,
                          parse_float=lambda _:None,parse_constant=lambda _:None)
         return isinstance(pairs,ObjectPairs) and any(k=='protocol' and isinstance(v,str) and v in
-            (BATCH_PROTOCOL,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL) for k,v in pairs)
+            (*BATCH_PROTOCOLS,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL) for k,v in pairs)
     except (ValueError,UnicodeError,RecursionError):return False
 
 
@@ -246,11 +254,11 @@ def audit_export(doc,scope):
     horizon pool: a ceiling check only, never evidence of willingness to pay.
     """
     try:
-        if (not isinstance(doc,dict) or doc.get('protocol') not in (BATCH_PROTOCOL,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL)
-            or set(doc)!=(ROOT|({'occurrence_receipts','remaining_availability','availability_receipts','transaction_events','transaction_receipts'} if doc['protocol'] in (PROTOCOL,BATCH_PROTOCOL) else {'occurrence_receipts','remaining_availability','availability_receipts'} if doc['protocol']==DATED_PROTOCOL else {'occurrence_receipts'} if doc['protocol']==LINEAGE_PROTOCOL else set())|({'joint_batch','joint_batch_receipt'} if doc['protocol']==BATCH_PROTOCOL else set()))
+        if (not isinstance(doc,dict) or doc.get('protocol') not in (*BATCH_PROTOCOLS,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL)
+            or set(doc)!=(ROOT|({'occurrence_receipts','remaining_availability','availability_receipts','transaction_events','transaction_receipts'} if doc['protocol'] in (PROTOCOL,*BATCH_PROTOCOLS) else {'occurrence_receipts','remaining_availability','availability_receipts'} if doc['protocol']==DATED_PROTOCOL else {'occurrence_receipts'} if doc['protocol']==LINEAGE_PROTOCOL else set())|({'joint_batch','joint_batch_receipt'} if doc['protocol'] in BATCH_PROTOCOLS else set()))
             or json.dumps(doc['cohort_scope'],sort_keys=True,allow_nan=False)!=json.dumps(scope,sort_keys=True,allow_nan=False)):
             raise ValueError('typed export or exact current cohort scope differs')
-        if doc['protocol']==BATCH_PROTOCOL and scope.get('model_mode')!='joint_batch':
+        if doc['protocol'] in BATCH_PROTOCOLS and scope.get('model_mode')!='joint_batch':
             raise ValueError('joint batch extension requires exact joint batch mode')
         obj=scope['objective_scope'];loc=scope['declared_local_scope']
         if not isinstance(obj,dict) or not isinstance(loc,dict):raise ValueError('explicit objective and local evidence scope required')
@@ -513,7 +521,7 @@ def match_contact_windows(windows,slots,required=None):
 def audit_dated_availability(doc,scope):
     """Conditional arithmetic only, even when declared windows match."""
     def out(status,**kw):return dict(DATE_DENIED,status=status,**kw)
-    if doc.get('protocol') not in (BATCH_PROTOCOL,PROTOCOL,DATED_PROTOCOL):return out('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    if doc.get('protocol') not in (*BATCH_PROTOCOLS,PROTOCOL,DATED_PROTOCOL):return out('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
     try:
         if canonical(doc['cohort_scope'])!=canonical(scope):raise ValueError('scope')
         obj=scope['objective_scope'];asof=day(obj['as_of']);floor=day(obj['evidence_not_before'])
@@ -584,7 +592,7 @@ def audit_availability_lineage(doc,address,joint_support,supplied,matched,line_s
     denied=dict(independent_lineage_verified=False,receipt_authenticated=False,execution_authorized=False,
                 authority='EXACT DECLARED AVAILABILITY LINE MATCH ONLY; NOT AUTHENTICATION OR FUTURE ELIGIBILITY')
     def hold(status,**kw):return dict(denied,status=status,**kw)
-    if doc.get('protocol') not in (BATCH_PROTOCOL,PROTOCOL,DATED_PROTOCOL):return hold('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    if doc.get('protocol') not in (*BATCH_PROTOCOLS,PROTOCOL,DATED_PROTOCOL):return hold('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
     if 'declared_dated_id_count' not in dated:return hold('HOLD_INVALID_DATED_AVAILABILITY')
     invalid='HOLD_INVALID_AVAILABILITY_RECEIPT_MAP'
     try:
@@ -637,7 +645,7 @@ def audit_recovered(canonical,supplied,matched,line_span):
         except (ValueError,UnicodeError,RecursionError):
             if declares_typed_cohort(raw):invalid_typed.add(address[1])
             continue
-        if isinstance(doc,dict) and doc.get('protocol') in (BATCH_PROTOCOL,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
+        if isinstance(doc,dict) and doc.get('protocol') in (*BATCH_PROTOCOLS,PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
             typed.setdefault(address[1],(address,doc))  # identical bytes never count twice
     if invalid_typed:return result('HOLD_INVALID_MATCHED_COHORT',invalid_typed_receipt_sha256=sorted(invalid_typed),
         reason='A jointly cited, byte-matched typed cohort failed exact JSON decoding; do not choose a different cohort while it remains unresolved.')
@@ -663,12 +671,19 @@ def audit_recovered(canonical,supplied,matched,line_span):
     if (lineage.get('status')=='ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY'
             and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'):
         roles['required_original_receipts']=originals('occurrence_receipts','transaction_receipts')
-        if doc['protocol']==BATCH_PROTOCOL:
+        if doc['protocol'] in BATCH_PROTOCOLS:
             batch=doc['joint_batch_receipt']['receipt']
             roles['required_original_receipts']=sorted(roles['required_original_receipts']+
                 [{'id':batch['id'],'sha256':batch['sha256']}],key=lambda r:(r['id'],r['sha256']))
             roles['required_original_receipts']=[dict(id=i,sha256=d) for i,d in sorted({
                 (r['id'],r['sha256']) for r in roles['required_original_receipts']})]
+    batch_scope=roles.get('batch_scope_reconciliation',{})
+    if (doc['protocol']==BATCH_REFUND_PROTOCOL
+            and batch_scope.get('status')=='HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED'
+            and batch_scope.get('declared_comparison_complete') is True):
+        keys={(r['id'],r['sha256']) for r in originals('occurrence_receipts','transaction_receipts')}
+        receipt=doc['joint_batch_receipt']['receipt'];keys.add((receipt['id'],receipt['sha256']))
+        batch_scope['required_original_receipts']=[dict(id=i,sha256=d) for i,d in sorted(keys)]
     if dated.get('status')=='DECLARED_DATED_MATCH_ONLY':
         dated['required_original_receipts']=originals('availability_receipts')
     return dict(arithmetic,transaction_role_timing=roles,receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
@@ -722,28 +737,38 @@ def joint_batch_scope_hold(groups,scope):
 def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,matched,line_span):
     """One original single-batch identity and scope, compared not authenticated."""
     base=joint_batch_scope_hold(groups,scope)
-    if doc['protocol']!=BATCH_PROTOCOL:return base
+    if doc['protocol'] not in BATCH_PROTOCOLS:return base
     def out(status,**kw):return dict(base,status=status,scope_comparison_required=True,**kw)
     invalid='HOLD_INVALID_BATCH_SCOPE_EXPORT'
     try:
         terms=scope['stage_timing_terms'];record=doc['joint_batch']
         if terms.get('customer_prepay') is not True or terms.get('batch_contract.payout_contract.scope')!=PAYOUT_SCOPE:
             return out('HOLD_UNMAPPED_BATCH_CASH_BACKING')
-        if not isinstance(record,dict) or set(record)!=set(BATCH_RECORD_FIELDS):return out(invalid)
-        batch_id=ident(record['batch_id']);commitment_id=ident(record['commitment_id']);supplier_id=ident(record['supplier_id'])
+        refund_variant=doc['protocol']==BATCH_REFUND_PROTOCOL
+        if not isinstance(record,dict) or set(record)!=set(BATCH_REFUND_RECORD_FIELDS if refund_variant else BATCH_RECORD_FIELDS):
+            return out(invalid)
+        batch_id=ident(record['batch_id']);supplier_id=ident(record['supplier_id'])
+        full_cancel=refund_variant and record['disposition']=='CANCELLED_BELOW_RETAINED_MINIMUM'
+        if refund_variant and record['disposition'] not in ('CANCELLED_BELOW_RETAINED_MINIMUM','PARTIALLY_REFUNDED_COMMITTED_ACCEPTED'):
+            return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
+        if not refund_variant and record['disposition']!='COMMITTED_ACCEPTED':
+            return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
+        commitment_id=(None if full_cancel and record['commitment_id'] is None else ident(record['commitment_id']))
         if batch_id==commitment_id or record['currency']!=scope['objective_scope']['currency']:
             return out(invalid)
         ids=record['unit_transaction_ids']
         if not isinstance(ids,list) or not 0<len(ids)<=MAX_ROWS or len(set(map(ident,ids)))!=len(ids):
             return out(invalid)
-        open_on,cutoff,recorded,commit,accepted=(day(record[k]) for k in
-            ('contract_open_on','cutoff_on','recorded_on','commitment_on','accepted_on'))
+        open_on,cutoff,recorded=(day(record[k]) for k in ('contract_open_on','cutoff_on','recorded_on'))
         through=day(doc['observed_through'])
-        if (not day(scope['objective_scope']['evidence_not_before'])<=open_on<=cutoff<=recorded<=through
-                or not open_on<=commit<=accepted<=recorded):
+        if not day(scope['objective_scope']['evidence_not_before'])<=open_on<=cutoff<=recorded<=through:
             return out(invalid)
-        if record['disposition']!='COMMITTED_ACCEPTED':
-            return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
+        if full_cancel:
+            commit=None if record['commitment_on'] is None else day(record['commitment_on'])
+            accepted=None if record['accepted_on'] is None else day(record['accepted_on'])
+        else:
+            commit,accepted=(day(record[k]) for k in ('commitment_on','accepted_on'))
+            if not open_on<=commit<=accepted<=recorded:return out(invalid)
         amount=record['shared_cost']
         if not isinstance(amount,str) or not re.fullmatch(r'(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?',amount):
             return out(invalid)
@@ -771,7 +796,7 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
               for v in doc[name]}
         if a!=b or ref[1]==address[1] or (ref[1],a) in used:
             return out('HOLD_INVALID_BATCH_SCOPE_RECEIPT_MAP')
-        expected={batch_id:dict(protocol=BATCH_RECORD_PROTOCOL,cohort_id=doc['cohort_id'],
+        expected={batch_id:dict(protocol=BATCH_REFUND_RECORD_PROTOCOL if refund_variant else BATCH_RECORD_PROTOCOL,cohort_id=doc['cohort_id'],
             cohort_scope_sha256=hashlib.sha256(canonical(scope)).hexdigest(),**record)}
         match='EXACT_BATCH_SCOPE_LINE_MATCH_ONLY'
         results,unresolved=resolve_exact_record_lines(expected,{batch_id:(ref,a)},joint_support,supplied,matched,
@@ -779,6 +804,22 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
         lineage=dict(required_count=1,matched_count=results[match],unresolved=unresolved,status_counts=dict(results),
                      independent_lineage_verified=False)
         if results[match]!=1:return out('HOLD_BATCH_SCOPE_RECEIPT_UNRESOLVED',lineage=lineage)
+        # A typed terminal event cannot silently add a completed/refunded
+        # unit to the generic cohort, whose independently byte-matched
+        # denominator would then contradict this exact batch comparison.
+        rows={r['buyer_id']:r for r in doc['prospects']}
+        terminal_issues=[]
+        for (bid,tid,_),g in sorted(groups.items()):
+            for stage,role in (('accepted','ACCEPTANCE'),('cleared','BATCH_PAYOUT'),('refund','REFUND')):
+                if role in g and (rows[bid][stage] or {}).get('id')!=g[role]['event_id']:
+                    terminal_issues.append('TERMINAL_ROLE_WITHOUT_EXACT_GENERIC_OCCURRENCE:'+stage+':'+tid)
+        if terminal_issues:
+            return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',lineage=lineage,issues=terminal_issues,
+                       declared_comparison_complete=False)
+        if refund_variant:
+            return compare_batch_refund_original(record,scope,groups,out,lineage,
+                open_on,cutoff,recorded,commit,accepted,price,actual,modeled,
+                min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel)
         issues=[];funded=0
         # No two independent batches, omitted members or invented units can
         # satisfy one shared obligation. A roster is a declaration only.
@@ -821,6 +862,115 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
                 discrepancy=actual!=modeled),limitations='One declared original batch comparison only; full-source completeness, operator/customer obligations, actual cash and authentication remain independently unproven.')
     except (ValueError,TypeError,KeyError,OverflowError,InvalidOperation,RecursionError):
         return out(invalid)
+
+
+def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff,recorded,commit,accepted,
+                                  price,actual,modeled,min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel):
+    """An adverse original can reconcile dates and declared amounts, never discharge liabilities.
+
+    The original is separately byte-matched by the existing caller. This
+    narrow model covers only voluntary cutoff cancellation followed by a
+    retained accepted delivery, and full cutoff cancellation below the
+    retained minimum. No alternate cause, post-delivery claim, supplier
+    recovery, or partial monetary leg is inferred from absent events.
+    """
+    invalid='HOLD_INVALID_BATCH_SCOPE_EXPORT';terms=scope['stage_timing_terms']
+    prefix='batch_contract.partial_refund_contract.'
+    if terms.get(prefix+'scope')!=PARTIAL_REFUND_SCOPE:return out('HOLD_UNMAPPED_BATCH_REFUND_CONTRACT',lineage=lineage)
+    voluntary_count,partial_lag,full_lag=(terms[prefix+'cancelled_paid_units_at_cutoff'],terms[prefix+'partial_refund_days'],terms['batch_contract.refund_days'])
+    if (any(type(v) is not int for v in (voluntary_count,partial_lag,full_lag))
+            or not 0<=voluntary_count<=max_units or not 0<=partial_lag<=3660 or not 0<=full_lag<=3660):
+        return out(invalid,lineage=lineage)
+    fee=Decimal(str(terms[prefix+'refund_fee_per_unit']))
+    raw_fee=record['refund_fee_total']
+    if (not fee.is_finite() or fee<0 or not isinstance(raw_fee,str)
+            or not re.fullmatch(r'(0|[1-9][0-9]{0,15})(\.[0-9]{1,8})?',raw_fee)):
+        return out(invalid,lineage=lineage)
+    refund_fee=Decimal(raw_fee)
+    ids=set(record['unit_transaction_ids']);requested=record['requested_cancelled_transaction_ids']
+    if not isinstance(requested,list) or len(requested)>MAX_ROWS or len(set(map(ident,requested)))!=len(requested):
+        return out(invalid,lineage=lineage)
+    requested=set(requested)
+    issues=[]
+    if not requested<=ids:issues.append('REQUESTED_CANCELLATION_ROSTER_NOT_FUNDED_MEMBERS')
+    if ids!={k[1] for k in groups}:issues.append('BATCH_ROSTER_NOT_EXACT_DECLARED_TRANSACTIONS')
+    if (cutoff-open_on).days!=cutoff_day:issues.append('BATCH_CUTOFF_MODEL_DAY_MISMATCH')
+    # A full cutoff cancellation is modeled with no shared supplier commitment
+    # or cancellation charge; a live liability or unknown terms cannot be
+    # guessed away. A full post-commitment rejection is a different route.
+    if full_cancel:
+        if (record['supplier_obligation']!='NO_SUPPLIER_COMMITMENT_OR_LIABILITY_AT_CUTOFF'
+                or record['commitment_id'] is not None or commit is not None or accepted is not None or actual!=0):
+            issues.append('FULL_CANCELLATION_SUPPLIER_LIABILITY_UNRESOLVED')
+    else:
+        if record['supplier_obligation']!='SINGLE_SHARED_COMMITMENT_AT_CUTOFF':
+            issues.append('RETAINED_SHARED_SUPPLIER_LIABILITY_UNRESOLVED')
+        if commit!=cutoff:issues.append('COMMITMENT_NOT_AT_CUTOFF')
+        if not 0<=(accepted-commit).days<=fulfill:issues.append('JOINT_ACCEPTANCE_OUTSIDE_FULFILLMENT_BOUND')
+        if actual!=modeled:issues.append('SHARED_COST_DIFFERS_FROM_MODEL')
+    funded=0;refunded=0;retained=0
+    common={'BOOKING','PAID_ORDER','RESTRICTED_DEPOSIT'}
+    for key,g in sorted(groups.items()):
+        tid=key[1]
+        def issue(code):issues.append(code+':'+tid)
+        if not common<=g.keys():
+            issue('SHARED_MEMBER_REQUIRED_ROLE_MISSING');continue
+        if any(day(g[r]['recorded_on'])>recorded for r in common|
+               ({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','SUPPLIER_COMMITMENT','ACCEPTANCE'}&g.keys())):
+            issue('BATCH_ORIGINAL_PREDATES_CUTOFF_ROLE_RECORD')
+        booking,paid,dep=(day(g[r]['on']) for r in ('BOOKING','PAID_ORDER','RESTRICTED_DEPOSIT'))
+        if not open_on<=booking<=paid<=dep<=cutoff:issue('MEMBER_FUNDING_OUTSIDE_ORDERED_CUTOFF_WINDOW')
+        if Decimal(g['RESTRICTED_DEPOSIT']['amount'])!=price:issue('DEPOSIT_NOT_FULL_MODELED_GROSS')
+        elif open_on<=booking<=paid<=dep<=cutoff:funded+=1
+        cancelled=full_cancel or tid in requested
+        role='FULL_BATCH_CANCELLATION' if full_cancel else 'UNIT_CANCELLATION_AT_CUTOFF'
+        cancellation_roles={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}
+        if cancelled:
+            if role not in g or (cancellation_roles&g.keys())!={role}:
+                issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
+            elif day(g[role]['on'])!=cutoff:issue('CANCELLATION_NOT_AT_CUTOFF')
+            if {'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}&g.keys():
+                issue('CANCELLED_MEMBER_HAS_COMMITMENT_ACCEPTANCE_OR_PAYOUT')
+            if 'REFUND' not in g:issue('MISSING_FULL_REFUND_ROLE')
+            else:
+                refund=g['REFUND']
+                if Decimal(refund['amount'])!=price:issue('REFUND_NOT_FULL_MODELED_GROSS')
+                if not 0<=(day(refund['on'])-cutoff).days<=(full_lag if full_cancel else partial_lag):
+                    issue('REFUND_OUTSIDE_CUTOFF_BOUND')
+                if day(refund['recorded_on'])>recorded:issue('BATCH_ORIGINAL_PREDATES_DECLARED_REFUND_RECORD')
+                refunded+=1
+            if g.keys()-(common|{role,'REFUND'}):issue('UNMAPPED_CANCELLED_MEMBER_ROLE')
+        else:
+            if cancellation_roles&g.keys() or 'REFUND' in g:issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
+            required=common|{'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}
+            if g.keys()!=required:issue('RETAINED_MEMBER_ROLE_SET_NOT_EXACT');continue
+            if day(g['SUPPLIER_COMMITMENT']['on'])!=commit:issue('MEMBER_COMMITMENT_DATE_DIFFERS_FROM_SHARED_COMMITMENT')
+            if not commit<=day(g['ACCEPTANCE']['on'])<=accepted:issue('MEMBER_ACCEPTANCE_OUTSIDE_JOINT_DELIVERY')
+            if not 0<=(day(g['BATCH_PAYOUT']['on'])-accepted).days<=payout:issue('PAYOUT_OUTSIDE_JOINT_ACCEPTANCE_BOUND')
+            if Decimal(g['BATCH_PAYOUT']['amount'])!=price:issue('PAYOUT_NOT_FULL_MODELED_GROSS')
+            retained+=1
+    if not 0<funded<=max_units or len(ids)>capacity or funded!=len(ids):issues.append('FUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
+    if voluntary_count>funded:issues.append('REQUESTED_CANCELLATION_COUNT_EXCEEDS_FUNDED_UNITS')
+    if len(requested)!=voluntary_count:issues.append('REQUESTED_CANCELLATION_COUNT_DIFFERS_FROM_MODEL')
+    if full_cancel:
+        if funded-len(requested)>=min_units:issues.append('FULL_CANCELLATION_NOT_BELOW_RETAINED_MINIMUM')
+        if retained or refunded!=funded:issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
+    elif not (0<len(requested)==refunded and retained==funded-refunded and min_units<=retained<=max_units):
+        issues.append('RETAINED_OR_REFUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
+    if refund_fee!=fee*refunded:issues.append('REFUND_FEE_LIABILITY_DIFFERS_FROM_MODEL')
+    kw=dict(lineage=lineage,issues=issues,declared_comparison_complete=not issues,
+        declared_batch_id=record['batch_id'],declared_supplier_id=record['supplier_id'],declared_commitment_id=record['commitment_id'],
+        declared_cutoff_on=record['cutoff_on'],declared_joint_acceptance_on=record['accepted_on'],
+        funded_unit_count=funded,refunded_unit_count=refunded,retained_unit_count=retained,
+        requested_cancelled_transaction_ids=sorted(requested),declared_disposition=record['disposition'],
+        liability_extinguished=False,actual_cash_verified=False)
+    if issues:return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',**kw)
+    return out('HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED',**kw,
+        declared_amounts=dict(restricted_gross=format(price*funded,'f'),refunded_gross=format(price*refunded,'f'),
+            payout_gross=format(price*retained,'f'),shared_supplier_liability=format(actual,'f'),
+            additional_refund_fee_liability=format(refund_fee,'f')),
+        required_independent_resolution='Authenticate complete funded/voluntary/refunded/retained roster, actual escrow movement, refund receipts, separate fee expense receipts, supplier terms and any remaining liabilities. Reconstruct or stop; do not treat declared parity as successful validation or net cash.',
+        limitations='Exact declared single adverse batch amounts and clocks only; neither refund extinction, actual cash, net economics, complete cost coverage, nor supplier release is proven.')
 
 
 def compare_declared_gross_roles(groups,scope,batch_comparison=None):
@@ -934,7 +1084,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
     """Scope-bound read-only declared role clock. No actual cash credit."""
     def out(status,**kw):
         return dict(DENIED,status=status,timing_verified=False,clock_checks=[],cash_reconciliation=_cash_role_hold(),**kw)
-    if doc.get('protocol') not in (BATCH_PROTOCOL,PROTOCOL):return out('HOLD_NO_TRANSACTION_ROLE_DECLARATIONS')
+    if doc.get('protocol') not in (*BATCH_PROTOCOLS,PROTOCOL):return out('HOLD_NO_TRANSACTION_ROLE_DECLARATIONS')
     if arithmetic['status']=='HOLD_INVALID_MATCHED_COHORT':return out('HOLD_INVALID_MATCHED_COHORT')
     try:
         scope=doc['cohort_scope'];terms=scope['stage_timing_terms'];mode=scope['model_mode']
@@ -1119,7 +1269,9 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                 else:
                     lag=terms.get('batch_contract.payout_contract.post_acceptance_payout_days')
                     if lag is not None:
-                        if batch_comparison and batch_comparison['status']=='DECLARED_BATCH_SCOPE_COMPARISON_ONLY':
+                        if batch_comparison and (batch_comparison['status']=='DECLARED_BATCH_SCOPE_COMPARISON_ONLY'
+                                or (batch_comparison.get('declared_comparison_complete') is True
+                                    and batch_comparison.get('status')=='HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED')):
                             # Full shared acceptance is the modeled payout
                             # anchor; earlier individual acceptance is not.
                             delta=(day(g['BATCH_PAYOUT']['on'])-day(batch_comparison['declared_joint_acceptance_on'])).days

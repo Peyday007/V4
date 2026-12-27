@@ -410,6 +410,7 @@ def acquisition_cohort_descriptor(request):
                 "batch_contract.minimum_paid_units","batch_contract.maximum_paid_units","batch_contract.delivery_capacity_units",
                 "batch_contract.shared_fulfillment_cost","batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
                 "batch_contract.partial_refund_contract.cancelled_paid_units_at_cutoff",
+                "batch_contract.partial_refund_contract.scope","batch_contract.partial_refund_contract.refund_fee_per_unit",
                 "batch_contract.payout_contract.scope","batch_contract.payout_contract.post_acceptance_payout_days") if k in terms},
             acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
             remaining_contact_requirement=remaining_requirement,

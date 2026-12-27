@@ -1,0 +1,103 @@
+{
+  "protocol": "gb1_exact_release_delta_receipt_v1",
+  "authority": "Offline owned branch proof only; no independent qualification, actual cash, plan approval, integration, or execution authorization",
+  "parent": "89a8e4a0221cf3ac293a2c7ff928ae63a515069b",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "g1_native_ledger_blob": "a1f58010b97751f90114a7ad4436552d6de11d88",
+  "v5_serving": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "actual_native_observation": {
+    "run": 52176854027,
+    "job": 161344819385,
+    "sampled_at": "2026-12-27T21:51:50Z",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "producer": "wki_aae00287733d47d4be25",
+    "generation": 8,
+    "attempt": "2/2",
+    "state": "LEASED_EXPIRED",
+    "queue_ready": false,
+    "last_heartbeat": "2026-12-27T21:27:19.455Z",
+    "lease_expiry": "2026-12-27T21:47:19.455Z",
+    "stored": 0,
+    "accepted": 0,
+    "audits": 0,
+    "mandatory_demand": "MISSING",
+    "packet_state": "RESEARCHING",
+    "supervisor_comment": 8131353654
+  },
+  "source_blobs": {
+    "acquisition_cohort.py": "934605f0637c88a8df517cd9ecd91d1bbe0eee08",
+    "plan_integration.py": "bf7c1d8e8dfddfcd02d4c16d92edc661b10bca88",
+    "test_joint_batch_refund_original.py": "bb5e2392a99e41386ae0f3cfdaa14604c1976489",
+    "goal2_joint_batch_refund_release_addendum.json": "5b6abf47dead92e95c1c323f95b100aeb87b34c5",
+    "goal2_joint_batch_refund_release_replay.py": "2c5f12aefb228e79abded3055e12fe49d2d77c07"
+  },
+  "red": {
+    "unsupported_v6_sha256": "ebb618ddbf996107b87d66fa149cab4051f9eba204a125b3bcd647c8a82e1fef",
+    "invalid_count_and_predating_sha256": "3c2f8dd99944e49684cbcc068c48f4d7987ed93063270b047c31ec0c7f3a77dd",
+    "typed_role_without_generic_observation_five_failures_sha256": "ddc8c37493e458bf5802f94f988afdaedc483b81d54c50c3ef1f2d2a6f050488"
+  },
+  "focused": {
+    "ran": 60,
+    "passed": 59,
+    "skipped": 1,
+    "duration_seconds": 6.115,
+    "sha256": "f8aa71f380bd2ca9731017ad347cae97553a243d64c78b0d4b3a7ac3a938a05a"
+  },
+  "full": {
+    "ran": 1007,
+    "passed": 1007,
+    "skipped": 0,
+    "duration_seconds": 88.023,
+    "sha256": "b06fa498b8f88b2e5284d8cf90df4137dda4206111501c2b2a76f40e318cc6fe"
+  },
+  "release_projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "72cb98a48f88e4702a2b0a3a3dcbdd4e67aa21a3a996393e463d33ecadcd6a7b",
+    "release_paths": 132,
+    "source_data_files": 215
+  },
+  "release_replay_log_sha256": "ba46e862c8bda179443a0ab42b53e733b36a638bd9cceced2dbc8ac3d302ccf4",
+  "runner_sha256": "b8a932783ff9bf889086c74495b18641d6fd218a63d128e5e020c13b65160f37",
+  "controlled_only": {
+    "full": {
+      "funded": 2,
+      "refunded": 2,
+      "retained": 0,
+      "restricted_gross": "1800",
+      "refunded_gross": "1800",
+      "payout_gross": "0",
+      "shared_supplier_liability": "0",
+      "additional_refund_fee_liability": "10"
+    },
+    "partial": {
+      "funded": 2,
+      "refunded": 1,
+      "retained": 1,
+      "restricted_gross": "1800",
+      "refunded_gross": "900",
+      "payout_gross": "900",
+      "shared_supplier_liability": "100",
+      "additional_refund_fee_liability": "5"
+    },
+    "status": "HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED",
+    "cash_verified": false,
+    "liability_extinguished": false,
+    "execution_authorized": false
+  }
+}
