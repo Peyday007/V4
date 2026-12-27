@@ -58,7 +58,7 @@ BLOBS={
   "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221",
   "work_event_receipts.py": "94ba11beff1cff13c13f3998fd419a2b0a72a158"
 }
-def generate(root):
+def generate(root,*,partial_only=False):
     root=Path(root).resolve()
     for name,expected in BLOBS.items():
         body=(root/name).read_bytes()
@@ -75,7 +75,7 @@ def generate(root):
     raw2=b"SECOND CONTROLLED SYNTHETIC NON-EVIDENCE\n"*100
     doc2={"id":"second-document","sha256":hashlib.sha256(raw2).hexdigest(),"data_base64":base64.b64encode(raw2).decode()}
     cases=[]
-    for label in ("complete","omitted_fee","unscoped","no_claims","bad_claims","empty","unpaid","refunded","split_documents","changed_objective","bad_span"):
+    for label in (("partial_claim",) if partial_only else ("complete","omitted_fee","unscoped","no_claims","bad_claims","empty","unpaid","refunded","split_documents","changed_objective","bad_span")):
         s,packet,p,g=case() if label=="unscoped" else scoped_case()
         if label=="empty":p["dated_work_contract"]["events"]=[]
         if label=="unpaid":
@@ -85,6 +85,8 @@ def generate(root):
         if label=="changed_objective":g["target"]=2501
         c=rows_for(get(s,p,g),digest=doc["sha256"])
         if label=="omitted_fee":c["rows"]=[r for r in c["rows"] if r["requirement_id"]!="event:7:PROCESSOR_FEE"]
+        if label=="partial_claim":
+            next(r for r in c["rows"] if r["requirement_id"]=="event:3:WORK_EXPENSE")["amount"]="15"
         if label=="bad_claims":c["rows"][0]["occurrence_id"]=""
         if label=="bad_span":c["rows"][0]["line_locator"]="lines:999-999"
         if label=="split_documents":
@@ -103,5 +105,5 @@ def generate(root):
     return {"classification":"CONTROLLED_SYNTHETIC_ONLY","upstream":UPSTREAM,"source_blobs":BLOBS,"cases":cases}
 
 if __name__=="__main__":
-    payload=json.dumps(generate(sys.argv[1]),sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode()
+    payload=json.dumps(generate(sys.argv[1],partial_only="--partial-only" in sys.argv[3:]),sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode()
     Path(sys.argv[2]).write_bytes(lzma.compress(payload))

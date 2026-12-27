@@ -101,12 +101,37 @@ def event_recovery_inventory(hold):
                 "inconsistent held claim audit disposition")
     else:
         require(set(missing)==set(req),"unresolved claim audit may not discard any event proof")
+    # Exact source-bound worklist: one indexed join, not a second
+    # calculation of event allocations or new economic assumptions.
+    related={}
+    for i,row in enumerate(claim_rows):
+        related.setdefault(row["requirement_id"],[]).append(dict(row_index=i,occurrence_id=row["occurrence_id"],
+              receipt=row["receipt"],line_locator=row["line_locator"],amount=row["amount"],owner_minutes=row["owner_minutes"]))
+    worklist=[]
+    for ident in missing:
+        prior=related.get(ident,[])
+        route=("REPAIR_CURRENT_INVALID_CLAIM_SET" if status in ("INVALID_EVENT_RECEIPT_CLAIMS","INVALID_EVENT_RECEIPT_CONTRACT") else
+               "RECONCILE_INCOMPLETE_DECLARED_ALLOCATION" if prior else "SUPPLY_MISSING_EXACT_EVENT_CLAIM")
+        worklist.append(dict(requirement=req[ident],route=route,claimed_rows=prior,
+                             evidence_verified=False,receipt_authenticated=False,execution_authorized=False))
+    actions=[]
+    if m["status"]=="UNSCOPED_EVENT_REQUIREMENTS_ONLY":actions.append("CONFIRM_DECLARED_EVENT_SCOPE")
+    if m["status"]=="NO_AUDITED_EVENT_BASIS":actions.append("RESOLVE_NO_AUDITED_EVENT_BASIS")
+    if m["status"]=="NO_DECLARED_EVENTS":actions.append("REVIEW_NO_DECLARED_EVENTS")
+    if status in ("INVALID_EVENT_RECEIPT_CLAIMS","INVALID_EVENT_RECEIPT_CONTRACT"):
+        actions.append("REPAIR_CURRENT_INVALID_CLAIM_SET")
+    for row in worklist:
+        if row["route"] not in actions:actions.append(row["route"])
+    if grouped:actions.append("RECOVER_EXPLICIT_ORIGINAL_BYTE_ADDRESSES")
+    if not actions:actions.append("HOLD_NO_RECOVERABLE_CLAIMS")
     return dict(protocol="goal5_gb1_work_event_recovery_inventory_v1",
         work_event_contract_fingerprint=m["fingerprint"],submitted_claims_sha256=a.get("submitted_claims_sha256"),
         status="ORIGINAL_ADDRESSES_ONLY" if grouped else "HOLD_NO_RECOVERABLE_ORIGINAL_ADDRESSES",
         claim_status=status,requirement_count=len(req),claimed_row_count=len(claim_rows),
         receipt_addresses=[dict(id=k[0],sha256=k[1],claims=v) for k,v in sorted(grouped.items())],
-        unresolved_requirements=missing,receipt_authenticated=False,receipt_lines_verified=False,
+        unresolved_requirements=missing,unresolved_claim_worklist=worklist,pending_claim_actions=actions,
+        event_scope_status=m["scope_status"],event_basis_status=m["status"],claim_audit_reason=a.get("reason"),
+        receipt_authenticated=False,receipt_lines_verified=False,
         actual_observations=False,evidence_verified=False,independent_lineage_verified=False,execution_authorized=False,
         authority=NOT_AUTHORIZED)
 
@@ -159,6 +184,9 @@ def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
         diagnostics.append(dict(key,hold_fingerprint=hold_fp,claim_status=w["claim_status"],
                            requirement_count=w["requirement_count"],claimed_row_count=w["claimed_row_count"],
                            unresolved_requirements=w["unresolved_requirements"],
+                           unresolved_claim_worklist=w["unresolved_claim_worklist"],pending_claim_actions=w["pending_claim_actions"],
+                           claim_audit_reason=w["claim_audit_reason"],event_scope_status=w["event_scope_status"],
+                           event_basis_status=w["event_basis_status"],
                            required_count=len(addresses),supplied_count=len(docs),missing=missing,
                            receipt_addresses=w["receipt_addresses"],receipt_authenticated=False,
                            evidence_verified=False,execution_authorized=False))
