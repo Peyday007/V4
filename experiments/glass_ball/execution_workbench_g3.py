@@ -739,7 +739,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     proposed=_review_cohort_records(packet,experiment,cohort,money,records)
     mrows={r["row_id"]:r for r in money["row_reviews"]}
     jrows={(r["function"],r["row_id"]):r for r in journey["row_reviews"]}
-    references=[];tasks=[];contradictions=False;invoice_targets=defaultdict(list)
+    coverage=_project_cost_owner_coverage(plan)
+    row_review=(_review_project_cost_rows(plan,coverage,money,project_row_export)
+                if project_row_export is not None else None)
+    references=[];tasks=[];contradictions=bool(row_review and row_review["asserted_context_contradiction"]);invoice_targets=defaultdict(list)
     def task(action,scope,units,reason):
         spec=dict(action=action,scope=scope,consumer_unit_ids=units,reason=reason)
         tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"task":spec})))
@@ -804,6 +807,84 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             balance_reference_sha256=p["verifiedReferenceSha256"],flags=r["flags"],
             allocation_status=r["allocation_status"],unallocated_cents=r["unallocated_cents"])
     cutoff_flags={"EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE","LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF"}
+    # At both inspected revisions, native settleSpend writes a positive
+    # spent amount as one COST with key settle:<commitment ID> within the
+    # settlement transaction. Zero spend writes no such COST. Separate
+    # ledger UNPAID_COMMITMENT / paid / released kinds are not these holds.
+    # A supplied mutable label, key, amount or no row never authenticates
+    # historical obligation closure or allocation.
+    from execution_intelligence import _time
+    by_native_key=defaultdict(list);cost_by_commitment=defaultdict(list)
+    # Reuse already admitted distinct owner project rows without adding them
+    # to scoped money exports or unit allocations. A conflicting ID is held
+    # separately by row_review, never counted a second time.
+    project_only={}
+    if row_review is not None:
+        projections={p["id"]:p for p in project_row_export["rows"]}
+        project_only={r["row_id"]:(projections[r["row_id"]],r) for r in row_review["row_reviews"]
+                      if r["row_id"] not in raw_money}
+    for rid,p in raw_money.items():
+        if p["idempotencyKeySha256"] is not None:by_native_key[p["idempotencyKeySha256"]].append(rid)
+        if p["kind"]=="COST" and p["commitmentId"] is not None:cost_by_commitment[p["commitmentId"]].append(rid)
+    for rid,(p,r) in project_only.items():
+        if p["idempotencyKeySha256"] is not None:by_native_key[p["idempotencyKeySha256"]].append(rid)
+        if p["kind"]=="COST" and p["commitmentId"] is not None:cost_by_commitment[p["commitmentId"]].append(rid)
+    def commitment_cost_context(rid):
+        if rid in raw_money:
+            row=raw_money[rid]
+            return dict(money_context(rid,"NATIVE_COMMITMENT_SETTLEMENT_KEY"),
+                opportunity_id=row["opportunityId"],commitment_id=row["commitmentId"])
+        row,r=project_only[rid]
+        return dict(row_id=rid,row_fingerprint=r["row_fingerprint"],request_id=row_review["source_request_id"],
+            export_fingerprint=row_review["export_fingerprint"],source_status="BOUNDED_OWNER_PROJECT_CONTEXT_UNAUTHENTICATED",
+            association="NATIVE_COMMITMENT_SETTLEMENT_KEY_PROJECT_CONTEXT",kind=r["kind"],amount_cents=r["amount_cents"],
+            occurred_at=r["occurred_at"],created_at=r["created_at"],funds_available_at=row["fundsAvailableAt"],
+            balance_reference_sha256=row["verifiedReferenceSha256"],flags=r["flags"],
+            allocation_status="PROJECT_SCOPE_NOT_ALLOCATED",unallocated_cents=r["amount_cents"],
+            opportunity_id=row["opportunityId"],commitment_id=row["commitmentId"])
+    cutoff=_time(plan["cutoff"])
+    for item in journey["row_reviews"]:
+        if item["function"]!="listCommitments":continue
+        p=item["projection"];cid=item["row_id"];opp=item["opportunity_id"]
+        key=sha256(("settle:"+cid).encode()).hexdigest()
+        ids=by_native_key[key];idset=set(ids)
+        if p["state"]!="SETTLED" and not ids:continue
+        native=[commitment_cost_context(rid) for rid in ids]
+        other=[rid for rid in cost_by_commitment[cid] if rid not in idset]
+        spent=p["spentCents"];held=p["amountCents"]
+        historical=(_time(p["updatedAt"])>cutoff or _time(p["createdAt"])>cutoff
+            or (p["settledAt"] is not None and _time(p["settledAt"])>cutoff)
+            or any(cutoff_flags.intersection(c["flags"]) for c in native))
+        if historical:
+            status="HISTORICAL_COMMITMENT_STATE_OR_COST_CUTOFF_REVIEW_REQUIRED"
+        elif p["state"]!="SETTLED":
+            status="NONSETTLED_STATE_NATIVE_COST_REVIEW_REQUIRED"
+        elif p["settledAt"] is None or spent is None or spent>held or p["releasedAt"] is not None:
+            status="INVALID_COMMITMENT_SETTLEMENT_STATE_REVIEW_REQUIRED"
+        elif len(native)>1 or (spent==0 and native) or any(
+            c["kind"]!="COST" or c["opportunity_id"]!=opp or c["commitment_id"]!=cid
+            or c["amount_cents"]!=spent for c in native):
+            status="NATIVE_SETTLEMENT_COST_CONTEXT_CONTRADICTION";contradictions=True
+        elif spent==0:
+            status="ZERO_SPEND_ASSERTED_NO_NATIVE_COST_EXPECTED_REVIEW"
+        elif not native:
+            status="NATIVE_COST_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED"
+        else:
+            status="EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+        task("REVIEW_G3_COMMITMENT_SETTLEMENT_COST",dict(project_id=plan["project_id"],
+            opportunity_id=opp,currency=plan["currency"],cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            native_rule_path="server/services/cash/opportunities.ts",
+            native_rule_blob="679085d848c66efa0eeb17e7918bea928fbb0154",native_key_sha256=key,
+            commitment_row_id=cid,commitment_row_fingerprint=item["row_fingerprint"],
+            commitment_request_id=item["request_id"],commitment_export_fingerprint=item["export_fingerprint"],
+            commitment_source_status=item["source_status"],commitment_state=p["state"],
+            commitment_flags=item["flags"],held_cents=held,spent_cents=spent,settled_at=p["settledAt"],
+            released_at=p["releasedAt"],updated_at=p["updatedAt"],native_key_candidates=native,
+            other_linked_cost_row_ids=other,status=status,historical_obligation_closed=False,
+            unit_cost_completeness_proven=False),item["candidate_unit_ids"],
+            "G3 owner reconcile historical native hold settlement with exact automatically written COST and actual "
+            "spent amount (not full held amount); verify cutoff, original receipts and one eligible-unit allocation. "
+            "No inferred closure, zero total cost or duplicate counting of a hold and its cost.")
     # A shared balance reference may touch many invoices. Materialize its
     # exact candidate COST rows once, then reference the fingerprinted group
     # rather than emitting the invoice x cost cartesian product.
@@ -939,12 +1020,9 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=unit["unit_id"],
             requirements=[r["requirement"] for r in unit["requirements"]]),[unit["unit_id"]],
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
-    coverage=_project_cost_owner_coverage(plan)
-    row_review=None;total_review=None
+    total_review=None
     eligible=[u["unit_id"] for u in plan["units"]]
-    if project_row_export is not None:
-        row_review=_review_project_cost_rows(plan,coverage,money,project_row_export)
-        contradictions=contradictions or row_review["asserted_context_contradiction"]
+    if row_review is not None:
         for r in row_review["row_reviews"]:
             if r["status"]!="DUPLICATE_SCOPED_ROW":
                 task("RECONCILE_PROJECT_COST_ROW_SCOPE",dict(row_id=r["row_id"],kind=r["kind"],

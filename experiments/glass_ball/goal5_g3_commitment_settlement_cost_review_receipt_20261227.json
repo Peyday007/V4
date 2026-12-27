@@ -1,0 +1,150 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "cases": [
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture": "partial_spend_exact",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "match": true,
+      "original_scoped_money_rows": 1,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 0,
+        "status": "NATIVE_COST_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED"
+      },
+      "fixture": "native_missing_despite_other_linked_cost",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 0,
+        "status": "NATIVE_COST_NOT_SUPPLIED_OWNER_REVIEW_REQUIRED"
+      },
+      "match": true,
+      "original_scoped_money_rows": 1,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": true,
+        "native_candidate_count": 1,
+        "status": "NATIVE_SETTLEMENT_COST_CONTEXT_CONTRADICTION"
+      },
+      "fixture": "wrong_amount",
+      "manual_expected": {
+        "hold": true,
+        "native_candidate_count": 1,
+        "status": "NATIVE_SETTLEMENT_COST_CONTEXT_CONTRADICTION"
+      },
+      "match": true,
+      "original_scoped_money_rows": 1,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 0,
+        "status": "ZERO_SPEND_ASSERTED_NO_NATIVE_COST_EXPECTED_REVIEW"
+      },
+      "fixture": "zero_spend_no_native_cost",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 0,
+        "status": "ZERO_SPEND_ASSERTED_NO_NATIVE_COST_EXPECTED_REVIEW"
+      },
+      "match": true,
+      "original_scoped_money_rows": 0,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": true,
+        "native_candidate_count": 2,
+        "status": "NATIVE_SETTLEMENT_COST_CONTEXT_CONTRADICTION"
+      },
+      "fixture": "duplicate_native_key",
+      "manual_expected": {
+        "hold": true,
+        "native_candidate_count": 2,
+        "status": "NATIVE_SETTLEMENT_COST_CONTEXT_CONTRADICTION"
+      },
+      "match": true,
+      "original_scoped_money_rows": 2,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "HISTORICAL_COMMITMENT_STATE_OR_COST_CUTOFF_REVIEW_REQUIRED"
+      },
+      "fixture": "late_settlement_and_cost",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "HISTORICAL_COMMITMENT_STATE_OR_COST_CUTOFF_REVIEW_REQUIRED"
+      },
+      "match": true,
+      "original_scoped_money_rows": 1,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture": "project_only_exact_reused",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "match": true,
+      "original_scoped_money_rows": 0,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    },
+    {
+      "actual": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture": "scoped_and_project_duplicate",
+      "manual_expected": {
+        "hold": false,
+        "native_candidate_count": 1,
+        "status": "EXACT_NATIVE_SETTLEMENT_COST_CONTEXT_REVIEW_REQUIRED"
+      },
+      "match": true,
+      "original_scoped_money_rows": 1,
+      "parent_exact_task_supported": false,
+      "source_request_count": 7
+    }
+  ],
+  "classification": "SYNTHETIC_CONTROLLED_SOURCE_SCOPE_FIXTURES_NOT_COMMERCIAL_RESEARCH",
+  "independent_focused_tests": 39,
+  "manual_exact_matches": 8,
+  "native_rule_blob": "679085d848c66efa0eeb17e7918bea928fbb0154",
+  "parent": "716494b8ee48bb71c4d627826519d2b694cddc78",
+  "parent_exact_matches": 0,
+  "protocol": "goal5_controlled_native_commitment_cost_review_receipt_v1"
+}
