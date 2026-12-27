@@ -1,0 +1,29 @@
+{
+  "actual_receipts_authenticated": false,
+  "claim_id": 8125888289,
+  "code_sha256": "c17c75f2ec011f2bc94e3f0657a6d9afe28a781d16b8fde0f516aee7ee5b7cd0",
+  "execution_authorized": false,
+  "fixture_mechanisms": 4,
+  "logs": {
+    "journey-key-all.log": "9e00afc7e01fcb1d93cffd2babde41ee8a27fa2e825165ecbf6ce06f202abd10",
+    "journey-key-focused.log": "d10df881b011b8e607710ab2f89708a67f0fdeccde27851f98b50bf7049f0bb3",
+    "journey-key-parent-red.log": "306d5cc00f0e3d3377a04d97bc07c374814ecca49be91b4446522cc3c2b479eb"
+  },
+  "native_contracts": [
+    "cashActions.ts 80\u201386: unique project/request key per cash_actions",
+    "cashJourney.ts 76\u201397: independently unique project/request key per cash_observations"
+  ],
+  "native_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "parent_sha": "addf8dc2cc5655caeb11de0801539572817dd5a1",
+  "real_world_superiority": "NOT_PROVEN",
+  "scope": "synthetic offline exact owner journey identity routing; no commercial case",
+  "test_sha256": "f7c9d63ced6847b556720344790394d3ec65c0d6ebf3a2507ab698b3aaaacc65",
+  "tests": {
+    "focused_passed": 1,
+    "independent_adversarial_controls_passed": 12,
+    "independent_focused_passed": 21,
+    "parent_failing_subcases": 12,
+    "reconstructed_local_passed": 87,
+    "regression_failing_subcases": 0
+  }
+}

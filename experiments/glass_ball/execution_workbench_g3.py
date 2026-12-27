@@ -509,6 +509,26 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
                 for uid in candidates:rows_by_unit[uid].append(dict(function=function,row_id=rid))
                 for uid in linked:contacts_by_unit[uid].append(rid)
     ingest(exports,requests,ordered)
+    # Actions and observations each enforce one native request identity per
+    # project, independently of opportunity or event kind. Do not treat a
+    # cross-table matching digest as a collision. Preserve raw projections
+    # and asserted IDs but hold the disputed contact links.
+    request_rows=defaultdict(list)
+    for item in ordered:
+        if item["function"] in ("actionsFor","observationsFor"):
+            request_rows[(item["function"],item["projection"]["requestKeySha256"])].append(item)
+    request_identity_groups=[];disputed_contacts=set()
+    for (function,digest),items in request_rows.items():
+        if len(items)<2:continue
+        for item in items:
+            item["flags"].append("DUPLICATE_PROJECT_JOURNEY_REQUEST_KEY")
+            if function=="actionsFor":disputed_contacts.add(item["row_id"])
+        group=dict(project_id=plan["project_id"],function=function,request_key_sha256=digest,
+            cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+            consumer_unit_ids=sorted({uid for item in items for uid in item["candidate_unit_ids"]}),
+            rows=[{k:item[k] for k in ("row_id","row_fingerprint","request_id","export_fingerprint","source_status",
+                "opportunity_id","projection","flags","candidate_unit_ids","explicit_contact_unit_ids")} for item in items])
+        request_identity_groups.append(dict(group,group_id=_fingerprint({"design":cohort["design_fingerprint"],"group":group})))
     # References expose exact joins or missing source rows, not inferred outcomes.
     for item in ordered:
         function=item["function"];row=item["projection"];relation=None
@@ -518,6 +538,7 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
             linked=all_rows.get(relation)
             item["relation_review"]=dict(function=relation[0],row_id=relation[1],
                 status="SOURCE_ROW_MISSING" if linked is None else "SOURCE_SCOPE_MISMATCH" if linked["opportunity_id"]!=item["opportunity_id"]
+                else "SOURCE_REQUEST_IDENTITY_DISPUTED" if "DUPLICATE_PROJECT_JOURNEY_REQUEST_KEY" in linked["flags"]
                 else "EXACT_REFERENCE_CONTEXT_UNAUTHENTICATED")
         if function=="fulfillmentsForOpportunity" and "EVENT_AFTER_CUTOFF" not in item["flags"]:
             spec=_source_spec("fulfillmentEvents",[row["id"]],plan["project_id"],plan["currency"],plan["cutoff"],None,
@@ -538,7 +559,7 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
     unit_reviews=[]
     for u in plan["units"]:
         uid=u["unit_id"];contact_ids=[] if u["binding"] is None else u["binding"]["contact_action_ids"]
-        direct=contacts_by_unit[uid]
+        direct=[cid for cid in contacts_by_unit[uid] if cid not in disputed_contacts]
         unit_reviews.append(dict(unit_id=uid,arm=u["arm"],binding_status=u["binding_status"],
             asserted_in_window_contact_ids=direct,unresolved_declared_contact_ids=[cid for cid in contact_ids if cid not in direct],
             candidate_source_rows=rows_by_unit[uid],missing_source_request_ids=missing_by_unit[uid],
@@ -549,6 +570,7 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
         unit_reviews=unit_reviews,actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Minimum source projections and exact reference candidates only. No contact response, paid conversion, delivery, refund obligation, completion, or customer outcome inferred. G3 must resolve native receipt/history and independently authenticate all-unit bindings and outcomes.")
+    if request_identity_groups:out["request_identity_review_groups"]=request_identity_groups
     return dict(out,journey_review_fingerprint=_fingerprint(out))
 
 
@@ -868,6 +890,14 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     def task(action,scope,units,reason):
         spec=dict(action=action,scope=scope,consumer_unit_ids=units,reason=reason)
         tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"task":spec})))
+    for group in journey.get("request_identity_review_groups",[]):
+        task("RECONCILE_G3_JOURNEY_REQUEST_IDENTITY",dict(
+            group_id=group["group_id"],project_id=group["project_id"],function=group["function"],
+            request_key_sha256=group["request_key_sha256"],row_count=len(group["rows"]),
+            cutoff=group["cutoff"],source_revision=group["source_revision"],contact_or_outcome_proven=False),
+            group["consumer_unit_ids"],"G3 owner reconcile exact original project-scoped request identities; "
+            "preserve each asserted action/observation and link, never infer contact, response, or outcome "
+            "or automatically choose or deduplicate conflicting rows.")
     for r in money["row_reviews"]:
         if r["kind"] in _RECEIPT_KINDS and _RECEIPT_WINDOW_FLAGS.intersection(r["flags"]):
             task("RECONCILE_RECEIPT_WINDOW_ATTRIBUTION",dict(row_id=r["row_id"],kind=r["kind"],
