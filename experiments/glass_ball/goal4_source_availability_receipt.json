@@ -1,0 +1,696 @@
+{
+  "actual_read_only_observed": {
+    "schema": "goal4_source_availability_replay_v1",
+    "scope": "Real log inputs only; query state, chronology and page bytes are controlled, not present in the historical log.",
+    "step10_run_id": 51924053836,
+    "step10_job_id": 160537856729,
+    "recorded_failure_line": "2026-12-26T08:49:52.8990154Z     2026-12-16T07:04:22.619Z  FREE_LANE_ITEM           worker wkr_fa3e304ea7f04967869d session cse_free_8facf1fcb7f83a7ac745bfbe  FAILED_RETRYABLE  model auto/best-coding: the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+    "reason": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+    "closeout_run_id": 52060158014,
+    "closeout_job_id": 160971092658,
+    "observed_generation_line": "2026-12-27T05:02:28.3088365Z         latest lease generation 4 worker wkr_fa3e304ea7f04967869d claimed 2026-12-27T05:02:10.908Z \u00b7 heartbeat \u2014 count 0 expires 2026-12-27T05:22:10.908Z \u00b7 ended \u2014 outcome \u2014",
+    "observed_prior_failure_class": "ANSWER_REFUSED",
+    "serving_sha": "2107797ca8fc15eafd0e559a47796ee72d0fe530"
+  },
+  "base": {
+    "scope": "Real log inputs only; query state, chronology and page bytes are controlled, not present in the historical log.",
+    "sourceHashes": [
+      "7c98e649cb1e5ca0ecce729f908e0c1555df2d7f",
+      "c07899b7e08d8c65000710f351ab808a9d1e3c5d"
+    ],
+    "results": [
+      {
+        "case": "real empty-reason; own searches unavailable then another recovers",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "real empty-reason; own searches available then another refuses",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "no readable; own searches unavailable then recovery before page read",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "no readable; own searches available then unrelated refusal",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "usable non-encyclopedia search candidate prevents refund",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 1
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      },
+      {
+        "case": "partial query unavailable and other empty, no direct source",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "legacy injected search has no status: latch completion",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "positive controlled claim stays unchanged",
+        "ok": true,
+        "why": null,
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 1
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [
+          {
+            "claims": [
+              {
+                "claim": "controlled claim",
+                "evidence_lane": "lane",
+                "source_url": "https://example.invalid/redirected",
+                "evidence_excerpt": "A controlled diagnostic page.",
+                "evidence_locator": "sentence 1",
+                "retrieval_state": "RETRIEVED"
+              }
+            ]
+          }
+        ],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      }
+    ],
+    "transport": {
+      "items": [
+        [],
+        [],
+        [],
+        [],
+        [
+          "https://example.invalid/page"
+        ]
+      ],
+      "calls": 3,
+      "events": [
+        {
+          "status": 200,
+          "outcome": "EMPTY",
+          "results": 0
+        },
+        {
+          "status": 503,
+          "outcome": "EMPTY",
+          "results": 0
+        },
+        {
+          "status": 200,
+          "outcome": "ANSWERED",
+          "results": 1
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        }
+      ],
+      "av": [],
+      "refCalls": 4,
+      "refusalAv": []
+    }
+  },
+  "proposed": {
+    "scope": "Real log inputs only; query state, chronology and page bytes are controlled, not present in the historical log.",
+    "sourceHashes": [
+      "dee3859c21f33d184a28168d74bf77a17356a2ff",
+      "6630bfe8eaa5877f064cf04930e41531c0d141a4"
+    ],
+    "results": [
+      {
+        "case": "real empty-reason; own searches unavailable then another recovers",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "real empty-reason; own searches available then another refuses",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "no readable; own searches unavailable then recovery before page read",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "no readable; own searches available then unrelated refusal",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "usable non-encyclopedia search candidate prevents refund",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      },
+      {
+        "case": "partial query unavailable and other empty, no direct source",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "legacy injected search has no status: latch completion",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "positive controlled claim stays unchanged",
+        "ok": true,
+        "why": null,
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [
+          {
+            "claims": [
+              {
+                "claim": "controlled claim",
+                "evidence_lane": "lane",
+                "source_url": "https://example.invalid/redirected",
+                "evidence_excerpt": "A controlled diagnostic page.",
+                "evidence_locator": "sentence 1",
+                "retrieval_state": "RETRIEVED"
+              }
+            ]
+          }
+        ],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      }
+    ],
+    "transport": {
+      "items": [
+        [],
+        [],
+        [],
+        [
+          "https://example.invalid/page"
+        ],
+        []
+      ],
+      "calls": 4,
+      "events": [
+        {
+          "status": 200,
+          "outcome": "EMPTY",
+          "results": 0
+        },
+        {
+          "status": 503,
+          "outcome": "ERROR",
+          "results": 0
+        },
+        {
+          "status": 200,
+          "outcome": "ANSWERED",
+          "results": 1
+        },
+        {
+          "status": null,
+          "outcome": "ERROR",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        }
+      ],
+      "av": [
+        "AVAILABLE",
+        "AVAILABLE",
+        "UNAVAILABLE",
+        "AVAILABLE",
+        "UNAVAILABLE"
+      ],
+      "refCalls": 4,
+      "refusalAv": [
+        "UNAVAILABLE"
+      ]
+    }
+  },
+  "limits": "Controlled before/after using real captured failure text and exact source. No historical phase traces or actual candidate qualification, no live network, no real commercial decision replay. Actual worker fragment, meteredIo and settlement classification/refund logic transpiled verbatim; other model/DB/HTTP inputs controlled. Actual source availability transport logic executes against controlled Response objects. The module tests use exact registry/keyed discovery dependencies, env empty.",
+  "after_prior_wave_and_deadline": {
+    "scope": "Real log inputs only; query state, chronology and page bytes are controlled, not present in the historical log.",
+    "sourceHashes": [
+      "07428819e765941f20b29673b487259bd2fcaa14",
+      "6630bfe8eaa5877f064cf04930e41531c0d141a4"
+    ],
+    "results": [
+      {
+        "case": "real empty-reason; own searches unavailable then another recovers",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "real empty-reason; own searches available then another refuses",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "no readable; own searches unavailable then recovery before page read",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "no readable; own searches available then unrelated refusal",
+        "ok": false,
+        "why": "no readable source among 1 candidate page(s): {\"HTTP_ERROR\":1} controlled read unavailable",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 0,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 1,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "case": "usable non-encyclopedia search candidate prevents refund",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      },
+      {
+        "case": "partial query unavailable and other empty, no direct source",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "legacy injected search has no status: latch completion",
+        "ok": false,
+        "why": "the answer did not survive Brain's own checks: 0 claim(s) offered, dropped {} from 6 source(s) {\"official\":2,\"commercial\":2,\"reference\":2}; the model listed none because: None of the sources contain information about a newly published rule, regulation, standard or platform policy that forces businesses to produce a document, filing, data set, notice or web change by a stated date with payment terms and deadl",
+        "searchOutage": true,
+        "refund": true,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 0,
+        "submission": [],
+        "promptHash": "640a47d444d2741724ced51de6db002ddfd9099788bc91bb6aee0a8aaf81ed09"
+      },
+      {
+        "case": "positive controlled claim stays unchanged",
+        "ok": true,
+        "why": null,
+        "searchOutage": false,
+        "refund": false,
+        "discovery": {
+          "searched": 1,
+          "readFromSearch": 1,
+          "readFromModel": 0
+        },
+        "queries": 2,
+        "reads": 1,
+        "modelCalls": 2,
+        "observedCallbacks": 2,
+        "submission": [
+          {
+            "claims": [
+              {
+                "claim": "controlled claim",
+                "evidence_lane": "lane",
+                "source_url": "https://example.invalid/redirected",
+                "evidence_excerpt": "A controlled diagnostic page.",
+                "evidence_locator": "sentence 1",
+                "retrieval_state": "RETRIEVED"
+              }
+            ]
+          }
+        ],
+        "promptHash": "dbc3fee49b0309ba64d7cbc7c638c59edad5b5936b457ee6d1b2251d7be72be2"
+      }
+    ],
+    "transport": {
+      "items": [
+        [],
+        [],
+        [],
+        [
+          "https://example.invalid/page"
+        ],
+        []
+      ],
+      "calls": 4,
+      "events": [
+        {
+          "status": 200,
+          "outcome": "EMPTY",
+          "results": 0
+        },
+        {
+          "status": 503,
+          "outcome": "ERROR",
+          "results": 0
+        },
+        {
+          "status": 200,
+          "outcome": "ANSWERED",
+          "results": 1
+        },
+        {
+          "status": null,
+          "outcome": "ERROR",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        },
+        {
+          "status": 202,
+          "outcome": "REFUSED",
+          "results": 0
+        }
+      ],
+      "av": [
+        "AVAILABLE",
+        "AVAILABLE",
+        "UNAVAILABLE",
+        "AVAILABLE",
+        "UNAVAILABLE"
+      ],
+      "refCalls": 4,
+      "refusalAv": [
+        "UNAVAILABLE"
+      ]
+    }
+  }
+}

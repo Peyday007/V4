@@ -1,0 +1,290 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -47,7 +47,7 @@
+ import { auditAdmission } from '../research/auditAdmission.ts';
+ import { liveGoalWorkItemClause } from '../goals/goalWork.ts';
+ import { laneFitFailure } from '../research/gate.ts';
+-import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing } from '../sources/discover.ts';
++import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing, type SearchAvailability } from '../sources/discover.ts';
+ import { httpCompleter, laneConfig, servedRoute, type Completer, type LaneConfig } from '../cheap/lane.ts';
+ import { concreteReportedModel } from '../cheap/reportedModel.ts';
+ import { answeredBy, isRunpodSlot, runpodBreakerOpen, runpodCallWindow, runpodPaused } from '../cheap/runpod.ts';
+@@ -215,7 +215,7 @@
+   completer?: Completer;
+   fetchSource?: (url: string) => Promise<SourceFetch>;
+   /** Candidate pages from a free public search. Wikipedia's API by default. */
+-  search?: (query: string) => Promise<string[]>;
++  search?: CandidateSearch;
+   config?: LaneConfig | null;
+   /** Items each slot may take this tick. */
+   perWorker?: number;
+@@ -1484,9 +1484,12 @@
+  * remembered, and remembered deep links were the largest cause of "no
+  * readable source" (most 404s on official sites had never existed).
+  */
+-export async function discoverCandidates(query: string, options: { keyless?: boolean } = {}): Promise<string[]> {
++type CandidateSearchOptions = { keyless?: boolean; onWebAvailability?: (availability: SearchAvailability) => void };
++type CandidateSearch = (query: string, options?: CandidateSearchOptions) => Promise<string[]>;
++
++export async function discoverCandidates(query: string, options: CandidateSearchOptions = {}): Promise<string[]> {
+   const [web, wiki] = await drainSourceWave([
+-    webSearch(query, options.keyless ? { env: {} } : {}),
++    webSearch(query, { ...(options.keyless ? { env: {} } : {}), onAvailability: options.onWebAvailability }),
+     wikipediaCandidates(query),
+   ]);
+   return [...web.slice(0, 6), ...wiki];
+@@ -1557,7 +1560,7 @@
+   claimed: ClaimedWork;
+   completer: Completer;
+   fetchSource: (url: string) => Promise<SourceFetch>;
+-  search: (query: string) => Promise<string[]>;
++  search: CandidateSearch;
+   config: LaneConfig;
+   /** Why the item was not answered, for its event. Never a payload or a credential. */
+   why: string;
+@@ -1570,6 +1573,8 @@
+    * it says nothing about the question, so the attempt is refunded.
+    */
+   searchStarved?: boolean;
++  /** Availability from this item's discovery, latched before page reads/model extraction. */
++  sourceSearchUnavailable?: boolean;
+   /** What the item used while it ran (itemMeter.ts); recorded on its `FREE_LANE_ITEM` row. */
+   usage?: ItemUsage;
+   /**
+@@ -1732,13 +1737,13 @@
+  */
+ export function meteredIo(
+   usage: ItemUsage,
+-  io: { completer: Completer; fetchSource: (url: string) => Promise<SourceFetch>; search: (query: string) => Promise<string[]> },
++  io: { completer: Completer; fetchSource: (url: string) => Promise<SourceFetch>; search: CandidateSearch },
+   /**
+    * Told the served route and adapter-reported concrete models after each
+    * call. The guard may discard an answer without changing its usage meter.
+    */
+   onServed?: (route: string, reportedModels: readonly string[]) => void,
+-): { completer: Completer; fetchSource: (url: string) => Promise<SourceFetch>; search: (query: string) => Promise<string[]> } {
++): { completer: Completer; fetchSource: (url: string) => Promise<SourceFetch>; search: CandidateSearch } {
+   return {
+     completer: (async (config, model, system, prompt, options) => {
+       usage.modelCalls += 1;
+@@ -1773,9 +1778,9 @@
+       usage.networkBytesIn += utf8Bytes(page?.readable ? page.text : '');
+       return page;
+     },
+-    search: async (query) => {
++    search: async (query, options) => {
+       usage.networkBytesOut += utf8Bytes(query);
+-      const found = await io.search(query).catch((error: unknown) => {
++      const found = await io.search(query, options).catch((error: unknown) => {
+         throw markErrorOrigin(error, 'web search');
+       });
+       usage.networkBytesIn += utf8Bytes(found);
+@@ -2087,7 +2092,15 @@
+   // Both queries at once: the search module paces its own queue, so this only
+   // stops the second waiting on the first's answer before it is even asked.
+   const queries = searchQueries(question, plan?.['searches'] ?? plan?.['search']);
+-  const searched = (await drainSourceWave(queries.map((q) => ctx.search(q)))).flat();
++  const queryResults = await drainSourceWave(queries.map(async (q) => {
++    let availability: SearchAvailability | undefined;
++    const urls = await ctx.search(q, { onWebAvailability: (seen) => { availability = seen; } });
++    // Injected/legacy search adapters may not supply the observation. Bound the
++    // legacy fallback to this query's completion, never the later model answer.
++    return { urls, unavailable: availability === undefined ? webSearchRefusing(standing ? {} : undefined) : availability === 'UNAVAILABLE' };
++  }));
++  ctx.sourceSearchUnavailable = queryResults.some((one) => one.unavailable);
++  const searched = queryResults.flatMap((one) => one.urls);
+   const subject = subjectTerms(question);
+   const academic = wantsAcademicSources(frag['acceptableSourceTypes']);
+   const tried = new Set<string>();
+@@ -2170,7 +2183,7 @@
+     // Enough pages were read on the first round, so the second round's model call was not needed.
+     ctx.usage.modelCallsAvoided += 1;
+   }
+-  const readFromSearch = readable.filter((one) => fromSearch.has(one.url)).length;
++  const readFromSearch = readable.filter((one) => fromSearch.has(one.asked)).length;
+   ctx.discovery = { searched: fromSearch.size, readFromSearch, readFromModel: readable.length - readFromSearch };
+   // A page skipped because its host is known shut was never a candidate Brain could have read.
+   const candidates = [...tried].filter((u) => !skipped.has(u));
+@@ -2309,7 +2322,7 @@
+   else if (/: 0 claim\(s\) offered/.test(ctx.why)) {
+     // The model read these pages and listed nothing: the next attempt at this question opens others (§15).
+     rememberReadWithoutAnswer(question, readable.flatMap((one) => [one.asked, one.url]));
+-    ctx.searchStarved = webSearchRefusing(ctx.claimed.projectId === SYSTEM_COMMERCIAL_PROJECT_ID ? {} : undefined) &&
++    ctx.searchStarved = ctx.sourceSearchUnavailable === true &&
+       !readable.some((one) => fromSearch.has(one.asked) && !isEncyclopediaPage(one.asked));
+   }
+   return ok;
+@@ -3318,7 +3331,7 @@
+   index: number;
+   completer: Completer;
+   fetchSource: (url: string) => Promise<SourceFetch>;
+-  search: (query: string) => Promise<string[]>;
++  search: CandidateSearch;
+   config: LaneConfig;
+   /** Take a job whose role prefers the other model, when that model is saturated. */
+   spillover?: boolean;
+@@ -4531,7 +4544,7 @@
+     fetchSource: (url: string) => readSourceSaved(url, {
+       caller: 'free-lane-system-commercial', deps: { browser: null, firecrawl: null, search: null, discover: null },
+     }),
+-    search: (query: string) => discoverCandidates(query, { keyless: true }),
++    search: (query: string, options?: CandidateSearchOptions) => discoverCandidates(query, { ...options, keyless: true }),
+   };
+   const providerIo = systemCommercial ? {
+     completer: (async (_config, model, system, prompt, options) => {
+@@ -4563,9 +4576,9 @@
+       await checkSystemGrant();
+       return sourceIo.fetchSource(url);
+     },
+-    search: async (query: string) => {
++    search: async (query: string, options?: CandidateSearchOptions) => {
+       await checkSystemGrant();
+-      return sourceIo.search(query);
++      return sourceIo.search(query, options);
+     },
+   } : { completer: input.completer, fetchSource: input.fetchSource, search: input.search };
+   // Who actually answered each call, for the item's row; a producer answering a check voids that answer.
+@@ -4649,7 +4662,7 @@
+     why: ctx.why,
+     workType: one.workType,
+     touched: held.touched,
+-    webSearchRefusing: webSearchRefusing(systemCommercial ? {} : undefined),
++    webSearchRefusing: ctx.sourceSearchUnavailable === true,
+     searchStarved: ctx.searchStarved === true,
+   });
+   if (answeredWithoutJson) {
+diff --git a/server/services/sources/discover.ts b/server/services/sources/discover.ts
+--- a/server/services/sources/discover.ts
++++ b/server/services/sources/discover.ts
+@@ -32,7 +32,13 @@
+   type KeyedSearchEvent,
+ } from './keyedSearch.ts';
+ 
++/** Availability of this exact search, not another request's later global state.
++ * An empty successful answer is AVAILABLE; a skipped/refused/error search is not.
++ */
++export type SearchAvailability = 'AVAILABLE' | 'UNAVAILABLE';
++
+ export interface SearchDeps {
++  onAvailability?: (result: SearchAvailability) => void;
+   fetchImpl?: typeof fetch;
+   nowMs?: () => number;
+   /**
+@@ -273,10 +279,14 @@
+   const sleep = deps.sleepMs ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+   const q = query.replace(/\s+/g, ' ').trim().slice(0, 240);
+   if (!q) return [];
++  const finish = (availability: SearchAvailability, urls: string[]): string[] => {
++    try { deps.onAvailability?.(availability); } catch { /* observer only */ }
++    return urls;
++  };
+   const known = remembered.get(q);
+   if (known && now() - known.at < rememberedFor(known.urls)) {
+     searchStats.cached += 1;
+-    return known.urls;
++    return finish('AVAILABLE', known.urls);
+   }
+   // The keyed provider answers a fragment's search while it can; dead-link
+   // recovery (LOW) keeps to DuckDuckGo so it never spends the daily ceiling.
+@@ -287,7 +297,7 @@
+       searchStats.withResults += 1;
+       remembered.set(q, { at: now(), urls: keyed });
+       if (remembered.size > 2000) remembered.clear();
+-      return keyed;
++      return finish('AVAILABLE', keyed);
+     }
+   }
+   const open = (): (typeof ENDPOINTS)[number] | null => {
+@@ -306,7 +316,7 @@
+   const mayWaitForReopen = (): boolean => deps.priority !== 'LOW' && reopenWait() <= MAX_QUEUE_WAIT_MS;
+   if ((!open() && !mayWaitForReopen()) || waiting >= maxWaiters() || (deps.priority === 'LOW' && waiting >= MAX_LOW_WAITERS)) {
+     searchStats.skipped += 1;
+-    return [];
++    return finish('UNAVAILABLE', []);
+   }
+   waiting += 1;
+   const run = chain.then(async () => {
+@@ -346,6 +356,15 @@
+           });
+           continue;
+         }
++        if (!response.ok) {
++          // Preserve the prior candidate links (each still needs its own read),
++          // but do not cache an HTTP failure as an answered search or reset an outage.
++          const urls = parseDuckDuckGo(html).slice(0, MAX_RESULTS);
++          searchStats.empty += 1;
++          emit({ provider: endpoint.name, outcome: 'ERROR', status: response.status, results: urls.length,
++            detail: `search endpoint ${endpoint.name} returned HTTP ${response.status}` });
++          return finish('UNAVAILABLE', urls);
++        }
+         refusalStreak.delete(endpoint.name);
+         answeredSinceRefusal += 1;
+         if (answeredSinceRefusal % 10 === 0) spacingMs = Math.max(MIN_SPACING_MS, Math.round(spacingMs * 0.8));
+@@ -358,17 +377,17 @@
+         });
+         remembered.set(q, { at: now(), urls });
+         if (remembered.size > 2000) remembered.clear();
+-        return urls;
++        return finish('AVAILABLE', urls);
+       } catch (error) {
+         searchStats.empty += 1;
+         emit({
+           provider: endpoint.name, outcome: 'ERROR', status: null, results: 0,
+           detail: `search endpoint ${endpoint.name} request failed (${error instanceof Error ? error.name : 'Error'})`,
+         });
+-        return [];
++        return finish('UNAVAILABLE', []);
+       }
+     }
+-    return [];
++    return finish('UNAVAILABLE', []);
+   });
+   chain = run.catch(() => undefined);
+   try {
+diff --git a/tests/sourceSearchAvailability.test.ts b/tests/sourceSearchAvailability.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/sourceSearchAvailability.test.ts
+@@ -0,0 +1,41 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { resetSearchState, webSearch, type SearchAvailability } from '../server/services/sources/discover.ts';
++
++afterEach(resetSearchState);
++
++describe('source search availability belongs to the exact query', () => {
++  it('distinguishes a real empty answer and its cache from unavailable HTTP and network responses', async () => {
++    let clock = 100_000;
++    const outcomes: SearchAvailability[] = [];
++    const replies: (Response | Error)[] = [
++      new Response('', { status: 200 }), new Response('', { status: 503 }),
++      new Response('uddg=https%3A%2F%2Fexample.invalid%2Fsource', { status: 200 }),
++      new Error('transport down'),
++    ];
++    let calls = 0;
++    const fetchImpl = (async () => {
++      calls += 1;
++      const response = replies.shift()!;
++      if (response instanceof Error) throw response;
++      return response;
++    }) as typeof fetch;
++    const deps = { fetchImpl, nowMs: () => (clock += 100_000), env: {}, onAvailability: (result: SearchAvailability) => outcomes.push(result) };
++    expect(await webSearch('empty query', deps)).toEqual([]);
++    expect(await webSearch('empty query', deps)).toEqual([]);
++    expect(calls).toBe(1);
++    expect(await webSearch('unavailable query', deps)).toEqual([]);
++    expect(await webSearch('unavailable query', deps)).toEqual(['https://example.invalid/source']);
++    expect(await webSearch('network error', deps)).toEqual([]);
++    expect(outcomes).toEqual(['AVAILABLE', 'AVAILABLE', 'UNAVAILABLE', 'AVAILABLE', 'UNAVAILABLE']);
++    expect(calls).toBe(4);
++  });
++
++  it('does not let a throwing observation callback disturb a result', async () => {
++    const urls = await webSearch('valid result', {
++      env: {},
++      fetchImpl: (async () => new Response('uddg=https%3A%2F%2Fexample.invalid%2Fsource', { status: 200 })) as typeof fetch,
++      onAvailability: () => { throw Error('observer unavailable'); },
++    });
++    expect(urls).toEqual(['https://example.invalid/source']);
++  });
++});
