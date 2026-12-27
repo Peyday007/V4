@@ -128,3 +128,100 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Scope dispositions are explicit caller assertions for routing only. Review exclusions and all actual counterevidence independently; legacy commercial, numeric, qualification and execution gates remain unchanged. No search exhaustiveness or commercial performance established.")
     return dict(out,scope_adjudication_fingerprint=_fingerprint(out))
+
+
+def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
+                                 directives,anchors,max_queries,max_urls_per_association,
+                                 max_unique_urls,max_fresh_reads=None,max_batches=4,
+                                 cell_ids=None):
+    """Materialize only exact retrieval cells; preserve all other work.
+
+    Recovery is a separate original-source worksheet, never a fresh query.
+    Read/search budgets are explicit. Call start_scope_research_round with
+    the exact preparation fingerprint to dispatch through the existing round.
+    """
+    from execution_workbench import build
+    from execution_workbench_retention import merge_context
+    from execution_workbench_decisions import prepare_pending_decision_recovery
+    from execution_workbench_round import preview
+    worksheet=prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments)
+    by_id={a["cell_id"]:a for a in worksheet["next_actions"]}
+    if cell_ids is None:
+        selected=list(by_id)
+    elif (not isinstance(cell_ids,list) or any(not isinstance(x,str) or x not in by_id for x in cell_ids)
+          or len(set(cell_ids))!=len(cell_ids)):
+        raise ValueError("exact current scope cell IDs required")
+    else:selected=list(cell_ids)
+    if type(max_batches) is not int or not 0<=max_batches<=36:
+        raise ValueError("bounded retained review batch count required")
+    if (type(max_queries) is not int or not 0<=max_queries<=36
+        or type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
+        or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36
+        or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
+        raise ValueError("explicit bounded research budgets required")
+    retrieval=[by_id[c] for c in selected if by_id[c]["work_type"]=="EXACT_MATCHED_CONTEXT_RESEARCH"]
+    recovery_ids=[c for c in selected if by_id[c]["work_type"]=="RETAINED_SOURCE_RECOVERY"]
+    recovery=prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,
+                     cell_ids=recovery_ids,max_batches=max_batches) if recovery_ids else None
+    specs=list(request.get("supplemental",[]));by_key={s["key"]:s for s in specs}
+    linked=[];held=[]
+    for row in retrieval:
+        spec=row["criterion_refinement"];key=spec["key"]
+        if key in by_key and by_key[key]!=spec:
+            # Priority is scheduling metadata; never overwrite an existing
+            # exact refinement or any other caller-supplied declaration.
+            if {k:v for k,v in by_key[key].items() if k!="priority"}!={k:v for k,v in spec.items() if k!="priority"}:
+                raise ValueError("existing refinement identity conflicts with exact criterion")
+        if key not in by_key:
+            if len(specs)>=32:
+                held.append(dict(cell_id=row["cell_id"],reason="REFINEMENT_CAPACITY_DEFERRED"));continue
+            specs.append(spec);by_key[key]=spec
+        linked.append(row)
+    expanded={**request,"supplemental":specs}
+    retained=merge_context(expanded,waves) if waves else None
+    current=retained["next_request"] if retained else expanded
+    work=retained["workbench"] if retained else build(current)
+    keyed={t["key"]:t for t in work["tasks"] if t.get("key")}
+    pending={t["task_id"] for t in work["next_tasks"]}
+    allowed=set();links=[]
+    for row in linked:
+        t=keyed[row["required_association"]["task_key"]];alt=row["alternative"]
+        if t["task_id"] not in pending:
+            held.append(dict(cell_id=row["cell_id"],reason="REFINEMENT_REVIEW_OR_PREREQUISITE_REQUIRED",
+                             task_id=t["task_id"],route=t["route"]));continue
+        allowed.add((t["task_id"],alt))
+        links.append(dict(cell_id=row["cell_id"],task_id=t["task_id"],alternative=alt))
+    for rows,fields in ((directives,("task_id","alternative","urls")),
+                        (anchors,("task_id","alternative","scope_anchor","alternative_anchor","intent"))):
+        if not isinstance(rows,list):raise ValueError("explicit scoped leads and anchors required")
+        for row in rows:
+            _fields(row,fields)
+            if (row["task_id"],row["alternative"]) not in allowed:
+                raise ValueError("lead or anchor outside ready exact scope retrieval")
+    deferrals=[dict(task_id=t["task_id"],alternative=a)
+        for t in work["next_tasks"]+work["review_queue"] for a in t["alternatives"] or [None]
+        if (t["task_id"],a) not in allowed]
+    options=dict(max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+                 max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=deferrals,
+                 lead_policy="BOUNDED_PRIORITY_COVERAGE",query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
+                 max_fresh_reads=max_fresh_reads)
+    planned=preview(current,waves,directives,**options) if allowed else None
+    out=dict(protocol="goal5_exact_scope_research_round_v1",scope_worksheet=worksheet,
+             selected_cell_ids=selected,request=current,criterion_links=links,
+             held_retrieval_cells=held,other_associations_retained=deferrals,
+             retained_source_recovery=recovery,round_preview=planned,round_options=options,
+             directives=directives,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,scope_research_fingerprint=_fingerprint(out))
+
+
+def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
+                               expected_fingerprint,search_reader=None,source_reader=None,**options):
+    from execution_workbench_round import start
+    p=prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessments,**options)
+    if p["scope_research_fingerprint"]!=expected_fingerprint:
+        raise ValueError("scope research preparation changed; review exact current work first")
+    if p["round_preview"] is None:
+        return dict(preparation=p,round=None,next_action=("REVIEW_EXACT_RETAINED_SOURCE_RECOVERY" if p["retained_source_recovery"] else "REVIEW_OR_SUPPLY_SCOPE"),execution_authorized=False)
+    r=start(p["request"],waves,p["directives"],**p["round_options"],
+            search_reader=search_reader,source_reader=source_reader)
+    return dict(preparation=p,round=r,execution_authorized=False)

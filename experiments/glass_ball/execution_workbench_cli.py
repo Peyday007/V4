@@ -12,7 +12,7 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
-from execution_workbench_scope_adjudication import prepare_scope_adjudication
+from execution_workbench_scope_adjudication import prepare_scope_adjudication,prepare_scope_research_round
 from execution_workbench_decisions import challenge, map_criterion_context, map_parent_counterevidence_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
@@ -137,6 +137,10 @@ def dispatch(envelope):
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
+    if op == "prepare_scope_research_round":
+        keys=("request","waves","task_id","criteria","mappings","assessments")
+        _fields(envelope,("operation","options")+keys)
+        return prepare_scope_research_round(*(envelope[k] for k in keys),**envelope["options"])
     if op == "prepare_scope_adjudication":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation",)+keys)

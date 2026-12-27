@@ -1,0 +1,60 @@
+{
+  "protocol": "goal5_controlled_scope_research_round_receipt_v1",
+  "origin": "SYNTHETIC_CONTROLLED_FIXTURES",
+  "parent": "0377324df5e334bf09bf9352a9362beafb96d2cc",
+  "claim": 8115737665,
+  "cases": [
+    {
+      "mechanism": "Fixture shared equipment access",
+      "exact_queries": 1,
+      "exact_reads": 1,
+      "retained_other_associations": 6,
+      "review_only_cells": 3,
+      "manual_query_read_trace_equal": true,
+      "execution_authorized": false
+    },
+    {
+      "mechanism": "Fixture recurring invoice conversion",
+      "exact_queries": 1,
+      "exact_reads": 1,
+      "retained_other_associations": 6,
+      "review_only_cells": 3,
+      "manual_query_read_trace_equal": true,
+      "execution_authorized": false
+    },
+    {
+      "mechanism": "Fixture specialist inspection intake",
+      "exact_queries": 1,
+      "exact_reads": 1,
+      "retained_other_associations": 6,
+      "review_only_cells": 3,
+      "manual_query_read_trace_equal": true,
+      "execution_authorized": false
+    },
+    {
+      "mechanism": "Fixture course seat allocation",
+      "exact_queries": 1,
+      "exact_reads": 1,
+      "retained_other_associations": 6,
+      "review_only_cells": 3,
+      "manual_query_read_trace_equal": true,
+      "execution_authorized": false
+    }
+  ],
+  "totals": {
+    "exact_queries": 4,
+    "exact_reads": 4,
+    "other_associations_retained": 24,
+    "review_only_cells": 12
+  },
+  "manual_comparator": "Explicit exact criterion materialization, retained projection, all other associations deferred, existing bounded query/read dispatch; matched exact trace. No transport reduction compared with competent manual. Reduces caller extraction/scope routing work; wall time and human-time improvement not measured.",
+  "regression": {
+    "affected_tests_passed": 382,
+    "elapsed_seconds": 40.625,
+    "full_log_sha256": "abf48d83e5b37ed1b2f02297fc0c81d78b28c60f183b649a6ea0058b2862ade1",
+    "subsequent_combined_focused_tests_passed": 11,
+    "additional_new_quote_test": "After full-suite discovery, added replay test: new child quote is routed to existing scope assessment, not repeated query; combined focused suite passed."
+  },
+  "execution_authorized": false,
+  "real_world_improvement_proven": false
+}
