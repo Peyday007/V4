@@ -38,6 +38,13 @@ SOURCES={
 }
 KINDS=("CUSTOMER_PAYMENT","SETTLEMENT","REFUND","COST","UNPAID_COMMITMENT","COMMITMENT_PAID",
        "COMMITMENT_RELEASED","RESERVE","RESERVE_RELEASE")
+# Positive receipts, unlike costs/refunds/commitments, require exact
+# experiment-period attribution. A historical receipt may be relevant, but
+# cannot silently substantiate the declared gross or cleared cohort receipt.
+_RECEIPT_KINDS={"CUSTOMER_PAYMENT","SETTLEMENT"}
+_RECEIPT_WINDOW_FLAGS={"RECEIPT_EVENT_BEFORE_EXPERIMENT_START","CLEARANCE_BEFORE_EXPERIMENT_START",
+    "CLEARANCE_TIME_MISSING","EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE",
+    "LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF","CLEARANCE_AFTER_CAPTURE"}
 # Each requirement has actual source readers where available, plus the
 # necessary evidence that those readers alone cannot establish.
 REQUIREMENTS={
@@ -215,13 +222,13 @@ def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocation
     must independently verify full histories, references, allocation and time.
     """
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
-    return _review_money_exports(plan,cohort,g3_scope,exports,allocations)
+    return _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment)
 
 
-def _review_money_exports(plan,cohort,g3_scope,exports,allocations):
+def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
     from execution_intelligence import _time
     requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
-    cutoff=_time(plan["cutoff"])
+    cutoff=_time(plan["cutoff"]);start=_time(experiment["starts_at"])
     if not isinstance(exports,list) or len(exports)>len(requests):
         raise ValueError("bounded exact G3 money exports required")
     seen={};rows={};by_key=defaultdict(list);by_payment=defaultdict(list);by_settlement=defaultdict(list)
@@ -247,8 +254,13 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations):
             if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
             elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
             if occurred>captured:flags.append("EVENT_AFTER_CAPTURE")
-            if row["kind"]=="SETTLEMENT" and available is not None and available>cutoff:
-                flags.append("CLEARANCE_AFTER_CUTOFF")
+            if row["kind"] in _RECEIPT_KINDS and occurred<start:
+                flags.append("RECEIPT_EVENT_BEFORE_EXPERIMENT_START")
+            if row["kind"]=="SETTLEMENT":
+                if available is None:flags.append("CLEARANCE_TIME_MISSING")
+                elif available<start:flags.append("CLEARANCE_BEFORE_EXPERIMENT_START")
+                elif available>cutoff:flags.append("CLEARANCE_AFTER_CUTOFF")
+                if available is not None and available>captured:flags.append("CLEARANCE_AFTER_CAPTURE")
             reference=row["verifiedReferenceSha256"];key=row["idempotencyKeySha256"]
             if row["kind"] in ("CUSTOMER_PAYMENT","SETTLEMENT") and reference is None:
                 flags.append("VERIFIED_REFERENCE_MISSING")
@@ -338,7 +350,7 @@ def _review_cohort_records(packet,experiment,cohort,money,records):
         seen[uid]=row;used.update(ids)
         for field in (*fields,"unpaid_cost_commitments","outstanding_refund_obligations"):cents(row[field])
     indexed={r["row_id"]:r for r in money["row_reviews"]}
-    missing=[];reviews=[];mismatch=False
+    missing=[];reviews=[];mismatch=False;receipt_window_hold=False
     for unit in money["units"]:
         uid=unit["unit_id"];row=seen.get(uid);checks={}
         if row is None:missing.append(uid)
@@ -350,8 +362,17 @@ def _review_cohort_records(packet,experiment,cohort,money,records):
                 refs=[a["allocation_receipt_id"] for rid in unit["allocated_row_ids"] if indexed[rid]["kind"]==kind
                       and not indexed[rid]["flags"] for a in indexed[rid]["allocations"] if a["unit_id"]==uid]
                 missing_refs=sorted(set(refs)-set(row["receipt_ids"]))
+                timing_ids=[]
+                if kind in _RECEIPT_KINDS:
+                    timing_ids=[rid for rid in dict.fromkeys(unit["allocated_row_ids"]+related)
+                        if indexed[rid]["kind"]==kind and _RECEIPT_WINDOW_FLAGS.intersection(indexed[rid]["flags"])]
                 if context is not None and context>declared:
                     status="CONTEXT_EXCEEDS_DECLARATION";mismatch=True
+                elif timing_ids and declared>(context or 0):
+                    # A positive uncovered declaration with known exact
+                    # temporally held receipt context must be reconciled,
+                    # not treated as in-window cash or conversion.
+                    status="RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED";receipt_window_hold=True
                 elif held is not None or related:status="HELD_SOURCE_CONTEXT_REVIEW"
                 elif missing_refs:status="ALLOCATION_REFERENCE_NOT_IN_RECORD"
                 elif context is None and declared==0:status="ZERO_NEEDS_INDEPENDENT_COMPLETENESS"
@@ -360,16 +381,18 @@ def _review_cohort_records(packet,experiment,cohort,money,records):
                 else:status="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
                 checks[field]=dict(status=status,declared_cents=declared,context_cents=context,held_cents=held,
                                    unallocated_related_row_ids=related,missing_allocation_receipt_ids=missing_refs)
+                if timing_ids:checks[field]["receipt_window_review_row_ids"]=timing_ids
             for field in ("unpaid_cost_commitments","outstanding_refund_obligations"):
                 checks[field]=dict(status="G3_OBLIGATION_REVIEW_REQUIRED",declared_cents=cents(row[field]),context_cents=None)
         reviews.append(dict(unit_id=uid,arm=unit["arm"],record_present=row is not None,
             record_fingerprint=None if row is None else _fingerprint(row),field_reviews=checks,
             source_status=unit["source_status"],requirements=unit["requirements"]))
     route=("RECONCILE_SOURCE_CONTEXT_MISMATCH" if mismatch else "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" if missing
+           else "RECONCILE_RECEIPT_WINDOW_ATTRIBUTION" if receipt_window_hold
            else "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
     out=dict(protocol="goal5_g3_cohort_record_review_v1",design_fingerprint=cohort["design_fingerprint"],
         money_review_fingerprint=money["money_review_fingerprint"],unit_reviews=reviews,missing_record_unit_ids=missing,
-        review_route=route,conditional_comparison=None if mismatch or missing else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
+        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
@@ -815,7 +838,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None):
     """One replayable review packet for G3; no real authority or new reader."""
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
-    money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations)
+    money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
     proposed=_review_cohort_records(packet,experiment,cohort,money,records)
     mrows={r["row_id"]:r for r in money["row_reviews"]}
@@ -830,6 +853,16 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     def task(action,scope,units,reason):
         spec=dict(action=action,scope=scope,consumer_unit_ids=units,reason=reason)
         tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"task":spec})))
+    for r in money["row_reviews"]:
+        if r["kind"] in _RECEIPT_KINDS and _RECEIPT_WINDOW_FLAGS.intersection(r["flags"]):
+            task("RECONCILE_RECEIPT_WINDOW_ATTRIBUTION",dict(row_id=r["row_id"],kind=r["kind"],
+                row_fingerprint=r["row_fingerprint"],request_id=r["request_id"],export_fingerprint=r["export_fingerprint"],
+                opportunity_id=r["opportunity_id"],amount_cents=r["amount_cents"],occurred_at=r["occurred_at"],
+                created_at=r["created_at"],funds_available_at=r["funds_available_at"],flags=r["flags"],
+                assignment_locked_at=cohort["locked_at"],experiment_starts_at=experiment["starts_at"],cutoff=plan["cutoff"],
+                allocations=r["allocations"],unallocated_cents=r["unallocated_cents"]),
+                r["candidate_unit_ids"],"G3 owner reconcile exact payment/clearance timing and attribution to preassigned units. "
+                "Retain historical or later-cleared receipts for review; never count prior or unknown clearance as matched outcome without evidence.")
     def reference(source_function,source,target_function,target_id,target,expected_kind=None):
         nonlocal contradictions
         if target is None:status="TARGET_SOURCE_ROW_MISSING"

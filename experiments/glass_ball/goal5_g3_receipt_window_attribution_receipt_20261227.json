@@ -1,0 +1,198 @@
+{
+  "evaluation": {
+    "exact_historical_receipts_retained": 8,
+    "external_calls": 0,
+    "independently_authenticated_actual_outcomes": false,
+    "matched_eligible_units_retained": 8,
+    "mechanisms": 4,
+    "parent_false_window_comparisons": 4,
+    "parent_manual_hold_parity": 0,
+    "precise_owner_review_tasks": 8,
+    "revised_false_window_comparisons": 0,
+    "revised_manual_hold_parity": 4
+  },
+  "fixture_only": true,
+  "limitation": "Controlled exact timestamps and allocations; no real-world cohort results. Owner must independently reconcile attribution, including historical costs and late-cleared receipts, and authenticate actual outcomes.",
+  "parent": [
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "actual_hold": false,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED",
+        "settled_receipts": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture_index": 1,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "nested_hold": false,
+      "owner_window_tasks": 0
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "actual_hold": false,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED",
+        "settled_receipts": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture_index": 2,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "nested_hold": false,
+      "owner_window_tasks": 0
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "actual_hold": false,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED",
+        "settled_receipts": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture_index": 3,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "nested_hold": false,
+      "owner_window_tasks": 0
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "actual_hold": false,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED",
+        "settled_receipts": "MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+      },
+      "fixture_index": 4,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "nested_hold": false,
+      "owner_window_tasks": 0
+    }
+  ],
+  "parent_commit": "dd5492ea92dd8c6fb90431ac8bd69a6ed2630a3e",
+  "protocol": "goal5_controlled_g3_receipt_window_attribution_receipt_v1",
+  "revised": [
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "actual_hold": true,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED",
+        "settled_receipts": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED"
+      },
+      "fixture_index": 1,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "nested_hold": true,
+      "owner_window_tasks": 2
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "actual_hold": true,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED",
+        "settled_receipts": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED"
+      },
+      "fixture_index": 2,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "nested_hold": true,
+      "owner_window_tasks": 2
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "actual_hold": true,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED",
+        "settled_receipts": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED"
+      },
+      "fixture_index": 3,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "nested_hold": true,
+      "owner_window_tasks": 2
+    },
+    {
+      "active_receipt_cents": {
+        "CUSTOMER_PAYMENT": null,
+        "SETTLEMENT": null
+      },
+      "actual_hold": true,
+      "actual_receipts_authenticated": false,
+      "eligible_units_retained": 2,
+      "exact_allocated_rows_retained": 2,
+      "expected_manual_hold": true,
+      "field_status": {
+        "customer_payments": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED",
+        "settled_receipts": "RECEIPT_WINDOW_ATTRIBUTION_REVIEW_REQUIRED"
+      },
+      "fixture_index": 4,
+      "held_receipt_cents": {
+        "CUSTOMER_PAYMENT": 10000,
+        "SETTLEMENT": 10000
+      },
+      "nested_hold": true,
+      "owner_window_tasks": 2
+    }
+  ]
+}
