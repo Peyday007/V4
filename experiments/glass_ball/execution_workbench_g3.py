@@ -1116,9 +1116,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         request_identity_rows[(row["fulfillmentId"],row["requestKeySha256"])].append(event)
     duplicate_request_identities={identity:rows for identity,rows in request_identity_rows.items() if len(rows)>1}
     refund_identity_review_groups={}
-    def refund_identity_group(fid,digest):
+    nonrefund_identity_review_groups={}
+    def refund_identity_group(fid,digest,groups=None):
+        if groups is None:groups=refund_identity_review_groups
         identity=(fid,digest)
-        if identity not in refund_identity_review_groups:
+        if identity not in groups:
             rows=duplicate_request_identities[identity]
             scope=dict(project_id=plan["project_id"],opportunity_id=rows[0]["opportunity_id"],
                 fulfillment_id=fid,request_key_sha256=digest,source_revision=plan["g3_revision"],
@@ -1127,9 +1129,23 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                     kind=e["projection"]["kind"],refund_key_sha256=e["projection"]["refundKeySha256"],
                     amount_cents=e["projection"]["amountCents"],created_at=e["projection"]["createdAt"],flags=e["flags"])
                     for e in rows])
-            refund_identity_review_groups[identity]=dict(scope,group_id=_fingerprint(
+            groups[identity]=dict(scope,group_id=_fingerprint(
                 {"design":cohort["design_fingerprint"],"group":scope}))
-        return refund_identity_review_groups[identity]
+        return groups[identity]
+    refund_kinds=("REFUND_AUTHORIZED","REFUND_CONFIRMED","REFUND_UNKNOWN","REFUND_FAILED")
+    # Collisions without refund events need an exact owner task too, without
+    # manufacturing a refund history or duplicating mixed-group review.
+    for (fid,digest),rows in duplicate_request_identities.items():
+        if any(e["projection"]["kind"] in refund_kinds for e in rows):continue
+        group=refund_identity_group(fid,digest,nonrefund_identity_review_groups)
+        parent=jrows[("fulfillmentsForOpportunity",fid)]
+        task("RECONCILE_G3_FULFILLMENT_REQUEST_IDENTITY",dict(
+            project_id=plan["project_id"],opportunity_id=parent["opportunity_id"],fulfillment_id=fid,
+            fulfillment_row_fingerprint=parent["row_fingerprint"],group_id=group["group_id"],
+            request_key_sha256=digest,row_count=len(rows),cutoff=plan["cutoff"],
+            source_revision=plan["g3_revision"],historical_reconstruction_required=True,
+            customer_outcome_proven=False),parent["candidate_unit_ids"],
+            "Reconcile exact original event identities; do not infer delivery, acceptance, refund or paid outcome or automatically deduplicate.")
     for event in journey["event_reviews"]:
         row=event["projection"]
         if row["kind"] not in ("REFUND_AUTHORIZED","REFUND_CONFIRMED","REFUND_UNKNOWN","REFUND_FAILED"):
@@ -1330,6 +1346,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
     if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
     if refund_identity_review_groups:out["refund_request_identity_review_groups"]=list(refund_identity_review_groups.values())
+    if nonrefund_identity_review_groups:out["fulfillment_request_identity_review_groups"]=list(nonrefund_identity_review_groups.values())
     if total_review is not None:out["project_cost_total_review"]=total_review
     if row_review is not None:out["project_cost_row_review"]=row_review
     if project_commitments is not None:out["project_commitment_review"]=project_commitments

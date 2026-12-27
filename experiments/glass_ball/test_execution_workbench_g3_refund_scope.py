@@ -246,6 +246,34 @@ class RefundScope(unittest.TestCase):
                     self.assertEqual(ref["group_id"],groups[0]["group_id"])
                     self.assertEqual(ref["row_count"],n);self.assertNotIn("rows",ref)
 
+    def test_nonrefund_identity_collision_routes_exact_owner_without_refund_inference(self):
+        from execution_intelligence import _fingerprint
+        for scope in FIXTURES:
+            with self.subTest(scope=scope):
+                args=with_history(scope,[("WORK_COMPLETE",None,None,BEFORE),
+                                         ("DELIVERED",None,None,BEFORE),
+                                         ("ACCEPTED",None,None,LATE)],declared="0")
+                rows=args[7][0]["rows"];rows[1]["requestKeySha256"]=rows[0]["requestKeySha256"]
+                args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+                r=result(args)
+                ts=[t for t in r["review_tasks"] if t["action"]=="RECONCILE_G3_FULFILLMENT_REQUEST_IDENTITY"]
+                self.assertEqual(len(ts),1);self.assertEqual(ts[0]["consumer_unit_ids"],["fixture_a"])
+                group=r["fulfillment_request_identity_review_groups"][0]
+                self.assertEqual(group["group_id"],ts[0]["scope"]["group_id"])
+                self.assertEqual({x["row_id"] for x in group["rows"]},{x["id"] for x in rows[:2]})
+                self.assertEqual(len(r["journey_review"]["event_reviews"]),3)
+                self.assertNotIn("refund_request_identity_review_groups",r)
+                self.assertFalse(conflicts(r));self.assertFalse(aggregate_conflicts(r))
+                self.assertFalse(any(t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY" for t in r["review_tasks"]))
+                self.assertFalse(r["actual_receipts_authenticated"]);self.assertFalse(r["execution_authorized"])
+                self.assertEqual(r["conditional_comparison"],r["record_review"]["conditional_comparison"])
+                # Unique request identities aren't routed as collision.
+                rows[1]["requestKeySha256"]="f"*64
+                args[7][0]["export_fingerprint"]=_fingerprint({k:v for k,v in args[7][0].items() if k!="export_fingerprint"})
+                r=result(args)
+                self.assertNotIn("fulfillment_request_identity_review_groups",r)
+                self.assertFalse(any(t["action"]=="RECONCILE_G3_FULFILLMENT_REQUEST_IDENTITY" for t in r["review_tasks"]))
+
     def test_exact_boundaries_and_no_double_count(self):
         for history,declared,paid,hold in (
             ([AUTH],"0","0",True),
