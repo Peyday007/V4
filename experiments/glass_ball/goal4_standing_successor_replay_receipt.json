@@ -1,0 +1,215 @@
+{
+  "actual_job": 161283444852,
+  "actual_run": 52157810213,
+  "actual_stdout_sha256": "bb799f0fb75f141b96af30a853769a3e703eeefa6b862a1fb0b2be0aab9065a7",
+  "candidate": {
+    "createdAt": "2026-12-27T18:38:15.421Z",
+    "id": "rcn_1eb11ea531ed41a99846",
+    "judgment": {
+      "blockedBy": null,
+      "decidedBy": null,
+      "refusal": null
+    },
+    "missionSpecPresent": false,
+    "ordinal": null,
+    "priority": null,
+    "reason": null,
+    "state": "CAPTURED",
+    "updatedAt": "2026-12-27T18:38:15.421Z"
+  },
+  "deployed": {
+    "negative": {
+      "duplicate_scan": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "malformed_packet_without_orchestration": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "missing_mission_member": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "wrong_project": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "wrong_revision": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      }
+    },
+    "order_negative": {
+      "bootstrap_before_launch": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "launch_scan_swapped": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "native_revision_before_transport_revision": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "verdict_before_scan": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      }
+    },
+    "positive": {
+      "actual_successor": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "diagnostics_before_and_after_native_markers": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "literal_null_scan": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "native_missing_join": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      }
+    }
+  },
+  "distinct_successor": {
+    "bucketId": "quick-new-rule",
+    "id": "irn_9bb8756280b8463da429",
+    "nodeId": "ind_2808fd2725f549d19597",
+    "number": 2,
+    "openedAt": "2026-12-27T18:38:15.492Z",
+    "purpose": "SCAN",
+    "state": "OPEN"
+  },
+  "eligible": false,
+  "fixture_mutations": "controlled, not production failures",
+  "independent_qualification": "NOT_ESTABLISHED",
+  "local_order_guard_sha256": "5c29136e441906d8f4d6ff947e386da249da6444dc4401e896d2188f21b7163b",
+  "local_supervisor_order_correction": {
+    "negative": {
+      "duplicate_scan": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "malformed_packet_without_orchestration": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "missing_mission_member": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "wrong_project": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "wrong_revision": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      }
+    },
+    "order_negative": {
+      "bootstrap_before_launch": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "launch_scan_swapped": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "native_revision_before_transport_revision": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      },
+      "verdict_before_scan": {
+        "accepted": false,
+        "exit": 1,
+        "receipt": false,
+        "transport_called": true
+      }
+    },
+    "positive": {
+      "actual_successor": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "diagnostics_before_and_after_native_markers": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "literal_null_scan": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      },
+      "native_missing_join": {
+        "accepted": true,
+        "exit": 0,
+        "receipt": true,
+        "transport_called": true
+      }
+    }
+  },
+  "mission": null,
+  "timings_s": {
+    "command_log_to_terminal": 10.374,
+    "created_to_completed": 40.0,
+    "created_to_first_runner": 17.759,
+    "remote_revision_to_terminal": 7.058,
+    "round_open_to_observed": 2058.251
+  },
+  "workflow_blob": "e534c95d703b283a671da82b65cef8b351644a1c",
+  "workflow_sha256": "94ad68ce0001dcb7deae5bb3bf54b4bc8649b960f1f91b8bf1da6464e38aa14a"
+}

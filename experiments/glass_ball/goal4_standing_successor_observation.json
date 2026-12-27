@@ -1,0 +1,28 @@
+{
+  "purpose": "Actual successor from authorized production Closeout reading; a queue observation, not candidate qualification.",
+  "run": 52157810213,
+  "job": 161283444852,
+  "attempt": 1,
+  "conclusion": "success",
+  "workflow_revision": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "workflow_blob": "e534c95d703b283a671da82b65cef8b351644a1c",
+  "artifact": 17995790249,
+  "artifact_zip_sha256": "30009f3cc4a80f65b436b927570a74c4aa7e21d4441925fc76228c8b521395b8",
+  "created_at": "2026-12-27T19:11:56Z",
+  "updated_at": "2026-12-27T19:12:36Z",
+  "first_runner_log_at": "2026-12-27T19:12:13.7587832Z",
+  "command_line": "2026-12-27T19:12:23.3688098Z cmd=\"sh /app/scripts/goals.sh inventory standing-yield --project $project\"",
+  "observed_lines": [
+    "2026-12-27T19:12:26.6846287Z SERVING_REVISION 7f5dace221db62decf7f257d6da37063bf066f97",
+    "2026-12-27T19:12:33.7423640Z GB2 serving revision 7f5dace221db62decf7f257d6da37063bf066f97",
+    "2026-12-27T19:12:33.7424685Z GB2_LAUNCH {\"projectId\":\"prj_10cb43246ad64cc1acaf\",\"candidateId\":\"rcn_4c1530bcb7834adea89a\",\"slots\":{\"goalId\":\"rgl_system_commercial_discovery\",\"cap\":1,\"live\":0},\"eligible\":false}",
+    "2026-12-27T19:12:33.7426531Z GB2_SCAN {\"round\":{\"id\":\"irn_9bb8756280b8463da429\",\"purpose\":\"SCAN\",\"state\":\"OPEN\",\"openedAt\":\"2026-12-27T18:38:15.492Z\",\"nodeId\":\"ind_2808fd2725f549d19597\",\"bucketId\":\"quick-new-rule\",\"number\":2},\"candidate\":{\"id\":\"rcn_1eb11ea531ed41a99846\",\"state\":\"CAPTURED\",\"priority\":null,\"ordinal\":null,\"reason\":null,\"judgment\":{\"decidedBy\":null,\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":false,\"createdAt\":\"2026-12-27T18:38:15.421Z\",\"updatedAt\":\"2026-12-27T18:38:15.421Z\"},\"mission\":null,\"eligible\":false}",
+    "2026-12-27T19:12:33.7429430Z GB2_BOOTSTRAP {\"round\":{\"id\":\"irn_65f75cc447384f6c989f\",\"purpose\":\"BOOTSTRAP\",\"state\":\"HARVESTED\",\"openedAt\":\"2026-12-10T03:24:56.408Z\"},\"candidate\":{\"id\":\"rcn_4c1530bcb7834adea89a\",\"state\":\"DONE\",\"priority\":\"WORTH_DOING\",\"ordinal\":null,\"reason\":\"answered by a completed mission\",\"judgment\":{\"decidedBy\":\"COMPILER\",\"refusal\":null,\"blockedBy\":null},\"missionSpecPresent\":true,\"createdAt\":\"2026-12-10T03:24:56.363Z\",\"updatedAt\":\"2026-12-14T03:00:23.535Z\"},\"mission\":{\"id\":\"rms_7a49ad93b05d49668808\",\"state\":\"DONE\",\"createdAt\":\"2026-12-10T23:06:11.173Z\",\"updatedAt\":\"2026-12-14T03:00:23.135Z\",\"completedAt\":\"2026-12-14T03:00:23.135Z\",\"orchestrationId\":\"orc_138b5813a0984a4da0fa\",\"packet\":{\"state\":\"COMPLETE_WITH_GAPS\",\"createdAt\":\"2026-12-10T23:06:11.915Z\",\"updatedAt\":\"2026-12-14T02:58:15.509Z\",\"completedAt\":\"2026-12-14T02:58:15.509Z\"}}}",
+    "2026-12-27T19:12:33.7431275Z GOALS: OK"
+  ],
+  "correlated_receipt": "2026-12-27T19:12:33.7741639Z CLOSEOUT-STANDING-OBSERVATION: OK key=e94acef43bc8a1f634002f994b3314e7b12cdac996c0f7ca8277a4039e20bd1b revision=7f5dace221db62decf7f257d6da37063bf066f97 project=prj_10cb43246ad64cc1acaf run=52157810213 attempt=1",
+  "previous_run": 52141850487,
+  "previous_scan_id": "irn_b2c40941c14d429fa3f9",
+  "concurrent_full_goals_run": 52156856446,
+  "decoded_job_log_sha256": "9bfd8fca24dd013461ef80891f41c8e3662e1462955c58008e9bc445e35a6d6a"
+}
