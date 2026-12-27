@@ -164,6 +164,72 @@ def _reused_held_work(current,manifest,required):
     return reused
 
 
+def _protected_lineage_request(current,q,claim,binding):
+    """Exact pending origin checks for the existing protected authority.
+
+    Only called after this invocation recovered and reconciled every required
+    original and established distinct review comment identities. Not a second
+    reviewer/authority; this is a private, addressed work input, not an
+    authenticated lineage receipt or any permission to dispatch or execute.
+    """
+    i=current['gb2_integration']
+    m=i['whole_plan_challenge_manifest']
+    response=claim['review_response']
+    prior=[]
+    for r in i['candidate_review_receipts']:
+        prior.append(dict(kind='CANDIDATE_REVIEW',identity=r['g1_review_receipt']['review_identity'],
+                          receipt_fingerprint=fingerprint(r),
+                          target_fingerprint=r['candidate_packet_fingerprint']))
+    for r in i['plan_review_receipts']:
+        prior.append(dict(kind='LOCAL_PLAN_REVIEW',identity=r['review_identity'],
+                          receipt_fingerprint=fingerprint(r),
+                          target_fingerprint=r['protected_request_fingerprint']))
+    prior.sort(key=lambda r:(r['identity']['comment_id'],r['kind'],r['target_fingerprint']))
+    # Each named original remains separately addressable, even when two
+    # references share bytes. Digest equality must not imply independent origin.
+    originals=[{k:r[k] for k in ('id','sha256','roles','byte_count','receipt_authenticated')}
+               for r in binding['receipts']]
+    # Preserve every alternative's explicit finding, including an unresolved
+    # challenge without a source address. The protected owner must not infer
+    # that an empty original list means there was no semantic challenge.
+    alternatives=[dict(index=e['index'],proposal_sha256=e['proposal_sha256'],
+        audit_sha256=e['audit_sha256'],ready=e['ready'],claimed_disposition=r['disposition'],
+        analysis_sha256=fingerprint(r['analysis']),
+        challenges=[dict(path=c['path'],status=c['status'],finding=c['finding'],
+            analysis_sha256=fingerprint(c['analysis']),support=c['support'],counterevidence=c['counterevidence'])
+            for c in r['semantic_challenges']])
+        for e,r in zip(q['alternatives'],response['alternatives'])]
+    h=dict(review.DENIED,protocol='gb1_whole_review_protected_lineage_input_v1',
+        status='PROTECTED_ORIGIN_CHALLENGE_INPUT_ONLY',
+        request_fingerprint=q['fingerprint'],manifest_fingerprint=q['manifest_fingerprint'],
+        current_result_sha256=q['current_result_sha256'],ledger_sha256=m['ledger_sha256'],
+        objective_sha256=q['objective_sha256'],all_proposals_sha256=q['all_proposals_sha256'],
+        claim_fingerprint=fingerprint(claim),
+        original_binding_fingerprint=fingerprint(binding),
+        response_fingerprint=binding['response_fingerprint'],
+        claimed_decision=response['decision'],claimed_recommended_index=response['recommended_index'],
+        whole_reviewer=claim['review_identity'],prior_reviews=prior,
+        task_artifact=response['task_artifact'],response_artifact=response['response_artifact'],
+        originals=originals,alternatives=alternatives,
+        no_action_comparison_sha256=fingerprint(m['no_action_alternative']),
+        no_action_analysis_sha256=fingerprint(response['no_action_analysis']),
+        required_protected_checks={
+            'task_origin':['immutable_repository_workflow_run_attempt_artifact_address',
+                'exact_task_sha256_and_current_request_manifest','authenticated_approved_producer_actor',
+                'dispatch_timestamp_before_independent_response'],
+            'response_origin':['immutable_repository_workflow_run_attempt_artifact_address',
+                'exact_response_sha256_and_original_task_address','authenticated_independent_reviewer_actor_matches_comment',
+                'reviewer_distinct_from_producer_and_all_prior_reviewers','completion_after_task_and_before_comment'],
+            'each_original':['authenticated_source_owner_and_original_address',
+                'exact_original_sha256_and_source_timestamp','scope_and_role_specific_semantics',
+                'support_and_counterevidence_challenge_no_unresolved_material_contradiction'],
+            'whole_decision':['all_ordered_alternatives_and_no_action_independently_challenged',
+                'current_objective_ledger_and_review_receipts_still_match','no_missing_material_evidence']},
+        authority='Existing protected G1/V5 coordinator only; input does not attest provenance or grant dispatch, plan or execution authority.')
+    h['fingerprint']=fingerprint(h)
+    return h
+
+
 def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=None):
     """Bind original bytes to the *fresh* protected claim/current audit.
 
@@ -251,7 +317,7 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
         status=('HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES' if not complete else
                 'HOLD_DISTINCT_INDEPENDENT_WHOLE_REVIEWER_REQUIRED' if not distinct else
                 'EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE')
-        return dict(denied,status=status,request_fingerprint=q['fingerprint'],claim_fingerprint=fingerprint(claim),
+        binding=dict(denied,status=status,request_fingerprint=q['fingerprint'],claim_fingerprint=fingerprint(claim),
                     response_fingerprint=validation['response_fingerprint'],review_identity=identity,
                     distinct_from_prior_reviewers=distinct,
                     all_original_bytes_match=complete,original_task_content_matches=task_match,
@@ -263,5 +329,31 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
                         'response':'Authenticate immutable original response bytes, approved independent reviewer actor/task execution and completion chronology tied to this task and current comment; distinct from producer and previous reviewers.',
                         'evidence':'Authenticate each original receipt/observation source owner, exact content and timestamp, semantic scope, contradictory evidence and independent review of all alternatives. Bytes alone do not establish these.',
                         'authority':'Existing protected G1/V5 authority owns these checks. No caller-supplied provenance flag or authority accepted.'})
+        if complete and distinct:
+            binding['protected_lineage_request']=_protected_lineage_request(current,q,claim,binding)
+        return binding
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError,binascii.Error):
         return hold('HOLD_INVALID_WHOLE_ORIGINAL_RECOVERY_SET')
+
+
+def recheck_protected_lineage_input(expected_fingerprint,goal,proposals,current,reference,
+                                    prior_recovery,manifest,*,work_recovery=None):
+    """Existing protected coordinator pre-consumption check.
+
+    Supply freshly recomputed trusted GB1 inputs/result, not an old envelope.
+    Reread the protected reviewer comment through its existing authority;
+    rebind recovered originals against that current claim. Never trust a
+    caller-presented lineage-input document or its self-declared hash alone.
+    A match is only a current work-input match, NOT evidence verification,
+    task dispatch permission, an independent review, or plan authorization.
+    """
+    def hold(reason):return dict(review.DENIED,status=reason,current_lineage_input_matches=False)
+    if not isinstance(expected_fingerprint,str) or not review.HASH.fullmatch(expected_fingerprint):
+        return hold('HOLD_INVALID_PROTECTED_LINEAGE_INPUT_FINGERPRINT')
+    claim=review.protected_claim(goal,proposals,current,reference)
+    binding=bind(goal,proposals,current,claim,prior_recovery,manifest,work_recovery=work_recovery)
+    h=binding.get('protected_lineage_request')
+    if h is None:return hold('HOLD_PROTECTED_LINEAGE_INPUT_NO_LONGER_READY')
+    if h['fingerprint']!=expected_fingerprint:return hold('HOLD_PROTECTED_LINEAGE_INPUT_CHANGED')
+    return dict(review.DENIED,status='CURRENT_PROTECTED_LINEAGE_INPUT_REPRODUCED_ONLY',
+                current_lineage_input_matches=True,protected_lineage_request=h)

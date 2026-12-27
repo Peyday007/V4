@@ -1,0 +1,251 @@
+{
+  "after": {
+    "actual_full_ledgers": [
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      }
+    ],
+    "cases": {
+      "controlled_complete": {
+        "binding": "88e4e48bce9641fc05db9a9c938440249677fa99224e94dffb0d484f15635352",
+        "claim": "cac238a3e0bddc30df420b195cf04e3891cf5ac706ce3b7bd2f35e83d937875f",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": {
+          "alternative_count": 1,
+          "execution_authorized": false,
+          "fingerprint": "b290dfff8f56cbb7efbcd6c81edf004b04a30d147fe918c6df18aee6dce52d7d",
+          "original_count": 47,
+          "prior_review_count": 2,
+          "selected_plan": null,
+          "status": "PROTECTED_ORIGIN_CHALLENGE_INPUT_ONLY",
+          "unresolved_semantic_count": 0
+        },
+        "matched": 47,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+      },
+      "controlled_missing": {
+        "binding": "7c856aab3f5f9f3392864ea78f14d35f0f246b2de318246fed5936cdf5d3bfdd",
+        "claim": "cac238a3e0bddc30df420b195cf04e3891cf5ac706ce3b7bd2f35e83d937875f",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 46,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+      },
+      "controlled_mixed_with_illustrative_original_archive": {
+        "binding": "7daa8293592c5065b38b41fa3fc09bde871688d312e0e00439cf873f82cc9f19",
+        "claim": "1fccf6b5911652c543c975bcc24d94af9e957d79a698f01cacf8b8f1756ce575",
+        "current_result": "2426d28a7dbbb068433e5ea1b8a1259ce04a178f3953bf00876aff1b667a3da2",
+        "execution_authorized": false,
+        "handoff": {
+          "alternative_count": 2,
+          "execution_authorized": false,
+          "fingerprint": "151cbd90762735679bc163ba00053d4f885cd558bcaf44c4b7729f88d2188172",
+          "original_count": 48,
+          "prior_review_count": 2,
+          "selected_plan": null,
+          "status": "PROTECTED_ORIGIN_CHALLENGE_INPUT_ONLY",
+          "unresolved_semantic_count": 30
+        },
+        "matched": 48,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+      },
+      "controlled_same_reviewer": {
+        "binding": "4592d610cbf92ec6aeb53f3cd8bbe9c45062269f14077c9760e7bb0ab6944f3b",
+        "claim": "d6956c155fa9d75c9f28173936da9962f805e2289ad9533d35eda034fbc31d00",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 47,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_DISTINCT_INDEPENDENT_WHOLE_REVIEWER_REQUIRED"
+      },
+      "real_aggregate": {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "df1c893c9247c98580860bc165a382fdf9d123024ba7382b93530bf50961a9ca",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": null,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      "real_wrong_scope_task": {
+        "binding": "c89c7aa8b9684d08b0b30de3e0bee26510c84df5ef0a638b0e26621e2696832a",
+        "claim": "2ac347f990518231d3142bbb70027b9fc8b7a0e0d2177f45a22da01377c16936",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 46,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+      }
+    },
+    "illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "real_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "real_wrong_scope_task_sha256": "5d6552d4177d59a4f2327a8aec29d14da2fbe267c3eb07c1c9e71ff80eafba98"
+  },
+  "before": {
+    "actual_full_ledgers": [
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "b33d5dfd208e01c3ac5526683825cdbb50f9e0f155e64498ef4af810aeb5dff0",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "328e575e09433a412cc739b3e89d7f38ed9ed700fd2b2d682c4353be0128631a",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "4bb83666f4f75d2b6722de1d56f33cdc41b9a622d80df941803153a6210a7a5b",
+        "execution_authorized": false,
+        "handoff": null,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "matched": null,
+        "qualified": 0,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      }
+    ],
+    "cases": {
+      "controlled_complete": {
+        "binding": "88e4e48bce9641fc05db9a9c938440249677fa99224e94dffb0d484f15635352",
+        "claim": "cac238a3e0bddc30df420b195cf04e3891cf5ac706ce3b7bd2f35e83d937875f",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 47,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+      },
+      "controlled_missing": {
+        "binding": "7c856aab3f5f9f3392864ea78f14d35f0f246b2de318246fed5936cdf5d3bfdd",
+        "claim": "cac238a3e0bddc30df420b195cf04e3891cf5ac706ce3b7bd2f35e83d937875f",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 46,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+      },
+      "controlled_mixed_with_illustrative_original_archive": {
+        "binding": "7daa8293592c5065b38b41fa3fc09bde871688d312e0e00439cf873f82cc9f19",
+        "claim": "1fccf6b5911652c543c975bcc24d94af9e957d79a698f01cacf8b8f1756ce575",
+        "current_result": "2426d28a7dbbb068433e5ea1b8a1259ce04a178f3953bf00876aff1b667a3da2",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 48,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+      },
+      "controlled_same_reviewer": {
+        "binding": "4592d610cbf92ec6aeb53f3cd8bbe9c45062269f14077c9760e7bb0ab6944f3b",
+        "claim": "d6956c155fa9d75c9f28173936da9962f805e2289ad9533d35eda034fbc31d00",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 47,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_DISTINCT_INDEPENDENT_WHOLE_REVIEWER_REQUIRED"
+      },
+      "real_aggregate": {
+        "binding": "06e1badedec6f928b389e96c038fed400b94d136395b836de051655b7c95e448",
+        "claim": "53ff1d9d6dc48272206527c6d7bb8b4b14e27b6076a52802a1dfe11a11c65fe0",
+        "current_result": "df1c893c9247c98580860bc165a382fdf9d123024ba7382b93530bf50961a9ca",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": null,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      "real_wrong_scope_task": {
+        "binding": "c89c7aa8b9684d08b0b30de3e0bee26510c84df5ef0a638b0e26621e2696832a",
+        "claim": "2ac347f990518231d3142bbb70027b9fc8b7a0e0d2177f45a22da01377c16936",
+        "current_result": "7d515f2a56cf474bde603bb84073d12e4bd64a4dc11a81baff5fbed4a96f3304",
+        "execution_authorized": false,
+        "handoff": null,
+        "matched": 46,
+        "qualified": 1,
+        "selected_plan": null,
+        "status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+      }
+    },
+    "illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "real_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+    "real_wrong_scope_task_sha256": "5d6552d4177d59a4f2327a8aec29d14da2fbe267c3eb07c1c9e71ff80eafba98"
+  },
+  "classification": "Paired current whole-review lineage intake. Actual ledger and wrong-scope\nsource/task bytes are negatives only. Positive task/response identities,\noriginals and commercial assertions are controlled. No authority or dispatch.",
+  "paired_cases": 9,
+  "parent": {
+    "whole_plan_originals.py": "52bd666488736afbd370f55c48e8826939882c51"
+  },
+  "protocol": "goal2_whole_lineage_handoff_replay_v1",
+  "result": {
+    "whole_plan_originals.py": "4e84939e6eba7537ef88183a81873a2363818e47"
+  }
+}
