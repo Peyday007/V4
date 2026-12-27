@@ -143,8 +143,10 @@ def dispatch(envelope):
         return prepare_scope_research_round(*(envelope[k] for k in keys),**envelope["options"])
     if op == "prepare_scope_adjudication":
         keys=("request","waves","task_id","criteria","mappings","assessments")
-        _fields(envelope,("operation",)+keys)
-        return prepare_scope_adjudication(*(envelope[k] for k in keys))
+        optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()
+        _fields(envelope,("operation",)+keys+optional)
+        return prepare_scope_adjudication(*(envelope[k] for k in keys),
+                     parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
     if op in ("map_criterion_context","map_parent_counterevidence_context"):
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation",)+keys)

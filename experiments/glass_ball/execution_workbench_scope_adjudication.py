@@ -14,7 +14,7 @@ from execution_workbench_decisions import challenge,criterion_task,SCOPE_MATCH
 
 MAX_SCOPE_RECORDS=16384
 
-def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments):
+def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments,*,parent_candidate_reviews=None):
     decision=challenge(request,waves,task_id,criteria,mappings)
     if not isinstance(assessments,list) or len(assessments)>MAX_SCOPE_RECORDS:
         raise ValueError("bounded explicit per-review scope assessments required")
@@ -28,6 +28,19 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
             raise ValueError("explicit supported scope disposition required")
         _text(a["reason"])
         if a not in by_assessment[aid]:by_assessment[aid].append(a)
+    parent_candidate_reviews=[] if parent_candidate_reviews is None else parent_candidate_reviews
+    if not isinstance(parent_candidate_reviews,list) or len(parent_candidate_reviews)>MAX_SCOPE_RECORDS:
+        raise ValueError("bounded explicit parent candidate reviews required")
+    by_candidate=defaultdict(list)
+    for a in parent_candidate_reviews:
+        _fields(a,("candidate_id","disposition","reason"))
+        aid=_text(a["candidate_id"])
+        if len(aid)!=64 or any(c not in "0123456789abcdef" for c in aid):
+            raise ValueError("exact parent candidate digest required")
+        if a["disposition"] not in ("NOT_RELEVANT","MAP_FOR_REVIEW","UNRESOLVED"):
+            raise ValueError("explicit parent candidate review disposition required")
+        _text(a["reason"])
+        if a not in by_candidate[aid]:by_candidate[aid].append(a)
     # Index active exact review versions once. A review ID may recur with a
     # changed quote or interpretation, so bind each scope assessment to its
     # entire reviewed note, not merely its collection-level identifier.
@@ -36,7 +49,13 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
         if history["status"]!="ACTIVE":continue
         for note in history["review"]["reviewed"]:
             active[note["review_id"]][_fingerprint(note)]=note
-    cells=[];current_ids=set()
+    parent_positive=defaultdict(list)
+    for rid,versions in active.items():
+        for digest,note in versions.items():
+            if note["task_id"]==task_id and note["classification"]=="SUPPORTS_CONTEXT":
+                parent_positive[note["alternative"]].append((rid,digest,note))
+    research_routes={"MISSING_MATCHED_CONTEXT","MATCHED_CONTEXT_INCOMPLETE","REFRESH_INACTIVE_MAPPED_CONTEXT"}
+    cells=[];current_ids=set();candidate_ids=set()
     for cell in decision["cells"]:
         relevant=set(cell["review_ids"])|set(cell["available_child_review_ids"])|set(cell.get("unmapped_parent_counterevidence_ids",[]))
         records=[];unassessed=[];matched=[];excluded=[];adverse=[];incomplete=[]
@@ -47,7 +66,7 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
                     review_id=rid,note_fingerprint=digest))
                 if aid in current_ids:raise ValueError("ambiguous exact scope review association")
                 current_ids.add(aid)
-                if len(current_ids)>MAX_SCOPE_RECORDS:raise ValueError("bounded exact scope review worksheet required")
+                if len(current_ids)+len(candidate_ids)>MAX_SCOPE_RECORDS:raise ValueError("bounded exact scope review worksheet required")
                 supplied=by_assessment[aid]
                 states={a["scope_match"] for a in supplied}
                 status=("UNASSESSED" if not states else "CONFLICT" if len(states)>1 else next(iter(states)))
@@ -77,12 +96,36 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
             route="INDEPENDENT_SCOPE_EXCLUSION_REVIEW"
         else:
             route="CONTEXT_FOR_INDEPENDENT_REVIEW"
+        # Retained parent-positive quotes do not have a criterion identity.
+        # Offer them only as candidates, never as matched support. An explicit
+        # non-relevance finding is required before skipping this cheaper route,
+        # unless another already-mapped context settles the research need.
+        candidates=[]
+        for rid,digest,note in sorted(parent_positive[cell["alternative"]],key=lambda x:x[:2]):
+            if rid in relevant:continue
+            aid=_fingerprint(dict(scope=decision["scope_fingerprint"],task_id=task_id,
+                  criterion=cell["criterion"],alternative=cell["alternative"],review_id=rid,
+                  note_fingerprint=digest,role="UNMAPPED_PARENT_POSITIVE_CANDIDATE"))
+            if aid in candidate_ids:raise ValueError("ambiguous parent candidate identity")
+            candidate_ids.add(aid)
+            if len(candidate_ids)+len(current_ids)>MAX_SCOPE_RECORDS:
+                raise ValueError("bounded exact scope and parent candidate worksheet required")
+            supplied=by_candidate[aid]
+            states={a["disposition"] for a in supplied}
+            state="UNREVIEWED" if not states else next(iter(states)) if len(states)==1 else "CONFLICT"
+            candidates.append(dict(candidate_id=aid,review_id=rid,note_fingerprint=digest,note=note,
+                                   disposition_status=state,reviews=list(supplied),admitted_as_support=False))
+        needed=[x["candidate_id"] for x in candidates if x["disposition_status"]!="NOT_RELEVANT"]
+        if route in research_routes and needed:
+            route="EXACT_PARENT_CANDIDATE_MAPPING_REVIEW"
         cells.append(dict(cell_id=cell["cell_id"],criterion=cell["criterion"],
             alternative=cell["alternative"],legacy_status=cell["status"],route=route,
             scope_records=records,scope_assessment_required=unassessed,
             scope_exclusions=excluded,matched_support=matched,matched_counterevidence=adverse,
             matched_incomplete=incomplete,inactive_mapped_review_ids=cell["inactive_review_ids"],
             pending_source_context=cell.get("pending_source_context",[]),
+            unmapped_parent_support_candidates=candidates,
+            parent_candidate_mapping_required=needed if route=="EXACT_PARENT_CANDIDATE_MAPPING_REVIEW" else [],
             independent_review_required=True,decision_gate_unchanged=True))
     # Return all historical assessments even when scope/expiry changes. Never
     # promote an inactive or foreign exact assessment to usable context.
@@ -100,8 +143,7 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
     # must not be mistaken for an automatic new source fetch. No executor
     # or approval is dispatched by this worksheet.
     parent=next(t for t in decision["all_execution_tasks"] if t["task_id"]==task_id)
-    research_routes={"MISSING_MATCHED_CONTEXT","MATCHED_CONTEXT_INCOMPLETE","REFRESH_INACTIVE_MAPPED_CONTEXT"}
-    actions=[]
+    actions=[];candidate_work=[]
     for c in cells:
         route=c["route"]
         row=dict(cell_id=c["cell_id"],criterion=c["criterion"],alternative=c["alternative"],
@@ -115,6 +157,15 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
             row.update(work_type="RETAINED_SOURCE_RECOVERY",recovery_cell_id=c["cell_id"])
         elif route=="EXACT_SCOPE_ASSESSMENT_REQUIRED":
             row.update(work_type="EXISTING_QUOTE_SCOPE_ASSESSMENT",required_assessment_ids=c["scope_assessment_required"])
+        elif route=="EXACT_PARENT_CANDIDATE_MAPPING_REVIEW":
+            row.update(work_type="EXACT_PARENT_CANDIDATE_MAPPING_REVIEW",
+                       required_candidate_ids=c["parent_candidate_mapping_required"])
+            for e in c["unmapped_parent_support_candidates"]:
+                if e["candidate_id"] in c["parent_candidate_mapping_required"]:
+                    candidate_work.append(dict(candidate_id=e["candidate_id"],cell_id=c["cell_id"],
+                        criterion=c["criterion"],alternative=c["alternative"],review_id=e["review_id"],
+                        note_fingerprint=e["note_fingerprint"],quote=e["note"]["quote"],url=e["note"]["url"],
+                        action="CHECK_RELEVANCE_AND_EXPLICIT_CRITERION_MAPPING_OR_RECORD_NON_RELEVANCE"))
         elif route=="PREREQUISITES_UNRESOLVED":
             row.update(work_type="PREREQUISITE_RESEARCH",prerequisites=decision["blocked_by"])
         else:
@@ -123,6 +174,8 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
     out=dict(protocol="goal5_exact_scope_adjudication_worksheet_v1",
         decision_challenge=decision,cells=cells,scope_worklist=work,next_actions=actions,
         assessment_history=assessments,inactive_or_unmatched_assessments=unmatched,
+        parent_candidate_worklist=candidate_work,parent_candidate_review_history=parent_candidate_reviews,
+        inactive_or_unmatched_parent_candidate_reviews=[a for a in parent_candidate_reviews if a["candidate_id"] not in candidate_ids],
         matched_scope_authenticated=False,source_context_authenticated=False,
         independent_review_authenticated=False,selected_alternative=None,best_proven=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
@@ -133,7 +186,7 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
 def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
                                  directives,anchors,max_queries,max_urls_per_association,
                                  max_unique_urls,max_fresh_reads=None,max_batches=4,
-                                 cell_ids=None):
+                                 cell_ids=None,parent_candidate_reviews=None):
     """Materialize only exact retrieval cells; preserve all other work.
 
     Recovery is a separate original-source worksheet, never a fresh query.
@@ -144,7 +197,8 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
     from execution_workbench_retention import merge_context
     from execution_workbench_decisions import prepare_pending_decision_recovery
     from execution_workbench_round import preview
-    worksheet=prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments)
+    worksheet=prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments,
+                               parent_candidate_reviews=parent_candidate_reviews)
     by_id={a["cell_id"]:a for a in worksheet["next_actions"]}
     if cell_ids is None:
         selected=list(by_id)

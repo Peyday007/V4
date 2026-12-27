@@ -1,0 +1,56 @@
+{
+  "protocol": "goal5_controlled_parent_candidate_reuse_receipt_v1",
+  "origin": "SYNTHETIC_CONTROLLED_FIXTURES",
+  "parent": "7f219035e1d78ecc25485ba4c71e042c94422113",
+  "claim": 8115826794,
+  "cases": [
+    {
+      "mechanism": "Fixture warranty processing",
+      "legacy_missing_cells": 2,
+      "existing_candidates_reviewed": 2,
+      "exact_new_searches": 1,
+      "exact_new_reads": 1,
+      "possible_reused_context_cells": 1,
+      "manual_route_match": true,
+      "legacy_gate_unchanged": true
+    },
+    {
+      "mechanism": "Fixture licensed archive delivery",
+      "legacy_missing_cells": 2,
+      "existing_candidates_reviewed": 2,
+      "exact_new_searches": 1,
+      "exact_new_reads": 1,
+      "possible_reused_context_cells": 1,
+      "manual_route_match": true,
+      "legacy_gate_unchanged": true
+    },
+    {
+      "mechanism": "Fixture refill subscription",
+      "legacy_missing_cells": 2,
+      "existing_candidates_reviewed": 2,
+      "exact_new_searches": 1,
+      "exact_new_reads": 1,
+      "possible_reused_context_cells": 1,
+      "manual_route_match": true,
+      "legacy_gate_unchanged": true
+    }
+  ],
+  "totals": {
+    "legacy_missing_cells": 6,
+    "existing_candidates_reviewed": 6,
+    "exact_new_searches": 3,
+    "exact_new_reads": 3,
+    "possible_reused_context_cells": 3
+  },
+  "baseline": "Competent manual exact quote review, original criterion materialization, other associations explicitly deferred, existing round query/read trace equal on each case. Original legacy missing status unchanged. Prior missing-map failure directly reproduced, but no matched live time/work claim.",
+  "controls": "Unmapped positive candidate never admitted. MAP_FOR_REVIEW remains open until explicit mapping and separate scope assessment; NOT_RELEVANT only routes retrieval; conflicts, changed criteria and expiry preserved. Independent decision gates unchanged.",
+  "regression": {
+    "affected_tests_passed": 385,
+    "elapsed_seconds": 60.521,
+    "full_log_sha256": "0562108b5551f6518193f5a73b44df4e674b6bbc73f41eb91d393a2fc68fa0c3",
+    "subsequent_combined_focused_tests_passed": 14,
+    "additional_test": "Changed exact criterion and expiry candidate review test added after suite discovery; passed focused suite."
+  },
+  "execution_authorized": false,
+  "real_world_improvement_proven": false
+}
