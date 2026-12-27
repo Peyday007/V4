@@ -273,11 +273,15 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
                         e["note"]["task_id"]==t["task_id"] and
                         e["note"]["classification"]=="SUPPORTS_CONTEXT"
                         for e in cells[row["cell_id"]]["scope_records"])
-        if t["task_id"] not in pending and not (wrong_scope and t["task_id"] in ready):
+        refresh_inactive=(row["action"]=="REFRESH_INACTIVE_MAPPED_CONTEXT" and
+                          bool(cells[row["cell_id"]]["inactive_mapped_review_ids"]))
+        explicit_recheck=(wrong_scope or refresh_inactive) and t["task_id"] in ready
+        if t["task_id"] not in pending and not explicit_recheck:
             held.append(dict(cell_id=row["cell_id"],reason="REFINEMENT_REVIEW_OR_PREREQUISITE_REQUIRED",
                              task_id=t["task_id"],route=t["route"]));continue
         allowed.add((t["task_id"],alt))
-        if wrong_scope:rechecks.append(dict(task_id=t["task_id"],alternative=alt))
+        if wrong_scope or (refresh_inactive and t["task_id"] in ready):
+            rechecks.append(dict(task_id=t["task_id"],alternative=alt))
         links.append(dict(cell_id=row["cell_id"],task_id=t["task_id"],alternative=alt))
     for rows,fields in ((directives,("task_id","alternative","urls")),
                         (anchors,("task_id","alternative","scope_anchor","alternative_anchor","intent"))):

@@ -1,0 +1,138 @@
+{
+  "classification": "controlled_synthetic_fixture_only",
+  "parent": "299a794c4c7553b53956399c4d99b2721664dffe",
+  "baseline": "competent manual exact association recheck with retained unrelated deferrals",
+  "parent_rows": [
+    {
+      "mechanism": "Fixture shared equipment access",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "0cd318848b45577078e54dbaf487bcc10f2cea2b04b7ed80825e85d3b794464a"
+      ],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture recurring invoice conversion",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "5432eb13b3bbb22fc1d0f0b0a94766d1091e3d83bd1c5a405998bd9a3fea09d0"
+      ],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture specialist inspection intake",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "497316644e92d1fe6c110fdfbbcab55f0f3bf652981c5bc686bcf6f583fa00f5"
+      ],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    },
+    {
+      "mechanism": "Fixture course seat allocation",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "22dd8a9face01aed0d70c7645f25f05f46f257c5beec4b6c3a66e20309ad6cef"
+      ],
+      "admitted_exact_refresh": false,
+      "held": 1,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": false,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 0,
+      "fresh_reads": 0
+    }
+  ],
+  "revised_rows": [
+    {
+      "mechanism": "Fixture shared equipment access",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "0cd318848b45577078e54dbaf487bcc10f2cea2b04b7ed80825e85d3b794464a"
+      ],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture recurring invoice conversion",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "5432eb13b3bbb22fc1d0f0b0a94766d1091e3d83bd1c5a405998bd9a3fea09d0"
+      ],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture specialist inspection intake",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "497316644e92d1fe6c110fdfbbcab55f0f3bf652981c5bc686bcf6f583fa00f5"
+      ],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    },
+    {
+      "mechanism": "Fixture course seat allocation",
+      "explicit_route": "REFRESH_INACTIVE_MAPPED_CONTEXT",
+      "expired_mapped_ids": [
+        "22dd8a9face01aed0d70c7645f25f05f46f257c5beec4b6c3a66e20309ad6cef"
+      ],
+      "admitted_exact_refresh": true,
+      "held": 0,
+      "manual_queries": 1,
+      "manual_reads": 1,
+      "manual_parity": true,
+      "execution_authorized": false,
+      "retained_expired_ids": true,
+      "queries": 1,
+      "fresh_reads": 1
+    }
+  ],
+  "real_world_superiority": "NOT_PROVEN"
+}
