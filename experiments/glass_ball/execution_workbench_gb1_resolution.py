@@ -10,7 +10,7 @@ import re
 
 from execution_intelligence import _exact_json, _ids, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V21_RESPONSE, _V20_RESPONSE, _V19_RESPONSE, _V17_RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
+from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V21_RESPONSE, _V20_RESPONSE, _V19_RESPONSE, _V17_RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, _prepare_checks, _start_prepared_gb1_checks
 
 _WRAPPER = "gb1_protected_plan_review_request_v2"
 _ENVELOPE = "gb1_protected_plan_review_response_v1"
@@ -261,6 +261,12 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
     from protected GB1. Original evidence, identity, lineage and economic scope
     remain independent review work. No transport is exposed by this callable.
     """
+    return _prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
+        origin=origin,as_of=as_of,focus=focus,check_ids=check_ids,waves=waves)[0]
+
+
+def _prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,*,origin,as_of,focus,check_ids,waves):
+    """Private exact resolution evaluation plus invocation-local selected-check history."""
     _require(origin in ("GB1_SUPPLIED","FIXTURE"),"explicit supplied GB1 resolution or labeled fixture required")
     w,res=_exact_json(protected_raw,protected_sha256),_exact_json(resolution_raw,resolution_sha256)
     try:
@@ -284,7 +290,7 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
                 routes[cid]="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
             else:
                 eligible.append(cid)
-        prepared=prepare_checks(raw,digest,base["workbench_request"],waves,eligible)
+        prepared,handoff=_prepare_checks(raw,digest,base["workbench_request"],waves,eligible)
         checks={}
         selected_public=[]
         for cid,row in rows.items():
@@ -293,13 +299,14 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
             if cid in eligible and selected_row["task_id"] is not None:
                 selected_public.append(cid)
             checks[cid]={"original_claim":row,"route":route,"task_id":selected_row["task_id"],"resolved":False}
-        return {"protocol":"goal5_gb1_protected_resolution_context_v1","status":res["status"],
+        result={"protocol":"goal5_gb1_protected_resolution_context_v1","status":res["status"],
                 "protected_request_sha256":protected_sha256,"resolution_sha256":resolution_sha256,
                 "original_protected_request":w,"original_resolution":res,"checks":checks,
                 "selected_check_ids":selected,"selected_public_context_check_ids":selected_public,"prepared_selected_checks":prepared,
                 "plan_approved":False,"source_context_authenticated":False,
                 "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
                 **({"receipt_byte_binding_status":"SUPPLIED_DIAGNOSTIC_ONLY_NOT_AUTHENTICATED"} if "receipt_byte_binding" in res else {})}
+        return result,handoff
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed protected review resolution input") from exc
 
@@ -320,12 +327,12 @@ def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolu
              "resolution-scoped research requires explicit check-keyed associations")
     # The shared transport already requires an explicit search reader and
     # an explicit fresh-source reader. A cached body needs neither.
-    context=prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
+    context,handoff=_prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
                                origin=origin,as_of=as_of,focus=focus,check_ids=check_ids,waves=waves)
     current=context["prepared_selected_checks"]
     result=_start_prepared_gb1_checks(current,waves,directives=directives,
         options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,source_reader=source_reader,
-        search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
+        search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,_handoff=handoff)
     body={**context,"protocol":"goal5_gb1_resolution_scoped_round_v1","round":result["round"],
           "unanchored_public_checks":result["unanchored_public_checks"]}
     return dict(body,resolution_round_fingerprint=_gb1_digest(body))

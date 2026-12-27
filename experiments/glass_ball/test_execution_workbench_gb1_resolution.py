@@ -151,7 +151,7 @@ class GB1ResolutionRoundTests(unittest.TestCase):
         case=bundle()["shared_counter_and_support"]
         ids=["local:price","startup:1","local:fee_rate"]
         sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Controlled fee information only"})
-        with patch.object(mod,"prepare_checks",wraps=mod.prepare_checks) as calls:
+        with patch.object(mod,"_prepare_checks",wraps=mod._prepare_checks) as calls:
             blank=self.start(case,ids,search=sr,reader=rd)
             self.assertEqual(calls.call_count,1)
         self.assertEqual(blank["unanchored_public_checks"],["local:fee_rate"])
@@ -168,7 +168,7 @@ class GB1ResolutionRoundTests(unittest.TestCase):
         # a default live provider merely because the fixture contains a URL.
         with self.assertRaises(ValueError):
             self.start(case,ids,directives=[dict(check_id="local:fee_rate",urls=[A])])
-        with patch.object(mod,"prepare_checks",wraps=mod.prepare_checks) as calls:
+        with patch.object(mod,"_prepare_checks",wraps=mod._prepare_checks) as calls:
             out=self.start(case,ids,directives=[dict(check_id="local:fee_rate",urls=[A])],search=sr,reader=rd)
             self.assertEqual(calls.call_count,1)
         self.assertEqual(rd.reads,[A]);self.assertFalse(sr.calls)
