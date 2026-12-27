@@ -1,0 +1,3267 @@
+{
+  "goal": "G4-NATIVE-WIRE-ATTRIBUTION-17",
+  "status": "proposed exact-source instrumentation handoff; not deployed or independently reviewed",
+  "base": {
+    "V4": "66c17d6587360fc790bcfb80e7894bf8d7f3dcff",
+    "V4_checkpoint_blob": "e253dc51625fd57c81aee02d1b7d2554e2238044",
+    "V5_canonical": "a721ddf1be703993daa4ab82df70df1399fda21a",
+    "V5_last_verified_serving": "7f5dace221db62decf7f257d6da37063bf066f97",
+    "canonical_blobs": {
+      "worker": "96288d830f85a6ccaa22052864544372b2ace0b7",
+      "lane": "be0060a03e74c700eb7900bd287b580321b968ca",
+      "test": "6ea28cfeae9525b52df5638e75746d17be836eff"
+    },
+    "proposed_blobs": {
+      "worker": "b54b5cc349ef5f076950dcb3b4d8e6e1a93dbdb3",
+      "lane": "ab7522d7a99ffcadbacfbe49e0b5ecc6b019ab1f",
+      "test": "e98123b9aa8f040383ee6ce5544ad74c6c5df43b"
+    }
+  },
+  "real_original": {
+    "run_id": 52178028668,
+    "job_id": 161348620518,
+    "decoded_log_sha256": "34de6cd9cf1dd28fb18a49486034c4534acdafc431ed521f4fa41022fa2d7677",
+    "trace_sha256": "0efb49e2e46818ca4478ca0bdd163656ee4320b09335139860d626d95299c0e8",
+    "trace_path": "experiments/glass_ball/goal4_standing_output_limit_observations.json",
+    "generations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "logical_completions": 18,
+    "actual_empty_extraction_replies_replayed": 12,
+    "reported_extraction_tokens": 49152,
+    "request_mode_status_wall_time": "not recorded per client fetch; exact prompts/source snapshots not present; no inference of provider usage or billing"
+  },
+  "actual_closeout": {
+    "run_id": 52184002404,
+    "job_id": 161367890672,
+    "decoded_log_sha256": "9aba328ddcf75f72d0d7fbd03b8aa90a11f7f4a0582b7e9fd9e084a8450ea32b",
+    "observed_lines": [
+      "2026-12-27T22:52:40.8717988Z SERVING_REVISION 7f5dace221db62decf7f257d6da37063bf066f97",
+      "2026-12-27T22:52:43.2017284Z   standing mission rms_89885c354d4944d2afc9 RUNNING",
+      "2026-12-27T22:52:43.2018442Z   standing round   irn_9bb8756280b8463da429 OPEN SCAN · node ind_2808fd2725f549d19597 · bucket quick-new-rule · opportunity — · cash mode —",
+      "2026-12-27T22:52:43.8782644Z       producer queue receipts 2 shown, 0 omitted (0 live omitted) · sampled 2026-12-27T22:52:43.705Z",
+      "2026-12-27T22:52:43.8783515Z       producer queue wki_18ed0aa96048406d8388 QUEUED · queue ready yes · created 2026-12-27T21:57:12.471Z · available 2026-12-27T22:44:54.006Z",
+      "2026-12-27T22:52:43.8785800Z       producer lease wki_18ed0aa96048406d8388 item generation 3 · item heartbeat — expires —",
+      "2026-12-27T22:52:43.8818538Z       producer queue wki_aae00287733d47d4be25 FAILED · queue ready no · created 2026-12-27T19:30:56.336Z · available 2026-12-27T21:16:13.986Z",
+      "2026-12-27T22:52:43.8819894Z       producer lease wki_aae00287733d47d4be25 item generation 8 · item heartbeat 2026-12-27T21:27:19.455Z expires —",
+      "2026-12-27T22:52:44.1718035Z   claims      0 stored, 0 accepted",
+      "2026-12-27T22:52:44.1998435Z   audits      0",
+      "2026-12-27T22:52:44.2194130Z   citable     0 claim(s) a report may cite",
+      "2026-12-27T22:52:44.6501637Z CLOSEOUT-OBSERVATION: OK key=3cc301b6b99a78f3f1cc050a94abcc47f2cfef907a2b357fc2e25d35124408d6 revision=7f5dace221db62decf7f257d6da37063bf066f97 packet=orc_d4fae6294c9249f69f8a run=52184002404 attempt=1"
+    ],
+    "sample_at": "2026-12-27T22:52:43.705Z",
+    "round_open_at": "2026-12-27T18:38:15.492Z",
+    "seconds_from_round_open": 15268.213,
+    "four_hour_threshold_exceeded_seconds": 868.213,
+    "seconds_from_original_producer_created": 12107.369,
+    "seconds_from_successor_created": 3331.234,
+    "seconds_from_successor_available": 469.699,
+    "time_to_independently_verified_good": "right censored at 15268.213 s from this round open; 0 stored/accepted/citable/audits at observation; no claim about other rounds/market or continuous compute"
+  },
+  "release": {
+    "pr": 2048,
+    "independent_approval_run": 52182893937,
+    "impacted_postgres_run": 52182884219,
+    "merge": "a721ddf1be703993daa4ab82df70df1399fda21a",
+    "deploy_run": 52184159200,
+    "postgres_run": 52184108256,
+    "status_at_recheck": "in progress; fresh cheap lane 52186685029 also in progress; no revised serving receipt, no new producer dispatch"
+  },
+  "causal_defect": "meteredIo counts logical calls; standingCompletion omits actual request format, client fetch count, status, and timing. JSON-preferred 400/422 fallback can issue two fetches in one ask. New strict JSON recovery cannot be evaluated from legacy completion metadata alone; historical counts are not underlying provider inference/billing or elapsed service.",
+  "fix": "Add bounded opt-in OpenAI-compatible client request facts (format sent, status/null, fitted tokens, monotonic ms to headers/throw), per logical standing request policy and elapsed through adapter return/throw; invalid or over-cap series omitted and explicitly incomplete; absent callbacks not zero. No new network request, no quality/route/admission/authority/cost logic changes. Other adapter traffic is not counted.",
+  "replay": {
+    "method": "AST-selected exact source ask, standingAskOptions, askFor, meteredIo, httpCompleter, openAiCompleter and parser; controlled fetch and clock, original recorded two empty replies and metadata per generation; controlled full prompt text; no genuine historical prompt/source retrieval, no model invocation. Other unrelated IO prohibited. Full TypeScript compilation and native Vitest integration not run. Proposed native test modifications included in patch.",
+    "legacy": {
+      "source_pins": [
+        "6ae2e8a5735f0bc57ae4323aec362ab2b17bc6e6",
+        "423d0dce20bdd1e8cfbd3e353a0d4841e630e95c"
+      ],
+      "checks": 21,
+      "attribution_pass": 1,
+      "failures": [
+        {
+          "label": "actual extraction metadata gen 1",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 2",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 3",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 4",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 5",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 7",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "strict format refusal 400",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary format fallback 400",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'json_preferred'\n"
+        },
+        {
+          "label": "strict format refusal 422",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary format fallback 422",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'json_preferred'\n"
+        },
+        {
+          "label": "strict successful controlled result",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "strict rejected transport",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "different route",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "discovery unaffected",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary empty stop unaffected",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "missing adapter callback",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "malformed callback",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "overflow callbacks",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "negative time",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "nonfinite budget",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        }
+      ],
+      "cases": [
+        {
+          "label": "actual extraction metadata gen 1",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 2",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 3",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 4",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 5",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 7",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict format refusal 400",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 400",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary format fallback 400",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict format refusal 422",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 422",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary format fallback 422",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict successful controlled result",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict rejected transport",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [provider availability]: fetch failed (standing claims extraction)",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "different route",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "discovery unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary empty stop unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "missing adapter callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "malformed callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "overflow callbacks",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "negative time",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "nonfinite budget",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "observer throws without changing result",
+          "logical_calls": 1,
+          "controlled_client_fetches": 1,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": null,
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        }
+      ]
+    },
+    "canonical_red": {
+      "source_pins": [
+        "96288d830f85a6ccaa22052864544372b2ace0b7",
+        "be0060a03e74c700eb7900bd287b580321b968ca"
+      ],
+      "checks": 21,
+      "attribution_pass": 1,
+      "failures": [
+        {
+          "label": "actual extraction metadata gen 1",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 2",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 3",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 4",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 5",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "actual extraction metadata gen 7",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "strict format refusal 400",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary format fallback 400",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'json_preferred'\n"
+        },
+        {
+          "label": "strict format refusal 422",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary format fallback 422",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'json_preferred'\n"
+        },
+        {
+          "label": "strict successful controlled result",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "strict rejected transport",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "different route",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "discovery unaffected",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "ordinary empty stop unaffected",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "missing adapter callback",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'plain'\n"
+        },
+        {
+          "label": "malformed callback",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "overflow callbacks",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "negative time",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        },
+        {
+          "label": "nonfinite budget",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+        }
+      ],
+      "cases": [
+        {
+          "label": "actual extraction metadata gen 1",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 2",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 3",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 4",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 5",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "actual extraction metadata gen 7",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict format refusal 400",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 400",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary format fallback 400",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict format refusal 422",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 422",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary format fallback 422",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict successful controlled result",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "strict rejected transport",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [provider availability]: fetch failed (standing claims extraction)",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "different route",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "discovery unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "ordinary empty stop unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": false
+        },
+        {
+          "label": "missing adapter callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "malformed callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "overflow callbacks",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "negative time",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "nonfinite budget",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": false
+        },
+        {
+          "label": "observer throws without changing result",
+          "logical_calls": 1,
+          "controlled_client_fetches": 1,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": null,
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        }
+      ]
+    },
+    "applied_green": {
+      "source_pins": [
+        "b54b5cc349ef5f076950dcb3b4d8e6e1a93dbdb3",
+        "ab7522d7a99ffcadbacfbe49e0b5ecc6b019ab1f"
+      ],
+      "checks": 21,
+      "attribution_pass": 21,
+      "failures": [],
+      "cases": [
+        {
+          "label": "actual extraction metadata gen 1",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "actual extraction metadata gen 2",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "actual extraction metadata gen 3",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "actual extraction metadata gen 4",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "actual extraction metadata gen 5",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "actual extraction metadata gen 7",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "empty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "strict format refusal 400",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 400",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 400,
+                    "elapsedMs": 11
+                  }
+                ],
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "ordinary format fallback 400",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "json_preferred",
+                "elapsedMs": 22,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 400,
+                    "elapsedMs": 11
+                  },
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "strict format refusal 422",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [unclassified]: cheap lane HTTP 422",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 422,
+                    "elapsedMs": 11
+                  }
+                ],
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "ordinary format fallback 422",
+          "logical_calls": 1,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "json_preferred",
+                "elapsedMs": 22,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 422,
+                    "elapsedMs": 11
+                  },
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "strict successful controlled result",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "strict rejected transport",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": null,
+          "why": "model call failed [provider availability]: fetch failed (standing claims extraction)",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "thrown",
+                "requestedFormat": "json_strict",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "json_object",
+                    "maxTokens": 8000,
+                    "status": null,
+                    "elapsedMs": 11
+                  }
+                ],
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "json_object",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "different route",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "discovery unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "length",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing source discovery",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "ordinary empty stop unaffected",
+          "logical_calls": 2,
+          "controlled_client_fetches": 2,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "no JSON in a 0-character reply: empty",
+          "trace": {
+            "total": 2,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "empty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 4096
+                },
+                "itemCallOrdinal": 1
+              },
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 2,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 11,
+                "openAiRequests": [
+                  {
+                    "responseFormat": "plain",
+                    "maxTokens": 8000,
+                    "status": 200,
+                    "elapsedMs": 11
+                  }
+                ],
+                "metadata": {
+                  "maxTokens": 8000,
+                  "finishReason": "stop",
+                  "completionTokens": 21
+                },
+                "itemCallOrdinal": 2
+              }
+            ]
+          },
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            },
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        },
+        {
+          "label": "missing adapter callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 0,
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": true
+        },
+        {
+          "label": "malformed callback",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 0,
+                "openAiTraceIncomplete": true,
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": true
+        },
+        {
+          "label": "overflow callbacks",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 0,
+                "openAiTraceIncomplete": true,
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": true
+        },
+        {
+          "label": "negative time",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 0,
+                "openAiTraceIncomplete": true,
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": true
+        },
+        {
+          "label": "nonfinite budget",
+          "logical_calls": 1,
+          "controlled_client_fetches": 0,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": {
+            "total": 1,
+            "calls": [
+              {
+                "phase": "standing claims extraction",
+                "askAttempt": 1,
+                "result": "nonempty",
+                "requestedFormat": "plain",
+                "elapsedMs": 0,
+                "openAiTraceIncomplete": true,
+                "itemCallOrdinal": 1
+              }
+            ]
+          },
+          "requests": [],
+          "attribution_pass": true
+        },
+        {
+          "label": "observer throws without changing result",
+          "logical_calls": 1,
+          "controlled_client_fetches": 1,
+          "result": {
+            "claims": [
+              {
+                "source": 1,
+                "sentences": [
+                  1
+                ]
+              }
+            ]
+          },
+          "why": "",
+          "trace": null,
+          "requests": [
+            {
+              "format": "plain",
+              "maxTokens": 8000,
+              "promptPreserved": true
+            }
+          ],
+          "attribution_pass": true
+        }
+      ]
+    },
+    "paired_execution": "21/21 identical outcome, failure reason, logical count, controlled format/request count, existing trace projection canonical vs proposed; 6/6 historical extraction metadata matched each; 1/21 attribution checks ->21/21; no actual added external effect or candidate evidence",
+    "native_tests": "existing tests adapted to new trace shape; new 400/422 fallback and overflow controls; syntax transpile all 3 zero diagnostics. Full native test suite/independent review pending."
+  },
+  "artifact_hashes": {
+    "goal4_native_request_attribution_handoff.patch": "9b354ca1f3a1ae4fdf07b99abc4ace5acf3a60fc51744a6e1e3d5f3f2bf66cb6",
+    "goal4_native_request_attribution_replay.cjs": "2b19c253487a4540b3d747f142f0c6057f94ba5e5eb905b7f0af155bb53807bb",
+    "canonical-red.json": "f02c10f598baca5cb3e90d9c8639b8e49454fbd0c87f7bd1e1287777187ebed9",
+    "applied-green.json": "8c6642659c3e40f4098509d41c1bca0b41116990aab5cada92f3b2b9e02f81b5",
+    "legacy.json": "270e46b4278aa7d5ca12d1f072de3f2c4fe9ad4eb47bbbb33485c767e15e484a"
+  },
+  "next_action": "Sole supervisor consumes protected serving revision and actual existing successor producer/independent audit. Compare first authentic corrected attempt and distinct accepted lanes; consider telemetry handoff through ordinary review if needed, never block existing repair on it. No duplicate dispatch, no additional spend."
+}

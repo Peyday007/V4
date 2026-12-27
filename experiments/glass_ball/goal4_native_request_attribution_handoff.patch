@@ -1,0 +1,268 @@
+diff --git a/server/services/cheap/lane.ts b/server/services/cheap/lane.ts
+index be0060a..ab7522d 100644
+--- a/server/services/cheap/lane.ts
++++ b/server/services/cheap/lane.ts
+@@ -309,6 +309,14 @@ export interface CompletionMetadata {
+   completionTokens?: number;
+ }
+ 
++/** One OpenAI-compatible client fetch, not a billable provider/model completion. */
++export interface OpenAiRequestObservation {
++  responseFormat: 'plain' | 'json_object';
++  maxTokens: number;
++  status: number | null; // null: fetch threw before a response was observed
++  elapsedMs: number; // time to response headers or throw; excludes body parsing
++}
++
+ export type Completer = (
+   config: LaneConfig,
+   model: string,
+@@ -320,8 +328,9 @@ export type Completer = (
+    * `onServed`: reports the route that answered, including the GPU slot fallback.
+    * `onReportedModels`: reports candidate model IDs, including conflicting observations.
+    * `onCompletionMetadata`: numeric budget and allowlisted finish metadata from an OpenAI-compatible response.
++   * `onOpenAiRequest`: one observation per OpenAI-compatible client fetch, including a refused format or transport error.
+    */
+-  options?: { maxTokens?: number; json?: boolean; strictJson?: boolean; onServed?: (model: string) => void; onReportedModels?: (models: string[]) => void; onCompletionMetadata?: (metadata: CompletionMetadata) => void },
++  options?: { maxTokens?: number; json?: boolean; strictJson?: boolean; onServed?: (model: string) => void; onReportedModels?: (models: string[]) => void; onCompletionMetadata?: (metadata: CompletionMetadata) => void; onOpenAiRequest?: (observation: OpenAiRequestObservation) => void },
+ ) => Promise<string>;
+ 
+ export const httpCompleter: Completer = async (config, model, system, prompt, options) => {
+@@ -368,27 +377,44 @@ function windowTokens(): number {
+ const openAiCompleter: Completer = async (config, model, system, prompt, options) => {
+   const started = Date.now();
+   const maxTokens = fitMaxTokens(system, prompt, options?.maxTokens ?? 2000, windowTokens());
+-  const request = (json: boolean) => fetch(`${config.url}/chat/completions`, {
+-    method: 'POST',
+-    headers: {
+-      'content-type': 'application/json',
+-      ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
+-    },
+-    body: JSON.stringify({
+-      model,
+-      temperature: 0,
+-      // Reasoning models (gpt-oss) spend tokens thinking before they answer;
+-      // a small budget left them with no answer at all. Low effort, more room.
+-      max_tokens: maxTokens,
+-      reasoning_effort: 'low',
+-      ...(json ? { response_format: { type: 'json_object' } } : {}),
+-      messages: [
+-        { role: 'system', content: system },
+-        { role: 'user', content: prompt },
+-      ],
+-    }),
+-    signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
+-  });
++  const request = async (json: boolean): Promise<Response> => {
++    const requestStarted = performance.now();
++    let status: number | null = null;
++    try {
++      const response = await fetch(`${config.url}/chat/completions`, {
++        method: 'POST',
++        headers: {
++          'content-type': 'application/json',
++          ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
++        },
++        body: JSON.stringify({
++          model,
++          temperature: 0,
++          // Reasoning models (gpt-oss) spend tokens thinking before they answer;
++          // a small budget left them with no answer at all. Low effort, more room.
++          max_tokens: maxTokens,
++          reasoning_effort: 'low',
++          ...(json ? { response_format: { type: 'json_object' } } : {}),
++          messages: [
++            { role: 'system', content: system },
++            { role: 'user', content: prompt },
++          ],
++        }),
++        signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
++      });
++      status = response.status;
++      return response;
++    } finally {
++      try {
++        options?.onOpenAiRequest?.({
++          responseFormat: json ? 'json_object' : 'plain', maxTokens, status,
++          elapsedMs: Math.max(0, Math.round(performance.now() - requestStarted)),
++        });
++      } catch {
++        // Request telemetry must not affect transport or fallback decisions.
++      }
++    }
++  };
+   let response = await request(!!options?.json);
+   // Not every model behind an OpenAI-compatible router takes `response_format`; one that refuses it is asked plainly.
+   if (options?.json && !options.strictJson && (response.status === 400 || response.status === 422)) {
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index 96288d8..b54b5cc 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -48,7 +48,7 @@ import { auditAdmission } from '../research/auditAdmission.ts';
+ import { liveGoalWorkItemClause } from '../goals/goalWork.ts';
+ import { laneFitFailure } from '../research/gate.ts';
+ import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing } from '../sources/discover.ts';
+-import { httpCompleter, laneConfig, servedRoute, type Completer, type CompletionMetadata, type LaneConfig } from '../cheap/lane.ts';
++import { httpCompleter, laneConfig, servedRoute, type Completer, type CompletionMetadata, type OpenAiRequestObservation, type LaneConfig } from '../cheap/lane.ts';
+ import { concreteReportedModel } from '../cheap/reportedModel.ts';
+ import { answeredBy, isRunpodSlot, runpodBreakerOpen, runpodCallWindow, runpodPaused } from '../cheap/runpod.ts';
+ import type { SourceFetch } from '../sources/fetchForWorker.ts';
+@@ -1036,6 +1036,11 @@ type StandingCompletionAttempt = {
+   phase: StandingResearchPhase;
+   askAttempt: number;
+   result: 'empty' | 'nonempty' | 'thrown';
++  requestedFormat: 'plain' | 'json_preferred' | 'json_strict';
++  elapsedMs: number; // through adapter return or throw; excludes claim parsing and submission
++  // Omitted if this adapter did not report client fetches or the trace was invalid.
++  openAiRequests?: OpenAiRequestObservation[];
++  openAiTraceIncomplete?: true;
+   metadata?: CompletionMetadata;
+ };
+ const MAX_STANDING_COMPLETION_TRACE = 12;
+@@ -1076,10 +1081,20 @@ export async function ask(
+     const record = phase && options.onStandingAttempt;
+     let metadata: CompletionMetadata | undefined;
+     let callbacks = 0;
++    const askStarted = performance.now();
++    const requestedFormat = strictJson ? 'json_strict' : options.json ? 'json_preferred' : 'plain';
++    const openAiRequests: OpenAiRequestObservation[] = [];
++    let openAiTraceIncomplete = false;
+     const observe = (result: StandingCompletionAttempt['result']) => {
+       if (record && phase) {
+         try {
+-          record({ phase, askAttempt: attempt + 1, result, ...(metadata ? { metadata } : {}) });
++          record({
++            phase, askAttempt: attempt + 1, result, requestedFormat,
++            elapsedMs: Math.max(0, Math.round(performance.now() - askStarted)),
++            ...(openAiRequests.length && !openAiTraceIncomplete ? { openAiRequests } : {}),
++            ...(openAiTraceIncomplete ? { openAiTraceIncomplete: true as const } : {}),
++            ...(metadata ? { metadata } : {}),
++          });
+         } catch {
+           // Telemetry must not change the answer, retry, or authority decision.
+         }
+@@ -1089,7 +1104,23 @@ export async function ask(
+       text = await completer({ ...config, timeoutMs: 180_000 }, model, SYSTEM, asked, {
+         maxTokens: 8000, ...(options.json || strictJson ? { json: true } : {}),
+         ...(strictJson ? { strictJson: true } : {}),
+-        ...(record ? { onCompletionMetadata: (value: CompletionMetadata) => {
++        ...(record ? { onOpenAiRequest: (value: OpenAiRequestObservation) => {
++          // The current OpenAI-compatible adapter makes at most two client
++          // fetches per ask. Never infer zero or a complete count from a
++          // missing, invalid, or over-cap callback series.
++          if (!value || openAiRequests.length >= 2 ||
++              (value.responseFormat !== 'plain' && value.responseFormat !== 'json_object') ||
++              !Number.isSafeInteger(value.maxTokens) || value.maxTokens < 1 ||
++              (value.status !== null && (!Number.isSafeInteger(value.status) || value.status < 100 || value.status > 599)) ||
++              !Number.isSafeInteger(value.elapsedMs) || value.elapsedMs < 0) {
++            openAiTraceIncomplete = true;
++            return;
++          }
++          openAiRequests.push({
++            responseFormat: value.responseFormat, maxTokens: value.maxTokens,
++            status: value.status, elapsedMs: value.elapsedMs,
++          });
++        }, onCompletionMetadata: (value: CompletionMetadata) => {
+           // Multiple adapter callbacks cannot be attributed to one particular
+           // response. Leave metadata unknown rather than silently taking the last.
+           callbacks += 1;
+diff --git a/tests/freeLaneStandingCompletion.test.ts b/tests/freeLaneStandingCompletion.test.ts
+index 6ea28cf..e98123b 100644
+--- a/tests/freeLaneStandingCompletion.test.ts
++++ b/tests/freeLaneStandingCompletion.test.ts
+@@ -11,6 +11,7 @@ describe('standing completion facts (controlled transport; no provider)', () =>
+     const source = 'S1.1 The dated announcement is open. S2.3 An independent source confirms the date.';
+     const original = `Brief and full claim schema. ${source.repeat(245)}`;
+     const expected = { claims: [{ source: 1, sentences: [1], evidence_lane: 'demand_signal' }] };
++    const observed: unknown[] = [];
+     const sent: { max_tokens: number; response_format?: unknown; messages: { content: string }[] }[] = [];
+     vi.stubEnv('BRAIN_CHEAP_LLM_WINDOW_TOKENS', '8000');
+     vi.stubGlobal('fetch', async (_url: string, request: RequestInit) => {
+@@ -24,7 +25,7 @@ describe('standing completion facts (controlled transport; no provider)', () =>
+     try {
+       const result = await ask(httpCompleter, config, model, original, undefined, {
+         standingResearchPhase: phase,
+-        onStandingAttempt: () => undefined,
++        onStandingAttempt: (v) => observed.push(v),
+       });
+       expect(result).toEqual(status === 200 ? expected : null);
+       expect(sent).toHaveLength(2);
+@@ -32,12 +33,52 @@ describe('standing completion facts (controlled transport; no provider)', () =>
+       expect(sent[0]?.response_format).toBeUndefined();
+       expect(sent[1]?.response_format).toEqual({ type: 'json_object' });
+       expect(sent[1]?.messages[1]?.content).toContain(original);
++      expect(observed).toMatchObject([
++        { requestedFormat: 'plain', result: 'empty', elapsedMs: expect.any(Number),
++          openAiRequests: [{ responseFormat: 'plain', status: 200, maxTokens: 8000, elapsedMs: expect.any(Number) }] },
++        { requestedFormat: 'json_strict', result: status === 200 ? 'nonempty' : 'thrown', elapsedMs: expect.any(Number),
++          openAiRequests: [{ responseFormat: 'json_object', status, maxTokens: 8000, elapsedMs: expect.any(Number) }] },
++      ]);
+     } finally {
+       vi.unstubAllGlobals();
+       vi.unstubAllEnvs();
+     }
+   });
+ 
++  it.each([400, 422])('records ordinary JSON-format fallback as two client fetches in one logical attempt (%i)', async (status) => {
++    const observed: unknown[] = [];
++    let requests = 0;
++    vi.stubGlobal('fetch', async () => ++requests === 1
++      ? new Response(null, { status })
++      : Response.json({ choices: [{ message: { content: '{"claims":[]}' }, finish_reason: 'stop' }] }));
++    try {
++      expect(await ask(httpCompleter, config, model, 'controlled', undefined, {
++        json: true, standingResearchPhase: phase, onStandingAttempt: (v) => observed.push(v),
++      })).toEqual({ claims: [] });
++      expect(requests).toBe(2);
++      expect(observed).toMatchObject([{ askAttempt: 1, requestedFormat: 'json_preferred', elapsedMs: expect.any(Number),
++        openAiRequests: [
++          { responseFormat: 'json_object', status, maxTokens: expect.any(Number), elapsedMs: expect.any(Number) },
++          { responseFormat: 'plain', status: 200, maxTokens: expect.any(Number), elapsedMs: expect.any(Number) },
++        ] }]);
++    } finally {
++      vi.unstubAllGlobals();
++    }
++  });
++
++  it('keeps malformed or over-cap request telemetry unknown without changing an answer', async () => {
++    const observed: unknown[] = [];
++    const transport: Completer = async (_c, _m, _s, _p, opts) => {
++      for (let i = 0; i < 3; i++) opts?.onOpenAiRequest?.({ responseFormat: 'plain', maxTokens: 8000, status: 200, elapsedMs: 0 });
++      return '{"ok":true}';
++    };
++    expect(await ask(transport, config, model, 'controlled', undefined, {
++      standingResearchPhase: phase, onStandingAttempt: (v) => observed.push(v),
++    })).toEqual({ ok: true });
++    expect(observed).toMatchObject([{ requestedFormat: 'plain', openAiTraceIncomplete: true }]);
++    expect(observed[0]).not.toHaveProperty('openAiRequests');
++  });
++
+   it('retains separate metadata for empty then valid, with exactly the old two attempts', async () => {
+     const seen: unknown[] = []; const failures: string[] = []; let calls = 0;
+     const transport: Completer = async (_c, _m, _s, _p, opts) => {
+@@ -53,8 +94,8 @@ describe('standing completion facts (controlled transport; no provider)', () =>
+     expect(calls).toBe(2);
+     expect(failures).toEqual(['no JSON in a 0-character reply: empty']);
+     expect(seen).toEqual([
+-      { phase, askAttempt: 1, result: 'empty', metadata: { maxTokens: 1500, finishReason: 'length', completionTokens: 1500 } },
+-      { phase, askAttempt: 2, result: 'nonempty', metadata: { maxTokens: 1500, finishReason: 'stop', completionTokens: 12 } },
++      { phase, askAttempt: 1, result: 'empty', requestedFormat: 'plain', elapsedMs: expect.any(Number), metadata: { maxTokens: 1500, finishReason: 'length', completionTokens: 1500 } },
++      { phase, askAttempt: 2, result: 'nonempty', requestedFormat: 'plain', elapsedMs: expect.any(Number), metadata: { maxTokens: 1500, finishReason: 'stop', completionTokens: 12 } },
+     ]);
+   });
+ 
+@@ -109,12 +150,13 @@ describe('standing completion facts (controlled transport; no provider)', () =>
+     const failure = classifyItemFailure({ ok: false, why, workType: 'RESEARCH_FRAGMENT', touched: false, webSearchRefusing: false, searchStarved: false });
+     expect(failure.providerFailure).toBe(false);
+     expect(refundsFailure({ ...failure, strikes: 1, releasesSoFar: refundedReleasesSoFar({ leaseGeneration: 9, attemptNumber: 2 }) })).toBe(false);
+-    expect(seen).toEqual([{ phase, askAttempt: 1, result: 'empty' }, { phase, askAttempt: 2, result: 'empty' }]);
++    expect(seen).toEqual([{ phase, askAttempt: 1, result: 'empty', requestedFormat: 'plain', elapsedMs: expect.any(Number) }, { phase, askAttempt: 2, result: 'empty', requestedFormat: 'plain', elapsedMs: expect.any(Number) }]);
+   });
+ 
+   it('ordinary requests receive no metadata callback and diagnostic failures do not change answers', async () => {
+     const transport: Completer = async (_c, _m, _s, _p, opts) => {
+       expect(opts?.onCompletionMetadata).toBeUndefined();
++      expect(opts?.onOpenAiRequest).toBeUndefined();
+       return '{"ok":true}';
+     };
+     expect(await ask(transport, config, model, 'controlled', undefined, { onStandingAttempt: () => { throw new Error('not used'); } })).toEqual({ ok: true });
