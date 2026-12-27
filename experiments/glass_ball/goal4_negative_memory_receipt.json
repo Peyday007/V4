@@ -1,0 +1,332 @@
+{
+  "source": "V5 run 51680324762 artifact 17809315724; V4 extraction record, not V5 negative-memory history",
+  "calls_sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+  "cohorts": [
+    {
+      "business": {
+        "business": "Certified Compliance Consultant (environmental compliance verification services)",
+        "customer": "Small Manufacturing Firm Owner",
+        "job": "One comparable transaction: verification and sign‑off of a new EPA hazardous‑waste permit package for a metal‑fabrication plant – 20 billable consulting hours at the blended rate of $156 / hr (source fafe9e54ed4), yielding $3,120 revenue. The consultant delivers the signed compliance dossier, assumes liability for accuracy, and invoices the client.",
+        "reached_by": "Revenue = 20 hrs × $156 / hr = $3,120 (blended hourly fee).",
+        "biggest_doubt": "The actual number of hours required to complete a full EPA permit verification can vary widely; without a reliable benchmark for effort per project, profitability may be over‑ or under‑estimated."
+      },
+      "needs": [
+        "Find the transaction-specific insurance_annual (annual small‑business liability insurance premium (allocated monthly to the project)) for One comparable transaction: verification and sign‑off of a new"
+      ],
+      "rows": [
+        {
+          "line": 2,
+          "url": "https://www.freightwaves.com/news/from-trucks-to-trade-compliance-logistics-firms-make-strategic-buys",
+          "body_sha256": "00c6a0c05d16b21f9083928afe488f092134cb27f768031a0341bba8318cb433",
+          "body_chars": 4932,
+          "findings": [],
+          "seconds": 6.25,
+          "prompt_tokens": 1617
+        },
+        {
+          "line": 4,
+          "url": "https://www.businessnewsdaily.com/15985-small-business-hr-compliance.html",
+          "body_sha256": "e31740bc57030ac449c3518c6d2f2392a65b6005d1902ef7ac640588b77db6e2",
+          "body_chars": 18104,
+          "findings": [],
+          "seconds": 6.42,
+          "prompt_tokens": 4174
+        },
+        {
+          "line": 32,
+          "url": "https://www.freightwaves.com/news/trucking-alliances-safety-agenda-3-broad-regulatory-changes-on-english-elds-and-insurance",
+          "body_sha256": "ced122203f1ebbe66130bfb74ce5a2221f34a9387a698a485d1d41e286e6d6e2",
+          "body_chars": 6350,
+          "findings": [
+            {
+              "what": "annual small‑business liability insurance premium (minimum requirement)",
+              "quote": "The minimum insurance requirement for a carrier is…$750,000.",
+              "low": 750000,
+              "high": 750000,
+              "unit": "USD per year",
+              "scope": "U.S. trucking carriers, current federal minimum",
+              "basis": "observed",
+              "supports": "obligations"
+            },
+            {
+              "what": "recommended annual liability insurance minimum",
+              "quote": "The recommended course of action by the Trucking Alliance is to “adjust the minimum financial responsibility requirement to $2.9 million.”",
+              "low": 2900000,
+              "high": 2900000,
+              "unit": "USD per year",
+              "scope": "U.S. trucking carriers, proposed federal minimum",
+              "basis": "estimate",
+              "supports": "obligations"
+            }
+          ],
+          "seconds": 18.89,
+          "prompt_tokens": 2056
+        }
+      ]
+    },
+    {
+      "business": {
+        "business": "Certified mold‑remediation service that contracts licensed technicians to contain, remove, dispose of, and seal mold‑infested interior walls for property managers handling water‑damage insurance claims.",
+        "customer": "property managers and landlords filing insurance claims for water‑damage remediation",
+        "job": "remediation of a 500 sq ft interior wall (containment, removal, disposal, and sealing)",
+        "reached_by": "online lead generation (home‑service directories, Google ads) and referrals from insurance adjusters",
+        "biggest_doubt": "state‑specific licensing and permit fees that can vary widely and may add significant cost"
+      },
+      "needs": [
+        "Find actual price_per_sqft paid by property managers. Do not substitute a homeowner retail price. Transaction: remediation of a 500 sq ft interior wall (containment, removal, disposal, and sealing)."
+      ],
+      "rows": [
+        {
+          "line": 5,
+          "url": "https://www.pctonline.com/article/stucco-remediation-mold-and-termites/",
+          "body_sha256": "905c55a3d30aabaf5e882c4f1771d3572566e8408c14e44e765a17f74a607fb4",
+          "body_chars": 5597,
+          "findings": [],
+          "seconds": 5.95,
+          "prompt_tokens": 1803
+        },
+        {
+          "line": 7,
+          "url": "https://www.buildium.com/blog/best-advice-property-managers/",
+          "body_sha256": "baf6194668aeeda4f883dae04e94eb71107b8d1009194857dfd4c5b8b04fd2fb",
+          "body_chars": 2104,
+          "findings": [],
+          "seconds": 6.0,
+          "prompt_tokens": 1163
+        },
+        {
+          "line": 26,
+          "url": "https://www.fixr.com/costs/mold-remediation",
+          "body_sha256": "fe6b433a78896759bf430c15a2a0211b644698949a0461f77e77c8984d616e66",
+          "body_chars": 22028,
+          "findings": [
+            {
+              "what": "price per square foot for mold remediation",
+              "quote": "The average cost of mold remediation per square foot is $10 to $30 .",
+              "low": 10,
+              "high": 30,
+              "unit": "per square foot",
+              "scope": "property managers (commercial) seeking remediation of interior mold, United States, as of August 2025",
+              "basis": "observed",
+              "supports": "economics"
+            }
+          ],
+          "seconds": 13.7,
+          "prompt_tokens": 5461
+        }
+      ]
+    },
+    {
+      "business": {
+        "business": "Install decorative concrete paver walkways for residential developers and HOA landscaping committees.",
+        "customer": "Homebuilders or HOA landscaping committees that order a standard 200 sq ft (10 ft × 20 ft) walkway.",
+        "job": "Installation of a 200 sq ft decorative paver walkway, including excavation, base preparation, and paver laying.",
+        "reached_by": "Direct outreach to project managers and HOA board members via portfolio‑driven proposals and site‑visit estimates.",
+        "biggest_doubt": "An experienced installer would first question the variability of paver material pricing and the impact of weather delays on crew productivity."
+      },
+      "needs": [
+        "Find actual installed_cost_per_sf paid by Homebuilders. Do not substitute a homeowner retail price. Transaction: Installation of a 200 sq ft decorative paver walkway, including excavation, base prepar"
+      ],
+      "rows": [
+        {
+          "line": 52,
+          "url": "https://www.thisoldhouse.com/pathways-sidewalks/brick-pavers-for-walkways",
+          "body_sha256": "eb0165fdef679091c882643c2a634188c40667adb5237391367f8c0c6d56e733",
+          "body_chars": 1306,
+          "findings": [],
+          "seconds": 2.32,
+          "prompt_tokens": 1015
+        },
+        {
+          "line": 53,
+          "url": "https://www.thisoldhouse.com/sidewalks/repairing-a-paver-walkway-generation-next",
+          "body_sha256": "6e34cf83df19f7684a8a773cad9e19e396b49c77ae212314284a9ed860cb1fcc",
+          "body_chars": 6154,
+          "findings": [],
+          "seconds": 2.8,
+          "prompt_tokens": 1972
+        },
+        {
+          "line": 54,
+          "url": "https://www.thisoldhouse.com/sidewalks/how-to-lay-a-brick-paver-walkway",
+          "body_sha256": "4585ff1cc6a6457228d2cf4591da999a6d70a6b8c1e403a1b6b2dee7892ca84b",
+          "body_chars": 3503,
+          "findings": [
+            {
+              "what": "installed cost per square foot",
+              "quote": "About $5 to $10 per square foot",
+              "low": 5,
+              "high": 10,
+              "unit": "$ per sf",
+              "scope": "general residential walkway installation",
+              "basis": "observed",
+              "supports": "economics"
+            }
+          ],
+          "seconds": 5.78,
+          "prompt_tokens": 1545
+        }
+      ]
+    },
+    {
+      "business": {
+        "business": "Bathtub refinishing service for landlords and property managers, applying a spray‑on coating to restore standard acrylic bathtubs to like‑new condition.",
+        "customer": "Property managers of multi‑unit apartment buildings who need to refurbish aging bathtubs across individual rental units.",
+        "job": "Refinishing one standard bathtub (approximately 60 in × 30 in) in a single rental unit, including surface preparation, sanding, coating application, and curing.",
+        "reached_by": "Direct outreach through property‑management software vendor listings and local landlord‑association newsletters, offering a free on‑site inspection and written quote.",
+        "biggest_doubt": "Actual labor hours required per bathtub when accounting for prep, sanding, coating, and cure time."
+      },
+      "needs": [
+        "Find actual revenue paid by Property managers multi unit. Match the buyer and unit, not a supplier bill. Transaction: Refinishing one standard bathtub (approximately 60 in × 30 in) in a single rental "
+      ],
+      "rows": [
+        {
+          "line": 105,
+          "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "body_sha256": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+          "body_chars": 14308,
+          "findings": [],
+          "seconds": 4.49,
+          "prompt_tokens": 3511
+        },
+        {
+          "line": 106,
+          "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "body_sha256": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+          "body_chars": 14308,
+          "findings": [],
+          "seconds": 3.87,
+          "prompt_tokens": 3513
+        },
+        {
+          "line": 108,
+          "url": "https://www.fixr.com/costs/bathtub-refinishing",
+          "body_sha256": "c6ea414edfbc49bd247093f82accb1a2cd24ecc19991131ccdaa9f49e908c7f8",
+          "body_chars": 12452,
+          "findings": [
+            {
+              "what": "Revenue paid by property managers for refinishing one standard bathtub",
+              "quote": "Bathtub refinishing costs $350 to $650 , with an average cost of $480.",
+              "low": 350,
+              "high": 650,
+              "unit": "USD per bathtub",
+              "scope": "general market, applies to property managers and other buyers of bathtub refinishing services",
+              "basis": "observed",
+              "supports": "economics"
+            }
+          ],
+          "seconds": 9.66,
+          "prompt_tokens": 3317
+        }
+      ]
+    },
+    {
+      "business": {
+        "business": "Underground drywell installation for HOAs, property managers, and new‑construction developers, performed by a licensed excavation crew owned by an independent U.S. operator.",
+        "customer": "HOA management companies that contract drainage improvements for residential subdivisions.",
+        "job": "Installation of one standard 4‑ft‑diameter × 6‑ft‑deep drywell (excavation, gravel fill, geotextile, backfill, and site cleanup).",
+        "reached_by": "Direct bid proposals and follow‑up calls to HOA management firms, supplemented by local trade‑show presence and targeted online advertising on property‑management forums.",
+        "biggest_doubt": "Variable soil conditions that can prevent proper drywell placement, leading to job delays or cancellations."
+      },
+      "needs": [
+        "Published market price (revenue) for a standard drywell installed for an HOA.",
+        "Concrete material cost input for the job.",
+        "Permit cost that may apply to HOA projects.",
+        "More precise equipment cost per hour for the excavation.",
+        "Empirical person‑hour figure to replace the current assumption.",
+        "Accurate measurement of total person‑hours required for excavation and installation of a 4‑ft × 6‑ft drywell."
+      ],
+      "rows": [
+        {
+          "line": 345,
+          "url": "https://www.constructconnect.com/construction-economic-news/u.s.-residential-building-permits-take-a-nasty-turn",
+          "body_sha256": "538b6cbd6d870f3516ede81cd24d47f047352b9d8d10f5ec14204c6cbb87d359",
+          "body_chars": 6251,
+          "findings": [],
+          "seconds": 2.85,
+          "prompt_tokens": 2222
+        },
+        {
+          "line": 347,
+          "url": "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+          "body_sha256": "7a59c2a556549a8c9cd050c788015437d207bf2794d02693a9ccf335c0e31aaa",
+          "body_chars": 10157,
+          "findings": [
+            {
+              "what": "mini excavator daily rental cost",
+              "quote": "Daily: $225–$575",
+              "low": 225,
+              "high": 575,
+              "unit": "per day",
+              "scope": "U.S. mini excavator rentals as of December 2022",
+              "basis": "observed",
+              "supports": "economics"
+            }
+          ],
+          "seconds": 7.34,
+          "prompt_tokens": 3436
+        },
+        {
+          "line": 349,
+          "url": "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+          "body_sha256": "7a59c2a556549a8c9cd050c788015437d207bf2794d02693a9ccf335c0e31aaa",
+          "body_chars": 10157,
+          "findings": [],
+          "seconds": 3.19,
+          "prompt_tokens": 3498
+        },
+        {
+          "line": 351,
+          "url": "https://www.lawnandlandscape.com/article/know-your-labor-hour-variance-feb-2023/",
+          "body_sha256": "60d9b892a332b07105ff453869ee34d164f762a359911b7f4927b482f87271b7",
+          "body_chars": 5285,
+          "findings": [
+            {
+              "what": "labor hour variance range observed in 2021",
+              "quote": "Most of our jobs and crews were reporting between 120 to 130% of our estimated hours, meaning we were using 20-30% more hours and money than we had estimated.",
+              "low": 1.2,
+              "high": 1.3,
+              "unit": null,
+              "scope": "K&D Landscaping jobs in 2021",
+              "basis": "observed",
+              "supports": "labor"
+            },
+            {
+              "what": "company labor hour variance target for 2023",
+              "quote": "this year, our team is shooting for a company wide 95% or better.",
+              "low": 0.95,
+              "high": 0.95,
+              "unit": null,
+              "scope": "K&D Landscaping 2023",
+              "basis": "projection",
+              "supports": "labor"
+            },
+            {
+              "what": "gross profit increase from 2021 to 2022",
+              "quote": "From 2021 to 2022, we went from 40% gross profit, up to 50%.",
+              "low": 0.4,
+              "high": 0.5,
+              "unit": null,
+              "scope": "K&D Landscaping 2021‑2022",
+              "basis": "observed",
+              "supports": "economics"
+            },
+            {
+              "what": "revenue increase percentage in 2022 despite same employee count",
+              "quote": "we ended 2022 with the same number of employees as 2021 but increased our revenue by 24%.",
+              "low": 0.24,
+              "high": 0.24,
+              "unit": null,
+              "scope": "K&D Landscaping 2022",
+              "basis": "observed",
+              "supports": "economics"
+            }
+          ],
+          "seconds": 17.96,
+          "prompt_tokens": 1936
+        }
+      ]
+    }
+  ],
+  "timing": "Historical times between calls and V5 memory state unavailable. TTL, scope change, ordering, and replay responses are controlled, not live."
+}

@@ -1,0 +1,120 @@
+{
+  "mode": "green",
+  "discoverBlob": "1b8ff38afe39705e767d1087daba4bc19332c59f",
+  "workerBlob": "9d1d798882cb9dcf67b2d74217b5812abac20d27",
+  "receiptSha256": "9025ac871b680bf0b337b2b5986a045db9694924dc07237991ba2ac16e412c4b",
+  "cohorts": 5,
+  "controlledFreshSuppressed": 10,
+  "controlledAgedSuppressed": 5,
+  "recordedPositiveLineReachable": 6,
+  "changedScopeSuppressed": 0,
+  "results": [
+    {
+      "lines": [
+        2,
+        4,
+        32
+      ],
+      "agedUrl": "https://www.freightwaves.com/news/from-trucks-to-trade-compliance-logistics-firms-make-strategic-buys",
+      "newerUrl": "https://www.businessnewsdaily.com/15985-small-business-hr-compliance.html",
+      "mixedOutputSameBody": false,
+      "freshSuppressed": 2,
+      "agedSuppressed": 1,
+      "available": [
+        "https://www.freightwaves.com/news/from-trucks-to-trade-compliance-logistics-firms-make-strategic-buys",
+        "https://www.freightwaves.com/news/trucking-alliances-safety-agenda-3-broad-regulatory-changes-on-english-elds-and-insurance"
+      ],
+      "positiveAvailable": [
+        32
+      ],
+      "changedScopeSuppressed": false,
+      "sameScopeRepairSuppressed": true
+    },
+    {
+      "lines": [
+        5,
+        7,
+        26
+      ],
+      "agedUrl": "https://www.pctonline.com/article/stucco-remediation-mold-and-termites/",
+      "newerUrl": "https://www.buildium.com/blog/best-advice-property-managers/",
+      "mixedOutputSameBody": false,
+      "freshSuppressed": 2,
+      "agedSuppressed": 1,
+      "available": [
+        "https://www.pctonline.com/article/stucco-remediation-mold-and-termites/",
+        "https://www.fixr.com/costs/mold-remediation"
+      ],
+      "positiveAvailable": [
+        26
+      ],
+      "changedScopeSuppressed": false,
+      "sameScopeRepairSuppressed": true
+    },
+    {
+      "lines": [
+        52,
+        53,
+        54
+      ],
+      "agedUrl": "https://www.thisoldhouse.com/pathways-sidewalks/brick-pavers-for-walkways",
+      "newerUrl": "https://www.thisoldhouse.com/sidewalks/repairing-a-paver-walkway-generation-next",
+      "mixedOutputSameBody": false,
+      "freshSuppressed": 2,
+      "agedSuppressed": 1,
+      "available": [
+        "https://www.thisoldhouse.com/pathways-sidewalks/brick-pavers-for-walkways",
+        "https://www.thisoldhouse.com/sidewalks/how-to-lay-a-brick-paver-walkway"
+      ],
+      "positiveAvailable": [
+        54
+      ],
+      "changedScopeSuppressed": false,
+      "sameScopeRepairSuppressed": true
+    },
+    {
+      "lines": [
+        105,
+        106,
+        108
+      ],
+      "agedUrl": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+      "newerUrl": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+      "mixedOutputSameBody": false,
+      "freshSuppressed": 2,
+      "agedSuppressed": 1,
+      "available": [
+        "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+        "https://www.fixr.com/costs/bathtub-refinishing"
+      ],
+      "positiveAvailable": [
+        108
+      ],
+      "changedScopeSuppressed": false,
+      "sameScopeRepairSuppressed": true
+    },
+    {
+      "lines": [
+        345,
+        347,
+        349,
+        351
+      ],
+      "agedUrl": "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+      "newerUrl": "https://www.constructconnect.com/construction-economic-news/u.s.-residential-building-permits-take-a-nasty-turn",
+      "mixedOutputSameBody": true,
+      "freshSuppressed": 2,
+      "agedSuppressed": 1,
+      "available": [
+        "https://www.bigrentz.com/blog/mini-excavator-rental-cost",
+        "https://www.lawnandlandscape.com/article/know-your-labor-hour-variance-feb-2023/"
+      ],
+      "positiveAvailable": [
+        347,
+        351
+      ],
+      "changedScopeSuppressed": false,
+      "sameScopeRepairSuppressed": true
+    }
+  ]
+}

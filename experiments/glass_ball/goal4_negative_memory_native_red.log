@@ -1,0 +1,124 @@
+
+ RUN  v2.1.9 /workspace/scratch/a7b973be068c/g4-negative-memory/unit
+
+ ❯ tests/freeLaneNegativeMemory.test.ts (5 tests | 5 failed) 15ms
+   × no-answer source memory: freshness and exact evidence scope > does not extend a previous URL by recording another URL 10ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+   × no-answer source memory: freshness and exact evidence scope > refreshes a URL only when that same URL is observed again 1ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+   × no-answer source memory: freshness and exact evidence scope > retains ordinary short-repeat avoidance and does not expose mutable stored state 2ms
+     → expected [] to deeply equal [ …(2) ]
+   × no-answer source memory: freshness and exact evidence scope > keeps questions differing after 600 characters separate 1ms
+     → expected 1 to be +0 // Object.is equality
+   × no-answer source memory: freshness and exact evidence scope > does not suppress a source across different evidence scopes 1ms
+     → expected 1 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/freeLaneNegativeMemory.test.ts > no-answer source memory: freshness and exact evidence scope > does not extend a previous URL by recording another URL
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  Array [
++   "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+    "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+  ]
+
+ ❯ tests/freeLaneNegativeMemory.test.ts:22:62
+     20|     rememberReadWithoutAnswer(question, [a], 100);
+     21|     rememberReadWithoutAnswer(question, [b], 100 + hours - 1);
+     22|     expect([...readWithoutAnswerFor(question, 100 + hours)]).toEqual([…
+       |                                                              ^
+     23|     expect(readWithoutAnswerFor(question, 100 + hours).has(candidate))…
+     24|     expect([...readWithoutAnswerFor(question, 100 + 2 * hours)]).toEqu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/freeLaneNegativeMemory.test.ts > no-answer source memory: freshness and exact evidence scope > refreshes a URL only when that same URL is observed again
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  Array [
+    "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
++   "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+  ]
+
+ ❯ tests/freeLaneNegativeMemory.test.ts:29:62
+     27|     rememberReadWithoutAnswer(question, [a, b], 100);
+     28|     rememberReadWithoutAnswer(question, [a], 100 + hours - 1);
+     29|     expect([...readWithoutAnswerFor(question, 100 + hours)]).toEqual([…
+       |                                                              ^
+     30|   });
+     31|   it('retains ordinary short-repeat avoidance and does not expose muta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/freeLaneNegativeMemory.test.ts > no-answer source memory: freshness and exact evidence scope > retains ordinary short-repeat avoidance and does not expose mutable stored state
+AssertionError: expected [] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+- Array [
+-   "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+-   "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+- ]
++ Array []
+
+ ❯ tests/freeLaneNegativeMemory.test.ts:36:54
+     34|     expect([...seen]).toEqual([a, b]);
+     35|     (seen as Set<string>).clear();
+     36|     expect([...readWithoutAnswerFor(question, 102)]).toEqual([a, b]);
+       |                                                      ^
+     37|     resetSearchState();
+     38|     expect(readWithoutAnswerFor(question, 103).size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/freeLaneNegativeMemory.test.ts > no-answer source memory: freshness and exact evidence scope > keeps questions differing after 600 characters separate
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/freeLaneNegativeMemory.test.ts:43:72
+     41|     const prefix = question + ' source detail'.repeat(60);
+     42|     rememberReadWithoutAnswer(prefix+' buyer paid', [a], 100);
+     43|     expect(readWithoutAnswerFor(prefix+' supplier invoice', 101).size)…
+       |                                                                        ^
+     44|   });
+     45|   it('does not suppress a source across different evidence scopes', ()…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/freeLaneNegativeMemory.test.ts > no-answer source memory: freshness and exact evidence scope > does not suppress a source across different evidence scopes
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/freeLaneNegativeMemory.test.ts:50:61
+     48|     rememberReadWithoutAnswer(question, [a], 100, scope);
+     49|     expect(readWithoutAnswerFor(question, 101, scope).has(a)).toBe(tru…
+     50|     expect(readWithoutAnswerFor(question, 101, other).size).toBe(0);
+       |                                                             ^
+     51|     expect(readWithoutAnswerFor(question, 101).size).toBe(0);
+     52|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  09:15:58
+   Duration  1.08s (transform 450ms, setup 0ms, collect 374ms, tests 15ms, environment 0ms, prepare 255ms)
+
