@@ -1,0 +1,82 @@
+{
+  "actual_receipts_authenticated": false,
+  "execution_authorized": false,
+  "fixture_only": true,
+  "limitation": "Same exact parent full review plus competent manual indexed owner-task key repair vs current full review and key extraction. Exact controlled route/coverage and local CPU/elapsed timing only; baseline does not recreate every new context field. Unique source prerequisites are equal; no demonstrated human research time, real outcomes or superiority.",
+  "parent_blob": "6a0e17d87bef179ff47a07fa55a2fbea95bb6d76",
+  "repeats": 3,
+  "results": [
+    {
+      "conditional_exists": false,
+      "exact_key_parity": true,
+      "expected_owner_keys": 9,
+      "fixture": 1,
+      "median_cpu_ns": {
+        "parent_plus_index": 3114717,
+        "workbench": 2238170
+      },
+      "median_elapsed_ns": {
+        "parent_plus_index": 3115606,
+        "workbench": 2239311
+      },
+      "parent_unassisted_owner_keys": 0,
+      "route": "RECONCILE_RECORD_ALLOCATION_RECEIPT_SCOPE",
+      "unique_source_prerequisites": 2,
+      "workbench_owner_keys": 9
+    },
+    {
+      "conditional_exists": true,
+      "exact_key_parity": true,
+      "expected_owner_keys": 4,
+      "fixture": 2,
+      "median_cpu_ns": {
+        "parent_plus_index": 3045663,
+        "workbench": 4704021
+      },
+      "median_elapsed_ns": {
+        "parent_plus_index": 3046330,
+        "workbench": 4705430
+      },
+      "parent_unassisted_owner_keys": 0,
+      "route": "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED",
+      "unique_source_prerequisites": 2,
+      "workbench_owner_keys": 4
+    },
+    {
+      "conditional_exists": true,
+      "exact_key_parity": true,
+      "expected_owner_keys": 2,
+      "fixture": 3,
+      "median_cpu_ns": {
+        "parent_plus_index": 2881222,
+        "workbench": 3075019
+      },
+      "median_elapsed_ns": {
+        "parent_plus_index": 2880253,
+        "workbench": 3076275
+      },
+      "parent_unassisted_owner_keys": 0,
+      "route": "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED",
+      "unique_source_prerequisites": 1,
+      "workbench_owner_keys": 2
+    },
+    {
+      "conditional_exists": false,
+      "exact_key_parity": true,
+      "expected_owner_keys": 3,
+      "fixture": 4,
+      "median_cpu_ns": {
+        "parent_plus_index": 2191999,
+        "workbench": 2759097
+      },
+      "median_elapsed_ns": {
+        "parent_plus_index": 2193568,
+        "workbench": 2759914
+      },
+      "parent_unassisted_owner_keys": 0,
+      "route": "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS",
+      "unique_source_prerequisites": 1,
+      "workbench_owner_keys": 3
+    }
+  ]
+}
