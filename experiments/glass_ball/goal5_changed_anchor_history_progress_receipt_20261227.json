@@ -1,0 +1,62 @@
+{
+  "actual_superiority_proven": false,
+  "aggregate": {
+    "competent_manual_queries": 4,
+    "new_distinct_queries": 4,
+    "original_rounds_retained": 8,
+    "parent_whole_progression_rejections": 4,
+    "revised_whole_progression_rejections": 0
+  },
+  "cases": [
+    {
+      "automatic_distinct_queries": 1,
+      "exact_trace_match": true,
+      "fixture": "fixture_asset_subscription",
+      "manual_distinct_queries": 1,
+      "prior_empty_unknown": true,
+      "retained_originals": 2
+    },
+    {
+      "automatic_distinct_queries": 1,
+      "exact_trace_match": true,
+      "fixture": "fixture_service_coordination",
+      "manual_distinct_queries": 1,
+      "prior_empty_unknown": true,
+      "retained_originals": 2
+    },
+    {
+      "automatic_distinct_queries": 1,
+      "exact_trace_match": true,
+      "fixture": "fixture_usage_licensing",
+      "manual_distinct_queries": 1,
+      "prior_empty_unknown": true,
+      "retained_originals": 2
+    },
+    {
+      "automatic_distinct_queries": 1,
+      "exact_trace_match": true,
+      "fixture": "fixture_recurring_replenishment",
+      "manual_distinct_queries": 1,
+      "prior_empty_unknown": true,
+      "retained_originals": 2
+    }
+  ],
+  "controls": [
+    "reversed input order",
+    "latest changed query error not suppressed by old empty",
+    "same-time distinct variants retain ambiguity while new unrelated task proceeds",
+    "exact optional original record selection and stale dispatch fingerprint",
+    "no arbitrary selection for unchanged anchor",
+    "new success retained as review-only context",
+    "unexecuted query plan structural replay",
+    "CLI exact selection and snapshot parity"
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "independent_final_focused_tests_passed": 25,
+  "limitation": "Exact original as_of is caller-recorded chronology and may include copied anchors, not authenticated owner intent. Injected sources and review labels, no actual human-time, semantic accuracy or commercial outcome proof; competent manual trace parity.",
+  "origin": "INDEPENDENTLY_CHALLENGED_CONTROLLED_FIXTURES",
+  "parent": "845aaece657ffd3b400d52c07603f923c1bd0080",
+  "protocol": "goal5_changed_anchor_history_progress_benchmark_v1",
+  "source_context_authenticated": false
+}

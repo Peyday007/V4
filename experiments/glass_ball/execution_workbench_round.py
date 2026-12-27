@@ -134,7 +134,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
 
 
-def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),temporary_conflict_holds=(),temporary_empty_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),temporary_conflict_holds=(),temporary_empty_holds=(),temporary_anchor_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
              defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
@@ -288,11 +288,11 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         skip=[a for a in _covered_associations(merged,work,changed_urls=body_index[1] if body_index is not None else ())
               if (a["task_id"],a["alternative"]) not in anchored|rechecked]
         skip+= [a for a in explicit_skip if a not in skip]
-        # Invocation-local holds from exact previous failed/disputed/empty attempts.
+        # Invocation-local holds from exact previous failed/disputed/empty attempts or ambiguous anchors.
         # Keep separate from explicit owner deferrals; a later separately
         # authorized retry or changed evidence may re-open this association.
         held_keys=set()
-        for item,reason in [(x,"PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD") for x in temporary_query_holds]+[(x,"EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE") for x in temporary_conflict_holds]+[(x,"EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE") for x in temporary_empty_holds]:
+        for item,reason in [(x,"PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD") for x in temporary_query_holds]+[(x,"EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE") for x in temporary_conflict_holds]+[(x,"EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE") for x in temporary_empty_holds]+[(x,"AMBIGUOUS_ORIGINAL_LITERAL_ANCHOR_SELECTION_REQUIRED") for x in temporary_anchor_holds]:
             _fields(item,("task_id","alternative"))
             tid,alt=item["task_id"],item["alternative"]
             if (tid,alt) in held_keys or tid not in pending or alt not in (pending[tid]["alternatives"] or [None]):

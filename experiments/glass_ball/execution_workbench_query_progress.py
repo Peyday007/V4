@@ -11,6 +11,8 @@ from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
 from execution_workbench_cache import _retained_body_index
+from execution_workbench_queries import _check
+from execution_workbench import _fields
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
                  "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
@@ -93,14 +95,59 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
             if (t,a) not in uncertain]
 
 
+def _select_original_anchors(records,selections):
+    """Retain all changed literal originals; use recorded chronology only.
+
+    Caller-supplied research as_of is not authenticated owner intent. Legacy
+    rounds may contain copied anchors. Equal recorded times with distinct
+    latest variants are ambiguous; an exact supplied original can resolve
+    that association without a new external search. Unchanged anchors retain
+    their existing shape. No evidence or authority decision is made here.
+    """
+    selections=[] if selections is None else selections
+    if not isinstance(selections,list) or len(selections)>512:
+        raise ValueError("bounded exact original anchor selections required")
+    chosen={}
+    for item in selections:
+        _fields(item,("task_id","alternative","origin_round_fingerprint"))
+        t,a,f=item["task_id"],item["alternative"],item["origin_round_fingerprint"]
+        if not isinstance(t,str) or (a is not None and not isinstance(a,str)) or not isinstance(f,str) or (t,a) in chosen:
+            raise ValueError("unique exact original anchor selection required")
+        chosen[t,a]=f
+    anchors={};changes=[];ambiguous=set()
+    for key,rows in records.items():
+        variants={_fingerprint(r["anchor"]) for r in rows}
+        if len(variants)==1:
+            anchors[key]=rows[0]["anchor"];continue
+        rows=sorted(rows,key=lambda r:(_time(r["as_of"]),r["origin_round_fingerprint"]))
+        selected=[]
+        if key in chosen:
+            origin=chosen.pop(key)
+            selected=[r for r in rows if r["origin_round_fingerprint"]==origin]
+            if len(selected)!=1:raise ValueError("selected anchor must match an exact changed original association")
+            status="EXPLICIT_ORIGINAL_ANCHOR_SELECTED"
+        else:
+            latest=_time(rows[-1]["as_of"])
+            latest_rows=[r for r in rows if _time(r["as_of"])==latest]
+            if len({_fingerprint(r["anchor"]) for r in latest_rows})==1:
+                selected=latest_rows;status="LATEST_UNAMBIGUOUS_RECORDED_ANCHOR"
+            else:
+                ambiguous.add(key);status="AMBIGUOUS_EXPLICIT_ANCHOR_SELECTION_REQUIRED"
+        if selected:anchors[key]=selected[0]["anchor"]
+        changes.append(dict(task_id=key[0],alternative=key[1],selection_status=status,candidates=rows,
+            selected_origin_round_fingerprints=[r["origin_round_fingerprint"] for r in selected]))
+    if chosen:raise ValueError("selection must match a changed original literal anchor")
+    return anchors,changes,ambiguous
+
+
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None):
     return _prepare_query_progress(request,waves,prior_rounds,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)[0]
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections)[0]
 
 def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None):
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("explicit bounded query budget required")
     if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
@@ -110,19 +157,22 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
     bound,old,validated,_,_=_prepare_continuation(request,waves,prior_rounds,budgets,multi=True)
     plan=bound["continuation"];work=old["work"];merged=old["merged"]
     current_ids={t["task_id"] for t in work["tasks"]}
-    anchors={};explicit={};query_history=[]
+    records=defaultdict(list);explicit={};query_history=[]
     for r in prior_rounds:
         if {t["task_id"] for t in r["workbench"]["tasks"]}!=current_ids:
             raise ValueError("changed execution questions require explicit new scope mapping")
         qp=r["query_plan"]
         if qp is not None:
+            # Nonempty searched plans are already replay-validated by the
+            # original lead owner; empty unexecuted plans need exact replay too.
+            if r["search_result"] is None:_check(r["active_request"],qp)
             query_history.append(qp["query_plan_fingerprint"])
             for a in qp["anchors"]:
                 key=(a["task_id"],a["alternative"])
-                if key in anchors and anchors[key]!=a:
-                    raise ValueError("changed literal anchor requires explicit new selection")
-                anchors[key]=a
+                records[key].append(dict(anchor=a,origin_round_fingerprint=r["round_fingerprint"],
+                    query_plan_fingerprint=qp["query_plan_fingerprint"],as_of=r["active_request"]["as_of"]))
     if not query_history:raise ValueError("at least one exact prior query plan required")
+    anchors,changes,ambiguous=_select_original_anchors(records,anchor_selections)
     for row in plan["origin_deferrals"]:
         if not row["resumed"]:
             key=(row["task_id"],row["alternative"])
@@ -132,6 +182,9 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
         explicit_deferrals=list(explicit.values()),continuation=bound,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    if changes:
+        result["literal_anchor_changes"]=changes
+        result["literal_anchor_selection_limitation"]="Original as_of is caller-recorded chronology, not authenticated owner intent or source freshness. Exact original selections only."
     prepared=None
     pending_prior=[r for r in plan["leads"] if r["status"] not in _PROGRESS_CLEAR]
     # A known failed read awaiting an explicit retry must not force a
@@ -165,9 +218,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             temporary=[dict(task_id=t,alternative=a) for t,a in sorted(keys,key=lambda k:(k[0],str(k[1])))]
         conflict_holds=_spent_disputed_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],explicit)
         excluded=set(explicit)|covered|{(x["task_id"],x["alternative"]) for x in temporary+conflict_holds}
-        empty=_spent_empty_queries(work,anchors,prior_rounds,excluded)
+        anchor_keys=ambiguous-excluded
+        anchor_holds=[dict(task_id=t,alternative=a) for t,a in sorted(anchor_keys,key=lambda k:(k[0],str(k[1]))) if t in pending]
+        empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
-        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,**options)
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -181,16 +236,20 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_conflict_query_holds"]=conflict_holds
             if not preview["search_phrases"] and not temporary:
                 action="SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE";prepared=None
+        if anchor_holds:
+            result["temporary_ambiguous_anchor_query_holds"]=anchor_holds
+            if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
+                action="SELECT_EXACT_ORIGINAL_LITERAL_ANCHOR";prepared=None
         if empty:
             result["temporary_empty_query_holds"]=empty
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
                 action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty else options,
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
-                         max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,
+                         max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,
                          search_reader=None,source_reader=None,search_result=None,
                          search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                          source_capture_origin="CALLER_SUPPLIED_READER"):
@@ -201,7 +260,7 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
     """
     manifest,prepared,validated=_prepare_query_progress(request,waves,prior_rounds,
         max_queries=max_queries,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections)
     if manifest["progress_fingerprint"]!=expected_fingerprint:
         raise ValueError("stale or changed query progression preview")
     if prepared is None or manifest["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":
