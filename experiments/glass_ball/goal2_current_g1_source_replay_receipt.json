@@ -1,0 +1,129 @@
+{
+  "after": {
+    "actual": [
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+        "review_packets": 0,
+        "selected_plan": null
+      }
+    ],
+    "controlled_reachability": {
+      "actual_independent_review": false,
+      "controlled_packet_count": 1,
+      "controlled_qualified_count": 1,
+      "execution_authorized": false,
+      "selected_plan": null,
+      "whole_request_ready": true
+    },
+    "wrong_buyer_control": {
+      "actual_customer": "Facilities manager of mid\u2011size office buildings (\u22485,000\u201110,000\u202fsq\u202fft) without an in\u2011house HVAC maintenance team.",
+      "actual_dossier_sha256": "179730efd0f01e5514300abcdb02bcd501b653ac224c923602beb0e0cbe7012c",
+      "actual_dossier_verdict": "OPEN",
+      "actual_finding_id": "faa51b7cbc7",
+      "actual_finding_sha256": "be51c992656b8846ff90ddbafac25f1e1a56a0f4fc9f6dea727cbd2f60dd8dcf",
+      "actual_quote": "Minimum charge: $30.00 includes up to 4 filters.",
+      "controlled_dossier_sha256": "1ce8140ec7a0fa5e3b98c0f29c7c538debf7fca1627a864fe7191123951f2fbf",
+      "controlled_worst": 25,
+      "execution_authorized": false,
+      "packet_fingerprints": [],
+      "qualified": 0,
+      "review_packets": 0,
+      "selected_plan": null,
+      "wrong_buyer": true
+    }
+  },
+  "before": {
+    "actual": [
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+        "review_packets": 0,
+        "selected_plan": null
+      }
+    ],
+    "controlled_reachability": {
+      "actual_independent_review": false,
+      "controlled_packet_count": 1,
+      "controlled_qualified_count": 1,
+      "execution_authorized": false,
+      "selected_plan": null,
+      "whole_request_ready": true
+    },
+    "wrong_buyer_control": {
+      "actual_customer": "Facilities manager of mid\u2011size office buildings (\u22485,000\u201110,000\u202fsq\u202fft) without an in\u2011house HVAC maintenance team.",
+      "actual_dossier_sha256": "179730efd0f01e5514300abcdb02bcd501b653ac224c923602beb0e0cbe7012c",
+      "actual_dossier_verdict": "OPEN",
+      "actual_finding_id": "faa51b7cbc7",
+      "actual_finding_sha256": "be51c992656b8846ff90ddbafac25f1e1a56a0f4fc9f6dea727cbd2f60dd8dcf",
+      "actual_quote": "Minimum charge: $30.00 includes up to 4 filters.",
+      "controlled_dossier_sha256": "1ce8140ec7a0fa5e3b98c0f29c7c538debf7fca1627a864fe7191123951f2fbf",
+      "controlled_worst": 25,
+      "execution_authorized": false,
+      "packet_fingerprints": [
+        "133199f846cbba3a5ec00904ea495c124d2d0e46ff75eb948c3d0c6275cbf9a9"
+      ],
+      "qualified": 0,
+      "review_packets": 1,
+      "selected_plan": null,
+      "wrong_buyer": true
+    }
+  },
+  "classification": "Paired GB1 intake against exact current upstream qualification implementation.\n\nAll mixed scope/price fixtures and reviewer identities are controlled. Original\nHVAC quote/frame and full ledgers are exact immutable retained research, not\nactual purchases. No external read, reviewer or model call.\n",
+  "g1_head": "62d5bc1772e9917069cd2440c641f6a0c9eed6a3",
+  "paired_cases": 5,
+  "parent_blobs": {
+    "investigation.py": "0c3a6feaa58785ad4b71fd38791f37733bdad985",
+    "plan_integration.py": "684d45a2a2258e228ba1bf04f1acd4112e8fc51b",
+    "qualification.py": "e9088996e3db688890ddbb2cb6796ad22a763d10",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277"
+  },
+  "protocol": "goal2_current_g1_source_replay_v1",
+  "source_blobs": {
+    "commercial_screen.py": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "goal4_bundled_cost.py": "e3b80d497909d6318de1ee9699580bdc80bc118d",
+    "goal4_permit_carry.py": "6fa93d2664e030a8dfbcaa38013cb01fed5f0290",
+    "goal4_tier_proxy.py": "1cabc80b3144f1afc55d8e3a78aa0dd4f44b218d",
+    "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "review_authority.py": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "reviewed_source_priority.py": "49de284ba2fb90171c67ece9ecc9f3dcbdddc7af",
+    "unit_economics.py": "988c25b23d86aadccbd8e06de904ba47cc8d8565"
+  }
+}

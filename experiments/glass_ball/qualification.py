@@ -38,7 +38,7 @@ def review_packets(state):
             stressed=inv.stress(model,held,challenge,standing)
             if stressed.get('disputed') or stressed.get('unknown') or (stressed.get('worst') or 0)<=0:continue
             verdict,_=inv.verdict(result,support,challenge,model.get('blocker'),held,stressed,len(dossiers),
-                                  wrong_buyer=bool(standing and inv.anothers_price(model,held,frame['customer'])))
+                                  wrong_buyer=inv.anothers_price(model,held,frame['customer']))
             if verdict!='READY_TO_COMPARE':continue
             startup=inv.startup_of(model,held,result)
         except (ValueError,TypeError,KeyError,AttributeError,SyntaxError):continue
@@ -86,3 +86,15 @@ def validate_review_response(packet, response):
     if not isinstance(test,str) or len(test.split())<3:return denied
     return {'valid_response':True,'independently_verified':False,'decision':response['decision'],
             'authority':'RESPONSE_SHAPE_AND_EVIDENCE_SCOPE_ONLY_AUTHENTICATED_PROVENANCE_REQUIRED'}
+
+def verify_independent_review(packet,comment_id,issue_number=2):
+    """Called only on the protected coordinator; exact packet binds the review.
+    No local response can become independent verification by itself."""
+    from review_authority import authenticated_response
+    response,identity=authenticated_response(comment_id,issue_number=issue_number)
+    receipt=validate_review_response(packet,response)
+    if not receipt['valid_response']:
+        return receipt
+    return dict(receipt, independently_verified=receipt['decision']=='PASS',
+                authority='AUTHENTICATED_PACKET_BOUND_INDEPENDENT_REVIEW',review_identity=identity,
+                fingerprint=packet['fingerprint'])
