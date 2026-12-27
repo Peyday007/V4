@@ -7,6 +7,7 @@ execution_workbench_sources.collect with the existing G1 public reader.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 from execution_intelligence import _exact_json
@@ -412,15 +413,34 @@ def main():
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--recovery-manifest-only",action="store_true",
+                        help="Write the exact standalone local G2 receipt recovery carrier (no wrapper); refuses absent routes.")
     args = parser.parse_args()
     try:
         envelope = _exact_json(args.input.read_bytes(), args.sha256)
+        recovery=envelope.get("operation") in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
+        if args.recovery_manifest_only and not recovery:
+            raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
         output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
                   "input_sha256": args.sha256, "result": result}
-        data = json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-        with args.output.open("x", encoding="utf-8") as handle:
-            handle.write(data)
+        if args.recovery_manifest_only:
+            from execution_workbench_gb1_resolution import _canonical
+            from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
+            manifest=result["manifest"]
+            if manifest is None or result["status"] in ("HOLD_NO_EXTERNAL_RECEIPTS_REQUESTED","HOLD_NO_RECOVERABLE_ORIGINAL_ADDRESSES"):
+                raise ValueError("no current original receipt addresses; inspect held diagnostics instead")
+            raw=_canonical(manifest)
+            if len(raw)>MAX_MANIFEST_BYTES:raise ValueError("recovery carrier exceeds G2 byte bound")
+        else:
+            raw=(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)+"\n").encode("utf-8")
+        if recovery:
+            # Original data can be commercially sensitive. O_EXCL refuses
+            # existing files and symlinks; never widen beyond owner access.
+            fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+            with os.fdopen(fd,"wb") as handle:handle.write(raw)
+        else:
+            with args.output.open("xb") as handle:handle.write(raw)
     except (ValueError, TypeError, KeyError, OSError) as exc:
         parser.error(str(exc))
 

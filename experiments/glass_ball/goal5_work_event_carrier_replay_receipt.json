@@ -1,0 +1,537 @@
+{
+  "classification": "Paired local G2 recovery from generated and competent manual input.\n\nAll receipt content, event claims and economics are controlled synthetic fixtures,\nnot paid demand or evidence of actual commercial superiority.\n",
+  "direct_carrier_checks": {
+    "absent_route_exports_refused": 6,
+    "exact_G2_reader_matches": 21,
+    "manual_extraction_steps_removed": 21,
+    "private_output_matches": 21
+  },
+  "full_manifest_and_G2_result_matches": 27,
+  "pair_count": 27,
+  "protocol": "goal5_g2_work_event_recovery_paired_replay_v1",
+  "rows": [
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "complete"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "76091b68107f8fa0f83860a5901efcf7626d22575208c35c2b8569765cae4912",
+      "manual_manifest_sha256": "43636b4d43480666c5a4f4346695d28579e2fef77e5efdc9c578b433ce431ba6",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "complete"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "76091b68107f8fa0f83860a5901efcf7626d22575208c35c2b8569765cae4912",
+      "manual_manifest_sha256": "43636b4d43480666c5a4f4346695d28579e2fef77e5efdc9c578b433ce431ba6",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "complete"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "a6582e7723ef862db8a02c6afc6c6a6c9c14f927286db32ef766a34e2f08cba4",
+      "manual_manifest_sha256": "958196647575eb57314dec3984b4d9d4634c7c6edcf987431de5c57fe6d62a38",
+      "missing_count": 1,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 0,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "unpaid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "c15e02e297c5a4781e12b5ba701efe8a395d44abe92e9e8f20506c1c2af01ac7",
+      "manual_manifest_sha256": "4d38223240f1d0d10fc0a945035e8c08c87fb8a999494529d250d588cd8abf81",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "unpaid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "c15e02e297c5a4781e12b5ba701efe8a395d44abe92e9e8f20506c1c2af01ac7",
+      "manual_manifest_sha256": "4d38223240f1d0d10fc0a945035e8c08c87fb8a999494529d250d588cd8abf81",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "unpaid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "de8b1348c844ea0ba5065382b35e8a4c32284b99d61cab93e88fc9b405927298",
+      "manual_manifest_sha256": "107478884b3d9ffd7b6e0d458c33f4d3698e79daa827077107a24315a4c7d5ab",
+      "missing_count": 1,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 0,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "refunded"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "a844a87d96a33e92056615ed39685a53426a480b5e21f9bea44636f53ef69143",
+      "manual_manifest_sha256": "57fb18aaf7e4d2cb402741dd294dbfc898402638731e37fe3b77a55caeef604f",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "refunded"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "a844a87d96a33e92056615ed39685a53426a480b5e21f9bea44636f53ef69143",
+      "manual_manifest_sha256": "57fb18aaf7e4d2cb402741dd294dbfc898402638731e37fe3b77a55caeef604f",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "refunded"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "c3a559841be1bfc9ca2e31521bfba382a85941852a0344be2f6ff9c17d72d7d3",
+      "manual_manifest_sha256": "fc9d9b84fb529b565be961ea2da24852187c90e4cf106d81649a8a2a6cbdd6cd",
+      "missing_count": 1,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 0,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY"
+      ],
+      "cases": [
+        "omitted_fee"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "6d514f29b6900fc494c64d5e2939d1b723d9cdc00ba9fb32604f310073464e70",
+      "manual_manifest_sha256": "4ec972e6bc48d3bcb213bec7b37ece49fda1da2af95d81a080fc4268bb70a7d7",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 1,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY"
+      ],
+      "cases": [
+        "omitted_fee"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "6d514f29b6900fc494c64d5e2939d1b723d9cdc00ba9fb32604f310073464e70",
+      "manual_manifest_sha256": "4ec972e6bc48d3bcb213bec7b37ece49fda1da2af95d81a080fc4268bb70a7d7",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 1,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "omitted_fee"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "e8da2032d85b009e1f810e7ece2dec49ce1a28730cea7b2810cb9a0e317df6fd",
+      "manual_manifest_sha256": "6a8aeaec471f67e70439e3b0e10d3351c5d52ac5af4d19fd9f9d8dfbe118eac3",
+      "missing_count": 1,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 1,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "bad_span"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "2fb0904a8e8698c90a9e451ef38f253056b997ce4428f76fe104720905767a14",
+      "manual_manifest_sha256": "fe1e0c944418a1aa09e0d675dc417f7b97f65990eeeb813640f34c9e217825e2",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "bad_span"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "2fb0904a8e8698c90a9e451ef38f253056b997ce4428f76fe104720905767a14",
+      "manual_manifest_sha256": "fe1e0c944418a1aa09e0d675dc417f7b97f65990eeeb813640f34c9e217825e2",
+      "missing_count": 0,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "bad_span"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "3a1112a2b4b44cc415c063c2d57254ae0fae36fcc74aca89a9278845a4799d34",
+      "manual_manifest_sha256": "32834d48c4af9237eacaef11dabf25afb64704dc6115635561051f465daa023d",
+      "missing_count": 1,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 0,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY"
+      ],
+      "cases": [
+        "split_documents"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "e4b98774eeb0f59fcd7c00e750d61e577bbb43c018ab62b36f6293f5446145a8",
+      "manual_manifest_sha256": "34cc99f82194afaa3e8856788e7d55f94e5c8c5ec69ba2746415c8229facbc85",
+      "missing_count": 0,
+      "routed_bytes": 6400,
+      "routed_count": 2,
+      "unique_supplied_bytes": 6400,
+      "unique_supplied_count": 2,
+      "unresolved_requirements": 0,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "split_documents"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "5f3b06952e6ab192edd2631539088e1eee91889f82aabfaa1d74aef9114baac4",
+      "manual_manifest_sha256": "214c951780355926d25baeabfc3c7bf99ec5be4b084d325b15c522b6f451a1c1",
+      "missing_count": 1,
+      "routed_bytes": 3400,
+      "routed_count": 1,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 0,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES"
+      ],
+      "cases": [
+        "split_documents"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "9a76c0da395c60cb6588738e55c79cd4dc5698cc79213635e00a35d4ec36016d",
+      "manual_manifest_sha256": "bc8efd4d59bf1c66ac59c17e1304bd906862c4a291181cb1ac275e282c383f06",
+      "missing_count": 2,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 0,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "invalid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "8e0fac367857ccd328fe2b14087f8c26d5be4b0cb33eba385b8430f42d1446a7",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "invalid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "8e0fac367857ccd328fe2b14087f8c26d5be4b0cb33eba385b8430f42d1446a7",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "invalid"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "8e0fac367857ccd328fe2b14087f8c26d5be4b0cb33eba385b8430f42d1446a7",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "f6a0d6b7b1777f187188a00a4ca09db4b48acbb1d3fd5cc19bd79d347c4d93bd",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "f6a0d6b7b1777f187188a00a4ca09db4b48acbb1d3fd5cc19bd79d347c4d93bd",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        null
+      ],
+      "cases": [
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "f6a0d6b7b1777f187188a00a4ca09db4b48acbb1d3fd5cc19bd79d347c4d93bd",
+      "manual_manifest_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "missing_count": 0,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 29,
+      "variant": "none"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY",
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        null,
+        null
+      ],
+      "cases": [
+        "complete",
+        "unpaid",
+        "refunded",
+        "omitted_fee",
+        "split_documents",
+        "invalid",
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "6514a8a42bf6249dba4577723d5c20a8ca4187762dd5fc4310901bcded75acc6",
+      "manual_manifest_sha256": "eb1fea60e9cb1439ae5918489475bb561b6a27b0208849f2ee3a04bb7cd48066",
+      "missing_count": 0,
+      "routed_bytes": 20000,
+      "routed_count": 6,
+      "unique_supplied_bytes": 6400,
+      "unique_supplied_count": 2,
+      "unresolved_requirements": 59,
+      "variant": "all"
+    },
+    {
+      "G2_binding_statuses": [
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "ALL_CLAIMED_EVENT_BYTES_AND_SPANS_MATCH_ONLY",
+        "HOLD_INCOMPLETE_EVENT_CLAIMS_BYTES_MATCH_ONLY",
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        null,
+        null
+      ],
+      "cases": [
+        "complete",
+        "unpaid",
+        "refunded",
+        "omitted_fee",
+        "split_documents",
+        "invalid",
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "a2e210a77a8a8954d16adf1674cd64010ba94f57ebaed5fb6c9265bac720070e",
+      "manual_manifest_sha256": "e64b31b7479b1d2cffa6b580ad0000199b4f9c2da46e35bd960b22212a893561",
+      "missing_count": 1,
+      "routed_bytes": 17000,
+      "routed_count": 5,
+      "unique_supplied_bytes": 3400,
+      "unique_supplied_count": 1,
+      "unresolved_requirements": 59,
+      "variant": "first"
+    },
+    {
+      "G2_binding_statuses": [
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        "HOLD_MISSING_OR_INVALID_EVENT_RECEIPT_BYTES",
+        null,
+        null
+      ],
+      "cases": [
+        "complete",
+        "unpaid",
+        "refunded",
+        "omitted_fee",
+        "split_documents",
+        "invalid",
+        "no_claims"
+      ],
+      "execution_authorized": false,
+      "full_G2_result_sha256": "e4ca47bcfb2ffd11f1f287e17a77d5ebef0e1a02d0d2583be0091d02ff19aaf8",
+      "manual_manifest_sha256": "0f0cc7f1001dc80f291c2022625cef43c8eb020782a59fac3c5e707361289275",
+      "missing_count": 6,
+      "routed_bytes": 0,
+      "routed_count": 0,
+      "unique_supplied_bytes": 0,
+      "unique_supplied_count": 0,
+      "unresolved_requirements": 59,
+      "variant": "none"
+    }
+  ],
+  "upstream": "7ef2814a0d520a39d23e05650bdf5ec3d498ca4a"
+}

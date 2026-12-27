@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import stat
 import sys
 import tempfile
 from goal5_generate_g2_work_event_fixture import UPSTREAM,BLOBS
@@ -21,7 +22,7 @@ def canonical(value):
 def digest(value):
     return hashlib.sha256(canonical(value)).hexdigest()
 
-def invoke(cases,docs):
+def invoke(cases,docs,*,verify_carrier=False):
     routes=[]
     for hold,packet in cases:
         routes.append(dict(contract_json=canonical(hold).decode(),contract_sha256=digest(hold),
@@ -35,9 +36,21 @@ def invoke(cases,docs):
                         "--sha256",digest(envelope),"--output",str(out)],check=True,capture_output=True)
         result=json.loads(out.read_text())["result"]
         assert not result["execution_authorized"] and not result["receipt_authenticated"] and not result["receipt_lines_verified"]
+        if verify_carrier:
+            from plan_integration import read_recovery_manifest
+            dest=path/"direct.json"
+            proc=subprocess.run([sys.executable,str(ROOT/"execution_workbench_cli.py"),"--input",str(src),
+                        "--sha256",digest(envelope),"--output",str(dest),"--recovery-manifest-only"],capture_output=True)
+            if result["manifest"] is None:
+                assert proc.returncode!=0 and not dest.exists()
+            else:
+                assert proc.returncode==0,proc.stderr
+                assert read_recovery_manifest(dest)==result["manifest"]
+                assert stat.S_IMODE(dest.stat().st_mode)&0o077==0
+                assert stat.S_IMODE(out.stat().st_mode)&0o077==0
         return result
 
-def replay(root):
+def replay(root,*,verify_carrier=False):
     root=Path(root).resolve()
     for name,expected in BLOBS.items():
         body=(root/name).read_bytes()
@@ -81,7 +94,7 @@ def replay(root):
                 a=h["work_event_receipt_claim_audit"];ids={(d["id"],d["sha256"]) for d in a.get("external_receipt_addresses",[])}
                 if ids:manual_routes+=manifest(fc[4],[d for d in pool if (d["id"],d["sha256"]) in ids])["routes"]
             manual=dict(protocol="gb1_held_work_receipt_recovery_v1",routes=manual_routes) if manual_routes else None
-            generated=invoke(scoped,pool)
+            generated=invoke(scoped,pool,verify_carrier=verify_carrier)
             assert generated["manifest"]==manual,(selected,variant)
             expected=run(s,proposals,g,manual)
             actual=run(s,proposals,g,generated["manifest"])
@@ -96,8 +109,13 @@ def replay(root):
                              execution_authorized=False))
     imported={Path(m.__file__).name for m in list(sys.modules.values()) if getattr(m,"__file__",None) and Path(m.__file__).parent==root}
     if not imported<=BLOBS.keys():raise ValueError(f"unverified dependencies: {sorted(imported-BLOBS.keys())}")
-    return dict(protocol="goal5_g2_work_event_recovery_paired_replay_v1",classification=__doc__,upstream=UPSTREAM,
+    result=dict(protocol="goal5_g2_work_event_recovery_paired_replay_v1",classification=__doc__,upstream=UPSTREAM,
                 pair_count=len(rows),full_manifest_and_G2_result_matches=len(rows),rows=rows)
+    if verify_carrier:
+        count=sum(row["manual_manifest_sha256"]!=digest(None) for row in rows)
+        result["direct_carrier_checks"]=dict(exact_G2_reader_matches=count,absent_route_exports_refused=len(rows)-count,
+                                                private_output_matches=count,manual_extraction_steps_removed=count)
+    return result
 
 if __name__=="__main__":
-    print(json.dumps(replay(sys.argv[1]),sort_keys=True,indent=2,allow_nan=False))
+    print(json.dumps(replay(sys.argv[1],verify_carrier="--verify-carrier" in sys.argv[2:]),sort_keys=True,indent=2,allow_nan=False))
