@@ -60,6 +60,49 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
     return result
 
 
+def _spent_excluded_queries(merged,work,anchors,prior_rounds,leads,changed_urls,excluded):
+    """Hold a repeated literal only after its exact returned leads were reviewed
+    outside the supplied scope. No conclusion about the unanswered question.
+    """
+    if not merged:return []
+    active=_active_review_rows(merged)
+    pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
+    queried=defaultdict(list);uncertain=set()
+    for r in prior_rounds:
+        qp,sr=r["query_plan"],r["search_result"]
+        if qp is None or sr is None:continue
+        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        for query,row in zip(qp["queries"],sr["queries"]):
+            for assoc in query["associations"]:
+                key=(assoc["task_id"],assoc["alternative"])
+                if key in excluded or bound.get(key)!=anchors.get(key):continue
+                if (row.get("error",False) is not None or type(row.get("invalid_row_count")) is not int
+                        or row["invalid_row_count"]!=0 or type(row.get("overflow_count")) is not int
+                        or row["overflow_count"]!=0 or not row["hits"]):
+                    uncertain.add(key);continue
+                queried[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
+                    query_id=query["query_id"],search_fingerprint=sr["search_fingerprint"]))
+    by_assoc=defaultdict(list)
+    for row in leads:by_assoc[row["task_id"],row["alternative"]].append(row)
+    result=[]
+    for task in work["next_tasks"]:
+        if task["route"]=="RESOLVE_CONFLICT":continue
+        for a in task["alternatives"] or [None]:
+            key=(task["task_id"],a);rows=active[key];known=by_assoc[key]
+            if key in excluded or key in pending or key in uncertain or not queried[key] or not rows or not known:continue
+            if {n["classification"] for n in rows}!={"OUT_OF_SCOPE"}:continue
+            versions=defaultdict(set)
+            for n in rows:versions[n["url"]].add(n["text_sha256"])
+            if any(len(v)!=1 for v in versions.values()) or set(versions).intersection(changed_urls):continue
+            if not all(l["status"]=="BODY_ALREADY_REVIEWED" and l["url"] in versions for l in known):continue
+            identities={(x["origin_round_fingerprint"],x["query_id"]) for x in queried[key]}
+            if not any((src.get("origin_round_fingerprint"),src.get("query_id")) in identities
+                       and src.get("kind")=="RETAINED_SEARCH_LEAD" for l in known for src in l["sources"]):continue
+            result.append(dict(task_id=key[0],alternative=key[1],attempts=queried[key],
+                reviewed_exclusion_ids=sorted({n["review_id"] for n in rows})))
+    return result
+
+
 def _spent_empty_queries(work,anchors,prior_rounds,excluded):
     """Suppress another automatic identical attempt, not the unanswered question.
 
@@ -374,12 +417,15 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         anchor_keys=ambiguous-excluded
         anchor_holds=[dict(task_id=t,alternative=a) for t,a in sorted(anchor_keys,key=lambda k:(k[0],str(k[1]))) if t in pending]
         lineage_holds=[dict(task_id=t,alternative=a) for t,a in sorted(missing_keys-excluded,key=lambda k:(k[0],str(k[1]))) if t in pending]
+        excluded_queries=_spent_excluded_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],excluded|ambiguous|missing_keys)
+        exclusion_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in excluded_queries]
+        excluded|={(x["task_id"],x["alternative"]) for x in exclusion_holds}
         empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous|missing_keys)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
         failed_searches=[] if retry_failed_searches else _spent_failed_searches(
             work,anchors,prior_rounds,excluded|ambiguous|missing_keys|{(x["task_id"],x["alternative"]) for x in empty_holds})
         failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches]
-        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,**options)
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,exclusion_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -405,11 +451,15 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_empty_query_holds"]=empty
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
                 action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
+        if excluded_queries:
+            result["temporary_excluded_query_holds"]=excluded_queries
+            if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
+                action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
         if failed_searches:
             result["temporary_failed_search_query_holds"]=failed_searches
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
                 action="RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY";prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches else options,
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or excluded_queries else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
         qp=preview["query_plan"]
         if action=="IMPORT_EXACT_SEARCH_RESULT" and qp and qp["anchors"]:

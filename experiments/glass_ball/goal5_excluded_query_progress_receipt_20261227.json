@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "execution_authorized": false,
+      "fixture": "fixture_asset_subscription",
+      "hold_receipt": [
+        {
+          "alternative": null,
+          "attempts": [
+            {
+              "origin_round_fingerprint": "49cee20cf915f43ab65fc234b4d927ca6ed08905bb4549d575be44ec29619acc",
+              "query_id": "2c5a28b30e3f553cf1d3284b3a3ac88793fffa4321c7510a2183961c571e8ec8",
+              "search_fingerprint": "41e31be3dd44e2bbf8d49b462deab5b3b90cc70de908379a89b47e053576a8af"
+            }
+          ],
+          "reviewed_exclusion_ids": [
+            "bb9da6ba9e5f9ea5b3e7bd62eac4612e26944936c9d93eb7b68ad4f9328c4241"
+          ],
+          "task_id": "eee3a183737e781f961ed7800f3b773e3c5fae9e3c1191d3738fba987448b806"
+        }
+      ],
+      "manual_trace": true,
+      "new_decision_review": true,
+      "original_exact_exclusion_retained": true,
+      "original_unknown": true,
+      "repeat": 0,
+      "review_associations": 1,
+      "source_reads": 1
+    },
+    {
+      "execution_authorized": false,
+      "fixture": "fixture_service_coordination",
+      "hold_receipt": [
+        {
+          "alternative": null,
+          "attempts": [
+            {
+              "origin_round_fingerprint": "72e8121286775db0238aa920bab6732d276255e52ac74816f23e09668e549eed",
+              "query_id": "83253f0076cc6f0be4ae84303c44320f2890d606a51cb703222e468f8f06787b",
+              "search_fingerprint": "140a005acc57bc2628ca652550590e6a52993f0cf9470f85e6a08546500e841c"
+            }
+          ],
+          "reviewed_exclusion_ids": [
+            "e31e6f44e09af9238a9d476089304cd9bebdcdc7296b95c9dc988f70b25f7ba8"
+          ],
+          "task_id": "d3af1334d167b0351b1e6a1a01feac236fb18d2e1f8384ac771b5625768dee6a"
+        }
+      ],
+      "manual_trace": true,
+      "new_decision_review": true,
+      "original_exact_exclusion_retained": true,
+      "original_unknown": true,
+      "repeat": 0,
+      "review_associations": 1,
+      "source_reads": 1
+    },
+    {
+      "execution_authorized": false,
+      "fixture": "fixture_usage_licensing",
+      "hold_receipt": [
+        {
+          "alternative": null,
+          "attempts": [
+            {
+              "origin_round_fingerprint": "fb743416c53dc31c0967f515bbb332435a6bb448bce786a26ad019a2b37dd9f0",
+              "query_id": "951906f7512378039b019b7ce3ff615cd77396429510369bcffd54d6070fd090",
+              "search_fingerprint": "daf7b06ec40579ee7b5504024dc9fe889151e05d2a5b4d66407226d7928790d2"
+            }
+          ],
+          "reviewed_exclusion_ids": [
+            "75593ac1880eac0cf884b8ab29044cf55592f61532bfe729b1b201c080e05165"
+          ],
+          "task_id": "3d63e0116e81bf6b81251ebee0876059b0d4e05c5f1b84243958ad27c50695df"
+        }
+      ],
+      "manual_trace": true,
+      "new_decision_review": true,
+      "original_exact_exclusion_retained": true,
+      "original_unknown": true,
+      "repeat": 0,
+      "review_associations": 1,
+      "source_reads": 1
+    },
+    {
+      "execution_authorized": false,
+      "fixture": "fixture_recurring_replenishment",
+      "hold_receipt": [
+        {
+          "alternative": null,
+          "attempts": [
+            {
+              "origin_round_fingerprint": "2cc49c9324041ee76c1f022a304b6b3465b48750abbe1454e76930a0f1948b07",
+              "query_id": "f1b0bca1e4722ca3beab0153dd0484f77ed1df350bd9fe516085e7ef7ba7e3b5",
+              "search_fingerprint": "a848e55fe2d56e7546a108ea354cfa07a63fa556a872c5136db91bfdf5cd910e"
+            }
+          ],
+          "reviewed_exclusion_ids": [
+            "a4c9684322afdb5efc64ec3244391a7de0aadea4781e245570a89c689bf18599"
+          ],
+          "task_id": "74205d4b640e3f6917442b1bc8c9759212c44d6d02167da4e306c3bdca55af59"
+        }
+      ],
+      "manual_trace": true,
+      "new_decision_review": true,
+      "original_exact_exclusion_retained": true,
+      "original_unknown": true,
+      "repeat": 0,
+      "review_associations": 1,
+      "source_reads": 1
+    }
+  ],
+  "competent_baseline": "Exact indexed manual scope-exclusion ledger; same bounded stable fixture search and source transport",
+  "new_decision_reviews": 4,
+  "new_repeated_queries": 0,
+  "origin": "SYNTHETIC_FIXTURE_ONLY",
+  "parent": "d9f69917cea037e5143ad79bd6dee303d670e152",
+  "prior_new_decision_reviews": 0,
+  "prior_repeated_queries": 4,
+  "real_world_improvement_proven": false
+}
