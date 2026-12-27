@@ -1,0 +1,27 @@
+{
+  "actual_receipts_authenticated": false,
+  "changed_source_sha256": "ca089b1c428cdc3fd4eb074f925d3a8905bd7619321825df3ee3fefa6e7d61f3",
+  "changed_test_sha256": "ccce219a0d1574be68429eec28e404aca283fae6d82df6e24e6119c7d7e599c4",
+  "claim_id": 8125888289,
+  "execution_authorized": false,
+  "fixture_mechanisms": 4,
+  "logs": {
+    "agreement-all.log": "af764c7918c51c7544a5952c39410c910f244cc00b55422e70f006fe52e7fc69",
+    "agreement-focused.log": "ad60a069d88bea791868d46ec69c9d62ed7aa9154fdcd42dc6b6ff649f946b3d",
+    "agreement-parent-red.log": "a631a8c356291d27872062972931ea968d3a262c162b36d8dee59e205d8e8c7b"
+  },
+  "native_contract": "cashFulfillment.ts 91\u2013110,160\u2013164 one native fulfillment per agreement globally",
+  "native_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "parent_sha": "85fba084ae92961bf14b776a399c3a8b2d3d3d13",
+  "real_world_superiority": "NOT_PROVEN",
+  "scope": "synthetic offline exact-owner identity routing; no commercial case application",
+  "tests": {
+    "focused_passed": 12,
+    "independent_adversarial_controls_passed": 16,
+    "independent_focused_passed": 20,
+    "independent_valid_output_parity_controls": 8,
+    "parent_failing_subcases": 12,
+    "reconstructed_local_passed": 86,
+    "regression_failing_subcases": 0
+  }
+}

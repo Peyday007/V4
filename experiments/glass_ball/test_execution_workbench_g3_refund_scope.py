@@ -154,6 +154,54 @@ class RefundScope(unittest.TestCase):
                             self.assertEqual(len(ts[0]["scope"]["fulfillments"]),2)
                             self.assertEqual(ts[0]["consumer_unit_ids"],["fixture_a"])
 
+    def test_duplicate_fulfillment_agreements_route_owner_and_isolate_disputed_context(self):
+        action="RECONCILE_G3_FULFILLMENT_AGREEMENT_IDENTITY"
+        for scope in FIXTURES:
+            for mode in ("no_events","disputed_only","independent_aggregate","unique_control"):
+                with self.subTest(scope=scope,mode=mode):
+                    args=with_history(scope,[AUTH],declared="7" if mode=="independent_aggregate" else "0")
+                    p,e,c,g=args[:4]
+                    q=next(q for q in prepare_g3_cohort_review(p,e,c,g)["source_requests"] if q["function"]=="fulfillmentsForOpportunity")
+                    first=args[6][0]["rows"][0]
+                    parents=[first,dict(first,id="fixture_ful_other",
+                        agreementId="fixture_agreement_other" if mode=="unique_control" else first["agreementId"])]
+                    if mode=="independent_aggregate":
+                        parents.extend(dict(first,id=f"fixture_ful_{i}",agreementId=f"fixture_agreement_{i}") for i in (2,3))
+                    args[6]=[export(q,parents)]
+                    dep=review_g3_journey_exports(p,e,c,g,args[6],[])["dependent_event_requests"]
+                    original=args[7][0]["rows"][0]
+                    args[7]=[] if mode=="no_events" else [
+                        export(q2,[dict(original,id=q2["args"][0]+"_evt",fulfillmentId=q2["args"][0])]) for q2 in dep]
+                    r=result(args)
+                    tasks=[t for t in r["review_tasks"] if t["action"]==action]
+                    self.assertEqual(len(tasks),int(mode!="unique_control"))
+                    if tasks:
+                        t=tasks[0];self.assertEqual(t["consumer_unit_ids"],["fixture_a"])
+                        self.assertEqual(t["scope"]["agreement_id"],first["agreementId"])
+                        rows=t["scope"]["rows"]
+                        self.assertEqual({x["row_id"] for x in rows},{first["id"],parents[1]["id"]})
+                        refs={x["row_id"]:x for x in r["journey_review"]["row_reviews"]}
+                        for row in rows:
+                            self.assertEqual({k:row[k] for k in ("row_fingerprint","request_id","export_fingerprint","source_status","projection")},
+                                             {k:refs[row["row_id"]][k] for k in ("row_fingerprint","request_id","export_fingerprint","source_status","projection")})
+                        self.assertFalse(t["scope"]["customer_outcome_proven"])
+                    histories=[t for t in r["review_tasks"] if t["action"]=="REVIEW_G3_REFUND_EVENT_HISTORY"]
+                    self.assertEqual(len(histories),len(args[7]))
+                    self.assertEqual(len(r["journey_review"]["row_reviews"]),len(parents))
+                    for history in histories:
+                        disputed=history["scope"]["fulfillment_id"] in {first["id"],parents[1]["id"]} and mode!="unique_control"
+                        self.assertEqual("DUPLICATE_FULFILLMENT_AGREEMENT_ID" in history["scope"]["history_flags"],disputed)
+                        if disputed:self.assertEqual(history["scope"]["agreement_identity_review_task_id"],tasks[0]["task_id"])
+                    multi=[t for t in r["review_tasks"] if t["action"]=="RECONCILE_DECLARED_MULTI_FULFILLMENT_REFUND_SCOPE"]
+                    if mode=="independent_aggregate":
+                        self.assertEqual(len(multi),1)
+                        self.assertEqual({x["fulfillment_id"] for x in multi[0]["scope"]["fulfillments"]},{"fixture_ful_2","fixture_ful_3"})
+                        self.assertEqual(multi[0]["scope"]["aggregate_authorization_cents"],1400)
+                    else:self.assertFalse(multi)
+                    self.assertEqual(len(conflicts(r)),2 if mode=="unique_control" else 0)
+                    self.assertEqual(r["conditional_comparison"] is None,mode in ("unique_control","independent_aggregate"))
+                    self.assertFalse(r["actual_receipts_authenticated"]);self.assertFalse(r["execution_authorized"])
+
     def test_duplicate_native_request_identity_is_not_two_refund_authorizations(self):
         second=("REFUND_AUTHORIZED",OTHER,700,BEFORE)
         for scope in FIXTURES:

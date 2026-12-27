@@ -1098,6 +1098,26 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             "G3 owner must reconcile the provider balance, the gross settlement and exact fee (including a genuinely "
             "verified zero where applicable), historical recorded/available times and eligible-unit allocation. "
             "A PAID or SETTLED label, matching hashed context or missing fee row does not prove net cleared cash.")
+    # Native fulfillment identity is globally unique per agreement, even
+    # when the supplied projections span different opportunities or cutoffs.
+    # Reconcile impossible identity assertions once; never pick a parent or
+    # erase a history. Keep unrelated, independently usable histories.
+    agreement_parents=defaultdict(list)
+    for parent in journey["row_reviews"]:
+        if parent["function"]=="fulfillmentsForOpportunity":
+            agreement_parents[parent["projection"]["agreementId"]].append(parent)
+    disputed_fulfillments={}
+    for aid,parents in agreement_parents.items():
+        if len(parents)<2:continue
+        rows=[{k:p[k] for k in ("row_id","row_fingerprint","request_id","export_fingerprint",
+            "source_status","opportunity_id","projection","flags","candidate_unit_ids")} for p in parents]
+        task("RECONCILE_G3_FULFILLMENT_AGREEMENT_IDENTITY",dict(
+            project_id=plan["project_id"],agreement_id=aid,rows=rows,cutoff=plan["cutoff"],
+            source_revision=plan["g3_revision"],historical_reconstruction_required=True,
+            customer_outcome_proven=False),sorted({uid for p in parents for uid in p["candidate_unit_ids"]}),
+            "G3 owner reconcile exact original fulfillment identities and agreement scope. Native identity is unique; "
+            "do not choose or deduplicate a parent, infer liability, delivery or acceptance from conflicting projections.")
+        for parent in parents:disputed_fulfillments[parent["row_id"]]=tasks[-1]["task_id"]
     # An ordered native refund history is available but its hashed key cannot
     # be joined to the ledger idempotency key by G5. Route one exact owner
     # review per (fulfillment, refund key), not one generic review per unit.
@@ -1172,6 +1192,9 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         duplicate_keys=list(dict.fromkeys(event["projection"]["requestKeySha256"] for event in events
             if (fid,event["projection"]["requestKeySha256"]) in duplicate_request_identities))
         identity_context={}
+        if fid in disputed_fulfillments:
+            flags.append("DUPLICATE_FULFILLMENT_AGREEMENT_ID")
+            identity_context["agreement_identity_review_task_id"]=disputed_fulfillments[fid]
         if duplicate_keys:
             flags.append("DUPLICATE_FULFILLMENT_REQUEST_KEY")
             # Materialize a malformed identity group once, even if many
@@ -1206,7 +1229,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         # an amount owed, or establish independent source completeness.
         in_window=[h for h in history if h["timing"]=="AT_OR_BEFORE_CUTOFF"]
         consumers=parent["candidate_unit_ids"]
-        if (not duplicate_keys and key is not None and at_or_before_cutoff_authorizations==1
+        if (fid not in disputed_fulfillments and not duplicate_keys and key is not None and at_or_before_cutoff_authorizations==1
             and in_window and in_window[0]["kind"]=="REFUND_AUTHORIZED"
             and (in_window[0]["amount_cents"] or 0)>0
             and all(h["kind"]=="REFUND_UNKNOWN" for h in in_window[1:])
