@@ -31,7 +31,7 @@ def replay():
         # Competent manual procedure: explicitly derive the one criterion
         # from the worksheet, materialize it, and defer every other association.
         worksheet=prepare_scope_adjudication(*args,a)
-        target=next(x for x in worksheet["next_actions"] if x["cell_id"]==cid)
+        target=next(x for x in worksheet["next_actions"] if x["criterion"]["key"]=="unit" and x["alternative"]=="Alternative B")
         assert target["work_type"]=="EXACT_MATCHED_CONTEXT_RESEARCH"
         spec=target["criterion_refinement"]
         current=merge_context(dict(q,supplemental=q["supplemental"]+[spec]),w)
@@ -100,6 +100,62 @@ class ScopeRoundTests(unittest.TestCase):
         self.assertIsNone(r["round_preview"])
         self.assertEqual(len(r["scope_worksheet"]["scope_worklist"]),1)
         self.assertEqual(r["scope_worksheet"]["assessment_history"],a)
+
+    def test_wrong_scope_child_reopens_only_exact_association(self):
+        for both in (False,True):
+            with self.subTest(both=both):
+                args,a,cid=selected(CASES[0]);q,w,tid,criteria,mappings=args
+                p=prepare_scope_research_round(*args,a,**OPTIONS);link=p["criterion_links"][0]
+                old="https://fixture.example/wrong-child"; good="https://fixture.example/other-child"
+                leads=[dict(task_id=link["task_id"],alternative="Alternative B",urls=[old])]
+                if both:leads.append(dict(task_id=link["task_id"],alternative="Alternative A",urls=[good]))
+                fresh=capture(p["request"],leads,{old:"Wrong unit basis",good:"Matched unit basis"})
+                now=(p["request"],w+[fresh],tid,criteria,mappings)
+                scope=prepare_scope_adjudication(*now,a)
+                prior={x["assessment_id"] for x in a}
+                a+= [dict(x,scope_match="MISMATCH" if any(e["assessment_id"]==x["assessment_id"] and e["note"]["url"]==old for c in scope["cells"] for e in c["scope_records"]) else "MATCHED_CONTEXT")
+                     for x in assess(scope) if x["assessment_id"] not in prior]
+                r=prepare_scope_research_round(*now,a,**OPTIONS)
+                cell=next(x for x in r["scope_worksheet"]["cells"] if x["criterion"]["key"]=="unit" and x["alternative"]=="Alternative B")
+                self.assertEqual(cell["route"],"MISSING_MATCHED_CONTEXT")
+                self.assertEqual(r["criterion_links"],[dict(link,cell_id=cell["cell_id"])])
+                qp=r["round_preview"]["query_plan"]
+                self.assertEqual([(x["task_id"],x["alternative"]) for query in qp["queries"] for x in query["associations"]],
+                                 [(link["task_id"],"Alternative B")])
+                sr=Search([dict(url=old,kind="web",title="Previously reviewed",snippet="Controlled"),
+                           dict(url=URL,kind="web",title="Replacement scope",snippet="Controlled")])
+                rd=Reader({URL:"Replacement quote"})
+                run=start_scope_research_round(*now,a,expected_fingerprint=r["scope_research_fingerprint"],search_reader=sr,source_reader=rd,**OPTIONS)
+                self.assertEqual(len(sr.calls),1);self.assertEqual(rd.reads,[URL])
+                self.assertFalse(run["execution_authorized"])
+                self.assertEqual(run["round"]["lead_routing"]["lead_routing"][0]["already_reviewed_urls"],[old])
+                current=merge_context(*now[:2])["workbench"]
+                self.assertEqual(run["round"]["workbench"],current)
+                from execution_workbench_archive import pack,complete_and_archive,recover_rounds
+                from execution_workbench_continuation import plan_continuation,_prior_leads
+                from execution_intelligence import _fingerprint
+                from copy import deepcopy
+                round_=run["round"];archive=pack(now[1])
+                notes=[dict(review_id=x["review_id"],quote="Replacement quote",
+                            classification="SUPPORTS_CONTEXT",claim="Controlled quote",decision_effect="Check independently")
+                       for x in round_["collection"]["review_items"]]
+                closed=complete_and_archive(archive,round_,notes,expected_fingerprint=archive["archive_fingerprint"],recheck_by="2027-01-01T00:00:00Z")
+                persisted=closed["archive"]
+                recovered=recover_rounds(persisted,[round_["round_fingerprint"]],expected_fingerprint=persisted["archive_fingerprint"])
+                self.assertEqual(recovered[0],round_)
+                waves=closed["completion"]["waves"]
+                cont=plan_continuation(now[0],waves,round_,max_urls_per_association=1,max_unique_urls=1)
+                self.assertEqual(cont["directives"],[])
+                tampered=deepcopy(round_)
+                tampered["lead_routing"]["lead_routing"][0]["already_reviewed_urls"]=[URL]
+                tampered["round_fingerprint"]=_fingerprint({k:v for k,v in tampered.items() if k!="round_fingerprint"})
+                with self.assertRaises(ValueError):_prior_leads(tampered)
+                # Explicit repeated direct lead must still not read old wrong-scope body.
+                direct=dict(OPTIONS,max_queries=0,directives=[dict(task_id=link["task_id"],alternative="Alternative B",urls=[old])])
+                dp=prepare_scope_research_round(*now,a,**direct)
+                rd2=Reader({})
+                start_scope_research_round(*now,a,expected_fingerprint=dp["scope_research_fingerprint"],source_reader=rd2,**direct)
+                self.assertEqual(rd2.reads,[])
 
     def test_cli_and_repeat(self):
         from execution_workbench_cli import dispatch

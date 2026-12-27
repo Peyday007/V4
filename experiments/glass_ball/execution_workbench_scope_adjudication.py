@@ -237,13 +237,23 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
     work=retained["workbench"] if retained else build(current)
     keyed={t["key"]:t for t in work["tasks"] if t.get("key")}
     pending={t["task_id"] for t in work["next_tasks"]}
-    allowed=set();links=[]
+    allowed=set();links=[];rechecks=[]
+    ready={t["task_id"] for t in work["review_queue"]}
+    cells={c["cell_id"]:c for c in worksheet["cells"]}
     for row in linked:
         t=keyed[row["required_association"]["task_key"]];alt=row["alternative"]
-        if t["task_id"] not in pending:
+        # A legacy positive is not sufficient when its exact child quote
+        # was explicitly excluded by the current criterion's scope review.
+        # This is a read-only recheck, not an admission or route promotion.
+        wrong_scope=any(e["assessment_status"]=="MISMATCH" and
+                        e["note"]["task_id"]==t["task_id"] and
+                        e["note"]["classification"]=="SUPPORTS_CONTEXT"
+                        for e in cells[row["cell_id"]]["scope_records"])
+        if t["task_id"] not in pending and not (wrong_scope and t["task_id"] in ready):
             held.append(dict(cell_id=row["cell_id"],reason="REFINEMENT_REVIEW_OR_PREREQUISITE_REQUIRED",
                              task_id=t["task_id"],route=t["route"]));continue
         allowed.add((t["task_id"],alt))
+        if wrong_scope:rechecks.append(dict(task_id=t["task_id"],alternative=alt))
         links.append(dict(cell_id=row["cell_id"],task_id=t["task_id"],alternative=alt))
     for rows,fields in ((directives,("task_id","alternative","urls")),
                         (anchors,("task_id","alternative","scope_anchor","alternative_anchor","intent"))):
@@ -259,6 +269,7 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
                  max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=deferrals,
                  lead_policy="BOUNDED_PRIORITY_COVERAGE",query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
                  max_fresh_reads=max_fresh_reads)
+    if rechecks:options["recheck_associations"]=rechecks
     planned=preview(current,waves,directives,**options) if allowed else None
     out=dict(protocol="goal5_exact_scope_research_round_v1",scope_worksheet=worksheet,
              selected_cell_ids=selected,request=current,criterion_links=links,

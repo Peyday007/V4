@@ -12,7 +12,7 @@ from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
-from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
+from execution_workbench_round import (_covered_associations,_active_reviewed_links,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
                                         _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round)
 
 
@@ -41,13 +41,25 @@ def _prior_leads(round_):
         ledger=routing["lead_routing"]
         if len(ledger)!=len(candidates) or routing["search_result"]!=sr or routing["query_plan"]!=qp:
             raise ValueError("inconsistent original lead receipt")
+        # Reconstruct the exclusions from the exact original history, not
+        # from a caller's ledger assertion or current/future evidence.
+        rechecked={(x["task_id"],x["alternative"]) for x in qp.get("recheck_associations",[])}
+        excluded=set()
+        if rechecked and round_["prior_waves"]:
+            validated=_validate_history(round_["prior_waves"])
+            merged=_project_history(prior,validated)
+            changed=_retained_body_index(validated,merged)[1]
+            excluded={x for x in _active_reviewed_links(merged,validated,changed_urls=changed) if x[:2] in rechecked}
         selected=[]
         for c,row in zip(candidates,ledger):
             assoc=c["association"];urls=row["selected_urls"]
-            if (row["query_id"]!=c["query"]["query_id"] or row["task_id"]!=assoc["task_id"] or row["alternative"]!=assoc["alternative"]
+            key=(assoc["task_id"],assoc["alternative"])
+            previously=[u for u in c["safe"] if (*key,u) in excluded]
+            available=[u for u in c["safe"] if u not in previously]
+            if (row.get("already_reviewed_urls",[])!=previously or row["query_id"]!=c["query"]["query_id"] or row["task_id"]!=assoc["task_id"] or row["alternative"]!=assoc["alternative"]
                     or not isinstance(urls,list) or len(urls)>4 or len(set(urls))!=len(urls)
-                    or any(u not in c["safe"] for u in urls)
-                    or row["remaining_urls"]!=[u for u in c["safe"] if u not in urls]):
+                    or any(u not in available for u in urls)
+                    or row["remaining_urls"]!=[u for u in available if u not in urls]):
                 raise ValueError("original search lead allocation mismatch")
             if urls:selected.append(dict(task_id=assoc["task_id"],alternative=assoc["alternative"],urls=urls))
             add(assoc,c["safe"],dict(kind="RETAINED_SEARCH_LEAD",query_id=row["query_id"],search_fingerprint=sr["search_fingerprint"]))

@@ -78,18 +78,36 @@ def _exact_query_selection(groups,priorities,greedy,max_queries):
         subset_cap=_QUERY_SUBSET_CAP,exact_priority_coverage=True,priority_score=list(best_score))
 
 
-def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED"):
+def _query_associations(work,recheck_associations=None):
+    """Explicit read-only rechecks of current associations, never blocked tasks."""
+    current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
+    eligible={**current,**{(t["task_id"],a):t for t in work["review_queue"]
+                           for a in (t["alternatives"] or [None])}}
+    if recheck_associations is None:return current
+    if not isinstance(recheck_associations,list) or len(recheck_associations)>36:
+        raise ValueError("bounded exact query rechecks required")
+    seen=set()
+    for row in recheck_associations:
+        _fields(row,("task_id","alternative"))
+        key=(row["task_id"],row["alternative"])
+        if key in seen or key not in eligible:
+            raise ValueError("recheck must match unique pending or review association")
+        seen.add(key);current[key]=eligible[key]
+    return current
+
+
+def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED",recheck_associations=None):
     return _plan_from_work(request,build(request),max_queries=max_queries,anchors=anchors,
-        skip_associations=skip_associations,query_policy=query_policy)
+        skip_associations=skip_associations,query_policy=query_policy,recheck_associations=recheck_associations)
 
 
-def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED"):
+def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED",recheck_associations=None):
     """Private invocation-local reuse; public plan always builds exact input."""
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("bounded query budget required")
     anchors=[] if anchors is None else anchors
-    current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
+    current=_query_associations(work,recheck_associations)
     if not isinstance(anchors,list) or len(anchors)>len(current):
         raise ValueError("bounded current task anchors required")
     skip_associations=[] if skip_associations is None else skip_associations
@@ -181,11 +199,12 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Scope-anchored search leads only; exact buyer, geography, unit, permission, freshness and outcome still require review. No search/action automatically started."}
     if allocation is not None:result.update(query_policy=query_policy,query_allocation=allocation)
+    if recheck_associations:result["recheck_associations"]=recheck_associations
     return dict(result,query_plan_fingerprint=_fingerprint(result))
 
 
 def _check(request, query_plan):
-    rebuilt=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED"))
+    rebuilt=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED"),recheck_associations=query_plan.get("recheck_associations"))
     if query_plan!=rebuilt:
         raise ValueError("changed or inconsistent scoped query plan")
     # Return fresh local work, never the caller's serialized workbench.
@@ -264,6 +283,17 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
     return candidates,rejected,rebuilt["workbench"]
 
 
+def _exclude_reviewed_recheck_links(candidates,excluded_links):
+    # Keep provider receipts intact. Only a currently active, already reviewed
+    # exact association/body link is omitted from replacement-lead allocation.
+    for c in candidates:
+        a=c["association"];key=(a["task_id"],a["alternative"])
+        removed=[u for u in c["safe"] if (*key,u) in excluded_links]
+        if removed:
+            c["already_reviewed_urls"]=removed
+            c["safe"]=[u for u in c["safe"] if u not in removed]
+
+
 def _render_routing(request,query_plan,search_result,candidates,rejected,assigned,workbench):
     directives=[];ledgers=[];selected=set();unresolved=list(query_plan["deferred_associations"])
     for candidate,urls in zip(candidates,assigned):
@@ -271,9 +301,11 @@ def _render_routing(request,query_plan,search_result,candidates,rejected,assigne
         selected.update(urls);retained=[url for url in safe if url not in urls]
         ledgers.append({"query_id":q["query_id"],"task_id":assoc["task_id"],"alternative":assoc["alternative"],
                         "selected_urls":urls,"remaining_urls":retained})
+        if candidate.get("already_reviewed_urls"):ledgers[-1]["already_reviewed_urls"]=candidate["already_reviewed_urls"]
         if urls:directives.append({"task_id":assoc["task_id"],"alternative":assoc["alternative"],"urls":urls})
         else:
             reason=("SEARCH_ERROR" if row["error"] else "NO_RETURNED_LEADS" if not row["hits"] else
+                    "EXACT_RECHECK_ONLY_PREVIOUSLY_REVIEWED_LEADS" if not safe and candidate.get("already_reviewed_urls") else
                     "NO_SAFE_LEADS" if not safe else "READ_BUDGET_DEFERRED")
             unresolved.append({**assoc,"reason":reason})
     work=_prepare_from_work(request,directives,workbench) if directives else None
@@ -285,9 +317,14 @@ def _render_routing(request,query_plan,search_result,candidates,rejected,assigne
 
 
 def route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    return _ordered_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+
+
+def _ordered_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,excluded_links=frozenset()):
     """Legacy ordered routing, preserving original exact output protocol."""
     candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    _exclude_reviewed_recheck_links(candidates,excluded_links)
     assigned=[];selected=set();count=0
     for candidate in candidates:
         urls=[]
@@ -359,11 +396,12 @@ def route_bounded_coverage(request,query_plan,search_result,*,max_urls_per_assoc
 
 
 def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
-                    cached_urls=frozenset(),max_fresh_reads=None):
+                    cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset()):
     """Coverage of returned safe leads only; no evidence relevance claim."""
     candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
-    by_id={t["task_id"]:t for t in query_plan["workbench"]["next_tasks"]}
+    _exclude_reviewed_recheck_links(candidates,excluded_links)
+    by_id={t["task_id"]:t for t in _query_associations(query_plan["workbench"],query_plan.get("recheck_associations")).values()}
     tiers=("BLOCKING","MATERIAL","LATER")
     tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
     ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
@@ -455,7 +493,7 @@ def suggest_anchors(request,query_plan):
     """
     _check(request,query_plan)
     work=query_plan["workbench"];scope=work["scope"]
-    tasks={t["task_id"]:t for t in work["next_tasks"]}
+    tasks={t["task_id"]:t for t in _query_associations(work,query_plan.get("recheck_associations")).values()}
     anchored={(r["task_id"],r["alternative"]) for r in query_plan["anchors"]}
     needs={}
     for row in query_plan["deferred_associations"]:
@@ -575,7 +613,7 @@ def suggest_anchor_components(request,query_plan):
     """
     previous=suggest_anchors(request,query_plan)  # preserves v1 receipt semantics
     work=query_plan["workbench"];scope=work["scope"]
-    tasks={t["task_id"]:t for t in work["next_tasks"]}
+    tasks={t["task_id"]:t for t in _query_associations(work,query_plan.get("recheck_associations")).values()}
     rows=[]
     for row in previous["associations"]:
         tid=row["task_id"];alt=row["alternative"];t=tasks[tid]
@@ -614,7 +652,7 @@ def apply_anchor_review(request,query_plan,selections):
     """
     _check(request,query_plan)
     work=query_plan["workbench"]
-    current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
+    current=_query_associations(work,query_plan.get("recheck_associations"))
     if not isinstance(selections,list) or not 1<=len(selections)<=len(current):
         raise ValueError("bounded explicit current query decisions required")
     anchors={(a["task_id"],a["alternative"]):a for a in query_plan["anchors"]}
@@ -642,7 +680,7 @@ def apply_anchor_review(request,query_plan,selections):
             if anchor is not None:raise ValueError("keep does not change anchor")
         else:raise ValueError("explicit literal review action required")
         seen[k]=action
-    revised=plan(request,max_queries=query_plan["max_queries"],anchors=list(anchors.values()),skip_associations=list(deferred.values()),query_policy=query_plan.get("query_policy","ORDERED"))
+    revised=plan(request,max_queries=query_plan["max_queries"],anchors=list(anchors.values()),skip_associations=list(deferred.values()),query_policy=query_plan.get("query_policy","ORDERED"),recheck_associations=query_plan.get("recheck_associations"))
     def placements(qp):
         index={}
         for q in qp["queries"]:

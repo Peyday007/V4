@@ -14,7 +14,7 @@ from execution_workbench_retention import merge_context, _validate_history, _pro
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
-from execution_workbench_queries import (_plan_from_work, search, route, route_coverage,
+from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
@@ -119,23 +119,23 @@ def _active_reviewed_links(merged,validated=None,*,changed_urls=()):
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     return _start(request,_validate_history(waves),directives,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
 
 
 def _prepare(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     return _prepare_with_projection(None,request,validated,directives,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
         defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,
-        max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+        max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
 
 
 def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),temporary_conflict_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
@@ -160,13 +160,16 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
     pending={t["task_id"]:t for t in work["next_tasks"]}
     all_tasks={t["task_id"]:t for t in work["tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}
-    if merged and (ready or (pending and directives)):
+    query_active=_query_associations(work,recheck_associations)
+    rechecked={(x["task_id"],x["alternative"]) for x in (recheck_associations or [])}
+    if merged and (ready or rechecked or (pending and directives)):
         # Never suppress an old association when another active task captured
         # a changed body at the same URL. Reuse the existing global body
         # conflict index, even when a fresh-read budget is not selected.
         if body_index is None:body_index=_retained_body_index(validated,merged)
         active_links=_active_reviewed_links(merged,validated,changed_urls=body_index[1])
     else:active_links=set()
+    excluded_recheck_links=frozenset(x for x in active_links if x[:2] in rechecked)
     if not isinstance(directives,list) or len(directives)>36:
         raise ValueError("bounded explicit direct leads required")
     unresolved=[]; known=[]
@@ -179,7 +182,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         t=all_tasks.get(a["task_id"])
         if t is None or a["alternative"] not in (t["alternatives"] or [None]):
             raise ValueError("deferred association must match current task")
-        if a["task_id"] in pending and a not in explicit_skip:explicit_skip.append(a)
+        if (a["task_id"],a["alternative"]) in query_active and a not in explicit_skip:explicit_skip.append(a)
         unresolved.append({**a,"reason":"EXPLICIT_RESEARCH_DEFERRAL_RETAINED"})
     if not isinstance(anchors,list) or len(anchors)>512:
         raise ValueError("bounded explicit query anchors required")
@@ -188,7 +191,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         _fields(anchor,("task_id","alternative","scope_anchor","alternative_anchor","intent"))
         if anchor["task_id"] not in all_tasks:
             raise ValueError("query anchor not bound to current opportunity task")
-        if anchor["task_id"] in pending:current_anchors.append(anchor)
+        if anchor["task_id"] in pending or (anchor["task_id"],anchor["alternative"]) in query_active:current_anchors.append(anchor)
         else:unresolved.append({"anchor":anchor,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
     for d in directives:
         _fields(d,("task_id","alternative","urls"))
@@ -266,14 +269,13 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         phase="DIRECT_LEADS"
         # Do not pay/search for more leads before using explicit known ones.
         selected_keys={(d["task_id"],d["alternative"]) for d in picked}
-        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"DIRECT_LEADS_FIRST"}
-                          for t in pending.values() for a in (t["alternatives"] or [None])
-                          if (t["task_id"],a) not in selected_keys)
+        unresolved.extend({"task_id":tid,"alternative":a,"reason":"DIRECT_LEADS_FIRST"}
+                          for tid,a in query_active if (tid,a) not in selected_keys)
     elif retained_first:
         phase="RETAINED_REVIEW_PENDING"
-        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"RETAINED_REVIEW_FIRST"}
-                          for t in pending.values() for a in (t["alternatives"] or [None]))
-    elif max_queries and pending:
+        unresolved.extend({"task_id":tid,"alternative":a,"reason":"RETAINED_REVIEW_FIRST"}
+                          for tid,a in query_active)
+    elif max_queries and query_active:
         phase="SEARCH_LEADS"
         # Already reviewed context is not permission to ignore changed
         # evidence. For an unanchored association with an eligible exact
@@ -284,7 +286,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
             body_index=_retained_body_index(validated,merged)
         anchored={(a["task_id"],a["alternative"]) for a in current_anchors}
         skip=[a for a in _covered_associations(merged,work,changed_urls=body_index[1] if body_index is not None else ())
-              if (a["task_id"],a["alternative"]) not in anchored]
+              if (a["task_id"],a["alternative"]) not in anchored|rechecked]
         skip+= [a for a in explicit_skip if a not in skip]
         # Invocation-local holds from exact previous failed leads only.
         # Keep separate from explicit owner deferrals; a later separately
@@ -308,42 +310,45 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                     if tid in pending and (tid,alt) not in anchored|fresh_only and assoc not in skip:
                         skip.append(assoc);retained_first=True
                         unresolved.append(dict(assoc,reason="QUERY_RETAINED_REVIEW_REQUIRED"))
-        query_plan=_plan_from_work(current,work,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy)
+        query_plan=_plan_from_work(current,work,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy,recheck_associations=recheck_associations)
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
-                max_unique_urls,cached_urls,max_fresh_reads)
+                max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
         elif not query_plan["queries"]:
             unresolved+=query_plan["deferred_associations"]
             if retained_first:phase="RETAINED_REVIEW_PENDING"
     else:
-        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"NO_SEARCH_BUDGET"}
-                          for t in pending.values() for a in (t["alternatives"] or [None]))
+        unresolved.extend({"task_id":tid,"alternative":a,"reason":"NO_SEARCH_BUDGET"}
+                          for tid,a in query_active)
     if search_result is not None and routed is None:
         raise ValueError("search receipt supplied without exact pending queries")
     p=dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
                 search_result=search_result,routed=routed,unresolved=unresolved,phase=phase,
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
-                retained_plan=retained_plan,retained_first=retained_first)
+                retained_plan=retained_plan,retained_first=retained_first,excluded_recheck_links=excluded_recheck_links)
     if routed is not None:_defer_retained_search(p)
     return p
 
 
 def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-            defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+            defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     """Show exact next search/read keys and every current task, without a reader."""
     validated=_validate_history(waves)
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
-               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _preview_prepared(p,validated)
 
 
-def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget):
-    if fresh_budget is None:
+def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset()):
+    if excluded_links and policy=="ORDERED":
+        return _ordered_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
+                              excluded_links=excluded_links)
+    if fresh_budget is None and not excluded_links:
         return _LEAD_POLICIES[policy](current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total)
     return _priority_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
-        bounded=policy=="BOUNDED_PRIORITY_COVERAGE",cached_urls=cached_urls,max_fresh_reads=fresh_budget)
+        bounded=policy=="BOUNDED_PRIORITY_COVERAGE",cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links)
 
 
 def _cache_plan(p,validated):
@@ -404,9 +409,9 @@ def _preview_prepared(p,validated,cache=None):
 
 def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
-               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
                          search_capture_origin,source_capture_origin)
 
@@ -436,7 +441,7 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
     if not qp or not qp["queries"] or p["search_result"] is not None:
         raise ValueError("exact pending query receipt required")
     routed=_route_with_budget(p["current"],qp,result,p["lead_policy"],max_urls_per_association,
-        max_unique_urls,p["cached_urls"],p["max_fresh_reads"])
+        max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()))
     p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
     p["unresolved"]+=routed["unresolved_associations"]
     _defer_retained_search(p)
