@@ -1,0 +1,164 @@
+[
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "09bdcaff05cb52ec528cadbbb77bc298f8d9960fc40096a13320dea22970b1fc",
+    "mode": "clean",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 0
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "7cb3beb0134737b4fd48e7f7a85f504b8e7cade24c918c9afbd215653906390a",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "97632068c98d28bbba990c6089a60f75805b34117374a9118a36fc9cc4baf55e",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "fresh",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "349b71540621c8566554f7a9b9d9db16053b13cf873fdcccb408e733b24a14c2",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "retained",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "62bcac368a33f6c21b1d451f7126a5e9a4701c76c80f4a2cfeee0f77130ae301",
+    "mode": "failed_parent",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture assigned equipment",
+    "full_digest": "1fa591c43a294638d736196b6278af434faf5d8144098ea5ca813c4fbf5d6b8f",
+    "mode": "captured_child",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "3ef9ea86430ac25cc0b61eebdfdd44a48589f3c932c4f623f32a90bd145207bf",
+    "mode": "clean",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 0
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "c2f70275e8c6f048b0e49fdcb7cef647731ccc9d69efedf14f87ec0b89cfaa40",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "315f6b30a0162431f538e6944bbf0bd61a6e1537848f06413e2d24821467a8b6",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "fresh",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "91a1b34eddb70cb1846de142569681296a91551373c6d668488d1b19db905db5",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "retained",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "031160fa2c8a0d327c770c16e3c7c096cfa679ba4ef9e6d8ea80c402c8d66c0f",
+    "mode": "failed_parent",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture recurring document handling",
+    "full_digest": "2c03ddc72447a66625a2d4d746e979463d20cc6342d8fe1c521af56eb97669d5",
+    "mode": "captured_child",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "c04fc8be29b17a3139fd822d0b8192071ecafe0fa228481cfb409ed33dce6b4a",
+    "mode": "clean",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 0
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "eefd3364b0ee8225a9dce0952504cf5b9892cd00d4382a6e0a66a4501502453d",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "18bd61da85ef69bf107815a44536364a87e8a46743584e59dba473b40283600f",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "fresh",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "e4a5a8b93198127e306cc53be392ca0d040ea477f5d7a32273982dc7ecf84214",
+    "mode": "quoted",
+    "round_projections": 0,
+    "scenario": "retained",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "f9adacc8ddc5f072fc67a69773a252c954370bc7b24d79ca0993863b459ea91d",
+    "mode": "failed_parent",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  },
+  {
+    "execution_authorized": false,
+    "fixture": "Fixture licensed digital delivery",
+    "full_digest": "dcf19f0e8ea961c64c1150d308e8bf4701aec1abfbdf0ef4c276c3988c9272ae",
+    "mode": "captured_child",
+    "round_projections": 0,
+    "scenario": "no_dispatch",
+    "tool_projections": 1
+  }
+]

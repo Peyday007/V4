@@ -171,11 +171,12 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     General workbench questions, private workload details, actual outcome
     checks and other tool-choice profiles must not implicitly reach a reader.
     """
-    from execution_workbench_round import _start
+    from execution_workbench_round import _start_with_projection
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
             tuple(k for k in ("query_policy","lead_policy","max_fresh_reads") if k in options))
     validated=_validate_history(waves)
-    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    projection_cache=[]
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings,_projection_cache=projection_cache)
     allowed={(a["task_id"],a["alternative"]) for a in choice["public_associations"]}
     if (not isinstance(directives,list) or len(directives)>36 or
         not isinstance(options["anchors"],list) or len(options["anchors"])>512):
@@ -213,7 +214,8 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     defer=[dict(task_id=t["task_id"],alternative=a)
            for t in choice["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
            if (t["task_id"],a) not in anchored|direct]
-    round_=_start(choice["request"],validated,directives,**options,defer_associations=defer,
+    retained=next((projection for active,projection in projection_cache if active==choice["request"]),None)
+    round_=_start_with_projection(retained,choice["request"],validated,directives,**options,defer_associations=defer,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
         source_capture_origin=source_capture_origin)
     out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,

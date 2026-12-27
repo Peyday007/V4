@@ -89,6 +89,15 @@ def start(request,waves,directives,*,max_queries,max_urls_per_association,max_un
 
 def _prepare(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
              defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+    return _prepare_with_projection(None,request,validated,directives,max_queries=max_queries,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
+        defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,
+        max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+
+
+def _prepare_with_projection(retained,request,validated,directives,/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+    # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
@@ -102,7 +111,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     if max_fresh_reads is not None and (lead_policy=="ORDERED" or type(max_fresh_reads) is not int
             or not 0<=max_fresh_reads<=max_unique_urls):
         raise ValueError("fresh-read budget requires explicit priority policy and bounded integer budget")
-    merged=_project_history(request,validated) if waves else None
+    merged=(retained if retained is not None else _project_history(request,validated)) if waves else None
     body_index=(_retained_body_index(validated,merged) if waves else ({},set())) if max_fresh_reads is not None else None
     cached_urls=frozenset(body_index[0]) if body_index is not None else frozenset()
     current=merged["next_request"] if merged else request
@@ -347,6 +356,22 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
           source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
                max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+    return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
+                         search_capture_origin,source_capture_origin)
+
+
+def _start_with_projection(retained,request,validated,directives,/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+          search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+    p=_prepare_with_projection(retained,request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,
+        lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+    return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
+                         search_capture_origin,source_capture_origin)
+
+
+def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
+                  search_capture_origin,source_capture_origin):
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
