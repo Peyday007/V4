@@ -1,0 +1,72 @@
+{
+  "actual_superiority_proven": false,
+  "aggregate": {
+    "competent_indexed_manual_queries": 4,
+    "competent_indexed_manual_reads": 0,
+    "parent_false_stale_copy_promotions": 4,
+    "retained_original_round_references": 12,
+    "revised_distinct_reviews": 4,
+    "revised_false_promotions": 0,
+    "revised_new_queries": 4,
+    "revised_new_reads": 0
+  },
+  "cases": [
+    {
+      "automatic_new_literal_selected": true,
+      "exact_indexed_manual_trace": true,
+      "fixture": "fixture_asset_subscription",
+      "new_queries": 1,
+      "new_reads": 0,
+      "new_reviews": 1,
+      "old_empty_not_misapplied": true,
+      "retained_original_rounds": 3
+    },
+    {
+      "automatic_new_literal_selected": true,
+      "exact_indexed_manual_trace": true,
+      "fixture": "fixture_service_coordination",
+      "new_queries": 1,
+      "new_reads": 0,
+      "new_reviews": 1,
+      "old_empty_not_misapplied": true,
+      "retained_original_rounds": 3
+    },
+    {
+      "automatic_new_literal_selected": true,
+      "exact_indexed_manual_trace": true,
+      "fixture": "fixture_usage_licensing",
+      "new_queries": 1,
+      "new_reads": 0,
+      "new_reviews": 1,
+      "old_empty_not_misapplied": true,
+      "retained_original_rounds": 3
+    },
+    {
+      "automatic_new_literal_selected": true,
+      "exact_indexed_manual_trace": true,
+      "fixture": "fixture_recurring_replenishment",
+      "new_queries": 1,
+      "new_reads": 0,
+      "new_reviews": 1,
+      "old_empty_not_misapplied": true,
+      "retained_original_rounds": 3
+    }
+  ],
+  "controls": [
+    "missing exact root local hold",
+    "independently recorded identical literal continues despite absent copy root",
+    "explicit original selection recorded only for included bound association",
+    "wrong original receipt rejected",
+    "rehashed round changed kind rejected",
+    "rehashed commitment without selector rejected",
+    "actual copied query transport attempt remains indexed",
+    "exact original body reuse plus separate review"
+  ],
+  "execution_authorized": false,
+  "external_calls": 0,
+  "limitation": "Bound lineage commitment and exact roots/selector structurally checked, not complete bound manifest replay or authenticated intent. Legacy/unbound rounds cannot distinguish copies. Fully rehashed self-consistent fabricated receipts remain unauthenticated. Controlled route and indexed manual trace parity, no live human-time or commercial proof.",
+  "origin": "INDEPENDENTLY_CHALLENGED_CONTROLLED_FIXTURES",
+  "parent": "8fc0bdeac52a387a83ccfba39043c1c7faa883d3",
+  "protocol": "goal5_bound_anchor_lineage_benchmark_v1",
+  "source_context_authenticated": false
+}

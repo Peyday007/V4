@@ -95,6 +95,115 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
             if (t,a) not in uncertain]
 
 
+def _recorded_anchor_rows(prior_rounds,current_ids):
+    """Separate actual recorded choices from bound automatic copies.
+
+    Round hashes and exact plan replay already protect structural integrity,
+    not identity/intent. A new bound round carries exact root selectors. An
+    absent original is a per-association research prerequisite, not a new
+    recorded choice. Legacy rounds remain caller-recorded and unclassified.
+    """
+    by_id={r["round_fingerprint"]:r for r in prior_rounds}
+    plans={};markers={};history=[]
+    for fid,r in by_id.items():
+        if {t["task_id"] for t in r["workbench"]["tasks"]}!=current_ids:
+            raise ValueError("changed execution questions require explicit new scope mapping")
+        qp=r["query_plan"]
+        if qp is not None:
+            if r["search_result"] is None:_check(r["active_request"],qp)
+            history.append(qp["query_plan_fingerprint"])
+        anchors={(a["task_id"],a["alternative"]):a for a in qp["anchors"]} if qp else {}
+        plans[fid]=anchors
+        marker=r.get("query_anchor_lineage")
+        if marker is None:continue
+        _fields(marker,("protocol","bound_progress_fingerprint","active_request_fingerprint","original_round_fingerprints",
+                        "explicit_anchor_selections","anchors","lineage_fingerprint"))
+        f=marker["bound_progress_fingerprint"];orig_ids=marker["original_round_fingerprints"]
+        preimage={k:v for k,v in marker.items() if k not in ("bound_progress_fingerprint","lineage_fingerprint")}
+        if (marker["protocol"]!="goal5_bound_query_anchor_lineage_v1" or not isinstance(f,str) or len(f)!=64
+                or any(c not in "0123456789abcdef" for c in f) or not isinstance(marker["anchors"],list)
+                or len(marker["anchors"])!=len(anchors) or marker["lineage_fingerprint"]!=_fingerprint(preimage)
+                or marker["active_request_fingerprint"]!=_fingerprint(r["active_request"])
+                or not isinstance(orig_ids,list) or not 1<=len(orig_ids)<=16
+                or any(not isinstance(x,str) or len(x)!=64 or any(c not in "0123456789abcdef" for c in x) for x in orig_ids)
+                or len(set(orig_ids))!=len(orig_ids) or fid in orig_ids):
+            raise ValueError("exact bound anchor lineage commitment required")
+        selections=marker["explicit_anchor_selections"]
+        if not isinstance(selections,list) or len(selections)>len(anchors):
+            raise ValueError("exact bound explicit anchor selection evidence required")
+        selected={}
+        for sel in selections:
+            _fields(sel,("task_id","alternative","origin_round_fingerprint"))
+            t,a,rid=sel["task_id"],sel["alternative"],sel["origin_round_fingerprint"]
+            if (not isinstance(t,str) or (a is not None and not isinstance(a,str)) or not isinstance(rid,str)
+                    or (t,a) not in anchors or (t,a) in selected or rid not in orig_ids):
+                raise ValueError("invalid exact bound explicit anchor selection")
+            selected[t,a]=rid
+        lines={}
+        for line in marker["anchors"]:
+            _fields(line,("task_id","alternative","kind","origins"))
+            t,a=line["task_id"],line["alternative"]
+            if not isinstance(t,str) or (a is not None and not isinstance(a,str)):
+                raise ValueError("invalid anchor lineage association")
+            key=(t,a);origins=line["origins"]
+            if (key not in anchors or key in lines or line["kind"] not in ("CARRIED_RECORDED_ANCHOR","EXPLICIT_SELECTED_ORIGINAL_ANCHOR")
+                    or not isinstance(origins,list) or not 1<=len(origins)<=16 or
+                    (line["kind"]=="EXPLICIT_SELECTED_ORIGINAL_ANCHOR" and len(origins)!=1)):
+                raise ValueError("lineage must match original literal association")
+            seen=set()
+            for origin in origins:
+                _fields(origin,("origin_round_fingerprint","query_plan_fingerprint","as_of"))
+                rid=origin["origin_round_fingerprint"];qid=origin["query_plan_fingerprint"]
+                if (not isinstance(rid,str) or not isinstance(qid,str) or len(rid)!=64 or len(qid)!=64
+                        or any(c not in "0123456789abcdef" for c in rid+qid) or rid==fid or rid in seen
+                        or rid not in orig_ids or _time(origin["as_of"])>_time(r["active_request"]["as_of"])):
+                    raise ValueError("invalid exact anchor lineage root")
+                seen.add(rid)
+            if line["kind"]=="EXPLICIT_SELECTED_ORIGINAL_ANCHOR":
+                if selected.pop(key,None)!=origins[0]["origin_round_fingerprint"]:
+                    raise ValueError("explicit recorded anchor must match exact bound selector")
+            elif key in selected:raise ValueError("carried anchor cannot claim an explicit selector")
+            lines[key]=line
+        if selected:raise ValueError("unmatched bound explicit selector")
+        markers[fid]=lines
+    # Resolve explicit recorded roots recursively; carries are never roots.
+    # Missing exact records remain visible, even if another candidate exists.
+    memo={}
+    def verify(fid,key,stack):
+        marker=markers.get(fid,{}).get(key)
+        if marker is None:return []
+        if (fid,key) in memo:return memo[fid,key]
+        if fid in stack:raise ValueError("cyclic anchor lineage")
+        missing=[]
+        for origin in marker["origins"]:
+            rid=origin["origin_round_fingerprint"]
+            if rid not in by_id:
+                missing.append(dict(task_id=key[0],alternative=key[1],copy_round_fingerprint=fid,
+                    copied_anchor_fingerprint=_fingerprint(plans[fid][key]),**origin));continue
+            original=by_id[rid];qp=original["query_plan"]
+            if (not qp or qp["query_plan_fingerprint"]!=origin["query_plan_fingerprint"]
+                    or original["active_request"]["as_of"]!=origin["as_of"]
+                    or plans[rid].get(key)!=plans[fid][key]
+                    or markers.get(rid,{}).get(key,{}).get("kind")=="CARRIED_RECORDED_ANCHOR"):
+                raise ValueError("anchor lineage does not match exact recorded original")
+            missing.extend(verify(rid,key,stack|{fid}))
+        memo[fid,key]=missing;return missing
+    records=defaultdict(list);missing=[];copies=[]
+    for fid,r in by_id.items():
+        qp=r["query_plan"]
+        for key,a in plans[fid].items():
+            line=markers.get(fid,{}).get(key)
+            gaps=verify(fid,key,set())
+            for row in gaps:
+                if row not in missing:missing.append(row)
+            if line and line["kind"]=="CARRIED_RECORDED_ANCHOR":
+                copies.append(dict(copy_round_fingerprint=fid,**line));continue
+            if gaps:continue
+            records[key].append(dict(anchor=a,origin_round_fingerprint=fid,
+                query_plan_fingerprint=qp["query_plan_fingerprint"],as_of=r["active_request"]["as_of"]))
+    return records,history,missing,copies
+
+
 def _select_original_anchors(records,selections):
     """Retain all changed literal originals; use recorded chronology only.
 
@@ -114,12 +223,15 @@ def _select_original_anchors(records,selections):
         if not isinstance(t,str) or (a is not None and not isinstance(a,str)) or not isinstance(f,str) or (t,a) in chosen:
             raise ValueError("unique exact original anchor selection required")
         chosen[t,a]=f
-    anchors={};changes=[];ambiguous=set()
+    anchors={};changes=[];ambiguous=set();lineages=[]
     for key,rows in records.items():
         variants={_fingerprint(r["anchor"]) for r in rows}
-        if len(variants)==1:
-            anchors[key]=rows[0]["anchor"];continue
         rows=sorted(rows,key=lambda r:(_time(r["as_of"]),r["origin_round_fingerprint"]))
+        if len(variants)==1:
+            latest=_time(rows[-1]["as_of"]);selected=[r for r in rows if _time(r["as_of"])==latest]
+            anchors[key]=rows[0]["anchor"]
+            lineages.append(dict(task_id=key[0],alternative=key[1],kind="CARRIED_RECORDED_ANCHOR",
+                origins=[{k:v for k,v in r.items() if k!="anchor"} for r in selected]));continue
         selected=[]
         if key in chosen:
             origin=chosen.pop(key)
@@ -133,11 +245,14 @@ def _select_original_anchors(records,selections):
                 selected=latest_rows;status="LATEST_UNAMBIGUOUS_RECORDED_ANCHOR"
             else:
                 ambiguous.add(key);status="AMBIGUOUS_EXPLICIT_ANCHOR_SELECTION_REQUIRED"
-        if selected:anchors[key]=selected[0]["anchor"]
+        if selected:
+            anchors[key]=selected[0]["anchor"]
+            lineages.append(dict(task_id=key[0],alternative=key[1],kind=("EXPLICIT_SELECTED_ORIGINAL_ANCHOR" if status=="EXPLICIT_ORIGINAL_ANCHOR_SELECTED" else "CARRIED_RECORDED_ANCHOR"),
+                origins=[{k:v for k,v in r.items() if k!="anchor"} for r in selected]))
         changes.append(dict(task_id=key[0],alternative=key[1],selection_status=status,candidates=rows,
             selected_origin_round_fingerprints=[r["origin_round_fingerprint"] for r in selected]))
     if chosen:raise ValueError("selection must match a changed original literal anchor")
-    return anchors,changes,ambiguous
+    return anchors,changes,ambiguous,lineages
 
 
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
@@ -157,22 +272,17 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
     bound,old,validated,_,_=_prepare_continuation(request,waves,prior_rounds,budgets,multi=True)
     plan=bound["continuation"];work=old["work"];merged=old["merged"]
     current_ids={t["task_id"] for t in work["tasks"]}
-    records=defaultdict(list);explicit={};query_history=[]
-    for r in prior_rounds:
-        if {t["task_id"] for t in r["workbench"]["tasks"]}!=current_ids:
-            raise ValueError("changed execution questions require explicit new scope mapping")
-        qp=r["query_plan"]
-        if qp is not None:
-            # Nonempty searched plans are already replay-validated by the
-            # original lead owner; empty unexecuted plans need exact replay too.
-            if r["search_result"] is None:_check(r["active_request"],qp)
-            query_history.append(qp["query_plan_fingerprint"])
-            for a in qp["anchors"]:
-                key=(a["task_id"],a["alternative"])
-                records[key].append(dict(anchor=a,origin_round_fingerprint=r["round_fingerprint"],
-                    query_plan_fingerprint=qp["query_plan_fingerprint"],as_of=r["active_request"]["as_of"]))
+    records,query_history,missing,copies=_recorded_anchor_rows(prior_rounds,current_ids)
     if not query_history:raise ValueError("at least one exact prior query plan required")
-    anchors,changes,ambiguous=_select_original_anchors(records,anchor_selections)
+    # A missing copied root cannot change the choice if a separate exact
+    # recorded original already supplies the identical sole literal variant.
+    # Preserve missing provenance, but do not hold unrelated/identical work.
+    unresolved_lineage=defaultdict(set)
+    for row in missing:unresolved_lineage[row["task_id"],row["alternative"]].add(row["copied_anchor_fingerprint"])
+    missing_keys={k for k,variants in unresolved_lineage.items()
+                  if not records.get(k) or {_fingerprint(r["anchor"]) for r in records[k]}!=variants or len(variants)!=1}
+    anchors,changes,ambiguous,lineages=_select_original_anchors({k:v for k,v in records.items() if k not in missing_keys},anchor_selections)
+    explicit={}
     for row in plan["origin_deferrals"]:
         if not row["resumed"]:
             key=(row["task_id"],row["alternative"])
@@ -182,6 +292,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
         explicit_deferrals=list(explicit.values()),continuation=bound,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    if lineages:result["selected_literal_anchor_origins"]=lineages
+    if copies:result["carried_literal_anchor_origins"]=copies
+    if missing:result["missing_literal_anchor_origins"]=missing
+    if lineages or copies or missing:
+        result["query_anchor_lineage_limitation"]="Bound copy lineage commitment and exact original references are structurally checked, not full manifest replay or authenticated identity/intent. Unmarked legacy/ordinary rounds cannot distinguish copies from caller choices. An explicit selection persists in a returned bound round only when its association is present in that query plan."
     if changes:
         result["literal_anchor_changes"]=changes
         result["literal_anchor_selection_limitation"]="Original as_of is caller-recorded chronology, not authenticated owner intent or source freshness. Exact original selections only."
@@ -220,9 +335,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         excluded=set(explicit)|covered|{(x["task_id"],x["alternative"]) for x in temporary+conflict_holds}
         anchor_keys=ambiguous-excluded
         anchor_holds=[dict(task_id=t,alternative=a) for t,a in sorted(anchor_keys,key=lambda k:(k[0],str(k[1]))) if t in pending]
-        empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous)
+        lineage_holds=[dict(task_id=t,alternative=a) for t,a in sorted(missing_keys-excluded,key=lambda k:(k[0],str(k[1]))) if t in pending]
+        empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous|missing_keys)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
-        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,**options)
+        prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -236,6 +352,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_conflict_query_holds"]=conflict_holds
             if not preview["search_phrases"] and not temporary:
                 action="SUPPLY_NEW_EXACT_CONFLICT_QUERY_OR_SOURCE";prepared=None
+        if lineage_holds:
+            result["temporary_missing_anchor_lineage_holds"]=lineage_holds
+            if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
+                action="SUPPLY_EXACT_ORIGINAL_ANCHOR_LINEAGE";prepared=None
         if anchor_holds:
             result["temporary_ambiguous_anchor_query_holds"]=anchor_holds
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
@@ -244,8 +364,22 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_empty_query_holds"]=empty
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and not temporary and not conflict_holds:
                 action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds else options,
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
+        qp=preview["query_plan"]
+        if action=="IMPORT_EXACT_SEARCH_RESULT" and qp and qp["anchors"]:
+            by_key={(r["task_id"],r["alternative"]):r for r in lineages}
+            lines=[]
+            for a in qp["anchors"]:
+                key=(a["task_id"],a["alternative"])
+                if key not in by_key:raise ValueError("exact selected anchor lineage missing before transport")
+                lines.append(by_key[key])
+            included={(r["task_id"],r["alternative"]) for r in lines}
+            selected=[sel for sel in (anchor_selections or []) if (sel["task_id"],sel["alternative"]) in included]
+            lineage=dict(protocol="goal5_bound_query_anchor_lineage_v1",
+                active_request_fingerprint=_fingerprint(preview["active_request"]),original_round_fingerprints=plan["prior_round_fingerprints"],
+                explicit_anchor_selections=selected,anchors=lines)
+            result["bound_query_anchor_lineage"]=dict(lineage,lineage_fingerprint=_fingerprint(lineage))
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
@@ -267,8 +401,15 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
         raise ValueError("query progression has no exact pending search; use retained route")
     if (search_reader is None)==(search_result is None):
         raise ValueError("one explicit search reader or exact imported receipt required")
+    # The exact lineage commitment was built into the replayed manifest
+    # before transport. Carry it verbatim, never synthesize a new choice.
+    lineage=manifest.get("bound_query_anchor_lineage")
     if search_result is not None:
         _attach_result(prepared,search_result,max_urls_per_association,max_unique_urls)
-    return _finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
+    round_=_finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
                          search_reader,source_reader,search_capture_origin,source_capture_origin)
+    if lineage:
+        round_["query_anchor_lineage"]=dict(lineage,bound_progress_fingerprint=manifest["progress_fingerprint"])
+        round_["round_fingerprint"]=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
+    return round_
 
