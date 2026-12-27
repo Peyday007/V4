@@ -39,7 +39,7 @@ def make_claim(f,run,m,work,wr,o,q):
     for a in response['alternatives']:
         for c in a['semantic_challenges']:
             if a['index']==1:c.update(finding='UNRESOLVED',support=[],counterevidence=[])
-            else:c['support']=[ref('new-support',support)]
+            else:c['support']=[r for r in c['support'] if r['id']!='controlled-support']+[ref('new-support',support)]
     task=canonical(originals.task_document(goal,[p,work],o))
     response['task_artifact']=ref('whole-task',task)
     answer=canonical(originals.response_document(response))

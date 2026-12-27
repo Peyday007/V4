@@ -2449,13 +2449,14 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         if (timing.get('status')=='HOLD_STAGE_CLOCK_MAPPING_UNPROVEN'
             and full_lines(occurrence,'ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY')
             and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'
-            and full_lines(role_lineage)
+            and full_lines(role_lineage) and roles.get('required_original_receipts')
             and roles.get('clock_checks') and roles.get('unresolved_clocks')==[]
             and roles.get('role_discrepancies')==[]
             and cash.get('status')=='DECLARED_GROSS_ROLE_COMPARISON_ONLY'
             and cash.get('amount_checks') and cash.get('issues')==[] and cash.get('unresolved_roles')==[]):
             semantic_challenges.append(dict(path='acquisition.stage_timing',
                 status=timing['status'],comparison='EXACT_DECLARED_ROLE_AND_GROSS_CLOCK_COMPARISONS_ONLY',
+                required_original_receipts=roles['required_original_receipts'],
                 required='Independently authenticate the original role/date/amount lines and verify actual booking, obligations, completion, unrestricted cleared cash, refund tails and modeled clocks.'))
         horizon=cohort.get('remaining_horizon',{})
         dated=cohort.get('dated_availability',{})
@@ -2467,7 +2468,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         if (horizon.get('status')=='HOLD_DATED_REACHABILITY_UNPROVEN'
             and horizon.get('contact_requirement_authority')=='EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION'
             and horizon.get('minimum_contact_shortfall')==0
-            and dated.get('status')=='DECLARED_DATED_MATCH_ONLY'
+            and dated.get('status')=='DECLARED_DATED_MATCH_ONLY' and dated.get('required_original_receipts')
             and full_lines(dated.get('lineage',{}),'ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY')
             and dated['lineage']['required_count']==dated.get('declared_dated_id_count')==horizon.get('declared_remaining_contact_count')
             and exact_assignment(dated.get('fixed_pilot',{}),fixed)
@@ -2475,6 +2476,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
                  and exact_assignment(dated.get('conditional_joined_path',{}),joined)))):
             semantic_challenges.append(dict(path='acquisition.remaining_horizon',
                 status=horizon['status'],comparison='EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY',
+                required_original_receipts=dated['required_original_receipts'],
                 required='Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.'))
     challenged_paths={r['path'] for r in semantic_challenges}
     holds=[{'path':path,'status':value['status']} for path,value in paths

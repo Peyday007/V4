@@ -42,8 +42,17 @@ def request(goal,proposals,result):
         rows=[]
         for alt in m['alternatives']:
             index=alt['index'];stage=audits.get(index,{}).get('gb2_binding',{}).get('whole_plan_review_preparation',{})
-            semantic=[dict(path=r['path'],status=r['status'],required=r['required']) for r in stage.get('mandatory_independent_semantic_challenges',[])]
-            semantic.extend(alt.get('held_work_semantic_challenges',[]))
+            semantic=[dict(path=r['path'],status=r['status'],required=r['required'],
+                required_original_receipts=r['required_original_receipts']) for r in stage.get('mandatory_independent_semantic_challenges',[])]
+            # Held alternatives may remain unresolved; any positive finding
+            # must still address the exact claimed originals of its own role.
+            for held in alt.get('held_work_semantic_challenges',[]):
+                required=[{k:r[k] for k in ('id','sha256')} for r in alt['external_receipt_addresses']
+                          if held['path']=='held_work.completeness' or any(role['check_id']==held['path'] for role in r['check_roles'])]
+                semantic.append(dict(held,required_original_receipts=required))
+            known={(r['id'],r['sha256']) for r in alt['external_receipt_addresses']}
+            if any(not addresses(r['required_original_receipts'],unique_digests=False)<=known for r in semantic):
+                raise ValueError('semantic original not in current alternative')
             if len({r['path'] for r in semantic})!=len(semantic):raise ValueError('duplicate challenge')
             rows.append(dict(index=index,proposal_sha256=alt['proposal_sha256'],audit_sha256=alt['audit_sha256'],
                 disposition=alt['disposition'],ready=index in m['challenge_ready_alternative_indices'],
@@ -62,7 +71,7 @@ def request(goal,proposals,result):
                 'semantic_findings':['SUPPORTED','CONTRADICTED','UNRESOLVED'],
                 'receipt_address_fields':['id','sha256'],
                 'original_task_and_response_artifacts':'Task bytes: protocol '+TASK_PROTOCOL+', exact request, original objective, ordered proposals and full current result. Response bytes: protocol '+DETACHED_RESPONSE_PROTOCOL+' with review_response excluding its own response_artifact address but including task_artifact. Publish the exact task first, then detached response, then protected comment naming both hashes. Original evidence, protected task/response origin and independent lineage still required.',
-                'alternatives':'Every ordered index exactly once, including nonready and rejected alternatives; exact original receipt addresses, all check roles and every named semantic challenge retained. Explain no action separately. SUPPORTED requires exact supporting original references and no unresolved contrary original; CONTRADICTED requires contrary original. Shape and addresses do not prove source semantics.'})
+                'alternatives':'Every ordered index exactly once, including nonready and rejected alternatives; exact original receipt addresses, all check roles and every named semantic challenge retained. Explain no action separately. SUPPORTED requires every challenge-specific required_original_receipt in its support (not merely considered), additional evidence as needed, and no unresolved contrary original; CONTRADICTED requires contrary original. Shape and addresses do not prove source semantics.'})
         q['fingerprint']=fingerprint(q)
         return q
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
@@ -95,11 +104,18 @@ def validate(q,response):
                 if (not isinstance(c,dict) or set(c)!={'path','status','finding','analysis','support','counterevidence'}
                     or c['path']!=n['path'] or c['status']!=n['status'] or not exact_text(c['analysis'])
                     or c['finding'] not in ('SUPPORTED','CONTRADICTED','UNRESOLVED')):raise ValueError('invalid challenge')
-                supporting=addresses(c['support']);contrary=addresses(c['counterevidence'])
+                supporting=addresses(c['support'],unique_digests=False);contrary=addresses(c['counterevidence'])
+                required_support=addresses(n['required_original_receipts'],unique_digests=False)
+                # A byte alias is not an extra independent source. Preserve
+                # multiple exact required stable addresses where the same
+                # bytes were explicitly mapped; reject invented aliases.
+                for digest in {x[1] for x in supporting}:
+                    aliases={x for x in supporting if x[1]==digest}
+                    if len(aliases)>1 and not aliases<=required_support:raise ValueError('ambiguous supporting aliases')
                 evidence.update(supporting|contrary)
                 if (supporting&contrary or {x[1] for x in supporting}&{x[1] for x in contrary}
                     or {x[0] for x in supporting}&{x[0] for x in contrary}):raise ValueError('aliased support and counterevidence')
-                if c['finding']=='SUPPORTED' and (not supporting or contrary):raise ValueError('unsupported or contradicted support')
+                if c['finding']=='SUPPORTED' and (not supporting or contrary or not required_support<=supporting):raise ValueError('unsupported or contradicted support')
                 if c['finding']=='CONTRADICTED' and not contrary:raise ValueError('contradiction needs receipt')
             if r['disposition']=='CONDITIONAL_PATH':
                 if not e['ready'] or any(c['finding']!='SUPPORTED' for c in challenges):raise ValueError('unready or unresolved recommendation')

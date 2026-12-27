@@ -18,7 +18,7 @@ def fixture():
     response=shape(q)
     support=b'CONTROLLED semantic evidence bytes, not observed facts.'
     for alt in response['alternatives']:
-        for c in alt['semantic_challenges']:c['support']=[ref('new-support',support)]
+        for c in alt['semantic_challenges']:c['support']=[r for r in c['support'] if r['id']!='controlled-support']+[ref('new-support',support)]
     response['task_artifact']=ref('whole-task',task)
     response_raw=canonical(orig.response_document(response))
     response['response_artifact']=ref('whole-response',response_raw)
@@ -119,9 +119,9 @@ class WholeOriginals(unittest.TestCase):
         alias=copy.deepcopy(response)
         challenges=alias['alternatives'][0]['semantic_challenges']
         self.assertGreaterEqual(len(challenges),2)
-        challenges[1]['support']=[dict(id='another-source-address',sha256=challenges[0]['support'][0]['sha256'])]
+        challenges[1]['support'][-1]=dict(id='another-source-address',sha256=challenges[0]['support'][-1]['sha256'])
         self.assertTrue(w.validate(q,alias)['valid_response'])
-        challenges[1]['support']=[dict(id=challenges[0]['support'][0]['id'],sha256='0'*64)]
+        challenges[1]['support'][-1]=dict(id=challenges[0]['support'][-1]['id'],sha256='0'*64)
         self.assertFalse(w.validate(q,alias)['valid_response'])
 
 if __name__=='__main__':unittest.main()

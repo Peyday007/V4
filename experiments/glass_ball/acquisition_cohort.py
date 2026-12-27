@@ -639,7 +639,21 @@ def audit_recovered(canonical,supplied,matched,line_span):
     dated['lineage']=audit_availability_lineage(doc,address,refs(row),supplied,matched,line_span,dated)
     if dated['status']=='DECLARED_DATED_MATCH_ONLY' and dated['lineage']['status']!='ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY':
         dated['status']='HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED'
-    return dict(arithmetic,transaction_role_timing=audit_transaction_roles(doc,address,refs(row),supplied,matched,line_span,arithmetic,lineage),receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
+    roles=audit_transaction_roles(doc,address,refs(row),supplied,matched,line_span,arithmetic,lineage)
+    # Only export exact addresses after the relevant complete line maps were
+    # reconciled. The typed cohort itself is part of the source dependency;
+    # a different current receipt cannot substitute for its original lines.
+    def originals(*maps):
+        keys={address}
+        for name in maps:
+            keys.update((c['receipt']['id'],c['receipt']['sha256']) for c in doc[name])
+        return [{'id':ident,'sha256':digest} for ident,digest in sorted(keys)]
+    if (lineage.get('status')=='ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY'
+            and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'):
+        roles['required_original_receipts']=originals('occurrence_receipts','transaction_receipts')
+    if dated.get('status')=='DECLARED_DATED_MATCH_ONLY':
+        dated['required_original_receipts']=originals('availability_receipts')
+    return dict(arithmetic,transaction_role_timing=roles,receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
 
 
 def _cash_role_hold():

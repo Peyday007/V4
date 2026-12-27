@@ -23,7 +23,7 @@ def shape(q):
             disposition='CONDITIONAL_PATH' if a['index']==0 else 'NEEDS_EVIDENCE',analysis='CONTROLLED independent challenge text',
             considered_original_receipts=[{k:r[k] for k in ('id','sha256')} for r in a['original_receipt_addresses']],
             semantic_challenges=[dict(path=r['path'],status=r['status'],finding='SUPPORTED',analysis='CONTROLLED original not genuine',
-                                      support=[art('controlled-support','e')],counterevidence=[]) for r in a['mandatory_semantic_challenges']]))
+                                      support=r['required_original_receipts']+[art('controlled-support','e')],counterevidence=[]) for r in a['mandatory_semantic_challenges']]))
     return dict(protocol=w.PROTOCOL,request_fingerprint=q['fingerprint'],manifest_fingerprint=q['manifest_fingerprint'],
                 alternatives=rows,decision='RECOMMEND_CONDITIONAL_PATH',recommended_index=0,
                 no_action_analysis='CONTROLLED no-action comparison, no commitment',task_artifact=art('task','a'),response_artifact=art('answer','b'))

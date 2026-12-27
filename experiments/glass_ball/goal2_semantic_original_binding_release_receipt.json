@@ -1,0 +1,67 @@
+{
+  "actual_archived_negative": {
+    "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "claim": "held_work.timeline:ORIGIN",
+    "corrected_accepts_unrelated_support": false,
+    "execution_authorized": false,
+    "parent_accepts_unrelated_support": true,
+    "scope": "actual archived illustrative output with controlled review response, NOT an actual market receipt"
+  },
+  "actual_negative_pairs": [
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+    },
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+    },
+    {
+      "exact_prior_equal": true,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+    }
+  ],
+  "actual_qualified_candidates": 0,
+  "addendum_sha256": "ccfd3c2659a531388550bfe0ee73a226a551e491588b7c6d72900fa86006f76e",
+  "authority": "OFFLINE TEST/EXACT RELEASE PROPOSAL ONLY; no live execution, spending or protection change",
+  "combined_source_test": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "b336a47b704dd430d974ba5fcf2a440a5ef32ed2c2ee65edd1ad5089ef76c270",
+    "note": "full source suite ran before the fourth regression (separate artifact partition) was appended to new test file; production source unchanged thereafter",
+    "passed": 948,
+    "seconds": 111.027,
+    "skips": 0,
+    "tests": 948
+  },
+  "commercial_defensibility": "NOT_PROVEN",
+  "compile_pass": true,
+  "controlled_parent_red": {
+    "errors": 1,
+    "failures": 1,
+    "log_sha256": "2ef390b37fa5a8dc6bfb45b4d6d8c2ce1c520380380790346394d0c2e6258c4b",
+    "tests": 2
+  },
+  "exact_release_projection": {
+    "exact_emitted_delta_verified": true,
+    "release_paths": 122,
+    "replay_sha256": "0ff68c0d31f67defe49866d4b4f4004edd7979525fdeaf2069d24873e29b7dec",
+    "source_data_files": 205
+  },
+  "execution_authorized": false,
+  "final_focused_regression": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "a75aa6d6fc85fcf46b3ed097c3521b94929a9ca2cedc152be92c605cc95dd29c",
+    "passed": 4,
+    "seconds": 0.938,
+    "skips": 0,
+    "tests": 4
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "prior_goal2_head": "33544179e7d2d1ee9effcd109ebf7d1092d5fec3",
+  "selected_plan": null
+}
