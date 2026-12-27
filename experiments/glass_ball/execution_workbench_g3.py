@@ -514,6 +514,57 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
     return dict(out,journey_review_fingerprint=_fingerprint(out))
 
 
+def _project_cost_owner_coverage(plan):
+    """Exact owner-side coverage route, never an export or allocation claim.
+
+    Existing opportunity readers cannot enumerate project-wide/unattributed
+    cash. The current native aggregate is untruncated but has no unit
+    identity; row listing is capped, and the original commitment request is
+    already a project reader with a narrower owner projection. Do not launch
+    a project-wide request when no eligible-unit opportunity was supplied.
+    """
+    mapped=[u for u in plan["units"] if u["binding"] is not None and u["binding"]["opportunity_id"] is not None]
+    mapped_ids=[u["unit_id"] for u in mapped];mapped_set=set(mapped_ids)
+    mapped_opps=list(dict.fromkeys(u["binding"]["opportunity_id"] for u in mapped))
+    result=dict(mapped_unit_ids=mapped_ids,unmapped_unit_ids=[u["unit_id"] for u in plan["units"] if u["unit_id"] not in mapped_set],
+        project_total_request=None,bounded_row_context=None,commitment_owner_projection=None,
+        unit_cost_completeness_proven=False,unit_allocations_proven=False,execution_authorized=False)
+    if not mapped:
+        return dict(result,status="UNIT_IDENTITY_REQUIRED_BEFORE_PROJECT_SCOPE_REQUESTS")
+    rev=plan["g3_revision"];project=plan["project_id"];currency=plan["currency"];cutoff=plan["cutoff"]
+    moneyq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds")
+    commitq=next(q for q in plan["source_requests"] if q["function"]=="listCommitments")
+    def request(function,args,**details):
+        spec=dict(repository=moneyq["repository"],revision=rev,path=moneyq["path"],blob=moneyq["blob"],
+            function=function,args=args,project_id=project,currency=currency,cutoff=cutoff,
+            execution="READ_ONLY_OWNER_EXPORT_REQUEST_NOT_EXECUTED",
+            intake="OWNER_RECONCILIATION_TASK_ONLY_NOT_UNIT_EXPORT",**details)
+        return dict(spec,request_id=_fingerprint({"design":plan["design_fingerprint"],"source_request":spec}))
+    # The inspected legacy totalsByKind signature has NO asOf parameter;
+    # never relabel a present total as an historical observation.
+    if rev==G3_CURRENT_REVISION:
+        result["project_total_request"]=request("totalsByKind",[dict(projectId=project,currency=currency,asOf=cutoff)],
+            output_shape="PROJECT_ALL_SCOPES_TOTALS_BY_KIND",unit_allocation_proven=False,
+            missing_kind_is_not_authenticated_zero=True,include_pre_cutoff_obligations=True)
+        status="OWNER_PROJECT_SCOPE_RECONCILIATION_REQUIRED"
+    else:
+        status="LEGACY_NATIVE_AS_OF_UNAVAILABLE_OWNER_ARCHIVE_REQUIRED"
+    # The native row listing is bounded even when queried at project scope;
+    # it can be useful after aggregate/context review, but is never proof of
+    # exhaustive historical costs. Preserve the exact owner's hash fields.
+    result["bounded_row_context"]=request("listMoneyEntries",[dict(projectId=project,currency=currency,limit=2000)],
+        minimum_projection_fields=moneyq["minimum_projection_fields"],owner_side_sha256_fields=moneyq["owner_side_sha256_fields"],
+        execute_by_default=False,complete_history_proven=False,historical_owner_archive_required=True,
+        owner_projection_requirement="ONLY_DECISION_RELEVANT_OR_UNRESOLVED_COST_SCOPE_NO_UNNECESSARY_PRIVATE_DATA")
+    result["commitment_owner_projection"]=dict(existing_request_id=commitq["request_id"],
+        repository=commitq["repository"],revision=commitq["revision"],path=commitq["path"],blob=commitq["blob"],
+        function=commitq["function"],args=commitq["args"],minimum_projection_fields=commitq["minimum_projection_fields"],
+        owner_side_sha256_fields=commitq["owner_side_sha256_fields"],reuse_existing_reader_invocation=True,
+        owner_capture_reuse_if_available=True,prior_scoped_projection_not_project_complete=True,
+        mapped_opportunity_ids=mapped_opps,
+        unattributed_or_shared_scope_reconciliation_required=True,historical_owner_archive_required=True)
+    return dict(result,status=status)
+
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records):
     """One replayable review packet for G3; no real authority or new reader."""
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
@@ -722,8 +773,12 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=unit["unit_id"],
             requirements=[r["requirement"] for r in unit["requirements"]]),[unit["unit_id"]],
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
-    task("RECONCILE_PROJECT_SHARED_COSTS",dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"]),
-        [u["unit_id"] for u in plan["units"]],"Independently allocate all shared and unattributed incurred costs once, including non-sales and failures.")
+    task("RECONCILE_PROJECT_SHARED_COSTS",dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"],
+        owner_coverage=_project_cost_owner_coverage(plan)),[u["unit_id"] for u in plan["units"]],
+        "Independently reconcile project-wide/unattributed cost and commitment scope, including non-sales and failures. "
+        "Project totals are not eligible-unit allocations; a bounded row sample or scoped commitment projection "
+        "cannot establish complete historical costs. Allocate each actual relevant amount once, preserve unknowns, "
+        "and exclude unrelated costs only with evidence.")
     # Every original independent evidence requirement retained in proposed review;
     # a comparison is merely conditional diagnostics even if all supplied links match.
     route="RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else proposed["review_route"]
