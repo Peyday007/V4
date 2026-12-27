@@ -4,7 +4,7 @@ import gpu_session,investigation as inv,market_sources,self_hosted,unit_economic
 
 PAGE='Striping a lot costs $4 to $7 per stall for standard paint in 2026. Crews of two finish 60 stalls in an hour on open lots. '*1
 def finding(i,quote,low,high):return {'id':i,'url':'https://a.com/x','source_kind':'guide','quote':quote,'low':low,'high':high,'what':'w','unit':'u','scope':'s','basis':'observed','supports':'economics'}
-F=[finding('f1','Striping a lot costs $4 to $7 per stall for standard paint',4,7),finding('f2','painters earn a median $23.75 and mean $26.64 per hour',23.75,26.64),finding('f3','crews finish 50 to 60 stalls in an hour',50,60),finding('f4','Owners are won by referrals, pay a deposit and the rest on completion; a city permit is rarely required',None,None)]
+F=[finding('f1','Striping a lot costs $4 to $7 per stall for standard paint',4,7),finding('f2','painters earn a median $23.75 and mean $26.64 per hour',23.75,26.64),finding('f3','crews finish 50 to 60 stalls in an hour',50,60),finding('f4','Owners completed and paid for 100 striping jobs last year; buyers are won by referrals, pay a deposit and the rest on completion; a city permit is rarely required',None,None)]
 def model(**over):
     m={'unit':'one stall','inputs':[{'name':'price','role':'revenue','low':4,'high':7,'finding_ids':['f1'],'meaning':'per stall'},{'name':'wage','role':'cost','low':23.75,'high':26.64,'finding_ids':['f2'],'meaning':'per hour'},
         {'name':'stalls_per_hour','role':'quantity','low':50,'high':60,'finding_ids':['f3'],'meaning':'measured pace'},{'name':'crew','role':'choice','low':2,'high':2,'finding_ids':[],'meaning':'two people per crew'}],
@@ -104,7 +104,7 @@ class SharedCosts(unittest.TestCase):
         m=job();m['inputs'][0].update(low=600,high=800,finding_ids=[]);self.assertIn('never one of your own',inv.unpriced(m,inv.compute(m,G,standing=STAND),G));self.assertIsNone(inv.unpriced(job(),inv.compute(job(),G,standing=STAND),G))
     def test_a_homeowners_price_is_not_a_landlords(self):
         own=[dict(f,scope='') for f in G];self.assertTrue(inv.anothers_price(job(),own,'property managers'));self.assertFalse(inv.anothers_price(job(),own,'homeowners'))
-        self.assertFalse(inv.anothers_price(job(),[dict(own[0],scope='landlords with several units')]+own[1:],'property managers'))
+        self.assertFalse(inv.anothers_price(job(),[dict(own[0],quote='Landlords with several units paid $900 to $1,500 to clear a lot.')]+own[1:],'property managers'))
         r={'best':900,'middle':300,'worst':100,'price_middle':1000,'unknown':[],'assumed':['hours'],'turns_on':None};s={t:{'established':True} for t in inv.TOPICS};c={'errors':[],'fatal':False}
         self.assertEqual([inv.verdict(r,s,c,None,G,None,1,w)[0] for w in (False,True)],['WORTH_A_CHECK','OPEN'])
     def test_a_kind_challenger_proves_nothing(self):
@@ -167,6 +167,17 @@ class Verdicts(unittest.TestCase):
         self.assertNotEqual(inv.verdict(r,s,{'errors':[],'fatal':True},{'finding_ids':['nope'],'reason':'x'},F)[0],'ABANDONED')
 
 class Loop(unittest.TestCase):
+    def test_an_earlier_sum_without_its_cost_list_is_put_right(self):
+        old=job();steps=[];whole=dict({p:'none is needed because the crew brings its own' for p in inv.PARTS},labour=['hours','hired_wage'])
+        first={'version':inv.VERSION,'findings':G,'model':old,'frame':{'business':'b','customer':'homeowners','job':'one lot'},'result':inv.compute(old,G,standing=STAND),'verdict':'OPEN','reason':'r','finished_at':'t','rounds':[]}
+        def ask(step,ins,data,n):
+            steps.append(step)
+            if step=='patch':self.assertIn('covers',str(data['validation_error']));return {'cover_updates':whole}
+            return {'errors':[],'fatal':False} if step=='challenge' else {'searches':[],'pages':[],'findings':[]}
+        class S:
+            def search(self,q):return []
+            def read(self,p,parse):return ''
+        d=inv.investigate({'name':'x'},[first],ask,S(),str,standing=STAND);self.assertEqual(d['model']['covers'],whole);self.assertNotIn('Unresolved model validation',d['reason']);self.assertIn('patch',steps)
     def test_one_whole_investigation(self):
         steps=[]
         class S:
@@ -176,7 +187,7 @@ class Loop(unittest.TestCase):
             steps.append(step)
             if step=='frame':return {'business':'b','searches':[{'kind':'web','phrase':'parking lot striping cost?','to_learn':'price'}]}
             if step=='pick':return {'pages':[{'id':'p1'},{'id':'nope'}]}
-            if step=='read':return {'findings':[{k:f[k] for k in ('what','quote','low','high','supports')} for f in F]}
+            if step=='read':return {'findings':[{k:f[k] for k in ('what','quote','low','high','supports','basis')} for f in F]}
             if step=='model':
                 ids={f['quote']:f['id'] for f in data['findings']};m=json.loads(json.dumps(model()));back={f['id']:ids[f['quote']] for f in F}
                 for r in m['inputs']:r['finding_ids']=[back[i] for i in r['finding_ids']]

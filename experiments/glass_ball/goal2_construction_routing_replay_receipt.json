@@ -1,0 +1,339 @@
+{
+  "after": {
+    "actual": [
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+        "review_packets": 0,
+        "selected_plan": null
+      }
+    ],
+    "actual_bound": {
+      "binding": {
+        "current_candidate_hold": {
+          "authority": "RECORDED_RESEARCH_CONTEXT_ONLY",
+          "candidate": "business_license_renewal_assistance",
+          "candidate_qualification_authenticated": false,
+          "execution_authorized": false,
+          "latest_dossier_sha256": "05947149a63b79865cbfa6f231bdfccc1230efcd7ecdc2e73fadb4c0663adf36",
+          "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+          "next_action": "Refer the exact current G1 dossier and recorded gaps to its owner; await a newly recomputed review-ready packet. Do not construct from these statements.",
+          "recorded_decisive_gap": "",
+          "recorded_dossier_version": "investigation-v8",
+          "recorded_reason": "assumed, not found: labour_hours, city_fee, liability_insurance, acquisition_cost; worst case -466.41 is not positive; it turns on over_winning_the_customer; not evidenced: demand, acquisition, cash_timing; disputed as evidence: over_winning_the_customer, conversion_rate; 6 unresolved objection(s)",
+          "recorded_strongest_objection": "Coffee\u2011shop owners can file the renewal themselves at no cost, making a $150\u2011$199 service price potentially uncompetitive.",
+          "recorded_verdict": "OPEN",
+          "referenced_packet_fingerprint": "c52b7246d3fedc55add14b0b435eef4ce447ce80beb79285cec5c9277c5b030d",
+          "status": "CURRENT_DOSSIER_NOT_REVIEW_READY"
+        },
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "controlled_binding": {
+        "candidate": "business_license_renewal_assistance",
+        "packet_fingerprint": "c52b7246d3fedc55add14b0b435eef4ce447ce80beb79285cec5c9277c5b030d",
+        "transaction_unit": "USD per job"
+      },
+      "dossier_sha256": "05947149a63b79865cbfa6f231bdfccc1230efcd7ecdc2e73fadb4c0663adf36",
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "recorded_gap": "",
+      "recorded_reason": "assumed, not found: labour_hours, city_fee, liability_insurance, acquisition_cost; worst case -466.41 is not positive; it turns on over_winning_the_customer; not evidenced: demand, acquisition, cash_timing; disputed as evidence: over_winning_the_customer, conversion_rate; 6 unresolved objection(s)",
+      "recorded_verdict": "OPEN",
+      "result_sha256": "437571a828e8811b3a1310e8c16529f00cfd495bae43d0268b7c7371db0370d1"
+    },
+    "controlled_routes": {
+      "NEEDS_EVIDENCE": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": "7582e59661414b9d3b5ae30b19a4e77f7ef538221778d00852934be6197a7087",
+            "candidate_review_set_sha256": null,
+            "fingerprint": "42270b52699484a3b4d548abda4ce211cd5c32745b9c4ce81b9d384a9c38df4c",
+            "has_template": false,
+            "status": "HOLD_CANDIDATE_NEEDS_EVIDENCE"
+          }
+        ]
+      },
+      "PASS": {
+        "execution_authorized": false,
+        "qualified": 1,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": true,
+            "candidate_review_receipt_sha256": "f1106d0db87d066c39a8e8cf86db8a02760530ed84802cd9c7be280039e09b18",
+            "candidate_review_set_sha256": null,
+            "fingerprint": "29bb6fb72cf20af8361fbcd6fe5cd49195796add210d3d04ad58f616cc114d7c",
+            "has_template": true,
+            "status": "AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS"
+          }
+        ]
+      },
+      "REJECT": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": "e1113830d4e4e59b8e4c64e67ab0e3f010ab2e15b009818d452f991f0fa3a366",
+            "candidate_review_set_sha256": null,
+            "fingerprint": "1f63544365ffc9712fb6a064c9a6c588a51d090ca53513026e3a5a70b9ce4520",
+            "has_template": false,
+            "status": "HOLD_CANDIDATE_REJECTED"
+          }
+        ]
+      },
+      "malformed_held": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": "c333cd837d9c83c25fbc77c780abcc6d27da727072751160a5f9b72b0d973802",
+            "fingerprint": "640442d1bdcc89aa692198f38c43fd76ed5e94abe1a05b65fade87d84d4685dc",
+            "has_template": false,
+            "status": "HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET"
+          },
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": "c333cd837d9c83c25fbc77c780abcc6d27da727072751160a5f9b72b0d973802",
+            "fingerprint": "d206bc9e19bea87e1592401b38bb9d6ef599649dc0941815679c21377acdf645",
+            "has_template": false,
+            "status": "HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET"
+          }
+        ]
+      },
+      "mixed_held": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": "94b6c5c2aa9cd4b72024f21ef1aafd3fc9414a1eb93a84d81ea8e635713d834e",
+            "fingerprint": "7c843a68b60dd3eed27658e447d4782a1530b0177894bf712a7032783c1312bd",
+            "has_template": false,
+            "status": "HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET"
+          },
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": "94b6c5c2aa9cd4b72024f21ef1aafd3fc9414a1eb93a84d81ea8e635713d834e",
+            "fingerprint": "22c64334cf340372de305cf18b18fcbf2408630e506039069de2c20bf62f4035",
+            "has_template": false,
+            "status": "HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET"
+          }
+        ]
+      },
+      "pending": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "e31c7f28674a0f5f649ce58060dc34124030ec724dd15f26a2ac56df1d424481",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      }
+    }
+  },
+  "before": {
+    "actual": [
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "result_sha256": "5889b4d66acc0dafff18ed96a2ba11187cb4ccf98035e1d5337d3cb6518f1ac0",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "result_sha256": "15079adbd5d9992d872abca2cde3745eeb296e633624f6fd4c2106e43bf11186",
+        "review_packets": 0,
+        "selected_plan": null
+      },
+      {
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "result_sha256": "d6a31823ed88260232c4ea5d1aa45f431c84cf8fbafe8a60c532a750041cedd5",
+        "review_packets": 0,
+        "selected_plan": null
+      }
+    ],
+    "actual_bound": {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "controlled_binding": {
+        "candidate": "business_license_renewal_assistance",
+        "packet_fingerprint": "c52b7246d3fedc55add14b0b435eef4ce447ce80beb79285cec5c9277c5b030d",
+        "transaction_unit": "USD per job"
+      },
+      "dossier_sha256": "05947149a63b79865cbfa6f231bdfccc1230efcd7ecdc2e73fadb4c0663adf36",
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "recorded_gap": "",
+      "recorded_reason": "assumed, not found: labour_hours, city_fee, liability_insurance, acquisition_cost; worst case -466.41 is not positive; it turns on over_winning_the_customer; not evidenced: demand, acquisition, cash_timing; disputed as evidence: over_winning_the_customer, conversion_rate; 6 unresolved objection(s)",
+      "recorded_verdict": "OPEN",
+      "result_sha256": "13645284ceece0667e0796b7530efb26a5d8c5fea584c1ff5d0d66404a7f87a9"
+    },
+    "controlled_routes": {
+      "NEEDS_EVIDENCE": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "e31c7f28674a0f5f649ce58060dc34124030ec724dd15f26a2ac56df1d424481",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      },
+      "PASS": {
+        "execution_authorized": false,
+        "qualified": 1,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "e31c7f28674a0f5f649ce58060dc34124030ec724dd15f26a2ac56df1d424481",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      },
+      "REJECT": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "e31c7f28674a0f5f649ce58060dc34124030ec724dd15f26a2ac56df1d424481",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      },
+      "malformed_held": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "a9dbc9ab0bfb85f182303eb94f3504d87570b2549a787cb3e3895f07ad12f11b",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          },
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "9aedd23b3127400c02a15074706d7b7554e3167eb7b9d24bdaadc36ccaab9ee9",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      },
+      "mixed_held": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "a9dbc9ab0bfb85f182303eb94f3504d87570b2549a787cb3e3895f07ad12f11b",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          },
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "9aedd23b3127400c02a15074706d7b7554e3167eb7b9d24bdaadc36ccaab9ee9",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      },
+      "pending": {
+        "execution_authorized": false,
+        "qualified": 0,
+        "selected_plan": null,
+        "worksheets": [
+          {
+            "candidate_qualification_authenticated": false,
+            "candidate_review_receipt_sha256": null,
+            "candidate_review_set_sha256": null,
+            "fingerprint": "e31c7f28674a0f5f649ce58060dc34124030ec724dd15f26a2ac56df1d424481",
+            "has_template": true,
+            "status": "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS"
+          }
+        ]
+      }
+    }
+  },
+  "classification": "Exact paired offline GB1 replay: native retained research + controlled bindings and reviewer transport.",
+  "new_plan_integration_blob": "04d6d80830c8cb6bee6a55a21c3e23b348f2cc63",
+  "parent_blobs": {
+    "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+    "plan_integration.py": "684d45a2a2258e228ba1bf04f1acd4112e8fc51b",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277"
+  },
+  "protocol": "goal2_construction_routing_replay_v1"
+}

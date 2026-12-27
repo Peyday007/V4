@@ -418,7 +418,7 @@ def fit_required_proofs(audit):
     return {**{k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()},
             'source_contract_coherence':SOURCE_CONTRACT_COHERENCE_PROOF,'acquisition':ACQUISITION_COHORT_PROOF}
 
-def construction_worksheet(goal, result, packet, ledger_sha256):
+def construction_worksheet(goal, result, packet, ledger_sha256, *, disposition=None, held_review_set=None):
     """Create objective-specific, inspectable partial inputs without asserting fit.
 
     A canonical review-due packet, not an arbitrary caller number, is the source.
@@ -488,6 +488,26 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
                                'No translation from non-equivalent units or hypothetical values; no authorization to act.'],
          'independently_verified':False,'execution_authorized':False,
          'next_action':'Authenticate independent review of this exact packet, reconcile local terms and supply a completed proposal for the existing structural audit. Do not use the template as an executable plan.'}
+    # The worksheet is an input route, not simply a source snapshot. Bind it
+    # to attach's authenticated disposition (never a caller-supplied review).
+    # A held set cannot silently dispatch either approved or unresolved work.
+    if held_review_set is not None:
+        out.update(status='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET',
+                   candidate_review_set_sha256=fingerprint(held_review_set),
+                   candidate_qualification_authenticated=False,proposal_template=None,
+                   next_action='Resolve the complete submitted candidate review reference set before routing any local construction. No construction or plan review dispatch.')
+    elif disposition is not None:
+        decision=disposition['status']
+        passed=decision=='AUTHENTICATED_PACKET_REVIEW_PASS'
+        rejected=decision=='AUTHENTICATED_PACKET_REVIEW_REJECT'
+        out.update(candidate_review_receipt_sha256=fingerprint(disposition),
+                   candidate_qualification_authenticated=passed,
+                   status=('AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS' if passed else
+                           'HOLD_CANDIDATE_REJECTED' if rejected else 'HOLD_CANDIDATE_NEEDS_EVIDENCE'),
+                   next_action=('Reconcile exact local transaction terms and run the structural audit; independent local evidence and whole-plan review remain required.' if passed else
+                                'Stop this packet-bound construction; preserve contrary evidence and restart only from a revised independently reviewed packet.' if rejected else
+                                'Obtain missing candidate evidence identified by the independent review before constructing a local plan.'))
+        if not passed:out['proposal_template']=None
     out['fingerprint']=fingerprint(out)
     return out
 
@@ -1843,6 +1863,40 @@ def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,ret
     return result
 
 
+def current_candidate_hold(binding, state, by_name, ledger_sha256):
+    """Explain an explicit non-current binding without creating a review packet.
+ 
+    Recorded dossier statements are historical research context, not validated
+    economics, a current decision or substitutes for G1's recomputation gate.
+    """
+    name=binding['candidate']
+    out={'candidate':name,'referenced_packet_fingerprint':binding['packet_fingerprint'],
+         'ledger_sha256':ledger_sha256,'authority':'RECORDED_RESEARCH_CONTEXT_ONLY',
+         'candidate_qualification_authenticated':False,'execution_authorized':False}
+    packet=by_name.get(name)
+    if packet is not None:
+        return dict(out,status='STALE_PACKET_REFERENCE',current_packet_fingerprint=packet['fingerprint'],
+                    next_action='Authenticate review of the current packet and rebuild the binding; do not reuse old approval or terms.')
+    book=state.get('investigations',{})
+    if name not in book.get('candidates',{}):
+        return dict(out,status='CANDIDATE_NOT_IN_LEDGER',
+                    next_action='Identify the exact retained candidate before requesting construction.')
+    dossiers=book.get('dossiers',{}).get(name,[])
+    if not dossiers:
+        return dict(out,status='CURRENT_CANDIDATE_NOT_INVESTIGATED',
+                    next_action='Await G1 investigation and current review-ready evidence for this candidate.')
+    d=dossiers[-1]
+    model=d.get('model') or {}
+    # Preserve recorded statements verbatim, not inferred or newly vetted
+    # numbers. A historical READY label never overrides review_packets().
+    return dict(out,status='CURRENT_DOSSIER_NOT_REVIEW_READY',
+                latest_dossier_sha256=fingerprint(d),recorded_dossier_version=d.get('version'),
+                recorded_verdict=d.get('verdict'),recorded_reason=d.get('reason'),
+                recorded_decisive_gap=model.get('decisive_gap') if isinstance(model,dict) else None,
+                recorded_strongest_objection=model.get('strongest_objection') if isinstance(model,dict) else None,
+                next_action='Refer the exact current G1 dossier and recorded gaps to its owner; await a newly recomputed review-ready packet. Do not construct from these statements.')
+
+
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
@@ -2622,6 +2676,9 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         records,qualified=candidate_review_receipts(packets,candidate_review_refs)
     dispositions={r['candidate_packet_fingerprint']:r for r in records
                   if r.get('status') in ('AUTHENTICATED_PACKET_REVIEW_PASS','AUTHENTICATED_PACKET_REVIEW_REJECT','AUTHENTICATED_PACKET_REVIEW_NEEDS_EVIDENCE')}
+    held_review_set=records if any(r.get('status') not in
+        ('AUTHENTICATED_PACKET_REVIEW_PASS','AUTHENTICATED_PACKET_REVIEW_REJECT','AUTHENTICATED_PACKET_REVIEW_NEEDS_EVIDENCE')
+        for r in records) else None
     rejected=sum(r['status']=='AUTHENTICATED_PACKET_REVIEW_REJECT' for r in dispositions.values())
     need_evidence=sum(r['status']=='AUTHENTICATED_PACKET_REVIEW_NEEDS_EVIDENCE' for r in dispositions.values())
     pending=len(packets)-len(dispositions)
@@ -2629,13 +2686,14 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         'review_packets':packets,'review_pending_count':pending,'authenticated_qualified_count':len(qualified),
         'authenticated_rejected_count':rejected,'authenticated_needs_evidence_count':need_evidence,
         'candidate_review_receipts':records,
-        'construction_worksheets':[construction_worksheet(goal,result,p,ledger_sha256) for p in packets],
+        'construction_worksheets':[construction_worksheet(goal,result,p,ledger_sha256,
+            disposition=dispositions.get(p['fingerprint']),held_review_set=held_review_set) for p in packets],
         'selected_plan':None,'status':'AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_AND_WHOLE_PLAN_PROOF' if qualified else 'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
         'authority':'GB2 dossiers are independent money research; packets pending review are not qualified opportunities or objective fit.',
         'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
         'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
         'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
-    if any(r.get('candidate_review_set_status')=='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET' for r in records):
+    if held_review_set is not None:
         result['gb2_integration']['candidate_review_reference_set_status']='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
         result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied review references and revalidate the complete current set, preserving all dispositions. Do not request plan approval.'
     if packets and not qualified and not pending:
@@ -2645,6 +2703,9 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         for item in result['proposals']:
             item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256,retained_context=retained_context,claims=state.get('claims',{}))
             link=item['gb2_binding']
+            if link['status']=='PACKET_NOT_CURRENT':
+                link['current_candidate_hold']=current_candidate_hold(
+                    proposals[item['index']]['gb2_binding'],state,by_name,ledger_sha256)
             disposition=dispositions.get(link.get('packet_fingerprint'))
             # A scoped diagnostic is linked to the packet only, not a
             # source-to-local numeric reconciliation or fit target.
