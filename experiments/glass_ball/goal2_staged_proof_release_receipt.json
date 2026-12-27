@@ -1,0 +1,76 @@
+{
+  "actual_case": "Historical Neighbor Card aggregate recovered from original bytes, replayed with controlled claimed PASS; no matched typed cohort, no qualification or authority. No new market receipt.",
+  "authority": "LOCAL DETERMINISTIC PROOF ONLY; no authentic independent review, verified candidate, release or execution authority",
+  "causal_defect": "Fully declared conditional-scale fit was routed to final whole-plan evidence review despite the downstream no-proof-release reachability requirement.",
+  "controlled_cases": {
+    "pilot_net_usd": 560,
+    "stale_review_wrapper": "reject before reviewer read",
+    "target_1200": "no review request; infeasible",
+    "target_560": "whole-plan review input only (not approval)",
+    "target_561_800_1000": "diagnostic post-proof reconstruction required"
+  },
+  "exact_projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "92f637d17694fe6e13d168c452893b4b9b7de4db305c66b70d6aa0579f6e9d55",
+    "release_paths": 123,
+    "source_data_files": 206
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "next_action": "Observe canonical terminal producer and actual qualified candidate/typed operating evidence. Hand off exact proposal to governed release owner; require independently verified bounded pilot then actual scope-bound evidence and reconstructed plan before a fresh final review. No added paid or live action.",
+  "prior_goal2_head": "f96131465268c46d25fe757fecd362d0fbde9f34",
+  "projection_sha256": "8366b02fa2e40f7463df2b83af51bdf5c88c2fec904ef0b7f58da72761614c87",
+  "protocol": "gb1_staged_proof_review_purpose_receipt_v1",
+  "recorded_utc": "2026-12-27T15:00:00Z",
+  "regression": {
+    "compile": "PASS",
+    "focused": {
+      "log_sha256": "e0969897b3170cbcd0c788b6f9f0bf73af3becd05bc27140c966861cd065bda8",
+      "passed": 21,
+      "seconds": 3.95,
+      "tests": 21
+    },
+    "full": {
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "759cd8a709d6fa3c491dbf1f856eb54aa71bd262de039393da8e7c637859404e",
+      "passed": 953,
+      "seconds": 108.825,
+      "skipped": 0,
+      "tests": 953
+    },
+    "red": {
+      "failures": 5,
+      "log_sha256": "ef05066759e1014fef92d33b92df37b95af999126e1414a5a4ba061d2acca265",
+      "tests": 4
+    }
+  },
+  "replay_sha256": "6abe389ff8b862fffb9c2405a384fd2f7bf17faa54f1ff75afefd9ae0c2bc740",
+  "source_changes": {
+    "plan_integration.py": {
+      "kind": "production_source",
+      "new_blob": "28f840c3be621ed1af7088c3be56c009812a9044",
+      "prior_assembled_blob": "abe3087754d794ae1fd2826850b25e0095c93696"
+    },
+    "test_staged_proof_review_purpose.py": {
+      "kind": "regression_test",
+      "new_blob": "e725bd8123a7798da38959a712726c6ca1fb00f7",
+      "prior_assembled_blob": null
+    }
+  }
+}

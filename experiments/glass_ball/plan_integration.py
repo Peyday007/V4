@@ -2079,12 +2079,20 @@ def protected_plan_review_request(request, candidate_receipt):
     prerequisites=request['fit_admission_prerequisites'] if fit else None
     missing=prerequisites['missing_declared_inputs'] if fit else None
     complete=fit and prerequisites['declared_inputs_complete'] is True
-    purpose=('WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY' if complete else 'DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS') if fit else 'SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
+    # Complete declarations do not make a staged threshold path eligible for
+    # final fit review. The current whole-plan gate deliberately requires the
+    # exact no-release path; classify the bounded pilot before dispatch.
+    operating=request['review_dossier']['objective_plan_audit'].get('conditional_operating_plan',{}) if fit else {}
+    staged=(complete and operating.get('status')=='HYPOTHETICAL_PROOF_RELEASE_REQUIRED'
+            and operating.get('modeled_outcome',{}).get('no_proof_release_meets_target') is False)
+    purpose=('DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED' if staged else
+             'WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY' if complete else
+             'DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS') if fit else 'SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
     envelope={
         'protocol':'gb1_protected_plan_review_request_v2',
         'review_purpose':purpose,
         'missing_declared_inputs':missing,
-        'declared_inputs_complete_for_final_fit_check':complete,
+        'declared_inputs_complete_for_final_fit_check':complete and not staged,
         'candidate_review_comment_id':candidate_receipt['comment_id'],
         'candidate_review_receipt_sha256':fingerprint(candidate_receipt),
         'candidate_review_identity':identity,
@@ -2221,6 +2229,9 @@ def plan_review_resolution(target, receipt):
     elif counts['UNRESOLVED']:
         status='HOLD_DECISIVE_EVIDENCE_REQUIRED'
         action='Resolve the named decisive checks and obtain exact independently validated evidence before a new review. Do not execute.'
+    elif target['review_purpose']=='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED':
+        status='HOLD_STAGED_PROOF_AND_RECONSTRUCTION'
+        action='Recover and independently verify the bounded pilot evidence, exact original costs and cash/obligations. The target depends on separately authorized scale; reconstruct against observed outcomes and remaining resources before any final fit review. No proof release or execution.'
     else:
         status='HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF'
         action='Recover exact cited receipt bytes and verify each check scope, counterevidence, original task/result and independent lineage. Comment PASS is not fit or permission.'
@@ -2493,6 +2504,8 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         target_path_fits=audit.get('conditional_cash',{}).get('meets_target') is True
     if recovery_set['status']=='HOLD_INVALID_RECEIPT_RECOVERY_SET':
         status='HOLD_RECEIPT_RECOVERY_SET'
+    elif target['review_purpose']=='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED':
+        status='HOLD_POST_PROOF_RECONSTRUCTION_REQUIRED'
     elif target['review_purpose']!='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY':
         status='HOLD_NOT_WHOLE_PLAN_REVIEW'
     elif route['status']!='HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF' or route['claimed_decision']!='PASS':
@@ -2510,6 +2523,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
     actions={
         'HOLD_RECEIPT_RECOVERY_SET':'Recover the exact current protected address set; do not reuse stale or invalid receipt bindings.',
         'HOLD_NOT_WHOLE_PLAN_REVIEW':'Finish translation or missing objective-specific declarations; regenerate the current request.',
+        'HOLD_POST_PROOF_RECONSTRUCTION_REQUIRED':'Independently verify bounded pilot evidence and actual remaining funding, demand and capacity. Reconstruct the current objective path and obtain separate authorization before scale; no current final fit review.',
         'HOLD_REVIEW_CLAIM_OR_DECLARATIONS':'Resolve the current review contradictions or missing checks; revise or stop.',
         'HOLD_CONDITIONAL_PLAN_INFEASIBLE':'Revise infeasible conditional economics and operating sequence before requesting fit approval.',
         'HOLD_RECEIPT_BYTES':'Recover every exact required original receipt; retain missing and mismatched addresses.',
@@ -2817,12 +2831,16 @@ def route_current_construction(result, qualified):
     complete='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY'
     incomplete='DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS'
     translation='SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
+    staged='DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED'
     if purposes=={complete}:
         code='AUTHENTICATE_CURRENT_LOCAL_REVIEW'
         action='Use the exact current local evidence-review request(s) and protected independent reviewer; recover actual original evidence. Do not repeat initial construction or treat review input as fit.'
     elif purposes=={incomplete}:
         code='RESOLVE_CURRENT_LOCAL_DECLARATIONS'
         action='Complete the named local objective, funding and bounded validation declarations; regenerate the exact request. Existing diagnostic request is not final fit.'
+    elif purposes=={staged}:
+        code='REVIEW_BOUNDED_PILOT_BEFORE_RECONSTRUCTION'
+        action='Review only the exact bounded pilot diagnostic, not final fit. Obtain independently verified original pilot outcomes and actual remaining resources through separately authorized validation; reconstruct the objective path before any scale or final fit request.'
     elif purposes=={translation}:
         code='RESOLVE_CURRENT_SOURCE_TRANSLATION'
         action='Use the exact current source-to-local translation request to resolve transaction-specific economics and evidence; it is not a whole-plan fit review.'
@@ -2833,11 +2851,14 @@ def route_current_construction(result, qualified):
     i.update(next_action_code=code,next_action=action,next_action_review_requests=rows)
     for w in i['construction_worksheets']:
         paths=links.get(w['candidate_packet_fingerprint'],[])
-        if paths and all(p['protected_plan_review_request']['fingerprint'] in pending
-            and p['protected_plan_review_request']['review_purpose']==complete for p in paths):
-            w.update(status='AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_REQUEST_READY',proposal_template=None,
+        if paths and all(p['protected_plan_review_request']['fingerprint'] in pending for p in paths):
+            path_purposes={p['protected_plan_review_request']['review_purpose'] for p in paths}
+            if path_purposes not in ({complete},{staged}):continue
+            w.update(status='AUTHENTICATED_CANDIDATE_STAGED_PILOT_REVIEW_INPUT_ONLY' if path_purposes=={staged}
+                     else 'AUTHENTICATED_CANDIDATE_CURRENT_LOCAL_REVIEW_REQUEST_READY',proposal_template=None,
                 current_local_review_requests=[pending[p['protected_plan_review_request']['fingerprint']] for p in paths],
-                next_action='Use these exact current local evidence-review requests; no initial construction or final approval.')
+                next_action='Review the bounded pilot diagnostic; do not request final fit or repeat initial construction before actual proof and reconstruction.' if path_purposes=={staged}
+                else 'Use these exact current local evidence-review requests; no initial construction or final approval.')
             w['fingerprint']=fingerprint({k:v for k,v in w.items() if k!='fingerprint'})
 
 
