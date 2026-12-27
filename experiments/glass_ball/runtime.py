@@ -694,7 +694,7 @@ def gb1(args):
             if whole_task:envelope['whole_review_task']=task_document(goal,proposals,current)
             if whole_originals is not None:
                 envelope['whole_review_original_binding']=bind(goal,proposals,current,claim,recovery,
-                                                                read_recovery_manifest(whole_originals))
+                                                                read_recovery_manifest(whole_originals),work_recovery=work_recovery)
         return envelope
     return current
 

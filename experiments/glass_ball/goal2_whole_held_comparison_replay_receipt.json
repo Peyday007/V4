@@ -1,0 +1,140 @@
+{
+  "actual_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "after": {
+    "mixed": [
+      {
+        "actual_observations": false,
+        "address_count": 1,
+        "execution_authorized": false,
+        "held_contract_fingerprint": "59f3de1ce32e6b8eb56db7b8efe10ab5b4d94ce16ca477ac438beaa6f6365112",
+        "hold_sha256": "ddb99559b5d557d4805b357d780238317d21df45d4e0171d507764f3608a9050",
+        "label": "archived_illustration",
+        "matched": 48,
+        "missing": 0,
+        "requirement_count": 29,
+        "reused_held": 1,
+        "selected_plan": null,
+        "semantic_challenge_count": 30,
+        "whole_original_status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE"
+      },
+      {
+        "actual_observations": false,
+        "address_count": 1,
+        "execution_authorized": false,
+        "held_contract_fingerprint": "59f3de1ce32e6b8eb56db7b8efe10ab5b4d94ce16ca477ac438beaa6f6365112",
+        "hold_sha256": "4056c73847799c725c760feef8d544d2dc5ca4058d76addc162048c8f1d4e765",
+        "label": "omitted_fee_and_missing_bytes",
+        "matched": 47,
+        "missing": 1,
+        "requirement_count": 29,
+        "reused_held": 0,
+        "selected_plan": null,
+        "semantic_challenge_count": 30,
+        "whole_original_status": "HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES"
+      }
+    ],
+    "real_negatives": [
+      {
+        "current_result_sha256": "9a85ee3785a010a74f1e9ed552cee3d73c4d5ce9ffbd8268c2363339ab209025",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "current_result_sha256": "0d8f935c3b8d3525302834d855705cf0495fef00b52cf5fde5d1cea402fb2b94",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "current_result_sha256": "ddf66c1ac3c0813e25eded098164ab5d0ba7349fbf6b058ac99976f579385896",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      }
+    ]
+  },
+  "before": {
+    "mixed": [
+      {
+        "actual_observations": false,
+        "address_count": 0,
+        "execution_authorized": false,
+        "held_contract_fingerprint": "59f3de1ce32e6b8eb56db7b8efe10ab5b4d94ce16ca477ac438beaa6f6365112",
+        "hold_sha256": "ddb99559b5d557d4805b357d780238317d21df45d4e0171d507764f3608a9050",
+        "label": "archived_illustration",
+        "matched": null,
+        "missing": null,
+        "requirement_count": 29,
+        "reused_held": null,
+        "selected_plan": null,
+        "semantic_challenge_count": 0,
+        "whole_original_status": "HOLD_INVALID_WHOLE_ORIGINAL_RECOVERY_SET"
+      },
+      {
+        "actual_observations": false,
+        "address_count": 0,
+        "execution_authorized": false,
+        "held_contract_fingerprint": "59f3de1ce32e6b8eb56db7b8efe10ab5b4d94ce16ca477ac438beaa6f6365112",
+        "hold_sha256": "4056c73847799c725c760feef8d544d2dc5ca4058d76addc162048c8f1d4e765",
+        "label": "omitted_fee_and_missing_bytes",
+        "matched": null,
+        "missing": null,
+        "requirement_count": 29,
+        "reused_held": null,
+        "selected_plan": null,
+        "semantic_challenge_count": 0,
+        "whole_original_status": "HOLD_INVALID_WHOLE_ORIGINAL_RECOVERY_SET"
+      }
+    ],
+    "real_negatives": [
+      {
+        "current_result_sha256": "9a85ee3785a010a74f1e9ed552cee3d73c4d5ce9ffbd8268c2363339ab209025",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "current_result_sha256": "0d8f935c3b8d3525302834d855705cf0495fef00b52cf5fde5d1cea402fb2b94",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      },
+      {
+        "current_result_sha256": "ddf66c1ac3c0813e25eded098164ab5d0ba7349fbf6b058ac99976f579385896",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "plan_review_request": null,
+        "qualified": 0,
+        "whole_original_status": "HOLD_NO_CURRENT_WHOLE_REVIEW_REQUEST"
+      }
+    ]
+  },
+  "classification": "Exact paired prior/current held-work comparison and three immutable real negative ledgers.\nMixed review identities and receipt mappings are controlled; actual archive explicitly illustrative.\n",
+  "paired_cases": 5,
+  "parent": {
+    "plan_integration.py": "c23ee41c9f61dd565edfe8fffcb020909ce7f8fa",
+    "runtime.py": "c8d34e52810e13be75e4f73580bfe24e22a5f6e4",
+    "whole_plan_originals.py": "84d63c9b38e70a83e3082ebf291c3e8b07e5e383",
+    "whole_plan_review.py": "b06d2cafa8373749a0de3a678af673501e5309e7",
+    "work_event_receipts.py": "94ba11beff1cff13c13f3998fd419a2b0a72a158"
+  },
+  "protocol": "goal2_whole_held_comparison_replay_v1",
+  "result_blobs": {
+    "plan_integration.py": "684d45a2a2258e228ba1bf04f1acd4112e8fc51b",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277",
+    "whole_plan_originals.py": "52bd666488736afbd370f55c48e8826939882c51",
+    "whole_plan_review.py": "1d33cb81c5c8bdc697046e2327eb7b37dee17cbc",
+    "work_event_receipts.py": "f1923ff1106a1a610a6cc492256c4523b228314a"
+  }
+}

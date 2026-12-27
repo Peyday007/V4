@@ -323,3 +323,45 @@ def apply_current_work_recovery(result,proposals,supplied_manifest):
             'current_route_count':len(routes),'supplied_route_count':len(bindings),'execution_authorized':False}
     for hold,key,triple in targets:
         hold['work_event_receipt_byte_binding']=bindings.get(key) or bind_claim_bytes(*triple,[])
+
+def whole_comparison_requirements(link):
+    """Project held-only receipt roles into the existing whole-objective review.
+
+    Exact addresses are not facts. Missing claims and unmatched spans stay
+    explicit; even fully matched bytes require independent scope/occurrence
+    and completeness challenge. The alternative remains held, never ready.
+    """
+    hold=link.get('work_at_risk_hold')
+    if not hold:return None
+    evidence=hold.get('work_evidence_contract',{})
+    contract=evidence.get('work_event_receipt_contract',{})
+    audit=evidence.get('work_event_receipt_claim_audit',{})
+    binding=hold.get('work_event_receipt_byte_binding',{})
+    rows=audit.get('claimed_rows',[])
+    from plan_integration import fingerprint
+    matched={s['claim_fingerprint'] for d in binding.get('receipts',[])
+             for s in d.get('claim_spans',[]) if d.get('exact_bytes_match') is True and s['status']=='SPAN_MATCH_ONLY'}
+    required=contract.get('requirements',[])
+    by_requirement={r['id']:[] for r in required}
+    external={}
+    for r in rows:
+        ident=r['requirement_id'];addr=(r['receipt']['id'],r['receipt']['sha256'])
+        by_requirement[ident].append(r)
+        role={'check_id':'held_work.'+ident,'role':'claimed_event_receipt'}
+        check=external.setdefault(addr,{'id':addr[0],'sha256':addr[1],'check_roles':[]})
+        if role not in check['check_roles']:check['check_roles'].append(role)
+    if set(external)!={(r['id'],r['sha256']) for r in audit.get('external_receipt_addresses',[])}:
+        raise ValueError('held work claim addresses do not match current audit')
+    challenges=[]
+    for r in required:
+        ident=r['id'];claims=by_requirement[ident]
+        if not claims or ident in audit.get('unresolved_requirements',[]):
+            status='HOLD_EVENT_CLAIM_UNRESOLVED'
+        elif any(fingerprint(c) not in matched for c in claims):
+            status='HOLD_EVENT_ORIGINAL_SPAN_UNRESOLVED'
+        else:status='HOLD_EVENT_SEMANTICS_AND_ORIGIN_UNVERIFIED'
+        challenges.append({'path':'held_work.'+ident,'status':status,
+            'required':r['receipt_requirement']+' Independently authenticate actual issuer, occurrence/record/settlement clocks, exact order/payer, scope and claimed amount or time; identify contrary evidence. Missing or byte-matched claims never establish actual occurrence.'})
+    challenges.append({'path':'held_work.completeness','status':'HOLD_WORK_MODEL_AND_OBSERVED_COMPLETENESS_UNVERIFIED',
+        'required':'Independently challenge the complete attempted intake cohort, missing/contrary events, actual workload, fulfillment, costs, unclosed refund and revision obligations, current objective economics and alternatives. Do not accept an illustrative ledger or treat undeclared events as absent. This held path cannot be recommended.'})
+    return {'external_receipt_addresses':[external[k] for k in sorted(external)],'semantic_challenges':challenges}

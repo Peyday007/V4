@@ -43,6 +43,7 @@ def request(goal,proposals,result):
         for alt in m['alternatives']:
             index=alt['index'];stage=audits.get(index,{}).get('gb2_binding',{}).get('whole_plan_review_preparation',{})
             semantic=[dict(path=r['path'],status=r['status'],required=r['required']) for r in stage.get('mandatory_independent_semantic_challenges',[])]
+            semantic.extend(alt.get('held_work_semantic_challenges',[]))
             if len({r['path'] for r in semantic})!=len(semantic):raise ValueError('duplicate challenge')
             rows.append(dict(index=index,proposal_sha256=alt['proposal_sha256'],audit_sha256=alt['audit_sha256'],
                 disposition=alt['disposition'],ready=index in m['challenge_ready_alternative_indices'],

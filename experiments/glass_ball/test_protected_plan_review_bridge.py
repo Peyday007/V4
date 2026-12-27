@@ -16,7 +16,7 @@ from test_candidate_review_bridge import fixture, verified
 from test_plan_review_response import shaped, synthetic_pass_shape
 
 
-def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None, whole_request=False, whole_ref=None,whole_task=False,whole_originals=None):
+def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None, whole_request=False, whole_ref=None,whole_task=False,whole_originals=None,work_recovery=None):
     with TemporaryDirectory() as tmp:
         path=Path(tmp)
         ledger=state if isinstance(state,Path) else path/'state.json'
@@ -26,13 +26,16 @@ def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None, who
         recovery_path=None
         if recovery is not None:
             recovery_path=str(path/'recovery.json');Path(recovery_path).write_text(json.dumps(recovery))
+        work_path=None
+        if work_recovery is not None:
+            work_path=str(path/'work-recovery.json');Path(work_path).write_text(json.dumps(work_recovery))
         whole_path=None
         if whole_originals is not None:
             whole_path=str(path/'whole-originals.json');Path(whole_path).write_text(json.dumps(whole_originals))
         with patch('runtime.ask',side_effect=AssertionError('No inference')):
             return runtime.gb1(SimpleNamespace(state=str(ledger),goal=str(path/'goal.json'),
                 proposals=str(path/'proposal.json'),gb1_candidate_review=candidate_refs,
-                gb1_plan_review=plan_refs,gb1_receipt_recovery=recovery_path,gb1_whole_review_request=whole_request,gb1_whole_review=whole_ref,gb1_whole_review_task=whole_task,gb1_whole_review_originals=whole_path))
+                gb1_plan_review=plan_refs,gb1_receipt_recovery=recovery_path,gb1_work_receipt_recovery=work_path,gb1_whole_review_request=whole_request,gb1_whole_review=whole_ref,gb1_whole_review_task=whole_task,gb1_whole_review_originals=whole_path))
 
 
 def prepare(translation=False):

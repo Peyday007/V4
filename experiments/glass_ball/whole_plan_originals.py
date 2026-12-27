@@ -65,8 +65,10 @@ def _requirements(q,response):
         if len(required)>MAX_ORIGINAL_COUNT:raise ValueError('original count limit')
     for a,r in zip(q['alternatives'],response['alternatives']):
         for ref in a['original_receipt_addresses']:
+            kind=('HELD_WORK_CLAIM_ORIGINAL' if any(x.get('role')=='claimed_event_receipt' for x in ref['check_roles'])
+                  else 'PRIOR_PLAN_ORIGINAL')
             add(review.address({k:ref[k] for k in ('id','sha256')}),
-                {'kind':'PRIOR_PLAN_ORIGINAL','alternative_index':a['index'],'check_roles':ref['check_roles']})
+                {'kind':kind,'alternative_index':a['index'],'check_roles':ref['check_roles']})
         for c in r['semantic_challenges']:
             for field,role in (('support','SEMANTIC_SUPPORT'),('counterevidence','SEMANTIC_COUNTEREVIDENCE')):
                 for ref in c[field]:
@@ -96,8 +98,11 @@ def _reused_prior(current,manifest,required):
         return {}
     routes={}
     for p in current['proposals']:
-        route=p.get('gb2_binding',{}).get('plan_review_resolution')
+        link=p.get('gb2_binding',{});route=link.get('plan_review_resolution')
         if not route:continue
+        # A local held diagnostic uses the resolution field for its hold,
+        # not a protected fit receipt; never demand a nonexistent fit route.
+        if not link.get('protected_plan_review_request'):continue
         binding=route['receipt_byte_binding']
         identity=(route['protected_request_fingerprint'],route['review_receipt_fingerprint'],route['response_fingerprint'])
         matches={(r['id'],r['sha256']) for r in binding['receipts']
@@ -124,7 +129,42 @@ def _reused_prior(current,manifest,required):
 
 
 
-def bind(goal,proposals,current,claim,prior_recovery,manifest):
+def _reused_held_work(current,manifest,required):
+    """Reuse the current locally recovered held originals, never their truth."""
+    from work_event_receipts import RECOVERY_PROTOCOL
+    if manifest is None:return {}
+    if (not isinstance(manifest,dict) or manifest.get('protocol')!=RECOVERY_PROTOCOL
+            or current['gb2_integration'].get('work_event_receipt_recovery_set',{}).get('status')!='CURRENT_WORK_EVENT_RECOVERY_ADDRESSES_BOUND_ONLY'):
+        raise ValueError('invalid current held-work recovery set')
+    routes={}
+    for p in current['proposals']:
+        hold=p.get('gb2_binding',{}).get('work_at_risk_hold',{})
+        binding=hold.get('work_event_receipt_byte_binding',{})
+        if not binding:continue
+        identity=(binding.get('work_event_contract_fingerprint'),binding.get('submitted_claims_sha256'))
+        if identity in routes:raise ValueError('ambiguous held-work route')
+        routes[identity]={(r['id'],r['sha256']) for r in binding.get('receipts',[])
+                          if r['status']=='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY' and r['exact_bytes_match'] is True}
+    reused={};size=0;seen=set()
+    for route in manifest['routes']:
+        identity=(route['work_event_contract_fingerprint'],route['submitted_claims_sha256'])
+        if identity not in routes or identity in seen:raise ValueError('stale held-work original route')
+        seen.add(identity)
+        for item in route['receipts']:
+            key=review.address({k:item[k] for k in ('id','sha256')})
+            if key not in required or key not in routes[identity]:continue
+            key,raw=_decode(item)
+            if hashlib.sha256(raw).hexdigest()!=key[1]:raise ValueError('held-work original changed')
+            if key in reused:
+                if raw!=reused[key]:raise ValueError('held-work original conflict')
+            else:
+                size+=len(raw)
+                if size>RECOVERY_TOTAL_BYTES:raise ValueError('aggregate held-work bytes limit')
+                reused[key]=raw
+    return reused
+
+
+def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=None):
     """Bind original bytes to the *fresh* protected claim/current audit.
 
     Caller declares bytes, never identity, authority or execution. All
@@ -168,7 +208,13 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest):
             or len(manifest['receipts'])>len(required)):
             return hold('HOLD_INVALID_WHOLE_ORIGINAL_RECOVERY_SET')
         reused=_reused_prior(current,prior_recovery,required)
-        supplied=dict(reused);size=sum(len(x) for x in reused.values())
+        work=_reused_held_work(current,work_recovery,required)
+        supplied=dict(reused)
+        for key,raw in work.items():
+            if key in supplied and supplied[key]!=raw:raise ValueError('prior/held original conflict')
+            supplied[key]=raw
+        size=sum(len(x) for x in supplied.values())
+        if size>RECOVERY_TOTAL_BYTES:raise ValueError('aggregate reused original bytes limit')
         new_count=0
         for row in manifest['receipts']:
             key,raw=_decode(row)
@@ -188,7 +234,7 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest):
                 row.update(status='ORIGINAL_DIGEST_MISMATCH');bad+=1
             else:
                 row.update(exact_bytes_match=True,byte_count=len(raw),
-                           recovery_source='CURRENT_PRIOR_ROUTE_BYTES' if key in reused else 'EXPLICIT_WHOLE_ORIGINAL_BYTES')
+                           recovery_source='CURRENT_PRIOR_ROUTE_BYTES' if key in reused else 'CURRENT_HELD_WORK_BYTES' if key in work else 'EXPLICIT_WHOLE_ORIGINAL_BYTES')
                 # Rehashed unrelated JSON is not the original review.
                 if key in (task,answer):
                     expected=task_document(goal,proposals,current) if key==task else response_document(response)
@@ -211,7 +257,7 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest):
                     all_original_bytes_match=complete,original_task_content_matches=task_match,
                     original_response_content_matches=answer_match,required_count=len(required),
                     matched_count=matched,missing_count=missing,invalid_count=bad,
-                    reused_prior_count=len(reused),new_receipt_count=new_count,receipts=rows,
+                    reused_prior_count=len(reused),**({'reused_work_count':len(set(work)-set(reused))} if work_recovery is not None else {}),new_receipt_count=new_count,receipts=rows,
                     protected_origin_requirements={
                         'task':'Authenticate original protected dispatch of exact task bytes, immutable artifact/run/attempt and qualified producer identity; it must precede original response.',
                         'response':'Authenticate immutable original response bytes, approved independent reviewer actor/task execution and completion chronology tied to this task and current comment; distinct from producer and previous reviewers.',

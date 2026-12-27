@@ -2509,6 +2509,16 @@ def whole_plan_challenge_manifest(goal,proposals,result):
             else:
                 disposition='HOLD_NO_CURRENT_WHOLE_PLAN_REVIEW'
             binding=route.get('receipt_byte_binding')
+            external=[{k:r[k] for k in ('id','sha256','check_roles')}
+                      for r in route.get('external_receipt_requirements',[])]
+            # A held work path is an alternative, not invisible counterevidence.
+            # Its current exact claimed originals and unresolved roles must join
+            # the same whole-objective review without creating a fit target.
+            from work_event_receipts import whole_comparison_requirements
+            held=whole_comparison_requirements(link)
+            if held:
+                if external:raise ValueError('held work cannot also have a protected fit route')
+                external=held['external_receipt_addresses']
             rows.append({'index':index,'proposal_sha256':fingerprint(raw),
                 'audit_sha256':fingerprint(item) if item else None,
                 'audit_verdict':item.get('verdict','NOT_AUDITED'),
@@ -2520,8 +2530,8 @@ def whole_plan_challenge_manifest(goal,proposals,result):
                 'review_resolution_sha256':fingerprint(route) if route else None,
                 'receipt_binding_sha256':fingerprint(binding) if binding is not None else None,
                 'preparation_fingerprint':stage.get('fingerprint'),'preparation_status':preparation,
-                'external_receipt_addresses':[{k:r[k] for k in ('id','sha256','check_roles')}
-                    for r in route.get('external_receipt_requirements',[])],
+                'external_receipt_addresses':external,
+                **({'held_work_semantic_challenges':held['semantic_challenges']} if held else {}),
                 'disposition':disposition})
         # Global invalid-set holds override an apparently favorable alternative.
         # Individual route dispositions remain visible, but nothing is ready
