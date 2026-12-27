@@ -25,10 +25,10 @@ def _prepare_priority(request,validated,task_id,criteria,mappings,measures,obser
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     priority=_prioritize(_compare(decision,measures,observations),policy)
     return _materialize_priority(request,validated,task_id,priority,
-        pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+        original_projection=merged,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
 
 
-def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None):
+def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None,original_projection=None):
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)
     for row in priority["queue"]:groups[row["criterion"]["key"]].append(row)
@@ -50,7 +50,12 @@ def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=
                     "source_cell_ids":[r["cell_id"] for r in rows]}
     expanded={**request,"supplemental":specs}
     # Replay before preparing, so active existing evidence is not searched again.
-    current=_project_history(expanded,validated)["next_request"] if validated[0] else expanded
+    if validated[0]:
+        # Existing exact supplemental questions do not change the projection.
+        # New/changed questions must still be replayed against original waves.
+        retained=original_projection if original_projection is not None and expanded==request else _project_history(expanded,validated)
+        current=retained["next_request"]
+    else:current=expanded
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"] if t.get("key")}
     pending={t["task_id"] for t in work["next_tasks"]}
@@ -86,7 +91,7 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
         status="OBSERVATION_CAPACITY_DEFERRED"
     else:
         preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy),
-            pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+            original_projection=merged,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
         status="UNTRUSTED_PRIORITY_PREPARED"
     # The full comparison resides in preparation.priority.numeric_comparison.
     # Keep the exact original extraction fingerprint and all other fields
