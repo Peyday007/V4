@@ -1,0 +1,3507 @@
+{
+  "after": {
+    "archive_span": {
+      "authority": "BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED",
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "first_line": 20,
+      "independent_lineage_verified": false,
+      "last_line": 20,
+      "line_locator": "lines:20-20",
+      "receipt_authenticated": false,
+      "receipt_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "semantic_scope_verified": false,
+      "span_byte_count": 40,
+      "span_sha256": "53dfb6601b285afd80a43813ec36529afd591fb857a65a29950072676896cf48"
+    },
+    "ledgers": [
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS",
+              "fingerprint": "cc2db612287f042b26ab8ef59d08f1d9cb2e8bfeb65092f10cfef08656ff9e3b",
+              "open_intakes_at_final": null,
+              "retained_expense_commitments_at_final": null,
+              "retained_refund_cash_reserve_at_final": null,
+              "roles": [],
+              "status": "NO_AUDITED_EVENT_BASIS"
+            },
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "a30f1390675f5d7c317061db457fbb6315d3d7fe6bb793df61a156d7b15ba431",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "57",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [],
+              "status": "NO_DECLARED_EVENTS"
+            },
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:ACCEPTANCE",
+                "event:4:OWNER_MINUTES",
+                "event:5:CAPTURE_GROSS",
+                "event:5:PROCESSOR_FEE",
+                "event:5:OWNER_MINUTES",
+                "event:6:REFUND_GROSS",
+                "event:6:REFUND_BANK_DEBIT",
+                "event:6:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "1468d3f4a6f399940d2c7bb476fc8d067ace3210a3d18cedbfa78288ba1034cf",
+              "open_intakes_at_final": [
+                "a"
+              ],
+              "retained_expense_commitments_at_final": "6",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 3,
+                  "id": "event:5:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 3,
+                  "id": "event:5:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 5,
+                  "id": "event:6:REFUND_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 5,
+                  "id": "event:6:REFUND_BANK_DEBIT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 5,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES",
+                "standing:owed:STANDING_PAYMENT"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "78a9591ed324322852958c64f3946a41ab2a265f9c47a3af6c5f0bbc702eacb3",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "300",
+                  "day": 29,
+                  "id": "standing:owed:STANDING_PAYMENT",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:OBLIGATION_CLOSURE",
+                "event:4:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "7b94207378ca8aa0827fa02da213800e283f46dfb903ba8af2ed1e6b9f7df2c9",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {
+          "actual_illustrative_aggregate_reused_as_events": {
+            "claims_sha256": "087fde1b986dfe30fc645b9277a3f0138bebc464487c6b0e062de62853e96a57",
+            "reason": "overlapping receipt content lines across work events or roles",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "actual_public_excerpt_miscast_as_receipt": {
+            "claims_sha256": "fce092402e805da13a2c0f1ec527453ab64910f3c0b9d276d3b6cad4fbcb24a4",
+            "reason": "retained public excerpt is not an original local event receipt",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "controlled_disjoint_shape": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": null,
+            "status": "CLAIM_RECONCILIATION_ONLY",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": []
+          },
+          "omitted_fee": {
+            "claims_sha256": "d704f918c85d35212fcd678ac9dcec92dad087e1b5134e97fdd72292c5b5b01b",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ]
+          },
+          "omitted_unpaid_attempt": {
+            "claims_sha256": "b97337caeea63661b4d13015b4a760107a6587d2c38fc70ee1b67a13913b6739",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211",
+            "unresolved_requirements": [
+              "event:2:INTAKE_TERMS"
+            ]
+          },
+          "revised_objective_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "revised_refund_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:ACCEPTANCE",
+              "event:4:OWNER_MINUTES",
+              "event:5:CAPTURE_GROSS",
+              "event:5:PROCESSOR_FEE",
+              "event:5:OWNER_MINUTES",
+              "event:6:REFUND_GROSS",
+              "event:6:REFUND_BANK_DEBIT",
+              "event:6:OWNER_MINUTES"
+            ]
+          }
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      },
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS",
+              "fingerprint": "cc2db612287f042b26ab8ef59d08f1d9cb2e8bfeb65092f10cfef08656ff9e3b",
+              "open_intakes_at_final": null,
+              "retained_expense_commitments_at_final": null,
+              "retained_refund_cash_reserve_at_final": null,
+              "roles": [],
+              "status": "NO_AUDITED_EVENT_BASIS"
+            },
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "a30f1390675f5d7c317061db457fbb6315d3d7fe6bb793df61a156d7b15ba431",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "57",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [],
+              "status": "NO_DECLARED_EVENTS"
+            },
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:ACCEPTANCE",
+                "event:4:OWNER_MINUTES",
+                "event:5:CAPTURE_GROSS",
+                "event:5:PROCESSOR_FEE",
+                "event:5:OWNER_MINUTES",
+                "event:6:REFUND_GROSS",
+                "event:6:REFUND_BANK_DEBIT",
+                "event:6:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "1468d3f4a6f399940d2c7bb476fc8d067ace3210a3d18cedbfa78288ba1034cf",
+              "open_intakes_at_final": [
+                "a"
+              ],
+              "retained_expense_commitments_at_final": "6",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 3,
+                  "id": "event:5:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 3,
+                  "id": "event:5:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 5,
+                  "id": "event:6:REFUND_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 5,
+                  "id": "event:6:REFUND_BANK_DEBIT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 5,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES",
+                "standing:owed:STANDING_PAYMENT"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "78a9591ed324322852958c64f3946a41ab2a265f9c47a3af6c5f0bbc702eacb3",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "300",
+                  "day": 29,
+                  "id": "standing:owed:STANDING_PAYMENT",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:OBLIGATION_CLOSURE",
+                "event:4:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "7b94207378ca8aa0827fa02da213800e283f46dfb903ba8af2ed1e6b9f7df2c9",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {
+          "actual_illustrative_aggregate_reused_as_events": {
+            "claims_sha256": "087fde1b986dfe30fc645b9277a3f0138bebc464487c6b0e062de62853e96a57",
+            "reason": "overlapping receipt content lines across work events or roles",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "actual_public_excerpt_miscast_as_receipt": {
+            "claims_sha256": "fce092402e805da13a2c0f1ec527453ab64910f3c0b9d276d3b6cad4fbcb24a4",
+            "reason": "retained public excerpt is not an original local event receipt",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "controlled_disjoint_shape": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": null,
+            "status": "CLAIM_RECONCILIATION_ONLY",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": []
+          },
+          "omitted_fee": {
+            "claims_sha256": "d704f918c85d35212fcd678ac9dcec92dad087e1b5134e97fdd72292c5b5b01b",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ]
+          },
+          "omitted_unpaid_attempt": {
+            "claims_sha256": "b97337caeea63661b4d13015b4a760107a6587d2c38fc70ee1b67a13913b6739",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211",
+            "unresolved_requirements": [
+              "event:2:INTAKE_TERMS"
+            ]
+          },
+          "revised_objective_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "revised_refund_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:ACCEPTANCE",
+              "event:4:OWNER_MINUTES",
+              "event:5:CAPTURE_GROSS",
+              "event:5:PROCESSOR_FEE",
+              "event:5:OWNER_MINUTES",
+              "event:6:REFUND_GROSS",
+              "event:6:REFUND_BANK_DEBIT",
+              "event:6:OWNER_MINUTES"
+            ]
+          }
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      },
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS",
+              "fingerprint": "cc2db612287f042b26ab8ef59d08f1d9cb2e8bfeb65092f10cfef08656ff9e3b",
+              "open_intakes_at_final": null,
+              "retained_expense_commitments_at_final": null,
+              "retained_refund_cash_reserve_at_final": null,
+              "roles": [],
+              "status": "NO_AUDITED_EVENT_BASIS"
+            },
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "c5c599fe3aed0d5be6c57293925e5a58a0e9eaa4f240856d377a56a760d1f0bf",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": []
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "a30f1390675f5d7c317061db457fbb6315d3d7fe6bb793df61a156d7b15ba431",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "57",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [],
+              "status": "NO_DECLARED_EVENTS"
+            },
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:ACCEPTANCE",
+                "event:4:OWNER_MINUTES",
+                "event:5:CAPTURE_GROSS",
+                "event:5:PROCESSOR_FEE",
+                "event:5:OWNER_MINUTES",
+                "event:6:REFUND_GROSS",
+                "event:6:REFUND_BANK_DEBIT",
+                "event:6:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "1468d3f4a6f399940d2c7bb476fc8d067ace3210a3d18cedbfa78288ba1034cf",
+              "open_intakes_at_final": [
+                "a"
+              ],
+              "retained_expense_commitments_at_final": "6",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 3,
+                  "id": "event:5:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 3,
+                  "id": "event:5:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 3,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 5,
+                  "id": "event:6:REFUND_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 5,
+                  "id": "event:6:REFUND_BANK_DEBIT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 5,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:INTAKE_TERMS",
+                "event:4:OWNER_MINUTES",
+                "event:5:WORK_EXPENSE",
+                "event:5:OWNER_MINUTES",
+                "event:6:ACCEPTANCE",
+                "event:6:OWNER_MINUTES",
+                "event:7:CAPTURE_GROSS",
+                "event:7:PROCESSOR_FEE",
+                "event:7:OWNER_MINUTES",
+                "event:8:ACCEPTANCE",
+                "event:8:OWNER_MINUTES",
+                "event:9:CAPTURE_GROSS",
+                "event:9:PROCESSOR_FEE",
+                "event:9:OWNER_MINUTES",
+                "event:10:BANK_NET_PAYOUT",
+                "event:10:OWNER_MINUTES",
+                "event:11:BANK_NET_PAYOUT",
+                "event:11:OWNER_MINUTES",
+                "event:12:OBLIGATION_CLOSURE",
+                "event:12:OWNER_MINUTES",
+                "event:13:OBLIGATION_CLOSURE",
+                "event:13:OWNER_MINUTES",
+                "standing:owed:STANDING_PAYMENT"
+              ]
+            },
+            "manifest": {
+              "dated_status": "CONDITIONAL_DATED_DIAGNOSTIC_ONLY",
+              "fingerprint": "78a9591ed324322852958c64f3946a41ab2a265f9c47a3af6c5f0bbc702eacb3",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:INTAKE_TERMS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "110",
+                  "day": 1,
+                  "id": "event:5:WORK_EXPENSE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:5:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:ACCEPTANCE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:6:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1250",
+                  "day": 10,
+                  "id": "event:7:CAPTURE_GROSS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "5",
+                  "day": 10,
+                  "id": "event:7:PROCESSOR_FEE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 10,
+                  "id": "event:7:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:ACCEPTANCE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:8:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1250",
+                  "day": 12,
+                  "id": "event:9:CAPTURE_GROSS",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "5",
+                  "day": 12,
+                  "id": "event:9:PROCESSOR_FEE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 12,
+                  "id": "event:9:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:10:BANK_NET_PAYOUT",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:10:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "1245",
+                  "day": 24,
+                  "id": "event:11:BANK_NET_PAYOUT",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 24,
+                  "id": "event:11:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:12:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OBLIGATION_CLOSURE",
+                  "order": "b",
+                  "owner_minutes": null,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:13:OWNER_MINUTES",
+                  "order": "b",
+                  "owner_minutes": 0,
+                  "payer": "buyer-b"
+                },
+                {
+                  "amount": "300",
+                  "day": 29,
+                  "id": "standing:owed:STANDING_PAYMENT",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": {
+              "actual_observations": false,
+              "authority": "CLAIM ADDRESSES/ARITHMETIC ONLY; NO RECEIPT RETRIEVAL, ACTUAL COHORT OR SEMANTIC VERIFICATION",
+              "evidence_verified": false,
+              "execution_authorized": false,
+              "independent_lineage_verified": false,
+              "receipt_lines_verified": false,
+              "status": "NO_EVENT_RECEIPT_CLAIMS_SUBMITTED",
+              "unresolved_requirements": [
+                "timeline:ORIGIN",
+                "event:1:FIXED_EXPENSE",
+                "event:1:OWNER_MINUTES",
+                "event:2:INTAKE_TERMS",
+                "event:2:OWNER_MINUTES",
+                "event:3:WORK_EXPENSE",
+                "event:3:OWNER_MINUTES",
+                "event:4:OBLIGATION_CLOSURE",
+                "event:4:OWNER_MINUTES"
+              ]
+            },
+            "manifest": {
+              "dated_status": "HOLD_DATED_WORK_UNRESOLVED",
+              "fingerprint": "7b94207378ca8aa0827fa02da213800e283f46dfb903ba8af2ed1e6b9f7df2c9",
+              "open_intakes_at_final": [],
+              "retained_expense_commitments_at_final": "0",
+              "retained_refund_cash_reserve_at_final": "0",
+              "roles": [
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "timeline:ORIGIN",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": "57",
+                  "day": 0,
+                  "id": "event:1:FIXED_EXPENSE",
+                  "order": null,
+                  "owner_minutes": null,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 0,
+                  "id": "event:1:OWNER_MINUTES",
+                  "order": null,
+                  "owner_minutes": 0,
+                  "payer": null
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:INTAKE_TERMS",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 1,
+                  "id": "event:2:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": "110",
+                  "day": 2,
+                  "id": "event:3:WORK_EXPENSE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 2,
+                  "id": "event:3:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OBLIGATION_CLOSURE",
+                  "order": "a",
+                  "owner_minutes": null,
+                  "payer": "buyer-a"
+                },
+                {
+                  "amount": null,
+                  "day": 37,
+                  "id": "event:4:OWNER_MINUTES",
+                  "order": "a",
+                  "owner_minutes": 0,
+                  "payer": "buyer-a"
+                }
+              ],
+              "status": "DECLARED_EVENT_REQUIREMENTS_ONLY"
+            },
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {
+          "actual_illustrative_aggregate_reused_as_events": {
+            "claims_sha256": "087fde1b986dfe30fc645b9277a3f0138bebc464487c6b0e062de62853e96a57",
+            "reason": "overlapping receipt content lines across work events or roles",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "actual_public_excerpt_miscast_as_receipt": {
+            "claims_sha256": "fce092402e805da13a2c0f1ec527453ab64910f3c0b9d276d3b6cad4fbcb24a4",
+            "reason": "retained public excerpt is not an original local event receipt",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "controlled_disjoint_shape": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": null,
+            "status": "CLAIM_RECONCILIATION_ONLY",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": []
+          },
+          "omitted_fee": {
+            "claims_sha256": "d704f918c85d35212fcd678ac9dcec92dad087e1b5134e97fdd72292c5b5b01b",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3",
+            "unresolved_requirements": [
+              "event:7:PROCESSOR_FEE"
+            ]
+          },
+          "omitted_unpaid_attempt": {
+            "claims_sha256": "b97337caeea63661b4d13015b4a760107a6587d2c38fc70ee1b67a13913b6739",
+            "reason": null,
+            "status": "INCOMPLETE_CLAIM_SET",
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211",
+            "unresolved_requirements": [
+              "event:2:INTAKE_TERMS"
+            ]
+          },
+          "revised_objective_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "23c3b0e7700ca9c95dbda8eb1fcbf2f9449cdee1cfff5145807ae7c83f7eaafd",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:INTAKE_TERMS",
+              "event:4:OWNER_MINUTES",
+              "event:5:WORK_EXPENSE",
+              "event:5:OWNER_MINUTES",
+              "event:6:ACCEPTANCE",
+              "event:6:OWNER_MINUTES",
+              "event:7:CAPTURE_GROSS",
+              "event:7:PROCESSOR_FEE",
+              "event:7:OWNER_MINUTES",
+              "event:8:ACCEPTANCE",
+              "event:8:OWNER_MINUTES",
+              "event:9:CAPTURE_GROSS",
+              "event:9:PROCESSOR_FEE",
+              "event:9:OWNER_MINUTES",
+              "event:10:BANK_NET_PAYOUT",
+              "event:10:OWNER_MINUTES",
+              "event:11:BANK_NET_PAYOUT",
+              "event:11:OWNER_MINUTES",
+              "event:12:OBLIGATION_CLOSURE",
+              "event:12:OWNER_MINUTES",
+              "event:13:OBLIGATION_CLOSURE",
+              "event:13:OWNER_MINUTES"
+            ]
+          },
+          "revised_refund_stale_claim": {
+            "claims_sha256": "403d279e121944892c4be407fb370779bf13d0578fd0abe4d5d1c390792231c5",
+            "reason": "stale or malformed exact work event receipt binding",
+            "status": "INVALID_EVENT_RECEIPT_CLAIMS",
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81",
+            "unresolved_requirements": [
+              "timeline:ORIGIN",
+              "event:1:FIXED_EXPENSE",
+              "event:1:OWNER_MINUTES",
+              "event:2:INTAKE_TERMS",
+              "event:2:OWNER_MINUTES",
+              "event:3:WORK_EXPENSE",
+              "event:3:OWNER_MINUTES",
+              "event:4:ACCEPTANCE",
+              "event:4:OWNER_MINUTES",
+              "event:5:CAPTURE_GROSS",
+              "event:5:PROCESSOR_FEE",
+              "event:5:OWNER_MINUTES",
+              "event:6:REFUND_GROSS",
+              "event:6:REFUND_BANK_DEBIT",
+              "event:6:OWNER_MINUTES"
+            ]
+          }
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      }
+    ]
+  },
+  "before": {
+    "archive_span": {
+      "authority": "BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED",
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "first_line": 20,
+      "independent_lineage_verified": false,
+      "last_line": 20,
+      "line_locator": "lines:20-20",
+      "receipt_authenticated": false,
+      "receipt_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "semantic_scope_verified": false,
+      "span_byte_count": 40,
+      "span_sha256": "53dfb6601b285afd80a43813ec36529afd591fb857a65a29950072676896cf48"
+    },
+    "ledgers": [
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {},
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      },
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {},
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      },
+      {
+        "actual_admission_sha256": "b14bc5579bf59a2aa7a7d78695bd0606fa4488ee8901d0d1b55faa0b1de89f24",
+        "cases": {
+          "archived_unbounded": {
+            "base_contract_sha256": "0198f8f76cb2b31dfca388bbbc32b28176040ab0551e9f68d986e2fb44d9ec79",
+            "base_hold_sha256": "b5094478513a636aff79f4ce2e983987dda6e6ba3bc7dce3034026af554d5b9e",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "e02cb3487279d6aee3f0d35b436e73726d605bf752a9e0849877eac91b4c6958"
+          },
+          "bounded": {
+            "base_contract_sha256": "59bc27059ada04c4198fda7e2bff105b7cec5f85394d053e08fc55f8639ca6c2",
+            "base_hold_sha256": "659beeacec601713e1b52de7efe02e8c5c1ff8dbb335c4726259d0063ac5d295",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "no_run": {
+            "base_contract_sha256": "aae72f1276f26fb2ed12e3b1bd8daf38af5eb3a224e71557f02622b33d02d713",
+            "base_hold_sha256": "6642ea13c751775e56560a1c0962ba10af02f14fa0eff2eaa1a2d643cd6fcb63",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "9922daa47946cb301d6978aa5ffb84e675b08255c3ac0c350269c770bcb6925f"
+          },
+          "real_unqualified_ledger": {
+            "base_contract_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "base_hold_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "binding_status": "PACKET_NOT_CURRENT",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "91fcab34b7ba776341ce3180147a594804189ee999e5053d2d4b1addedf6b4a3"
+          },
+          "refunded_before_payout": {
+            "base_contract_sha256": "b8fac62eb0120cb01f7b44828bd7d8b8a1d0598d962b035ed861528e6a717139",
+            "base_hold_sha256": "c20afe87c4bca7baa048797ca2483ac7160a61dff7908b2423d6e1abf11fbbb8",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "4f071e095b2a34e4f8a60837a2cacf98f3b836b03c0abb7973d2cf249e192a81"
+          },
+          "standing": {
+            "base_contract_sha256": "863854c317aa51808765b49aa90963d870fee6725f4f1afe131fde4894fc6f36",
+            "base_hold_sha256": "8ece1833fee7c9f69c7356b84efcd8527cd7b2ee6d0e01d0bb7a6d7ddf903fa6",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "aa0fe7f7e370d0dee2e272b346ca999886f180fb7256406325cbddcf2595060b"
+          },
+          "unpaid": {
+            "base_contract_sha256": "e6026e7ab030e8761d88998d63a0b88558cf60005a41e26519a298f17bc32c8c",
+            "base_hold_sha256": "dc59e62ae3049cfc26ee6facba8437f3a7ac23564a519d27c1e4ca8e877439ba",
+            "binding_status": "LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY",
+            "claims": null,
+            "manifest": null,
+            "structural_sha256": "b7933605b500e0ec88eb793ee1dc0028e5b97c6df3ff4ae23636138bb4770211"
+          }
+        },
+        "challenges": {},
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "review_reads": 0,
+        "selected_plan": null
+      }
+    ]
+  },
+  "classification": "Paired exact base replay on 3 immutable actual unqualified ledgers and original illustrative E-2 aggregate archive (not actual payments).",
+  "new_claim_challenges": 21,
+  "paired_cases": 21,
+  "parent_blobs": {
+    "plan_integration.py": "f4b7cdf70f31555c4f6d91fa77cb4ba5e3adcbee",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221"
+  },
+  "protocol": "goal2_work_event_receipts_replay_v1",
+  "result_blobs": {
+    "plan_integration.py": "235f0fc1f09fae3896ec1f211d458aad84343899",
+    "planning.py": "12ea7259b02303e99f2c07c3955fda701590a957",
+    "work_at_risk_timeline.py": "6a06dcec95177b1d70351f11796d7e103be49221",
+    "work_event_receipts.py": "6a9c496b7f8353be009d22ada45a2da98334bd8c"
+  },
+  "retained_prior_receipt_sha256": "1b3e963c201440332297e260d43c4ae78cd75def21679857660b7b882400b66c"
+}

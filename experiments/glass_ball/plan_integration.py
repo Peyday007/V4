@@ -23,7 +23,7 @@ from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIE
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
                 'acquisition':'reached_by'}
-BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_response','local_term_refs'}
+BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_response','local_term_refs','work_event_receipt_claims'}
 
 
 def fingerprint(value):
@@ -1789,6 +1789,14 @@ def work_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_c
             "cash_allocation_status":"WORK_EVENT_RECEIPT_SEMANTICS_UNPROVEN; NO SCALAR EQUIVALENCE",
             "authority":"HELD RECOVERY CONTEXT ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS, COMMERCIAL APPROVAL OR AUTHORIZATION",
             "evidence_verified":False,"independent_lineage_verified":False,"execution_authorized":False}
+    from work_event_receipts import requirements, reconcile as reconcile_event_receipt_claims
+    event_contract=requirements(goal,proposal,audited,{k:result[k] for k in
+        ("candidate_packet_fingerprint","ledger_sha256","objective_proposal_fingerprint",
+         "dated_audit_sha256","conditional_operating_plan_sha256")},retained_context)
+    result["work_event_receipt_contract"]=event_contract
+    b=proposal["gb2_binding"]
+    result["work_event_receipt_claim_audit"]=reconcile_event_receipt_claims(
+        event_contract,b.get("work_event_receipt_claims"),provided="work_event_receipt_claims" in b)
     result["fingerprint"]=fingerprint(result)
     return result
 
@@ -1852,6 +1860,8 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         scope_errors.append('transaction_unit')
     if scope_errors:
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
+    if 'work_event_receipt_claims' in b and audited['verdict']!='PREPROOF_WORK_DIAGNOSTIC_ONLY':
+        return dict(out,status='INVALID_WORK_EVENT_RECEIPT_BINDING')
     if audited['verdict']=='PREPROOF_WORK_DIAGNOSTIC_ONLY':
         hold=work_at_risk_hold(audited)
         try:
