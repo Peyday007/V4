@@ -6,6 +6,7 @@ G3/V5 currently has no independently authenticated matched-unit export.
 """
 from collections import defaultdict
 from datetime import datetime, timezone
+from hashlib import sha256
 import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids
 from execution_workbench import _fields
@@ -561,6 +562,100 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             task("REVIEW_SHARED_LEDGER_REFERENCE",dict(row_id=rid,source_row_ids=[l["source_row_id"] for l in links]),
                 sorted({uid for l in links for uid in l["consumer_unit_ids"]}),
                 "Same ledger reference is asserted by multiple invoice links; reconcile historical duplicates or sharing with G3, never count twice.")
+    # Native G3 invoicing.ts records a gross available SETTLEMENT first,
+    # then its COST fee (same provider balance reference), and only then
+    # marks the invoice SETTLED. A fee write failure can leave a PAID invoice
+    # with the settlement already recorded but no settlementEntryId. The
+    # known native invoice-id keys can be hashed locally; private provider
+    # references are never recovered. Exact links are review candidates,
+    # never proof that a fee was zero, paid, or complete at cutoff.
+    raw_money={p["id"]:p for ex in money_exports for p in ex["rows"]}
+    settlements_by_key=defaultdict(list);fees_by_key=defaultdict(list);fees_by_ref=defaultdict(list)
+    for rid,p in raw_money.items():
+        opp=p["opportunityId"];key=p["idempotencyKeySha256"];ref=p["verifiedReferenceSha256"]
+        if p["kind"]=="SETTLEMENT" and key is not None:settlements_by_key[(opp,key)].append(rid)
+        if p["kind"]=="COST":
+            if key is not None:fees_by_key[(opp,key)].append(rid)
+            if ref is not None:fees_by_ref[(opp,ref)].append(rid)
+    money_source_status={s["request_id"]:s["source_status"] for s in money["source_reviews"]}
+    def money_context(rid,association):
+        r=mrows[rid];p=raw_money[rid]
+        return dict(row_id=rid,row_fingerprint=r["row_fingerprint"],request_id=r["request_id"],
+            export_fingerprint=r["export_fingerprint"],source_status=money_source_status[r["request_id"]],
+            association=association,kind=r["kind"],amount_cents=r["amount_cents"],
+            occurred_at=r["occurred_at"],created_at=r["created_at"],funds_available_at=r["funds_available_at"],
+            balance_reference_sha256=p["verifiedReferenceSha256"],flags=r["flags"],
+            allocation_status=r["allocation_status"],unallocated_cents=r["unallocated_cents"])
+    cutoff_flags={"EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE","LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF"}
+    # A shared balance reference may touch many invoices. Materialize its
+    # exact candidate COST rows once, then reference the fingerprinted group
+    # rather than emitting the invoice x cost cartesian product.
+    balance_fee_groups={}
+    def fee_group(opp,ref):
+        group_key=(opp,ref)
+        if group_key not in balance_fee_groups:
+            rows=[money_context(rid,"BALANCE_REFERENCE_CONTEXT_UNAUTHENTICATED") for rid in fees_by_ref[group_key]]
+            spec=dict(project_id=plan["project_id"],opportunity_id=opp,currency=plan["currency"],
+                cutoff=plan["cutoff"],balance_reference_sha256=ref,fee_rows=rows,
+                cutoff_review_required=any(cutoff_flags.intersection(r["flags"]) for r in rows))
+            balance_fee_groups[group_key]=dict(spec,group_id=_fingerprint(
+                {"design":cohort["design_fingerprint"],"group":spec}))
+        return balance_fee_groups[group_key]
+    for invoice in journey["row_reviews"]:
+        if invoice["function"]!="listInvoices":continue
+        p=invoice["projection"];iid=invoice["row_id"];opp=invoice["opportunity_id"]
+        skey=sha256(("invoice-settlement:"+iid).encode()).hexdigest()
+        fkey=sha256(("invoice-fee:"+iid).encode()).hexdigest()
+        native_ids=settlements_by_key[(opp,skey)];native_set=set(native_ids)
+        link=p["settlementEntryId"];linked=raw_money.get(link)
+        link_ok=linked is not None and linked["kind"]=="SETTLEMENT" and linked["opportunityId"]==opp
+        settlement_ids=list(dict.fromkeys(([link] if link_ok else [])+native_ids))
+        keyed_fees=fees_by_key[(opp,fkey)]
+        if not settlement_ids and not keyed_fees:continue
+        settlements=[money_context(rid,"INVOICE_LINK_AND_NATIVE_KEY" if rid==link and rid in native_set
+            else "INVOICE_LINK_ONLY" if rid==link else "NATIVE_KEY_ONLY") for rid in settlement_ids]
+        matching_refs=defaultdict(list)
+        for rid in settlement_ids:
+            ref=raw_money[rid]["verifiedReferenceSha256"]
+            if ref is not None:matching_refs[ref].append(rid)
+        fees=[];keyed_by_ref=defaultdict(int)
+        for rid in keyed_fees:
+            ref=raw_money[rid]["verifiedReferenceSha256"]
+            matched=ref in matching_refs
+            if matched:keyed_by_ref[ref]+=1
+            fees.append(money_context(rid,"NATIVE_KEY_AND_BALANCE_REFERENCE" if matched else "NATIVE_KEY_ONLY"))
+        group_refs=[];group_cutoff_review=False
+        for ref,ids in matching_refs.items():
+            group=fee_group(opp,ref)
+            group_refs.append(dict(balance_reference_sha256=ref,settlement_row_ids=ids,
+                fee_group_id=group["group_id"],fee_group_count=len(group["fee_rows"]),
+                native_key_fee_count=keyed_by_ref[ref]))
+            group_cutoff_review=group_cutoff_review or group["cutoff_review_required"]
+        flags=[]
+        if link is None:flags.append("SETTLEMENT_LINK_ABSENT")
+        elif not link_ok:flags.append("SETTLEMENT_LINK_UNRESOLVED")
+        elif native_ids and any(rid!=link for rid in native_ids):flags.append("SETTLEMENT_LINK_KEY_DISAGREE")
+        if not settlements:flags.append("SETTLEMENT_CONTEXT_NOT_SUPPLIED_REQUIRES_OWNER_REVIEW")
+        if not fees and not any(g["fee_group_count"] for g in group_refs):
+            flags.append("FEE_CONTEXT_NOT_SUPPLIED_REQUIRES_OWNER_REVIEW")
+        if any(f["association"]=="NATIVE_KEY_ONLY" for f in fees):
+            flags.append("NATIVE_FEE_KEY_REFERENCE_MISMATCH" if settlements else "NATIVE_FEE_KEY_WITHOUT_SETTLEMENT_CONTEXT")
+        if any(g["fee_group_count"]>g["native_key_fee_count"] for g in group_refs):
+            flags.append("BALANCE_REFERENCE_ONLY_REQUIRES_OWNER_REVIEW")
+        if group_cutoff_review or any(cutoff_flags.intersection(f["flags"]) for f in fees):
+            flags.append("FEE_CUTOFF_REVIEW_REQUIRED")
+        if any(cutoff_flags.intersection(x["flags"]) for x in settlements):flags.append("SETTLEMENT_CUTOFF_REVIEW_REQUIRED")
+        task("REVIEW_G3_INVOICE_SETTLEMENT_FEE",dict(
+            project_id=plan["project_id"],opportunity_id=opp,currency=plan["currency"],cutoff=plan["cutoff"],
+            source_revision=plan["g3_revision"],invoice_row_id=iid,invoice_row_fingerprint=invoice["row_fingerprint"],
+            invoice_state=p["state"],invoice_flags=invoice["flags"],invoice_source_request_id=invoice["request_id"],
+            settlement_candidates=settlements,fee_candidates=fees,
+            balance_reference_groups=group_refs,history_flags=flags,
+            owner_review="RECONCILE_NATIVE_AVAILABLE_BALANCE_GROSS_SETTLEMENT_AND_FEE",
+            fee_completeness_proven=False,cleared_net_cash_proven=False),invoice["candidate_unit_ids"],
+            "G3 owner must reconcile the provider balance, the gross settlement and exact fee (including a genuinely "
+            "verified zero where applicable), historical recorded/available times and eligible-unit allocation. "
+            "A PAID or SETTLED label, matching hashed context or missing fee row does not prove net cleared cash.")
     # An ordered native refund history is available but its hashed key cannot
     # be joined to the ledger idempotency key by G5. Route one exact owner
     # review per (fulfillment, refund key), not one generic review per unit.
@@ -639,4 +734,5 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
+    if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
     return dict(out,cohort_evidence_review_fingerprint=_fingerprint(out))

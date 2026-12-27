@@ -1,0 +1,218 @@
+{
+  "actual_cash_superiority_proven": false,
+  "actual_receipts_authenticated": false,
+  "actual_research_time_measured": false,
+  "cases": [
+    {
+      "current_exact_owner_task_count": 1,
+      "exact_fee_candidates": [],
+      "exact_settlement_candidates": [
+        [
+          "fixture_settle",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "expected_exact_owner_task_count": 1,
+      "fixture": "paid_unlinked_gross",
+      "manual_fee_candidates": [],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [
+        [
+          "fixture_settle",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 1,
+      "source_requests": 13,
+      "supplied_ledger_rows": 1
+    },
+    {
+      "current_exact_owner_task_count": 1,
+      "exact_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_AND_BALANCE_REFERENCE"
+        ],
+        [
+          "fixture_other_cost",
+          "BALANCE_REFERENCE_ONLY"
+        ]
+      ],
+      "exact_settlement_candidates": [
+        [
+          "fixture_settle",
+          "INVOICE_LINK_AND_NATIVE_KEY"
+        ]
+      ],
+      "expected_exact_owner_task_count": 1,
+      "fixture": "linked_gross_fee_and_other_scope",
+      "manual_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_AND_BALANCE_REFERENCE"
+        ],
+        [
+          "fixture_other_cost",
+          "BALANCE_REFERENCE_ONLY"
+        ]
+      ],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [
+        [
+          "fixture_settle",
+          "INVOICE_LINK_AND_NATIVE_KEY"
+        ]
+      ],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 4,
+      "source_requests": 13,
+      "supplied_ledger_rows": 4
+    },
+    {
+      "current_exact_owner_task_count": 1,
+      "exact_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "exact_settlement_candidates": [
+        [
+          "fixture_linked",
+          "INVOICE_LINK_ONLY"
+        ],
+        [
+          "fixture_native",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "expected_exact_owner_task_count": 1,
+      "fixture": "conflicting_link_reference",
+      "manual_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [
+        [
+          "fixture_linked",
+          "INVOICE_LINK_ONLY"
+        ],
+        [
+          "fixture_native",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 3,
+      "source_requests": 13,
+      "supplied_ledger_rows": 3
+    },
+    {
+      "current_exact_owner_task_count": 1,
+      "exact_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_AND_BALANCE_REFERENCE"
+        ]
+      ],
+      "exact_settlement_candidates": [
+        [
+          "fixture_settle",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "expected_exact_owner_task_count": 1,
+      "fixture": "fee_after_cutoff",
+      "manual_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_AND_BALANCE_REFERENCE"
+        ]
+      ],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [
+        [
+          "fixture_settle",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 2,
+      "source_requests": 13,
+      "supplied_ledger_rows": 2
+    },
+    {
+      "current_exact_owner_task_count": 1,
+      "exact_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "exact_settlement_candidates": [],
+      "expected_exact_owner_task_count": 1,
+      "fixture": "fee_only_missing_settlement",
+      "manual_fee_candidates": [
+        [
+          "fixture_fee",
+          "NATIVE_KEY_ONLY"
+        ]
+      ],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 1,
+      "source_requests": 13,
+      "supplied_ledger_rows": 1
+    },
+    {
+      "current_exact_owner_task_count": 0,
+      "exact_fee_candidates": [],
+      "exact_settlement_candidates": [],
+      "expected_exact_owner_task_count": 0,
+      "fixture": "no_associated_settlement",
+      "manual_fee_candidates": [],
+      "manual_oracle_match": true,
+      "manual_settlement_candidates": [],
+      "no_authority": true,
+      "parent_exact_owner_task_count": 0,
+      "retained_money_rows": 1,
+      "source_requests": 13,
+      "supplied_ledger_rows": 1
+    }
+  ],
+  "competent_manual_task_count": 5,
+  "current_exact_owner_task_count": 5,
+  "evidence_class": "CONTROLLED_SYNTHETIC_FIXTURES_ONLY",
+  "exact_fee_candidates": 5,
+  "exact_settlement_candidates": 5,
+  "execution_authorized": false,
+  "external_reads": 0,
+  "limitation": "Explicit manual oracle for controlled identity and recoverable group coverage only. Shared-reference structural count is from the focused regression, not measured elapsed time. Never proof of actual fee, zero fee, net cleared cash, paid conversion, elapsed-time improvement or authority.",
+  "parent": "447adfe01399302a8acd24fb488751c7ef126367",
+  "parent_exact_owner_task_count": 0,
+  "protocol": "goal5_g3_invoice_fee_review_heldout_receipt_v2",
+  "shared_ref_regression": {
+    "actual_compact_group_references": 32,
+    "actual_repeated_per_task_fee_rows": 0,
+    "actual_shared_fee_groups": 1,
+    "actual_shared_group_fee_rows": 64,
+    "evidence": "test_shared_balance_reference_factors_cost_context_once",
+    "full_fee_context_rows_naive_product": 2048,
+    "invoice_tasks": 32,
+    "raw_money_rows_retained": 96,
+    "shared_cost_rows": 64
+  },
+  "source_blob": "7af001109d2765ed2022fa9a528248e787dc865f",
+  "source_revision": "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+  "supplied_ledger_rows": 12
+}
