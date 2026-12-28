@@ -1410,13 +1410,18 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False,fixed_contacts=None,fixed_
                 # and no release of refund backing merely because work occurred.
                 status="REJECTED_DELIVERY_REFUND_OUTSTANDING"
                 emit(finish,"REJECT_JOINT_DELIVERY")
+                rejected_units=retained_units
                 retained_units=0
                 failure_refund_day=finish+b["refund_days"]
-                if requested_refunds and finish<partial_day<failure_refund_day and partial_day<=L["deadline"]:
-                    refund(partial_day,requested_refunds,"PARTIAL_REFUND")
-                if failure_refund_day<=L["deadline"]:
-                    refund(failure_refund_day,paid-refunded_units,"FULL_REFUND")
-                    status="REJECTED_DELIVERY_REFUNDED"
+                # A previously cancelled member is not a rejected member.
+                # Schedule both exact contractual clocks, not an implicit early
+                # payout of all gross deposits at the earlier rejection date.
+                later=[(failure_refund_day,1,rejected_units,"FULL_REFUND")]
+                if requested_refunds and finish<partial_day:
+                    later.append((partial_day,0,requested_refunds,"PARTIAL_REFUND"))
+                for day,_,count,action in sorted(later):
+                    if day<=L["deadline"]:refund(day,count,action)
+                if refunded_units==paid:status="REJECTED_DELIVERY_REFUNDED"
             else:
                 accepted=True
                 earned_pending=price*retained_units; restricted-=earned_pending; fulfilled=retained_units
@@ -2072,6 +2077,7 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
         cases=[("threshold",k+cancelled,cancelled),("all_conversion",n,cancelled),("zero_conversion",0,0),
                ("cutoff_failure",b["minimum_paid_units"]+cancelled-1,cancelled),("full_retention",n,0),
                ("delivery_rejection_after_commitment",n,0)]
+        if cancelled:cases.append(("mixed_cutoff_cancellation_and_delivery_rejection",n,cancelled))
         if k>b["minimum_paid_units"]:cases.append(("below_proof_fulfills",k+cancelled-1,cancelled))
         for name,paid,cancel_count in cases:
             # A counterfactual low/zero uptake cannot cancel more paid units
@@ -2079,7 +2085,7 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
             scenario_b=dict(bb,partial_refund_contract=dict(bb["partial_refund_contract"],
                             cancelled_paid_units_at_cutoff=cancel_count))
             r=read_batch(pp,L,scenario_b,fixed_contacts=fixed,fixed_paid_units=paid,
-                         reject_delivery=name=="delivery_rejection_after_commitment")
+                         reject_delivery=name in ("delivery_rejection_after_commitment","mixed_cutoff_cancellation_and_delivery_rejection"))
             scenarios[name]=r
             if (r["modelled_contacts"]!=n or r["paid_units"]!=paid or
                 D(r["outstanding_refundable_cash"]) or D(r["earned_but_unpaid_cash"]) or D(r["refund_fee_reserve"]) or
@@ -2090,10 +2096,13 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
             failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
         if scenarios["cutoff_failure"]["fulfilled_units"] or D(scenarios["cutoff_failure"]["collected_cash"]):
             failures.append("CUTOFF_FAILURE_NOT_CANCELLED")
-        rejected=scenarios["delivery_rejection_after_commitment"]
-        if (rejected["terminal_status"]!="REJECTED_DELIVERY_REFUNDED" or rejected["fulfilled_units"] or
-            D(rejected["collected_cash"]) or rejected["refunded_units"]!=n):
-            failures.append("DELIVERY_REJECTION_NOT_RECONCILED")
+        for name in ("delivery_rejection_after_commitment","mixed_cutoff_cancellation_and_delivery_rejection"):
+            if name not in scenarios:continue
+            rejected=scenarios[name]
+            if (rejected["terminal_status"]!="REJECTED_DELIVERY_REFUNDED" or rejected["fulfilled_units"] or
+                D(rejected["collected_cash"]) or rejected["refunded_units"]!=n):
+                failures.append("DELIVERY_REJECTION_NOT_RECONCILED" if name=="delivery_rejection_after_commitment"
+                                else "MIXED_CUTOFF_CANCELLATION_AND_REJECTION_NOT_RECONCILED")
     cash_fits=not failures
     owner=None
     if (budget is None)!=(labor is None):raise ValueError("matched fixed batch owner budget and labor required")

@@ -1,0 +1,115 @@
+{
+  "authority": "CONTROLLED contractual clock simulation only; no real refund, market qualification, execution authorization, review or production release.",
+  "changed_blobs": {
+    "planning.py": "d4ea3231bac6e1c26adcbfe93a44d78c98fd4f57",
+    "test_joint_batch_mixed_refund_cash_clock.py": "1ccea7bcd758ca48c3a57c1c986f004855e649c2"
+  },
+  "compile": "PASS",
+  "controlled_cash_clock": {
+    "earlier_horizon": {
+      "day": 6,
+      "outstanding_refundable_cash": "100",
+      "refund_fee_reserve": "2",
+      "refund_fee_spend": "10",
+      "refunded_units": 5,
+      "status": "REJECTED_DELIVERY_REFUND_OUTSTANDING"
+    },
+    "execution_authorized": false,
+    "fixed_delayed_scenario": {
+      "refund_units": 6,
+      "rejection_refund_day": 7,
+      "voluntary_refund_day": 8
+    },
+    "later_horizon": {
+      "day": 8,
+      "outstanding_refundable_cash": "0",
+      "refund_fee_reserve": "0",
+      "refund_fee_spend": "12",
+      "refunded_units": 6,
+      "status": "REJECTED_DELIVERY_REFUNDED"
+    },
+    "paid_units": 6,
+    "refund_member_counts": {
+      "rejected": 5,
+      "voluntary": 1
+    }
+  },
+  "failure_register": {
+    "actual_case": "No authenticated commercial batch original or bank refund receipts. Exact parent controlled run with six paid units, one voluntary, rejection due day 6 and voluntary due day 8 incorrectly labeled all 6 refunded on day 6. Actual D9/C8/native ledger negatives unchanged; prior original mixed case controlled only.",
+    "causal_defect": "Generic simulated rejection refunded previously cancelled members at rejection due date even where their separate voluntary due date was later (and outside horizon); same-day voluntary and rejected refunds collapsed; fixed pilot lacked declared mixed rejection scenario.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "focused_count": 33,
+      "focused_seconds": "4.740",
+      "focused_sha256": "5a94e56162649dcff695e4ab7786a9d27c9014e72b20a929b12fdaa8db95da41",
+      "full_count": 1038,
+      "full_seconds": "88.513",
+      "full_sha256": "c0e2c7973932b0e6e29d7c868e6b868c429bae3a2ad9f270f9a391a6899bb9b4",
+      "skips": 0
+    },
+    "id": "G2-MIXED-REFUND-CASH-CLOCK-24",
+    "next": "Priority same-packet native qualified evidence and authentic objective-specific original and independent review. Hand off exact release delta for governed independent review without touching Goal1. If no true evidence, inspect existing whole-plan review/handoff for highest-value reproducible actual failure rather than expand hypothetical contracts absent material source. Supplier payable and actual refund/settlement authentication remain held.",
+    "red": {
+      "errors": 1,
+      "failures": 2,
+      "methods": 4,
+      "passes": 1,
+      "sha256": "efe2f42e3b694461e9b56c047eb6e1f4d6cd7d574c8bfdddce2cd3fc994a1d9d"
+    },
+    "regression": "Both due orderings, simultaneous clocks, horizons with one group outstanding, fixed delayed mixed pilot plus separate zero-cancellation rejection; conserve refundable gross, fee reserves, chronological event trace and single commitment.",
+    "status": "FIXED_CONTROLLED_SCOPE_ONLY; market proof, independent code review and governed integration pending"
+  },
+  "full_test_inputs": {
+    "C8_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_actual_read": {
+    "accepted": 0,
+    "archive_sha256": "a454a24c585e27505fc7548cbcd6801424c8d3536a7013e1f3209a3002b4a3cf",
+    "artifact": 18011543735,
+    "at": "2026-12-28T01:02:31.759Z",
+    "audits": 0,
+    "citable": 0,
+    "job": 161416839503,
+    "limitation": "No fresh qualified ledger; native producer recovery is Goal1/supervisor-owned. No duplicate dispatch.",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "protected_deploy_run": 52205337033,
+    "protected_pending_revision": "83963848b3fb567a31a0e936a27017c53adfe30e",
+    "protected_pg_run": 52205298190,
+    "run": 52199206158,
+    "serving_revision": "a7f75910f559d8b4da807c260b5612a93263a75b",
+    "stored": 0,
+    "successor": "wki_16e33f40d02744b3be03 generation 5 QUEUED no lease",
+    "supervisor_comment": 8136019688,
+    "syntheses": 0
+  },
+  "prior_goal2_head": "a1b7628cbaad49a322cfde48cf8be833f0b0856c",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "0d45ae1d42c691f2679bcef9d6b85d439ae1bd23943d03d0632cb3518f5008d0",
+    "release_paths": 137,
+    "source_data_files": 220
+  },
+  "projection_sha256": "af011ee484e7332d6fc266d96cd4ee4277f377ac6eb88aee54d3397501d8a0d8",
+  "runner_sha256": "073f880722226580edcef5b261a065109c3e781a2cbbcc3028ab8b4eb3afa434"
+}
