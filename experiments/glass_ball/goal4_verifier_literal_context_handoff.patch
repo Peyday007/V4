@@ -1,0 +1,56 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -2376,10 +2376,41 @@
+   return ok;
+ }
+ 
++/** Keep the independent verifier's existing page view intact, but restore a uniquely
++ * located, omitted literal citation with surrounding source text. The producer's
++ * quote only locates text; it does not establish support, scope or sufficiency.
++ * No source substring is fabricated from the claim. Ambiguous/nonliteral locators
++ * remain in the ordinary view, and a single prompt-wide budget bounds added text. */
++export function verificationPageText(
++  text: string, citing: readonly Record<string, unknown>[], extraBudget: number,
++): { text: string; extraChars: number } {
++  const source = text.slice(0, PAGE_READ_CHARS);
++  const focus = citing.map((claim) => `${String(claim['claim'] ?? '')} ${String(claim['evidenceExcerpt'] ?? '')}`).join(' ');
++  const ranked = pageSentences(source, focus).join('\n');
++  const flat = source.replace(/\s+/g, ' ');
++  let extra = '';
++  for (const claim of citing) {
++    const excerpt = claim['evidenceExcerpt'];
++    if (typeof excerpt !== 'string' || quotedIn(excerpt, ranked) || quotedIn(excerpt, extra)) continue;
++    const needle = excerpt.replace(/\s+/g, ' ').trim();
++    if (needle.length < 12 || needle.length > 800) continue;
++    const at = flat.indexOf(needle);
++    if (at < 0 || flat.indexOf(needle, at + 1) >= 0) continue;
++    const start = Math.max(0, at - 160), end = Math.min(flat.length, at + needle.length + 160);
++    const context = flat.slice(start, end);
++    const addition = '\n\n[Additional literal source context; excerpt boundaries, not a support verdict]\n' +
++      (start > 0 ? '… ' : '') + context + (end < flat.length ? ' …' : '');
++    if (extra.length + addition.length > extraBudget) continue;
++    extra += addition;
++  }
++  return { text: ranked + extra, extraChars: extra.length };
++}
++
+ async function verify(ctx: Ctx, assignment: Record<string, unknown>): Promise<boolean> {
+   const claims = (assignment['claimsToVerify'] as Record<string, unknown>[] | null) ?? [];
+   if (claims.length === 0) return false;
+   const pages = new Map<string, string>();
++  let extraSourceCharsLeft = 1_800;
+   // Every cited page is needed, so all are opened at once, one per host per wave.
+   const queue = [...new Set(claims.map((claim) => (typeof claim['sourceUrl'] === 'string' ? claim['sourceUrl'] : null)).filter((url): url is string => !!url))];
+   while (queue.length > 0) {
+@@ -2393,8 +2424,9 @@
+       // The sentences that bear on the claims citing this page, verbatim: a cited passage past the page's
+       // first 7 000 characters (where its menus end) is in front of the verifier, not cut off before it.
+       const citing = claims.filter((claim) => claim['sourceUrl'] === url);
+-      const focus = citing.map((claim) => `${String(claim['claim'] ?? '')} ${String(claim['evidenceExcerpt'] ?? '')}`).join(' ');
+-      pages.set(url, pageSentences(page.text.slice(0, PAGE_READ_CHARS), focus).join('\n'));
++      const view = verificationPageText(page.text, citing, extraSourceCharsLeft);
++      pages.set(url, view.text);
++      extraSourceCharsLeft -= view.extraChars;
+     }
+   }
+   // Kept in the claims' own order for the prompt.

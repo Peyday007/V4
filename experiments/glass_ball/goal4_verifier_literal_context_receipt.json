@@ -1,0 +1,283 @@
+{
+  "protocol": "goal4_verifier_literal_context_replay_v1",
+  "ownedParent": "1f078d4eda90b057191cf3dd476c8ddfebd065aa",
+  "canonicalV5": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "sourceBlobs": {
+    "base": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "proposed": "af95e5a0e69040d6608c80337136eb7fb31c138c",
+    "combinedBase": "1145d0652a2e4104e4e6550a5206360c620879e6",
+    "combined": "7614f039a71f5b78d628a425ad6180566a4f4ca4"
+  },
+  "artifacts": {
+    "mainRun": 51680324762,
+    "mainArtifact": 17809315724,
+    "priorRun": 51676648454,
+    "priorArtifact": 17805828659,
+    "terminalCloseout": 52222310813,
+    "terminalArtifact": 18020682727
+  },
+  "red": {
+    "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "workerBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "actualCloseoutLogSha256": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a",
+    "cohort": [
+      {
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "pageCalls": 254,
+        "positivePages": 73,
+        "rawQuotes": 194,
+        "exact": 148,
+        "baseVisible": 144,
+        "visible": 144,
+        "nonmatching": 46,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 502636,
+        "patchedBytes": 502636,
+        "extraChars": 0,
+        "gained": [],
+        "lost": []
+      },
+      {
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "pageCalls": 114,
+        "positivePages": 4,
+        "rawQuotes": 4,
+        "exact": 4,
+        "baseVisible": 4,
+        "visible": 4,
+        "nonmatching": 0,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 27505,
+        "patchedBytes": 27505,
+        "extraChars": 0,
+        "gained": [],
+        "lost": []
+      }
+    ],
+    "results": [
+      {
+        "name": "real captured citations restored and no previous visible exact citation lost",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n144 !== 148\n"
+      },
+      {
+        "name": "unique literal quote regains adverse neighboring context from source",
+        "pass": false,
+        "error": "The expression evaluated to a falsy value:\n\n  assert(v.text.includes(omitted))\n"
+      },
+      {
+        "name": "nonliteral and ambiguous locator receive no invented source text",
+        "pass": true
+      },
+      {
+        "name": "zero/small budget, already visible quote, overlong or short locator unchanged",
+        "pass": true
+      },
+      {
+        "name": "no duplicate added span for repeated claims",
+        "pass": false,
+        "error": "The expression evaluated to a falsy value:\n\n  assert(b.view(text,[claim],1800).extraChars>0)\n"
+      },
+      {
+        "name": "full native verifier rendering preserves page order, unreadable marker, prompt-wide budget, one fetch per URL",
+        "pass": false,
+        "error": "The expression evaluated to a falsy value:\n\n  assert(added>0&&added<=1800)\n"
+      }
+    ],
+    "pass": false,
+    "limitations": "Actual V4 producer claims projected into native V5 verifier view; five native rejected claims have no raw evidence in closeout. No new decisions or admission, paid calls, measured latency or independent qualification."
+  },
+  "green": {
+    "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "workerBlob": "af95e5a0e69040d6608c80337136eb7fb31c138c",
+    "actualCloseoutLogSha256": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a",
+    "cohort": [
+      {
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "pageCalls": 254,
+        "positivePages": 73,
+        "rawQuotes": 194,
+        "exact": 148,
+        "baseVisible": 144,
+        "visible": 148,
+        "nonmatching": 46,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 502636,
+        "patchedBytes": 504653,
+        "extraChars": 1995,
+        "gained": [
+          {
+            "line": 204,
+            "urlSha256": "415a2321f5145c99c34cc7b9e5fe45bd0da7f9e3549d69a72eda52b25497e141",
+            "bodySha256": "4c1d0cc30f708297281c036fa7f8f1bf985b691ec0dee7c1a4e9c4d55a48220d",
+            "quoteSha256": "e8a54c2836266989bc9ab0548b92f15bc998d02c6882a3500bb70ec74e8be7b3"
+          },
+          {
+            "line": 425,
+            "urlSha256": "f14da7fc1e8b05b80960c74122ca38df76ed21bc90a2a1cb7d5764575e9159a0",
+            "bodySha256": "366e93980355140fde37a1a654cbb6d96f7d12e7674fc88fbaed30d92ccb2f21",
+            "quoteSha256": "dcac972690849b36db3f4a7c83ccad9cd8ad0b3af28802849ce3923e2c8c0407"
+          },
+          {
+            "line": 466,
+            "urlSha256": "b9d02fa50caba77e6d7a640eb89fe94cd2c482b9d77256b5268257a0e4eb765e",
+            "bodySha256": "66c6137b2780b8d86bf6ecb85ede0a2390032ac97b2218dcc09475f3e9b7564b",
+            "quoteSha256": "fc0f3ac259ab5d351a994182a2a9fda75afee67c89bce183e7408806fabfeca0"
+          },
+          {
+            "line": 468,
+            "urlSha256": "cca54b6532780544b0d5b7c8c800b269202483f73ffc66750417f17050410db3",
+            "bodySha256": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+            "quoteSha256": "045805846e08d2b5e52193dcda1263f9c15d290e5a06545eacb7da2e0e1de908"
+          }
+        ],
+        "lost": []
+      },
+      {
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "pageCalls": 114,
+        "positivePages": 4,
+        "rawQuotes": 4,
+        "exact": 4,
+        "baseVisible": 4,
+        "visible": 4,
+        "nonmatching": 0,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 27505,
+        "patchedBytes": 27505,
+        "extraChars": 0,
+        "gained": [],
+        "lost": []
+      }
+    ],
+    "results": [
+      {
+        "name": "real captured citations restored and no previous visible exact citation lost",
+        "pass": true
+      },
+      {
+        "name": "unique literal quote regains adverse neighboring context from source",
+        "pass": true
+      },
+      {
+        "name": "nonliteral and ambiguous locator receive no invented source text",
+        "pass": true
+      },
+      {
+        "name": "zero/small budget, already visible quote, overlong or short locator unchanged",
+        "pass": true
+      },
+      {
+        "name": "no duplicate added span for repeated claims",
+        "pass": true
+      },
+      {
+        "name": "full native verifier rendering preserves page order, unreadable marker, prompt-wide budget, one fetch per URL",
+        "pass": true
+      }
+    ],
+    "pass": true,
+    "limitations": "Actual V4 producer claims projected into native V5 verifier view; five native rejected claims have no raw evidence in closeout. No new decisions or admission, paid calls, measured latency or independent qualification."
+  },
+  "combined": {
+    "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "workerBlob": "7614f039a71f5b78d628a425ad6180566a4f4ca4",
+    "actualCloseoutLogSha256": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a",
+    "cohort": [
+      {
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "pageCalls": 254,
+        "positivePages": 73,
+        "rawQuotes": 194,
+        "exact": 148,
+        "baseVisible": 144,
+        "visible": 148,
+        "nonmatching": 46,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 502636,
+        "patchedBytes": 504653,
+        "extraChars": 1995,
+        "gained": [
+          {
+            "line": 204,
+            "urlSha256": "415a2321f5145c99c34cc7b9e5fe45bd0da7f9e3549d69a72eda52b25497e141",
+            "bodySha256": "4c1d0cc30f708297281c036fa7f8f1bf985b691ec0dee7c1a4e9c4d55a48220d",
+            "quoteSha256": "e8a54c2836266989bc9ab0548b92f15bc998d02c6882a3500bb70ec74e8be7b3"
+          },
+          {
+            "line": 425,
+            "urlSha256": "f14da7fc1e8b05b80960c74122ca38df76ed21bc90a2a1cb7d5764575e9159a0",
+            "bodySha256": "366e93980355140fde37a1a654cbb6d96f7d12e7674fc88fbaed30d92ccb2f21",
+            "quoteSha256": "dcac972690849b36db3f4a7c83ccad9cd8ad0b3af28802849ce3923e2c8c0407"
+          },
+          {
+            "line": 466,
+            "urlSha256": "b9d02fa50caba77e6d7a640eb89fe94cd2c482b9d77256b5268257a0e4eb765e",
+            "bodySha256": "66c6137b2780b8d86bf6ecb85ede0a2390032ac97b2218dcc09475f3e9b7564b",
+            "quoteSha256": "fc0f3ac259ab5d351a994182a2a9fda75afee67c89bce183e7408806fabfeca0"
+          },
+          {
+            "line": 468,
+            "urlSha256": "cca54b6532780544b0d5b7c8c800b269202483f73ffc66750417f17050410db3",
+            "bodySha256": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+            "quoteSha256": "045805846e08d2b5e52193dcda1263f9c15d290e5a06545eacb7da2e0e1de908"
+          }
+        ],
+        "lost": []
+      },
+      {
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "pageCalls": 114,
+        "positivePages": 4,
+        "rawQuotes": 4,
+        "exact": 4,
+        "baseVisible": 4,
+        "visible": 4,
+        "nonmatching": 0,
+        "newNonmatchingVisible": 0,
+        "baseBytes": 27505,
+        "patchedBytes": 27505,
+        "extraChars": 0,
+        "gained": [],
+        "lost": []
+      }
+    ],
+    "results": [
+      {
+        "name": "real captured citations restored and no previous visible exact citation lost",
+        "pass": true
+      },
+      {
+        "name": "unique literal quote regains adverse neighboring context from source",
+        "pass": true
+      },
+      {
+        "name": "nonliteral and ambiguous locator receive no invented source text",
+        "pass": true
+      },
+      {
+        "name": "zero/small budget, already visible quote, overlong or short locator unchanged",
+        "pass": true
+      },
+      {
+        "name": "no duplicate added span for repeated claims",
+        "pass": true
+      },
+      {
+        "name": "full native verifier rendering preserves page order, unreadable marker, prompt-wide budget, one fetch per URL",
+        "pass": true
+      }
+    ],
+    "pass": true,
+    "limitations": "Actual V4 producer claims projected into native V5 verifier view; five native rejected claims have no raw evidence in closeout. No new decisions or admission, paid calls, measured latency or independent qualification."
+  },
+  "sha256": {
+    "patch": "b764eba7e801682bb771f736bc6128906839fe8cf25823f1eed0cabe8666f8fa",
+    "combinedPatch": "b0e4ca97b752756b1edb83d94a22561b22efb76a632f1ed44b8d32ae291f3458",
+    "runner": "ce29d78f6f6f06203a745597d5183dc376b1c9f009005f395c238e8f7f79cda6",
+    "red": "9b740757fbbcb55b3e82abedb712ce3f566ef4c9fbd3971fa357c5698f602bc8",
+    "green": "418d71a8bdd7e7a2037ed30820c4a54907477f565eb5694b46f343953dd3658d",
+    "combined": "0508e02fde2743f3cfb11f64a76072ded8c837baa3c5bd2b8e8d823965761630"
+  },
+  "verified": "Exact standalone and combined patch application/reversal, byte compare, TS parse and transpile syntax; not full typecheck/CI or reviewer. No production or external effects."
+}
