@@ -1,0 +1,39 @@
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -103,10 +103,11 @@
+                         continue
+                     seen.add(url)
+                     self.pages.append((url, frozenset(words(path))))
+-        self.count = {}
+-        for _, terms in self.pages:
++        self.count, self.postings = {}, {}
++        for position, (_, terms) in enumerate(self.pages):
+             for w in terms:
+                 self.count[w] = self.count.get(w, 0) + 1
++                self.postings.setdefault(w, []).append(position)
+ 
+     def search(self, phrase, limit=8):
+         wanted = set(words(phrase))
+@@ -114,9 +115,20 @@
+         if not subject or not self.pages:
+             return []
+         weight = {w: math.log(len(self.pages) / (1 + self.count.get(w, 0))) * (1 if w in subject else 0.35) for w in wanted}
++        # Every eligible page must occur in at least one subject posting. Count
++        # exact overlaps once, then retain the existing scoring/thresholds/ties.
++        overlap = {}
++        for word in subject:
++            for position in self.postings.get(word, ()):
++                overlap[position] = overlap.get(position, 0) + 1
+         def matching(least):
+-            return [(sum(weight[w] for w in wanted & terms) - 0.15 * len(terms - wanted), url)
+-                    for url, terms in self.pages if len(terms & subject) >= least]
++            rows = []
++            for position, occurrences in overlap.items():
++                if occurrences < least:
++                    continue
++                url, terms = self.pages[position]
++                rows.append((sum(weight[w] for w in wanted & terms) - 0.15 * len(terms - wanted), url))
++            return rows
+         # A phrase that names the buyer as well as the job has words no address carries: two of its own still make a lead.
+         rows = matching((len(subject) + 1) // 2) or (matching(2) if len(subject) > 4 else [])
+         rows.sort(key=lambda r: (-r[0], r[1]))

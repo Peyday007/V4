@@ -1,0 +1,38 @@
+{
+  "baseBlob": "82814b8efcdf61958ddfa219850b8378bd9ac69e",
+  "proposedBlob": "a40655a2b1e2609261badfbbaef85520a4f36b7c",
+  "sourceHashes": [
+    "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+    "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+    "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+    "20088ba713157d585d630c5d81835df08226160ce90f686dd4a69b727d130e0d"
+  ],
+  "main": {
+    "capturedUrls": 383,
+    "indexedUrls": 382,
+    "queries": 2654,
+    "nonempty": 1471,
+    "resultRows": 5406,
+    "exactParity": true,
+    "oldBuildMs": 15.156,
+    "newBuildMs": 18.991,
+    "oldQueryMs": 448.732,
+    "newQueryMs": 104.325,
+    "postings": 2346
+  },
+  "earlier": {
+    "capturedUrls": 121,
+    "indexedUrls": 93,
+    "queries": 2474,
+    "nonempty": 75,
+    "resultRows": 157,
+    "exactParity": true,
+    "oldBuildMs": 4.6,
+    "newBuildMs": 2.477,
+    "oldQueryMs": 105.052,
+    "newQueryMs": 29.667,
+    "postings": 418
+  },
+  "earlierNewQueries": 0,
+  "notFullIndex": true
+}
