@@ -1,0 +1,1234 @@
+{
+  "actual_scope_limits": {
+    "actual_avoided_seconds": null,
+    "actual_provider_request_count": null,
+    "actual_provider_spend": null,
+    "availability_release_share_of_model_not_accepted": 0.7528409090909091,
+    "causal_share": null,
+    "last_authenticated_round_elapsed_seconds": 15268.213,
+    "last_same_packet_closeout": 52184002404,
+    "new_closeout_observed": false,
+    "qualifications_observed_for_packet": 0,
+    "verification_not_same_as_commercial_qualification": true,
+    "verify_rescued_after_retry": 4,
+    "verify_work_success_fraction": 0.5109489051094891
+  },
+  "authority": "No provider request, paid run, business action, other branch or production mutation. No independent code approval; full repository integration, review, actual latency/yield proof pending.",
+  "failure_register": {
+    "actual_source": "V5 run 52186685029 job 161376586737 last 6h broad native research aggregate; 795 Groq verification transient provider-availability releases, plus other empty answers; no item-level route selection in this diagnostic. Cannot attribute all 795 (or any exact count) to this defect.",
+    "causal_defect": "Ordinary checker resolves independently selected alternate only after nominal worker route hold, fitness and prior-failure checks. It then charges probe to nominal route, not actual alternate. This bypasses selected-route item cooldown and pair guard, and can deny healthy independent route when nominal producer is held. Controlled full admission-closure reproduction; no proof of actual causal share.",
+    "id": "G4-NATIVE-EFFECTIVE-CHECKER-18",
+    "next": "Supervisor owns protected release then same-packet successor; review exact standalone patch against current worker and prior related re-probe handoff; no competing release. Observe actual item-level selected route, attempt generations, provider time and accepted/independent output. Do not repeat failed route or rent.",
+    "regression": "24 exact-source controlled admission cases incl held/cooling, fitness, re-probe, failed-here, same-served alias, nonchecking, one-model, audit denial and late hold/cooldown/pair consumption. Six captured native standing route projections unchanged; surrounding admission dependencies controlled, not live provider or independent qualification.",
+    "status": "CONTROLLED_CAUSE_REPRODUCED; tested owner handoff, not deployed"
+  },
+  "files": {
+    "base_worker_blob": "96288d830f85a6ccaa22052864544372b2ace0b7",
+    "observation_sha256": "50d8a63109b2b085ef67144088cb0387da52c4ab6bf6c3f96d5ca1e5cc692c75",
+    "patch_sha256": "22654e261fd2a855c0526a90337598940debe1bb2dc67aceea48b396aede5fdd",
+    "patched_worker_blob": "3ca8520ef7391509a08791e88575d229e08cf997",
+    "prior_request_attribution_combined_blob": "d5ccded26376b858db96df5bdb0848970fdbf461",
+    "runner_sha256": "514f6d4ebc30458e7c6df8cad0349d120284125a22ec5452f3860c3e6d70a266",
+    "standing_input_sha256": "0efb49e2e46818ca4478ca0bdd163656ee4320b09335139860d626d95299c0e8"
+  },
+  "goal4_parent": "57374a05bea29065219d25a6d075a270611fc067",
+  "native_canonical": "a7f75910f559d8b4da807c260b5612a93263a75b",
+  "native_last_confirmed_serving": "7f5dace221db62decf7f257d6da37063bf066f97",
+  "paired": {
+    "apply_check": true,
+    "base": {
+      "actualAggregate": {
+        "availabilityReleases": 795,
+        "emptyFailed": 127,
+        "emptyReleased": 81,
+        "routeNotAccepted": 1056,
+        "routeSubmitted": 14,
+        "verifyArrivals": 147,
+        "verifyFailed": 67,
+        "verifyFinished": 137,
+        "verifyRescued": 4,
+        "verifySucceeded": 70
+      },
+      "actualRouteProjectionPassed": 6,
+      "actualStandingRouteNegative": [
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 1,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 2,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 3,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 4,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 5,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 7,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        }
+      ],
+      "controlledCases": [
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected item cooling",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected route globally held",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not independent: runpod/openai/gpt-oss-20b produced what this checks; it waits for a different model",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "redirected healthy",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "nominal producer cooling selected healthy",
+          "ok": false,
+          "pairProbes": [],
+          "pass": false,
+          "reason": "cooling down after a provider failure",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected unfit independent peer ready",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [
+              "groq/openai/gpt-oss-120b"
+            ],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "redirected unfit probe due",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected previous failure with independent peer",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "no independent peer available",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "no alternate producer independent",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not independent: runpod/openai/gpt-oss-20b produced what this checks; it waits for a different model",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "auto/best-coding",
+            "routeProbes": [
+              "auto/best-coding"
+            ]
+          },
+          "label": "healthy unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "auto/best-coding",
+          "routeProbes": [
+            "auto/best-coding"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "unchanged cooling",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "cooling down after a provider failure",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "ordinary nonchecking unaffected",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "external audit refusal",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "CONTROLLED_AUDIT_REFUSAL",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late alternate held during audit",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late alternate cooldown during audit",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late pair probe taken during audit",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "not free lane",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not free-lane work",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "alternate remains safe after nominal route held",
+          "ok": false,
+          "pairProbes": [],
+          "pass": false,
+          "reason": "controlled route held",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "fallback alias of producer is not an independent peer",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "fallback alias of selected checker is not another peer",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "primary audit uses actual checker",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "single-model ordinary check unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "ordinary check with no recorded producer unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "no alternate configured, independent peer selected",
+          "ok": true,
+          "pairProbes": [],
+          "pass": false,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        }
+      ],
+      "observationSha256": "50d8a63109b2b085ef67144088cb0387da52c4ab6bf6c3f96d5ca1e5cc692c75",
+      "passed": 9,
+      "sourceBlob": "96288d830f85a6ccaa22052864544372b2ace0b7",
+      "standingSourceSha256": "0efb49e2e46818ca4478ca0bdd163656ee4320b09335139860d626d95299c0e8",
+      "total": 24
+    },
+    "full_file_syntax_diagnostics": 0,
+    "green_exit": 0,
+    "green_sha256": "e6a83fa5f5952ff0e60a7ff893fa446d7da0e59d882efb941848e9ac00e14c06",
+    "prior_request_attribution_apply_check": true,
+    "proposed": {
+      "actualAggregate": {
+        "availabilityReleases": 795,
+        "emptyFailed": 127,
+        "emptyReleased": 81,
+        "routeNotAccepted": 1056,
+        "routeSubmitted": 14,
+        "verifyArrivals": 147,
+        "verifyFailed": 67,
+        "verifyFinished": 137,
+        "verifyRescued": 4,
+        "verifySucceeded": 70
+      },
+      "actualRouteProjectionPassed": 6,
+      "actualStandingRouteNegative": [
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 1,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 2,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 3,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 4,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 5,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        },
+        {
+          "actualOutcome": "RELEASED_TRANSIENT",
+          "expected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          },
+          "generation": 7,
+          "pass": true,
+          "projected": {
+            "alternate": "auto/best-coding",
+            "preferred": "groq/openai/gpt-oss-120b",
+            "reason": "PREFERRED_CHECKER_UNFIT",
+            "selected": "groq/openai/gpt-oss-120b"
+          }
+        }
+      ],
+      "controlledCases": [
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected item cooling",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "cooling down after a provider failure",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected route globally held",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not independent: runpod/openai/gpt-oss-20b produced what this checks; it waits for a different model",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "redirected healthy",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "nominal producer cooling selected healthy",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected unfit independent peer ready",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "this model\u2019s answers for this kind of work are rejected; another model takes it",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [
+              "groq/openai/gpt-oss-120b"
+            ],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "redirected unfit probe due",
+          "ok": true,
+          "pairProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "redirected previous failure with independent peer",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "this model already failed this item; another model takes the next attempt",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "no independent peer available",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "no alternate producer independent",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not independent: runpod/openai/gpt-oss-20b produced what this checks; it waits for a different model",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "auto/best-coding",
+            "routeProbes": [
+              "auto/best-coding"
+            ]
+          },
+          "label": "healthy unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "auto/best-coding",
+          "routeProbes": [
+            "auto/best-coding"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "unchanged cooling",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "cooling down after a provider failure",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "ordinary nonchecking unaffected",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "external audit refusal",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "CONTROLLED_AUDIT_REFUSAL",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late alternate held during audit",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "controlled route held",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late alternate cooldown during audit",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "cooling down after a provider failure",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "late pair probe taken during audit",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "this model\u2019s answers for this kind of work are rejected; another model takes it",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 0,
+          "expected": {
+            "ok": false,
+            "pairProbes": [],
+            "route": null,
+            "routeProbes": []
+          },
+          "label": "not free lane",
+          "ok": false,
+          "pairProbes": [],
+          "pass": true,
+          "reason": "not free-lane work",
+          "route": null,
+          "routeProbes": [],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "alternate remains safe after nominal route held",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "fallback alias of producer is not an independent peer",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "fallback alias of selected checker is not another peer",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "primary audit uses actual checker",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "single-model ordinary check unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "runpod/openai/gpt-oss-20b",
+            "routeProbes": [
+              "runpod/openai/gpt-oss-20b"
+            ]
+          },
+          "label": "ordinary check with no recorded producer unchanged",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "runpod/openai/gpt-oss-20b",
+          "routeProbes": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "standingRoute": null
+        },
+        {
+          "auditCount": 1,
+          "expected": {
+            "ok": true,
+            "pairProbes": [],
+            "route": "groq/openai/gpt-oss-120b",
+            "routeProbes": [
+              "groq/openai/gpt-oss-120b"
+            ]
+          },
+          "label": "no alternate configured, independent peer selected",
+          "ok": true,
+          "pairProbes": [],
+          "pass": true,
+          "reason": null,
+          "route": "groq/openai/gpt-oss-120b",
+          "routeProbes": [
+            "groq/openai/gpt-oss-120b"
+          ],
+          "standingRoute": null
+        }
+      ],
+      "observationSha256": "50d8a63109b2b085ef67144088cb0387da52c4ab6bf6c3f96d5ca1e5cc692c75",
+      "passed": 24,
+      "sourceBlob": "3ca8520ef7391509a08791e88575d229e08cf997",
+      "standingSourceSha256": "0efb49e2e46818ca4478ca0bdd163656ee4320b09335139860d626d95299c0e8",
+      "total": 24
+    },
+    "red_exit": 1,
+    "red_sha256": "2273bea6994dc67779827b11df36a47e48100071b133614494251165591ddcae",
+    "reverse_check": true
+  },
+  "protocol": "goal4_effective_checker_route_replay_receipt_v1"
+}

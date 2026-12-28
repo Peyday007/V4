@@ -1,0 +1,105 @@
+{
+  "protocol": "goal4_native_effective_route_actual_aggregate_v1",
+  "source": {
+    "run": 52186685029,
+    "job": 161376586737,
+    "url": "https://github.com/Peyday007/V5/actions/runs/52186685029/job/161376586737",
+    "serving": "7f5dace221db62decf7f257d6da37063bf066f97",
+    "sampleWindow": "last 6h; actual log lines, no item-level selected-route attribution"
+  },
+  "rows": [
+    {
+      "line": 795,
+      "text": "2026-12-27T23:16:22.7432603Z FREE-LANE RESEARCH JOBS, last 6h"
+    },
+    {
+      "line": 796,
+      "text": "2026-12-27T23:16:22.7459372Z   groq/openai/gpt-oss-120b                 submitted 14 · not accepted 1056 · ~121s each · RESEARCH_VERIFY,RESEARCH_AUDIT"
+    },
+    {
+      "line": 797,
+      "text": "2026-12-27T23:16:22.7460868Z   runpod/openai/gpt-oss-20b                submitted 192 · not accepted 60 · ~116s each · RESEARCH_SYNTHESIZE,RESEARCH_VERIFY,RESEARCH_FRAGMENT,RESEARCH_AUDIT"
+    },
+    {
+      "line": 798,
+      "text": "2026-12-27T23:16:22.7462418Z   auto/best-coding                         submitted 143 · not accepted 7 · ~156s each · RESEARCH_SYNTHESIZE,RESEARCH_VERIFY,RESEARCH_AUDIT,RESEARCH_FRAGMENT"
+    },
+    {
+      "line": 799,
+      "text": "2026-12-27T23:16:22.7463013Z NOT ACCEPTED, by model and reason, last 6h"
+    },
+    {
+      "line": 800,
+      "text": "2026-12-27T23:16:22.7463897Z    795 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: model call failed [provider availability]: cheap lane HTTP N"
+    },
+    {
+      "line": 801,
+      "text": "2026-12-27T23:16:22.7464729Z    127 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_VERIFY: no JSON in a N-character reply: empty"
+    },
+    {
+      "line": 802,
+      "text": "2026-12-27T23:16:22.7465419Z     81 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: no JSON in a N-character reply: empty"
+    },
+    {
+      "line": 803,
+      "text": "2026-12-27T23:16:22.7466197Z     28 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_AUDIT: model call failed [provider availability]: cheap lane HTTP N"
+    },
+    {
+      "line": 804,
+      "text": "2026-12-27T23:16:22.7466990Z      8 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_VERIFY: no JSON in a N-character reply: cut off inside its JSON"
+    },
+    {
+      "line": 805,
+      "text": "2026-12-27T23:16:22.7467928Z      7 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_FRAGMENT: no JSON in a N-character reply: empty"
+    },
+    {
+      "line": 793,
+      "text": "2026-12-27T23:16:10.4997567Z SERVING_REVISION 7f5dace221db62decf7f257d6da37063bf066f97"
+    },
+    {
+      "line": 830,
+      "text": "2026-12-27T23:16:24.0662497Z HELD BACK groq/openai/gpt-oss-120b|RESEARCH_VERIFY, groq/openai/gpt-oss-120b|RESEARCH_FRAGMENT (model|kind whose answers Brain rejected, 24h; among auto/best-coding, groq/openai/gpt-oss-120b, runpod/openai/gpt-oss-20b)"
+    },
+    {
+      "line": 905,
+      "text": "2026-12-27T23:16:48.7085238Z GPU_BACKLOG lane_claimable 8462 ideas 7140 grant_live 38 grant_cap 551 clear_h 255.2"
+    },
+    {
+      "line": 3404,
+      "text": "SERVING_REVISION 7f5dace221db62decf7f257d6da37063bf066f97"
+    },
+    {
+      "line": 906,
+      "text": "2026-12-27T23:16:50.8877566Z QUEUE FLOW, last 6h (work_items: arrived = created, finished = completed; retried = needed more than one lease)"
+    },
+    {
+      "line": 907,
+      "text": "2026-12-27T23:16:50.8878831Z   RESEARCH_AUDIT             arrived   147 · finished   147 (succeeded 147, failed 0, cancelled 0) · net +0 · retries rescued 3, ineffective 0"
+    },
+    {
+      "line": 908,
+      "text": "2026-12-27T23:16:50.8879928Z   RESEARCH_VERIFY            arrived   147 · finished   137 (succeeded 70, failed 67, cancelled 0) · net +10 · retries rescued 4, ineffective 67"
+    },
+    {
+      "line": 909,
+      "text": "2026-12-27T23:16:50.8880873Z   RESEARCH_FRAGMENT          arrived   108 · finished   117 (succeeded 112, failed 5, cancelled 0) · net -9 · retries rescued 19, ineffective 5"
+    },
+    {
+      "line": 910,
+      "text": "2026-12-27T23:16:50.8881797Z   RESEARCH_SYNTHESIZE        arrived    48 · finished    48 (succeeded 48, failed 0, cancelled 0) · net +0 · retries rescued 3, ineffective 0"
+    },
+    {
+      "line": 911,
+      "text": "2026-12-27T23:16:50.8882781Z   SYNTHETIC_ECHO             arrived    36 · finished    36 (succeeded 16, failed 4, cancelled 16) · net +0 · retries rescued 8, ineffective 0"
+    },
+    {
+      "line": 912,
+      "text": "2026-12-27T23:16:50.8884026Z   RESEARCH_PLAN              arrived     4 · finished     4 (succeeded 4, failed 0, cancelled 0) · net +0 · retries rescued 0, ineffective 0"
+    },
+    {
+      "line": 928,
+      "text": "2026-12-27T23:16:50.9819429Z LEASES ENDED, last 6h cancelled=12 expired=40 failed=168 released=977 succeeded=397"
+    }
+  ],
+  "limitation": "Counts are broad free-lane item outcomes or queue-work counts, not unique GB2 candidates, independent qualification, exact provider requests or item-level route lineage."
+}
