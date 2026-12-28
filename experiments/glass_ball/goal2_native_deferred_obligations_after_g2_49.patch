@@ -1,0 +1,175 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -875,7 +875,10 @@
+   peakSpendCommittedCents?: number;
+   /** Invalid chronological releases never erase a reservation. */
+   commitmentProblems?: string[];
++  /** Peak pre-proof spent and reserved, including unreserved invoices incurred by a pre-proof step. */
+   preProofCents: number;
++  /** Later-dated new obligations incurred by pre-proof steps (already counted in preProofCents). */
++  preProofDeferredCents?: number;
+   /** Peak of spent plus committed-but-unspent money, less settled receipts. */
+   maxExposureCents: number;
+   minCashCents: number;
+@@ -901,7 +904,7 @@
+   return Math.max(e.day, e.settlesDay ?? e.day);
+ }
+ 
+-export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
++export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'> & Partial<Pick<PlanRevisionInput, 'steps'>>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
+   const entries = [...r.cash];
+   const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' ? [cashSettlementDay(e)] : [])]))].sort((a, b) => a - b);
+   const byDay = new Map<number, CashEntryInput[]>();
+@@ -915,6 +918,26 @@
+     }
+   }
+   const outstanding = new Map<string, number>();
++  // A non-collection step incurs its costs when it runs, even if an invoice or reservation
++  // is recorded after proof. Keep the existing collection-stage convention (fees on receipts).
++  // Infer only the day from the authored schedule, never a real liability or spending authority.
++  const incurredDay = new Map<string, number>();
++  if (r.proofDay !== null) for (const s of r.steps ?? []) {
++    if (s.kind !== 'COLLECT' && s.day !== null && Number.isSafeInteger(s.day) && s.day >= 0 && s.day <= r.proofDay) {
++      incurredDay.set(s.id, Math.min(incurredDay.get(s.id) ?? Infinity, s.day));
++    }
++  }
++  const deferredByDay = new Map<number, number>();
++  const materializedByDay = new Map<number, number>();
++  const actualDays = new Map<number, { peak: number; closing: number; refunds: number; settled: number; funded: number }>();
++  const deferred = (step: string | null | undefined, amount: number, day: number) => {
++    if (r.proofDay === null || day <= r.proofDay || !step || !Number.isSafeInteger(amount) || amount <= 0) return;
++    const incurred = incurredDay.get(step);
++    if (incurred !== undefined) {
++      deferredByDay.set(incurred, (deferredByDay.get(incurred) ?? 0) + amount);
++      materializedByDay.set(day, (materializedByDay.get(day) ?? 0) + amount);
++    }
++  };
+   const commitmentProblems: string[] = [];
+   const total = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+   const put = (m: Map<string, number>, k: string, a: number) => m.set(k, (m.get(k) ?? 0) + a);
+@@ -934,7 +957,11 @@
+       } else if (e.kind === 'COMMIT') {
+         if (!e.stepId || cashEntryProblem(e)) commitmentProblems.push(`day ${d}: invalid or unlinked commitment`);
+         // Retain any positive unlinked reservation under an unreleasable key.
+-        if (Number.isSafeInteger(amt) && amt >= 0) put(outstanding, e.stepId || '', amt);
++        if (Number.isSafeInteger(amt) && amt >= 0) {
++          put(outstanding, e.stepId || '', amt);
++          // This is a new obligation, whether or not it later converts to payment.
++          deferred(e.stepId, amt, d);
++        }
+       } else if (e.kind === 'RELEASE') {
+         if (!e.stepId || cashEntryProblem(e)) commitmentProblems.push(`day ${d}: invalid or unlinked release`);
+         else put(releases, e.stepId, amt);
+@@ -958,6 +985,10 @@
+       validReleases.set(step, amount);
+       converted += Math.min(amount, payments.get(step) ?? 0);
+     }
++    // A valid same-day release/payment pair consumes an existing reservation. Only
++    // the unreserved amount is a new deferred cost; an unrelated or invalid release
++    // must never offset it. FEE and SPEND use the same linked-payment conservation.
++    for (const [step, amount] of payments) deferred(step, amount - Math.min(amount, validReleases.get(step) ?? 0), d);
+     const peakToday = spent + spendToday + total(outstanding) - converted;
+     peakSpendCommitted = Math.max(peakSpendCommitted, peakToday);
+     if (r.proofDay === null || d <= r.proofDay) pre = Math.max(pre, peakToday);
+@@ -971,6 +1002,30 @@
+     for (const [step, amount] of validReleases) outstanding.set(step, outstanding.get(step)! - amount);
+     settled += bankByDay.get(d) ?? 0;
+     funded += fundingToday;
++    actualDays.set(d, { peak: peakToday, closing: spent + total(outstanding), refunds, settled, funded });
++  }
++  // Place only the previously unrepresented delayed obligations at their step days.
++  // At the actual commit/payment date that same obligation moves from the inferred
++  // reserve into the recorded ledger; it never counts twice. This checks the capital
++  // occupied *before* later bank credits, not merely the final invoice payment.
++  // Date-only unrelated cancellations still follow that day's peak obligations.
++  let deferredTotal = 0, pending = 0, priorClosing = 0, priorRefunds = 0, priorSettled = 0, priorFunded = 0;
++  if (deferredByDay.size) for (const d of [...new Set([...actualDays.keys(), ...deferredByDay.keys()])].sort((a, b) => a - b)) {
++    const start = deferredByDay.get(d) ?? 0;
++    deferredTotal += start;
++    pending += start - (materializedByDay.get(d) ?? 0);
++    const actual = actualDays.get(d);
++    const peak = (actual?.peak ?? priorClosing) + pending;
++    peakSpendCommitted = Math.max(peakSpendCommitted, peak);
++    if (r.proofDay === null || d <= r.proofDay) pre = Math.max(pre, peak);
++    const exposure = peak + (actual?.refunds ?? priorRefunds) - priorSettled;
++    maxExposure = Math.max(maxExposure, exposure);
++    const cash = capital + priorFunded - exposure;
++    if (cash < minCash || (cash === minCash && minDay !== null && d < minDay)) { minCash = cash; minDay = d; }
++    if (actual) {
++      priorClosing = actual.closing; priorRefunds = actual.refunds;
++      priorSettled = actual.settled; priorFunded = actual.funded;
++    }
+   }
+   return {
+     totalSpentCents: spent,
+@@ -978,6 +1033,7 @@
+     peakSpendCommittedCents: peakSpendCommitted,
+     commitmentProblems: commitmentProblems.sort(),
+     preProofCents: pre,
++    ...(deferredTotal ? { preProofDeferredCents: deferredTotal } : {}),
+     maxExposureCents: maxExposure,
+     minCashCents: Number.isFinite(minCash) ? minCash : capital,
+     minCashDay: minDay,
+@@ -1423,20 +1479,7 @@
+     add('TOTAL_SPEND_OVER', `peak spending plus open commitments ${spendAndCommitted / 100} exceeds the ${t.totalSpendCapCents / 100} total-spend cap (receipts do not raise it)`);
+   }
+   if (t.preProofSpendCapCents !== null && r.proofDay !== null && trace.preProofCents > t.preProofSpendCapCents) {
+-    add('PRE_PROOF_SPEND_OVER', `spending and commitments before proof (day ${r.proofDay}) reach ${trace.preProofCents / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap`);
+-  } else if (t.preProofSpendCapCents !== null && r.proofDay !== null) {
+-    /*
+-     * A cost is incurred when its step runs, whenever the invoice is paid: a purchase made before proof and paid on net
+-     * terms after it is pre-proof spending (defect injection 2026-12-02, UC-2: a listing package bought on day 2 and
+-     * invoiced after the proof day left the pre-proof cap reading clean).
+-     */
+-    // A fee, or anything a collection step pays, is taken out of the receipts it depends on: it is not money risked before
+-    // proof (rehearsal: card processing fees on the proof day's collection, settled the day after).
+-    const proofDay = r.proofDay;
+-    const dayOf = new Map(r.steps.filter((s) => s.kind !== 'COLLECT').map((s) => [s.id, s.day]));
+-    const deferred = r.cash.filter((e) => (e.kind === 'SPEND' || e.kind === 'COMMIT') && e.day > proofDay && !!e.stepId && (dayOf.get(e.stepId) ?? Infinity) <= proofDay);
+-    const incurred = trace.preProofCents + deferred.reduce((x, e) => x + e.amountCents, 0);
+-    if (incurred > t.preProofSpendCapCents) add('PRE_PROOF_SPEND_OVER', `the steps that run before proof (day ${proofDay}) incur ${incurred / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap: ${deferred.map((e) => `"${e.label}" is paid on day ${e.day}, but step ${e.stepId} commits it on day ${dayOf.get(e.stepId!)}`).join('; ')}`);
++    add('PRE_PROOF_SPEND_OVER', `spending and commitments before proof (day ${r.proofDay}) reach ${trace.preProofCents / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap${trace.preProofDeferredCents ? ` (including delayed obligations incurred by steps before proof; their later payment is not a new cost when it converts a valid reservation)` : ''}`);
+   }
+   if (t.preProofSpendCapCents !== null && r.proofDay === null && r.stance !== 'NO_PLAN') add('PRE_PROOF_SPEND_OVER', 'the contract has a pre-proof cap but the plan states no proof day, so nothing separates pre-proof spending');
+   if (t.exposureCapCents !== null && trace.maxExposureCents > t.exposureCapCents) add('EXPOSURE_OVER', `out-of-pocket reaches ${trace.maxExposureCents / 100}, over the ${t.exposureCapCents / 100} exposure cap`);
+--- a/tests/sessionPlanningChecks.test.ts
++++ b/tests/sessionPlanningChecks.test.ts
+@@ -140,6 +140,38 @@
+   });
+ });
+ 
++describe('deferred costs incurred by a pre-proof step', () => {
++  const e = (kind: 'COMMIT' | 'RELEASE' | 'SPEND' | 'FEE', day: number, amountCents: number, stepId = 'reach') => ({ kind, day, amountCents, stepId, label: 'controlled deferred cost' });
++  const capped = { ...contract, terms: { ...contract.terms, preProofSpendCapCents: 6000, exposureCapCents: 6000 } };
++  const r = (cash: PlanRevisionInput['cash'], costCents = 6000) => plan({
++    cash, proofDay: 5, steps: plan().steps.map((s) => ({ ...s, costCents: s.id === 'reach' ? costCents : 0 })),
++  });
++  const pre = (revision: PlanRevisionInput) => cashTrace(revision, capped.terms);
++  const holds = (revision: PlanRevisionInput) => checkRevision(capped, revision, brain(), '2026-11-27').map((p) => p.code);
++  it('counts a reserved invoice converted after proof exactly once and retains the pre-proof cap', () => {
++    const p = r([e('COMMIT', 1, 6000), e('RELEASE', 6, 6000), e('SPEND', 6, 6000)]);
++    expect(pre(p).preProofCents).toBe(6000);
++    expect(pre(p).peakSpendCommittedCents).toBe(6000);
++    expect(holds(p)).not.toContain('PRE_PROOF_SPEND_OVER');
++  });
++  it('still refuses an unreserved deferred invoice and cannot use the later customer bank receipt retrospectively', () => {
++    const p = r([{ kind: 'RECEIPT', day: 5, settlesDay: 6, amountCents: 10000, label: 'controlled receipt' }, e('SPEND', 7, 8000)], 8000);
++    expect(pre(p).preProofCents).toBe(8000);
++    expect(pre(p).maxExposureCents).toBe(8000);
++    expect(pre(p).minCashCents).toBe(-2000);
++    expect(holds(p)).toContain('PRE_PROOF_SPEND_OVER');
++    expect(holds(p)).toContain('EXPOSURE_OVER');
++    expect(holds(p)).toContain('CASH_SHORTFALL');
++  });
++  it('counts a deferred commitment and its later conversion once; a partial conversion cannot erase a fee', () => {
++    const p = r([e('COMMIT', 6, 6000), e('RELEASE', 7, 6000), e('SPEND', 7, 6000)]);
++    expect(pre(p).preProofCents).toBe(6000);
++    const partial = r([e('COMMIT', 1, 4000), e('RELEASE', 6, 4000), e('SPEND', 6, 4000), e('FEE', 6, 3000)], 7000);
++    expect(pre(partial).preProofCents).toBe(7000);
++    expect(holds(partial)).toContain('PRE_PROOF_SPEND_OVER');
++  });
++});
++
+ describe('owner hours and fulfilment responsibility', () => {
+   it('refuses forty owner delivery hours when the goal allows none a week (regression), and states the performer mismatch', () => {
+     const r = plan();

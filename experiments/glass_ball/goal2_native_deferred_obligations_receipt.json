@@ -1,0 +1,107 @@
+{
+  "record": "G2-50",
+  "starting_goal2_head": "54877cbe6a12fc2f0df3e89d8b44aa793d760784",
+  "starting_checkpoint_blob": "7598e1e7d8d4202d85f215b9647d7e750a1d4153",
+  "v5_production": "124bbaec940a588f80d72453db2145588361f5eb",
+  "dependency": "apply after G2-49 (and its cumulative dependencies)",
+  "native_original_blob_pins": {
+    "server/domain/sessionPlanning.ts": "306fbb2ceaa20cee87a5fd5073d023b35d119f4c",
+    "tests/sessionPlanningChecks.test.ts": "57906ad2ab4f03fcd448bec2bbafd481b9f26700",
+    "server/services/planning/revisionForecast.ts": "4d52d28510b63071d6eb284b66a74173db767773",
+    "bench/planningReliability/defectInjection.ts": "6b6f03097ce57b7bb4c7b56425e22a26bd1ccfc8"
+  },
+  "incremental_blobs": {
+    "server/domain/sessionPlanning.ts": {
+      "before": "81a5e69a54c14d52592953601a6207312248d47a",
+      "after": "e1fc07be957b2c858b99ce2e206bf575d9965e56"
+    },
+    "tests/sessionPlanningChecks.test.ts": {
+      "before": "b871490beaf659cf700b67599c9e96e9be16ff30",
+      "after": "05457ac3e93578d16da069fc20d59d687e2d8356"
+    }
+  },
+  "actual": {
+    "audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "latest_paid_ledger_artifact": 17868948686,
+    "latest_paid_ledger_run": 51836815409,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "same_immutable_ledger_prior_replay": "140 candidates; 110 investigated; 433 dossiers; zero independent qualification and no ready packet",
+    "new_goals_run": 52388957523,
+    "new_goals_status": "in_progress; zero artifacts observed, supervisor owner",
+    "historical_fixture": "exact Dec 2 synthetic UC-2 mutator and four historical base objectives; not actual business outcomes"
+  },
+  "controlled": {
+    "matched_reserve_cents": 6000,
+    "prior_structural_incurred_cents": 12000,
+    "new_structural_incurred_cents": 6000,
+    "unreserved_invoice_cents": 8000,
+    "bank_later_exposure_old_cents": 0,
+    "bank_later_exposure_new_cents": 8000,
+    "historical_uc2_preproof_caps_cents": [
+      30000,
+      20000,
+      15000,
+      5000
+    ],
+    "historical_uc2_new_preproof_cents": [
+      31000,
+      21000,
+      16000,
+      6000
+    ]
+  },
+  "tests": {
+    "exact_native_module_replay": "2/12 red -> 12/12 green (historical red control remains refused)",
+    "native_vitest_focused": "11/14 red -> 14/14 green; exact native module and five unmodified test describe blocks including three new tests, bench imports and unrelated blocks omitted; no DB or full native suite",
+    "G2-49": "7/7 green",
+    "G2-48": "7/7 green",
+    "G2-47": "7/7 green",
+    "transpile": "2/2 zero diagnostics",
+    "patch_apply_reverse_byte_compare": "PASS",
+    "independent_review": "not performed",
+    "logs": {
+      "red.log": {
+        "sha256": "4172c477ed6bf60a9d68980971d2f8c4843f59abbf72c093d69f1a660ac649e0",
+        "text": "UC-2 A cap 30000 mutated preproof 6000\nUC-2 B cap 20000 mutated preproof 4000\nUC-2 C cap 15000 mutated preproof 10000\nUC-2 D cap 5000 mutated preproof 3000\nPASS exact historical UC-2 mutation still refused in all four Dec 2 objectives; base preproof gate unchanged\nFAIL matched earlier reservation and later same-step payment count the $60 once (not $120) Expected values to be strictly equal:\nFAIL unreserved delayed invoice is incurred before proof and remains a genuine cap failure Expected values to be strictly equal:\nFAIL partial reserve conversion only deducts the converted amount, not full payment Expected values to be strictly equal:\nFAIL new deferred commitment converted next day is incurred once, even with no explicit preproof entry Expected values to be strictly equal:\nFAIL unrelated early cancelled reserve does not consume a later step incurred after its cancellation Expected values to be strictly equal:\nFAIL same-day cancellation cannot fund another deferred step; cross-step reserve cannot offset invoice Expected values to be strictly equal:\nFAIL unsupported release not counted as conversion; actual chronology error retained Expected values to be strictly equal:\nFAIL noncollection deferred fees are real obligations; genuine post-proof steps do not inflate pilot Expected values to be strictly equal:\nFAIL negative control: swapped input order preserves totals, separate collection-stage convention unchanged Expected values to be strictly equal:\nFAIL pre-proof incurred invoice consumes exposure before same-day or later bank funding, not retroactive financing Expected values to be strictly equal:\nPASS peak exposure includes synthetic step day and concurrent recorded obligations only once\n{\"mode\":\"red\",\"passed\":2,\"failed\":[\"matched earlier reservation and later same-step payment count the $60 once (not $120)\",\"unreserved delayed invoice is incurred before proof and remains a genuine cap failure\",\"partial reserve conversion only deducts the converted amount, not full payment\",\"new deferred commitment converted next day is incurred once, even with no explicit preproof entry\",\"unrelated early cancelled reserve does not consume a later step incurred after its cancellation\",\"same-day cancellation cannot fund another deferred step; cross-step reserve cannot offset invoice\",\"unsupported release not counted as conversion; actual chronology error retained\",\"noncollection deferred fees are real obligations; genuine post-proof steps do not inflate pilot\",\"negative control: swapped input order preserves totals, separate collection-stage convention unchanged\",\"pre-proof incurred invoice consumes exposure before same-day or later bank funding, not retroactive financing\"]}\n"
+      },
+      "green.log": {
+        "sha256": "91390f36ae22fd0353217427a451bf88dd1f5abfae63f7f72b5116710d20fa38",
+        "text": "UC-2 A cap 30000 mutated preproof 31000\nUC-2 B cap 20000 mutated preproof 21000\nUC-2 C cap 15000 mutated preproof 16000\nUC-2 D cap 5000 mutated preproof 6000\nPASS exact historical UC-2 mutation still refused in all four Dec 2 objectives; base preproof gate unchanged\nPASS matched earlier reservation and later same-step payment count the $60 once (not $120)\nPASS unreserved delayed invoice is incurred before proof and remains a genuine cap failure\nPASS partial reserve conversion only deducts the converted amount, not full payment\nPASS new deferred commitment converted next day is incurred once, even with no explicit preproof entry\nPASS unrelated early cancelled reserve does not consume a later step incurred after its cancellation\nPASS same-day cancellation cannot fund another deferred step; cross-step reserve cannot offset invoice\nPASS unsupported release not counted as conversion; actual chronology error retained\nPASS noncollection deferred fees are real obligations; genuine post-proof steps do not inflate pilot\nPASS negative control: swapped input order preserves totals, separate collection-stage convention unchanged\nPASS pre-proof incurred invoice consumes exposure before same-day or later bank funding, not retroactive financing\nPASS peak exposure includes synthetic step day and concurrent recorded obligations only once\n{\"mode\":\"green\",\"passed\":12,\"failed\":[]}\n"
+      },
+      "native-red.log": {
+        "sha256": "04d5f3e37c5a49da6f764726252f6ae4af17305e0169829ee9c1688750d4c9bb",
+        "text": "\n RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-native-deferred-owned/native-focused\n\n \u276f tests/sessionPlanningChecks.test.ts (14 tests | 3 failed) 33ms\n   \u00d7 deferred costs incurred by a pre-proof step > counts a reserved invoice converted after proof exactly once and retains the pre-proof cap 12ms\n     \u2192 expected [ 'PRE_PROOF_SPEND_OVER', \u2026(1) ] to not include 'PRE_PROOF_SPEND_OVER'\n   \u00d7 deferred costs incurred by a pre-proof step > still refuses an unreserved deferred invoice and cannot use the later customer bank receipt retrospectively 3ms\n     \u2192 expected +0 to be 8000 // Object.is equality\n   \u00d7 deferred costs incurred by a pre-proof step > counts a deferred commitment and its later conversion once; a partial conversion cannot erase a fee 2ms\n     \u2192 expected +0 to be 6000 // Object.is equality\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 3 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n\n FAIL  tests/sessionPlanningChecks.test.ts > deferred costs incurred by a pre-proof step > counts a reserved invoice converted after proof exactly once and retains the pre-proof cap\nAssertionError: expected [ 'PRE_PROOF_SPEND_OVER', \u2026(1) ] to not include 'PRE_PROOF_SPEND_OVER'\n \u276f tests/sessionPlanningChecks.test.ts:152:26\n    150|     expect(pre(p).preProofCents).toBe(6000);\n    151|     expect(pre(p).peakSpendCommittedCents).toBe(6000);\n    152|     expect(holds(p)).not.toContain('PRE_PROOF_SPEND_OVER');\n       |                          ^\n    153|   });\n    154|   it('still refuses an unreserved deferred invoice and cannot use the \u2026\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/3]\u23af\n\n FAIL  tests/sessionPlanningChecks.test.ts > deferred costs incurred by a pre-proof step > still refuses an unreserved deferred invoice and cannot use the later customer bank receipt retrospectively\nAssertionError: expected +0 to be 8000 // Object.is equality\n\n- Expected\n+ Received\n\n- 8000\n+ 0\n\n \u276f tests/sessionPlanningChecks.test.ts:156:34\n    154|   it('still refuses an unreserved deferred invoice and cannot use the \u2026\n    155|     const p = r([{ kind: 'RECEIPT', day: 5, settlesDay: 6, amountCents\u2026\n    156|     expect(pre(p).preProofCents).toBe(8000);\n       |                                  ^\n    157|     expect(pre(p).maxExposureCents).toBe(8000);\n    158|     expect(pre(p).minCashCents).toBe(-2000);\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[2/3]\u23af\n\n FAIL  tests/sessionPlanningChecks.test.ts > deferred costs incurred by a pre-proof step > counts a deferred commitment and its later conversion once; a partial conversion cannot erase a fee\nAssertionError: expected +0 to be 6000 // Object.is equality\n\n- Expected\n+ Received\n\n- 6000\n+ 0\n\n \u276f tests/sessionPlanningChecks.test.ts:165:34\n    163|   it('counts a deferred commitment and its later conversion once; a pa\u2026\n    164|     const p = r([e('COMMIT', 6, 6000), e('RELEASE', 7, 6000), e('SPEND\u2026\n    165|     expect(pre(p).preProofCents).toBe(6000);\n       |                                  ^\n    166|     const partial = r([e('COMMIT', 1, 4000), e('RELEASE', 6, 4000), e(\u2026\n    167|     expect(pre(partial).preProofCents).toBe(7000);\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[3/3]\u23af\n\n Test Files  1 failed (1)\n      Tests  3 failed | 11 passed (14)\n   Start at  17:02:04\n   Duration  1.58s (transform 821ms, setup 0ms, collect 732ms, tests 33ms, environment 0ms, prepare 287ms)\n\n"
+      },
+      "native.log": {
+        "sha256": "6ba68b6d5e3b18e938584e264d0499515b2cbbbd533deaf8b0fa45fa9900ceb1",
+        "text": "\n RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-native-deferred-owned/native-focused\n\n \u2713 tests/sessionPlanningChecks.test.ts (14 tests) 16ms\n\n Test Files  1 passed (1)\n      Tests  14 passed (14)\n   Start at  17:01:16\n   Duration  2.01s (transform 403ms, setup 0ms, collect 437ms, tests 16ms, environment 0ms, prepare 252ms)\n\n"
+      },
+      "prior-commitment.log": {
+        "sha256": "f238d59eff7f1a794f24595029ce5fc1a7cf557326cdaf77a373c5d5676341ee",
+        "text": "PASS cross-step releases cannot erase a genuine vendor obligation\nPASS early release not backed by earlier or same-day commitments is rejected and cannot offset a later booking\nPASS valid eventual cancellation does not hide peak commitments or pre-proof exposure\nPASS matched reservation converted to actual same-step spend exactly once on release day\nPASS same-day cancellation cannot hide transient exposure or fund spend by a different step\nPASS over-release and split releases conserve outstanding amounts; valid partial release works\nPASS structural check and native fixed forecast use chronological peak and error record, not final open balance alone\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      },
+      "prior-cash.log": {
+        "sha256": "e42fcba4a36f60a59f84c21d43fd5b58e49f5aba5a1c547c7b24fec78ef74a33",
+        "text": "PASS actual payout contradiction 3.87 vs 14 days: same-bank-day supplier spend cannot assume bank cash already available\nPASS receipt already settled on earlier day can finance next-day cash safely\nPASS invoice inside target is not collected when bank date outside target\nPASS invalid reversed dates and noninteger cash rejected, valid receipt control\nPASS both aggregate and per-leg before-bank reserves include same-day variable cash and fees\nPASS planned same-day funding is not assumed available for that day, but prior-day funding still covers spend in structural trace\nPASS fixed forecast explicitly refuses unverified owner float and cash shortfall, not an optimistic aggregate total\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      },
+      "prior-scope.log": {
+        "sha256": "a513171ffcd7c593fa5135579d7fc9c26e59356a09d5a399f93e42fe13dad2e2",
+        "text": "PASS actual Nov23 audit 3.87 day assumed payout vs published 14 day eligibility: longer joint outcome record cannot certify four-day bank schedule\nPASS late delivery hidden by longer scheduled settlement rejected\nPASS separately timed delivery and settlement components can establish unequal deadlines without multiplying independence\nPASS wrong payment component cannot masquerade as matched delivery horizon, even when joint missing\nPASS same-window valid joint and different refund horizon negative\nPASS explicit joint contested record cannot be replaced by favourable components\nPASS exact scope is carried and forecast rejects stale schedule binding (including date or refund horizon changes)\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      }
+    }
+  },
+  "files": {
+    "patch_sha256": "d86dcc56039fb632c2befe1ce0ec46f0e19ba67dfdec48f208a27c6581fdec13",
+    "runner_sha256": "7f47e196473c68ed555348674172a9f7b670319d5fef75276c3981c0461cdb8e",
+    "fixture_sha256": "2e5aa132af1060b38ac8ceb60e659ac73abf15454525e525bfeb17fbcf377533"
+  },
+  "limitations": [
+    "No actual supplier/order cash schedule available. Exact historical defect-injection inputs are controlled diagnostics anchored in actual code, not market proof. Actual Nov23 audit remains candidate-only/NOT_VIABLE with no acquisition cost modelled.",
+    "Collection-step paid-fee convention remains existing; no new evidence of net withholding. No price or delivery claim admitted.",
+    "Implied liabilities from a known pre-proof step remain conservative plan hypotheses, not actual verified obligations or execution authority. Distinct post-proof recurrent work not projected backwards.",
+    "Fixed execution forecast still refuses staged commitments. No production change, external action, or spending.",
+    "Only focused native pure checker tests executed; full native repository and independent commercial review not performed."
+  ],
+  "next": "Bind real unique accepted/settled/unrefunded completed-order count/forecast to exact scoped execution evidence and distinct feasibility of post-proof spend; do not use eventual gross or independent marginals as realized proof."
+}
