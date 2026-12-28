@@ -1,0 +1,85 @@
+{
+  "iteration": "G2-41",
+  "startingGoal2": "cc6e792b7a0b1fde722e1f9e6e9f4659cefd026e",
+  "nativeProduction": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "goal1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "actualAudit": {
+    "path": "docs/audits/2026-11-23-10k-plan-audit.md",
+    "blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "goal": "wst_7b4fcbb5f2384f31b6c3",
+    "planReading": "gpr_7f5449d0d203428494f9",
+    "classification": "Actual historical audit; existing native test projects two historical legs; original pathway rows not recovered. No qualifying live case."
+  },
+  "failureRegister": [
+    {
+      "defect": "Buyer identity or reachable population treated as at least one purchased deal",
+      "realCase": "Audited small-business template projected native row: $9 price, $0.47 direct cost, no known purchase volume/channel; old reach $8.53, corrected $0",
+      "regression": "Actual audit projection and unmeasured buyer-list controls",
+      "result": "red failed, green passed",
+      "status": "local handoff ready, native protected integration pending"
+    },
+    {
+      "defect": "Zero orders or zero/invalid measured conversion forced to >=1",
+      "realCase": "No actual zero-order count row available; controlled",
+      "regression": "zero volume, zero conversion, zero volume with positive conversion, >100% conversion",
+      "result": "old positive, repaired zero",
+      "status": "local handoff ready"
+    },
+    {
+      "defect": "Prospective net omitted known acquisition lower cost",
+      "realCase": "Actual audit no acquisition model, controlled known cost",
+      "regression": "40 x (29-3-4) = 880 vs old 1040, receipts 1160",
+      "result": "red/green",
+      "status": "local handoff ready"
+    },
+    {
+      "defect": "Known late/closed/nonpurchase legs including purported agreements counted by reach",
+      "realCase": "Actual audit nonpurchase and unscheduled collection; late agreements controlled",
+      "regression": "45 days vs 30 days; CLOSED/NOT_A_PURCHASE with agreement; equal deadline positive",
+      "result": "red/green",
+      "status": "local handoff ready"
+    }
+  ],
+  "tests": {
+    "red": {
+      "failed": 6,
+      "positiveGroups": 1,
+      "exit": 1,
+      "sha256": "67456f7babd43a7da50c5ce80342001fb2587b03e3f0316c45ee5f43d764e692"
+    },
+    "green": {
+      "passed": 7,
+      "exit": 0,
+      "sha256": "e27a5b4dadf3a78c9ccc22c99b3ec7d71bda369c8a99374456731e246fc736cc"
+    },
+    "afterG240": {
+      "passed": 7,
+      "exit": 0,
+      "sha256": "e27a5b4dadf3a78c9ccc22c99b3ec7d71bda369c8a99374456731e246fc736cc"
+    },
+    "transpileDiagnostics": 0,
+    "applyReverseCheck": true
+  },
+  "nativeBlobs": {
+    "base": {
+      "committee": "ad967ec399131032dded66d035b332aab4fc90e3",
+      "tests": "09fced8cc007e5faa9b7af72e7c47b28a3ebcbe0"
+    },
+    "standalone": {
+      "committee": "5b84380c912109e78e587f42488408b7379c36c6",
+      "tests": "a83050ff74c9abba9afab54050b179a013a7bae9"
+    },
+    "afterG240": {
+      "committee": "61c0d200b68a4faae66eb3a338c4f6f57a60e6ee",
+      "tests": "2da2c5da083d7fc5ad49793e28be2e628d0eccca"
+    }
+  },
+  "patchSHA256": {
+    "standalone": "1d89d5e6a1e85a1318546565574da91ef6cad25e06f5f6e3dfac1f02880031b7",
+    "afterG240": "e06c757442ec628696f2f254ed72f04492fb33ec796998e19b9d5aaa8cf2a25b",
+    "replay": "df3d629959fead75367f2670d6c627decaccb7cae15707965731aaa0962387ca"
+  },
+  "limitations": "Upper favourable reach is not cash collected, not probability or authorization. Unknown cost/time remain specialist questions, agreement acquisition timing not established, no inference of actual historical approval change. No native full suite/typecheck or independent review yet. Goal1 has no authenticated qualified actual candidate. No spend or external action.",
+  "next": "Supervisor integrate G2-41 incremental after G2-40, not both patches. Replay exact native original failed IDs after authorized normal release only. Goal2 inspect newly delivered candidate evidence and per-leg agreement/refundable/settlement scope, especially unresolved timing and cost."
+}

@@ -1,0 +1,183 @@
+diff --git a/server/services/goals/committee.ts b/server/services/goals/committee.ts
+index eb683b9..61c0d20 100644
+--- a/server/services/goals/committee.ts
++++ b/server/services/goals/committee.ts
+@@ -575,47 +575,40 @@ function investor(input: CommitteeInput): Bench {
+   return b;
+ }
+ 
+-/** The most the legs' original evidence supports, at its favourable end: evidenced price × evidenced deals − cost. Pure. */
+-export function evidencedReach(legs: readonly CommitteeLeg[], metric: 'GROSS_RECEIPTS' | 'NET_CASH' = 'NET_CASH'): { total: number; byLeg: Array<{ opportunityId: string; deals: number; net: number; amount: number }> } {
++/** Favourable reach supported by the evidence, not an order or a promise of collection. Unknown costs
++ * remain unestablished in the specialist reviews; this upper bound cannot certify net receipts. */
++export function evidencedReach(legs: readonly CommitteeLeg[], metric: 'GROSS_RECEIPTS' | 'NET_CASH' = 'NET_CASH', daysLeft: number | null = null): { total: number; byLeg: Array<{ opportunityId: string; deals: number; net: number; amount: number }> } {
+   const byLeg = legs
+     .filter((l) => l.pathway)
+     .map((leg) => {
+       const p = leg.pathway!;
+-      const priceOk = EVIDENCED(p.revenuePerDeal) && !(leg.demand?.unestablished.includes('price') ?? false) && !has(leg, 'NOT_A_PURCHASE');
++      const noReach = { opportunityId: leg.opportunityId, deals: 0, net: 0, amount: 0 };
++      const settleLow = EVIDENCED(p.daysToCash) ? (num(p.daysToCash.low) ?? num(p.daysToCash.value)) : null;
++      // This is the objective window, not lifetime contract value. Known late, closed or nonpurchase
++      // legs cannot contribute even when a purported agreement is attached.
++      if (has(leg, 'CLOSED', 'NOT_A_PURCHASE') || (daysLeft !== null && settleLow !== null && settleLow > daysLeft)) return noReach;
++      const priceOk = EVIDENCED(p.revenuePerDeal) && !(leg.demand?.unestablished.includes('price') ?? false);
+       const priceHigh = priceOk ? (num(p.revenuePerDeal.high) ?? num(p.revenuePerDeal.value) ?? 0) : 0;
+-      const costLow = num(p.fulfilmentCost.low) ?? num(p.fulfilmentCost.value) ?? 0;
+-      // One deal needs its buyer; a second needs evidence of the volume (§116).
+-      const oneBuyer = EVIDENCED(p.buyer) ? 1 : 0;
+-      const volumeHigh = Math.max(1, num(p.volume.high) ?? num(p.volume.value) ?? 1);
+-      /*
+-       * A volume read from a count of buyers (a list, a register, a census: `population`) proves the buyers exist,
+-       * never that they buy (glass balls M1, 2026-12-05: "12 reachable buyers" rebuilt as 12 proven deals, and the
+-       * owner's proxy passed the plan on it). Its proven deals are its buyers × a measured conversion at its
+-       * favourable end; with no measured conversion only the one deal its buyer proves. A measured funnel counts
+-       * whether it is a point or a sized range (`conversion.measured`): a range is ESTIMATED, never PROVEN, and the
+-       * rebuild read every sized funnel as no conversion. The conversion applies to the buyers, and the volume (the
+-       * deals the window holds) caps the result; it is not applied to the volume a second time.
+-       */
++      const costLow = Math.max(0, num(p.fulfilmentCost.low) ?? num(p.fulfilmentCost.value) ?? 0);
++      const acquisitionLow = Math.max(0, num(p.acquisitionCost?.low) ?? num(p.acquisitionCost?.value) ?? 0);
++      // Buyer existence is not purchase evidence. Preserve explicit zero volume rather than flooring
++      // at one. Counted populations require an observed conversion, while nonpopulation volumes
++      // can establish actual order rates under the pathway's existing evidence contract.
++      const volume = num(p.volume.high) ?? num(p.volume.value);
++      const volumeHigh = volume === null ? null : Math.max(0, Math.floor(volume));
+       const population = num(p.population ?? null);
+       const conversionHigh = p.conversion && (EVIDENCED(p.conversion) || p.conversion.measured === true) ? (num(p.conversion.high) ?? num(p.conversion.value)) : null;
+-      // A population no longer stands as an evidenced volume (glass balls M1 G4): its deals are derived from it × a
+-      // measured conversion whatever the swept volume's status, capped by that volume's top.
+-      const deals = has(leg, 'ONE_PAYER_REPEATS')
+-        ? oneBuyer
+-        : population !== null
+-          ? conversionHigh === null
+-            ? oneBuyer
+-            : Math.max(oneBuyer, Math.min(volumeHigh, Math.floor(population * conversionHigh)))
+-          : !EVIDENCED(p.volume)
+-            ? oneBuyer
+-            : volumeHigh;
+-      const net = Math.max(0, metric === 'GROSS_RECEIPTS' ? priceHigh : priceHigh - costLow);
+-      /*
+-       * Written agreements are proven money whatever the volume says: before a population stopped reading as proven
+-       * deals, a counted market's buyers × price stood in for them (an agreed $12,000 rebuilt as 400 listed buyers × $4,000).
+-       */
+-      // At the conservative net (`agreedProven`); an agreement whose net nobody established is no proven net money.
+-      const agreedAmount = !p.agreed || !(p.agreed.deals > 0) ? null : metric === 'GROSS_RECEIPTS' ? p.agreed.gross : num(p.agreed.net);
++      const measured = conversionHigh !== null && conversionHigh >= 0 && conversionHigh <= 1;
++      const supported = population !== null
++        ? measured
++          ? Math.max(0, Math.min(volumeHigh ?? population, Math.floor(population * conversionHigh)))
++          : 0
++        : EVIDENCED(p.volume) ? (volumeHigh ?? 0) : 0;
++      const deals = has(leg, 'ONE_PAYER_REPEATS') ? (EVIDENCED(p.buyer) ? Math.min(1, supported) : 0) : supported;
++      const net = Math.max(0, metric === 'GROSS_RECEIPTS' ? priceHigh : priceHigh - costLow - acquisitionLow);
++      // Agreements are distinct from prospect forecasts. Their producer's conservative direct-cost
++      // net is retained; acquisition already incurred is not subtracted a second time.
++      const agreedAmount = !p.agreed || !Number.isSafeInteger(p.agreed.deals) || !(p.agreed.deals > 0) ? null : num(metric === 'GROSS_RECEIPTS' ? p.agreed.gross : p.agreed.net);
+       const agreed = agreedAmount === null ? null : { deals: p.agreed!.deals, amount: Math.max(0, agreedAmount) };
+       if (agreed && agreed.amount > deals * net) return { opportunityId: leg.opportunityId, deals: agreed.deals, net: agreed.amount / agreed.deals, amount: agreed.amount };
+       return { opportunityId: leg.opportunityId, deals, net, amount: deals * net };
+@@ -626,18 +619,18 @@ export function evidencedReach(legs: readonly CommitteeLeg[], metric: 'GROSS_REC
+ function quant(input: CommitteeInput): Bench {
+   const b = new Bench('QUANT', input);
+   const { remaining, currency } = input.evidence;
+-  const proofBasis = input.evidence.metric === 'GROSS_RECEIPTS' ? 'a proven price × a proven deal count' : 'a proven price × a proven deal count − cost';
++  const proofBasis = input.evidence.metric === 'GROSS_RECEIPTS' ? 'supported price × supported deal count' : 'supported price × supported deal count − known costs';
+   const c = input.claims;
+   // 1. Reconstruct from the original evidence and set it against what the reading presents.
+-  const rebuilt = evidencedReach(input.evidence.legs, input.evidence.metric);
++  const rebuilt = evidencedReach(input.evidence.legs, input.evidence.metric, input.evidence.daysLeft);
+   const presented = Math.max(c.presentedHigh ?? 0, c.settledP50 ?? 0);
+   const claimsReach = (c.reach ?? 0) > 0 || presented >= remaining - 1e-6;
+   b.cite(`reconstructed from evidence: ${rebuilt.byLeg.filter((x) => x.amount > 0).map((x) => `${x.opportunityId} ${x.deals}×${Math.round(x.net)}`).join(' + ') || 'nothing'} = ${money(rebuilt.total, currency)} against ${money(remaining, currency)} remaining`);
+   if (remaining > 0 && claimsReach && rebuilt.total < remaining - 1e-6) {
+     b.fail({
+       claim: `the reading presents ${c.reach !== null && c.reach > 0 ? `a ${Math.round(c.reach * 1000) / 10}% reach` : ''}${c.reach !== null && c.reach > 0 && presented > 0 ? ' and ' : ''}${presented > 0 ? `up to ${money(presented, currency)}` : ''} toward ${money(remaining, currency)}`,
+-      evidenceRef: `reconstruction: ${rebuilt.byLeg.filter((x) => x.amount > 0).map((x) => `${x.opportunityId} ${x.deals} deal(s) × ${Math.round(x.net)}`).join(' + ') || 'no leg has an evidenced price and buyer'}`,
+-      why: `rebuilt from proven facts alone (${proofBasis}, one deal where only the buyer is proven) the legs bring at most ${money(rebuilt.total, currency)}: the rest of the figure rests on prices or volumes nobody established, which the simulation's figures assume`,
++      evidenceRef: `reconstruction: ${rebuilt.byLeg.filter((x) => x.amount > 0).map((x) => `${x.opportunityId} ${x.deals} deal(s) × ${Math.round(x.net)}`).join(' + ') || 'no leg has supported purchase reach inside the window'}`,
++      why: `at the favourable evidence-based bound (${proofBasis}, buyer identity alone counts no deal) the legs bring at most ${money(rebuilt.total, currency)}: the rest of the figure rests on prices or volumes nobody established, which the simulation's figures assume`,
+       critical: true,
+       opportunityId: null,
+       fact: 'reach',
+@@ -704,10 +697,10 @@ function ownerProxy(input: CommitteeInput): Bench {
+   if (counted.length > 0 && counted.every((l) => l.pathway!.origin === 'CONSTRUCTED'))
+     b.fail({ claim: 'the plan rests on its counted legs', evidenceRef: counted.map((l) => `${l.opportunityId}#origin: constructed`).join('; ').slice(0, 300), why: 'every counted leg is a constructed design with no buyer found: speculation, not strong commercial evidence', critical: false, opportunityId: null, fact: 'mechanism' });
+   // The goal reached at all, on what the evidence supports.
+-  const rebuilt = evidencedReach(counted, input.evidence.metric);
+-  const proofBasis = input.evidence.metric === 'GROSS_RECEIPTS' ? 'a proven price × a proven deal count' : 'a proven price × a proven deal count − cost';
++  const rebuilt = evidencedReach(counted, input.evidence.metric, input.evidence.daysLeft);
++  const proofBasis = input.evidence.metric === 'GROSS_RECEIPTS' ? 'supported price × supported deal count' : 'supported price × supported deal count − known costs';
+   if (input.evidence.remaining > 0 && counted.length > 0 && rebuilt.total < input.evidence.remaining - 1e-6)
+-    b.fail({ claim: input.evidence.objective, evidenceRef: `reconstruction of the counted legs: ${money(rebuilt.total, input.evidence.currency)}`, why: `on proven facts alone (${proofBasis}) the counted legs' evidence supports ${money(rebuilt.total, input.evidence.currency)} of the ${money(input.evidence.remaining, input.evidence.currency)} the goal needs; the simulation's larger figures rest on assumed prices and volumes`, critical: false, opportunityId: null, fact: 'reach' });
++    b.fail({ claim: input.evidence.objective, evidenceRef: `reconstruction of the counted legs: ${money(rebuilt.total, input.evidence.currency)}`, why: `at the favourable evidence-based bound (${proofBasis}) the counted legs' evidence supports ${money(rebuilt.total, input.evidence.currency)} of the ${money(input.evidence.remaining, input.evidence.currency)} the goal needs; the simulation's larger figures rest on assumed prices and volumes`, critical: false, opportunityId: null, fact: 'reach' });
+   else if (counted.length > 0) b.cite(`the counted legs' evidence supports ${money(rebuilt.total, input.evidence.currency)} of ${money(input.evidence.remaining, input.evidence.currency)}`);
+   return b;
+ }
+@@ -931,7 +924,7 @@ export function variantDefectsScorer(input: {
+     const out: VariantDefects = {
+       critical: review.criticalDefects,
+       defects: review.roles.reduce((n, r) => n + r.defects.length, 0),
+-      evidenced: evidencedReach(legs, input.evidence.metric).total,
++      evidenced: evidencedReach(legs, input.evidence.metric, input.evidence.daysLeft).total,
+       failing: [...new Set(critical.map((x) => x.d.opportunityId).filter((id): id is string => !!id))],
+       keys: [...new Set(critical.map((x) => `${x.role}:${x.d.opportunityId ?? '-'}:${x.d.fact}`))],
+     };
+diff --git a/tests/investmentCommittee.test.ts b/tests/investmentCommittee.test.ts
+index d7ce9de..2da2c5d 100644
+--- a/tests/investmentCommittee.test.ts
++++ b/tests/investmentCommittee.test.ts
+@@ -26,7 +26,7 @@ const leg = (over: { id?: string; scope?: CommitteeLeg['scope']; path?: Record<s
+     revenuePerDeal: fact(29, 'PROVEN', 'Comparable allergen meal-plan spreadsheets sell for $29 on the marketplace'),
+     fulfilmentCost: fact(3),
+     acquisitionCost: fact(null, 'UNKNOWN'),
+-    volume: fact(40, 'PROVEN', '40 reachable buyers'),
++    volume: fact(40, 'PROVEN', '40 evidenced purchases inside the window'),
+     daysToCash: fact(3),
+     capital: fact(0),
+     gaps: [],
+@@ -152,8 +152,8 @@ describe('each role on its own', () => {
+   it('QUANT reconstructs the figures from the evidence, refuses coverage as a probability, and sets the two estimators against each other', () => {
+     const q = reviewRole('QUANT', audited);
+     expect(q.defects[0]).toMatchObject({ fact: 'reach', critical: true });
+-    expect(q.defects[0]!.why).toMatch(/at most \$9/);
+-    expect(evidencedReach(audited.evidence.legs).total).toBeCloseTo(8.53, 1);
++    expect(q.defects[0]!.why).toMatch(/at most \$0/);
++    expect(evidencedReach(audited.evidence.legs).total).toBe(0);
+     expect(evidencedReach([leg()]).total).toBe(40 * 26);
+     const claimed = reviewRole('QUANT', input([leg({ demand: { unestablished: ['reply rate'] } })], { reachBasis: 'PROBABILITY' }));
+     expect(claimed.defects.find((d) => d.fact === 'probability')).toMatchObject({ critical: true });
+@@ -166,6 +166,33 @@ describe('each role on its own', () => {
+     expect(reviewRole('QUANT', input([leg()])).verdict).toBe('PASS');
+   });
+ 
++  it('does not infer purchases from buyer identity, zero orders, or an unmeasured or invalid conversion', () => {
++    for (const path of [
++      { volume: fact(null, 'UNKNOWN') },
++      { volume: fact(0) },
++      { population: 40, volume: fact(40), conversion: fact(null, 'UNKNOWN') },
++      { population: 40, volume: fact(40), conversion: fact(0) },
++      { population: 40, volume: fact(0), conversion: fact(0.5) },
++      { population: 40, volume: fact(40), conversion: fact(1.5) },
++    ]) expect(evidencedReach([leg({ path })], 'NET_CASH', 30).total).toBe(0);
++    const measured = leg({ path: { population: 40, volume: fact(40), conversion: { ...fact(0.2, 'ESTIMATED', 'measured', 0.1, 0.25), measured: true } } });
++    expect(evidencedReach([measured], 'NET_CASH', 30).total).toBe(260);
++  });
++
++  it('subtracts known prospective acquisition costs only for net and excludes impossible settlement', () => {
++    const paid = leg({ path: { acquisitionCost: fact(4) } });
++    expect(evidencedReach([paid], 'NET_CASH', 30).total).toBe(880);
++    expect(evidencedReach([paid], 'GROSS_RECEIPTS', 30).total).toBe(1160);
++    const agreed = { deals: 2, gross: 3000, net: 2500 };
++    const late = leg({ path: { daysToCash: fact(45), agreed } });
++    expect(evidencedReach([late], 'NET_CASH', 30).total).toBe(0);
++    expect(reviewRole('QUANT', input([late])).critical).toBe(true);
++    for (const gap of ['CLOSED', 'NOT_A_PURCHASE'])
++      expect(evidencedReach([leg({ path: { gaps: [gap], agreed } })], 'GROSS_RECEIPTS', 30).total).toBe(0);
++    expect(evidencedReach([leg({ path: { volume: fact(null, 'UNKNOWN'), agreed } })], 'NET_CASH', 30).total).toBe(2500);
++    expect(evidencedReach([leg({ path: { daysToCash: fact(30) } })], 'NET_CASH', 30).total).toBe(1040);
++  });
++
+   it('C58: QUANT rebuilds one deal, not the proven volume, from a leg whose repeats all come from one payer (§116)', () => {
+     // A hospital system's purchase history proves 12 orders a year, but every one is the same payer: a second deal is not evidenced.
+     const meridian = leg({
