@@ -1,0 +1,285 @@
+diff --git a/scripts/packet-report.ts b/scripts/packet-report.ts
+index 925f597..1823a6b 100644
+--- a/scripts/packet-report.ts
++++ b/scripts/packet-report.ts
+@@ -19,10 +19,11 @@
+  * string, a bucket key or a token: it reports what a project contains, never
+  * where it is kept.
+  */
++import { createHash } from 'node:crypto';
+ import { describeLane, laneIds } from '../server/domain/evidenceLanes.ts';
+ import { closeDatabase, getDb, initDatabase } from '../server/db/database.ts';
+ import { SYSTEM_COMMERCIAL_PROJECT_ID } from '../server/domain/systemCommercialScope.ts';
+-import type { ResearchOrchestration } from '../server/domain/types.ts';
++import type { ResearchOrchestration, ResearchClaim, ResearchFragment, ResearchPass } from '../server/domain/types.ts';
+ import { getDocument } from '../server/repos/documents.ts';
+ import { listAuditsByProject } from '../server/repos/audits.ts';
+ import {
+@@ -196,6 +197,101 @@ async function reportStandingAuthority(packet: ResearchOrchestration): Promise<v
+   console.log(`  prior research lease workers   ${prior.length === 3 ? 'first 3: ' : ''}${prior.join(', ') || 'none'}`);
+ }
+ 
++/** Optional, bounded standing-commercial scope diagnostic. These are the
++ * retained rows, not a new source read, verification, or authorization. */
++const SCOPE_RECEIPT_LIMIT = 12;
++const RECEIPT_DIMS = ['geography', 'timeframe', 'population', 'definitions'] as const;
++const SCOPE_VALUES = new Set(['MATCH', 'MISMATCH', 'UNKNOWN', 'UNSTATED', 'NOT_APPLICABLE']);
++function scopeRecord(value: unknown): Record<string, unknown> | null {
++  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
++}
++function receiptText(value: unknown, maxBytes = 1800) {
++  if (typeof value !== 'string') return null;
++  const bytes = Buffer.byteLength(value, 'utf8');
++  return { sha256: createHash('sha256').update(value, 'utf8').digest('hex'), bytes,
++    text: bytes <= maxBytes ? value : null, omitted: bytes > maxBytes };
++}
++function receiptUrl(value: unknown) {
++  const field = receiptText(value);
++  if (!field || field.text === null) return field;
++  // Query strings, signed URLs, userinfo and fragments may hold tokens. Do
++  // not export them or reconstruct a different locator as if it were exact.
++  try {
++    const url = new URL(field.text);
++    if ((url.protocol === 'http:' || url.protocol === 'https:') &&
++        !url.username && !url.password && !url.search && !url.hash) return field;
++  } catch { /* unparseable source remains hash-only */ }
++  return { ...field, text: null, omitted: true };
++}
++function receiptScope(value: unknown) {
++  const row = scopeRecord(value);
++  return row ? Object.fromEntries(RECEIPT_DIMS.map(d => [d,
++    typeof row[d] === 'string' && SCOPE_VALUES.has(row[d] as string) ? row[d] : null])) : null;
++}
++function receiptBasis(value: unknown) {
++  const row = scopeRecord(value);
++  return row ? Object.fromEntries(RECEIPT_DIMS.map(d => [d, receiptText(row[d])])) : null;
++}
++function printScopeReceipts(
++  packet: ResearchOrchestration, fragments: ResearchFragment[], claims: ResearchClaim[], passes: ResearchPass[],
++): void {
++  if (packet.projectId !== SYSTEM_COMMERCIAL_PROJECT_ID) throw new Error('Scope receipt requires reserved standing commercial project');
++  const byId = new Map(fragments.filter(f => f.orchestrationId === packet.id && f.projectId === packet.projectId)
++    .map(f => [f.id, f]));
++  const relevant = claims.filter(c => c.orchestrationId === packet.id && !c.accepted &&
++    typeof c.rejectionReason === 'string' && c.rejectionReason.startsWith('Scope does not match on '));
++  const ids = new Set<string>();
++  for (const c of relevant) {
++    if (ids.has(c.id)) throw new Error('Duplicate scope claim receipt identity');
++    ids.add(c.id);
++  }
++  // JSON line framing: source text is data; Python splitlines also treats
++  // NEL and unicode line/paragraph separator as line breaks.
++  const emit = (prefix: string, row: unknown) => console.log(prefix + JSON.stringify(row)
++    .replace(/[\u0085\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
++  const shown = relevant.slice(0, SCOPE_RECEIPT_LIMIT);
++  emit('SCOPE-RECEIPTS ', { protocol: 'standing-scope-receipts-v1', packetId: packet.id,
++    projectId: packet.projectId, total: relevant.length, shown: shown.length, omitted: relevant.length - shown.length });
++  for (const claim of shown) {
++    const fragment = claim.fragmentId ? byId.get(claim.fragmentId) : undefined;
++    // A complete verifier submission is persisted before gateFragment. Only
++    // the same current fragment/attempt and exact claim id are candidates;
++    // if several persisted answers match, don't invent which one ruled.
++    const matches: Array<{ pass: ResearchPass; verdict: Record<string, unknown> }> = [];
++    if (fragment) for (const pass of passes) {
++      if (pass.orchestrationId !== packet.id || pass.fragmentId !== fragment.id ||
++          pass.attempt !== fragment.attempt || pass.passKey !== 'VERIFICATION' || pass.status !== 'COMPLETE') continue;
++      const rows = scopeRecord(pass.parsed)?.['verdicts'];
++      if (!Array.isArray(rows)) continue;
++      for (const row of rows) {
++        const verdict = scopeRecord(row);
++        if (verdict?.['claimId'] === claim.id) matches.push({ pass, verdict });
++      }
++    }
++    const match = matches.length === 1 ? matches[0]! : null;
++    const verdict = match?.verdict;
++    emit('SCOPE-CLAIM ', {
++      packetId: packet.id, claimId: claim.id, fragmentId: claim.fragmentId,
++      fragment: fragment ? { attempt: fragment.attempt, question: receiptText(fragment.question),
++        geography: receiptText(fragment.geography), timeframe: receiptText(fragment.timeframe),
++        population: receiptText(fragment.population), definitions: receiptText(fragment.definitions) } : null,
++      claim: receiptText(claim.claim), evidenceExcerpt: receiptText(claim.evidenceExcerpt),
++      sourceUrl: receiptUrl(claim.sourceUrl), sourceDate: receiptText(claim.sourceDate), retrievedAt: receiptText(claim.retrievedAt),
++      geography: receiptText(claim.geography), timeframe: receiptText(claim.timeframe),
++      population: receiptText(claim.population), definition: receiptText(claim.definition),
++      sourceGroup: receiptText(claim.sourceGroup), evidenceLane: receiptText(claim.evidenceLane),
++      contentHash: claim.contentHash, accepted: false, rejectionReason: receiptText(claim.rejectionReason),
++      storedScopeMatch: receiptScope(claim.scopeMatch), producerPassId: claim.passId,
++      verification: { state: matches.length === 1 ? 'UNIQUE_STORED_SUBMISSION' : matches.length ? 'AMBIGUOUS' : 'UNAVAILABLE',
++        matches: matches.length, passId: match?.pass.id ?? null,
++        completedAt: match?.pass.completedAt ?? null, durationMs: match?.pass.durationMs ?? null,
++        supportsClaim: typeof verdict?.['supportsClaim'] === 'boolean' ? verdict['supportsClaim'] : null,
++        scopeMatch: receiptScope(match?.verdict['scopeMatch']), scopeBasis: receiptBasis(match?.verdict['scopeBasis']),
++        note: receiptText(match?.verdict['note']) },
++    });
++  }
++}
++
+ async function main(): Promise<void> {
+   if (!process.env['BRAIN_DATABASE_POOL_SIZE']) process.env['BRAIN_DATABASE_POOL_SIZE'] = '2';
+   await initDatabase();
+@@ -231,6 +327,11 @@ async function main(): Promise<void> {
+     return;
+   }
+ 
++  const scopeReceipts = flag('scope-receipts') === 'yes';
++  if (process.argv.includes('--scope-receipts') && (!scopeReceipts || packet.projectId !== SYSTEM_COMMERCIAL_PROJECT_ID)) {
++    throw new Error('Scope receipts require explicit yes and reserved standing commercial project');
++  }
++
+   console.log('PACKET');
+   console.log(`  id          ${packet.id}`);
+   console.log(`  title       ${trim(packet.title)}`);
+@@ -544,6 +645,7 @@ async function main(): Promise<void> {
+   const claims = await listClaims(packet.id);
+   const accepted = await acceptedClaims(packet.id);
+   const passes = await listPasses(packet.id);
++  if (scopeReceipts) printScopeReceipts(packet, fragments, claims, passes);
+   const audits = (await listAuditsByProject(packet.projectId)).filter(
+     (audit) => audit.runId === packet.runId,
+   );
+diff --git a/.github/workflows/closeout-report.yml b/.github/workflows/closeout-report.yml
+index e534c95..1c8bd53 100644
+--- a/.github/workflows/closeout-report.yml
++++ b/.github/workflows/closeout-report.yml
+@@ -71,6 +71,11 @@ on:
+         description: 'SHA-256 correlation key for this revision and packet/reserved-project read, paired with expected_revision'
+         required: false
+         default: ''
++      scope_receipts:
++        description: 'Opt-in bounded rejected-scope receipts for exact reserved standing commercial packet only'
++        type: boolean
++        default: false
++        required: false
+ 
+ concurrency:
+   group: closeout-report
+@@ -107,6 +112,7 @@ jobs:
+           IN_WHAT: ${{ inputs.what }}
+           EXPECTED_REVISION: ${{ inputs.expected_revision }}
+           OBSERVATION_KEY: ${{ inputs.observation_key }}
++          SCOPE_RECEIPTS: ${{ inputs.scope_receipts }}
+           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+         run: |
+           # Inputs arrive through env and are refused unless plain, never pasted into the script (owner 2026-12-04).
+@@ -119,6 +125,8 @@ jobs:
+           project="${IN_PROJECT}"
+           ref="${IN_REF}"
+           campaign="${IN_CAMPAIGN}"
++          SCOPE_RECEIPTS="${SCOPE_RECEIPTS:-false}"
++          case "$SCOPE_RECEIPTS" in true|false) ;; *) echo "::error::Invalid scope receipt mode."; exit 1 ;; esac
+ 
+           # An id is letters, digits, underscore and dash. Refused rather than
+           # escaped, because a value a shell could act on is a way to run
+@@ -137,6 +145,15 @@ jobs:
+             esac
+           done
+ 
++          # Opt-in detailed scope data only in a correlated packet read. It
++          # has its own observation key so an ordinary receipt is not proof.
++          if [ "$SCOPE_RECEIPTS" = true ]; then
++            if [[ "$IN_WHAT" != packet || -z "$EXPECTED_REVISION" || -z "$OBSERVATION_KEY" ]]; then
++              echo "::error::Scope receipts require an exact correlated packet read."
++              exit 1
++            fi
++          fi
++
+           # Standing-yield is *always* correlated. It cannot run from a
+           # feature ref, with a different project or an absent/stale key.
+           # This uses the existing read-only CLI; never dispatches a producer.
+@@ -147,7 +164,11 @@ jobs:
+               exit 1
+             fi
+             if [[ "$IN_WHAT" = packet && -z "$project" && -z "$campaign" && "$ref" =~ ^orc_[A-Za-z0-9_-]+$ ]]; then
+-              expected_key=$(printf 'closeout-packet-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$ref" | sha256sum | cut -d' ' -f1)
++              if [ "$SCOPE_RECEIPTS" = true ]; then
++                expected_key=$(printf 'closeout-packet-scope-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$ref" | sha256sum | cut -d' ' -f1)
++              else
++                expected_key=$(printf 'closeout-packet-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$ref" | sha256sum | cut -d' ' -f1)
++              fi
+             elif [[ "$IN_WHAT" = standing-yield && "$project" = prj_10cb43246ad64cc1acaf && -z "$ref" && -z "$campaign" ]]; then
+               expected_key=$(printf 'closeout-standing-yield-v1\n%s\n%s\n' "$EXPECTED_REVISION" "$project" | sha256sum | cut -d' ' -f1)
+             else
+@@ -207,6 +228,7 @@ jobs:
+                 *) echo "::error::A packet ref is an orc_ id."; exit 1 ;;
+               esac
+               cmd="sh /app/scripts/packet-report.sh --orchestration $ref"
++              [ "$SCOPE_RECEIPTS" != true ] || cmd="$cmd --scope-receipts yes"
+               # `: OK` rather than the bare prefix, which `PACKET-REPORT:
+               # FAILED` also matched — the script prints that on stderr and
+               # this step merges stderr into the file it greps, so the check
+@@ -410,6 +432,36 @@ jobs:
+               echo "::error::Packet report did not attest to the requested serving revision."
+               exit 1
+             fi
++            if [ "$SCOPE_RECEIPTS" = true ]; then
++              if ! python3 - "$ref" <<'PY'
++          import json, sys
++          def require(condition):
++              if not condition:
++                  raise ValueError('invalid scope receipt')
++          def unique(pairs):
++              value = dict(pairs)
++              require(len(value) == len(pairs))
++              return value
++          try:
++              lines = open('closeout-report.txt', encoding='utf-8').read().splitlines()
++              headers = [json.loads(x[len('SCOPE-RECEIPTS '):], object_pairs_hook=unique) for x in lines if x.startswith('SCOPE-RECEIPTS ')]
++              rows = [json.loads(x[len('SCOPE-CLAIM '):], object_pairs_hook=unique) for x in lines if x.startswith('SCOPE-CLAIM ')]
++              require(len(headers) == 1)
++              h = headers[0]
++              require(h['packetId'] == sys.argv[1] and h['projectId'] == 'prj_10cb43246ad64cc1acaf')
++              require(h['protocol'] == 'standing-scope-receipts-v1')
++              require(all(type(h[k]) is int and h[k] >= 0 for k in ('total', 'shown', 'omitted')))
++              require(h['shown'] == len(rows) == min(12, h['total']) and h['total'] == h['shown'] + h['omitted'])
++              require(all(r['packetId'] == sys.argv[1] and isinstance(r['claimId'], str) and r['claimId'] and r['accepted'] is False for r in rows))
++              require(len({r['claimId'] for r in rows}) == len(rows))
++          except (KeyError, TypeError, ValueError, OSError):
++              sys.exit(1)
++          PY
++              then
++                echo "::error::Correlated rejected-scope receipt missing, incomplete or cross-packet."
++                exit 1
++              fi
++            fi
+             receipt="CLOSEOUT-OBSERVATION: OK key=$OBSERVATION_KEY revision=$EXPECTED_REVISION packet=$ref run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT"
+             echo "$receipt" | tee -a closeout-report.txt
+             echo "::notice title=closeout observation::$receipt"
+@@ -426,6 +478,7 @@ jobs:
+           [ -f closeout-report.txt ] || exit 0
+           python3 - <<'PY'
+           text = open('closeout-report.txt', encoding='utf-8', errors='replace').read()
++          text = '\n'.join(line for line in text.split('\n') if not line.startswith('SCOPE-CLAIM '))
+           enc = lambda s: s.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+           chunks = [text[i:i + 3500] for i in range(0, len(text), 3500)]
+           # GitHub keeps ten notices a step: the first five and the last five,
+diff --git a/tests/closeoutReportMarkers.test.ts b/tests/closeoutReportMarkers.test.ts
+index 801db58..bb02d95 100644
+--- a/tests/closeoutReportMarkers.test.ts
++++ b/tests/closeoutReportMarkers.test.ts
+@@ -115,4 +115,26 @@ describe('correlated Closeout packet observation', () => {
+     expect(result.stdout).toContain('PACKET-REPORT: OK');
+     expect(result.stdout).not.toContain('CLOSEOUT-OBSERVATION:');
+   });
++  it('requires the opt-in correlation identity and complete reserved-project scope receipts', () => {
++    const scopeKey = createHash('sha256').update(`closeout-packet-scope-v1\n${revision}\n${packet}\n`).digest('hex');
++    const header = 'SCOPE-RECEIPTS ' + JSON.stringify({ protocol: 'standing-scope-receipts-v1',
++      packetId: packet, projectId: 'prj_10cb43246ad64cc1acaf', total: 1, shown: 1, omitted: 0 });
++    const row = 'SCOPE-CLAIM ' + JSON.stringify({ packetId: packet, claimId: 'clm_fixture', accepted: false });
++    const options = { SCOPE_RECEIPTS: 'true', OBSERVATION_KEY: scopeKey };
++    const good = runReport({ ...options, EXTRA_PACKET_LINE: header + '\n' + row });
++    expect(good.status, good.stdout + good.stderr).toBe(0);
++    expect(good.stdout).toContain(`CLOSEOUT-OBSERVATION: OK key=${scopeKey}`);
++    for (const lines of ['', header, header + '\n' + row + '\n' + row,
++      header + '\n' + row.replace(packet, 'orc_other'),
++      header + '\n' + row.replace('"accepted":false', '"accepted":true'),
++      header + '\n' + row.replace('"accepted":false', '"accepted":true,"accepted":false')]) {
++      const bad = runReport({ ...options, EXTRA_PACKET_LINE: lines });
++      expect(bad.status).not.toBe(0);
++      expect(bad.stdout).not.toContain('CLOSEOUT-OBSERVATION: OK');
++    }
++    const oldKey = runReport({ ...options, OBSERVATION_KEY: key });
++    expect(oldKey.status).not.toBe(0);
++    expect(oldKey.stdout).not.toContain('PACKET READ');
++  });
++
+ });

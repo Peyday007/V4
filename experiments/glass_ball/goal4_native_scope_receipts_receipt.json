@@ -1,0 +1,85 @@
+{
+  "aggregate": {
+    "stored": 5,
+    "accepted": 0,
+    "geographyRejected": 5,
+    "individualRowsAvailable": 0,
+    "digest": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a"
+  },
+  "base": "1823a6b5acd35a772446ddf34582711b22beb13f",
+  "workflow": "1c8bd53aaa70a78a0ddc8dd50785f1c1ba48fe33",
+  "controlledChecks": [
+    "five controlled original rows retain unique exact rejection/scope/claim/receipt hashes",
+    "stale and cross packet/fragment pass ignored; missing verdict explicitly unavailable",
+    "ambiguous repeat or duplicate verdict is not selected",
+    "cross packet claim/control, accepted, other failure omitted; unrelated scope cannot hijack current row",
+    "exact string bounds, quote hash and secret-bearing locator withheld; line framing survives",
+    "row cap and honest unavailable empty report",
+    "existing ordinary exact correlation unchanged; opt-in exact receipt passes",
+    "old report, missing/duplicate/truncated/cross packet/accepted claim refuse scope observation",
+    "scope mode requires exact protected packet, mode-specific key and pinned revision",
+    "actual existing loaded arrays used by optional path, no added DB read or change to gate"
+  ],
+  "actualRowsRecovered": 0,
+  "controlledRows": 5,
+  "syntaxDiagnostics": 0,
+  "outputBytes": 15380,
+  "id": "G4-NATIVE-SCOPE-RECEIPTS-33",
+  "sourceRevision": "d93c1cbdf0f8649915fb66b6c950153152699046",
+  "baseBlobs": {
+    "scripts/packet-report.ts": "925f597de6c915fae7bb657aa813fe6186f093bb",
+    ".github/workflows/closeout-report.yml": "e534c95d703b283a671da82b65cef8b351644a1c",
+    "tests/closeoutReportMarkers.test.ts": "801db58410d925edf779c43d2ccd6ae7119aa5c0",
+    "server/repos/research.ts": "220bf684558645aa5d081aa2efe1dd90fe04cb2b"
+  },
+  "proposedBlobs": {
+    "scripts/packet-report.ts": "1823a6b5acd35a772446ddf34582711b22beb13f",
+    ".github/workflows/closeout-report.yml": "1c8bd53aaa70a78a0ddc8dd50785f1c1ba48fe33",
+    "tests/closeoutReportMarkers.test.ts": "bb02d95caeb03fd7a034007e59d881f0e9392ee4"
+  },
+  "actualObservation": {
+    "run": 52222310813,
+    "job": 161490887809,
+    "artifact": 18020682727,
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "servingRevision": "bf61000c007447271d79affd186e9d24a64faeaa",
+    "actualTextSha256": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a",
+    "stored": 5,
+    "accepted": 0,
+    "rejectedGeography": 5,
+    "individualOriginalRowsAccessible": 0
+  },
+  "freshGoals": {
+    "run": 52290442643,
+    "attempt2Job": 161740250520,
+    "artifact": 18051739095,
+    "revision": "d93c1cbdf0f8649915fb66b6c950153152699046",
+    "inventory": 35,
+    "completedOkCandidateOnly": 8,
+    "failed": 2,
+    "notYetChecked": 25,
+    "outcome": "INTEGRITY INCOMPLETE",
+    "note": "Six carried from attempt1; two new OK and two new 360s plan read timeouts, Goal2/supervisor owns this. Not commercial qualification."
+  },
+  "exactPatchApplyReverse": "PASS",
+  "focusedWorkflowTests": {
+    "red": {
+      "passed": 14,
+      "failed": 1
+    },
+    "green": {
+      "passed": 15,
+      "failed": 0
+    }
+  },
+  "hashes": {
+    "goal4_native_scope_receipts_handoff.patch": "5bddfb7fece0e69ec6429b3fb2881a199c38029d9cc64526bf280d19b90a24fa",
+    "goal4_scope_receipt_replay.cjs": "8686ab4afb5efb32735e9ee5877e9ce87b1b28735fa312ffb4a94ba8fc173683",
+    "red.log": "186a93dacba25f93f9cdbd677e5c9f6a09af42d98e1d3f1432bda7366b8f9e05",
+    "green.log": "eef0bcb5e0995552c388d673a350e13bce4d4b610e70aab39e053503103afdd7",
+    "workflow-red.log": "a3b0e13f58410e22b000ba2e2807ec0f114d052cf5ea041c8355356a160092c4",
+    "workflow-green.log": "45a5c39ae7a2b8ae44bfcf23a3c084c491faa9376ec65f9a31b73d32f619e89d"
+  },
+  "reproduce": "node goal4_scope_receipt_replay.cjs BASE_OR_PROPOSED_PACKET_REPORT.ts BASE_OR_PROPOSED_CLOSEOUT.yml ORIGINAL_CLOSEOUT_REPORT.txt; Vitest tests/closeoutReportMarkers.test.ts with exact proposed native workflow",
+  "limits": "Controlled fixture data only in green. The actual old aggregate receipt independently confirms five rejected and no individual rows; none recovered here. Unique stored submission is not proof the gate consumed it, source excerpt is stored not fresh fetched source, ambiguous/missing explicitly unresolved. No native full typecheck/DB/release/independent reviewer or real market gate result. Opt-in private artifact/log only; explicit mode and project/revision guards, no secrets/raw provider response or prompt, URLs with query/userinfo/hash withheld. No dispatch, paid calls or external effects."
+}
