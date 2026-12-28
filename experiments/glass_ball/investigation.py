@@ -2690,6 +2690,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             observation=getattr(sources,'web_search_observation',lambda request:None)(query)
             if observation is not None:
                 query_receipt['web_search_receipt']=observation
+            record_observation=getattr(sources,'record_search_observation',lambda request:None)(query)
+            if record_observation is not None:
+                query_receipt['record_search_receipt']=record_observation
             row['source_queries'].append(query_receipt)
             for h in hits:
                 query_receipt['returned_hits'] += 1

@@ -135,6 +135,9 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             observation=getattr(sources,'web_search_observation',lambda request:None)(q)
             if observation is not None:
                 rows[-1]['web_search_receipt']=observation
+            record_observation=getattr(sources,'record_search_observation',lambda request:None)(q)
+            if record_observation is not None:
+                rows[-1]['record_search_receipt']=record_observation
             for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
                 url=h.get('url')
                 if not url:continue

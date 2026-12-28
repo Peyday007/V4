@@ -1,0 +1,125 @@
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -275,7 +275,9 @@
+     got = post('https://api.usaspending.gov/api/v2/search/spending_by_award/', {
+         'filters': {'keywords': [phrase], 'award_type_codes': ['A', 'B', 'C', 'D'], 'time_period': [{'start_date': start, 'end_date': end}]},
+         'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Description', 'Start Date', 'Awarding Agency'], 'limit': 10})
+-    rows = [r for r in got.get('results', []) if isinstance(r.get('Award Amount'), (int, float)) and r['Award Amount'] > 0]
++    if not isinstance(got, dict) or not isinstance(got.get('results'), list) or any(not isinstance(r, dict) for r in got['results']):
++        raise ValueError('USAspending response missing a valid results list')
++    rows = [r for r in got['results'] if isinstance(r.get('Award Amount'), (int, float)) and r['Award Amount'] > 0]
+     if not rows:
+         return []
+     text = ' '.join(f"{r.get('Awarding Agency')} awarded {r.get('Recipient Name')} ${r['Award Amount']:,.0f} starting {r.get('Start Date')} for: {' '.join(str(r.get('Description')).split())[:160]} (award {r.get('Award ID')})." for r in rows)
+@@ -309,14 +311,14 @@
+                               'source_fetch_seconds':0.0, 'coalesced_wait_seconds':0.0}
+         if isinstance(prepared, dict):
+             for row in prepared.get('search_cache',[]):
+-                if isinstance(row,dict) and isinstance(row.get('hits'),list) and (row['hits'] or row.get('kind')=='web' and isinstance(row.get('web_search_receipt'),dict)):
++                if isinstance(row,dict) and isinstance(row.get('hits'),list) and (row['hits'] or isinstance(row.get('web_search_receipt'),dict) or isinstance(row.get('record_search_receipt'),dict)):
+                     key = (row.get('kind'),str(row.get('phrase','')).lower())
+-                    receipt = row.get('web_search_receipt')
+-                    if key[0]=='web' and isinstance(receipt,dict):
+-                        key=('web',' '.join(str(row.get('phrase','')).split())[:80].lower())
+-                        names=('publisher_index','public_web')
++                    receipt = row.get('web_search_receipt') if key[0]=='web' else row.get('record_search_receipt')
++                    if key[0] in ('web','filing','contracts') and isinstance(receipt,dict):
++                        key=(key[0],' '.join(str(row.get('phrase','')).split())[:80].lower())
++                        names=('publisher_index','public_web') if key[0]=='web' else (key[0],)
+                         providers=receipt.get('providers')
+-                        valid=(receipt.get('query_key')==key[1] and isinstance(providers,dict) and set(providers)==set(names)
++                        valid=(receipt.get('query_key')==key[1] and (key[0]=='web' or receipt.get('kind')==key[0]) and isinstance(providers,dict) and set(providers)==set(names)
+                                and all(v in ('RETURNED','FAILED','NOT_RUN') for v in providers.values()))
+                         if (valid and receipt.get('status')=='COMPLETE'
+                                 and all(v=='RETURNED' for v in providers.values())):
+@@ -403,9 +405,18 @@
+ 
+     def web_search_observation(self, request):
+         """Transport only. A successful empty adapter is not market proof."""
+-        key = ('web', ' '.join(str(request.get('phrase', '')).split())[:80].lower())
+         if request.get('kind') != 'web':
+             return None
++        return self._adapter_search_observation(request)
++
++    def record_search_observation(self, request):
++        if request.get('kind') not in ('filing','contracts'):
++            return None
++        observed = self._adapter_search_observation(request)
++        return dict(observed, kind=request['kind']) if observed is not None else None
++
++    def _adapter_search_observation(self, request):
++        key = (request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80].lower())
+         with self.lock:
+             state = self._web_status.get(key)
+             if state is None:
+@@ -418,7 +429,7 @@
+         """One CPU-only repair pass for a known adapter failure, never for
+         successful empty results. Other adapters are not rerun."""
+         rows = self.search(request)
+-        observed = self.web_search_observation(request)
++        observed = self.web_search_observation(request) or self.record_search_observation(request)
+         if observed and observed['status'] == 'INCOMPLETE':
+             rows = self.search(request)
+         return rows
+@@ -426,6 +437,11 @@
+     def _search_web(self, key, phrase):
+         providers = {'publisher_index': lambda: self.index.search(phrase),
+                      'public_web': lambda: web_search(phrase, self.fetch)}
++        return self._search_adapters(key, phrase, providers)
++
++    def _search_adapters(self, key, phrase, providers):
++        # State is keyed by (kind, normalized phrase), including single public
++        # record adapters. Failed transport is never a completed empty cache.
+         with self.lock:
+             if key in self.cache:
+                 return self.cache[key]
+@@ -455,7 +471,7 @@
+                 except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+                     status[name] = 'FAILED'
+                     with self.lock:
+-                        self.errors.append({'kind':'web','phrase':phrase,'provider':name,'error':str(exc)[:200]})
++                        self.errors.append({'kind':key[0],'phrase':phrase,'provider':name,'error':str(exc)[:200]})
+                 finally:
+                     seconds[name] = seconds.get(name, 0.0) + time.monotonic() - began
+             rows = [r for name in providers for r in hits.get(name, [])]
+@@ -485,12 +501,14 @@
+         key = (kind, phrase.lower())
+         if kind == 'web':
+             return self._search_web(key, phrase)
++        if kind in ('filing','contracts'):
++            job = (lambda: filings(phrase, self.fetch)) if kind=='filing' else (lambda: contracts(phrase, self.post))
++            return self._search_adapters(key, phrase, {kind: job})
+         with self.lock:
+             if key in self.cache:
+                 return self.cache[key]
+         rows = []
+-        jobs = {'filing': (lambda: filings(phrase, self.fetch),),
+-                'wage': (lambda: wage(phrase, self._fetch_wage_table),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
++        jobs = {'wage': (lambda: wage(phrase, self._fetch_wage_table),)}.get(kind, ())
+         for job in jobs:
+             try:
+                 rows += job()
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -135,6 +135,9 @@
+             observation=getattr(sources,'web_search_observation',lambda request:None)(q)
+             if observation is not None:
+                 rows[-1]['web_search_receipt']=observation
++            record_observation=getattr(sources,'record_search_observation',lambda request:None)(q)
++            if record_observation is not None:
++                rows[-1]['record_search_receipt']=record_observation
+             for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
+                 url=h.get('url')
+                 if not url:continue
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -2690,6 +2690,9 @@
+             observation=getattr(sources,'web_search_observation',lambda request:None)(query)
+             if observation is not None:
+                 query_receipt['web_search_receipt']=observation
++            record_observation=getattr(sources,'record_search_observation',lambda request:None)(query)
++            if record_observation is not None:
++                query_receipt['record_search_receipt']=record_observation
+             row['source_queries'].append(query_receipt)
+             for h in hits:
+                 query_receipt['returned_hits'] += 1
