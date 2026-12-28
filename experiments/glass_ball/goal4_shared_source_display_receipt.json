@@ -1,0 +1,959 @@
+{
+  "start_head": "6e9c9d280ee3697d0e53ade8a7086472348d490a",
+  "start_tree": "32ce8248f5a84ef94d474cb86eea6b1c70f5d40e",
+  "native_canonical": "1e7f11364865a6c3be4bac28e27bfb20f2837cc7",
+  "native_source_path": "server/services/freeLane/worker.ts",
+  "actual_historical_source": "V5 51680324762 artifact 17809315724 lines 105,106; existing goal4_source_alias_receipt.json blob 224388ad717c8dc65e1072db63188e38a9b6a3de",
+  "historical_calls_separate": true,
+  "actual_historical_findings": [
+    0,
+    0
+  ],
+  "actual_historical_prompt_bytes_saved": null,
+  "actual_paid_cost_saved": null,
+  "actual_wall_time_saved": null,
+  "actual_qualified_candidates": null,
+  "native_projection_limits": "Exact native fragment render AST, exact lexical gate, page sentences and citation resolver. Historical two separate V4 calls projected into one native pack: actual URL/text/output captured, but no proof they co-occurred in a native prompt. Controlled related and divergent cases. No model/transport calls, no admission change. All numbered arrays and citation receipts exact-equal.",
+  "red": {
+    "blob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "receipt_sha256": "ddb5e1ae531aa7d5a062f151f4ecbf1c75d24161b07508c7a50ab63cd3ad4c80",
+    "actual_raw_body_sha256": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+    "actual_gate_on_native_projection": true,
+    "passed": 7,
+    "total": 11,
+    "results": [
+      {
+        "name": "actual distinct recorded URLs / identical captured text / two empty historical outputs",
+        "pass": false,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 0,
+        "bytes": 15711,
+        "sourceBytes": 14872,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "8cebf2d732e01d536c44bb8c98d4e3437b9094cd60f3f7d3ccbc6d27129f57a9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled related third page retained",
+        "pass": false,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-later"
+        ],
+        "expectedAliases": 1,
+        "aliases": 0,
+        "bytes": 16740,
+        "sourceBytes": 15901,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-later",
+            "sha": "51fbd2bfcbf25bffddb7e6cf209e0c63bfe441afa4c36959795513ac4fc5b5db"
+          }
+        ],
+        "numberedSHA": "9d5a6f67c97df21e21846c43fbfda612d341c3199b4925f2e866ccf30b1a8dcf",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled different origin same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15655,
+        "sourceBytes": 14816,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "35e08671360ad111123fdd51c7ac8a11ca3cedbcb9596e516e2b25fbdfebe8df",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled different port same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com:8443/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15668,
+        "sourceBytes": 14829,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com:8443/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "30d01402312082fe9f9cd8a25703cf98f35ecf278967e85dc3ea5c0cd638ae01",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15716,
+        "sourceBytes": 14877,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "28a44c81b83d8d2ca8c420dfc85919b7018cce9c793c6028686235126da6657b",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same final changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/financial-projection-template/multi-unit-business"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15707,
+        "sourceBytes": 14868,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "2d50bb2df4789b76441ec6fec7adb7a5de5630f7210486c8b5a16d3372f98760",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin identical text but no numbered sentences",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 1041,
+        "sourceBytes": 202,
+        "quotes": [],
+        "numberedSHA": "6ca08f1dba2121bac96216d098e088991fa805c134cb7cfe7ee1633ff7168cfd",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonadjacent duplicate keeps middle identity",
+        "pass": false,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled",
+          "SOURCE 3 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 0,
+        "bytes": 23099,
+        "sourceBytes": 22260,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5d5bb1b3f23567798d134efcf63b39e8caf9bb36b6da458ac5b7f0517a467390",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled three aliases use original independently numbered citation IDs",
+        "pass": false,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-c"
+        ],
+        "expectedAliases": 2,
+        "aliases": 0,
+        "bytes": 23109,
+        "sourceBytes": 22270,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-c",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5ac8a2fa536be7e6c7ed41a5f5d6be4f2555c2742c70d75817c691091587eeb9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled distinct same-origin pages with only shared topic",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 2581,
+        "sourceBytes": 1742,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "dadb828774f8bb478728550a0742d6d09ce12eb43c98adc0b2eea5deedc95cff"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "7ad288d84080003160308e30b9d5e5bb0255b506b85de2e3f8e41220cc7373f3"
+          }
+        ],
+        "numberedSHA": "354d0e08ced9ade409928b642b4478fca0ae181f5e4d4b166c7786b15ba7f267",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonparseable origin remains separate",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — invalid a",
+          "SOURCE 2 — invalid b"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15562,
+        "sourceBytes": 14723,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "invalid a",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "invalid b",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "a065a9a12a5df82901d55c0200b98f928058ba318f52e98ad0d34028fe505957",
+        "nonAliasBodyRetained": true
+      }
+    ]
+  },
+  "green": {
+    "blob": "308445fb0671e92071ef2f7ba3e44483ac962e81",
+    "receipt_sha256": "ddb5e1ae531aa7d5a062f151f4ecbf1c75d24161b07508c7a50ab63cd3ad4c80",
+    "actual_raw_body_sha256": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+    "actual_gate_on_native_projection": true,
+    "passed": 11,
+    "total": 11,
+    "results": [
+      {
+        "name": "actual distinct recorded URLs / identical captured text / two empty historical outputs",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 8573,
+        "sourceBytes": 7734,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "8cebf2d732e01d536c44bb8c98d4e3437b9094cd60f3f7d3ccbc6d27129f57a9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled related third page retained",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-later"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 9602,
+        "sourceBytes": 8763,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-later",
+            "sha": "51fbd2bfcbf25bffddb7e6cf209e0c63bfe441afa4c36959795513ac4fc5b5db"
+          }
+        ],
+        "numberedSHA": "9d5a6f67c97df21e21846c43fbfda612d341c3199b4925f2e866ccf30b1a8dcf",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled different origin same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15655,
+        "sourceBytes": 14816,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "35e08671360ad111123fdd51c7ac8a11ca3cedbcb9596e516e2b25fbdfebe8df",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled different port same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com:8443/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15668,
+        "sourceBytes": 14829,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com:8443/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "30d01402312082fe9f9cd8a25703cf98f35ecf278967e85dc3ea5c0cd638ae01",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15716,
+        "sourceBytes": 14877,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "28a44c81b83d8d2ca8c420dfc85919b7018cce9c793c6028686235126da6657b",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same final changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/financial-projection-template/multi-unit-business"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15707,
+        "sourceBytes": 14868,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "2d50bb2df4789b76441ec6fec7adb7a5de5630f7210486c8b5a16d3372f98760",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin identical text but no numbered sentences",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 1041,
+        "sourceBytes": 202,
+        "quotes": [],
+        "numberedSHA": "6ca08f1dba2121bac96216d098e088991fa805c134cb7cfe7ee1633ff7168cfd",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonadjacent duplicate keeps middle identity",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled",
+          "SOURCE 3 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 15961,
+        "sourceBytes": 15122,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5d5bb1b3f23567798d134efcf63b39e8caf9bb36b6da458ac5b7f0517a467390",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled three aliases use original independently numbered citation IDs",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-c"
+        ],
+        "expectedAliases": 2,
+        "aliases": 2,
+        "bytes": 8833,
+        "sourceBytes": 7994,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-c",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5ac8a2fa536be7e6c7ed41a5f5d6be4f2555c2742c70d75817c691091587eeb9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled distinct same-origin pages with only shared topic",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 2581,
+        "sourceBytes": 1742,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "dadb828774f8bb478728550a0742d6d09ce12eb43c98adc0b2eea5deedc95cff"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "7ad288d84080003160308e30b9d5e5bb0255b506b85de2e3f8e41220cc7373f3"
+          }
+        ],
+        "numberedSHA": "354d0e08ced9ade409928b642b4478fca0ae181f5e4d4b166c7786b15ba7f267",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonparseable origin remains separate",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — invalid a",
+          "SOURCE 2 — invalid b"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15562,
+        "sourceBytes": 14723,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "invalid a",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "invalid b",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "a065a9a12a5df82901d55c0200b98f928058ba318f52e98ad0d34028fe505957",
+        "nonAliasBodyRetained": true
+      }
+    ]
+  },
+  "combined": {
+    "blob": "669efe310af4e155c79044632773411cbb633017",
+    "receipt_sha256": "ddb5e1ae531aa7d5a062f151f4ecbf1c75d24161b07508c7a50ab63cd3ad4c80",
+    "actual_raw_body_sha256": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+    "actual_gate_on_native_projection": true,
+    "passed": 11,
+    "total": 11,
+    "results": [
+      {
+        "name": "actual distinct recorded URLs / identical captured text / two empty historical outputs",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 8573,
+        "sourceBytes": 7734,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "8cebf2d732e01d536c44bb8c98d4e3437b9094cd60f3f7d3ccbc6d27129f57a9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled related third page retained",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-later"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 9602,
+        "sourceBytes": 8763,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-later",
+            "sha": "51fbd2bfcbf25bffddb7e6cf209e0c63bfe441afa4c36959795513ac4fc5b5db"
+          }
+        ],
+        "numberedSHA": "9d5a6f67c97df21e21846c43fbfda612d341c3199b4925f2e866ccf30b1a8dcf",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled different origin same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15655,
+        "sourceBytes": 14816,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "35e08671360ad111123fdd51c7ac8a11ca3cedbcb9596e516e2b25fbdfebe8df",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled different port same body",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com:8443/controlled"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15668,
+        "sourceBytes": 14829,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com:8443/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "30d01402312082fe9f9cd8a25703cf98f35ecf278967e85dc3ea5c0cd638ae01",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15716,
+        "sourceBytes": 14877,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "28a44c81b83d8d2ca8c420dfc85919b7018cce9c793c6028686235126da6657b",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same final changed text",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/financial-projection-template/multi-unit-business"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15707,
+        "sourceBytes": 14868,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "2d50bb2df4789b76441ec6fec7adb7a5de5630f7210486c8b5a16d3372f98760",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled same origin identical text but no numbered sentences",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 1041,
+        "sourceBytes": 202,
+        "quotes": [],
+        "numberedSHA": "6ca08f1dba2121bac96216d098e088991fa805c134cb7cfe7ee1633ff7168cfd",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonadjacent duplicate keeps middle identity",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://other.invalid/controlled",
+          "SOURCE 3 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 1,
+        "aliases": 1,
+        "bytes": 15961,
+        "sourceBytes": 15122,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://other.invalid/controlled",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5d5bb1b3f23567798d134efcf63b39e8caf9bb36b6da458ac5b7f0517a467390",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled three aliases use original independently numbered citation IDs",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+          "SOURCE 3 — https://www.projectionhub.com/controlled-c"
+        ],
+        "expectedAliases": 2,
+        "aliases": 2,
+        "bytes": 8833,
+        "sourceBytes": 7994,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 3,
+            "url": "https://www.projectionhub.com/controlled-c",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "5ac8a2fa536be7e6c7ed41a5f5d6be4f2555c2742c70d75817c691091587eeb9",
+        "nonAliasBodyRetained": null
+      },
+      {
+        "name": "controlled distinct same-origin pages with only shared topic",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+          "SOURCE 2 — https://www.projectionhub.com/template/multi-unit-business-financial-projection-template"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 2581,
+        "sourceBytes": 1742,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "https://www.projectionhub.com/financial-projection-template/multi-unit-business",
+            "sha": "dadb828774f8bb478728550a0742d6d09ce12eb43c98adc0b2eea5deedc95cff"
+          },
+          {
+            "id": 2,
+            "url": "https://www.projectionhub.com/template/multi-unit-business-financial-projection-template",
+            "sha": "7ad288d84080003160308e30b9d5e5bb0255b506b85de2e3f8e41220cc7373f3"
+          }
+        ],
+        "numberedSHA": "354d0e08ced9ade409928b642b4478fca0ae181f5e4d4b166c7786b15ba7f267",
+        "nonAliasBodyRetained": true
+      },
+      {
+        "name": "controlled nonparseable origin remains separate",
+        "pass": true,
+        "sourceIds": [
+          "SOURCE 1 — invalid a",
+          "SOURCE 2 — invalid b"
+        ],
+        "expectedAliases": 0,
+        "aliases": 0,
+        "bytes": 15562,
+        "sourceBytes": 14723,
+        "quotes": [
+          {
+            "id": 1,
+            "url": "invalid a",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          },
+          {
+            "id": 2,
+            "url": "invalid b",
+            "sha": "3b03f3a967e40b0f89d6185d6882411324912d62956edf2256fc3e527fd67250"
+          }
+        ],
+        "numberedSHA": "a065a9a12a5df82901d55c0200b98f928058ba318f52e98ad0d34028fe505957",
+        "nonAliasBodyRetained": true
+      }
+    ]
+  },
+  "prior_claim_regression_passed": 13,
+  "prior_claim_regression_total": 13,
+  "hashes": {
+    "goal4_shared_source_display_handoff.patch": "8e1a04513c1f4126f7d69b451b8b1e63e02613524d42325c3ce4547686bb0782",
+    "goal4_shared_source_display_after_combined.patch": "c4683ac4fce12d038b7cb5c10a14d431811564469effdf3d02598194ee194e9d",
+    "goal4_shared_source_display_replay.cjs": "574a59d2b9771c248049bd2a5bbca76440a9f73b2e823464f0f05c1db610f880",
+    "red.json": "38669e88f055c29e183a74f4738d473d67e4078a6974269a23c8e1946587ccba",
+    "green.json": "1d9c43fcc0a658aa02c4ba03b51dc8c3a372d95dd6fec2d6e968e3168a6d8fde",
+    "combined.json": "925e0221cdd94ac801d808d3ec67955d3d0368579aefea616268134139ea3186",
+    "prior-claim.json": "97e1ae691c217f08734b040b7cbd38cb3e744b7bba29b167ae2637737732bbf4"
+  },
+  "standalone_proposed": "308445fb0671e92071ef2f7ba3e44483ac962e81",
+  "combined_proposed": "669efe310af4e155c79044632773411cbb633017",
+  "apply_reverse_byte_parity": true,
+  "syntax_errors": [
+    0,
+    0
+  ],
+  "authorization": "Owner handoff only, no native ref changes, live research, spend, or external effects. Full typecheck/integration and authenticated independent review pending.",
+  "latest_relevance_receipt": {
+    "job": 161470174499,
+    "run": 52215858338,
+    "normalized_lines": [
+      "2026-12-28T03:19:21.6950400Z      3 × runpod/openai/gpt-oss-20b    RELEASED_TRANSIENT RESEARCH_FRAGMENT: listed no claims because: The provided sources discuss shift schedules, calendar algorithms, and perpetual cal",
+      "2026-12-28T03:19:21.6983145Z      1 × runpod/openai/gpt-oss-20b    RELEASED_TRANSIENT RESEARCH_FRAGMENT: listed no claims because: The provided sources discuss building types, loading docks, and a theatre, none of w",
+      "2026-12-28T03:19:21.6984730Z      1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: listed no claims because: None of the provided sources contain any sentence that addresses the brief’s require",
+      "2026-12-28T03:19:21.6986105Z      1 × runpod/openai/gpt-oss-20b    RELEASED_TRANSIENT RESEARCH_FRAGMENT: listed no claims because: The provided sources discuss vWorker, the Webby Awards, Instagram, and digital archi",
+      "2026-12-28T03:19:21.6990951Z      1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: listed no claims because: None of the provided sources contain any sentence that refers to a \"Bilingual N‑Day",
+      "2026-12-28T03:19:21.6992314Z      1 × runpod/openai/gpt-oss-20b    RELEASED_TRANSIENT RESEARCH_FRAGMENT: listed no claims because: The sources are about shift schedules, calendar algorithms, and doomsday rules, none"
+    ],
+    "number_reported": 8,
+    "limits": "Aggregate reason text truncated; no original questions/pages, timings or per-claim data. Repeated final report not recounted. No basis for asserting this compression fixes relevance or that these failures are duplicate copies."
+  }
+}
