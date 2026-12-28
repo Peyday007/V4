@@ -1,0 +1,83 @@
+{
+  "authority": "No independent actual commercial reviewer, execution authorization, live business action, spending or production release. Recorded date only; not source transaction date or proof of availability.",
+  "changed_blobs": {
+    "plan_integration.py": "fc8caf0b76e719c84acd6628712d9d8a99b6ec93",
+    "test_objective_packet_cutoff.py": "a752076b295b13c0ce375681117d0ba4bfaf1ccf"
+  },
+  "compile": "PASS",
+  "failure_register": {
+    "actual_case": {
+      "actual_projection_cutoff": "2026-12-22",
+      "all_finding_rows": 2848,
+      "dated_rows": 41,
+      "dossier_candidate": "independent_service_delivery",
+      "finding_id": "f3ec16b0d55",
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "legacy_claim_id": "source-f11aa6ad3f5823a0",
+      "limitation": "Real exact historical finding projected into packet-scope gate, not an actual qualified current packet or commercial false approval. Other end-to-end cases controlled.",
+      "matched_original_claim_retrieval_and_url": true,
+      "parse_invalid_dated_rows": 0,
+      "retrieved_at": "2026-12-23T04:12:53.100221+00:00",
+      "same_day_control": "2026-12-23",
+      "undated_rows": 2807
+    },
+    "causal_defect": "The local cited excerpt cutoff did not guard separately acquired packet findings. Worksheet and local request and exact request recomputation could use a finding explicitly retrieved later than the objective date.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "focused_count": 32,
+      "focused_seconds": "5.014",
+      "focused_sha256": "eac25be9d12318b9db1122212ed6d4e8f70b0cce02fa6140600cd1aef7ad336e",
+      "full_count": 1048,
+      "full_seconds": "104.792",
+      "full_sha256": "bce7c5811d9287167ca04b0077d60ced36501a769326be9adc11198b3faea8a1",
+      "skips": 0
+    },
+    "id": "G2-OBJECTIVE-PACKET-RETRIEVAL-CUTOFF-26",
+    "next": "Consume authentic same-packet independent qualification and original local outcome receipts when available; prior known remaining independent original-response lineage and plan readiness. G1 owns source timestamps. Avoid hypothetical expansions without distinct evidence.",
+    "red": {
+      "error": "Absent new packet_retrieval_errors helper in baseline actual projection; four assertions demonstrate existing product gaps.",
+      "errors": 1,
+      "failures": 4,
+      "methods": 5,
+      "sha256": "c9d705d61dafd716d9f0c40c8935727dc0e5769f948b182a2319b8e53758b595"
+    },
+    "regression": "Record explicit future/invalid finding clocks; preserve G1 packet and qualification even under mocked PASS; no local review or worksheet scenario; exact request recheck; same-day allowed context only; preserve unqualified actual D9. Missing date is unknown, not early evidence.",
+    "status": "REPAIRED_OBJECTIVE_PACKET_SCOPE; independent review and governed integration pending"
+  },
+  "full_test_inputs": {
+    "C8_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_actual_read": "Same latest completed closeout 52211391413 on serving 83963848; 0 accepted. Fresh workflow listing at 03:03Z confirms #2051 protected Deploy and PG still active. No duplicate dispatch or new qualifying ledger.",
+  "prior_checkpoint_blob": "8e5c8618c0de4dcb8dbbe6bafbd2fe4b33542614",
+  "prior_goal2_head": "4e0e87280630dc549d1a659191c8b3c5681ea0d6",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "9c848d529a24494553df011345a22f3ee1a543178ac51bcdebb6f5d8e0a59719",
+    "release_paths": 139,
+    "source_data_files": 222
+  },
+  "projection_sha256": "c34bf979bf59aeeaa56c7fbf63a4b4dd710bc6517510e9173cffac07f713bd59",
+  "protocol": "gb1_objective_packet_cutoff_release_receipt_v1",
+  "runner_sha256": "870ca6afdbae9d6fb6b30683325bbdf4f48fe221699d442e948c72c5b48b4d06"
+}

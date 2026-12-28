@@ -521,6 +521,15 @@ def construction_worksheet(goal, result, packet, ledger_sha256, *, disposition=N
             out.update(status='HOLD_OBJECTIVE_INPUTS',proposal_template=None,
                 next_action='Resolve the existing objective contract omissions or errors before local plan construction. Candidate qualification does not resolve objective constraints.')
         elif not passed:out['proposal_template']=None
+    retrieval_errors=packet_retrieval_errors(goal,packet)
+    if retrieval_errors:
+        out.update(source_arithmetic_scenario=None,packet_retrieval_errors=retrieval_errors)
+        # Preserve a candidate rejection, unresolved review set or invalid
+        # objective; timestamp scope cannot turn those into a weaker hold.
+        if out['status'] in ('WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS',
+                             'AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_TERMS'):
+            out.update(status='HOLD_PACKET_RETRIEVAL_SCOPE',proposal_template=None,
+                next_action='Resolve explicitly later or invalid packet retrieval dates for this objective. Preserve all findings; use a later objective date or independently recover contemporaneous originals. No local review dispatch.')
     out['fingerprint']=fingerprint(out)
     return out
 
@@ -1419,6 +1428,27 @@ def retrieval_calendar_day(value):
     return timestamp.date()
 
 
+def packet_retrieval_errors(goal,packet):
+    # Do not reinterpret missing dates as a date or reject GB2's independent
+    # qualification. Explicit conflicting acquisition clocks prevent a
+    # local objective review; unknown dates still need original evidence.
+    scope=goal.get('objective_scope')
+    if not isinstance(scope,dict):return []
+    try:cutoff=date.fromisoformat(scope['as_of'])
+    except (KeyError,TypeError,ValueError):return [] # structural objective gate owns this
+    errors=[]
+    for finding in packet['findings']:
+        recorded=finding.get('retrieved_at')
+        if recorded is None:continue
+        ident=finding['id']
+        try:
+            if retrieval_calendar_day(recorded)>cutoff:
+                errors.append(ident+': packet finding retrieved after the objective as-of date')
+        except (TypeError,ValueError,OverflowError):
+            errors.append(ident+': invalid recorded packet finding retrieval time')
+    return errors
+
+
 def retained_context_fields(cid,row):
     if not isinstance(row,dict) or set(row)!={'excerpt','admission_manifest'}:raise ValueError('invalid retained context')
     body,manifest=row['excerpt'],row['admission_manifest']
@@ -1473,6 +1503,7 @@ def exact_review_inputs_match(request,packet):
     dossier, not proof that a caller-supplied dossier is authentic. The
     protected authority must still recover the original task/audit bytes.
     """
+    if packet_retrieval_errors(request['objective'],packet):return False
     manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
     if request.get('candidate')!=packet['candidate']:
         return False
@@ -1955,6 +1986,10 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         scope_errors.append('transaction_unit')
     if scope_errors:
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
+    retrieval_errors=packet_retrieval_errors(goal,packet)
+    if retrieval_errors:
+        return dict(out,status='PACKET_RETRIEVAL_SCOPE_INVALID',packet_retrieval_errors=retrieval_errors,
+                    next_action='Reconcile the exact packet retrieval dates and objective as-of date; preserve all findings, no local review dispatch.')
     if 'work_event_receipt_claims' in b and audited['verdict']!='PREPROOF_WORK_DIAGNOSTIC_ONLY':
         return dict(out,status='INVALID_WORK_EVENT_RECEIPT_BINDING')
     if audited['verdict']=='PREPROOF_WORK_DIAGNOSTIC_ONLY':
@@ -2815,6 +2850,12 @@ def route_current_construction(result, qualified):
         or work.get('status')=='HOLD_INVALID_WORK_EVENT_RECEIPT_RECOVERY_SET'):
         i.update(next_action_code='RESOLVE_CURRENT_REVIEW_OR_RECOVERY_SET',
             next_action='Resolve the invalid current review or recovery address set before routing further construction or whole-plan work; preserve each exact hold. No plan selected.')
+        return
+
+    if all(w['status']=='HOLD_PACKET_RETRIEVAL_SCOPE' for w in i['construction_worksheets']
+           if w['candidate_packet_fingerprint'] in qualified):
+        i.update(next_action_code='RESOLVE_PACKET_RETRIEVAL_SCOPE',
+                 next_action='All authenticated candidates have an explicit retrieval-date conflict for this objective. Resolve the exact date/scope or recover contemporaneous originals before local review. No plan selected.')
         return
 
     links={k:[] for k in qualified}
