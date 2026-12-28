@@ -1,0 +1,152 @@
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -264,6 +264,7 @@
+   /** `pricedBest`'s own basis, read as `basis` is for `best`; present beside `pricedAssurance`. */
+   pricedBasis?: 'PROBABILITY' | 'COVERAGE';
+   alternatives: PortfolioCombination[];
++  /** Empty on a partial reconstruction probe; complete on every full reading. */
+   demand: DemandEstimate[];
+   limits: {
+     target: number;
+@@ -1450,7 +1451,8 @@
+    */
+   causal?: boolean;
+   /** Internal reconstruction only. The caller consumes best and basis, not the
+-   * priced alternative, separate measured-floor result or runner-up portfolio.
++   * priced alternative, separate measured-floor result, runner-up portfolio or
++   * display-only demand and restructuring summaries.
+    * Never set on a full plan/qualification evaluation. */
+   reconstructionProbe?: true;
+   /**
+@@ -1509,6 +1511,7 @@
+   const recipes = new Map<string, Recipe>();
+   const memberOf = new Map<string, PortfolioMember>();
+   const demand: DemandEstimate[] = [];
++  const probeBasis: Pick<DemandEstimate, 'opportunityId' | 'title' | 'justified' | 'unestablished' | 'heldOut' | 'refused'>[] = [];
+   // Openings whose price nobody established: a plan cannot hold a combination that counts one (`pricedBest`).
+   const unpriced = new Set<string>();
+   for (const card of input.openings) {
+@@ -1737,47 +1740,54 @@
+       }
+     }
+     const reach = one.channel?.perDay ?? contactsPerDay;
+-    const full = demandWorlds(one, 1, input.daysLeft, reach, worlds, seed);
+-    const revenue = full.early ? full.cash.map((c, i) => c + full.early!.cash[i]!) : full.cash;
+-    const restructure = restructureFor ? restructuringOf(one, { ...restructureFor, potential: spread(revenue).p90, remaining: input.remaining }) : null;
+-    if (heldOut && restructure) heldOut += restructureTail(restructure);
+-    /*
+-     * A repeatable play counts only the contacts whose cash can settle in time
+-     * (`drawDemandWorlds`): with days to cash unestablished, read at the slow
+-     * half of its range (invariant 39), no contact made now settles before the
+-     * deadline, and it contacts nobody. That is a cash-timing fact, said so,
+-     * never left to read as an outreach volume of zero.
+-     */
+-    const soonest = full.days.length ? Math.min(...full.days) : null;
+-    const noContactBecause =
+-      one.repeatable && one.agreedValue === 0 && !full.early && full.contacted.every((c) => c === 0) && soonest !== null && soonest >= input.daysLeft
+-        ? `no contact made now settles in time: days to usable cash reads at least ${Math.round(soonest)}${established(one.daysToCash) ? '' : ' (not established, read at the slow half of its range)'} against the ${input.daysLeft} days left`
+-        : undefined;
+-    demand.push({
+-      opportunityId: id,
+-      title: one.opportunity.title,
+-      repeatable: one.repeatable,
+-      contacted: spread(full.contacted),
+-      ...(noContactBecause ? { noContactBecause } : {}),
+-      interested: spread(full.interested),
+-      deals: spread(full.deals),
+-      revenue: spread(revenue),
+-      spend: spread(full.spend),
+-      days: spread(full.days),
+-      price: spread(full.price),
+-      respond: spread(full.respond),
+-      close: spread(full.close),
+-      capitalAtStart: capital.amount,
+-      capitalHeld: heldCapital,
+-      costHeld: heldCost,
+-      cashStructure,
+-      heldOut,
+-      restructure,
+-      justified: unestablished.length === 0,
+-      unestablished,
+-      inputs: INPUT_NAMES.map(([key, name]) => ({ name, ...inputEvidence(one[key] as ModelInput, key) })),
+-      refused,
+-    });
++    // The reconstruction probe consumes best and basis, not the display report.
++    // Keep the same eligible activity worlds (including gated reach) and
++    // evidence flags; don't sample excluded openings or an unused share=1.
++    const full = probe ? null : demandWorlds(one, 1, input.daysLeft, reach, worlds, seed);
++    if (full) {
++      const revenue = full.early ? full.cash.map((c, i) => c + full.early!.cash[i]!) : full.cash;
++      const restructure = restructureFor ? restructuringOf(one, { ...restructureFor, potential: spread(revenue).p90, remaining: input.remaining }) : null;
++      if (heldOut && restructure) heldOut += restructureTail(restructure);
++      /*
++       * A repeatable play counts only the contacts whose cash can settle in time
++       * (`drawDemandWorlds`): with days to cash unestablished, read at the slow
++       * half of its range (invariant 39), no contact made now settles before the
++       * deadline, and it contacts nobody. That is a cash-timing fact, said so,
++       * never left to read as an outreach volume of zero.
++       */
++      const soonest = full.days.length ? Math.min(...full.days) : null;
++      const noContactBecause =
++        one.repeatable && one.agreedValue === 0 && !full.early && full.contacted.every((c) => c === 0) && soonest !== null && soonest >= input.daysLeft
++          ? `no contact made now settles in time: days to usable cash reads at least ${Math.round(soonest)}${established(one.daysToCash) ? '' : ' (not established, read at the slow half of its range)'} against the ${input.daysLeft} days left`
++          : undefined;
++      demand.push({
++        opportunityId: id,
++        title: one.opportunity.title,
++        repeatable: one.repeatable,
++        contacted: spread(full.contacted),
++        ...(noContactBecause ? { noContactBecause } : {}),
++        interested: spread(full.interested),
++        deals: spread(full.deals),
++        revenue: spread(revenue),
++        spend: spread(full.spend),
++        days: spread(full.days),
++        price: spread(full.price),
++        respond: spread(full.respond),
++        close: spread(full.close),
++        capitalAtStart: capital.amount,
++        capitalHeld: heldCapital,
++        costHeld: heldCost,
++        cashStructure,
++        heldOut,
++        restructure,
++        justified: unestablished.length === 0,
++        unestablished,
++        inputs: INPUT_NAMES.map(([key, name]) => ({ name, ...inputEvidence(one[key] as ModelInput, key) })),
++        refused,
++      });
++    } else {
++      probeBasis.push({ opportunityId: id, title: one.opportunity.title, justified: unestablished.length === 0, unestablished, heldOut, refused });
++    }
+     if (refused || heldOut) continue;
+     const shares: number[] = one.channel ? [1] : one.repeatable && one.agreedValue === 0 ? [...OUTREACH_SHARES] : [0];
+     // The outreach a day is drawn too: unless the owner stated it, it states no sample.
+@@ -1794,7 +1804,7 @@
+       memberOf.set(key, { opportunityId: id, title: one.opportunity.title, share: share > 0 ? share : null });
+       const recipe: Recipe = { one, share, key, keys, reach, capacityGate, ownGate, capital: capital.amount, justified: unestablished.length === 0, sampleSize, history, unverifiable, needs: needsOf(one), stakeCycled: stakeFunded };
+       recipes.set(key, recipe);
+-      activities.push(activityOf(recipe, share === 1 ? full : demandWorlds(one, share, input.daysLeft, reach, worlds, seed), (r) => demandWorlds(one, share, input.daysLeft, r, worlds, seed)));
++      activities.push(activityOf(recipe, share === 1 && full ? full : demandWorlds(one, share, input.daysLeft, reach, worlds, seed), (r) => demandWorlds(one, share, input.daysLeft, r, worlds, seed)));
+     }
+   }
+   const problem: PortfolioProblem = {
+@@ -1907,7 +1917,8 @@
+     })
+     .slice(0, 4);
+   const memberIds = new Set(best?.members.map((one) => one.opportunityId) ?? []);
+-  const members = demand.filter((one) => memberIds.has(one.opportunityId));
++  const basisRows = probe ? probeBasis : demand;
++  const members = basisRows.filter((one) => memberIds.has(one.opportunityId));
+   const basis: GoalPortfolio['basis'] = members.length > 0 && members.every((one) => one.justified) ? 'PROBABILITY' : 'COVERAGE';
+   const pricedIds = new Set(pricedBest?.members.map((one) => one.opportunityId) ?? []);
+   const pricedMembers = demand.filter((one) => pricedIds.has(one.opportunityId));
+@@ -1921,7 +1932,7 @@
+   }
+   if (!best) missing.push('no combination of the openings held can run inside the limits');
+   // An opening held out on a limit its estimate breaks is named: its capital or cost is the blocker, and its research the way in.
+-  for (const one of demand) if (one.heldOut && !one.refused) missing.push(`${one.title.slice(0, 60)}: ${one.heldOut}`);
++  for (const one of basisRows) if (one.heldOut && !one.refused) missing.push(`${one.title.slice(0, 60)}: ${one.heldOut}`);
+   if (!probe && measuredRates && measuredRates.applied === 'AS_IS_FLOOR_ONLY' && !input.forceMeasured) {
+     // The record answers one question: what if the new campaign does no better than the old ones?
+     const floor = evaluateGoalPortfolio({ ...input, forceMeasured: true, causal: false, worlds: Math.min(worlds, 600) });

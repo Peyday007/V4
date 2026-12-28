@@ -1,0 +1,16 @@
+PASS full demand display, evidence and activity outputs unchanged including held-out detail and timing
+FAIL internal report removed without skipping any eligible activity or altering unknown basis Expected values to be strictly equal:
+FAIL sample no excluded opening and skip unused share 1 for one-off/agreed cash Expected values to be strictly equal:
+FAIL no eligible opening remains no combination and actual unknown cannot become justified Expected values to be strictly equal:
+{"cohorts":28,"observedReconstructionEnvelopeMs":871222,"total":{"old":{"worlds":2024,"misses":2024,"spreads":6112,"evidence":13834,"restructure":64},"next":{"worlds":2024,"misses":2024,"spreads":6112,"evidence":13834,"restructure":64}},"projection":"controlled activity/evidence; not production CPU or savings"}
+FAIL 28 real failed workflow cohort IDs, controlled mix projected capped at 24 openings, exact activity parity and counts The expression evaluated to a falsy value:
+{"mode":"red","passed":1,"failed":["internal report removed without skipping any eligible activity or altering unknown basis","sample no excluded opening and skip unused share 1 for one-off/agreed cash","no eligible opening remains no combination and actual unknown cannot become justified","28 real failed workflow cohort IDs, controlled mix projected capped at 24 openings, exact activity parity and counts"]}
+
+--- green ---
+PASS full demand display, evidence and activity outputs unchanged including held-out detail and timing
+PASS internal report removed without skipping any eligible activity or altering unknown basis
+PASS sample no excluded opening and skip unused share 1 for one-off/agreed cash
+PASS no eligible opening remains no combination and actual unknown cannot become justified
+{"cohorts":28,"observedReconstructionEnvelopeMs":871222,"total":{"old":{"worlds":2024,"misses":2024,"spreads":6112,"evidence":13834,"restructure":64},"next":{"worlds":1687,"misses":1687,"spreads":0,"evidence":9802,"restructure":0}},"projection":"controlled activity/evidence; not production CPU or savings"}
+PASS 28 real failed workflow cohort IDs, controlled mix projected capped at 24 openings, exact activity parity and counts
+{"mode":"green","passed":5,"failed":[]}

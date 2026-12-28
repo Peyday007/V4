@@ -1,0 +1,65 @@
+{
+  "workstream": "G4-45",
+  "parent": "a84f4a571be6ee54761d5a8e29c924a91c6d1639",
+  "observed_production": "124bbaec940a588f80d72453db2145588361f5eb",
+  "base_portfolio_git_blob": "48a803e160c5979e0ebd39674878d44468a2eb18",
+  "patched_portfolio_git_blob": "628235c5a95a121ae83d46fd315f66af5b382493",
+  "workflow": {
+    "id": 52388957523,
+    "terminal": "failure",
+    "cohorts_complete": 28,
+    "cohorts_total": 35,
+    "qualified": 0,
+    "remaining_unread": 7,
+    "reconstruction_stage_envelopes_ms_sum": 871222,
+    "attempt1_artifact": 18091606560,
+    "attempt1_goals_sha256": "6515cbbba4296088110d50fff0484d5cb6375013a5b862cdb7872a345127c836",
+    "attempt2_artifact": 18092588002,
+    "final_artifact": 18091609449,
+    "attempt2_final_zip_sha256": "0aea59dc100574085c42ff1e129bd5bcab14ef9a6ceb9c8a42bcb18755e0f180",
+    "attempt2_final_goals_sha256": "f8fe1d7e684c199b5e308519dbb522842297fdbf3844e806f6977e0f184e1849"
+  },
+  "failure_register": [
+    {
+      "defect": "partial reconstruction builds full display summaries and share-one worlds regardless of eligibility or actual share use",
+      "real_case": "failed V5 Goals run 52388957523, 28 candidate-only completed, 7 unread; 871222 ms summed reconstruction stage envelopes; no evidence that this alone caused failure",
+      "regression": "exact loop, exact activity sampler/evidence helpers and basis selection with controlled opening economics and gates on 28 actual trace cohort IDs; original 1/5, patched 5/5; full no-probe output exact; old vs new activities exact; selected missing evidence exact; held-out display tail intentionally omitted in probe",
+      "result": {
+        "controlled_draw_calls": [
+          2024,
+          1687
+        ],
+        "controlled_cold_misses": [
+          2024,
+          1687
+        ],
+        "controlled_spread_calls": [
+          6112,
+          0
+        ],
+        "controlled_evidence_calls": [
+          13834,
+          9802
+        ],
+        "controlled_restructure_calls": [
+          64,
+          0
+        ]
+      },
+      "status": "offline fixed, integration and independent reviewer pending",
+      "next": "supervisor integrate after G4-42 and G4-43, reconcile G2 native portfolio patches, verify full native typecheck and tests, actual stage timing and queue breakdown on approved workflow"
+    }
+  ],
+  "limits": [
+    "actual private opening inputs were not in captured traces; no observed production operation counts or speedup",
+    "pre-loop gate outputs and display-only restructuring dependency controlled",
+    "whole-native suite, independent challenge, deployed verification pending",
+    "no change to candidate thresholds or authorized execution; no new spend"
+  ],
+  "sha256": {
+    "goal4_native_probe_payload_handoff.patch": "f3c584af475ca0c71f0e3f9c956bab0fc5b658890a45471eff532413214f8369",
+    "goal4_native_probe_payload_replay.cjs": "3d21d7e161f3dc19de5afde826f1f35cedaa91cd0327e13f88085120371ab6c4",
+    "red.log": "04b6c4637e58efd6daffb13c02e5e693c07d1b11129aae222ecf10dffd312306",
+    "green.log": "079546c661a56f9f127efc97b13c75e421f05a46ece69268c88ba035e2dba0fa"
+  }
+}
