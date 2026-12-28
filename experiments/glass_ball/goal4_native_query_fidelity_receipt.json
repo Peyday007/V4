@@ -1,0 +1,484 @@
+{
+  "authority": "OFFLINE_NATIVE_QUERY_ROUTING_PROJECTION_OF_HISTORICAL_V4_SEARCH_RECEIPTS_NOT_NATIVE_SEARCH_RESULTS_OR_COMMERCIAL_QUALIFICATION",
+  "historical_run": 51680324762,
+  "artifact": 17808303066,
+  "source_commit": "51fa6e6de7d7a549682a134f4482ebc1146c253b",
+  "comparison": {
+    "red": {
+      "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+      "workerBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+      "transportBlob": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "duplicateInheritedLedgerSha256": "20088ba713157d585d630c5d81835df08226160ce90f686dd4a69b727d130e0d",
+      "historicalSourceRowsAreNotNativeOutcomes": true,
+      "pass": false,
+      "summary": {
+        "rows": 211,
+        "positiveRows": 42,
+        "emptyRows": 169,
+        "oldExact": 184,
+        "newExact": 184,
+        "oldQueries": 406,
+        "newQueries": 406,
+        "changed": 0,
+        "positiveExactGain": 0,
+        "emptyExactGain": 0,
+        "positiveLeadRefsRepresented": 0,
+        "lostExact": 0,
+        "fallbackChanged": 0,
+        "uncappedShortChanged": 0,
+        "positiveGain": [],
+        "emptyGain": []
+      },
+      "controls": [
+        {
+          "label": "blank/corrupt ignored",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "off-topic not admitted",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "short phrase unchanged",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "normalized duplicates",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "long model phrase reaches provider cap",
+          "pass": false,
+          "count": 2
+        },
+        {
+          "label": "two query maximum",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "quoted fallback stays bounded",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "fallback remains short",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "nonmatching long remains refused",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "model phrase exactly fallback then second long",
+          "pass": false,
+          "count": 2
+        },
+        {
+          "label": "two long model phrases still bounded with dedup",
+          "pass": false,
+          "count": 2
+        }
+      ]
+    },
+    "standalone": {
+      "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+      "workerBlob": "c18c3e67def54f1b06c4ce2c1e165ac9170da7fb",
+      "transportBlob": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "duplicateInheritedLedgerSha256": "20088ba713157d585d630c5d81835df08226160ce90f686dd4a69b727d130e0d",
+      "historicalSourceRowsAreNotNativeOutcomes": true,
+      "pass": true,
+      "summary": {
+        "rows": 211,
+        "positiveRows": 42,
+        "emptyRows": 169,
+        "oldExact": 184,
+        "newExact": 195,
+        "oldQueries": 406,
+        "newQueries": 406,
+        "changed": 11,
+        "positiveExactGain": 7,
+        "emptyExactGain": 4,
+        "positiveLeadRefsRepresented": 13,
+        "lostExact": 0,
+        "fallbackChanged": 0,
+        "uncappedShortChanged": 0,
+        "positiveGain": [
+          {
+            "id": "prepaid_event_access|service_unit_economics|0",
+            "questionSha256": "fda431578e2ec3c8ccf032647483c79cc13f4a651d6b8722ebc0b60439d13732",
+            "querySha256": "a196029ca9aa568c2dea4438d91086c256ea2e971c30080f3e001c1b0d0e756a",
+            "length": 170,
+            "oldWireSha256": "c1e40adff83cd905ef80bd4b7295728b0f80df9d2f2b00cca006f3012af0e8c8",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "independent_service_delivery|fulfillment_capacity|0",
+            "questionSha256": "f56ec3d4f38c83b813f5d934499ca47ca8919a40cc025b4d4c34762f078a7a72",
+            "querySha256": "3758cdc23471681cf9f6105a2c49d8f0a7c276b4ec24c09ad5d6c7051c4f8a49",
+            "length": 190,
+            "oldWireSha256": "d146eade1db795ee64f63589553304b20ddb0a81fa82bf9cb6bd4cf50e8218df",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "print_on_demand_merchandise|service_unit_economics|0",
+            "questionSha256": "8f3cf06b8593df5ff9bb1376e2734f631b6982a20039874f49302bd0c01cdbc6",
+            "querySha256": "1947dd84ff5f3387720896368ded2cc7c3ba923c9d64854b60cfbc7cf10c1e52",
+            "length": 146,
+            "oldWireSha256": "c8e10859b4f102f4218d282220a0566a61fe29d4af3be852f06dfb5077cdcfed",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "recurring_residential_cleaning|service_unit_economics|0",
+            "questionSha256": "f8283a67c898fd89b2f8143eba56c2e6dfe0630ceb3c8c4d00469cff07d74213",
+            "querySha256": "4d255f6bbbe694b67c62bfed0d3cc8ffb9b04d8b9aefbb13bc5476be5bd0a1e1",
+            "length": 163,
+            "oldWireSha256": "e3ae8c9ca418474e16516903370bd066c21a834ac1e8b8f6a68bac42e1ca87ec",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "wholesale_product_distribution|service_unit_economics|0",
+            "questionSha256": "c84678af93300dbf900396359023befe7e87c4c2535e8ea0f8977b8a5d9c43af",
+            "querySha256": "269ef298e182d3341ec8e10ba53b69091f44ec65d5922be001e8ed1e8f806181",
+            "length": 164,
+            "oldWireSha256": "c9ae11729f77c6f4c51bbc399a0f85a51e6768bdd1b65840974f266129c3511a",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "consignment_resale_intermediation|market_demand|0",
+            "questionSha256": "cd941178c15a39860880da222ff0e0146e41d4a29ef08b52400dfa4812328e5d",
+            "querySha256": "8bf0dd11033ca8b8fe04b80feae10a93fe2ffbb231d3c76e1df4e450adfdb28b",
+            "length": 176,
+            "oldWireSha256": "27fc4cd212bbf36567cc786f2f08d3434626c1d90ec6f28597d3d886d8bca6bb",
+            "leadRefs": 1,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "freight_brokerage|market_demand|0",
+            "questionSha256": "e0d067fa1b19891e394dd04e854730fb01d8d7f1f0a3981fdbd30a43c7c95ce2",
+            "querySha256": "8412de1499334727fe14b8cdf710b58c521a133878620f79962decd7ce99af60",
+            "length": 183,
+            "oldWireSha256": "e90e9754c4dac71aecb1bc04576d2f6f7de28c5bf4b8cb667bf3eb41f50bd648",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          }
+        ],
+        "emptyGain": [
+          {
+            "id": "owned_inventory_resale|service_unit_economics|0",
+            "questionSha256": "c246455dbe7b63e037925f9b6159ae3c14a1a3024fc4ccca6e287004551235ff",
+            "querySha256": "5005da1c652c2f653e0b0a5f3b23e178a8bee3b65c24eba72012242fd5dbc1d8",
+            "length": 159,
+            "oldWireSha256": "0901047ad1561b49d596498ec874c59b3cd96c92fbe85a085fe74b0ce10666f2",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "pet_care_booking|service_unit_economics|0",
+            "questionSha256": "a8a4fe0ac5e14c49ec6455e922cfb25f87544156a3aa239a4a56f18f7caf17cc",
+            "querySha256": "e6089e992d3a53060ea8abcccc91f26360ca4586474f86c2ddf9433cb3bbd225",
+            "length": 157,
+            "oldWireSha256": "b95e472c7dafdda097dfad3ad335def2cc09fcf70c0aafe829cf495e40c09c6d",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "recurring_storage_space_rental|service_unit_economics|0",
+            "questionSha256": "db4bd4e9d35af15d3ea918a53242ffc0f35608af88ec7044b72a6e6ee15c5e3e",
+            "querySha256": "20df79838c9a7b02eb81625eb0adb8ece41017c7ae7800c592cfe067bfc3f60c",
+            "length": 144,
+            "oldWireSha256": "ad7a078d14d6772f2f9f990d0249fc86222d767085ab229173299574afcb9708",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "venue_rental_coordination|service_unit_economics|0",
+            "questionSha256": "9d67261560b20a3cc49291c00db7593d08e6ce347909273f37ad0fcc91ad5781",
+            "querySha256": "7d8439ee7d38855bb5b5f2705d1c21a3f95a9adf972c66fed5e54139541bbae1",
+            "length": 128,
+            "oldWireSha256": "3dd02e17ad01457c59d135db344d684ad6cdb3706209b8db9c6d78fafa77ca11",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          }
+        ]
+      },
+      "controls": [
+        {
+          "label": "blank/corrupt ignored",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "off-topic not admitted",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "short phrase unchanged",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "normalized duplicates",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "long model phrase reaches provider cap",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "two query maximum",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "quoted fallback stays bounded",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "fallback remains short",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "nonmatching long remains refused",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "model phrase exactly fallback then second long",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "two long model phrases still bounded with dedup",
+          "pass": true,
+          "count": 2
+        }
+      ]
+    },
+    "combined": {
+      "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+      "workerBlob": "1145d0652a2e4104e4e6550a5206360c620879e6",
+      "transportBlob": "c07899b7e08d8c65000710f351ab808a9d1e3c5d",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "duplicateInheritedLedgerSha256": "20088ba713157d585d630c5d81835df08226160ce90f686dd4a69b727d130e0d",
+      "historicalSourceRowsAreNotNativeOutcomes": true,
+      "pass": true,
+      "summary": {
+        "rows": 211,
+        "positiveRows": 42,
+        "emptyRows": 169,
+        "oldExact": 184,
+        "newExact": 195,
+        "oldQueries": 406,
+        "newQueries": 406,
+        "changed": 11,
+        "positiveExactGain": 7,
+        "emptyExactGain": 4,
+        "positiveLeadRefsRepresented": 13,
+        "lostExact": 0,
+        "fallbackChanged": 0,
+        "uncappedShortChanged": 0,
+        "positiveGain": [
+          {
+            "id": "prepaid_event_access|service_unit_economics|0",
+            "questionSha256": "fda431578e2ec3c8ccf032647483c79cc13f4a651d6b8722ebc0b60439d13732",
+            "querySha256": "a196029ca9aa568c2dea4438d91086c256ea2e971c30080f3e001c1b0d0e756a",
+            "length": 170,
+            "oldWireSha256": "c1e40adff83cd905ef80bd4b7295728b0f80df9d2f2b00cca006f3012af0e8c8",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "independent_service_delivery|fulfillment_capacity|0",
+            "questionSha256": "f56ec3d4f38c83b813f5d934499ca47ca8919a40cc025b4d4c34762f078a7a72",
+            "querySha256": "3758cdc23471681cf9f6105a2c49d8f0a7c276b4ec24c09ad5d6c7051c4f8a49",
+            "length": 190,
+            "oldWireSha256": "d146eade1db795ee64f63589553304b20ddb0a81fa82bf9cb6bd4cf50e8218df",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "print_on_demand_merchandise|service_unit_economics|0",
+            "questionSha256": "8f3cf06b8593df5ff9bb1376e2734f631b6982a20039874f49302bd0c01cdbc6",
+            "querySha256": "1947dd84ff5f3387720896368ded2cc7c3ba923c9d64854b60cfbc7cf10c1e52",
+            "length": 146,
+            "oldWireSha256": "c8e10859b4f102f4218d282220a0566a61fe29d4af3be852f06dfb5077cdcfed",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "recurring_residential_cleaning|service_unit_economics|0",
+            "questionSha256": "f8283a67c898fd89b2f8143eba56c2e6dfe0630ceb3c8c4d00469cff07d74213",
+            "querySha256": "4d255f6bbbe694b67c62bfed0d3cc8ffb9b04d8b9aefbb13bc5476be5bd0a1e1",
+            "length": 163,
+            "oldWireSha256": "e3ae8c9ca418474e16516903370bd066c21a834ac1e8b8f6a68bac42e1ca87ec",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "wholesale_product_distribution|service_unit_economics|0",
+            "questionSha256": "c84678af93300dbf900396359023befe7e87c4c2535e8ea0f8977b8a5d9c43af",
+            "querySha256": "269ef298e182d3341ec8e10ba53b69091f44ec65d5922be001e8ed1e8f806181",
+            "length": 164,
+            "oldWireSha256": "c9ae11729f77c6f4c51bbc399a0f85a51e6768bdd1b65840974f266129c3511a",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "consignment_resale_intermediation|market_demand|0",
+            "questionSha256": "cd941178c15a39860880da222ff0e0146e41d4a29ef08b52400dfa4812328e5d",
+            "querySha256": "8bf0dd11033ca8b8fe04b80feae10a93fe2ffbb231d3c76e1df4e450adfdb28b",
+            "length": 176,
+            "oldWireSha256": "27fc4cd212bbf36567cc786f2f08d3434626c1d90ec6f28597d3d886d8bca6bb",
+            "leadRefs": 1,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "freight_brokerage|market_demand|0",
+            "questionSha256": "e0d067fa1b19891e394dd04e854730fb01d8d7f1f0a3981fdbd30a43c7c95ce2",
+            "querySha256": "8412de1499334727fe14b8cdf710b58c521a133878620f79962decd7ce99af60",
+            "length": 183,
+            "oldWireSha256": "e90e9754c4dac71aecb1bc04576d2f6f7de28c5bf4b8cb667bf3eb41f50bd648",
+            "leadRefs": 2,
+            "providerErrorCount": 0
+          }
+        ],
+        "emptyGain": [
+          {
+            "id": "owned_inventory_resale|service_unit_economics|0",
+            "questionSha256": "c246455dbe7b63e037925f9b6159ae3c14a1a3024fc4ccca6e287004551235ff",
+            "querySha256": "5005da1c652c2f653e0b0a5f3b23e178a8bee3b65c24eba72012242fd5dbc1d8",
+            "length": 159,
+            "oldWireSha256": "0901047ad1561b49d596498ec874c59b3cd96c92fbe85a085fe74b0ce10666f2",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "pet_care_booking|service_unit_economics|0",
+            "questionSha256": "a8a4fe0ac5e14c49ec6455e922cfb25f87544156a3aa239a4a56f18f7caf17cc",
+            "querySha256": "e6089e992d3a53060ea8abcccc91f26360ca4586474f86c2ddf9433cb3bbd225",
+            "length": 157,
+            "oldWireSha256": "b95e472c7dafdda097dfad3ad335def2cc09fcf70c0aafe829cf495e40c09c6d",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "recurring_storage_space_rental|service_unit_economics|0",
+            "questionSha256": "db4bd4e9d35af15d3ea918a53242ffc0f35608af88ec7044b72a6e6ee15c5e3e",
+            "querySha256": "20df79838c9a7b02eb81625eb0adb8ece41017c7ae7800c592cfe067bfc3f60c",
+            "length": 144,
+            "oldWireSha256": "ad7a078d14d6772f2f9f990d0249fc86222d767085ab229173299574afcb9708",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          },
+          {
+            "id": "venue_rental_coordination|service_unit_economics|0",
+            "questionSha256": "9d67261560b20a3cc49291c00db7593d08e6ce347909273f37ad0fcc91ad5781",
+            "querySha256": "7d8439ee7d38855bb5b5f2705d1c21a3f95a9adf972c66fed5e54139541bbae1",
+            "length": 128,
+            "oldWireSha256": "3dd02e17ad01457c59d135db344d684ad6cdb3706209b8db9c6d78fafa77ca11",
+            "leadRefs": 0,
+            "providerErrorCount": 0
+          }
+        ]
+      },
+      "controls": [
+        {
+          "label": "blank/corrupt ignored",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "off-topic not admitted",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "short phrase unchanged",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "normalized duplicates",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "long model phrase reaches provider cap",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "two query maximum",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "quoted fallback stays bounded",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "fallback remains short",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "nonmatching long remains refused",
+          "pass": true,
+          "count": 1
+        },
+        {
+          "label": "model phrase exactly fallback then second long",
+          "pass": true,
+          "count": 2
+        },
+        {
+          "label": "two long model phrases still bounded with dedup",
+          "pass": true,
+          "count": 2
+        }
+      ]
+    }
+  },
+  "historical_lead_refs_not_verified_sources": true,
+  "duplicate_inherited_ledger_is_not_heldout": true,
+  "provider_and_gate_calls_executed": 0,
+  "patch_apply_and_reverse_byte_parity": true,
+  "prior_money_replay_pass": true,
+  "test_output_sha256": {
+    "red.json": "cbcd8ddadf962fe27590508396f9ddf4415b667abe9048e0a7337d491d2a08e8",
+    "green.json": "d3442b3ee77fa92a504304de04ef5af100e10dbac20b252886f10a3319e4b270",
+    "combined.json": "715e412b5dd94307a230ff30a8ab2fb2da2b749aadb86fb982567bd39c0f584f",
+    "prior-money.json": "2804b5a033ce87b5c40d52aecd36f63ff82332edac9d6287ff5cee87214f0c41"
+  },
+  "artifact_sha256": {
+    "goal4_native_query_fidelity_handoff.patch": "d1e787d6a37afc35538ab84a031d8a3948334d74b054d3960382bdcefbdb4ace",
+    "goal4_native_query_fidelity_after_combined.patch": "9b20040333949466b56d6266a7386edefb91831aed46d5047f21570b5ce60495",
+    "goal4_native_query_fidelity_replay.cjs": "efd75301a3a6a82d5a7e28e79d24768846680d364a587956d3697d26126a585c"
+  },
+  "limitations": [
+    "Observed positive rows have historical unverified lead references, not necessarily usable source evidence. No search execution or shortened-query counterfactual results.",
+    "Native source query composition not captured in the historical V4 run; projection only.",
+    "Actual live yield, latency or cost improvement and independent review are not demonstrated.",
+    "Bounded fallback and existing subject filter unchanged; model phrases can now reach the current webSearch 240-character budget. Wikipedia branch still uses its own 200-character/12-word limits."
+  ]
+}

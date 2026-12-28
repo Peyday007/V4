@@ -1,0 +1,36 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -2051,8 +2051,9 @@
+   return out;
+ }
+ 
+-/** A web search reads at most this many characters of a query (`webSearch` cuts at 240). */
++/** Keep the fallback short; admitted model phrases may use the full webSearch wire budget. */
+ const SEARCH_QUERY_CHARS = 120;
++const MODEL_SEARCH_QUERY_CHARS = 240;
+ 
+ /**
+  * The searches a fragment runs: the model's own short phrases first, then the
+@@ -2068,8 +2069,8 @@
+  */
+ export function searchQueries(question: string, modelPhrases: unknown): string[] {
+   const out: string[] = [];
+-  const add = (one: string): void => {
+-    const q = one.replace(/\s+/g, ' ').trim().slice(0, SEARCH_QUERY_CHARS);
++  const add = (one: string, limit = SEARCH_QUERY_CHARS): void => {
++    const q = one.replace(/\s+/g, ' ').trim().slice(0, limit);
+     if (q.length >= 3 && !out.some((have) => have.toLowerCase() === q.toLowerCase())) out.push(q);
+   };
+   const subject = subjectTerms(question);
+@@ -2082,9 +2083,9 @@
+   // A subject quoted twice (a buyer named in the ask and again as a declared qualifier) is one subject, searched once.
+   const quoted = [...new Set([...question.matchAll(/["“]([^"”]{4,120})["”]/g)].map((m) => m[1]!))];
+   // As many searches as before (two): the model's best phrase, then the question's own subject.
+-  if (phrases[0]) add(phrases[0]);
++  if (phrases[0]) add(phrases[0], MODEL_SEARCH_QUERY_CHARS);
+   add(quoted.length > 0 ? quoted.slice(0, 2).join(' ') : (question.split(/(?<=[.?!])\s/)[0] ?? question));
+-  for (const one of phrases.slice(1)) add(one);
++  for (const one of phrases.slice(1)) add(one, MODEL_SEARCH_QUERY_CHARS);
+   return out.slice(0, 2);
+ }
+ 
