@@ -1,0 +1,102 @@
+--- a/server/repos/construction.ts
++++ b/server/repos/construction.ts
+@@ -230,6 +230,39 @@
+ }
+ 
+ /**
++ * Current project facts that could enter buyer construction, with just the source
++ * claim text used to reject wrong-unit/wrong-way prices. Keep the exact CURRENT
++ * anti-join, project scope and ordering of listProjectConstructionFacts. One
++ * statement rather than loading all facts and fetching full claim rows in batches.
++ * The caller still checks the live map node, root, currency, unit and lineage.
++ */
++export async function listProjectBuyerConstructionEvidence(
++  projectId: string,
++  filter: { keys: readonly FactKey[]; statuses: readonly FactStatus[]; priceKeys: readonly FactKey[]; unsegmentedKeys: readonly FactKey[] },
++): Promise<{ fact: RecordedFact; priceClaimText: string | null }[]> {
++  const marks = (items: readonly string[]) => items.map(() => '?').join(', ');
++  if (!filter.keys.length || !filter.statuses.length || !filter.priceKeys.length || !filter.unsegmentedKeys.length) throw new Error('buyer construction evidence filters must be nonempty');
++  const rows = await getDb().all<ConstructionFactRow & { price_claim_text: string | null }>(
++    `SELECT f.*, c.claim AS price_claim_text
++       FROM construction_facts f
++       LEFT JOIN research_claims c ON c.id = f.source_claim_id AND f.source_claim_id <> ''
++         AND f.fact_key IN (${marks(filter.priceKeys)})
++      WHERE f.workstream_id IS NULL AND f.project_id = ? AND ${CURRENT}
++        AND f.fact_key IN (${marks(filter.keys)}) AND f.status IN (${marks(filter.statuses)})
++        AND (SUBSTR(f.segment, 1, 4) = 'map_' OR
++             ((f.segment IS NULL OR f.segment = '') AND f.fact_key IN (${marks(filter.unsegmentedKeys)}) AND f.node_id IS NOT NULL))
++      ORDER BY f.created_at ASC, f.id ASC`,
++    [...filter.priceKeys, projectId, ...filter.keys, ...filter.statuses, ...filter.unsegmentedKeys],
++  );
++  const out: { fact: RecordedFact; priceClaimText: string | null }[] = [];
++  for (const row of rows) {
++    const fact = mapConstructionFact(row);
++    if (fact) out.push({ fact, priceClaimText: row.price_claim_text });
++  }
++  return out;
++}
++
++/**
+  * The same read under a name the industry kernel may import: its sources are
+  * checked for written-down industry names (tests/industryKernel.test.ts), and
+  * this module's own name is one of them.
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -42,7 +42,7 @@
+ import { breaksOperatingModel, operatingFit } from '../../domain/operatingModel.ts';
+ import { createHash } from 'node:crypto';
+ import { listNodes, listOtherProjectsLiveNodes } from '../../repos/industry.ts';
+-import { listOtherProjectsClaimFacts, listProjectConstructionFacts } from '../../repos/construction.ts';
++import { listOtherProjectsClaimFacts, listProjectBuyerConstructionEvidence } from '../../repos/construction.ts';
+ import { eligibleClaimIds } from '../../repos/sharedFindings.ts';
+ import type { FactKey, FactStatus } from '../../domain/construction.ts';
+ import { listOpportunities } from '../../repos/cashPortfolio.ts';
+@@ -1093,17 +1093,18 @@
+   // The buyer-type node a fact is about: its segment, or — for a take rate filed unsegmented — the node its round was about.
+   const nodeOf = (one: { key: FactKey; segment?: string | null; nodeId?: string | null }): string | null =>
+     one.segment?.startsWith('map_') ? one.segment.slice('map_'.length) : !one.segment && FACT_COMMISSION_KEYS.includes(one.key) ? (one.nodeId ?? null) : null;
+-  const facts = (await listProjectConstructionFacts(input.projectId)).filter((one) => FACT_EVIDENCE_STATUSES.includes(one.status) && nodeOf(one) !== null);
++  const facts = (await listProjectBuyerConstructionEvidence(input.projectId, {
++    keys: [...FACT_EVIDENCE_KEYS, ...FACT_COMMISSION_KEYS],
++    statuses: FACT_EVIDENCE_STATUSES,
++    priceKeys: FACT_PRICE_KEYS,
++    unsegmentedKeys: FACT_COMMISSION_KEYS,
++  })).filter(({ fact }) => FACT_EVIDENCE_STATUSES.includes(fact.status) && nodeOf(fact) !== null);
+   if (facts.length === 0) return out;
+   const all = await listNodes(input.projectId);
+   const byId = new Map(all.map((one) => [one.id, one]));
+   const usd = input.currency.toUpperCase() === 'USD';
+   const windowMonths = Math.max(1, input.daysLeft) / 30;
+-  // The source claims of the price facts, read once: whether each states its figure per participant (F4).
+-  const priceClaims = new Map(
+-    (await claimsByIds([...new Set(facts.filter((one) => FACT_PRICE_KEYS.includes(one.key) && one.sourceClaimId).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]),
+-  );
+-  for (const fact of facts) {
++  for (const { fact, priceClaimText } of facts) {
+     const node = byId.get(nodeOf(fact)!);
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+@@ -1134,11 +1135,11 @@
+     // A share above the whole is no share (the filer refuses one; a person's attestation is held to the same).
+     if ((kind === 'conversion' || kind === 'commission') && high > 1) continue;
+     // A rate per word or per hour is not what one purchase costs: read beside a plan's price it would widen one range across units.
+-    if (kind === 'priced' && statesMeasuredRate(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high)) continue;
++    if (kind === 'priced' && statesMeasuredRate(fact.sourceClaimId ? priceClaimText : undefined, low, high)) continue;
+     // A reward, grant, rebate or wage is not what anyone pays for a deliverable (audit 2026-11-23: GitHub's $10,000 bug-bounty reward was read as the price GitHub pays).
+-    if (kind === 'priced' && isNonPurchasePayment(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures)) continue;
++    if (kind === 'priced' && isNonPurchasePayment(fact.sourceClaimId ? (priceClaimText ?? fact.measures) : fact.measures)) continue;
+     // A fee the selling side pays, or a supplier's own input cost, runs the other way: it is never what this population pays (Task E, 2026-11-24).
+-    if (kind === 'priced' && wrongWayPrice(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures, node.name)) continue;
++    if (kind === 'priced' && wrongWayPrice(fact.sourceClaimId ? (priceClaimText ?? fact.measures) : fact.measures, node.name)) continue;
+     // What the figure is a price of, in its source's words: what these buyers are shown paying for (`paidForParts`).
+     if (kind === 'priced' && fact.measures?.trim()) out.paysFor.push({ payer: node.name, name: fact.measures, claimId: fact.sourceClaimId ?? null, ref: `fact:${fact.id}` });
+     out[kind].push({
+@@ -1150,7 +1151,7 @@
+       observedAt: fact.observedAt ?? null,
+       validUntil: fact.validUntil ?? null,
+       measures: `${fact.key}${kind === 'volume' ? ` over ${Math.round(windowMonths * 10) / 10} month(s)` : ''}: ${fact.measures.slice(0, 120)}`,
+-      ...(kind === 'priced' && statesParticipantShare(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
++      ...(kind === 'priced' && statesParticipantShare(fact.sourceClaimId ? priceClaimText : undefined, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
+     });
+   }
+   return out;

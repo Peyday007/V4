@@ -1,0 +1,62 @@
+{
+  "protocol": "goal2_native_held_evidence_v1",
+  "actualReceiptSha256": "7ff9531e97d5a5b916b880227c89fba3c251e5881fbdf7da59ddde3a531c97f4",
+  "actualStageMs": [
+    40769,
+    35656,
+    16280,
+    85625,
+    38073,
+    47232
+  ],
+  "actualAggregateMs": 263635,
+  "failingGoal": "wst_a5329340d2314da7b898",
+  "actualTimeoutSec": 360,
+  "fixtureMode": "controlled SQLite execution of actual repository SQL and exact consumer TS; live node IO and mapClaim projection controlled; no actual customer rows",
+  "outputs": {
+    "priced": 425,
+    "unitCost": 1,
+    "runCost": 1,
+    "volume": 1,
+    "conversion": 1,
+    "buyers": 1,
+    "commission": 2,
+    "paysFor": 425
+  },
+  "controls": [
+    "cross-project",
+    "private workstream",
+    "superseded",
+    "unobserved",
+    "case-sensitive prefix",
+    "wildcard",
+    "wrong node",
+    "retired node",
+    "excluded buyer",
+    "nonpurchase reward",
+    "measured unit",
+    "participant share",
+    "missing source",
+    "unsegmented commission",
+    "invalid share",
+    "currency",
+    "empty project"
+  ],
+  "baseline": {
+    "calls": 16,
+    "rows": 3672,
+    "bytes": 20615747,
+    "claimBatches": 9
+  },
+  "proposed": {
+    "calls": 7,
+    "rows": 1320,
+    "bytes": 746531,
+    "claimBatches": 0
+  },
+  "actualPostgresExecution": false,
+  "oldConstruct": "d1819a496629be7ee575ea090e9b593435b18ea3",
+  "newConstruct": "e21ebb86218e8513df6dcaf6f157b60881aa72e8",
+  "oldRepo": "f59bed205220e34d9169558764f716248d7e21cd",
+  "newRepo": "b089601aa59b8e7100bad899231fc7d0622944c6"
+}
