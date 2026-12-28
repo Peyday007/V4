@@ -1,0 +1,56 @@
+{
+  "artifact": 18038339193,
+  "attempt": 3,
+  "authority": "Actual terminal workflow artifact and exact source inspection. No commercial proof, permission, release or rerun. Supervisor owns native remediation.",
+  "exact_source_findings": [
+    "server/services/goals/plan.ts:2668-2676 sequential planAuthority for three actions, then readCapabilities for two adapters; planAuthority per-action scoped read, record:false",
+    "server/services/cash/authority.ts assessCommercialAuthority directly reads liveAuthority then judgeLive directly reads liveAuthority again plus emergency stop, held commitments and applicable approval; per-action semantics are separate",
+    "server/repos/cashAuthority.ts liveAuthority and heldCentsForProject are direct DB calls, not scoped read wrappers. Actual subread latency not measured; do not weaken guards or assume duplicate reads explain the entire interval."
+  ],
+  "job": 161633809230,
+  "last_usable_checked_failed": 2,
+  "last_usable_checked_ok": 10,
+  "last_usable_checkpoint_attempt": 2,
+  "last_usable_incomplete": 23,
+  "median_observed_ms": 41830,
+  "minimum_owner_next_action": "Exact current revision first: challenge read-only input snapshot reuse (scoped to a single plan read, never effect authorization); isolate per-subread time, compare same action verdicts, revocation, stop, expiries, approval and holds; no change to effect-path live judgment. Supervisor has already merged #2056 and owns new release 52271629387/PG 52271629400. No retry of old attempt or relaunch.",
+  "permission_stage_measurements": [
+    {
+      "candidate_only_ok": true,
+      "elapsed_plan_ms": 100842,
+      "goal_id": "wst_6ab1335417764e8c9286",
+      "permission_stage_ms": 11643
+    },
+    {
+      "candidate_only_ok": true,
+      "elapsed_plan_ms": 204782,
+      "goal_id": "wst_8338db0c964f47609b88",
+      "permission_stage_ms": 96637
+    },
+    {
+      "candidate_only_ok": true,
+      "elapsed_plan_ms": 194586,
+      "goal_id": "wst_844e0ac41fd5493f8550",
+      "permission_stage_ms": 28963
+    },
+    {
+      "candidate_only_ok": true,
+      "elapsed_plan_ms": 195757,
+      "goal_id": "wst_864429a38d434d188e26",
+      "permission_stage_ms": 41830
+    },
+    {
+      "candidate_only_ok": false,
+      "elapsed_plan_ms": 228135,
+      "goal_id": "wst_8a708836d5ab446cb878",
+      "permission_stage_ms": 82399
+    }
+  ],
+  "protocol": "goal2_native_attempt3_permissions_stage_handoff_v1",
+  "run": 52254791224,
+  "serving_revision": "51fa6e6de7d7a549682a134f4482ebc1146c253b",
+  "terminal": "27-minute SSH watchdog; no terminal GOALS_INTEGRITY_CHECKPOINT; four additional visible CANDIDATE_ONLY rows not durable settlement",
+  "text_sha256": "28b36e777bf9a9dbc9aab91ff9427963f7957ead4bb1e16178015c8b6746d7b5",
+  "total_observed_ms": 261472,
+  "zip_sha256": "0d164183ba7d4799a63471317acfde5ee9cc33a71e9fc8dffe5e5aa59e554d87"
+}
