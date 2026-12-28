@@ -1,0 +1,166 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -884,6 +884,19 @@
+   netCents: number;
+ }
+ 
++/** A date-only cash ledger cannot assert intra-day funding order. Reject malformed money or backwards settlement. */
++export function cashEntryProblem(e: CashEntryInput): string | null {
++  if (!Number.isSafeInteger(e.amountCents) || e.amountCents < 0) return 'needs a non-negative integer amount in minor units';
++  if (!Number.isSafeInteger(e.day) || e.day < 0) return 'needs a non-negative integer day';
++  if (e.settlesDay != null && (e.kind !== 'RECEIPT' || !Number.isSafeInteger(e.settlesDay) || e.settlesDay < e.day)) return 'has invalid settlement: only a receipt may have a bank day, no earlier than its collection day';
++  return null;
++}
++
++/** A receipt never funds a date before its collection, even while displaying an invalid revision. */
++function cashSettlementDay(e: CashEntryInput): number {
++  return Math.max(e.day, e.settlesDay ?? e.day);
++}
++
+ export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
+   const entries = [...r.cash].sort((a, b) => a.day - b.day);
+   let spent = 0, committed = 0, pre = 0, collected = 0, inWindow = 0, refunds = 0;
+@@ -900,27 +913,28 @@
+       if (r.proofDay === null || e.day <= r.proofDay) pre = Math.max(0, pre - amt);
+     } else if (e.kind === 'RECEIPT') {
+       collected += amt;
+-      if (terms.windowDays === null || e.day <= terms.windowDays) inWindow += amt;
++      if (terms.windowDays === null || cashSettlementDay(e) <= terms.windowDays) inWindow += amt;
+     } else if (e.kind === 'REFUND') {
+       refunds += amt;
+       inWindow -= amt;
+     }
+   }
+-  // Out-of-pocket by day: money spent so far minus receipts that have SETTLED by that day.
+-  const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' && e.settlesDay != null ? [e.settlesDay] : [])]))].sort((a, b) => a - b);
++  // Date-only ledger: check all day's obligations before bank receipts or owner funding on that same day.
++  // Without intra-day sequencing evidence, the day-end balance cannot establish intraday affordability.
++  const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' ? [cashSettlementDay(e)] : [])]))].sort((a, b) => a - b);
+   let maxExposure = 0, minCash = Number.POSITIVE_INFINITY, minDay: number | null = null;
+   const capital = terms.exposureCapCents ?? terms.totalSpendCapCents ?? 0;
+   const funded = entries.filter((e) => e.kind === 'FUNDING').reduce((s, e) => s + e.amountCents, 0);
+   for (const d of days) {
+     const out = entries.filter((e) => (e.kind === 'SPEND' || e.kind === 'FEE') && e.day <= d).reduce((s, e) => s + e.amountCents, 0)
+       + entries.filter((e) => e.kind === 'REFUND' && e.day <= d).reduce((s, e) => s + e.amountCents, 0);
+-    const settled = entries.filter((e) => e.kind === 'RECEIPT' && (e.settlesDay ?? e.day) <= d).reduce((s, e) => s + e.amountCents, 0);
++    const settled = entries.filter((e) => e.kind === 'RECEIPT' && cashSettlementDay(e) < d).reduce((s, e) => s + e.amountCents, 0);
+     // Committed but unspent money is exposure too: it is owed whether or not it has left yet.
+     const committedBy = Math.max(0, entries.filter((e) => e.kind === 'COMMIT' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - entries.filter((e) => e.kind === 'RELEASE' && e.day <= d).reduce((s, e) => s + e.amountCents, 0));
+     const exposure = out - settled + committedBy;
+     maxExposure = Math.max(maxExposure, exposure);
+-    // The owner's advance is available from the day it is made; it never counts as collected.
+-    const cash = capital + entries.filter((e) => e.kind === 'FUNDING' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - exposure;
++    // Same-day funding, like settlement, cannot establish prior availability; it never counts as collected.
++    const cash = capital + entries.filter((e) => e.kind === 'FUNDING' && e.day < d).reduce((s, e) => s + e.amountCents, 0) - exposure;
+     if (cash < minCash) { minCash = cash; minDay = d; }
+   }
+   return {
+@@ -1364,7 +1378,7 @@
+   }
+ 
+   // Money: every limit separately, commitments included, receipts never raising a limit.
+-  for (const e of r.cash) if (!Number.isFinite(e.amountCents) || e.amountCents < 0) add('STEP_FIELD_ABSENT', `cash entry "${e.label}" needs a non-negative amount`, `day ${e.day}`);
++  for (const e of r.cash) { const problem = cashEntryProblem(e); if (problem) add('STEP_FIELD_ABSENT', `cash entry "${e.label}" ${problem}`, `day ${e.day}`); }
+   const trace = cashTrace(r, t);
+   const spendAndCommitted = trace.totalSpentCents + trace.committedOpenCents;
+   if (t.totalSpendCapCents !== null && spendAndCommitted > t.totalSpendCapCents) {
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, cashEntryProblem, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -157,14 +157,17 @@
+   // Conservative Hall bound: each evidenced pool can supply the entire allocation,
+   // so disjoint assignment remains possible even if populations overlap completely.
+   if (legs.length > 1 && model.legs.some((x) => x.model.prospects == null || x.model.prospects < totalContacts)) gap('MISSING_EVIDENCE', 'multiple legs need an evidenced disjoint contact allocation or pools each large enough for the entire scheduled allocation');
++  if (r.cash.some((c) => cashEntryProblem(c))) { gap('MISSING_EVIDENCE', 'the submitted cash schedule contains invalid minor units or calendar dates'); return refuse(); }
+   const trace = cashTrace(r, t);
++  if (trace.minCashCents < 0) gap('OWNER_CONSTRAINT', 'the submitted cash schedule has an interim shortfall before dated funds are available');
++  if (r.cash.some((c) => c.kind === 'FUNDING')) gap('MISSING_EVIDENCE', 'an authored owner float is not verified available starting cash; this fixed-execution adapter cannot establish its funding source');
+   if (trace.totalSpentCents + trace.committedOpenCents > (t.totalSpendCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds total spending');
+   if (trace.preProofCents > (t.preProofSpendCapCents ?? Infinity) || (t.preProofSpendCapCents !== null && r.proofDay === null)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule does not satisfy the pre-proof limit');
+   if (trace.maxExposureCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds exposure');
+   if (fixedCents > (t.preProofSpendCapCents ?? Infinity) || fixedCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'fixed spending alone exceeds the pre-proof or exposure limit');
+   if (r.cash.some((c) => c.kind === 'REFUND' || c.kind === 'RELEASE' || c.kind === 'COMMIT')) gap('SOFTWARE_LIMITATION', 'refund schedules and staged commitments need a cashflow adapter; they are not silently omitted');
+-  const preBankVariable = sum(legs.map((l) => sum(r.cash.filter((c) => ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay && r.steps.some((s) => s.id === c.stepId && l.stepIds.includes(s.id) && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents))));
+-  if (fixedCents + preBankVariable > (t.preProofSpendCapCents ?? Infinity) || fixedCents + preBankVariable > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the combined before-bank reserves exceed pre-proof spending or exposure');
++  const preBankVariable = sum(legs.map((l) => sum(r.cash.filter((c) => ['SPEND', 'FEE'].includes(c.kind) && c.day <= l.settlesDay && r.steps.some((s) => s.id === c.stepId && l.stepIds.includes(s.id) && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents))));
++  if (fixedCents + preBankVariable > (t.preProofSpendCapCents ?? Infinity) || fixedCents + preBankVariable > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the combined reserves due before or on bank day exceed pre-proof spending or exposure');
+   if (gaps.length) return refuse();
+   const worlds = input.worlds ?? 2_000;
+   // Bonferroni allocation of the existing 5% parameter-tail standard, with no
+@@ -216,9 +219,9 @@
+     if (!b.fixedCosts || !integer(b.fixedCosts.costCents) || !integer(b.fixedCosts.maxContacts, 1) || !integer(b.fixedCosts.windowDays, 1) || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+     else if (b.fixedCosts.costCents > costs(l, false)) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: executionFixedCosts evidence states ${b.fixedCosts.costCents / 100}, more than the plan reserves for this contact volume and window`, [`${l.opportunityId}:executionFixedCosts`]);
+     if (!Number.isFinite(variableCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: delivery/collection reserve is unknown`);
+-    const beforeBank = r.cash.filter((c) => l.stepIds.includes(c.stepId ?? '') && ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay);
++    const beforeBank = r.cash.filter((c) => l.stepIds.includes(c.stepId ?? '') && ['SPEND', 'FEE'].includes(c.kind) && c.day <= l.settlesDay);
+     const reserve = fixedCents + sum(beforeBank.filter((c) => steps.some((s) => s.id === c.stepId && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents));
+-    if (reserve > (t.preProofSpendCapCents ?? Infinity) || reserve > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', `${l.opportunityId}: costs due before bank settlement exceed a limit without a supported cashflow arrangement`);
++    if (reserve > (t.preProofSpendCapCents ?? Infinity) || reserve > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', `${l.opportunityId}: costs due before or on bank settlement day exceed a limit without a supported cashflow arrangement`);
+     if (gaps.length !== before) continue;
+     const paid = fees!;
+     const planned: PlannedOpening = { ...one, fixedContactDays: l.lastContactDay - l.startDay + 1, stakeDeals: l.maxOrders };
+--- a/tests/revisionExecutionEvidence.test.ts
++++ b/tests/revisionExecutionEvidence.test.ts
+@@ -82,6 +82,16 @@
+       expect(result.gaps.join(' ')).toMatch(/operational evidence scope/);
+     }
+   });
++  it('does not treat same-bank-day cash as already available or an authored float as verified funding', () => {
++    const f = fixture();
++    f.contract.terms.exposureCapCents = 35_000;
++    const result = evaluate(f);
++    expect(result.financial.status).toBe('CANDIDATE_ONLY');
++    expect(result.gaps.join(' ')).toMatch(/shortfall|before or on bank day/);
++    const funded = fixture();
++    funded.r.cash.push({ day: 1, kind: 'FUNDING', label: 'unverified author float', amountCents: 10_000 });
++    expect(evaluate(funded).gaps.join(' ')).toMatch(/not verified available starting cash/);
++  });
+   it('does not silently drop contradictory arithmetic carried beside the execution schedule', () => {
+     const f = fixture();
+     f.r.members = [{ opportunityId: 'o', deals: 10, price: 1000, directCost: 20, capital: 0, contacts: 1 }];
+--- a/tests/sessionPlanningChecks.test.ts
++++ b/tests/sessionPlanningChecks.test.ts
+@@ -5,7 +5,7 @@
+  * And the grader reading the same records (bench/planningReliability/session.ts).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { cashTrace, checkRevision, conditionProblems, contractDigest, type BrainFacts, type GoalContract, type PlanRevisionInput } from '../server/domain/sessionPlanning.ts';
++import { cashTrace, cashEntryProblem, checkRevision, conditionProblems, contractDigest, type BrainFacts, type GoalContract, type PlanRevisionInput } from '../server/domain/sessionPlanning.ts';
+ import { observeSession } from '../bench/planningReliability/session.ts';
+ import { grade } from '../bench/planningReliability/grade.ts';
+ import { PUBLIC_CASES } from '../bench/planningReliability/cases.ts';
+@@ -101,6 +101,26 @@
+   });
+ });
+ 
++describe('date-only cash ledgers do not bank on same-day receipts', () => {
++  const bank = { day: 4, settlesDay: 14, kind: 'RECEIPT' as const, amountCents: 9000, label: 'controlled receipt' };
++  const supplier = { day: 14, kind: 'SPEND' as const, amountCents: 8000, label: 'supplier due', stepId: 'deliver' };
++  const caps = { ...terms, windowDays: 14, exposureCapCents: 6000 };
++  it('records the interim $20 shortfall even if the day-end balance is positive', () => {
++    const t = cashTrace({ cash: [bank, supplier], proofDay: 14 }, caps);
++    expect(t.maxExposureCents).toBe(8000);
++    expect(t.minCashCents).toBe(-2000);
++    expect(t.minCashDay).toBe(14);
++    expect(cashTrace({ cash: [supplier, bank], proofDay: 14 }, caps)).toEqual(t);
++    expect(cashTrace({ cash: [{ ...bank, settlesDay: 13 }, supplier], proofDay: 14 }, caps).minCashCents).toBeGreaterThanOrEqual(0);
++  });
++  it('uses the actual bank date for the target window, never an impossible earlier settlement', () => {
++    expect(cashTrace({ cash: [bank], proofDay: 14 }, { ...caps, windowDays: 10 }).collectedInWindowCents).toBe(0);
++    expect(cashEntryProblem({ ...bank, settlesDay: 3 })).not.toBeNull();
++    expect(cashEntryProblem({ ...supplier, amountCents: 0.1 })).not.toBeNull();
++    expect(cashEntryProblem(bank)).toBeNull();
++  });
++});
++
+ describe('owner hours and fulfilment responsibility', () => {
+   it('refuses forty owner delivery hours when the goal allows none a week (regression), and states the performer mismatch', () => {
+     const r = plan();
