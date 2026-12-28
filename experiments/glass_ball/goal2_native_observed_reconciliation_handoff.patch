@@ -1,0 +1,155 @@
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -610,17 +610,18 @@
+   /** The change the rebuild answers, and why that one. Null when no candidate depends on anything that can fail. */
+   rebuild: (Rebuild & { why: string }) | null;
+   /**
+-   * Observed money the goal holds that no opening's ledger rows name, major
+-   * units: counted toward the target, never credited to a plan. With
+-   * `collections.observed` it adds up to the cash the objective reads as held,
+-   * so the two readings agree about observed money for one goal.
++   * Signed reconciliation difference to the goal's held metric, major units.
++   * Includes rows outside the current pathways, unattributed money/costs and
++   * nonadditive commitment adjustments; it is not necessarily cash available.
++   * With `collections.observed` it adds to the goal's held metric.
+    */
+   unattributedObserved: number;
++  observedAttribution: 'OPENING_LEDGER_METRIC' | 'OPENING_LEDGER_UNAVAILABLE';
+ }
+ 
+ /** What one opening's own ledger rows show since the goal's target was set: observed money and whether a sale was executed. */
+ export interface OpeningLedger {
+-  /** The goal's own metric over this opening's rows, major units, never below zero. Observed, not modelled. */
++  /** The goal's own metric over this opening's rows, signed major units. A loss/refund is not zero. */
+   observed: number;
+   /** A buyer agreed, paid or settled on a row naming this opening: the attempt was carried out, not only researched. */
+   executed: boolean;
+@@ -640,7 +641,7 @@
+   const out = new Map<string, OpeningLedger>();
+   for (const [id, t] of totals) {
+     out.set(id, {
+-      observed: Math.max(0, achievedFrom(metric, t)) / 100,
++      observed: achievedFrom(metric, t) / 100,
+       executed: EXECUTED_KINDS.some((k) => (t[k] ?? 0) > 0),
+     });
+   }
+@@ -2826,6 +2827,41 @@
+   return { basis: 'ASSUMPTION_ONLY', legs, reach, outcome, assumptionReach, sentence };
+ }
+ 
++/**
++ * Plans are alternatives, and one strategy can reuse openings in another.
++ * Reconcile their observed metric from actual unique opening IDs, not model
++ * group maxima or sums of overlapping alternatives. Reconcile against the
++ * held target in cents so losses and nonadditive commitment adjustments stay
++ * visible. This does not turn an observed payment into a forecast or grant.
++ */
++export function reconcileObservedPlanSet(
++  set: PlanSet,
++  candidates: readonly PlanCandidate[],
++  ledger: ReadonlyMap<string, OpeningLedger> | null | undefined,
++  heldCents: number,
++): { plans: PlanSet['plans']; observed: number; unattributedObserved: number; observedAttribution: GoalPlanSet['observedAttribution'] } {
++  const byId = new Map(candidates.map((c) => [c.id, c]));
++  const pathways = new Set(candidates.filter((c) => c.source === 'PATHWAY').flatMap((c) => c.opportunityIds));
++  const counted = new Set<string>();
++  const cents = (ids: ReadonlySet<string>): number => {
++    let n = 0;
++    for (const id of ids) n += Math.round((ledger?.get(id)?.observed ?? 0) * 100);
++    return n;
++  };
++  const plans = set.plans.map((plan) => {
++    const ids = new Set(plan.members.flatMap((id) => byId.get(id)?.opportunityIds ?? []).filter((id) => pathways.has(id)));
++    for (const id of ids) counted.add(id);
++    return { ...plan, observedCollections: cents(ids) / 100 };
++  });
++  const observedCents = cents(counted);
++  return {
++    plans,
++    observed: observedCents / 100,
++    unattributedObserved: (heldCents - observedCents) / 100,
++    observedAttribution: ledger == null ? 'OPENING_LEDGER_UNAVAILABLE' : 'OPENING_LEDGER_METRIC',
++  };
++}
++
+ export function composeGoalReadings(input: {
+   objective: GoalObjective;
+   target: TargetReading;
+@@ -2936,8 +2972,9 @@
+     return candidateFromPathway(p, {
+       enforceableCommitments: committedTo([p.opportunityId]),
+       observedCollections: own?.observed ?? 0,
+-      // A sale a buyer agreed, paid or settled was carried out, so it was authorized; otherwise the pathway's own permissions decide.
+-      ...(own?.executed ? { attempts: { researched: true, authorized: true, executed: true } } : {}),
++      // An actual agreement/payment is evidence of execution, not authorization.
++      // Current authority is still the pathway's own state, including revocation.
++      ...(own?.executed ? { attempts: { researched: true, authorized: p.permissionsMissing.length === 0 && p.executable, executed: true } } : {}),
+     });
+   });
+   const byId = new Map(fromPathways.map((c) => [c.id, c]));
+@@ -2984,12 +3021,13 @@
+           : `the leading plan's own ${change.kind === 'CHANNEL_FAILED' ? 'channel' : 'supplier'} “${change.kind === 'CHANNEL_FAILED' ? change.channel : change.supplier}” is its single point of failure`,
+       }
+     : null;
+-  const unattributedObserved = Math.max(0, Math.round((held - set.collections.observed) * 100) / 100);
++  const observed = reconcileObservedPlanSet(set, candidates, input.ledger, target.achievedCents);
+   // One reading, one modelled figure: the plan the acceptance adopted, when it has a median (P5).
+   const adopted = input.acceptance?.candidate ?? null;
+-  const collections =
++  const modelledCollections =
+     adopted && adopted.settledP50 !== null ? { ...set.collections, modelledP50: adopted.settledP50, modelledOf: adopted.label.slice(0, 200) } : set.collections;
+-  return { timelines, objective: objectiveReading, planSet: { ...set, collections, rebuild, unattributedObserved } };
++  const collections = { ...modelledCollections, observed: observed.observed };
++  return { timelines, objective: objectiveReading, planSet: { ...set, plans: observed.plans, collections, rebuild, unattributedObserved: observed.unattributedObserved, observedAttribution: observed.observedAttribution } };
+ }
+ 
+ /** Compact readings stored on a persisted reading's forecast, so the production record shows them (GOAL-13-6, GOAL-18-4, GOAL-23). */
+@@ -3058,6 +3096,7 @@
+           attempts: s.attempts,
+           collections: s.collections,
+           unattributedObserved: s.unattributedObserved,
++          observedAttribution: s.observedAttribution,
+           confidence: s.confidence,
+           plans: s.plans.slice(0, 12).map((p) => ({ id: p.id, source: p.source, signature: p.signature, acceptance: p.acceptance, gaps: p.gaps.map((g) => g.field) })),
+           rebuild: s.rebuild ? { change: s.rebuild.change, why: s.rebuild.why, removed: s.rebuild.removed.length, reconstructed: s.rebuild.reconstructed.length, surviving: s.rebuild.surviving.length } : null,
+--- a/tests/program-ea512f54-goals-d1-p1-wiring.test.ts
++++ b/tests/program-ea512f54-goals-d1-p1-wiring.test.ts
+@@ -255,6 +255,14 @@
+     expect(l.get('cost')).toEqual({ observed: 0, executed: false });
+     // The same rows read under another metric count what that metric counts.
+     expect(openingLedgerFrom('COLLECTED_CASH', [{ opportunityId: 'paid', kind: 'CUSTOMER_PAYMENT', cents: 60_000 }]).get('paid')!.observed).toBe(600);
++    // Costs and refunds on loss-making openings are not silently floored.
++    expect(openingLedgerFrom('CONTRIBUTION', [
++      { opportunityId: 'loss', kind: 'CUSTOMER_PAYMENT', cents: 1_000 },
++      { opportunityId: 'loss', kind: 'COST', cents: 3_500 },
++    ]).get('loss')).toEqual({ observed: -25, executed: true });
++    expect(openingLedgerFrom('SETTLED_CASH', [
++      { opportunityId: 'refund', kind: 'REFUND', cents: 1_200 },
++    ]).get('refund')).toEqual({ observed: -12, executed: false });
+   });
+ 
+   it('a goal with a collected sale on an opening reports it observed and executed, apart from modelled money, on the production record', async () => {
+@@ -275,7 +283,7 @@
+     const plan = s.plans.find((p) => p.members.includes(sold.id));
+     expect(plan).toBeDefined();
+     expect(plan!.observedCollections).toBe(600);
+-    expect(plan!.attempts).toMatchObject({ authorized: true, executed: true });
++    expect(plan!.attempts.executed).toBe(true); // observed settlement is not proof of current authority
+     expect(s.attempts.executed).toBeGreaterThanOrEqual(1);
+     expect(s.collections.observed).toBe(600);
+     expect(s.unattributedObserved).toBe(200);
+@@ -290,5 +298,14 @@
+     expect(forecast.planSet.attempts.executed).toBeGreaterThanOrEqual(1);
+     expect(forecast.planSet.collections.observed).toBe(600);
+     expect(forecast.planSet.unattributedObserved).toBe(200);
++    expect(forecast.planSet.observedAttribution).toBe('OPENING_LEDGER_METRIC');
++    // A subsequent unassigned refund must reconcile as a negative residual,
++    // not create a second answer about how much cash this goal holds.
++    expect((await recordMoney({ projectId, kind: 'REFUND', amountCents: 25_000, currency: 'USD', recordedBy: 'PERSON', idempotencyKey: key(), verifiedReference: 're_f41u' })).ok).toBe(true);
++    const refunded = (await readGoalPlan({ goalId: id, evaluations: 1_000, persist: false }))!;
++    expect(refunded.target.achievedCents).toBe(55_000);
++    expect(refunded.planSet!.collections.observed).toBe(600);
++    expect(refunded.planSet!.unattributedObserved).toBe(-50);
++    expect(refunded.planSet!.collections.observed + refunded.planSet!.unattributedObserved).toBe(550);
+   });
+ });

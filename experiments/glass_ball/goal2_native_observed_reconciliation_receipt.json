@@ -1,0 +1,639 @@
+{
+  "actual": {
+    "actualRun": 52290442643,
+    "actualArtifact": 18050867334,
+    "actualWorkflowTextSha256": "ec43ddfad11ea293b5f82281175ee1374abc8822a92bbd46c2b0ae531db736c8",
+    "actualOutcome": "6 OK CANDIDATE_ONLY, 29 INCOMPLETE, no accepted plan proof",
+    "actualReconstructionMs": [
+      16429,
+      18841,
+      21791,
+      86585,
+      23097,
+      19217,
+      17354
+    ],
+    "sourceBlobs": {
+      "base": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+      "proposed": "a7356436c185b660dbc1ae2fc24c5fcae6b59ce3",
+      "target": "6441d48af3e3864c24ae52ebdff5256c210cf562",
+      "planSet": "1c6e5458712b3672920c667617dd48443a901d49",
+      "wiring": "82f68e0dae21aafdd37afe41dd07ded3686ceda0"
+    },
+    "controlled": [
+      {
+        "name": "legacy positive",
+        "before": {
+          "heldCents": 80000,
+          "observed": 600,
+          "residual": 200,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 80000,
+          "observed": 600,
+          "residual": 200,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          600,
+          200
+        ]
+      },
+      {
+        "name": "unassigned refund",
+        "before": {
+          "heldCents": 35000,
+          "observed": 600,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 35000,
+          "observed": 600,
+          "residual": -250,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          600,
+          -250
+        ]
+      },
+      {
+        "name": "loss remains signed",
+        "before": {
+          "heldCents": 70000,
+          "observed": 1000,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 1000,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 70000,
+          "observed": 700,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 1000,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": -300,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          700,
+          0
+        ]
+      },
+      {
+        "name": "overlapping strategy",
+        "before": {
+          "heldCents": 80000,
+          "observed": 1000,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a",
+                "strategy:ab"
+              ],
+              "observed": 800,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": 200,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 80000,
+          "observed": 800,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a",
+                "strategy:ab"
+              ],
+              "observed": 800,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": 200,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          800,
+          0
+        ]
+      },
+      {
+        "name": "distinct original rows on one shared customer grouping",
+        "before": {
+          "heldCents": 80000,
+          "observed": 600,
+          "residual": 200,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a",
+                "b"
+              ],
+              "observed": 600,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 80000,
+          "observed": 800,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a",
+                "b"
+              ],
+              "observed": 800,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          800,
+          0
+        ]
+      },
+      {
+        "name": "nonadditive commitment reconciliation",
+        "before": {
+          "heldCents": 100000,
+          "observed": 500,
+          "residual": 500,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 500,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 100000,
+          "observed": 500,
+          "residual": 500,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 500,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            },
+            {
+              "id": "b",
+              "members": [
+                "b"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          500,
+          500
+        ]
+      },
+      {
+        "name": "unavailable ledger",
+        "before": {
+          "heldCents": 60000,
+          "observed": 0,
+          "residual": 600,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 60000,
+          "observed": 0,
+          "residual": 600,
+          "basis": "OPENING_LEDGER_UNAVAILABLE",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          0,
+          600
+        ]
+      },
+      {
+        "name": "ledger row no current pathway",
+        "before": {
+          "heldCents": 40000,
+          "observed": 0,
+          "residual": 400,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 40000,
+          "observed": 0,
+          "residual": 400,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          0,
+          400
+        ]
+      },
+      {
+        "name": "current authority remains granted",
+        "before": {
+          "heldCents": 0,
+          "observed": 0,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 0,
+          "observed": 0,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "revoked but prior payment",
+        "before": {
+          "heldCents": 60000,
+          "observed": 600,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": true,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 60000,
+          "observed": 600,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 600,
+              "authorized": false,
+              "executed": true,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          600,
+          0
+        ]
+      },
+      {
+        "name": "unsold current permission",
+        "before": {
+          "heldCents": 0,
+          "observed": 0,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": true,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": 0,
+          "observed": 0,
+          "residual": 0,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": true,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "negative total exact cents",
+        "before": {
+          "heldCents": -503,
+          "observed": 0,
+          "residual": 0,
+          "basis": null,
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": 0,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "after": {
+          "heldCents": -503,
+          "observed": -2.01,
+          "residual": -3.02,
+          "basis": "OPENING_LEDGER_METRIC",
+          "plans": [
+            {
+              "id": "a",
+              "members": [
+                "a"
+              ],
+              "observed": -2.01,
+              "authorized": false,
+              "executed": false,
+              "acceptance": "PROVISIONAL"
+            }
+          ],
+          "modelled": 1000
+        },
+        "want": [
+          -2.01,
+          -3.02
+        ]
+      }
+    ]
+  },
+  "redExit": 1,
+  "greenExit": 0,
+  "redFirstFailure": "unassigned refund: actual [600,0] instead of [600,-250]",
+  "patchApplyAndReverseCheck": true,
+  "syntaxCompile": true,
+  "nativeDatabaseTestExecuted": false,
+  "controlledCases": 12,
+  "actualLedgerRowsAvailable": false,
+  "independentReview": false
+}
