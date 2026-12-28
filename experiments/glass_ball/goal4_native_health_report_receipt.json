@@ -1,0 +1,45 @@
+{
+  "schema": "goal4-native-health-report-replay/v1",
+  "run": 52294841528,
+  "job": 161727026711,
+  "conclusion": "cancelled",
+  "logSha256": "ba2f9d38b8354b8ce118c0385d95ba1575c260fbe89cddbd328ad542ca601a09",
+  "actual": {
+    "jobStart": "2026-12-28T12:27:25Z",
+    "jobEnd": "2026-12-28T14:27:49Z",
+    "firstGoal": "2026-12-28T12:35:51.1932201Z",
+    "lastGoal": "2026-12-28T14:24:54.2058302Z",
+    "spanSeconds": 6543.012,
+    "uniqueGoals": 35,
+    "speedMarkers": 35,
+    "fullFooter": false,
+    "goalOpeningsFooter": false,
+    "artifact": null,
+    "firstGlobalJobTotal": 803,
+    "lastGlobalJobTotal": 912,
+    "priorGlobalJobTotal": 976,
+    "verification": {
+      "arrived": 98,
+      "finished": 64,
+      "succeeded": 44,
+      "failed": 20,
+      "net": 34,
+      "retriesRescued": 5,
+      "ineffective": 20
+    }
+  },
+  "base": {
+    "production": "d93c1cbdf0f8649915fb66b6c950153152699046",
+    "workflow": "0ad7e862f422c9043146a9b2670cb090194c7685",
+    "report": "3687ea38024208b66d7a57e7a7cb96794898cfc4"
+  },
+  "proposed": {
+    "workflow": "40ad5abca5e23de80175bf6f312aa402b96d619d",
+    "report": "fc1c418276f2cfa37fcc3cdab1e3e6da077a5b2c",
+    "runnerTimeoutSeconds": 720,
+    "killGraceSeconds": 30
+  },
+  "control": "Real observed goal IDs; controlled SQLite readings, stubbed heavyweight plan read, offline shell stubs; no genuine goal verdict asserted.",
+  "results": "Captured run 52294841528 job 161727026711: 35 distinct goal headers, 35 speed markers, cancelled; no full footer; observed span 6543.012 sec; sha256 ba2f9d38b8354b8ce118c0385d95ba1575c260fbe89cddbd328ad542ca601a09\nPASS: native baseline 35 recompute calls; scheduled health 0, 1 metadata read, 35 goal IDs retained; manual parity; missing, latest-tie, excluded, empty and DB-fail controls\nPASS: exact workflow shell health success; old serving marker, partial output, nonzero command with marker, timeout all red; explicit manual report remains full\n",
+  "limits": "No deployment or post-patch native latency, GPU savings, quality or qualification proof. Timeout bounds runner wait, does not prove remote orphan cleanup. Shared issue owner must review and ship both compatible files together; manual full report remains existing."
+}
