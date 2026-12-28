@@ -1,0 +1,31 @@
+{
+  "authority": "PROPOSED EXACT DELTA ADDENDUM ONLY; no release, market proof, or execution authority",
+  "changes_to_prior_assembled_delta": {
+    "plan_integration.py": {
+      "kind": "production_source",
+      "new_blob": "bbf9c34a13cf2e7331c167a4cf7496a3095f89e8",
+      "prior_assembled_blob": "a83dc9e9403b902556448e54305bf8278f59c020"
+    },
+    "test_historical_dossier_address.py": {
+      "kind": "regression_test",
+      "new_blob": "095e84aea0f68dfabc1f0e17360ffbed3a469620",
+      "prior_assembled_blob": null
+    }
+  },
+  "external_real_test_inputs": {
+    "C8_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "preserve_all_unlisted_paths": true,
+  "prior_addendum_sha256": "4762c6b320f0ce442783942c2f75ab79274dcc91812f1da398bff4de60bfe7da",
+  "prior_goal2_head": "bfe3860096dfdcd7e725aff9b2ae6af7244bd9a2",
+  "prior_minimal_source_data_pins_sha256": "1ae228df6c6169559d189099d07506c08448d3eaa870568a4be239caa5cbcbb7",
+  "prior_release_delta_pins_sha256": "c141ace866f5193b3deb14d79f692cb87533e9918b2b4e94ea211e07b5e26418",
+  "prior_runner_sha256": "ad34d8e789255970ff44615c170002fd32e4616738f25a6a666c0a78358cf63a",
+  "protocol": "gb1_exact_release_delta_addendum_v1",
+  "total_minimal_source_data_files": 227,
+  "total_release_paths": 144
+}

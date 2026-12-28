@@ -1935,6 +1935,47 @@ def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,ret
     return result
 
 
+def retained_dossier_address(name, reference, dossiers):
+    """Disambiguate exact historical bytes from challenge and packet addresses.
+
+    The caller is already on the non-current-packet path. This is a
+    read-only diagnosis within the named candidate's retained ledger history,
+    not a recomputed verdict, proof of a packet or a new research decision.
+    In particular challenge fingerprints can recur across different verdicts.
+    """
+    out={'address':reference,'authority':'RETAINED_REFERENCE_CONTEXT_ONLY_NOT_A_CURRENT_PACKET',
+         'candidate_packet_authenticated':False,'execution_authorized':False,
+         'matched_dossier':None}
+    try:
+        if not isinstance(dossiers,list) or any(not isinstance(d,dict) for d in dossiers):
+            raise ValueError('Invalid retained dossier list')
+        refs=[(i,d,fingerprint(d)) for i,d in enumerate(dossiers)]
+        exact=[(i,d,digest) for i,d,digest in refs if digest==reference]
+        challenge=[d for d in dossiers if d.get('challenge_fingerprint')==reference]
+        out['matching_dossier_rows']=len(exact)
+        out['matching_challenge_rows']=len(challenge)
+        if len(exact)>1 or (exact and challenge):
+            return dict(out,status='AMBIGUOUS_RETAINED_DOSSIER_ADDRESS')
+        if not exact:
+            return dict(out,status='RETAINED_CHALLENGE_DIGEST_ONLY' if challenge else
+                        'UNRESOLVED_NONCURRENT_PACKET_OR_DOSSIER_ADDRESS')
+        i,d,digest=exact[0]
+        embedded=d.get('candidate')
+        # Some legacy ledgers omit this nested identity. Never resolve an
+        # explicitly contradictory one, even at an exact byte address.
+        if embedded is not None and (embedded.get('name') if isinstance(embedded,dict) else embedded)!=name:
+            return dict(out,status='RETAINED_DOSSIER_SCOPE_CONFLICT')
+        latest=dossiers[-1]
+        return dict(out,status='EXACT_RETAINED_DOSSIER_DIGEST_NOT_PACKET',
+                    matched_dossier={'dossier_sha256':digest,'ledger_position':i,
+                        'recorded_version':d.get('version'),'recorded_verdict':d.get('verdict'),
+                        'recorded_reason':d.get('reason'),'recorded_finished_at':d.get('finished_at'),
+                        'is_latest_record':i==len(dossiers)-1,
+                        'recorded_label_differs_from_latest':d.get('verdict')!=latest.get('verdict')})
+    except (ValueError,TypeError,AttributeError,OverflowError,RecursionError,UnicodeError):
+        return dict(out,status='RETAINED_REFERENCE_CONTEXT_UNAVAILABLE')
+
+
 def current_candidate_hold(binding, state, by_name, ledger_sha256):
     """Explain an explicit non-current binding without creating a review packet.
  
@@ -1945,15 +1986,20 @@ def current_candidate_hold(binding, state, by_name, ledger_sha256):
     out={'candidate':name,'referenced_packet_fingerprint':binding['packet_fingerprint'],
          'ledger_sha256':ledger_sha256,'authority':'RECORDED_RESEARCH_CONTEXT_ONLY',
          'candidate_qualification_authenticated':False,'execution_authorized':False}
+    book=state.get('investigations',{})
+    # Diagnose the supplied address separately from the latest recorded
+    # dossier. The current packet and existing G1 recheck policy still own
+    # the next action, even when the old reference cannot be resolved.
+    dossiers=book.get('dossiers',{}).get(name,[])
+    if name in book.get('candidates',{}) and dossiers:
+        out['recorded_reference']=retained_dossier_address(name,binding['packet_fingerprint'],dossiers)
     packet=by_name.get(name)
     if packet is not None:
         return dict(out,status='STALE_PACKET_REFERENCE',current_packet_fingerprint=packet['fingerprint'],
                     next_action='Authenticate review of the current packet and rebuild the binding; do not reuse old approval or terms.')
-    book=state.get('investigations',{})
     if name not in book.get('candidates',{}):
         return dict(out,status='CANDIDATE_NOT_IN_LEDGER',
                     next_action='Identify the exact retained candidate before requesting construction.')
-    dossiers=book.get('dossiers',{}).get(name,[])
     if not dossiers:
         return dict(out,status='CURRENT_CANDIDATE_NOT_INVESTIGATED',
                     next_action='Await G1 investigation and current review-ready evidence for this candidate.')

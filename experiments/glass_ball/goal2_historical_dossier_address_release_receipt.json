@@ -1,0 +1,67 @@
+{
+  "scope": "Goal 2 isolated offline; actual native dossiers with controlled incomplete addresses, not commercial proof",
+  "parent": "bfe3860096dfdcd7e725aff9b2ae6af7244bd9a2",
+  "g1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "cases_sha256": "5f7971e2aa6a52307ab2ec7422002b33ce9dcb549f5935ec7490fd7dc2105bab",
+  "red": {
+    "methods": 2,
+    "errors": 4,
+    "seconds": 2.939,
+    "sha256": "f74f08e7720a5b3b0c51a6ee9b36d84d11b5e745c36f605f0e1ade0d104f143a"
+  },
+  "focused": {
+    "tests": 17,
+    "passed": 17,
+    "seconds": 19.888,
+    "sha256": "24afdcb8fe4abcc037e17da7820a0223fc37b7c74a5a82184dba502433d1a74c"
+  },
+  "full": {
+    "tests": 1063,
+    "passed": 1063,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "seconds": 165.352,
+    "sha256": "8d762ab91083d5d8c34301a85e7ace588974ff3ba35180e9bb88e0f1f683e97d",
+    "env": {
+      "GOAL2_REAL_LEDGER": "D9",
+      "GOAL2_LATEST_NATIVE_LEDGER": "native 4b89",
+      "GOAL2_WORK_ARCHIVE": "E2"
+    }
+  },
+  "compile": "PASS",
+  "direct_controlled_checks": "3/3 scope conflict, exact/challenge collision, malformed history",
+  "projection": {
+    "release_paths": 144,
+    "source_data_files": 227,
+    "addendum_sha256": "05aed7d8f5ee23f7d1aaed5b88f34e28a83be238ab59cb1af77b2b1eaefa9939",
+    "runner_sha256": "864842801d9ca19f8167cfd280542cd6becf59a83b7ede51439ab0592aea51de",
+    "log_sha256": "be0de290428a46771f9f596296cb9084200a0eb747dde700cef467ce567154a4",
+    "actual_negative_pairs": [
+      {
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99",
+        "exact_prior_equal": true
+      },
+      {
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e",
+        "exact_prior_equal": true
+      },
+      {
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0",
+        "exact_prior_equal": true
+      }
+    ]
+  },
+  "authority": {
+    "qualified_count": 0,
+    "selected_plan": null,
+    "review_packets": 0,
+    "execution_authorized": false,
+    "release": false,
+    "independent_review": false,
+    "spend": 0
+  }
+}

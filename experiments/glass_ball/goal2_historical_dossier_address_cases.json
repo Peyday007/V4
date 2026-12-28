@@ -1,0 +1,72 @@
+{
+  "challenge_groups": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "challenge_fingerprint": "b44b916853f2ea4a1d3cce82ddc0acca80468d438c57b3b2d20ff77d611e9391",
+      "matching_dossiers": [
+        {
+          "dossier_sha256": "f4c76f5d1f1e41e5472e6505a7ebba3c8704aa8b49b2361a1948ea06facd67a6",
+          "recorded_verdict": "OPEN"
+        },
+        {
+          "dossier_sha256": "27c3b8027fe0e66085dd7790e854689e6b1e5ff22f7dae95ad7dc6cfcfe67209",
+          "recorded_verdict": "PARKED"
+        },
+        {
+          "dossier_sha256": "d818f0a07d5d1251aa7f62755b67a243e0b7ed4c7dd7dd9d1c25a7d6c974f602",
+          "recorded_verdict": "PARKED"
+        },
+        {
+          "dossier_sha256": "155a8907ef81a489071338234e63d1c1f18f5fadf21077e08b1e202288d115d4",
+          "recorded_verdict": "PARKED"
+        }
+      ]
+    }
+  ],
+  "control": "Actual immutable recorded dossier bytes, controlled incomplete address projections, NOT prior approved GB1 proposals or independently qualified candidates",
+  "full_local_manifest_sha256": "09ae129a86f391b309b07700a8de06eaf81da6b265c6cd9ce77326237cc03941",
+  "full_replay": "test_historical_dossier_address.py::HistoricalDossierAddress.test_actual_historical_dossier_and_challenge_addresses, exact native ledger",
+  "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+  "rows": [
+    {
+      "candidate": "window_replacement",
+      "dossier_sha256": "4ad68a0b16e201289a35007ba1658d4123ffbf38873ee3f90de0959219e4a7a3",
+      "latest_dossier_sha256": "d3c6473e51c89ce207a5499cccbf99c82142ced9c5613084f0e7b6a09dae5e00",
+      "latest_recorded_verdict": "OPEN",
+      "ledger_position": 0,
+      "recorded_finished_at": "2026-12-24T20:57:09.200225+00:00",
+      "recorded_reason": "An ordinary job loses money at published figures (-564.91) and at the challenger's (-1117.37).",
+      "recorded_verdict": "ABANDONED",
+      "recorded_version": "investigation-v7"
+    },
+    {
+      "candidate": "window_replacement",
+      "dossier_sha256": "d3c6473e51c89ce207a5499cccbf99c82142ced9c5613084f0e7b6a09dae5e00",
+      "latest_dossier_sha256": "d3c6473e51c89ce207a5499cccbf99c82142ced9c5613084f0e7b6a09dae5e00",
+      "latest_recorded_verdict": "OPEN",
+      "ledger_position": 1,
+      "recorded_finished_at": "2026-12-25T20:01:48.282165+00:00",
+      "recorded_reason": "unknown: revenue; assumed, not found: permit_cost, disposal_cost, equipment_cost, ancillary_material_cost; not evidenced: demand, acquisition; the challenger's figures give -1209.74",
+      "recorded_verdict": "OPEN",
+      "recorded_version": "investigation-v8"
+    }
+  ],
+  "summary": {
+    "challenge_groups_with_divergent_recorded_labels": 30,
+    "distinct_candidate_challenge_groups": 111,
+    "dossier_challenge_rows": 161,
+    "exact_dossier_count": 433,
+    "historical_verdict_to_current": {
+      "ABANDONED -> ABANDONED": 7,
+      "ABANDONED -> OPEN": 7,
+      "ABANDONED -> PARKED": 2,
+      "OPEN -> ABANDONED": 63,
+      "OPEN -> OPEN": 106,
+      "OPEN -> PARKED": 58,
+      "PARKED -> ABANDONED": 22,
+      "PARKED -> OPEN": 29,
+      "PARKED -> PARKED": 26,
+      "WORTH_A_CHECK -> OPEN": 3
+    }
+  }
+}
