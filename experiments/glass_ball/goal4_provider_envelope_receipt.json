@@ -1,0 +1,1381 @@
+{
+  "schema": "goal4-provider-envelope-paired-v1",
+  "parent": "c8b208cc7fa276cb682e302bd9f4e6c45d15e63a",
+  "goal1Head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "scope": "62 actual filing questions and 11 actual singleton web NO_SOURCE_RESULTS questions; original HTTP bytes unavailable. Controlled malformed-first/structurally-valid-second; four real historical filing URL metadata rows projected into SEC envelope. No actual source retrieval/qualification/timing effect asserted.",
+  "ledgerSHA256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+  "baseline": {
+    "cases": [
+      {
+        "calls": 1,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "2d44381cfea5415624703802772ffee52633a3eb2636e03f2134cf374d1b0ce5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a644286094ac886198331fefe5223b9688520ffc0dd98e7579447d184ed53502",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "specialized_industrial_component_sourcing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "450aa846810200656faaffcf84afc69a5b53f48998603d790c210babae1ab92c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "specialized_industrial_component_sourcing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "9b3a0e3db42e1994da85ef64a1ec4ace92cc599672a8bf8bcccebdcfe7c228ed",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "consignment_risk_transfer",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0470dfc9c2f8dc24cd8aef47ea95bb5bb801faa3107d09cebd83f1e594dc0905",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "underutilized_specialized_equipment_sharing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a99549d36057d8e0756abd8e318dd9e8233f47131456f669b492a2d63cd32933",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "osha_10_hour_training_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "726a9a6d7fe90277173f8a9ca5f1a2949fbfa31c3bf04ce49f34bc03d846f3a9",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "business_license_renewal_assistance",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "046b25fb46b92eff1b9bdf264dcee9067f15adb834d37c2d0f95850ef4511748",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "commercial_hvac_filter_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c00bd8141343b084a3effe0c57fccdbef72a7b4ee22717bab829026caf28956d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "restaurant_hood_cleaning_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "02a574cbf948bcdb3321d134962fe4787bbf0660d68810799e7dedabdf1fac1e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "fire_alarm_inspection_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "5ec55830f00c42f97c4f98652c8e4dc697c32914a0150fe581a4528372d64b94",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "elevator_annual_inspection",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0c542203a5190193ce17d9268754e03d303ca36ad5b76eab04ed865769db8e37",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "956861c6f54ab74c7fa22dd3e0fa543b6546443aafcb2cfdbdec6a9e5831e260",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "05158ca5052e498c6a9b72c9683f04278417a1de8108122b5bd1ffd7e7063aa1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "childcare_background_check_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0943ec803a28838004cfcd5dc784f21e6ef18d09d8f7e3b48704d809cd0ce2d1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "childcare_background_check_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f1ac4327d8fabe1f4b035a6c829911e36c96d1639cac39105886936b95eb5fcf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "septic_system_inspection_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f47ac110bedc8c1ec894a0e1d051b302bd31d3f0e6bedaf90ebe9bf9c87c60e1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "sprinkler_system_flow_test",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "65ec0ea43614cb035fe644feb129f78b2d1d8649457a03ae030a8542fa027646",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "grease_trap_quarterly_cleaning",
+        "historicLeadCount": 3,
+        "indexCalls": 0,
+        "queryHash": "4bf65ae44850f36a76ca9f8d9092e390a6ac8a5c80de8dbff24aec91c8c59d9b",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "boiler_annual_safety_inspection",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "8da331cae5fbab90aa7948711b3e087e0ff79e978fb541929a553fcee4e88e5d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "pest_control_quarterly_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcb805f3ff876b659c035b8af879e9e22b7e29fc83ec9f4d2b376ca6d1a9be2d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "pest_control_quarterly_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dd4ade4c62100b53d626017957cc1ebb15a17ac64ca791e79509f292a7d488c8",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "emergency_generator_monthly_test",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "64a4270980ef5b609bfb5b6a13d9b8906d6892f8b4aa6781232082e10af4d670",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "facade_inspection_compliance",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "7746ae140cbdedf52cbea7e2036f1c559c643f836e5bd17c4e6a4b90743e2a8a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "septic_tank_pumping_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4cfd88d9aee97db6fa904f1b8dfbdec24c751b1a232dcf65bcc66cc8875c7f4c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "septic_tank_pumping_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "546e23f756a4c5ed69fc4d62efd2932f141265eb7938d4e66b5068cfde2ada39",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "backflow_device_testing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3a72e83cae3fa218b57dc5418551d2c5afcd64b0c1cb0bdc53585fe238a6273a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "backflow_device_testing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cd101962f787937827d148242ff1dd0e56b34862c76f79fc21f3e9370b30b39d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "fire_extinguisher_inspection_refill",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcde9e200238cd7781ae66143ef1c026a0f690f84266b59402728694a7bd46cc",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "refrigerant_leak_detection_recovery",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "51171137f0d8c480e6089073ae8aa5dea524887e68d556ea03163cb059c6cba9",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "mold_remediation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "d45979625c6e64f441ec39955a04b0e79a6a2080a012ffbdfee8af0f6e03bb74",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "mold_remediation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cfb113c3b25f95587a79bcfe0b6bc86fc8c9f0ea1fb90123aeb919c3d1e42923",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "ac_freon_recharge",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "1798bfdfa4c398d13db17b09031817c50b544a0e2e23a183f3450da16965b133",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "ac_freon_recharge",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "27e147f8300b978a77204f9f16cfa1185c59c503693b5128311b299e30aca520",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "security_camera_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4bb9db356c46a66ca2e2c9db4d0446ef81b7115931c79badc0c0333843e8eda3",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4f8dada52dd12b00a018fd48cddb6290042d19f07a87b031d908aafb3f49ac29",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c2d56c3e7bf944c0b0775b22fca61705fe3de6cd5b87373cc80ba2b650d8fbd5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 1,
+        "indexCalls": 0,
+        "queryHash": "59a6ff8d5b52245251c605d59102363bdc2ab6d9be066741ef0951a800f8cbba",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3c019cff2cf47e3b5a782c5ec76bd053abc1881e789b9a95765f1f8a8a823234",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "b9e4a54135ea22025f396a808fcf142df0b46e10e3d90d923fa87269cf890bec",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f072fb2b8510ebeb580c89be670dc35b260d2de285e2b6c8e3fa9b1c2483702e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "window_seal_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f4d5b0b25698afd856fd85af7fff371f30fe3e793ea8f6f66693bd5c6e51814c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "security_gate_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4ecea32e86d99d5c8c3d6b1ff474ec502c7d173379d637ca9fae3842c8e7cfe3",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "dog_poop_removal",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "27f97c97218e0943b97943880db9c90da7aab1d4a1e9802750d8ffc2417175e2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "sprinkler_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3916479c3bc31943b77d90f5dc8a4edcbcf01ea033c00d1183d51a0533f2ceb2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "sprinkler_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "caee8cb85be158826674859d72485eddbac2291f4f15bc6e41f48cdcc32edf04",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cff9daaaa7b1c3b3baaf7bb4ef92086420a88e617731d79c1aeb672844945f3d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "16563297eab972f15645eaa3f5f772030f2949d776398c1b426b654153df3526",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "thermostat_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "2a197a4772533f7c86ef351a3840b02578abfd1840dc70adf72e5a5659d47af4",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "smoke_detector_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0211dcc5861235a8f3c85f630034f7d62a37d5aa8c1157087d365f8076dd20c2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "garage_heater_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "89fb588b0e4401fdb6cb9f62f3e49e1986870906da6651bcef449a537be9dd29",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "cabinet_hardware_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a850215236e31282273c54a886d9d39fcf8a8c151b8dc907b9674db278d21c18",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "screen_door_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4b0ba1d64f2245a75fa65eb29a4ac30f3c632e5d8eaf17d0c1e07b68881fbc0d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "leafguard_gutter_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c98efbddc91529ffaea8fbf79c090f5254ea603470a0f5132444778f34a28f6a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "leafguard_gutter_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcbc9686a9e02f365ae5d16ad4bc3cf4b6e68ea7e179fa5c8f43738fb6043466",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "carpet_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "d7baf7db26ca53c94bc41bc30e77b63e23acfdce2b39d087ec1c1cbdc7f98b9c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "furniture_restoration",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "5e4b89cdf667173c7463d07a18d2a83695a2d0e259678e6cd50d260b4563d480",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "certified_skill_transfer_platform",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "42b39188313873b70276ffb217e68b24b001dac69632e73ce873ecef410428f6",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "82ba50a9135d80d2c6555f28d12f882f9c3f1e0beb9c75ee31b6f03a69648646",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "solar_panel_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c0e5c5f7f42906fcc89cd6eba7bf422fb5c686c000f33e3d4a1b8d56f49ea6cf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "drywell_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f03055cfb0acf48e94dd064426c563765c83c9bc8c22fb1270bb784a3150e3b7",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "ac_coil_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0ca90d8ed7c3345dd37c32ddb07c2dbd172a087c27befca04080cbf4f5410afd",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "c9a3686432fa61470dcd88f504fb7b9394ff013834a8f368f6183f7a65fcdb09",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "dog_poop_removal",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "8f07553cf690c209f3c08c08c42b1a17a5f698af260c413eb7fff1a856153b98",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "7a5528319c72ac67b5621a59a59cd546d45c8c303413ee4cdae2488734216095",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "smoke_detector_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "561798613010b2acb0a32e55565042697bd30b2435d646c6ae9fdf5bb184fe2e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "cabinet_hardware_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "04d29dc46766ea6dc03e63391939dd34cb14382ac7159af6d5fe761ff96e9ccf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "garbage_disposal_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "dca3f39c521b2d0f3f33f497a856186a8a3b1b0046386ea655c0bdb68f8f8f16",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "home_energy_audit",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "22adfe2946562605605a9e62f94d557383b0bc2e1ce1cf22b8d9339f6618b739",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "garage_floor_coating",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "de8dbdd96d603d3d71ab82339e11beaaf635a9f688b389168c08714f2076afc7",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "solar_panel_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "1015fc529e3dc50fdc14f149e17c24419c181a38941f9c46e17e17cd288cff44",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "downspout_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "57785f1910d6af7dbe205265e1d4cb079b8b1d0e9f3c9bcd653b8666d07c048c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 1,
+        "candidate": "downspout_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "79ecc681550c85b603dc6c2e3e269beb4a3e5e9de8b3076420f437b14b2026c5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      }
+    ],
+    "filingCalls": 62,
+    "filingComplete": 62,
+    "filingQueries": 62,
+    "filingRecoveredURLs": 0,
+    "historicFilingURLs": 4,
+    "webCalls": 11,
+    "webComplete": 11,
+    "webQueries": 11
+  },
+  "proposed": {
+    "cases": [
+      {
+        "calls": 2,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "2d44381cfea5415624703802772ffee52633a3eb2636e03f2134cf374d1b0ce5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a644286094ac886198331fefe5223b9688520ffc0dd98e7579447d184ed53502",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "specialized_industrial_component_sourcing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "450aa846810200656faaffcf84afc69a5b53f48998603d790c210babae1ab92c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "specialized_industrial_component_sourcing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "9b3a0e3db42e1994da85ef64a1ec4ace92cc599672a8bf8bcccebdcfe7c228ed",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "consignment_risk_transfer",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0470dfc9c2f8dc24cd8aef47ea95bb5bb801faa3107d09cebd83f1e594dc0905",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "underutilized_specialized_equipment_sharing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a99549d36057d8e0756abd8e318dd9e8233f47131456f669b492a2d63cd32933",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "osha_10_hour_training_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "726a9a6d7fe90277173f8a9ca5f1a2949fbfa31c3bf04ce49f34bc03d846f3a9",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "business_license_renewal_assistance",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "046b25fb46b92eff1b9bdf264dcee9067f15adb834d37c2d0f95850ef4511748",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "commercial_hvac_filter_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c00bd8141343b084a3effe0c57fccdbef72a7b4ee22717bab829026caf28956d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "restaurant_hood_cleaning_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "02a574cbf948bcdb3321d134962fe4787bbf0660d68810799e7dedabdf1fac1e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "fire_alarm_inspection_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "5ec55830f00c42f97c4f98652c8e4dc697c32914a0150fe581a4528372d64b94",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "elevator_annual_inspection",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0c542203a5190193ce17d9268754e03d303ca36ad5b76eab04ed865769db8e37",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "956861c6f54ab74c7fa22dd3e0fa543b6546443aafcb2cfdbdec6a9e5831e260",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "05158ca5052e498c6a9b72c9683f04278417a1de8108122b5bd1ffd7e7063aa1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "childcare_background_check_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0943ec803a28838004cfcd5dc784f21e6ef18d09d8f7e3b48704d809cd0ce2d1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "childcare_background_check_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f1ac4327d8fabe1f4b035a6c829911e36c96d1639cac39105886936b95eb5fcf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "septic_system_inspection_coordination",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f47ac110bedc8c1ec894a0e1d051b302bd31d3f0e6bedaf90ebe9bf9c87c60e1",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "sprinkler_system_flow_test",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "65ec0ea43614cb035fe644feb129f78b2d1d8649457a03ae030a8542fa027646",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "grease_trap_quarterly_cleaning",
+        "historicLeadCount": 3,
+        "indexCalls": 0,
+        "queryHash": "4bf65ae44850f36a76ca9f8d9092e390a6ac8a5c80de8dbff24aec91c8c59d9b",
+        "status": "COMPLETE",
+        "returnedURLHashes": [
+          "85bdcdadac60722a6d26c5fccc6fb0631e484b8379c6c31d4dd9308b31702ca9",
+          "e8118ed94f49537f359fdd311bff14ee83faef4f5a36e14a071fdd949b863008",
+          "9ebb825c792009ffbe68a6b6e035d876880580b26e720a62faa597e1f528ffd1"
+        ]
+      },
+      {
+        "calls": 2,
+        "candidate": "boiler_annual_safety_inspection",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "8da331cae5fbab90aa7948711b3e087e0ff79e978fb541929a553fcee4e88e5d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "pest_control_quarterly_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcb805f3ff876b659c035b8af879e9e22b7e29fc83ec9f4d2b376ca6d1a9be2d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "pest_control_quarterly_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dd4ade4c62100b53d626017957cc1ebb15a17ac64ca791e79509f292a7d488c8",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "emergency_generator_monthly_test",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "64a4270980ef5b609bfb5b6a13d9b8906d6892f8b4aa6781232082e10af4d670",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "facade_inspection_compliance",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "7746ae140cbdedf52cbea7e2036f1c559c643f836e5bd17c4e6a4b90743e2a8a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "septic_tank_pumping_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4cfd88d9aee97db6fa904f1b8dfbdec24c751b1a232dcf65bcc66cc8875c7f4c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "septic_tank_pumping_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "546e23f756a4c5ed69fc4d62efd2932f141265eb7938d4e66b5068cfde2ada39",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "backflow_device_testing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3a72e83cae3fa218b57dc5418551d2c5afcd64b0c1cb0bdc53585fe238a6273a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "backflow_device_testing",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cd101962f787937827d148242ff1dd0e56b34862c76f79fc21f3e9370b30b39d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "fire_extinguisher_inspection_refill",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcde9e200238cd7781ae66143ef1c026a0f690f84266b59402728694a7bd46cc",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "refrigerant_leak_detection_recovery",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "51171137f0d8c480e6089073ae8aa5dea524887e68d556ea03163cb059c6cba9",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "mold_remediation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "d45979625c6e64f441ec39955a04b0e79a6a2080a012ffbdfee8af0f6e03bb74",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "mold_remediation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cfb113c3b25f95587a79bcfe0b6bc86fc8c9f0ea1fb90123aeb919c3d1e42923",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "ac_freon_recharge",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "1798bfdfa4c398d13db17b09031817c50b544a0e2e23a183f3450da16965b133",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "ac_freon_recharge",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "27e147f8300b978a77204f9f16cfa1185c59c503693b5128311b299e30aca520",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "security_camera_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4bb9db356c46a66ca2e2c9db4d0446ef81b7115931c79badc0c0333843e8eda3",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4f8dada52dd12b00a018fd48cddb6290042d19f07a87b031d908aafb3f49ac29",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c2d56c3e7bf944c0b0775b22fca61705fe3de6cd5b87373cc80ba2b650d8fbd5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 1,
+        "indexCalls": 0,
+        "queryHash": "59a6ff8d5b52245251c605d59102363bdc2ab6d9be066741ef0951a800f8cbba",
+        "status": "COMPLETE",
+        "returnedURLHashes": [
+          "dd3c58799a0a1becda11713d1c24c40a6c3c2e7f49705167d60293b5dec9e147"
+        ]
+      },
+      {
+        "calls": 2,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3c019cff2cf47e3b5a782c5ec76bd053abc1881e789b9a95765f1f8a8a823234",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "b9e4a54135ea22025f396a808fcf142df0b46e10e3d90d923fa87269cf890bec",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "apartment_painting",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f072fb2b8510ebeb580c89be670dc35b260d2de285e2b6c8e3fa9b1c2483702e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "window_seal_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f4d5b0b25698afd856fd85af7fff371f30fe3e793ea8f6f66693bd5c6e51814c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "security_gate_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4ecea32e86d99d5c8c3d6b1ff474ec502c7d173379d637ca9fae3842c8e7cfe3",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "dog_poop_removal",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "27f97c97218e0943b97943880db9c90da7aab1d4a1e9802750d8ffc2417175e2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "sprinkler_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "3916479c3bc31943b77d90f5dc8a4edcbcf01ea033c00d1183d51a0533f2ceb2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "sprinkler_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "caee8cb85be158826674859d72485eddbac2291f4f15bc6e41f48cdcc32edf04",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "cff9daaaa7b1c3b3baaf7bb4ef92086420a88e617731d79c1aeb672844945f3d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "16563297eab972f15645eaa3f5f772030f2949d776398c1b426b654153df3526",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "thermostat_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "2a197a4772533f7c86ef351a3840b02578abfd1840dc70adf72e5a5659d47af4",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "smoke_detector_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0211dcc5861235a8f3c85f630034f7d62a37d5aa8c1157087d365f8076dd20c2",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "garage_heater_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "89fb588b0e4401fdb6cb9f62f3e49e1986870906da6651bcef449a537be9dd29",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "cabinet_hardware_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "a850215236e31282273c54a886d9d39fcf8a8c151b8dc907b9674db278d21c18",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "screen_door_install",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "4b0ba1d64f2245a75fa65eb29a4ac30f3c632e5d8eaf17d0c1e07b68881fbc0d",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "leafguard_gutter_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c98efbddc91529ffaea8fbf79c090f5254ea603470a0f5132444778f34a28f6a",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "leafguard_gutter_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "dcbc9686a9e02f365ae5d16ad4bc3cf4b6e68ea7e179fa5c8f43738fb6043466",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "carpet_repair",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "d7baf7db26ca53c94bc41bc30e77b63e23acfdce2b39d087ec1c1cbdc7f98b9c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "furniture_restoration",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "5e4b89cdf667173c7463d07a18d2a83695a2d0e259678e6cd50d260b4563d480",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "certified_skill_transfer_platform",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "42b39188313873b70276ffb217e68b24b001dac69632e73ce873ecef410428f6",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "82ba50a9135d80d2c6555f28d12f882f9c3f1e0beb9c75ee31b6f03a69648646",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "solar_panel_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "c0e5c5f7f42906fcc89cd6eba7bf422fb5c686c000f33e3d4a1b8d56f49ea6cf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "drywell_installation",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "f03055cfb0acf48e94dd064426c563765c83c9bc8c22fb1270bb784a3150e3b7",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "ac_coil_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 0,
+        "queryHash": "0ca90d8ed7c3345dd37c32ddb07c2dbd172a087c27befca04080cbf4f5410afd",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "lawn_dethatching",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "c9a3686432fa61470dcd88f504fb7b9394ff013834a8f368f6183f7a65fcdb09",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "dog_poop_removal",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "8f07553cf690c209f3c08c08c42b1a17a5f698af260c413eb7fff1a856153b98",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "dog_walking_service",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "7a5528319c72ac67b5621a59a59cd546d45c8c303413ee4cdae2488734216095",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "smoke_detector_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "561798613010b2acb0a32e55565042697bd30b2435d646c6ae9fdf5bb184fe2e",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "cabinet_hardware_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "04d29dc46766ea6dc03e63391939dd34cb14382ac7159af6d5fe761ff96e9ccf",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "garbage_disposal_install",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "dca3f39c521b2d0f3f33f497a856186a8a3b1b0046386ea655c0bdb68f8f8f16",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "home_energy_audit",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "22adfe2946562605605a9e62f94d557383b0bc2e1ce1cf22b8d9339f6618b739",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "garage_floor_coating",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "de8dbdd96d603d3d71ab82339e11beaaf635a9f688b389168c08714f2076afc7",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "solar_panel_cleaning",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "1015fc529e3dc50fdc14f149e17c24419c181a38941f9c46e17e17cd288cff44",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "downspout_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "57785f1910d6af7dbe205265e1d4cb079b8b1d0e9f3c9bcd653b8666d07c048c",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      },
+      {
+        "calls": 2,
+        "candidate": "downspout_replacement",
+        "historicLeadCount": 0,
+        "indexCalls": 1,
+        "queryHash": "79ecc681550c85b603dc6c2e3e269beb4a3e5e9de8b3076420f437b14b2026c5",
+        "status": "COMPLETE",
+        "returnedURLHashes": []
+      }
+    ],
+    "filingCalls": 124,
+    "filingComplete": 62,
+    "filingQueries": 62,
+    "filingRecoveredURLs": 4,
+    "historicFilingURLs": 4,
+    "webCalls": 22,
+    "webComplete": 11,
+    "webQueries": 11
+  },
+  "blobs": {
+    "market_sources.py": {
+      "base": "0fc19200d4446cddd1d87d879836395be1345c62",
+      "proposed": "f4e7aeef9aa8fdba6560a54748ca1fdc34323064",
+      "g1-base/experiments/glass_ball": "f185b7edb383386479900c004cd94e7d0052b162",
+      "g1-proposed/experiments/glass_ball": "214e7ca4793cb77943f1eae31a5a9c485eb0ed20"
+    },
+    "public_discovery.py": {
+      "base": "6e8deea6b359d34910f4c54534a42ba75d18fb1b",
+      "proposed": "b4fc5f4f18c22ed86fbb528a25ac97a4e2fc27be",
+      "g1-base/experiments/glass_ball": "6e8deea6b359d34910f4c54534a42ba75d18fb1b",
+      "g1-proposed/experiments/glass_ball": "b4fc5f4f18c22ed86fbb528a25ac97a4e2fc27be"
+    }
+  },
+  "checks": {
+    "greenControls": "malformed/missing list, error/challenge, timed-out and failed-shard empty, valid empty no retry, retain partial real URL rows under persistent failure and successful repair, mixed malformed siblings, direct discovery provider_errors and existing alternate phrase repair; no admission change",
+    "goal1Projection": "exact prior G4-38 combined projection plus incremental G4-39; identical replay stdout",
+    "priorRegression": "G4-38 211 queries and G4-34 11 queries/8 controls passed; temporary harness stub supplied new exception type; no model calls",
+    "compile": "PASS"
+  },
+  "sha256": {
+    "red.log": "ca3b1b4f251694f685319755865d06472117bc15da874621dfab8261c933ace4",
+    "green.log": "d1f20fecabe3c144f4cd1dc9e8282de69488ab0405ebeb3a410a3996d5475fd4",
+    "g1.log": "d1f20fecabe3c144f4cd1dc9e8282de69488ab0405ebeb3a410a3996d5475fd4",
+    "previous_record.log": "2176b44b023fa632a8e0fbaadda5bd836123ef9a1a6e47b62f5c9b9ea037a867",
+    "previous_web.log": "8c0021067e4c93f0f3a4932ff5558e4e9352455ef2f8406c400895a777817c24",
+    "goal4_provider_envelope_replay.py": "720fd15b90c35670eff517ea4642233f7919108fe2c5faee770b5f45372b59d5",
+    "goal4_provider_envelope_handoff.patch": "a960bcbcbe04b2ab8bc5c37abc9f79861f4e4fd6097a5dad81b99f229c020084",
+    "goal4_provider_envelope_after_g4_38_goal1.patch": "bab720a954a9281666a1fbc85e286f76c3e2bc78bd73e837a22af3972b5c37c3"
+  }
+}

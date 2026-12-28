@@ -219,7 +219,7 @@ def answers(phrase, row):
 def web_search(phrase, fetch=web.fetch, limit=8):
     raw = fetch('https://www.bing.com/search?' + urlencode({'q': phrase, 'cc': 'US', 'setlang': 'en'}) + '&format=rss')
     rows = []
-    for item in ET.fromstring(raw).findall('.//item'):
+    for item in web.rss_document(raw).findall('.//item'):
         url = item.findtext('link', '')
         if web.public_url(url) and not web.reference_trivia(url) and 'wikipedia.org' not in url and 'yelp.com' not in url:
             rows.append({'kind': 'web', 'url': url, 'title': item.findtext('title', '')[:140], 'snippet': (item.findtext('description') or '')[:300]})
@@ -237,7 +237,12 @@ def filings(phrase, fetch=web.fetch, limit=5):
             if exc.code != 500 or attempt == 2:
                 raise
             time.sleep(1.5)
-    return [dict(r, kind='filing', snippet=f'annual report or registration containing {query}') for r in web.parse_filings(raw)[:limit]]
+    def leads(rows):
+        return [dict(r, kind='filing', snippet=f'annual report or registration containing {query}') for r in rows[:limit]]
+    try:
+        return leads(web.parse_filings(raw))
+    except web.IncompleteSearchResponse as exc:
+        raise web.IncompleteSearchResponse(str(exc), leads(exc.leads)) from exc
 
 
 def post_json(url, body, timeout=30):
@@ -466,8 +471,15 @@ class Sources:
                     got = job()
                     if not isinstance(got, list):
                         raise ValueError('source adapter did not return a list')
-                    hits[name] = got
+                    retained = hits.get(name, [])
+                    hits[name] = retained + [r for r in got if r not in retained]
                     status[name] = 'RETURNED'
+                except web.IncompleteSearchResponse as exc:
+                    retained = hits.get(name, [])
+                    hits[name] = retained + [r for r in exc.leads if r not in retained]
+                    status[name] = 'FAILED'
+                    with self.lock:
+                        self.errors.append({'kind':key[0],'phrase':phrase,'provider':name,'error':str(exc)[:200]})
                 except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
                     status[name] = 'FAILED'
                     with self.lock:
