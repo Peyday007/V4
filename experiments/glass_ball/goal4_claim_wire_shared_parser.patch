@@ -1,0 +1,233 @@
+--- a/server/mcp/researchTools.ts
++++ b/server/mcp/researchTools.ts
+@@ -1426,6 +1426,118 @@
+   };
+ }
+ 
++/** Context-free wire parsing, shared by the tool and the local worker.
++ * No lease, source, lane, evidence, idempotency or acceptance decision lives
++ * here. The server still parses and checks every actual submission.
++ */
++export function parseClaimSubmission(args: Record<string, unknown>) {
++  const rows = objectArray(args, 'claims', MAX_CLAIMS_PER_SUBMISSION);
++  /*
++   * The schema says `additionalProperties: false`, and a client is free not to
++   * honour it. Production, 2026-10-31: a worker sent its source under a field
++   * name the contract does not define, every claim was stored with no URL, and
++   * the submission could not be redone — one per work item. An unknown field is
++   * refused here, before anything is stored, naming the field, so the worker
++   * resends with the right name instead of filing claims nobody can source.
++   */
++  const declared = claimFieldNames();
++  rows.forEach((row, index) => {
++    const unknown = Object.keys(row).filter((key) => !declared.has(key));
++    if (unknown.length > 0) {
++      throw invalidInput(
++        `claims[${index}] carries field(s) this tool does not define: ${unknown.join(', ')}. ` +
++          'Nothing was stored. Use the declared names (the source goes in source_url) and send again.',
++      );
++    }
++  });
++  const claims = rows.map((row, index) => {
++    const where = `claims[${index}]`;
++    return {
++      claim: str(row, 'claim', where, MAX_CLAIM_CHARS),
++      claimType: oneOf(row, 'claim_type', where, CLAIM_TYPES, 'SOURCED_FACT'),
++      primarySource: bool(row, 'primary_source', where, false),
++      searchedRepositories: strList(row, 'searched_repositories', where),
++      sourceUrl: maybeStr(row, 'source_url', where, 2048),
++      sourceTitle: maybeStr(row, 'source_title', where, MAX_LIST_ITEM_CHARS),
++      sourcePublisher: maybeStr(row, 'source_publisher', where, MAX_LIST_ITEM_CHARS),
++      sourceDate: maybeStr(row, 'source_date', where, 64),
++      evidenceExcerpt: maybeStr(row, 'evidence_excerpt', where, MAX_EXCERPT_CHARS),
++      evidenceLocator: maybeStr(row, 'evidence_locator', where, MAX_LIST_ITEM_CHARS),
++      retrievedAt: maybeStr(row, 'retrieved_at', where, 64),
++      confidence: confidence(row, where),
++      evidenceLane: maybeStr(row, 'evidence_lane', where, MAX_LIST_ITEM_CHARS),
++      /*
++       * The kind of opening this claim establishes, if it establishes one.
++       *
++       * Validated exactly against the closed set, because this is the column
++       * that decides whether an accepted claim becomes a piece of somebody's
++       * portfolio. Absent means descriptive evidence, which is what most
++       * claims are and is not a deficiency.
++       */
++      opportunitySignal: optionalSignal(row, where),
++      // The way this claim is about, named identically on every claim about it (`routeEvidence.ts`).
++      route: routeName(row['route']),
++      /*
++       * And how it says money would be made from that opening, where the
++       * source says something the method table would not have produced.
++       *
++       * §20's *are there paths I could not see before*, as a declaration
++       * rather than as prose: Brain enumerates the shapes of transaction it
++       * knows, and a worker that read a source may name one it did not.
++       */
++      monetizationMethod: optionalMethod(row, optionalSignal(row, where), where),
++      closesOn: optionalClosesOn(row, optionalSignal(row, where), where),
++      ...optionalMeasurement(row, where),
++      /*
++       * And what it establishes about how the industry is put together.
++       *
++       * A different question about the same claim, and a claim can answer
++       * both: a subcontracting notice is an opening *and* a fulfilment
++       * source. One column each rather than one shared column, so neither
++       * answer can overwrite the other.
++       */
++      ...structuralOf(row, where),
++      /*
++       * And what it establishes about who or what produces the work.
++       *
++       * The third axis, and independent of the other two for the same
++       * reason they are independent of each other: that same subcontracting
++       * notice is an opening, a fulfilment source *and* a sourcing channel,
++       * and a shared column would make one of the three overwrite the rest.
++       */
++      ...laborOf(row, where),
++
++      /*
++       * And what it establishes about what building a machine takes.
++       *
++       * A third question about the same claim, and a claim can answer all
++       * three: a trade report on excavator shipments is a demand signal
++       * about a machine category *and* a fact about an industry. One column
++       * each rather than one shared column, so no answer overwrites another.
++       */
++      ...capabilityOf(row, where),
++
++      /*
++       * And what it establishes about a cross-border transaction.
++       *
++       * The third axis, and the one whose columns decide whether a buyer, a
++       * supplier, a compliance requirement or a cost line ever reaches the
++       * dealflow tables. Declared here rather than only described, because
++       * §33 records what the alternative costs: `opportunity_signal` was
++       * named in a tool's prose and left out of its schema, and
++       * `additionalProperties: false` meant a client honouring the schema
++       * dropped the one field that decided whether anything was created.
++       */
++      ...dealOf(row, where),
++      ...puzzleOf(row, where),
++      retrievalState: retrievalStateOf(row, where),
++      derived: bool(row, 'derived', where, false),
++      derivedFrom: strList(row, 'derived_from', where),
++    };
++  });
++  return claims;
++}
++
+ const submitClaimsTool: McpTool = {
+   name: 'brain_submit_claims',
+   title: 'Submit a fragment\'s claims',
+@@ -1972,110 +2084,7 @@
+ 
+     const proof = proofFrom(args, item.id, workerId);
+ 
+-    const rows = objectArray(args, 'claims', MAX_CLAIMS_PER_SUBMISSION);
+-    /*
+-     * The schema says `additionalProperties: false`, and a client is free not to
+-     * honour it. Production, 2026-10-31: a worker sent its source under a field
+-     * name the contract does not define, every claim was stored with no URL, and
+-     * the submission could not be redone — one per work item. An unknown field is
+-     * refused here, before anything is stored, naming the field, so the worker
+-     * resends with the right name instead of filing claims nobody can source.
+-     */
+-    const declared = claimFieldNames();
+-    rows.forEach((row, index) => {
+-      const unknown = Object.keys(row).filter((key) => !declared.has(key));
+-      if (unknown.length > 0) {
+-        throw invalidInput(
+-          `claims[${index}] carries field(s) this tool does not define: ${unknown.join(', ')}. ` +
+-            'Nothing was stored. Use the declared names (the source goes in source_url) and send again.',
+-        );
+-      }
+-    });
+-    const claims = rows.map((row, index) => {
+-      const where = `claims[${index}]`;
+-      return {
+-        claim: str(row, 'claim', where, MAX_CLAIM_CHARS),
+-        claimType: oneOf(row, 'claim_type', where, CLAIM_TYPES, 'SOURCED_FACT'),
+-        primarySource: bool(row, 'primary_source', where, false),
+-        searchedRepositories: strList(row, 'searched_repositories', where),
+-        sourceUrl: maybeStr(row, 'source_url', where, 2048),
+-        sourceTitle: maybeStr(row, 'source_title', where, MAX_LIST_ITEM_CHARS),
+-        sourcePublisher: maybeStr(row, 'source_publisher', where, MAX_LIST_ITEM_CHARS),
+-        sourceDate: maybeStr(row, 'source_date', where, 64),
+-        evidenceExcerpt: maybeStr(row, 'evidence_excerpt', where, MAX_EXCERPT_CHARS),
+-        evidenceLocator: maybeStr(row, 'evidence_locator', where, MAX_LIST_ITEM_CHARS),
+-        retrievedAt: maybeStr(row, 'retrieved_at', where, 64),
+-        confidence: confidence(row, where),
+-        evidenceLane: maybeStr(row, 'evidence_lane', where, MAX_LIST_ITEM_CHARS),
+-        /*
+-         * The kind of opening this claim establishes, if it establishes one.
+-         *
+-         * Validated exactly against the closed set, because this is the column
+-         * that decides whether an accepted claim becomes a piece of somebody's
+-         * portfolio. Absent means descriptive evidence, which is what most
+-         * claims are and is not a deficiency.
+-         */
+-        opportunitySignal: optionalSignal(row, where),
+-        // The way this claim is about, named identically on every claim about it (`routeEvidence.ts`).
+-        route: routeName(row['route']),
+-        /*
+-         * And how it says money would be made from that opening, where the
+-         * source says something the method table would not have produced.
+-         *
+-         * §20's *are there paths I could not see before*, as a declaration
+-         * rather than as prose: Brain enumerates the shapes of transaction it
+-         * knows, and a worker that read a source may name one it did not.
+-         */
+-        monetizationMethod: optionalMethod(row, optionalSignal(row, where), where),
+-        closesOn: optionalClosesOn(row, optionalSignal(row, where), where),
+-        ...optionalMeasurement(row, where),
+-        /*
+-         * And what it establishes about how the industry is put together.
+-         *
+-         * A different question about the same claim, and a claim can answer
+-         * both: a subcontracting notice is an opening *and* a fulfilment
+-         * source. One column each rather than one shared column, so neither
+-         * answer can overwrite the other.
+-         */
+-        ...structuralOf(row, where),
+-        /*
+-         * And what it establishes about who or what produces the work.
+-         *
+-         * The third axis, and independent of the other two for the same
+-         * reason they are independent of each other: that same subcontracting
+-         * notice is an opening, a fulfilment source *and* a sourcing channel,
+-         * and a shared column would make one of the three overwrite the rest.
+-         */
+-        ...laborOf(row, where),
+-
+-        /*
+-         * And what it establishes about what building a machine takes.
+-         *
+-         * A third question about the same claim, and a claim can answer all
+-         * three: a trade report on excavator shipments is a demand signal
+-         * about a machine category *and* a fact about an industry. One column
+-         * each rather than one shared column, so no answer overwrites another.
+-         */
+-        ...capabilityOf(row, where),
+-
+-        /*
+-         * And what it establishes about a cross-border transaction.
+-         *
+-         * The third axis, and the one whose columns decide whether a buyer, a
+-         * supplier, a compliance requirement or a cost line ever reaches the
+-         * dealflow tables. Declared here rather than only described, because
+-         * §33 records what the alternative costs: `opportunity_signal` was
+-         * named in a tool's prose and left out of its schema, and
+-         * `additionalProperties: false` meant a client honouring the schema
+-         * dropped the one field that decided whether anything was created.
+-         */
+-        ...dealOf(row, where),
+-        ...puzzleOf(row, where),
+-        retrievalState: retrievalStateOf(row, where),
+-        derived: bool(row, 'derived', where, false),
+-        derivedFrom: strList(row, 'derived_from', where),
+-      };
+-    });
++    const claims = parseClaimSubmission(args);
+ 
+     /**
+      * The lanes, before anything is stored.

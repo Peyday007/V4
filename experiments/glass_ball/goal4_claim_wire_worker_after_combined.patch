@@ -1,0 +1,29 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -42,7 +42,7 @@
+ import { itemMeters, utf8Bytes, type ItemUsage } from './itemMeter.ts';
+ import { evaluateContract } from '../bins/contracts.ts';
+ import { findTool } from '../../mcp/tools.ts';
+-import { MAX_LIST_ITEMS } from '../../mcp/researchTools.ts';
++import { MAX_LIST_ITEMS, parseClaimSubmission } from '../../mcp/researchTools.ts';
+ import { workerIdentity } from '../identity/authenticate.ts';
+ import { auditAdmission } from '../research/auditAdmission.ts';
+ import { parseAdversarialPass, parseJudgePass, parsePrimaryPass } from '../audit/schema.ts';
+@@ -1998,6 +1998,17 @@
+   let current = args;
+   for (let dropped = 0; ; dropped += 1) {
+     try {
++      // Exactly the tool's pure wire parser, before an avoidable DB trip.
++      // Known lease loss/hand-back still goes through the existing fence.
++      // Only INVALID_INPUT is a local refusal; unexpected parser errors are
++      // left to the authoritative tool rather than reclassified as bad data.
++      if (tool === 'brain_submit_claims' && (!ctx.held || (!ctx.held.lost && ctx.held.state === 'working'))) {
++        try {
++          parseClaimSubmission(current);
++        } catch (error) {
++          if ((error as { category?: unknown } | null)?.category === 'INVALID_INPUT') throw error;
++        }
++      }
+       await call(ctx, tool, { ...current, ...proof(ctx) });
+       return;
+     } catch (error) {

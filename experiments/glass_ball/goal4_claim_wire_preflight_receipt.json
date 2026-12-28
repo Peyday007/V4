@@ -1,0 +1,555 @@
+{
+  "actual_paid_cost_saved": null,
+  "actual_qualified_candidates": null,
+  "actual_raw_payload": null,
+  "actual_wall_time_saved": null,
+  "authority": "owner-review only; no actual workflow dispatched, no live effects, no spend, no quality relaxation, no native/source branch edit. Full native typecheck/integration and independent challenge not yet done.",
+  "controlled_paired": {
+    "accepted_payloads_repair_asks_drops_and_outcomes_equal": true,
+    "all_valid_or_context_authority_paths_unchanged": true,
+    "green": {
+      "controlled_repair_asks": 5,
+      "controlled_tool_trips": 8,
+      "limits": "Exact moved server parser, exact structural/labor/argument validators. Other axes neutral for fixtures only. Mock transport, not real claim record or live effects.",
+      "observations_sha256": "2b384591dd7a0fcd134e05918142f70642076594e027750625461f3942e20849",
+      "original_parser_sha256": "08b44c700faaf866d8df430b3eed9ca064c0aefb0c6517f1fb25e0d29863ddd5",
+      "parser_sha256": "6fac982b496e5080e78af82ea673e5af59220a83c446989aa17d7777f5559aba",
+      "passed": 13,
+      "results": [
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+        },
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlled invalid enum\" is not one of them \u2014 say which of those this is, and put the detail in the claim itself."
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 0,
+          "name": "singleton qualifier repaired",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 1,
+          "toolTrips": 1,
+          "why": "brain_submit_claims refused: claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "singleton remains invalid",
+          "ok": false,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 1,
+          "toolTrips": 0,
+          "why": "brain_submit_claims refused: claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "singleton invalid subject no answer",
+          "ok": false,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 1,
+          "toolTrips": 0,
+          "why": "brain_submit_claims refused: claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlle"
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_qualifier": "PER_HOUR",
+                "labor_rate_cents": 1750,
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "name": "mixed valid siblings preserved exact wire",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": ""
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled",
+                "structural_finding": "VALUE_CHAIN_LAYER",
+                "structural_subject": "Controlled layer"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_qualifier": "PER_HOUR",
+                "labor_rate_cents": 1750,
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 0,
+          "name": "valid unpriced channel remains useful, not zero",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": ""
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "unrelated context refusal stays authoritative",
+          "ok": false,
+          "pass": true,
+          "refusals": [
+            "lane changed",
+            "lane changed"
+          ],
+          "repairAsks": 1,
+          "toolTrips": 2,
+          "why": "brain_submit_claims refused: lane changed"
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "known lost lease is not converted into repair",
+          "ok": false,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": "brain_submit_claims refused: lease is no longer current"
+        },
+        {
+          "accepted": [],
+          "dropped": 5,
+          "name": "shared drop limit stays five",
+          "ok": false,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 1,
+          "toolTrips": 0,
+          "why": "brain_submit_claims refused: claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "name": "unknown field exact ordering retained",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": ""
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled",
+                "structural_finding": "VALUE_CHAIN_LAYER",
+                "structural_subject": "Controlled layer"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "name": "valid sibling remains exact after two rejections",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": ""
+        }
+      ],
+      "total": 13,
+      "worker_sha256": "d4fbe296c607e0cef1607801caedc072fc36c57c8feb24bdf09d3b4a7ff3669c"
+    },
+    "red": {
+      "controlled_repair_asks": 5,
+      "controlled_tool_trips": 24,
+      "limits": "Exact moved server parser, exact structural/labor/argument validators. Other axes neutral for fixtures only. Mock transport, not real claim record or live effects.",
+      "observations_sha256": "2b384591dd7a0fcd134e05918142f70642076594e027750625461f3942e20849",
+      "original_parser_sha256": "08b44c700faaf866d8df430b3eed9ca064c0aefb0c6517f1fb25e0d29863ddd5",
+      "parser_sha256": "08b44c700faaf866d8df430b3eed9ca064c0aefb0c6517f1fb25e0d29863ddd5",
+      "passed": 6,
+      "results": [
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+        },
+        {
+          "name": "actual normalized reason / controlled exact parser",
+          "pass": true,
+          "reason": "claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlled invalid enum\" is not one of them \u2014 say which of those this is, and put the detail in the claim itself."
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 0,
+          "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+          "name": "singleton qualifier repaired",
+          "ok": true,
+          "pass": false,
+          "refusals": [
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+          ],
+          "repairAsks": 1,
+          "toolTrips": 2,
+          "why": "brain_submit_claims refused: claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "error": "Expected values to be strictly equal:\n\n2 !== 0\n",
+          "name": "singleton remains invalid",
+          "ok": false,
+          "pass": false,
+          "refusals": [
+            "claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount.",
+            "claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+          ],
+          "repairAsks": 1,
+          "toolTrips": 2,
+          "why": "brain_submit_claims refused: claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+          "name": "singleton invalid subject no answer",
+          "ok": false,
+          "pass": false,
+          "refusals": [
+            "claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlled invalid enum\" is not one of them \u2014 say which of those this is, and put the detail in the claim itself."
+          ],
+          "repairAsks": 1,
+          "toolTrips": 1,
+          "why": "brain_submit_claims refused: claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlle"
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_qualifier": "PER_HOUR",
+                "labor_rate_cents": 1750,
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "error": "Expected values to be strictly equal:\n\n3 !== 1\n",
+          "name": "mixed valid siblings preserved exact wire",
+          "ok": true,
+          "pass": false,
+          "refusals": [
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[1]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount."
+          ],
+          "repairAsks": 0,
+          "toolTrips": 3,
+          "why": ""
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled",
+                "structural_finding": "VALUE_CHAIN_LAYER",
+                "structural_subject": "Controlled layer"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              },
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "labor_finding": "SOURCING_CHANNEL",
+                "labor_qualifier": "PER_HOUR",
+                "labor_rate_cents": 1750,
+                "labor_subject": "OFFSHORE_CONTRACTOR",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 0,
+          "name": "valid unpriced channel remains useful, not zero",
+          "ok": true,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": ""
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "unrelated context refusal stays authoritative",
+          "ok": false,
+          "pass": true,
+          "refusals": [
+            "lane changed",
+            "lane changed"
+          ],
+          "repairAsks": 1,
+          "toolTrips": 2,
+          "why": "brain_submit_claims refused: lane changed"
+        },
+        {
+          "accepted": [],
+          "dropped": 0,
+          "name": "known lost lease is not converted into repair",
+          "ok": false,
+          "pass": true,
+          "refusals": [],
+          "repairAsks": 0,
+          "toolTrips": 1,
+          "why": "brain_submit_claims refused: lease is no longer current"
+        },
+        {
+          "accepted": [],
+          "dropped": 5,
+          "error": "Expected values to be strictly equal:\n\n6 !== 0\n",
+          "name": "shared drop limit stays five",
+          "ok": false,
+          "pass": false,
+          "refusals": [
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+          ],
+          "repairAsks": 1,
+          "toolTrips": 6,
+          "why": "brain_submit_claims refused: claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "error": "Expected values to be strictly equal:\n\n3 !== 1\n",
+          "name": "unknown field exact ordering retained",
+          "ok": true,
+          "pass": false,
+          "refusals": [
+            "claims[0] carries field(s) this tool does not define: typo_field. Nothing was stored. Use the declared names (the source goes in source_url) and send again.",
+            "claims[0]: labor_qualifier was given with no labor_rate_cents. A basis with no figure measures nothing. Submit the channel with neither where no source publishes a rate \u2014 that is recorded as an unknown rate, which is the correct outcome."
+          ],
+          "repairAsks": 0,
+          "toolTrips": 3,
+          "why": ""
+        },
+        {
+          "accepted": [
+            [
+              {
+                "claim": "Controlled source states this fact.",
+                "evidence_excerpt": "Controlled source states this fact.",
+                "retrieval_state": "RETRIEVED",
+                "source_url": "https://example.invalid/controlled",
+                "structural_finding": "VALUE_CHAIN_LAYER",
+                "structural_subject": "Controlled layer"
+              }
+            ]
+          ],
+          "dropped": 2,
+          "error": "Expected values to be strictly equal:\n\n3 !== 1\n",
+          "name": "valid sibling remains exact after two rejections",
+          "ok": true,
+          "pass": false,
+          "refusals": [
+            "claims[0]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_cents must be omitted. Only the two capital kinds have an amount.",
+            "claims[0]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_CONTRACTOR, OFFSHORE_EMPLOYEE, SPECIALIST_FREELANCER, DOMESTIC_CONTRACTOR, DOMESTIC_EMPLOYEE, LICENSED_PROFESSIONAL, FRACTIONAL_SPECIALIST, ON_DEMAND_OPERATOR, AGENCY_OR_VENDOR, MANAGED_SERVICE, SOFTWARE_TOOL. \"Controlled invalid enum\" is not one of them \u2014 say which of those this is, and put the detail in the claim itself."
+          ],
+          "repairAsks": 0,
+          "toolTrips": 3,
+          "why": ""
+        }
+      ],
+      "total": 13,
+      "worker_sha256": "a54d875d28fd11c777ccebdabaf26376096789eaf534b9a5a3d9ea75bfe0623e"
+    },
+    "red_exact_repeat": true
+  },
+  "defect": "native worker submits locally determinable malformed claim wire payload through DB/lease tool before bounded drop or repair; existing exact shared parser is relocated unchanged and used locally, but tool still parses and exercises all native gates",
+  "exact_patch_apply_reverse": true,
+  "files_sha256": {
+    "goal4_claim_wire_preflight_observations.json": "2b384591dd7a0fcd134e05918142f70642076594e027750625461f3942e20849",
+    "goal4_claim_wire_preflight_replay.cjs": "444bf6872ce8589432a28f245009e2389c91a5340f6a90021e9825f63d059eb9",
+    "goal4_claim_wire_shared_parser.patch": "c1133478d74dd8727bfd17a88df1099e035e543e3181f45d16d48063fcd35e09",
+    "goal4_claim_wire_worker_after_combined.patch": "e031aab1a6c8c58d5557ffbdb22952bf462a1c2985375dba6c653b1b54758fcb",
+    "green.json": "574dd64b11544f817299a533eb4c0f375f3d032686041e99b942b0f1f823fedf",
+    "red.json": "3b5eac20dee687e70b596d2cc959e03f588579dfe1977f9006d6f91f97b4c4bf",
+    "standalone-before.json": "272f4dcf3bd7d90a65ada3cacb69e9f217fd30804bf98886658deeee63e92132",
+    "standalone.json": "f8a55d72c93ba145366666e9c68e6406c987f4a782812d86b637b55154c15ac8"
+  },
+  "observations": {
+    "job": 161470174499,
+    "observed_lines": [
+      "2026-12-28T03:19:21.6960559Z      2 \u00d7 runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: labor_qualifier was given with no labor_rate_cents. A basis with no fi",
+      "2026-12-28T03:19:21.6993643Z      1 \u00d7 runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_ce",
+      "2026-12-28T03:19:21.6995122Z      1 \u00d7 runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_C"
+    ],
+    "reported_group_count": 4,
+    "run": 52215858338,
+    "source": "actual normalized final report, truncated, no original claim payload or exact index; each listed group counted once"
+  },
+  "prior_goal4_head": "eb40c35eb887c631a5dda4926d4402aff0f817ef",
+  "prior_regressions": {
+    "audit": {
+      "passed": 14,
+      "sha256": "a44ad2f51beba6e039bac73dcef2739c61a12a0d1e7a589b5279fb611e0ce2ea",
+      "total": 14
+    },
+    "coverage": {
+      "passed": 13,
+      "sha256": "d020748f9a0b869bd8e8c6d19d4e0b64bd3303765313e333b11f0c0502711735",
+      "total": 13
+    }
+  },
+  "proposed_owner_only": {
+    "apply_both_exact_patches": [
+      "goal4_claim_wire_shared_parser.patch",
+      "goal4_claim_wire_worker_after_combined.patch"
+    ],
+    "do_not_apply_to_standalone": "12/13 after; 5/13 before; known lost-lease control remains 2 tool calls/1 repair in both, requires G4-20 fence. Standalone patch not offered.",
+    "new_tool_blob": "0b5ec7d9c065b5b3bcf13b5c1f0a09f4d2798b25",
+    "new_worker_blob": "e24485e2700bb67af74087da28249c979982965a",
+    "required_tool_blob": "388e2c7f427a40e923b5c882fbccb9658f14af41",
+    "required_worker_blob": "23216f0531c00b530c120fb5800531af016a9ff3"
+  },
+  "protocol": "goal4_native_claim_wire_preflight_v1",
+  "source_pins": {
+    "combined-before.ts": "23216f0531c00b530c120fb5800531af016a9ff3",
+    "native-worker.ts": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "researchTools.ts": "388e2c7f427a40e923b5c882fbccb9658f14af41",
+    "server/domain/construction.ts": "3302805ca525cbbe29904d82f14ea04c8cd1c1fb",
+    "server/domain/industry.ts": "4733847da3bb6090bf5ff0c8f9cb4e79ed5a6893",
+    "server/domain/jurisdiction.ts": "7299c5e447ecb5e9dff903ee22d5af98e9dc0517",
+    "server/domain/labor.ts": "d9a8ad930fb5ca6543942c3afc742416c86f637b",
+    "server/domain/types.ts": "fcbf0eb34b8dcc4416f071a14d95659d0d3d4cb3",
+    "server/mcp/errors.ts": "d77824fd3ad41aab76b582a94a34e7d27c2facde"
+  },
+  "source_revision": "bf61000c007447271d79affd186e9d24a64faeaa",
+  "syntax_errors": 0
+}

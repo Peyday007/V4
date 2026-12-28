@@ -1,0 +1,11 @@
+{
+  "run": 52215858338,
+  "job": 161470174499,
+  "source": "actual normalized final report, truncated, no original claim payload or exact index; each listed group counted once",
+  "observed_lines": [
+    "2026-12-28T03:19:21.6960559Z      2 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: labor_qualifier was given with no labor_rate_cents. A basis with no fi",
+    "2026-12-28T03:19:21.6993643Z      1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: a VALUE_CHAIN_LAYER finding carries no figure, so structural_amount_ce",
+    "2026-12-28T03:19:21.6995122Z      1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_FRAGMENT: brain_submit_claims refused: claims[N]: labor_subject for a SOURCING_CHANNEL finding must be one of OFFSHORE_C"
+  ],
+  "reported_group_count": 4
+}
