@@ -1,0 +1,67 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1998,6 +1998,7 @@
+    * same checks; nothing about the evidence bar changes.
+    */
+   dropRepair?: (why: string, previous: Record<string, unknown>) => string,
++  preflight?: (args: Record<string, unknown>) => string | null,
+ ): Promise<boolean> {
+   let answer: Record<string, unknown> | null = first;
+   let repairedDrop = false;
+@@ -2018,6 +2019,14 @@
+       }
+       return false;
+     }
++    const localRefusal = preflight?.(args);
++    if (localRefusal) {
++      // Same one refusal-repair budget as a server refusal, without the doomed tool round-trip.
++      ctx.why = "the answer did not survive Brain's own checks: " + localRefusal;
++      if (attempt === 1) return false;
++      answer = await askFor(ctx, repairPrompt(localRefusal, answer));
++      continue;
++    }
+     try {
+       await submitDroppingRefusedClaims(ctx, tool, args);
+       return true;
+@@ -2394,6 +2403,25 @@
+     'This clarification does not change any source-support, timeframe, population, definitions, or contradiction check.\n';
+ }
+ 
++/** Every assigned claim needs exactly one model verdict; do not infer or repair votes in code. */
++export function verificationCoverageRefusal(
++  known: ReadonlySet<string>,
++  verdicts: readonly Record<string, unknown>[],
++): string | null {
++  const seen = new Set<string>();
++  const duplicate = new Set<string>();
++  for (const verdict of verdicts) {
++    const id = String(verdict['claim_id']);
++    if (!known.has(id)) continue;
++    if (seen.has(id)) duplicate.add(id);
++    seen.add(id);
++  }
++  const missing = [...known].filter((id) => !seen.has(id));
++  if (!missing.length && !duplicate.size) return null;
++  return 'Each assigned claim needs exactly one verdict. Missing claim IDs: ' + JSON.stringify(missing) +
++    '; repeated claim IDs: ' + JSON.stringify([...duplicate]) + '. Return a complete, non-duplicated response; do not guess.';
++}
++
+ async function verify(ctx: Ctx, assignment: Record<string, unknown>): Promise<boolean> {
+   const claims = (assignment['claimsToVerify'] as Record<string, unknown>[] | null) ?? [];
+   if (claims.length === 0) return false;
+@@ -2431,6 +2459,7 @@
+     })}\nEvidence lanes: ${JSON.stringify(frag['requiredEvidence'] ?? [])}\n\nClaims to verify:\n${JSON.stringify(claims, null, 1)}\n\n` +
+     `Source pages as Brain fetched them now:\n${[...pages].map(([u, t]) => `URL ${u}\n${t}`).join('\n\n---\n\n')}\n\n` +
+     verificationMarketInstruction(frag['geography']) +
++    'Return exactly one verdict for each listed claim, using its claimId as claim_id; neither omit nor repeat a claim. ' +
+     'For each claim decide from the page text alone whether the page supports it and whether its scope ' +
+     'matches the fragment. An unreadable page supports nothing. Then judge sufficiency for the fragment and ' +
+     `list missing lanes. Reply with one JSON object matching: ${JSON.stringify(schema)}`;
+@@ -2468,6 +2497,7 @@
+       'Reply with ONE object {"verdicts":[...],"sufficiency":"SUFFICIENT" or "INSUFFICIENT","missing_lanes":[...]} — the answer ' +
+       'itself, not a schema — with one verdict per claim, each naming its claim by "claim_id" exactly as given: ' +
+       `${JSON.stringify([...known])}.\nPrevious: ${JSON.stringify(previous).slice(0, 3000)}`,
++    (args) => verificationCoverageRefusal(known, args['verdicts'] as Record<string, unknown>[]),
+   );
+   if (ok) await complete(ctx, `free lane: ${claims.length} claim(s) verified against pages Brain fetched`);
+   return ok;

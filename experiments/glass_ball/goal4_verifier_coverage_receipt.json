@@ -1,0 +1,435 @@
+{
+  "red": {
+    "worker_sha256": "5d1e53706b64f7a0c748c7e6b5f48b722b0f819b0fde87855a77c404827def22",
+    "obs_sha256": "115d6e43ab704779d039fa41ac00cb36ee38d1015dca7508ba6a83aaa658d59c",
+    "results": [
+      {
+        "name": "actual reported reason bound",
+        "pass": true
+      },
+      {
+        "name": "partial verdict projection recovers without doomed submission",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+        "ok": true,
+        "asks": 2,
+        "submits": 2,
+        "completions": 1,
+        "finalWhy": "brain_submit_verification refused: 2 of this fragment's 3 claims have no verdict. Every claim must be answered. Missing: controlled-B, controlled-C"
+      },
+      {
+        "name": "repeated partial remains fail closed",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n2 !== 0\n",
+        "ok": false,
+        "asks": 2,
+        "submits": 2,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: 2 of this fragment's 3 claims have no verdict. Every claim must be answered. Missing: controlled-B, controlled-C"
+      },
+      {
+        "name": "partial then full but server refuses genuine different defect: same budget",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+        "ok": false,
+        "asks": 2,
+        "submits": 2,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: genuine source refusal"
+      },
+      {
+        "name": "duplicate contradictory verdict recovered, not silently selected",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n1 !== 2\n",
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "duplicate even identical remains fail closed when repeated",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\ntrue !== false\n",
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "complete answer no repair or mutation",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "no matching IDs uses existing drop repair",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: no verdict named a claim it was asked about; 1 verdict(s) named [\"unknown\"], asked [\"controlled-A\",\"controlled-B\",\"controlled-C\"]"
+      },
+      {
+        "name": "extraneous unknown still filtered as before",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "claimId aliases still normalized",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "full exact assignment, server disagreement stays authoritative",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 2,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: 1 of this fragment's 4 claims have no verdict. Every claim must be answered. Missing: different-server-id"
+      },
+      {
+        "name": "first no answer remains fail closed",
+        "pass": true,
+        "ok": false,
+        "asks": 1,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": ""
+      },
+      {
+        "name": "actual missing projection second answer absent",
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+        "ok": false,
+        "asks": 2,
+        "submits": 1,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: 2 of this fragment's 3 claims have no verdict. Every claim must be answered. Missing: controlled-B, controlled-C"
+      }
+    ],
+    "passed": 7,
+    "total": 13,
+    "controlled_asks": 18,
+    "controlled_submits": 15,
+    "limits": "Actual aggregate refusal with controlled payload projections. Server mock enforces known coverage; allows duplicate payloads to expose local ambiguity, not evidence production accepted duplicates. No live outcomes or avoided real calls established."
+  },
+  "green": {
+    "worker_sha256": "834dcaf2f2de214ac85969125085aeb66c6585a47d515251292096ecf4d31f24",
+    "obs_sha256": "115d6e43ab704779d039fa41ac00cb36ee38d1015dca7508ba6a83aaa658d59c",
+    "results": [
+      {
+        "name": "actual reported reason bound",
+        "pass": true
+      },
+      {
+        "name": "partial verdict projection recovers without doomed submission",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "repeated partial remains fail closed",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-A\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "partial then full but server refuses genuine different defect: same budget",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 1,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: genuine source refusal"
+      },
+      {
+        "name": "duplicate contradictory verdict recovered, not silently selected",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "duplicate even identical remains fail closed when repeated",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "complete answer no repair or mutation",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "no matching IDs uses existing drop repair",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: no verdict named a claim it was asked about; 1 verdict(s) named [\"unknown\"], asked [\"controlled-A\",\"controlled-B\",\"controlled-C\"]"
+      },
+      {
+        "name": "extraneous unknown still filtered as before",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "claimId aliases still normalized",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "full exact assignment, server disagreement stays authoritative",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 2,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: 1 of this fragment's 4 claims have no verdict. Every claim must be answered. Missing: different-server-id"
+      },
+      {
+        "name": "first no answer remains fail closed",
+        "pass": true,
+        "ok": false,
+        "asks": 1,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": ""
+      },
+      {
+        "name": "actual missing projection second answer absent",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      }
+    ],
+    "passed": 13,
+    "total": 13,
+    "controlled_asks": 20,
+    "controlled_submits": 9,
+    "limits": "Actual aggregate refusal with controlled payload projections. Server mock enforces known coverage; allows duplicate payloads to expose local ambiguity, not evidence production accepted duplicates. No live outcomes or avoided real calls established."
+  },
+  "combined": {
+    "worker_sha256": "b04b5bde7e5aeb0ab0a6900f9187a7fe5e4f1613b084578433680676f409a3dd",
+    "obs_sha256": "115d6e43ab704779d039fa41ac00cb36ee38d1015dca7508ba6a83aaa658d59c",
+    "results": [
+      {
+        "name": "actual reported reason bound",
+        "pass": true
+      },
+      {
+        "name": "partial verdict projection recovers without doomed submission",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "repeated partial remains fail closed",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-A\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "partial then full but server refuses genuine different defect: same budget",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 1,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: genuine source refusal"
+      },
+      {
+        "name": "duplicate contradictory verdict recovered, not silently selected",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "duplicate even identical remains fail closed when repeated",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess."
+      },
+      {
+        "name": "complete answer no repair or mutation",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "no matching IDs uses existing drop repair",
+        "pass": true,
+        "ok": true,
+        "asks": 2,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": "the answer did not survive Brain's own checks: no verdict named a claim it was asked about; 1 verdict(s) named [\"unknown\"], asked [\"controlled-A\",\"controlled-B\",\"controlled-C\"]"
+      },
+      {
+        "name": "extraneous unknown still filtered as before",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "claimId aliases still normalized",
+        "pass": true,
+        "ok": true,
+        "asks": 1,
+        "submits": 1,
+        "completions": 1,
+        "finalWhy": ""
+      },
+      {
+        "name": "full exact assignment, server disagreement stays authoritative",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 2,
+        "completions": 0,
+        "finalWhy": "brain_submit_verification refused: 1 of this fragment's 4 claims have no verdict. Every claim must be answered. Missing: different-server-id"
+      },
+      {
+        "name": "first no answer remains fail closed",
+        "pass": true,
+        "ok": false,
+        "asks": 1,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": ""
+      },
+      {
+        "name": "actual missing projection second answer absent",
+        "pass": true,
+        "ok": false,
+        "asks": 2,
+        "submits": 0,
+        "completions": 0,
+        "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess."
+      }
+    ],
+    "passed": 13,
+    "total": 13,
+    "controlled_asks": 20,
+    "controlled_submits": 9,
+    "limits": "Actual aggregate refusal with controlled payload projections. Server mock enforces known coverage; allows duplicate payloads to expose local ambiguity, not evidence production accepted duplicates. No live outcomes or avoided real calls established."
+  },
+  "scope-regression": {
+    "worker_sha256": "b04b5bde7e5aeb0ab0a6900f9187a7fe5e4f1613b084578433680676f409a3dd",
+    "gate_sha256": "0d568eedbbdd90a90a96e7736cd1bfd720419ad20c57e658b02c141b15013ff4",
+    "observation_sha256": "1e86e015fd47c17d7030775941b9130bdf12aeeafe9dd8247a5224d2cff5639d",
+    "results": [
+      {
+        "name": "real receipt binds 5 rejected / 0 accepted and placeholder geography",
+        "pass": true
+      },
+      {
+        "name": "actual-failure projection: exact placeholder prompt distinguishes non-place and actual scope",
+        "pass": true
+      },
+      {
+        "name": "placeholder with Michigan explicitly named preserves real question restriction",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"Michigan\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"United States\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: 99",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: null",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"the market this question names \"",
+        "pass": true
+      },
+      {
+        "name": "unreadable page remains unreadable",
+        "pass": true
+      },
+      {
+        "name": "observed mismatch projection remains rejected by exact gate for all five",
+        "pass": true
+      },
+      {
+        "name": "named market rejects unknown/mismatch/un-stated; match unchanged",
+        "pass": true
+      },
+      {
+        "name": "existing any-market UNKNOWN semantics unchanged; other mismatch remains rejected",
+        "pass": true
+      }
+    ],
+    "passed": 12,
+    "total": 12,
+    "limits": "Controlled prompt and exact gate projection of actual aggregate refusal; no stored claim evidence or model replay, no live effect, no inferred acceptance or latency savings."
+  }
+}

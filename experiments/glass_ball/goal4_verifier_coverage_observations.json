@@ -1,0 +1,9 @@
+{
+  "run": 52215858338,
+  "job": 161470174499,
+  "observed_lines": [
+    "2026-12-28T03:19:21.6981579Z      1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_VERIFY: brain_submit_verification refused: N of this fragment's N claims have no verdict. Every claim must be answered",
+    "     1 × runpod/openai/gpt-oss-20b    FAILED_RETRYABLE RESEARCH_VERIFY: brain_submit_verification refused: N of this fragment's N claims have no verdict. Every claim must be answered"
+  ],
+  "limits": "Aggregate normalized counts, no real claim IDs or raw model output. Cases are controlled projections of the reported missing-verdict refusal; no proof of exact omitted IDs, partial payload, duplicate verdicts or recovery in production."
+}
