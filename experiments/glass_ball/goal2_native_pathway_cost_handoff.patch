@@ -1,0 +1,287 @@
+diff --git a/server/services/goals/pathResearch.ts b/server/services/goals/pathResearch.ts
+index d6d6ff6..81f58a0 100644
+--- a/server/services/goals/pathResearch.ts
++++ b/server/services/goals/pathResearch.ts
+@@ -208,6 +208,7 @@ const FIELDS_FOR: Partial<Record<ChainLink, { field: string; ask: string }[]>> =
+   ECONOMICS: [
+     { field: 'directCosts', ask: 'Find the published costs of delivering one sale: tools, materials, fees, subcontracted work, shipping — and the recurring costs that continue while the offer runs (subscriptions, platform fees, service still owed to the buyer).' },
+     { field: 'requiredCapital', ask: 'State the most money that goes out before any comes back for one sale, and when it goes out.' },
++    { field: 'executionFixedCosts', ask: 'For the exact proposed acquisition channel and offer, establish the incremental cash commitment from its dated source for a specified contact limit and window, including acquisition tool/listing/upfront fees not counted in direct costs. State {"costCents": number, "maxContacts": number, "windowDays": number} in the goal currency only when every field is supported; a zero is an explicit sourced zero, not absence. Per-order commissions and payment fees and conversion require separate evidence; do not divide spend by contacts as if they were purchases.' },
+   ],
+   MARKET_VOLUME: [
+     {
+@@ -440,7 +441,7 @@ export async function researchGoalPaths(input: {
+       const ask = ASK_BY_FIELD.get(field);
+       if (ask && !asks.some((a) => a.field === field)) asks = [...asks, ask];
+     }
+-    if (asks.length === 0 && (one.volumeEstablished !== false || one.competitiveAward)) continue;
++    if (asks.length === 0 && (one.volumeEstablished !== false || one.competitiveAward) && !(movesOf.get(one.opportunityId) ?? []).some((m) => m.field === 'executionFixedCosts')) continue;
+     /*
+      * Worth asking about only if the answer could change what Brain pursues.
+      * An opening whose most, even with every buyer agreeing, is under a tenth
+@@ -471,6 +472,11 @@ export async function researchGoalPaths(input: {
+       asks = [...asks, FIELDS_FOR.MARKET_VOLUME![0]!];
+     }
+     const moves = movesOf.get(one.opportunityId) ?? [];
++    if (one.supportedReach >= floor || sold) for (const move of moves) {
++      if (move.field !== 'executionFixedCosts' || asks.some((a) => a.field === move.field)) continue;
++      const ask = ASK_BY_FIELD.get(move.field);
++      if (ask) asks = [...asks, ask];
++    }
+     // The question keeps its method and gains the figure the transaction must hit, so the answer is read against the goal.
+     asks = asks.map((a) => {
+       const move = moves.find((one) => one.field === a.field);
+diff --git a/server/services/goals/pathways.ts b/server/services/goals/pathways.ts
+index 2ee788d..0bf8f7f 100644
+--- a/server/services/goals/pathways.ts
++++ b/server/services/goals/pathways.ts
+@@ -307,6 +307,7 @@ export const GAP_KINDS = [
+   'NO_BUYER',
+   'SUPPLY_WITHOUT_BUYER',
+   'NO_CHANNEL',
++  'ACQUISITION_COST_UNKNOWN',
+   'NO_OFFER',
+   'NO_PRICE',
+   'NO_SUPPLIER',
+@@ -337,7 +338,7 @@ export interface ConstructionMove {
+   /** The number it must hit for the pathway to carry its share, when one can be solved. */
+   mustHit: string | null;
+   /** The card field whose research settles the move, or null when only acting settles it. */
+-  field: 'payer' | 'access' | 'fulfillment' | 'revenueRange' | 'directCosts' | 'timeToFirstCash' | 'requiredCapital' | 'buyerVolume' | 'conversionRates' | null;
++  field: 'payer' | 'access' | 'fulfillment' | 'revenueRange' | 'directCosts' | 'executionFixedCosts' | 'timeToFirstCash' | 'requiredCapital' | 'buyerVolume' | 'conversionRates' | null;
+   /** The research question that settles it, phrased as the constructed transaction. */
+   ask: string | null;
+   action: MoveAction;
+@@ -526,12 +527,14 @@ const mid = (f: PathFact): number | null =>
+       : null;
+ /**
+  * The centre of a pathway's net per deal, as the quantitative engine reads it: price at its middle
+- * less direct cost at its middle less a known acquisition cost. Internal to fit, contribution and
++ * less direct cost at its middle less acquisition cost at its middle. Internal to fit, contribution and
+  * information value; a published UNKNOWN net carries no value (OPP-04). Pure.
+  */
+ export function netCentreOf(revenuePerDeal: PathFact, fulfilmentCost: PathFact, acquisitionCost: PathFact): number | null {
+   const price = mid(revenuePerDeal);
+-  return price !== null ? price - (costCentre(fulfilmentCost) ?? 0) - (typeof acquisitionCost.value === 'number' ? acquisitionCost.value : 0) : null;
++  const fulfil = costCentre(fulfilmentCost);
++  const acquire = costCentre(acquisitionCost);
++  return price !== null && fulfil !== null && acquire !== null && [price, fulfil, acquire].every(Number.isFinite) && fulfil >= 0 && acquire >= 0 ? price - fulfil - acquire : null;
+ }
+ /**
+  * The centre of a cost. A geometric middle of a range that starts at zero is the
+@@ -768,35 +771,31 @@ export function pathwayOf(
+   const acquisition = constructed ? { method: 'UNKNOWN' as AcquisitionMethod, basis: 'a constructed design: its buyers are not found yet' } : acquisitionOf(o.reachableChannel, o.buyingSignal ?? o.title);
+   const revenuePerDeal = factOf(one.price);
+   const fulfilmentCost = factOf(one.directCost);
+-  // Acquisition: owned outreach costs no cash; a paid channel's cost nobody has measured is unknown.
+-  const paidChannel = /\b(?:ads?|advertis|sponsor|paid|lead fee|per lead)\b/i.test(o.reachableChannel ?? '');
+-  const acquisitionCost: PathFact = o.reachableChannel
+-    ? paidChannel
+-      ? { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'a paid channel whose cost per customer nobody has measured' }
+-      : { value: 0, low: 0, high: 0, status: 'ESTIMATED', basis: 'reached through an owned channel (email, form, listing): no cash cost per contact, only outreach capacity' }
+-    : { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'no channel yet, so no cost to reach a buyer' };
+-  const netLow = lowOf(revenuePerDeal) !== null ? lowOf(revenuePerDeal)! - (highOf(fulfilmentCost) ?? lowOf(revenuePerDeal)!) - (acquisitionCost.high ?? 0) : null;
++  // An explicit direct-contact route permits a zero incremental cash-cost hypothesis only, not evidence of CAC.
++  const channelText = o.reachableChannel ?? '';
++  const paidOrThirdParty = /\b(?:ads?|advertis\w*|sponsor\w*|paid|lead fees?|per lead|marketplace|etsy|amazon|ebay|gumroad|app store|storefront|listing|platform|partner|directory|referral|affiliate|subscription)\b/i.test(channelText);
++  const explicitContact = /\b(?:e-?mail|inbox|contact form|contact page|web form|direct message)\b/i.test(channelText);
++  const zeroHypothesis = !constructed && explicitContact && !paidOrThirdParty && (acquisition.method === 'COLD_OUTREACH' || acquisition.method === 'DIRECT_DEMAND');
++  const acquisitionCost: PathFact = zeroHypothesis
++    ? { value: 0, low: 0, high: 0, status: 'ESTIMATED', basis: 'conditional zero incremental cash per direct contact; total acquisition cost per completed sale has not been established' }
++    : { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'the full incremental acquisition cash cost per completed sale is not established for this channel' };
++  // Unknown costs have a favourable nonnegative floor, but no adverse bound or point.
++  const netLow = lowOf(revenuePerDeal) !== null && highOf(fulfilmentCost) !== null && highOf(acquisitionCost) !== null
++    ? lowOf(revenuePerDeal)! - highOf(fulfilmentCost)! - highOf(acquisitionCost)! : null;
+   const netHigh = highOf(revenuePerDeal) !== null ? highOf(revenuePerDeal)! - (lowOf(fulfilmentCost) ?? 0) - (acquisitionCost.low ?? 0) : null;
+   const netMid = netCentreOf(revenuePerDeal, fulfilmentCost, acquisitionCost);
+   const weakest = (a: FactStatus, b: FactStatus): FactStatus => (a === 'UNKNOWN' || b === 'UNKNOWN' ? 'UNKNOWN' : a === 'ESTIMATED' || b === 'ESTIMATED' ? 'ESTIMATED' : 'PROVEN');
+-  const netStatus: FactStatus = revenuePerDeal.status === 'UNKNOWN' ? 'UNKNOWN' : weakest(revenuePerDeal.status, fulfilmentCost.status === 'UNKNOWN' ? 'ESTIMATED' : fulfilmentCost.status);
++  const netStatus = weakest(weakest(revenuePerDeal.status, fulfilmentCost.status), acquisitionCost.status);
+   const net: PathFact = {
+-    // An unknown states no point value (§39, §93): with no price established, a midpoint of the
+-    // swept range is a guess, and it is never read as a favourable number (production r01.opp-04).
+     value: netStatus === 'UNKNOWN' ? null : netMid,
+     low: netLow,
+     high: netHigh,
+     status: netStatus,
+-    basis: fulfilmentCost.status === 'UNKNOWN' ? 'price less a direct cost nobody has established (swept)' : 'price less the direct cost',
++    basis: acquisitionCost.status === 'UNKNOWN' ? 'only a favourable direct-cost ceiling; acquisition cost, adverse bound and central net unestablished' : 'price less direct cost and conditional acquisition cash-cost hypothesis; excludes unestablished fees or obligations',
+   };
+-  /*
+-   * The quantity the engine reasons with is not the fact it publishes. A published UNKNOWN net
+-   * states no value, but fit and contribution still need the centre the model has always used —
+-   * price at its middle less cost at its middle (netCentreOf) — not a middle re-derived from the
+-   * swept net bounds, which would re-rank every unknown-price pathway (review finding F2). It is
+-   * handed only to the quantitative readers and never published.
+-   */
+-  const quantNet: PathFact = { ...net, value: netMid };
++  // Keep a conditional screen for research priority and construction, never publish it as actual net.
++  const researchMiddle = netMid ?? (mid(revenuePerDeal) !== null && costCentre(fulfilmentCost) !== null ? mid(revenuePerDeal)! - costCentre(fulfilmentCost)! : null);
++  const quantNet: PathFact = { ...net, value: researchMiddle };
+   const respond = factOf(one.respond);
+   const close = factOf(one.close);
+   const conversionStatus = weakest(respond.status, close.status);
+@@ -838,6 +837,7 @@ export function pathwayOf(
+   if (supply) gaps.push('SUPPLY_WITHOUT_BUYER');
+   else if (buyer.status === 'UNKNOWN') gaps.push('NO_BUYER');
+   if (channel.status === 'UNKNOWN') gaps.push('NO_CHANNEL');
++  else if (acquisitionCost.status === 'UNKNOWN') gaps.push('ACQUISITION_COST_UNKNOWN');
+   if (offer.status === 'UNKNOWN') gaps.push('NO_OFFER');
+   if (revenuePerDeal.status === 'UNKNOWN') gaps.push('NO_PRICE');
+   if (fulfiller.status === 'UNKNOWN') gaps.push('NO_SUPPLIER');
+@@ -867,7 +867,7 @@ export function pathwayOf(
+     gaps.push('SOURCE_CONTRADICTS');
+     const reached: Record<string, PathFact[]> = {
+       payer: [buyer], buyingEvidence: [motivation], access: [channel], offer: [offer], fulfillment: [fulfiller], delivery: [fulfiller], hours: [fulfiller],
+-      price: [revenuePerDeal], revenueRange: [revenuePerDeal], directCosts: [fulfilmentCost], timeToFirstCash: [daysToCash], buyerVolume: [volume],
++      price: [revenuePerDeal, net], revenueRange: [revenuePerDeal, net], directCosts: [fulfilmentCost, net], timeToFirstCash: [daysToCash], buyerVolume: [volume],
+       requiredCapital: [capital], exposure: [capital], conversionRates: [conversion],
+     };
+     const whole = contests.find((c) => c.scope === 'OPENING');
+@@ -878,7 +878,7 @@ export function pathwayOf(
+       f.basis = `contested: ${quote}`.slice(0, 200);
+     };
+     for (const c of contests) for (const f of reached[c.field] ?? []) mark(f, c.quote);
+-    if (whole) for (const f of [buyer, motivation, channel, offer, fulfiller, revenuePerDeal, daysToCash, volume]) mark(f, whole.quote);
++    if (whole) for (const f of [buyer, motivation, channel, offer, fulfiller, revenuePerDeal, net, acquisitionCost, daysToCash, volume]) mark(f, whole.quote);
+   }
+ 
+   const fit = fitOf({ net: quantNet, conversion, volume, daysToCash, repeatable: one.repeatable, remaining: input.remaining, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, competitiveAward: !!judged?.competitiveAward, outreachBound: acquisition.method === 'COLD_OUTREACH' || acquisition.method === 'DIRECTORY' || acquisition.method === 'UNKNOWN' });
+@@ -889,10 +889,12 @@ export function pathwayOf(
+   // release 02, 2026-12-01 — 11 of 14 ESTIMATES_CONTRADICT cases: the pathway netted ~0 while signed agreements
+   // covered the gap, because only new deals at the measured close were counted).
+   const agreed = agreedContribution(one, daysToCash, input.daysLeft, gaps.includes('CLOSED'));
+-  const contribution = withAgreed(contributionOf({ net: quantNet, conversion, volume, population: one.population ?? null, repeatable: one.repeatable, daysToCash, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, closed: gaps.includes('CLOSED') }), agreed.net);
++  const newDeals = contributionOf({ net: quantNet, conversion, volume, population: one.population ?? null, repeatable: one.repeatable, daysToCash, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, closed: gaps.includes('CLOSED') });
++  // An unbounded new-sale CAC is not zero. Its high contribution is an optimistic research ceiling, not earned cash.
++  const contribution = withAgreed(acquisitionCost.status === 'UNKNOWN' ? { p10: 0, p50: 0, p90: newDeals.p90 } : newDeals, agreed.net);
+   const gross = withAgreed(contributionOf({ net: revenuePerDeal, conversion, volume, population: one.population ?? null, repeatable: one.repeatable, daysToCash, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, closed: gaps.includes('CLOSED') }), agreed.gross);
+   const notExecutable: string[] = [];
+-  const blocking: GapKind[] = ['NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL', 'NO_OFFER', 'NO_PRICE', 'NO_SUPPLIER', 'NO_MARGIN', 'OVER_CAPITAL', 'CLOSED', 'NOT_A_PURCHASE', 'ONE_PAYER_REPEATS', 'SOURCE_CONTRADICTS'];
++  const blocking: GapKind[] = ['NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL', 'ACQUISITION_COST_UNKNOWN', 'NO_OFFER', 'NO_PRICE', 'NO_SUPPLIER', 'NO_MARGIN', 'OVER_CAPITAL', 'CLOSED', 'NOT_A_PURCHASE', 'ONE_PAYER_REPEATS', 'SOURCE_CONTRADICTS'];
+   for (const gap of gaps) if (blocking.includes(gap)) notExecutable.push(GAP_LABEL[gap]);
+   if (constructed) notExecutable.push('constructed: no buyer of this kind has been found yet');
+   if (daysToCash.status !== 'UNKNOWN' && settleLow !== null && settleLow > input.daysLeft - MIN_SALES_CYCLE_DAYS) notExecutable.push('settles after the deadline');
+@@ -965,6 +967,7 @@ export const GAP_LABEL: Record<GapKind, string> = {
+   NO_BUYER: 'no buyer named',
+   SUPPLY_WITHOUT_BUYER: 'a supplier\'s price with no buyer of ours',
+   NO_CHANNEL: 'no way to reach the buyer',
++  ACQUISITION_COST_UNKNOWN: 'acquisition cash cost per completed sale unestablished',
+   NO_OFFER: 'no specific offer',
+   NO_PRICE: 'no price',
+   NO_SUPPLIER: 'nobody named to fulfil it',
+@@ -1030,7 +1033,7 @@ export function legFeasibility(opportunityId: string, p: Pick<TransactionPathway
+   const has = (...kinds: GapKind[]) => kinds.some((k) => p.gaps.includes(k));
+   const lacks: LegRequirement[] = [];
+   if (has('NOT_A_PURCHASE', 'ONE_PAYER_REPEATS', 'VOLUME_UNEVIDENCED', 'SMALL_TICKET_VOLUME_UNKNOWN')) lacks.push('MECHANISM');
+-  if (has('NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL')) lacks.push('ACQUISITION');
++  if (has('NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL', 'ACQUISITION_COST_UNKNOWN')) lacks.push('ACQUISITION');
+   if (has('NO_OFFER', 'NO_PRICE', 'NO_MARGIN') || !priceEstablished) lacks.push('OFFER');
+   if (has('NO_SUPPLIER')) lacks.push('FULFILMENT');
+   if (has('SLOW_OR_UNKNOWN_CASH', 'CLOSED')) lacks.push('PAYMENT');
+@@ -1189,6 +1192,17 @@ function constructMoves(input: {
+       variant: null,
+     });
+   }
++  if (gaps.includes('ACQUISITION_COST_UNKNOWN')) {
++    moves.push({
++      gap: 'ACQUISITION_COST_UNKNOWN',
++      construct: 'Establish the cash cost of reaching and converting buyers before proposing a paid sale route',
++      mustHit: 'a bounded acquisition spend for a specified channel, unique-contact count and window, with paid-order conversion separately evidenced; allocate the costs exactly once',
++      field: 'executionFixedCosts',
++      ask: 'Find the total cash acquisition commitment for this specific channel and window, including upfront/listing/tool fees; distinguish per-order fees and never divide by contacts as though they were sales.',
++      action: 'RESEARCH',
++      variant: null,
++    });
++  }
+   if (gaps.includes('NO_MARGIN') && price !== null) {
+     moves.push({
+       gap: 'NO_MARGIN',
+@@ -1282,7 +1296,7 @@ function constructMoves(input: {
+   }
+   // Sell what can be sold: a missing permission blocks the send, never the rest.
+   // Nobody named to fulfil it is not an offer anyone can responsibly make, and nor is one its own evidence contradicts.
+-  const sellable = !gaps.some((gap) => ['NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL', 'NO_OFFER', 'NO_PRICE', 'NO_SUPPLIER', 'NO_MARGIN', 'OVER_CAPITAL', 'CLOSED', 'SOURCE_CONTRADICTS'].includes(gap)) && !input.constructed;
++  const sellable = !gaps.some((gap) => ['NO_BUYER', 'SUPPLY_WITHOUT_BUYER', 'NO_CHANNEL', 'ACQUISITION_COST_UNKNOWN', 'NO_OFFER', 'NO_PRICE', 'NO_SUPPLIER', 'NO_MARGIN', 'OVER_CAPITAL', 'CLOSED', 'SOURCE_CONTRADICTS'].includes(gap)) && !input.constructed;
+   if (sellable) {
+     moves.unshift({
+       gap: 'NO_BUYER',
+@@ -1448,11 +1462,12 @@ export function informationValue(pathways: TransactionPathway[], input: { remain
+   const FIELD: Record<InformationValue['variable'], InformationValue['field']> = { price: 'revenueRange', directCost: 'directCosts', conversion: 'conversionRates', volume: 'buyerVolume', daysToCash: 'timeToFirstCash' };
+   for (const p of pathways) {
+     if (p.gaps.includes('CLOSED')) continue;
+-    const base = { net: { ...p.net, value: netCentreOf(p.revenuePerDeal, p.fulfilmentCost, p.acquisitionCost) }, conversion: p.conversion, volume: p.volume, population: p.population ?? null, repeatable: p.frequency.value === 'repeats', daysToCash: p.daysToCash, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, closed: false };
++    const conditionalCentre = (price: PathFact, cost: PathFact) => netCentreOf(price, cost, p.acquisitionCost) ?? (mid(price) !== null && costCentre(cost) !== null ? mid(price)! - costCentre(cost)! : null);
++    const base = { net: { ...p.net, value: conditionalCentre(p.revenuePerDeal, p.fulfilmentCost) }, conversion: p.conversion, volume: p.volume, population: p.population ?? null, repeatable: p.frequency.value === 'repeats', daysToCash: p.daysToCash, daysLeft: input.daysLeft, outreachPerDay: input.outreachPerDay, closed: false };
+     const pin = (f: PathFact, v: number | null): PathFact => ({ ...f, value: v, low: v, high: v, status: 'PROVEN' });
+     const vary: [InformationValue['variable'], PathFact, (f: PathFact) => Partial<typeof base>][] = [
+-      ['price', p.revenuePerDeal, (f) => ({ net: { ...p.net, value: mid(f) === null ? null : mid(f)! - (costCentre(p.fulfilmentCost) ?? 0), low: null, high: null } })],
+-      ['directCost', p.fulfilmentCost, (f) => ({ net: { ...p.net, value: mid(p.revenuePerDeal) === null ? null : mid(p.revenuePerDeal)! - (costCentre(f) ?? 0), low: null, high: null } })],
++      ['price', p.revenuePerDeal, (f) => ({ net: { ...p.net, value: conditionalCentre(f, p.fulfilmentCost), low: null, high: null } })],
++      ['directCost', p.fulfilmentCost, (f) => ({ net: { ...p.net, value: conditionalCentre(p.revenuePerDeal, f), low: null, high: null } })],
+       ['conversion', p.conversion, (f) => ({ conversion: f })],
+       ['volume', p.volume, (f) => ({ volume: f })],
+       ['daysToCash', p.daysToCash, (f) => ({ daysToCash: f })],
+@@ -1676,6 +1691,7 @@ const REPEATED_FIX: Record<GapKind, string> = {
+   NO_BUYER: 'start each search from a buyer publicly asking and paying, not from a seller.',
+   SUPPLY_WITHOUT_BUYER: 'treat a supplier\'s published price as the reference price its buyers pay, and report who those buyers are and where they ask.',
+   NO_CHANNEL: 'report the place a buyer is reached together with the buyer.',
++  ACQUISITION_COST_UNKNOWN: 'report the channel-specific cash commitment and paid-order conversion with their own denominators; an access route alone is not a zero cost.',
+   NO_OFFER: 'state the exact deliverable a buyer would receive.',
+   NO_PRICE: 'state what buyers pay for the exact deliverable, from completed sales or a competitor\'s price to the same buyers.',
+   NO_SUPPLIER: 'name the independent person or firm that performs the work, with its rate; a tool somebody would operate is not who performs it.',
+@@ -1854,7 +1870,7 @@ export function renderPathways(
+   const shown = [...ordered.slice(0, Math.ceil(limit / 2))];
+   for (const p of ordered) if (shown.length < limit * 2 && !shown.includes(p) && p.moves.some((m) => m.action === 'CONSTRUCT' || m.action === 'SELL')) shown.push(p);
+   for (const p of shown) {
+-    out.push(`    pathway   ${p.opportunityId} ${p.origin} ${p.executable ? 'EXECUTABLE' : 'not executable'} · net bounds low/mid/high ${money(p.contribution.p10)}/${money(p.contribution.p50)}/${money(p.contribution.p90)} (gross mid ${money(p.gross.p50)}) · rights ${S(p.rights)} · capacity ${S(p.capacity)} · fit ${p.fit.verdict}${p.fit.lever.variable ? ` lever ${p.fit.lever.variable}` : ''} · ${p.title.slice(0, 70)}`);
++    out.push(`    pathway   ${p.opportunityId} ${p.origin} ${p.executable ? 'EXECUTABLE' : 'not executable'} · ${p.acquisitionCost.status === 'UNKNOWN' ? 'acquisition uncosted; upper screening ceiling only' : 'conditional net bounds'} low/mid/high ${money(p.contribution.p10)}/${money(p.contribution.p50)}/${money(p.contribution.p90)} (gross mid ${money(p.gross.p50)}) · rights ${S(p.rights)} · capacity ${S(p.capacity)} · fit ${p.fit.verdict}${p.fit.lever.variable ? ` lever ${p.fit.lever.variable}` : ''} · ${p.title.slice(0, 70)}`);
+     out.push(`      model   buyer ${S(p.buyer)} ${V(p.buyer)} | why ${S(p.motivation)} | channel ${S(p.channel)} ${V(p.channel)} [${p.acquisition.method}] | offer ${S(p.offer)} | fulfils ${S(p.fulfiller)} ${V(p.fulfiller)}`);
+     out.push(`      money   price ${S(p.revenuePerDeal)} ${V(p.revenuePerDeal)} | acquire ${S(p.acquisitionCost)} ${V(p.acquisitionCost)} | fulfil ${S(p.fulfilmentCost)} ${V(p.fulfilmentCost)} | net ${S(p.net)} ${V(p.net)} | convert ${S(p.conversion)} ${V(p.conversion)} | volume ${S(p.volume)} ${V(p.volume)} ${String(p.frequency.value)} | cash ${S(p.daysToCash)} ${V(p.daysToCash)}d | capital ${S(p.capital)} ${V(p.capital)}`);
+     out.push(`      gaps    ${p.gaps.map((g) => GAP_LABEL[g]).join('; ') || 'none'}${p.permissionsMissing.length ? ` · permissions: ${p.permissionsMissing.join(', ')}` : ''} · ${p.fit.lever.change.slice(0, 140)}`);
+diff --git a/tests/goalPathways.test.ts b/tests/goalPathways.test.ts
+index a8d04b8..cdc12bc 100644
+--- a/tests/goalPathways.test.ts
++++ b/tests/goalPathways.test.ts
+@@ -14,6 +14,8 @@ import {
+   collectibility,
+   informationValue,
+   livingPortfolio,
++  legFeasibility,
++  netCentreOf,
+   pathwayOf,
+   readPathways,
+   reasoningFailures,
+@@ -162,6 +164,32 @@ describe('a transaction model per opening', () => {
+     expect(p.dependencies).toContain('CONTACT_BUYER');
+   });
+ 
++
++  // Actual Nov 23 $10K plan audit: the spreadsheet template used $9 less $0.47 but no acquisition cost.
++  // The inputs below project those recorded numbers onto a hypothetical channel, not original private rows.
++  it('does not establish a full margin or ready sale from a marketplace price minus direct cost', () => {
++    const template = modelled(opening({ payer: 'Small businesses', reachableChannel: 'Etsy listing', offerScope: 'one template', fulfillmentOwner: 'Independent studio' }), {
++      price: evidence(9), directCost: evidence(.47), daysToCash: evidence(3), close: evidence(.25), respond: evidence(1),
++    });
++    for (const name of ['Etsy listing', 'Facebook advertising', 'partner program', 'a public listing']) {
++      const p = pathwayOf({ ...template, opportunity: { ...template.opportunity, reachableChannel: name } }, null, ctx);
++      expect(p.acquisitionCost.status).toBe('UNKNOWN');
++      expect(p.net.status).toBe('UNKNOWN');
++      expect(p.net.value).toBeNull();
++      expect(p.net.low).toBeNull();
++      expect(p.contribution.p50).toBe(0);
++      expect(p.contribution.p90).toBeGreaterThan(0);
++      expect(p.moves.some(m => m.action === 'SELL')).toBe(false);
++      expect(legFeasibility(p.opportunityId, p).lacks).toContain('ACQUISITION');
++      expect(p.moves.some(m => m.field === 'executionFixedCosts' && m.action === 'RESEARCH')).toBe(true);
++    }
++    const email = pathwayOf({ ...template, opportunity: { ...template.opportunity, reachableChannel: 'published email' } }, null, ctx);
++    expect(email.net.status).toBe('ESTIMATED');
++    expect(email.net.value).toBeCloseTo(8.53);
++    expect(email.acquisitionCost.status).toBe('ESTIMATED');
++    expect(netCentreOf(email.revenuePerDeal, email.fulfilmentCost, { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'unknown' })).toBeNull();
++  });
++
+   it('a filled column is proven only by a gated claim: a proposal or a bare column is estimated (W2)', () => {
+     const bare = pathwayOf({ ...sudoku, columns: undefined }, null, ctx);
+     for (const f of [bare.buyer, bare.channel, bare.offer, bare.motivation, bare.fulfiller]) expect(f.status).toBe('ESTIMATED');

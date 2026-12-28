@@ -1,0 +1,77 @@
+{
+  "failure_id": "G2-44",
+  "scope": "native V5 review handoff on isolated V4 goal-2; no release",
+  "parent": "73cd7ab93cb75d679aecca4866974c377ef14967",
+  "production": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "files": {
+    "server/services/goals/pathways.ts": {
+      "before": "2ee788db029cfd148de4dece357404b6f40ad7eb",
+      "after": "0bf8f7f082b06bf33ce25a800e0d97e59cc96d9f"
+    },
+    "server/services/goals/pathResearch.ts": {
+      "before": "d6d6ff67efa2028028c9416cdfaa5169138496f4",
+      "after": "81f58a0569a60ce487d5cd57a05fba369fba5d41"
+    },
+    "tests/goalPathways.test.ts": {
+      "before": "a8d04b864908e1103cd88e9e962a23d9a1eb6245",
+      "after": "cdc12bc518b6534c534a87524f5d01ce90320d35"
+    }
+  },
+  "dependency_blobs": {
+    "server/domain/industry.ts": "4733847da3bb6090bf5ff0c8f9cb4e79ed5a6893",
+    "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+    "server/domain/construction.ts": "3302805ca525cbbe29904d82f14ea04c8cd1c1fb",
+    "server/domain/operatingModel.ts": "0b02440a3394f986d714ecc8bf59d73dd7b1f0bf",
+    "server/domain/types.ts": "fcbf0eb34b8dcc4416f071a14d95659d0d3d4cb3",
+    "server/domain/jurisdiction.ts": "7299c5e447ecb5e9dff903ee22d5af98e9dc0517",
+    "server/services/planning/revisionModel.ts": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+    "server/services/cash/goalScenario.ts": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+    "server/services/cash/sourceFit.ts": "c648ce9d17858301716cf7f5db7d9a374ed50109",
+    "server/services/cash/card.ts": "df814086b18506707da4ea8f2e6c4ba1765b64c3",
+    "server/services/cash/volume.ts": "2d7c56f066c528d8753732e8c5578039dcf2a50b",
+    "server/services/cash/towardTarget.ts": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+    "server/services/goals/commercialReality.ts": "a6f71a121df4c10651abf05816b16fd25821ce90"
+  },
+  "actual_audit": {
+    "path": "docs/audits/2026-11-23-10k-plan-audit.md",
+    "blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "case": "wst_7b4fcbb5f2384f31b6c3 / gpr_7f5449d0d203428494f9; $9 minus $0.47 excludes acquisition and payment fees; $9 source claim not isolated",
+    "projection": "actual audit numbers on existing exact pathway test fixture, not raw original private rows"
+  },
+  "goals_actual": {
+    "run": 52340647825,
+    "attempt": 3,
+    "artifact": 18077980635,
+    "archive_sha256": "6bfaf72c6122cdfc439fde9b1f263de8b6274eaea87038a788eb548a72174aa2",
+    "goals_txt_sha256": "5aba78057b6b6fd7759fd3886256bd241eb26f9ca8e93493db2086a41ce5c6e8",
+    "ok_unique": 16,
+    "new_ok_candidate_only": 5,
+    "failed": 1,
+    "unchecked": 18,
+    "attempt4": "in progress when read"
+  },
+  "verification": {
+    "red": "2/9 pass, 7 causal failures",
+    "green": "9/9 pass",
+    "native_pathway_suite_projection_before": "27/27",
+    "native_pathway_suite_projection_after": "28/28",
+    "projection_limit": "real Vitest on exact pathway module + actual leaf modules; goalScenario, plan, domain types extracted pure functions/constants; no full native typecheck/integration/DB/independent review claimed",
+    "patch_apply_reverse_byte_match": true,
+    "changed_transpile_zero_diagnostics": true,
+    "sha256": {
+      "goal2_native_pathway_cost_handoff.patch": "8488aee0166480d5b8fb53257446cb4d85352c3414333890984d7943d532e555",
+      "goal2_native_pathway_cost_replay.cjs": "ff646f31653b16500aaa31eaf54f43c12b1e68afe90a44eba282d6964eac011c",
+      "red.log": "06b4330ee376b897f6e7f177c6419164372d487dd385880863dd550b66a7d433",
+      "green.log": "d8a57d5487366d899987b51748327e72905acda23b4e6157d3d43252c1926753",
+      "suite-base.log": "a3b75920675fba6f061127419cf6a973132e60c4dab826a6af6361ef0645c3d0",
+      "suite-proposed.log": "4ee4ec7d4b97ed32e33c97a2a05e477a3d5e8effc9dd91265c9f994c2262c866"
+    }
+  },
+  "owner": "V5 supervisor release review only",
+  "limitations": [
+    "existing executionFixedCosts structured record is campaign/window cash commitment, not verified per-completed-sale acquisition; no generic prose or division by contacts treated as proof",
+    "separate actual sourced per-sale costs/fee/refund obligations and plan chronological allocation still required; agreements remain direct-cost contribution not cash clearance",
+    "no genuine qualified candidate, live plan or independent proof; no new expenditure or effect"
+  ]
+}
