@@ -1,0 +1,45 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),ts=require('typescript');
+const [root,mode]=process.argv.slice(2);
+const {evaluateRevision,fixture,fixed,revisionDigest,contractDigest,checkRevision,cashTrace}=require('./commercial_slice.cjs');
+const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const source=fs.readFileSync(process.env.G2_DEFECT_PATH || 'evidence/defectInjection.ts'), audit=fs.readFileSync(process.env.G2_AUDIT_PATH || '../g2-native-pathway-owned/audit.md');
+assert.equal(blob(source),'6b6f03097ce57b7bb4c7b56425e22a26bd1ccfc8');
+assert.equal(blob(audit),'c03b4d06a9f5c95681a79c25307bea2b281f465a');
+assert(audit.toString().includes('eligible for deposit 14 days after a sale'));
+assert(audit.toString().includes('refund all if it does not'));
+const ast=ts.createSourceFile('defectInjection.ts',source.toString(),ts.ScriptTarget.Latest,true);
+const names=['TODAY','exec','contractOf','src','inferenceOf','baseA','baseB','baseC','baseD','bases','clone','preProofOf'];
+const get=n=>ast.statements.find(s=>ts.isFunctionDeclaration(s)&&s.name?.text===n||ts.isVariableStatement(s)&&s.declarationList.declarations.some(d=>d.name.getText(ast)===n));
+const code=names.map(n=>get(n).getText(ast).replace(/^export /,'')).join('\n')+'\nreturn {bases};';
+const out=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},reportDiagnostics:true});
+assert.equal(out.diagnostics.length,0);
+const {bases}=new Function('contractDigest',out.outputText)(contractDigest);
+const c=()=>structuredClone(bases().find(b=>b.key==='C'));
+const check=b=>checkRevision(b.contract,b.revision,null,'2026-12-02');
+const proof=b=>check(b).filter(x=>x.code==='PROOF_INSUFFICIENT'||x.code==='SCHEDULE_CONFLICT'&&x.detail.includes('proof day'));
+let passed=0,failed=[],receipts=[];
+function test(n,fn){try{fn();passed++;console.log('PASS',n)}catch(e){failed.push(n);console.log('FAIL',n,String(e.message).split('\n')[0]);}}
+function reject(n,mutate,match){test(n,()=>{const b=c();mutate(b);const problems=proof(b);receipts.push({n,problems:problems.map(x=>x.detail),trace:cashTrace(b.revision,b.contract.terms).preProofCents});assert(problems.some(x=>match.test(x.detail)),JSON.stringify(problems));});}
+test('historical exact Dec2 conditional C legitimate test schedule still structurally eligible (not proof of a sale)',()=>{const b=c();assert.deepEqual(proof(b),[]);assert.equal(b.revision.validation.threshold.paid,5);assert.equal(b.revision.members[0].deals,25);});
+reject('impossible positive ratio: more paid orders than tested contacts',b=>b.revision.validation.threshold={paid:1001,of:1000,reach:5000},/whole|integer|paid.*contacts/i);
+reject('fractional customer count',b=>b.revision.validation.threshold.paid=5.5,/whole|integer/i);
+reject('pilot denominator cannot exceed planned reach',b=>b.revision.validation.threshold={paid:25,of:6000,reach:5000},/reach|contacts/i);
+reject('authored reach 5000 cannot cover actual member contact cap 1000',b=>b.revision.members[0].contacts=1000,/reach|contact/i);
+reject('missing member order target cannot make check vacuous',b=>b.revision.members=[],/member|order/i);
+reject('two selected different offers cannot share one scalar conversion ratio',b=>{b.revision.strategy.opportunityIds.push(b.alt.id);b.revision.members.push({...b.revision.members[0],opportunityId:b.alt.id,deals:1});b.revision.validation.threshold.paid=6;},/one opening|per-opening|scope/i);
+reject('actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3',b=>{b.revision.cash.find(x=>x.kind==='RECEIPT').settlesDay=17;},/settled|bank/i);
+reject('only four of five threshold purchases covered by planned cash before proof',b=>{b.revision.cash.find(x=>x.kind==='RECEIPT').amountCents=32000;},/settled|bank/i);
+reject('known refund reduces pilot cash below the threshold',b=>{b.revision.cash.push({kind:'REFUND',day:6,amountCents:8000,label:'controlled refund'});},/settled|bank/i);
+reject('invalid fractional proof day',b=>b.revision.proofDay=7.5,/proof day|whole/i);
+reject('missing explicit bank date cannot release higher spend',b=>{delete b.revision.cash.find(x=>x.kind==='RECEIPT').settlesDay;},/settled|bank/i);
+reject('conversion test without observation cutoff',b=>{b.revision.proofDay=null;},/proof day/i);
+reject('exact schedule has fewer tested contacts by proof than authored pilot',b=>{
+ const r=b.revision;
+ r.execution={legs:[{opportunityId:b.main.id,stepIds:r.steps.map(x=>x.id),startDay:1,lastContactDay:25,contactsPerDay:200,maxOrders:25,priceCents:8000,targetCents:200000,deliveryDay:26,settlesDay:28}]};
+ r.execution.legs[0].contactsPerDay=200;r.proofDay=4;
+},/exact execution schedule/i);
+test('valid no-cap-crossing payment conversion may observe purchase before bank (no spending release)',()=>{const b=c();b.contract.terms.preProofSpendCapCents=100000;b.revision.cash.find(x=>x.kind==='RECEIPT').settlesDay=17;assert.deepEqual(proof(b),[]);});
+test('valid proof boundary: bank settlement on proof day retained as conditional test only',()=>{const b=c();b.revision.cash.find(x=>x.kind==='RECEIPT').settlesDay=7;assert.deepEqual(proof(b),[]);assert.equal(b.revision.stance,'CONDITIONAL');});
+test('below threshold arithmetic still refused (historic original rule)',()=>{const b=c();b.revision.validation.threshold.paid=4;assert(proof(b).some(x=>/under the 25/i.test(x.detail)))});
+console.log(JSON.stringify({mode,passed,failed,receipts}));if(mode==='red')assert(failed.length>=8);else assert.deepEqual(failed,[]);

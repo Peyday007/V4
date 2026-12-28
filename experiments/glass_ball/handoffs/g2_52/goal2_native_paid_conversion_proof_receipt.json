@@ -1,0 +1,346 @@
+{
+  "scope": "G2-52 isolated native V5 source projection after G2-51; conditional schedule gate only, no actual purchase evidence or authority",
+  "parent_v4": "5b214e8c944a1eb2ff5a9991c035a6ebc4c6776a",
+  "prior_checkpoint_blob": "ebd3b99c38a222100979861ace30847f6788dff5",
+  "operating_v4": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "original_v5": "124bbaec940a588f80d72453db2145588361f5eb",
+  "projection": {
+    "path": "server/domain/sessionPlanning.ts",
+    "before_blob": "a46882731b8726b94b51f3003cabf20761a1b5a3",
+    "after_blob": "f7257d6d2b55a0a59dc24b438c7f6fd4924d07d5",
+    "tests/revisionConversionProof.test.ts": "14881ef1e3906ec585a56a6d7ceec69bb662ad9a"
+  },
+  "inputs": {
+    "historical_controlled_fixture_blob": "6b6f03097ce57b7bb4c7b56425e22a26bd1ccfc8",
+    "historical_actual_audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "historical_fixture_sha256": "2e5aa132af1060b38ac8ceb60e659ac73abf15454525e525bfeb17fbcf377533",
+    "historical_audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "actual_nov23_audit_observation": "eligible for deposit 14 days after a sale; presale refund exposure. Applied as controlled late-settlement overlay, not an actual transaction or evidence of this offer.",
+    "latest_real_gb2": {
+      "run": 51836815409,
+      "artifact": 17868948686,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+      "candidates": 140,
+      "investigated": 110,
+      "dossiers": 433,
+      "qualified": 0,
+      "result": "unchanged; reuse prior negative control; no new qualification"
+    },
+    "latest_native_goals": {
+      "run": 52388957523,
+      "conclusion": "failure",
+      "attempt2_artifact": 18092588002,
+      "final_artifact": 18091609449,
+      "zip_sha256": "0aea59dc100574085c42ff1e129bd5bcab14ef9a6ceb9c8a42bcb18755e0f180",
+      "goals_txt_sha256": "f8fe1d7e684c199b5e308519dbb522842297fdbf3844e806f6977e0f184e1849",
+      "attempt2_full_integrity_rows": 14,
+      "attempt2_candidate_only": 14,
+      "distinct_across_attempts": 28,
+      "total_goals": 35,
+      "remaining_unread": 7,
+      "failure": "SSH did not end within 27 minutes, not market rejection"
+    }
+  },
+  "evidence": {
+    "red": {
+      "mode": "red",
+      "passed": 5,
+      "failed": [
+        "impossible positive ratio: more paid orders than tested contacts",
+        "fractional customer count",
+        "authored reach 5000 cannot cover actual member contact cap 1000",
+        "missing member order target cannot make check vacuous",
+        "two selected different offers cannot share one scalar conversion ratio",
+        "actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3",
+        "only four of five threshold purchases covered by planned cash before proof",
+        "known refund reduces pilot cash below the threshold",
+        "invalid fractional proof day",
+        "missing explicit bank date cannot release higher spend",
+        "conversion test without observation cutoff",
+        "exact schedule has fewer tested contacts by proof than authored pilot"
+      ],
+      "receipts": [
+        {
+          "n": "impossible positive ratio: more paid orders than tested contacts",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "fractional customer count",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "pilot denominator cannot exceed planned reach",
+          "problems": [
+            "a test passing exactly at its threshold (25 paid from 6000) yields 20.8 sales over the 5000 contacts the plan reaches, under the 25 its members need for the target: raise the threshold to at least 30 from 6000, or reach more contacts inside the window"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "authored reach 5000 cannot cover actual member contact cap 1000",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "missing member order target cannot make check vacuous",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "two selected different offers cannot share one scalar conversion ratio",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "only four of five threshold purchases covered by planned cash before proof",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "known refund reduces pilot cash below the threshold",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "invalid fractional proof day",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "missing explicit bank date cannot release higher spend",
+          "problems": [],
+          "trace": 10000
+        },
+        {
+          "n": "conversion test without observation cutoff",
+          "problems": [],
+          "trace": 60000
+        },
+        {
+          "n": "exact schedule has fewer tested contacts by proof than authored pilot",
+          "problems": [],
+          "trace": 10000
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 17,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "impossible positive ratio: more paid orders than tested contacts",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 8008000 cents for 1001 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "fractional customer count",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "pilot denominator cannot exceed planned reach",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 200000 cents for 25 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "authored reach 5000 cannot cover actual member contact cap 1000",
+          "problems": [
+            "validation.threshold reach must equal the selected member\u2019s scheduled distinct contact reach (including its pilot), not a larger authored extrapolation"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing member order target cannot make check vacuous",
+          "problems": [
+            "state the selected member\u2019s whole positive order count needed for the target: a missing count cannot make the conversion test pass",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "two selected different offers cannot share one scalar conversion ratio",
+          "problems": [
+            "a scalar conversion test must bind one opening and its contact population; multiple openings need separate per-opening thresholds and target allocations",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "only four of five threshold purchases covered by planned cash before proof",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "known refund reduces pilot cash below the threshold",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "invalid fractional proof day",
+          "problems": [
+            "the proof day must be a whole non-negative day inside the goal window"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing explicit bank date cannot release higher spend",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "conversion test without observation cutoff",
+          "problems": [
+            "a paid-conversion test needs a scheduled proof day; a threshold with no observation cutoff cannot release spending"
+          ],
+          "trace": 60000
+        },
+        {
+          "n": "exact schedule has fewer tested contacts by proof than authored pilot",
+          "problems": [
+            "the exact execution schedule cannot supply the tested contacts by proof day or the stated total reach, offer price and required orders inside the window",
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 4, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        }
+      ]
+    },
+    "prior50": {
+      "mode": "green",
+      "passed": 12,
+      "failed": []
+    },
+    "prior51": {
+      "mode": "green",
+      "passed": 10,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 0
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        }
+      ]
+    }
+  },
+  "native_vitest": {
+    "red_passed": 1,
+    "red_failed": 9,
+    "green_passed": 10,
+    "green_failed": 0,
+    "green_log": "\n RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-native-proof-owned/vitest\n\n \u2713 tests/revisionConversionProof.test.ts (10 tests) 14ms\n\n Test Files  1 passed (1)\n      Tests  10 passed (10)\n   Start at  18:03:42\n   Duration  1.15s (transform 647ms, setup 0ms, collect 559ms, tests 14ms, environment 0ms, prepare 235ms)\n\n"
+  },
+  "patch_verification": "apply/check/reverse check/cmp passed against exact cumulative G2-51 base",
+  "limitations": [
+    "Native Vitest tests scoped checker only. Full native integration/database tests and independent review not performed.",
+    "Partial tsc attempt lacked pinned imported types; not a clean typecheck.",
+    "Scheduled bank receipts are a necessary arithmetic upper bound, not independently observed distinct completed orders or post-proof financial approval. No actual receipts or live authorization."
+  ],
+  "reproduce": "Apply patch after cumulative native G2-51. Put the pinned source fixture and actual audit at G2_DEFECT_PATH/G2_AUDIT_PATH; set NODE_PATH to installed TypeScript; run node replay.cjs <exact projection root> red|green. Use the Vitest test in native repository.",
+  "sha256": {
+    "goal2_native_paid_conversion_proof_after_g2_51.patch": "c60aa374ff151c80b69c8790c781b6d1e9e2d2f6666054d25b3683f4a4b010e8",
+    "replay.cjs": "926befeafcd2a7afa9267231d58398e8113d56051c4aee9fdca641a98f368d25",
+    "commercial_slice.cjs": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+    "red.log": "2e1c9c218f3aa767cc14164022a034bd7f0e0f679b600fcfa9299f7da3497387",
+    "green.log": "624d93f140f207e5b2359ea44dff9cf6b8ac90ac5b7e3f2a087886338320c329",
+    "prior50.log": "91390f36ae22fd0353217427a451bf88dd1f5abfae63f7f72b5116710d20fa38",
+    "prior51.log": "55fe3798e09eee13720e809c1aa5375aad7b6e8a13e003e0834fa12c0eff8559",
+    "native-red.log": "dbc4a9f78054f996bab23cfb8724c406d56495ebd6cdcd87f3bbe656cc88d64e",
+    "native-green.log": "38b7a147c7db657f3d9bf5bf967a3fdafed2835d4e0146b603a24cf7c4edcd68",
+    "typecheck.log": "923afa0127ca42b183fee49a98c52e5981d2d53fab2d535ed8a20e423ff433b7"
+  },
+  "next": "Bind distinct current observed accepted, settled, unrefunded completed orders to objective/revision and exact cohort; retain HOLD while receipt attribution/refund horizon missing; fix shared owner-capacity reuse in fixed multi-leg plans independently. Supervisor owns protected native integration."
+}

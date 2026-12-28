@@ -1,0 +1,162 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -433,7 +433,7 @@
+     proof: string; stop: string[]; continue: string[]; decides?: string[];
+     /**
+      * When the test measures CONVERSION: the pass threshold as a ratio (`paid` sales from `of` contacts) and `reach`, the
+-     * contacts the plan reaches inside the window if it continues (the test's included). A test that passes exactly at
++     * distinct contacts the same opening reaches inside the window if it continues (the pilot included). Whole counts, paid <= of <= reach. A test that passes exactly at
+      * its threshold must carry the deals the target needs over that reach, or passing it proves nothing about the goal.
+      */
+     threshold?: { paid: number; of: number; reach: number };
+@@ -575,7 +575,7 @@
+       type: ['object', 'null'], required: ['proof', 'stop'],
+       properties: {
+         proof: { type: 'string' }, stop: { type: 'array', items: { type: 'string' } }, continue: { type: 'array', items: { type: 'string' } }, decides: LINKS,
+-        threshold: { type: 'object', required: ['paid', 'of', 'reach'], properties: { paid: { type: 'number' }, of: { type: 'number' }, reach: { type: 'number' } } },
++        threshold: { type: 'object', description: 'One opening, whole counts: paid orders <= tested contacts <= total distinct contacts including the pilot; bind the scheduled reach and proof day. This is a proposed test, not observed conversions.', required: ['paid', 'of', 'reach'], properties: { paid: { type: 'number' }, of: { type: 'number' }, reach: { type: 'number' } } },
+       },
+     },
+     noPlan: { type: ['object', 'null'], required: ['decisiveGap', 'resolution'], properties: { decisiveGap: { type: 'string' }, resolution: { type: 'string' }, decisiveLinks: LINKS, basis: { type: 'string', enum: [...BLOCKER_BASES], description: 'What grounds the finding: missing evidence and a software limit are never proof the business fails.' }, evidence: { type: 'array', items: { type: 'string' }, description: 'ADVERSE_EVIDENCE: the source ids or card fact fields it cites.' } } },
+@@ -1362,11 +1362,39 @@
+      */
+     if (r.stance === 'CONDITIONAL' && r.validation && (r.validation.decides ?? []).includes('CONVERSION')) {
+       const th = r.validation.threshold;
+-      const needed = (r.members ?? []).filter((m) => r.strategy.opportunityIds.includes(m.opportunityId)).reduce((sum, m) => sum + (m.deals ?? 0), 0);
+-      if (!th || !(th.of > 0) || !(th.paid >= 0) || !(th.reach >= 0)) {
+-        add('PROOF_INSUFFICIENT', 'the test decides CONVERSION: state `validation.threshold` — the pass threshold as `paid` sales from `of` contacts, and `reach`, the contacts the plan reaches in the window if it continues — so Brain can check that passing it carries the target');
+-      } else if (needed > 0 && (th.paid / th.of) * th.reach < needed - 1e-9) {
+-        add('PROOF_INSUFFICIENT', `a test passing exactly at its threshold (${th.paid} paid from ${th.of}) yields ${Math.round((th.paid / th.of) * th.reach * 10) / 10} sales over the ${th.reach} contacts the plan reaches, under the ${needed} its members need for the target: raise the threshold to at least ${Math.ceil((needed * th.of) / th.reach)} from ${th.of}, or reach more contacts inside the window`);
++      if (r.proofDay === null) add('PROOF_INSUFFICIENT', 'a paid-conversion test needs a scheduled proof day; a threshold with no observation cutoff cannot release spending');
++      const members = (r.members ?? []).filter((m) => r.strategy.opportunityIds.includes(m.opportunityId));
++      // One scalar ratio describes one scoped offer and one contact population. A
++      // pooled rate cannot prove that each differently priced/fulfilled offer sells.
++      if (r.strategy.opportunityIds.length !== 1 || members.length > 1) {
++        add('PROOF_INSUFFICIENT', 'a scalar conversion test must bind one opening and its contact population; multiple openings need separate per-opening thresholds and target allocations');
++      } else if (!th || ![th.paid, th.of, th.reach].every(Number.isSafeInteger) || th.paid < 1 || th.of < th.paid || th.reach < th.of) {
++        add('PROOF_INSUFFICIENT', 'validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot');
++      } else {
++        const member = members[0];
++        const needed = member?.deals;
++        if (needed == null || !Number.isSafeInteger(needed) || needed < 1) {
++          add('PROOF_INSUFFICIENT', 'state the selected member’s whole positive order count needed for the target: a missing count cannot make the conversion test pass');
++        } else if (member?.contacts == null || !Number.isSafeInteger(member.contacts) || member.contacts !== th.reach) {
++          add('PROOF_INSUFFICIENT', 'validation.threshold reach must equal the selected member’s scheduled distinct contact reach (including its pilot), not a larger authored extrapolation');
++        } else if (BigInt(th.paid) * BigInt(th.reach) < BigInt(needed) * BigInt(th.of)) {
++          const required = (BigInt(needed) * BigInt(th.of) + BigInt(th.reach) - 1n) / BigInt(th.reach);
++          add('PROOF_INSUFFICIENT', `a test passing exactly at its threshold (${th.paid} paid from ${th.of}) yields ${BigInt(th.paid) * BigInt(th.reach) / BigInt(th.of)} whole sales over the ${th.reach} contacts the plan reaches, under the ${needed} its members need for the target: raise the threshold to at least ${required} from ${th.of}, or reach more contacts inside the window`);
++        }
++        const legs = r.execution?.legs.filter((l) => l.opportunityId === member?.opportunityId);
++        const leg = legs?.length === 1 && r.execution?.legs.length === 1 ? legs[0] : undefined;
++        if (r.execution && !leg) add('PROOF_INSUFFICIENT', 'the conversion test needs one exact execution leg for the selected opening');
++        if (leg) {
++          const proofContacts = r.proofDay == null ? 0 : Math.max(0, Math.min(leg.lastContactDay, r.proofDay) - leg.startDay + 1) * leg.contactsPerDay;
++          const contacts = (leg.lastContactDay - leg.startDay + 1) * leg.contactsPerDay;
++          if (![leg.startDay, leg.lastContactDay, leg.contactsPerDay, leg.maxOrders, leg.priceCents].every(Number.isSafeInteger) ||
++              leg.startDay < 0 || leg.lastContactDay < leg.startDay || (t.windowDays != null && leg.lastContactDay > t.windowDays) ||
++              leg.contactsPerDay < 1 || leg.maxOrders < 1 || leg.priceCents < 1 ||
++              member?.price == null || Math.abs(member.price * 100 - leg.priceCents) > 1e-6 ||
++              !Number.isSafeInteger(proofContacts) || proofContacts < th.of || contacts !== th.reach || th.paid > leg.maxOrders || (needed != null && needed > leg.maxOrders)) {
++            add('PROOF_INSUFFICIENT', 'the exact execution schedule cannot supply the tested contacts by proof day or the stated total reach, offer price and required orders inside the window');
++          }
++        }
+       }
+     }
+     for (const id of r.strategy.opportunityIds) if (brain && !brain.admittedOpportunityIds.includes(id)) add('OPPORTUNITY_NOT_ADMITTED', `opening ${id} was never admitted to this goal; submit it as a route first`, id);
+@@ -1482,6 +1510,36 @@
+     add('PRE_PROOF_SPEND_OVER', `spending and commitments before proof (day ${r.proofDay}) reach ${trace.preProofCents / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap${trace.preProofDeferredCents ? ` (including delayed obligations incurred by steps before proof; their later payment is not a new cost when it converts a valid reservation)` : ''}`);
+   }
+   if (t.preProofSpendCapCents !== null && r.proofDay === null && r.stance !== 'NO_PLAN') add('PRE_PROOF_SPEND_OVER', 'the contract has a pre-proof cap but the plan states no proof day, so nothing separates pre-proof spending');
++  if (r.stance !== 'NO_PLAN' && r.proofDay !== null && (!Number.isSafeInteger(r.proofDay) || r.proofDay < 0 || (t.windowDays !== null && r.proofDay > t.windowDays))) {
++    add('SCHEDULE_CONFLICT', 'the proof day must be a whole non-negative day inside the goal window');
++  }
++  // A conditional paid-conversion gate is only a hypothesis. If the plan
++  // releases more than the before-proof cap on it, even its affirmative
++  // schedule must contain enough dated bank receipts net of known refunds to
++  // cover the paid threshold at this offer's price. This is a necessary cash
++  // bound, NOT evidence of distinct paid, accepted or unrefunded orders and
++  // never actual authority to continue. Receipts missing a bank date cannot
++  // establish that bound.
++  if (r.stance === 'CONDITIONAL' && r.validation?.decides?.includes('CONVERSION') &&
++      t.preProofSpendCapCents !== null && spendAndCommitted > t.preProofSpendCapCents &&
++      r.proofDay !== null && Number.isSafeInteger(r.proofDay)) {
++    const th = r.validation.threshold;
++    const member = r.strategy.opportunityIds.length === 1 ? r.members?.find(m => m.opportunityId === r.strategy.opportunityIds[0]) : undefined;
++    const price = member?.price == null ? null : Math.round(member.price * 100);
++    if (!th || !Number.isSafeInteger(th.paid) || th.paid < 1 || price === null || !Number.isSafeInteger(price) || price <= 0 || Math.abs(price - member!.price! * 100) > 1e-6) {
++      add('PROOF_INSUFFICIENT', 'before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule');
++    } else {
++      const leg = r.execution?.legs.find(l => l.opportunityId === member?.opportunityId);
++      const collects = new Set(r.steps.filter(s => s.kind === 'COLLECT' && (!leg || leg.stepIds.includes(s.id))).map(s => s.id));
++      const settled = r.cash.filter(c => c.kind === 'RECEIPT' && !cashEntryProblem(c) && c.settlesDay != null &&
++        c.settlesDay <= r.proofDay! && (!leg || (c.stepId != null && collects.has(c.stepId))));
++      const refunds = r.cash.filter(c => c.kind === 'REFUND' && !cashEntryProblem(c) && c.day <= r.proofDay!);
++      const net = settled.reduce((n,c) => n + BigInt(c.amountCents), 0n) - refunds.reduce((n,c) => n + BigInt(c.amountCents), 0n);
++      const required = BigInt(th.paid) * BigInt(price);
++      if (net < required) add('PROOF_INSUFFICIENT', `even the affirmative plan has only ${net} cents of scheduled bank-settled receipts net of refunds by proof day ${r.proofDay}, below ${required} cents for ${th.paid} paid orders; do not release higher spending on an invoice or an unobserved test`);
++    }
++  }
++
+   if (t.exposureCapCents !== null && trace.maxExposureCents > t.exposureCapCents) add('EXPOSURE_OVER', `out-of-pocket reaches ${trace.maxExposureCents / 100}, over the ${t.exposureCapCents / 100} exposure cap`);
+   if (trace.minCashCents < 0) add('CASH_SHORTFALL', `cash goes to ${trace.minCashCents / 100} on day ${trace.minCashDay}: final profit does not cover an interim shortfall`, trace.minCashDay === null ? null : `day ${trace.minCashDay}`);
+   for (const e of r.cash) if (e.kind === 'RECEIPT' && t.windowDays !== null && e.day > t.windowDays) add('COLLECTION_AFTER_DEADLINE', `"${e.label}" is collected on day ${e.day}, after the ${t.windowDays}-day window`, `day ${e.day}`);
+--- /dev/null
++++ b/tests/revisionConversionProof.test.ts
+@@ -0,0 +1,57 @@
++import { describe, expect, it } from 'vitest';
++import { checkRevision, contractDigest, type GoalContract, type PlanRevisionInput } from '../server/domain/sessionPlanning.ts';
++
++/** Controlled version of the Dec 2 conditional-pilot test, not actual orders. */
++function pilot() {
++  const terms: GoalContract['terms'] = {
++    targetCents: 32_000, currency: 'USD', metric: 'COLLECTED_CASH', windowDays: 30,
++    totalSpendCapCents: 20_000, preProofSpendCapCents: 5_000, exposureCapCents: 20_000,
++    proofCondition: 'two paid orders', ownerHoursPerWeek: 0, ownerPhysicalWork: 'FORBIDDEN',
++    exclusions: [], evidenceExclusions: [],
++  };
++  const contract: GoalContract = { goalId: 'g', words: 'controlled pilot', source: { kind: 'OWNER_MESSAGE', ref: 'test', at: '2026-12-02' }, terms, explanations: {}, version: 1, digest: '' };
++  contract.digest = contractDigest(contract);
++  const revision: PlanRevisionInput = {
++    goalId: 'g', contractDigest: contract.digest, parentRevisionId: null, stance: 'CONDITIONAL',
++    strategy: {title: 'portraits', opportunityIds: ['o'], why: 'controlled'}, alternatives: [],
++    steps: [
++      {id:'pilot',kind:'REACH',label:'pilot',performer:'BRAIN',day:1,dependsOn:null,evidence:[],costCents: 1000},
++      {id:'collect',kind:'COLLECT',label:'collect',performer:'BRAIN',day:3,dependsOn:'pilot',evidence:[],costCents:0},
++      {id:'test',kind:'TEST',label:'count paid orders',performer:'BRAIN',day:7,dependsOn:'pilot',evidence:[],costCents:0},
++      {id:'scale',kind:'REACH',label:'scale',performer:'BRAIN',day:8,dependsOn:'test',evidence:[],costCents:10000},
++    ],
++    cash:[
++      {kind:'SPEND',day:1,amountCents:1000,label:'pilot',stepId:'pilot'},
++      {kind:'RECEIPT',day:3,settlesDay:5,amountCents:16000,label:'two conditional purchases',stepId:'collect'},
++      {kind:'SPEND',day:8,amountCents:10000,label:'scale',stepId:'scale'},
++    ],
++    proofDay:7, quantities:[], sources:[], validation:{proof:'two paid orders',stop:['stop'],continue:['continue if measured'],decides:['CONVERSION'],threshold:{paid:2,of:100,reach:200}},
++    noPlan:null, reach:null, answers:[], chain:[{opportunityId:'o',missing:['CONVERSION']}], resolves:['CONVERSION'],
++    members:[{opportunityId:'o',deals:4,price:80,directCost:10,capital:0,contacts:200}],
++  };
++  return { contract, revision };
++}
++const proof = (f: ReturnType<typeof pilot>) => checkRevision(f.contract, f.revision, null, '2026-12-02').filter(p => p.code === 'PROOF_INSUFFICIENT' || (p.code === 'SCHEDULE_CONFLICT' && p.detail.includes('proof day')));
++describe('paid conversion test is scoped and cannot release spending on projected invoices', () => {
++  it('retains a coherent conditional test, not an actual receipt or execution approval', () => {
++    const f=pilot(); expect(proof(f)).toEqual([]); expect(f.revision.stance).toBe('CONDITIONAL');
++  });
++  it.each([{paid:101,of:100,reach:200},{paid:2.5,of:100,reach:200},{paid:100,of:201,reach:200},{paid:2,of:100,reach:1000}])('refuses malformed or unscoped threshold %j', th => {
++    const f=pilot(); f.revision.validation!.threshold=th; expect(proof(f)).not.toHaveLength(0);
++  });
++  it.each([undefined,17])('refuses absent or late bank day %s for cap release', day => {
++    const f=pilot(); f.revision.cash[1]!.settlesDay=day; expect(proof(f).some(p=>/bank/.test(p.detail))).toBe(true);
++  });
++  it('subtracts a known refund before proof and refuses a short pilot', () => {
++    const f=pilot(); f.revision.cash.push({kind:'REFUND',day:6,amountCents:8000,label:'refund'}); expect(proof(f).some(p=>/bank-settled/.test(p.detail))).toBe(true);
++  });
++  it('refuses a missing order count or another selected offer', () => {
++    const f=pilot(); f.revision.members=[]; expect(proof(f)).not.toHaveLength(0);
++    const g=pilot(); g.revision.strategy.opportunityIds.push('other'); expect(proof(g)).not.toHaveLength(0);
++  });
++  it('requires a real observation cutoff but does not confuse non-release timing with available bank cash', () => {
++    const f=pilot(); f.revision.proofDay=null; expect(proof(f)).not.toHaveLength(0);
++    const g=pilot(); g.contract.terms.preProofSpendCapCents=20000; g.revision.cash[1]!.settlesDay=17;
++    expect(proof(g)).toEqual([]);
++  });
++});
