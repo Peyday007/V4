@@ -1,0 +1,14 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -4579,7 +4579,10 @@
+   const producers = producersOf.get(one.workItemId) ?? null;
+   const projectId = one.projectId;
+   const systemCommercial = projectId === SYSTEM_COMMERCIAL_PROJECT_ID;
+-  const failureModel = systemCommercial ? route : worker.model;
++  // Item cooldown, rejected-answer memory and the durable charged failure
++  // must use the same logical route that was asked and that owns route health.
++  // An ordinary independent checker can be redirected away from its slot.
++  const failureModel = route;
+   const systemGrant = systemCommercialGrants.get(one.workItemId);
+   let systemStopped = false;
+   const checkSystemGrant = async () => {
