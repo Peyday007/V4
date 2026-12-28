@@ -1,0 +1,141 @@
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+index 4d52d28..b5f6f21 100644
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -68,6 +68,35 @@ function legInputs(one: ModelledOpportunity): LegInputEvidence[] {
+ const fixed = (value: number): ModelInput => ({ value, low: value, high: value, provenance: 'EVIDENCE', source: { kind: 'OTHER', ref: 'revision:scheduled-capacity' }, note: 'scheduled within the server-read capacity' });
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
++/**
++ * Each exact schedule owns its own fixed spend. Allocate any unassigned owner
++ * setup once, deterministically to the first submitted leg; the revision digest
++ * binds that ordering. A whole-plan budget check still uses the sum exactly once.
++ */
++export function fixedExecutionCostShares(perLeg: readonly number[], shared: number): number[] | null {
++  if (!perLeg.length || ![...perLeg, shared].every(n => integer(n)) || !integer(sum([...perLeg, shared]))) return null;
++  return perLeg.map((cost, i) => cost + (i === 0 ? shared : 0));
++}
++
++/**
++ * Conditional allocation of reserved fixed cash and evidenced payment fees
++ * for 1..maxOrders completed purchases. The cap is not guaranteed demand:
++ * zero orders still incur the fixed commitment, and a single order carries
++ * the whole reserve. This is an arithmetic envelope, not observed CAC.
++ * Only the direct-contact cost hypothesis from the pathway producer can be
++ * resolved by this fixed-outreach execution adapter (G2-44).
++ */
++export function reservedAcquisitionFact(path: ReturnType<typeof pathwayOf>, fixedReserveCents: number, priceCents: number, maxOrders: number, fee: PaymentFees | null): ReturnType<typeof pathwayOf>['acquisitionCost'] {
++  if (path.channel.status !== 'PROVEN' || path.acquisitionCost.status !== 'ESTIMATED' || !['COLD_OUTREACH', 'DIRECT_DEMAND'].includes(path.acquisition.method) ||
++      !integer(fixedReserveCents) || !integer(priceCents, 1) || !integer(maxOrders, 1) ||
++      !fee || !integer(fee.basisPoints) || fee.basisPoints > 10_000 || !integer(fee.fixedCents))
++    return { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'fixed-outreach cost/fee allocation not established for this exact channel and schedule' };
++  const perPurchase = (priceCents * (fee.basisPoints / 10_000) + fee.fixedCents) / 100;
++  const low = perPurchase + fixedReserveCents / (100 * maxOrders);
++  const high = perPurchase + fixedReserveCents / 100;
++  return { value: low === high ? high : null, low, high, status: 'PROVEN', basis: 'conditional reserve allocation and sourced processing fees over one to the capped number of completed orders; zero orders still spend fixed reserve, not measured CAC' };
++}
++
+ const quantile = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.floor((xs.length - 1) * p))] ?? 0;
+ 
+ /**
+@@ -110,7 +139,10 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+     else if (q.status === 'ESTIMATE' && !q.inference) gap('MISSING_EVIDENCE', `${q.name} is the author's own estimate: reference Brain's justified inference for it (quantity.inference) so the forecast reads the same figure, or list what would establish it`);
+   }
+   const costs = (l: ExecutionLeg, variable: boolean) => sum(r.steps.filter((s) => l.stepIds.includes(s.id) && (['DELIVER', 'COLLECT'].includes(s.kind) === variable)).map((s) => s.costCents ?? Number.NaN));
+-  const fixedCents = sum(legs.map((l) => costs(l, false))) + sum(r.steps.filter((s) => s.performer === 'OWNER' && !covered.includes(s.id)).map((s) => s.costCents ?? Number.NaN));
++  const sharedFixedCents = sum(r.steps.filter((s) => s.performer === 'OWNER' && !covered.includes(s.id)).map((s) => s.costCents ?? Number.NaN));
++  const fixedByLeg = fixedExecutionCostShares(legs.map(l => costs(l, false)), sharedFixedCents);
++  const fixedCents = fixedByLeg ? sum(fixedByLeg) : Number.NaN;
++  const fixedFor = (l: ExecutionLeg) => fixedByLeg?.[legs.indexOf(l)] ?? Number.NaN;
+   if (!Number.isFinite(fixedCents)) gap('MISSING_EVIDENCE', 'an execution cost is unknown');
+   const daily = new Map<number, number>();
+   for (const l of legs) {
+@@ -175,10 +207,10 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+     else if (capacity.orders < l.maxOrders || capacity.withinDays > l.deliveryDay - l.lastContactDay) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: deliveryCapacity evidence does not establish this throughput inside the scheduled delivery window (it shows ${capacity.orders} orders in ${capacity.withinDays} days)`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (capacity && capacity.recurringPayer === 'OWNER' && capacity.recurringCostAfterWindowCents > 0) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: ongoing owner obligations require an explicit recurring-cost adapter`);
+     if (capacity && sum(r.steps.filter((s) => s.performer === 'OWNER').map((s) => s.ownerHours ?? 0)) < capacity.ownerHoursPerOrder * l.maxOrders) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the claimed owner work omits the delivery evidence's required hours`, [`${l.opportunityId}:deliveryCapacity`]);
+-    if (!fees) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing, including an explicit zero if applicable`);
++    if (!fees || !integer(fees.basisPoints) || fees.basisPoints > 10_000 || !integer(fees.fixedCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing or invalid, including an explicit zero if applicable`);
+     if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
+     const variableCents = costs(l, true);
+-    if (!b.fixedCosts || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
++    if (!b.fixedCosts || !integer(b.fixedCosts.costCents) || !integer(b.fixedCosts.maxContacts, 1) || !integer(b.fixedCosts.windowDays, 1) || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+     else if (b.fixedCosts.costCents > costs(l, false)) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: executionFixedCosts evidence states ${b.fixedCosts.costCents / 100}, more than the plan reserves for this contact volume and window`, [`${l.opportunityId}:executionFixedCosts`]);
+     if (!Number.isFinite(variableCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: delivery/collection reserve is unknown`);
+     const beforeBank = r.cash.filter((c) => l.stepIds.includes(c.stepId ?? '') && ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay);
+@@ -202,7 +234,7 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+     // swap in a different activity, price, outreach share or cash structure.
+     activity.capital = 0;
+     activity.ceilingExempt = false;
+-    const problem: PortfolioProblem = { activities: [activity], target: l.targetCents / 100, deadlineDays: t.windowDays!, reachOn: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'KEPT' : 'SETTLED', fixedCost: fixedCents / 100, worlds, seed: 20261129, challenge: false };
++    const problem: PortfolioProblem = { activities: [activity], target: l.targetCents / 100, deadlineDays: t.windowDays!, reachOn: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'KEPT' : 'SETTLED', fixedCost: fixedFor(l) / 100, worlds, seed: 20261129, challenge: false };
+     const read = evaluateCombination(problem);
+     if ('missing' in read) { for (const m of read.missing) gap('MISSING_EVIDENCE', m); continue; }
+     const parameters = parameterReachOf(problem, [recipe], t.windowDays!, 20261129, 100, 400);
+@@ -226,9 +258,17 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+         const bounded = { ...one, volume: { ...one.volume, value: Math.min(l.maxOrders, one.volume.value ?? l.maxOrders), low: Math.min(l.maxOrders, one.volume.low ?? l.maxOrders), high: Math.min(l.maxOrders, one.volume.high ?? l.maxOrders), note: `${one.volume.note}; bounded by the actual order cap` }, daysToCash: { ...one.daysToCash, value: l.settlesDay, low: l.settlesDay, high: l.settlesDay, note: `${one.daysToCash.note}; scheduled bank date, delay risk evaluated separately` } };
+         const path = pathwayOf(bounded, null, { remaining: l.targetCents / 100, daysLeft: t.windowDays!, currency: t.currency, perArrangement: t.preProofSpendCapCents === null ? null : t.preProofSpendCapCents / 100, outreachPerDay: l.contactsPerDay, permissionsMissing: model.permissionsMissing ?? ['authority not read'], now: new Date() });
+         const fee = model.legs.find((b) => b.model.opportunity.id === l.opportunityId)!.fees!;
+-        const perOrder = costs(l, false) / (100 * l.maxOrders) + (l.priceCents * fee.basisPoints / 10_000 + fee.fixedCents) / 100;
+-        path.acquisitionCost = { value: perOrder, low: perOrder, high: perOrder, status: 'PROVEN', basis: 'derived from the actual fixed-cost reserve, order cap and sourced paymentFees; original sources accompany the execution table' };
+-        return { opportunityId: l.opportunityId, scope: 'COUNTED' as const, pathway: path, demand: { deals: results.find((x) => x.opportunityId === l.opportunityId)!.deals, price: { p10: one.price.value!, p50: one.price.value!, p90: one.price.value! }, unestablished: [], capitalAtStart: costs(l, false) / 100, repeatable: one.repeatable } };
++        path.acquisitionCost = reservedAcquisitionFact(path, fixedFor(l), l.priceCents, l.maxOrders, fee);
++        // The previous net was computed before the reserve and fees were bound.
++        // Publish only the actual conditional range, not that stale point.
++        const a = path.acquisitionCost;
++        const priceLow = path.revenuePerDeal.low, priceHigh = path.revenuePerDeal.high;
++        const fulfilLow = path.fulfilmentCost.low, fulfilHigh = path.fulfilmentCost.high;
++        const low = priceLow !== null && fulfilHigh !== null && a.high !== null ? priceLow - fulfilHigh - a.high : null;
++        const high = priceHigh !== null && fulfilLow !== null && a.low !== null ? priceHigh - fulfilLow - a.low : null;
++        const established = low !== null && high !== null && a.status === 'PROVEN' && path.revenuePerDeal.status === 'PROVEN' && path.fulfilmentCost.status === 'PROVEN';
++        path.net = { value: established && low === high ? low : null, low, high, status: established ? 'PROVEN' : 'UNKNOWN', basis: 'conditional net after direct cost, allocated fixed reserve and processing fees for one to the capped number of completed orders; whole-plan cash and operational risks assessed separately' };
++        return { opportunityId: l.opportunityId, scope: 'COUNTED' as const, pathway: path, demand: { deals: results.find((x) => x.opportunityId === l.opportunityId)!.deals, price: { p10: one.price.value!, p50: one.price.value!, p90: one.price.value! }, unestablished: [], capitalAtStart: fixedFor(l) / 100, repeatable: one.repeatable } };
+       }) },
+     claims: { reach: lowerBound, reachBasis: 'PROBABILITY', probability: financial.probability, portfolioBasis: 'PROBABILITY', settledP50: null, presentedHigh: null, adverse: null, pathwayP10: null, keptP50: null, modelChallenge: null }, tier: 'FULL',
+   };
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index fd359cf..18a2e08 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -126,7 +126,7 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+diff --git a/tests/revisionExecutionEvidence.test.ts b/tests/revisionExecutionEvidence.test.ts
+index 19084ea..872f8ec 100644
+--- a/tests/revisionExecutionEvidence.test.ts
++++ b/tests/revisionExecutionEvidence.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+ import { financialQualification, revisionDigest } from '../server/domain/sessionPlanning.ts';
+-import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { evaluateRevision, fixedExecutionCostShares, reservedAcquisitionFact } from '../server/services/planning/revisionForecast.ts';
+ import { fixture, fixed } from './fixtures/revisionForecast.ts';
+ import { demandWorlds, type PlannedOpening } from '../server/services/goals/portfolio.ts';
+ import { sameExecutor } from '../server/domain/planReady.ts';
+@@ -40,6 +40,20 @@ describe('a fixed final plan is forecast by the real demand and parameter engine
+     const digest = revisionDigest(f.r);
+     expect(financialQualification({ revision: { ...f.r, digest }, check: { digest, problems: [], trace: { collectedInWindowCents: 1_000_000 }, brain: { completed: true, error: null, financial: e.financial } }, targetCents: 1_000_000, required: 0.9 }).qualifies).toBe(true);
+   });
++  it('binds fixed reserve and payment fee to a conditional completed-order range, not the order cap as a fact', () => {
++    const f = fixture(); const e = evaluate(f);
++    const p = e.committeeInput!.evidence.legs[0]!.pathway!;
++    expect(p.acquisitionCost.status).toBe('PROVEN');
++    expect(p.acquisitionCost.value).toBeNull();
++    expect(p.acquisitionCost.low).toBeCloseTo(39.3);
++    expect(p.acquisitionCost.high).toBeCloseTo(129.3);
++    expect(fixedExecutionCostShares([10_000, 8_000], 2_000)).toEqual([12_000, 8_000]);
++    expect(fixedExecutionCostShares([10_000], 2_000)).toEqual([12_000]);
++    expect(fixedExecutionCostShares([10_000, -1], 0)).toBeNull();
++    // This narrow adapter cannot certify acquisition for an uncosted marketplace.
++    const uncosted = { channel: { status: 'PROVEN' }, acquisition: { method: 'MARKETPLACE' }, acquisitionCost: { status: 'UNKNOWN' } } as unknown as Parameters<typeof reservedAcquisitionFact>[0];
++    expect(reservedAcquisitionFact(uncosted, 10000, 100000, 10, f.model.legs[0]!.fees).status).toBe('UNKNOWN');
++  });
+   it('re-evaluates actual outreach and payment timing rather than merely attaching a different digest', () => {
+     const low = fixture(); low.r.execution!.legs[0]!.contactsPerDay = 1;
+     expect(evaluate(low).financial.status).toBe('CANDIDATE_ONLY');

@@ -1,0 +1,36 @@
+{
+  "id": "G2-45",
+  "source_commit": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "goal2_parent": "822be4cfca385b2465dc74f13372a743511aa5ef",
+  "dependencies": [
+    "G2-43 bounded committee cost",
+    "G2-44 channel and pathway admissibility"
+  ],
+  "source_blobs": {
+    "revisionForecast.ts": "4d52d28510b63071d6eb284b66a74173db767773",
+    "revisionModel.ts": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+    "tests/fixtures/revisionForecast.ts": "30286a50427fabcc3ab786d62d94188eaf702cd1",
+    "audit.md": "c03b4d06a9f5c95681a79c25307bea2b281f465a"
+  },
+  "sha256": {
+    "goal2_native_forecast_cost_handoff.patch": "34601b9458331a592e1410a254195a35d666c205dbeb9df95ca7205dc323d1d1",
+    "goal2_native_forecast_cost_replay.cjs": "9745b8eac4f0daab366a1d74b1fc8ce78266f061f06ebe607b13214acd7187f9",
+    "red.log": "a86a65359ac743b3f77b3b2908e2de04885502fe56a3f54a03228177b11794a8",
+    "green.log": "6af0deb8f09e820499b0d39789277b8037cd355bd0bdff06a9ba12a5215a6e25",
+    "audit.md": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf"
+  },
+  "checks": {
+    "red_passed": 2,
+    "green_passed": 8,
+    "total": 8,
+    "patch_check_apply_reverse_compare": true,
+    "changed_file_transpile": true,
+    "full_native_suite_run": false,
+    "independent_review": false
+  },
+  "red_output": "FAIL actual fixture reserve and fee: 10-order cap is not observed 10 orders; 1..10 bounds: {\"actual\":39.3,\"expected\":129.3}\nPASS explicit zero fixed cost gives exact sourced fee, not a fabricated acquisition observation\nFAIL Nov23 missing fee inputs never convert the $9/$0.47 audit partial margin into a full supported cost: Cannot read properties of null (reading 'basisPoints')\nFAIL malformed fee/reserve or zero cap cannot become established cost: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'PROVEN'\n- 'UNKNOWN'\n\nFAIL uncosted route is not certified by fixed/fee evidence from direct-outreach schedule: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'PROVEN'\n- 'UNKNOWN'\n\nFAIL two exact legs each pay their own reserve; common owner setup allocated once: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   200,\n+   200\n-   120,\n-   80\n  ]\n\nPASS single leg pays all fixed cost exactly once\nFAIL exact revision model identity changes when only the fixed cost record changes, even under unchanged watermark: Expected \"actual\" to be strictly unequal to:\n\n'efa4e780bbd656d7aa62b18438719fb5b0ed9964276954c667f6026bb2e10a83'\n2/8 pass, failures=[\"actual fixture reserve and fee: 10-order cap is not observed 10 orders; 1..10 bounds\",\"Nov23 missing fee inputs never convert the $9/$0.47 audit partial margin into a full supported cost\",\"malformed fee/reserve or zero cap cannot become established cost\",\"uncosted route is not certified by fixed/fee evidence from direct-outreach schedule\",\"two exact legs each pay their own reserve; common owner setup allocated once\",\"exact revision model identity changes when only the fixed cost record changes, even under unchanged watermark\"]\n",
+  "green_output": "PASS actual fixture reserve and fee: 10-order cap is not observed 10 orders; 1..10 bounds\nPASS explicit zero fixed cost gives exact sourced fee, not a fabricated acquisition observation\nPASS Nov23 missing fee inputs never convert the $9/$0.47 audit partial margin into a full supported cost\nPASS malformed fee/reserve or zero cap cannot become established cost\nPASS uncosted route is not certified by fixed/fee evidence from direct-outreach schedule\nPASS two exact legs each pay their own reserve; common owner setup allocated once\nPASS single leg pays all fixed cost exactly once\nPASS exact revision model identity changes when only the fixed cost record changes, even under unchanged watermark\n8/8 pass, failures=[]\n",
+  "limitations": [
+    "Exact source AST slices with controlled forecast fixture; not full native evaluator run. Nov23 real audit numbers projected, no genuine qualification. Missing-fee defense extracted slice, original full caller guards missing fee already. Fixed cost allocated once for conditional arithmetic; one-order stress is not proof of infeasible batch. Identity collision controlled at fixed watermark. No actual revenue, no release, no spend."
+  ]
+}
