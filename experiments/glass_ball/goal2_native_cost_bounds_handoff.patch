@@ -1,0 +1,144 @@
+--- a/server/services/goals/committee.ts
++++ b/server/services/goals/committee.ts
+@@ -233,7 +233,7 @@
+   /** Counted by the plan (accepted or candidate), or only presented in a figure a person reads. */
+   scope: 'COUNTED' | 'PRESENTED';
+   pathway: Pick<TransactionPathway, 'title' | 'origin' | 'buyer' | 'channel' | 'offer' | 'fulfiller' | 'revenuePerDeal' | 'fulfilmentCost' | 'acquisitionCost' | 'volume' | 'population' | 'agreed' | 'daysToCash' | 'capital' | 'gaps' | 'contribution' | 'permissionsMissing'> & Partial<Pick<TransactionPathway, 'conversion' | 'contested'>> | null;
+-  demand: Pick<DemandEstimate, 'deals' | 'price' | 'unestablished' | 'capitalAtStart' | 'repeatable'> | null;
++  demand: (Pick<DemandEstimate, 'deals' | 'price' | 'unestablished' | 'capitalAtStart' | 'repeatable'> & Partial<Pick<DemandEstimate, 'cashStructure'>>) | null;
+ }
+ 
+ export interface CommitteeInput {
+@@ -284,6 +284,20 @@
+ 
+ const EVIDENCED = (f: PathFact | undefined | null) => !!f && f.status === 'PROVEN';
+ const num = (v: number | string | null | undefined): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++
++/** Read a supported nonnegative quantity without promoting a midpoint to a bound.
++ * A legacy exact point may omit both bounds; malformed, contested or
++ * contradictory quantities cannot certify a cost or usable-cash window. */
++function supportedNonnegativeRange(f: PathFact): { low: number | null; high: number | null } {
++  const unknown = { low: null, high: null };
++  if (!EVIDENCED(f) || f.contested) return unknown;
++  const value = num(f.value), low = num(f.low), high = num(f.high);
++  if ((f.value != null && value === null) || (f.low != null && low === null) || (f.high != null && high === null)) return unknown;
++  if ([value, low, high].some((x) => x !== null && x < 0)) return unknown;
++  if ((low !== null && high !== null && low > high) || (value !== null && ((low !== null && value < low) || (high !== null && value > high)))) return unknown;
++  return low === null && high === null ? { low: value, high: value } : { low, high };
++}
++
+ const money = (x: number, currency: string) => `${currency === 'USD' ? '$' : `${currency} `}${Math.round(x).toLocaleString('en-US')}`;
+ const quote = (s: string) => `"${s.replace(/\s+/g, ' ').slice(0, 160)}"`;
+ const refOf = (leg: CommitteeLeg, fact: string, f: PathFact | null | undefined) => `${leg.opportunityId}#${fact}${f ? `: ${quote(f.basis)}` : ''}`;
+@@ -413,6 +427,9 @@
+       if (PAID_AT_ONCE.test(a.text)) return { outcome: 'PASS', why: 'research found these buyers pay at order', critical: false, claim: a };
+     }
+     return { outcome: 'UNKNOWN', why: 'research answered without saying when the money arrives', critical: false, claim: lead };
++  }
++  if (fact === 'economics' || fact === 'capital') {
++    return { outcome: 'UNKNOWN', why: 'research supplied relevant observations; the current pathway must bind the scoped costs and upfront exposure before the financial bound can be reconstructed', critical: false, claim: lead };
+   }
+   return { outcome: 'PASS', why: `a sourced answer establishes the ${fact}`, critical: false, claim: lead };
+ }
+@@ -545,21 +562,43 @@
+   const { capitalCeiling, currency } = input.evidence;
+   const counted = input.evidence.legs.filter((l) => l.scope === 'COUNTED');
+   let tied = 0;
++  let adverseTied = 0;
+   for (const leg of counted) {
+     const p = leg.pathway;
+-    const atStart = leg.demand?.capitalAtStart ?? (p && EVIDENCED(p.capital) ? (num(p.capital.low) ?? 0) : 0);
+-    tied += atStart;
++    const modeled = num(leg.demand?.capitalAtStart);
++    const validModeled = modeled !== null && modeled >= 0 ? modeled : null;
++    const capital = p ? supportedNonnegativeRange(p.capital) : { low: null, high: null };
++    // Buyer-funded structures may offset gross supplier outlay; never add both.
++    // Their current signed cash/commitment sequence must be reconciled rather
++    // than taking the reduced modeled number as proven owner exposure.
++    const offset = !!leg.demand?.cashStructure;
++    const minimum = Math.max(validModeled ?? 0, offset ? 0 : capital.low ?? 0);
++    tied += minimum;
++    adverseTied += Math.max(minimum, offset ? minimum : capital.high ?? minimum);
++    const capitalUnknown = !p || capital.high === null || capital.low === null || offset ||
++      !!leg.demand?.unestablished.includes('money tied up') ||
++      (!!leg.demand && validModeled === null) ||
++      (validModeled !== null && capital.low !== null && validModeled < capital.low);
++    if (capitalUnknown) b.ask({ opportunityId: leg.opportunityId, fact: 'capital', subject: `INVESTOR: upfront exposure of "${titleOf(leg)}" (${leg.opportunityId})`, question: specialistQuestion(input.evidence, leg, 'Bind current owner cash, supplier commitments and customer funding/refundable deposits in chronological order; establish peak upfront exposure, rather than assuming buyer funding or zero cost.') });
+     if (p) {
+-      const priceLow = num(p.revenuePerDeal.low) ?? num(p.revenuePerDeal.value);
+-      const costHigh = (num(p.fulfilmentCost.high) ?? num(p.fulfilmentCost.value) ?? 0) + (num(p.acquisitionCost.value) ?? 0);
+-      if (EVIDENCED(p.revenuePerDeal) && priceLow !== null && priceLow - costHigh <= 0)
+-        b.fail({ claim: `"${titleOf(leg)}" makes money a deal`, evidenceRef: refOf(leg, 'economics', p.fulfilmentCost), why: `at its lowest evidenced price (${priceLow}) and highest cost (${Math.round(costHigh * 100) / 100}) one deal loses money`, critical: true, opportunityId: leg.opportunityId, fact: 'economics' });
+-      else if (priceLow !== null) b.ok(leg, 'economics', refOf(leg, 'economics', p.fulfilmentCost));
++      const priceLow = supportedNonnegativeRange(p.revenuePerDeal).low;
++      const fulfilmentHigh = supportedNonnegativeRange(p.fulfilmentCost).high;
++      const acquisitionHigh = supportedNonnegativeRange(p.acquisitionCost).high;
++      // Known adverse costs alone can prove a downside loss; absent costs are
++      // not zero for approval. Use the adverse acquisition bound, not its midpoint.
++      const knownHigh = (fulfilmentHigh ?? 0) + (acquisitionHigh ?? 0);
++      if (priceLow !== null && priceLow - knownHigh <= 0)
++        b.fail({ claim: `"${titleOf(leg)}" makes money a deal`, evidenceRef: `${refOf(leg, 'fulfilment cost', p.fulfilmentCost)}; ${refOf(leg, 'acquisition cost', p.acquisitionCost)}`, why: `at its lowest evidenced price (${priceLow}) and known adverse costs (${Math.round(knownHigh * 100) / 100}) one deal loses money or breaks even; any unresolved cost cannot improve it`, critical: true, opportunityId: leg.opportunityId, fact: 'economics' });
++      else if (priceLow !== null && fulfilmentHigh !== null && acquisitionHigh !== null)
++        b.ok(leg, 'economics', `${refOf(leg, 'fulfilment cost', p.fulfilmentCost)}; ${refOf(leg, 'acquisition cost', p.acquisitionCost)}`);
++      else b.ask({ opportunityId: leg.opportunityId, fact: 'economics', subject: `INVESTOR: full cost bounds of "${titleOf(leg)}" (${leg.opportunityId})`, question: specialistQuestion(input.evidence, leg, 'Bind per-purchase acquisition cost (not per-contact price), fulfilment, supplier/processing fees and refund obligations; distinguish measured zero from an absent estimate. Establish conservative price and total cost without double counting.') });
+     }
+   }
+   if (capitalCeiling !== null && tied > capitalCeiling + 1e-6)
+-    b.fail({ claim: `the plan ties up ${money(tied, currency)} at the start`, evidenceRef: 'target.capitalCeiling', why: `over the ${money(capitalCeiling, currency)} the owner allowed`, critical: true, opportunityId: null, fact: 'capital' });
+-  else b.cite(`capital tied up at start ${money(tied, currency)}${capitalCeiling !== null ? ` within ${money(capitalCeiling, currency)}` : ''}`);
++    b.fail({ claim: `the plan ties up at least ${money(tied, currency)} at the start`, evidenceRef: 'target.capitalCeiling', why: `over the ${money(capitalCeiling, currency)} the owner allowed`, critical: true, opportunityId: null, fact: 'capital' });
++  else if (capitalCeiling !== null && adverseTied > capitalCeiling + 1e-6)
++    b.ask({ opportunityId: null, fact: 'capital', subject: 'INVESTOR: aggregate adverse capital exposure', question: `Establish a source-bound chronological funding and commitment sequence within ${money(capitalCeiling, currency)}; the adverse upfront bounds total ${money(adverseTied, currency)}.` });
++  else b.cite(`modeled or evidenced minimum capital at start ${money(tied, currency)}${capitalCeiling !== null ? ` within the ${money(capitalCeiling, currency)} ceiling; unresolved exposures remain open` : ''}`);
+   // Concentration: the money a person reads resting almost wholly on one leg whose price or volume nobody established.
+   const all = input.evidence.legs.filter((l) => l.pathway);
+   const total = all.reduce((s, l) => s + Math.max(0, l.pathway!.contribution.p50), 0);
+--- a/tests/investmentCommittee.test.ts
++++ b/tests/investmentCommittee.test.ts
+@@ -25,7 +25,7 @@
+     fulfiller: fact('Brain produces it: spreadsheet', 'ESTIMATED'),
+     revenuePerDeal: fact(29, 'PROVEN', 'Comparable allergen meal-plan spreadsheets sell for $29 on the marketplace'),
+     fulfilmentCost: fact(3),
+-    acquisitionCost: fact(null, 'UNKNOWN'),
++    acquisitionCost: fact(0, 'PROVEN', 'controlled explicit zero incremental acquisition per purchase'),
+     volume: fact(40, 'PROVEN', '40 reachable buyers'),
+     daysToCash: fact(3),
+     capital: fact(0),
+@@ -60,7 +60,7 @@
+   },
+   demand: { deals: { p10: 0, p50: 0, p90: 0 }, price: { p10: 10_000, p50: 10_000, p90: 10_000 }, unestablished: ['price', 'deals the market can take'], capitalAtStart: 0, repeatable: true },
+ });
+-const templates = leg({ id: 'cop_templates', path: { title: 'Spreadsheet templates for small business operators', buyer: fact('Small business operators'), channel: fact(null, 'UNKNOWN'), revenuePerDeal: fact(9, 'PROVEN', 'the price on the card'), fulfilmentCost: fact(0.47), volume: fact(null, 'UNKNOWN', 'nobody has established how many', 1, 200), contribution: { p10: 0, p50: 3, p90: 30 } }, demand: { deals: { p10: 0, p50: 0, p90: 0 }, price: { p10: 9, p50: 9, p90: 9 } } });
++const templates = leg({ id: 'cop_templates', path: { title: 'Spreadsheet templates for small business operators', buyer: fact('Small business operators'), channel: fact(null, 'UNKNOWN'), revenuePerDeal: fact(9, 'PROVEN', 'the price on the card'), fulfilmentCost: fact(0.47), acquisitionCost: fact(null, 'UNKNOWN', 'audit: outreach and payment fees omitted'), volume: fact(null, 'UNKNOWN', 'nobody has established how many', 1, 200), contribution: { p10: 0, p50: 3, p90: 30 } }, demand: { deals: { p10: 0, p50: 0, p90: 0 }, price: { p10: 9, p50: 9, p90: 9 } } });
+ const audited = input([templates, github], { reach: 0, presentedHigh: 10_000, settledP50: 0, adverse: 0, pathwayP10: 0 }, { remaining: 10_000, daysLeft: 16, capitalCeiling: 375, objective: 'settled cash of $10,000 more within 16 days, tying up at most $375' });
+ 
+ describe('each role on its own', () => {
+@@ -110,6 +110,17 @@
+     expect(ok.verdict).toBe('PASS');
+     expect(ok.citations.join(' ')).toMatch(/waits on CONTACT_BUYER/);
+     expect(reviewRole('OPERATOR', input([leg({ path: { daysToCash: fact(null, 'UNKNOWN', 'nobody has established', 3, 60) } })])).verdict).toBe('UNKNOWN');
++  });
++
++  it('holds missing or unbound cost/commitment facts and uses the adverse acquisition range', () => {
++    const cost = reviewRole('INVESTOR', input([leg({ path: { acquisitionCost: fact(null, 'UNKNOWN') } })], {}, {}, 'FULL'));
++    expect(cost.open).toEqual(expect.arrayContaining([expect.objectContaining({ fact: 'economics' })]));
++    const adverse = reviewRole('INVESTOR', input([leg({ path: { acquisitionCost: fact(1, 'PROVEN', 'measured range', 1, 40) } })]));
++    expect(adverse.defects[0]).toMatchObject({ fact: 'economics', critical: true });
++    const unknown = reviewRole('INVESTOR', input([leg({ path: { capital: fact(null, 'UNKNOWN') }, demand: { capitalAtStart: 0, unestablished: ['money tied up'] } })], {}, { capitalCeiling: 375 }, 'FULL'));
++    expect(unknown.open).toEqual(expect.arrayContaining([expect.objectContaining({ fact: 'capital' })]));
++    const capped = reviewRole('INVESTOR', input([leg({ path: { capital: fact(400) }, demand: { capitalAtStart: 0 } })], {}, { capitalCeiling: 375 }));
++    expect(capped.defects[0]).toMatchObject({ fact: 'capital', critical: true });
+   });
+ 
+   it('INVESTOR fails capital over the ceiling and a losing deal (critical), and a plan carried by one unevidenced leg', () => {
+--- a/tests/committeeResearch.test.ts
++++ b/tests/committeeResearch.test.ts
+@@ -26,7 +26,7 @@
+     fulfiller: fact('Brain produces it: spreadsheet', 'ESTIMATED'),
+     revenuePerDeal: fact(29, 'PROVEN', 'Comparable allergen meal-plan spreadsheets sell for $29 on the marketplace'),
+     fulfilmentCost: fact(3),
+-    acquisitionCost: fact(null, 'UNKNOWN'),
++    acquisitionCost: fact(0, 'PROVEN', 'controlled explicit zero incremental acquisition per purchase'),
+     volume: fact(40, 'PROVEN', '40 reachable buyers'),
+     daysToCash: fact(3),
+     capital: fact(0),

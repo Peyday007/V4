@@ -1,0 +1,57 @@
+{
+  "id": "G2-43",
+  "parent": "4f175e95ac1459ec603c1d15d7f44510dcc2ef18",
+  "production": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "actualAudit": {
+    "path": "docs/audits/2026-11-23-10k-plan-audit.md",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "goal": "wst_7b4fcbb5f2384f31b6c3",
+    "scope": "three exact audit lines record omitted outreach/payment fees, $0.47 direct cost understatement and absent refunds; controlled role projection with original audit leg, not actual historical raw input."
+  },
+  "causalDefects": [
+    "INVESTOR treats unknown cost as zero and ignores acquisition adverse high. Generic research answer can settle economics/capital without changing numeric inputs. Modeled capital could mask pathway evidence and unestablished aggregate exposure.",
+    "Actual native pathway producer 2ee788db029cfd148de4dece357404b6f40ad7eb always emits acquisitionCost ESTIMATED (zero from owned-channel heuristic) or UNKNOWN; model interface 65eadd1a9eed278b9a9b9059839f88b98921b4a8 has no dedicated verified acquisitionCost. Gate will keep these cases UNKNOWN until owner integrates real acquisition-cost evidence. Do not deploy gate alone as if a complete positive path were supplied."
+  ],
+  "repair": "Read coherent nonnegative supported bounds; use adverse acquisition high; known adverse loss critical even with another missing cost; UNKNOWN for missing estimated or malformed bounds. Preserve legacy coherent exact points. Count maximum of plan upfront and supported own minimum, hold discrepancies/unestablished or buyer-offset chronology pending without adding gross supplier outlay again. Aggregate adverse crossing holds. Sourced text cannot resolve structured economics/capital. No claim two cost fields prove every fee/refund or sequence.",
+  "bases": {
+    "server/services/goals/committee.ts": "ad967ec399131032dded66d035b332aab4fc90e3",
+    "tests/investmentCommittee.test.ts": "09fced8cc007e5faa9b7af72e7c47b28a3ebcbe0",
+    "tests/committeeResearch.test.ts": "0bc213370c9eac0291e9e539386f5f183e27a51d"
+  },
+  "standalone": {
+    "server/services/goals/committee.ts": "dde99cef5095ac7ba99e2ccb93018259fb6dcf64",
+    "tests/investmentCommittee.test.ts": "644f5783a805b64db3bdb51d63a0331de3d1bb46",
+    "tests/committeeResearch.test.ts": "8ee61865b19c493b13552256e106c135559c359b"
+  },
+  "afterG242": {
+    "server/services/goals/committee.ts": "0dfe33c790717d444c80a7ae30c2088c0e1e9784",
+    "tests/investmentCommittee.test.ts": "dd6422c190bc2fef55d7e8fc59968182d93de48d",
+    "tests/committeeResearch.test.ts": "21506d2c7d11d82a6d88ea7a182fb48416340b2e"
+  },
+  "combined": {
+    "server/services/goals/committee.ts": "48f2bf374932da3e1c6626576fb1af445e9b8b40",
+    "tests/investmentCommittee.test.ts": "421be02523b9ef0710c5e837328b5a905d3a6934",
+    "tests/committeeResearch.test.ts": "eb290b301c4fc4198853a1e9988a48da9b08cc9f"
+  },
+  "red": {
+    "failed": 6,
+    "positiveControls": 2,
+    "sha256": "f4e8cf701e1d388806d176d998c6b76713af391dc69a00fb5ebd091c9a081809"
+  },
+  "green": {
+    "passed": 8,
+    "standaloneSha256": "61eb92f84769347c87513cd5a309516009e156f429daecc32f9469664079c405",
+    "combinedSha256": "61eb92f84769347c87513cd5a309516009e156f429daecc32f9469664079c405",
+    "priorClockSha256": "47cbf3592f36a3143acff076386b3336c3d6be38dffc46ded0753f33057b6e56",
+    "priorReachSha256": "e27a5b4dadf3a78c9ccc22c99b3ec7d71bda369c8a99374456731e246fc736cc",
+    "nativeSyntaxDiagnostics": 0,
+    "patchApplyReverseByteCompare": true
+  },
+  "files": {
+    "goal2_native_cost_bounds_handoff.patch": "6e3c8c65c2464c094b94eb45fe1e93e94ae7d3abb3bf99e323f9eb436128af64",
+    "goal2_native_cost_bounds_after_g2_42.patch": "246918b61508ea44b243641ad8f15e70b5905f9a4e7d4c0b9719c219996867ae",
+    "goal2_native_cost_bounds_replay.cjs": "02c97c9b5d9d717bb20f770b4020cc070d250d286d3866f3b5fd86d0193d42e9"
+  },
+  "repro": "NODE_PATH=<TypeScript node_modules> node goal2_native_cost_bounds_replay.cjs TREE ORIGINAL_AUDIT_PATH red|green",
+  "limitations": "Native fixture exact extracted source; no full native DB suite or independent review; no current raw cost evidence or real qualified plans. Role gate is safe but producer evidence interface must be wired before positive readiness. No additional spend or actions."
+}
