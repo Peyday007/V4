@@ -1,0 +1,45 @@
+{
+  "schema": "goal4-native-speed-window-replay/v1",
+  "sourceRun": 52294841528,
+  "sourceJob": 161727026711,
+  "logSha256": "ba2f9d38b8354b8ce118c0385d95ba1575c260fbe89cddbd328ad542ca601a09",
+  "observed": {
+    "currentGlobalJobsFirst": 803,
+    "currentGlobalJobsLast": 912,
+    "previousGlobalJobsAcrossAll35": 976
+  },
+  "baseline": {
+    "reportAfterHealth": "fc1c418276f2cfa37fcc3cdab1e3e6da077a5b2c",
+    "researchYield": "e3952a68f590da6c2309038483c2ea0c97cb0dc3"
+  },
+  "proposed": {
+    "report": "ba56903557ebb9704ba6100061cf3137c28ac924",
+    "researchYield": "09394e6a530fc46c38e9d7fd4d53c5b78b0f0ad9"
+  },
+  "controlledReplay": {
+    "baselinePrior": {
+      "jobs": 2,
+      "completedRunDurations": 4,
+      "unread": 0,
+      "firstRecommendable": "future"
+    },
+    "patchedPrior": {
+      "jobs": 1,
+      "completedRunDurations": 1,
+      "openings": 2,
+      "unread": 1,
+      "firstRecommendable": null
+    },
+    "patchedCurrent": {
+      "jobs": 2,
+      "completedRunDurations": 1,
+      "openings": 2,
+      "unread": 0
+    },
+    "futureInsertDoesNotChangePinnedWindows": true,
+    "omittedCutoffIncludesSameMillisecond": true,
+    "healthReplayStillPasses": true,
+    "exactOrderedPatchApplyReverseByteCompare": true
+  },
+  "limits": "Controlled SQLite event rows, not original DB rows. Fixed event-time cutoff is not MVCC snapshot; late arrivals/backfills can change historical window. Opening-to-next-start is timing proxy, not proof opening actually consumed. Stored RECOMMENDABLE not independent qualification. No deployed timing or full native integration proof; explicit until semantics now exclusive; full caller search incomplete, release reviewer must verify compatibility."
+}
