@@ -1,0 +1,117 @@
+--- a/server/services/cash/authority.ts
++++ b/server/services/cash/authority.ts
+@@ -48,6 +48,7 @@
+ import { cashEventsOfKindInProject, recordCashEvent } from '../../repos/cashMode.ts';
+ import { needForKey, openNeedForKey } from '../../repos/cashPortfolio.ts';
+ import { getProject } from '../../repos/projects.ts';
++import { scopedRead } from '../../repos/readScope.ts';
+ import { closeNeed, raiseNeed } from './needs.ts';
+ import type { CashAuthority, CashNeed } from '../../domain/types.ts';
+ 
+@@ -206,6 +207,19 @@
+   return assessCommercialAuthority(input, options.record !== false);
+ }
+ 
++/**
++ * Display-only plan reading. Only these fixed inputs can enter the scoped
++ * view; a recorded/effect decision always takes the ordinary live path.
++ * Outside withReadScope this is the same read as before.
++ */
++export function readPlanCommercialAuthority(projectId: string, action: string): Promise<CommercialDecision> {
++  return assessCommercialAuthority({ projectId, action }, false, true);
++}
++
++function planInput<T>(enabled: boolean, projectId: string, kind: string, load: () => Promise<T>): Promise<T> {
++  return enabled ? scopedRead(`planAuthorityInput\u0000${JSON.stringify([projectId, kind])}`, load) : load();
++}
++
+ export interface CommercialCheckInput {
+   projectId: string;
+   action: string;
+@@ -234,7 +248,7 @@
+   subjectRef?: string | null;
+ }
+ 
+-async function assessCommercialAuthority(input: CommercialCheckInput, record: boolean): Promise<CommercialDecision> {
++async function assessCommercialAuthority(input: CommercialCheckInput, record: boolean, planRead = false): Promise<CommercialDecision> {
+   if (!isCommercialAction(input.action)) {
+     return {
+       ok: false,
+@@ -255,8 +269,9 @@
+    * read-only checks, so this can only refuse more, never allow what a grant
+    * does not.
+    */
+-  const authority = await liveAuthority(input.projectId, input.at);
+-  if (!authority && !(await getProject(input.projectId))) {
++  const read = <T>(kind: string, load: () => Promise<T>) => planInput(planRead && !record, input.projectId, kind, load);
++  const authority = await read('liveAuthority', () => liveAuthority(input.projectId, input.at));
++  if (!authority && !(await read('project', () => getProject(input.projectId)))) {
+     // A project that does not exist has no history to append to and nobody to ask. It is refused in the
+     // same words as a project with no grant (invariant 23), and nothing is written against an absent row.
+     return { ok: false, authority: null, reason: 'no standing commercial authority exists for this project', policyVersion: null };
+@@ -282,6 +297,7 @@
+         subjectRef: input.subjectRef,
+       },
+       record,
++      planRead,
+     );
+     const decisionId = record ? await recordDecision(proposal) : null;
+     return {
+@@ -304,6 +320,7 @@
+       access: input.access,
+     },
+     record,
++    planRead,
+   );
+   // An owner's stored answer can cover a missing grant in the ledger's terms, but money is committed only
+   // under a live grant row that callers read ceilings from: without one, the answer is recorded and the
+@@ -1070,14 +1087,15 @@
+ }
+ 
+ /** `record: false` judges without writing: no approval request and no suspension row (a reading). */
+-async function judgeLive(input: JudgeInput, record = true): Promise<ActionDecision> {
++async function judgeLive(input: JudgeInput, record = true, planRead = false): Promise<ActionDecision> {
+   const klass = classifyAction(input.action);
+   if (klass === 'INTERNAL' || !klass) return judgeAction({ ...input, emergencyStop: false }, { authority: null, revoked: false, heldCents: 0 });
+-  const stopped = await emergencyStopOn(input.projectId);
+-  const authority = await liveAuthority(input.projectId, input.at);
++  const read = <T>(kind: string, load: () => Promise<T>) => planInput(planRead && !record, input.projectId, kind, load);
++  const stopped = await read('emergencyStop', () => emergencyStopOn(input.projectId));
++  const authority = await read('liveAuthority', () => liveAuthority(input.projectId, input.at));
+   let revoked = false;
+-  if (!authority) revoked = wasRevoked(await listAuthorities(input.projectId));
+-  const held = await heldCentsForProject(input.projectId, authority?.currency);
++  if (!authority) revoked = wasRevoked(await read('authorities', () => listAuthorities(input.projectId)));
++  const held = await read(`held:${authority?.currency ?? ''}`, () => heldCentsForProject(input.projectId, authority?.currency));
+   const decision = await applyStoredApproval(
+     input,
+     judgeAction({ ...input, emergencyStop: stopped }, { authority, revoked, heldCents: held }),
+@@ -1085,7 +1103,7 @@
+   );
+   const cause = decision.ledger.cause;
+   if (cause !== 'REVOKED' && cause !== 'EMERGENCY_STOP') return decision;
+-  const heldIds = (await listCommitments(input.projectId)).filter((one) => one.state === 'HELD').map((one) => one.id);
++  const heldIds = (await read('commitments', () => listCommitments(input.projectId))).filter((one) => one.state === 'HELD').map((one) => one.id);
+   const out: ActionDecision = {
+     ...decision,
+     obligations: { heldCents: held, heldCommitmentIds: heldIds },
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -48,7 +48,7 @@
+ // A plan is a reading: it asks whether an action is granted and performs none, so
+ // every check here passes { record: false } — no AUTHORITY_DECISION row and no
+ // approval request is written by a plan pass (AUTH-34: did versus proposed).
+-import { checkCommercialAuthority } from '../cash/authority.ts';
++import { checkCommercialAuthority, readPlanCommercialAuthority } from '../cash/authority.ts';
+ 
+ /*
+  * A plan read asks whether an action is authorized once per opening, and the
+@@ -69,7 +69,7 @@
+    * with machine load (goalPlan.test.ts read 139 calm and 171 on a loaded
+    * runner, failing Deploy 45037618129; production reads take minutes).
+    */
+-  if (inReadScope()) return scopedRead(`planAuthority\u0000${key}`, () => checkCommercialAuthority({ projectId, action }, { record: false }));
++  if (inReadScope()) return scopedRead(`planAuthority\u0000${key}`, () => readPlanCommercialAuthority(projectId, action));
+   const now = Date.now();
+   const held = planAuthorityMemo.get(key);
+   if (held && now - held.at < PLAN_AUTHORITY_MEMO_MS) return held.decision;

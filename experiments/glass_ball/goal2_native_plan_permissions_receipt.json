@@ -1,0 +1,353 @@
+{
+  "actualArtifactSha256": "28b36e777bf9a9dbc9aab91ff9427963f7957ead4bb1e16178015c8b6746d7b5",
+  "actualStageMs": [
+    11643,
+    96637,
+    28963,
+    41830,
+    82399
+  ],
+  "actualStateNotAvailable": true,
+  "baseBlobs": [
+    "47559a2e8e719aa150ce4f5174d0a51220ca2fa5",
+    "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952"
+  ],
+  "proposedBlobs": [
+    "d8f3286126adddce31b8182ad6b23c5c8ba1428b",
+    "af92a9d9cdf2ee8dda4515760198560328d35aa5"
+  ],
+  "readScopeBlob": "66ce648569a2f97e9042c98caf3932878502f9fa",
+  "cases": [
+    {
+      "kind": "all-granted",
+      "missing": [
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 13,
+      "proposedCalls": 4
+    },
+    {
+      "kind": "partial",
+      "missing": [
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "need": 2,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "need": 2,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "baselineCalls": 17,
+      "proposedCalls": 8
+    },
+    {
+      "kind": "owner-approved",
+      "missing": [
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 16,
+      "proposedCalls": 7
+    },
+    {
+      "kind": "owner-withdrawn",
+      "missing": [
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 16,
+      "proposedCalls": 7
+    },
+    {
+      "kind": "wrong-action-approval",
+      "missing": [
+        "QUOTE_AND_INVOICE",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "need": 2,
+        "openNeed": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 16,
+      "proposedCalls": 7
+    },
+    {
+      "kind": "unknown-amount-approval",
+      "missing": [
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "held:USD": 3,
+        "need": 2,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "held:USD": 1,
+        "need": 2,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "baselineCalls": 17,
+      "proposedCalls": 8
+    },
+    {
+      "kind": "revoked",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "project": 3,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "authorities": 3,
+        "held:undefined": 3,
+        "commitments": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "project": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "authorities": 1,
+        "held:undefined": 1,
+        "commitments": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 22,
+      "proposedCalls": 7
+    },
+    {
+      "kind": "stop",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "events:AUTHORITY_EMERGENCY_RESUME": 3,
+        "held:USD": 3,
+        "commitments": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "events:AUTHORITY_EMERGENCY_RESUME": 1,
+        "held:USD": 1,
+        "commitments": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 19,
+      "proposedCalls": 6
+    },
+    {
+      "kind": "expired",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "project": 3,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "authorities": 3,
+        "held:undefined": 3,
+        "need": 3,
+        "openNeed": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "project": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "authorities": 1,
+        "held:undefined": 1,
+        "need": 3,
+        "openNeed": 3,
+        "capabilities": 1
+      },
+      "baselineCalls": 25,
+      "proposedCalls": 12
+    },
+    {
+      "kind": "future",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "project": 3,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "authorities": 3,
+        "held:undefined": 3,
+        "need": 3,
+        "openNeed": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "project": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "authorities": 1,
+        "held:undefined": 1,
+        "need": 3,
+        "openNeed": 3,
+        "capabilities": 1
+      },
+      "baselineCalls": 25,
+      "proposedCalls": 12
+    },
+    {
+      "kind": "missing-grant-approved",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 6,
+        "project": 3,
+        "events:AUTHORITY_EMERGENCY_STOP": 3,
+        "authorities": 3,
+        "held:undefined": 3,
+        "need": 3,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "project": 1,
+        "events:AUTHORITY_EMERGENCY_STOP": 1,
+        "authorities": 1,
+        "held:undefined": 1,
+        "need": 3,
+        "openNeed": 2,
+        "capabilities": 1
+      },
+      "baselineCalls": 24,
+      "proposedCalls": 11
+    },
+    {
+      "kind": "absent-project",
+      "missing": [
+        "CONTACT_BUYER",
+        "QUOTE_AND_INVOICE",
+        "ACCEPT_PAYMENT",
+        "a billing provider"
+      ],
+      "baselineRepoCalls": {
+        "live": 3,
+        "project": 3,
+        "capabilities": 1
+      },
+      "proposedRepoCalls": {
+        "live": 1,
+        "project": 1,
+        "capabilities": 1
+      },
+      "baselineCalls": 7,
+      "proposedCalls": 3
+    }
+  ],
+  "controls": [
+    "cross-project scope",
+    "recording effect fresh revocation",
+    "record=false ordinary fresh revocation",
+    "new scope fresh revocation",
+    "effect fresh emergency stop",
+    "new scope stop",
+    "held budget fresh effect",
+    "grant expiry evaluated against current clock",
+    "failed promise evicted",
+    "outside scope no snapshot"
+  ],
+  "effectWritesOnlyMocked": true
+}
