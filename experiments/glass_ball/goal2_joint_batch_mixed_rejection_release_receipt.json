@@ -1,0 +1,105 @@
+{
+  "authority": "CONTROLLED exact original comparison and actual negative replays only; no independent review, production release, actual verified cash or execution authorization.",
+  "changed_blobs": {
+    "acquisition_cohort.py": "96762589de7fbd4162d10b2762def46d6b581a78",
+    "test_joint_batch_mixed_rejection_original.py": "b9c3e6f22a12b6574a632b2a6240c508e8b5cfef"
+  },
+  "compile": "PASS",
+  "controlled_result": {
+    "actual_cash_verified": false,
+    "additional_refund_fee_liability": "15",
+    "committed_at_cutoff": 2,
+    "due_on": {
+      "txn-0": "2026-12-03",
+      "txn-1": "2026-12-05",
+      "txn-2": "2026-12-05"
+    },
+    "execution_authorized": false,
+    "full_refund_roles": 3,
+    "funded": 3,
+    "gross_deposits": "2700",
+    "gross_refunds": "2700",
+    "single_shared_supplier_liability": "100",
+    "status": "HOLD_BATCH_REJECTION_LIABILITY_REVIEW_REQUIRED",
+    "whole_plan": "HOLD_DETERMINISTIC_RECONCILIATION"
+  },
+  "failure_register": {
+    "actual_case": "No authentic commercial batch outcome supplied. Historical pooled-local-advertising full-cost gap and actual Instantly aggregate unchanged. D9/C8/native exact negatives unchanged. Reproduced the previously persisted controlled input, not a market receipt.",
+    "causal_defect": "V7 exact original comparator excluded concurrent voluntary cutoff cancellation and later rejection of committed remaining members even though GB1 simulation supports both. It applied rejection commitment and due date to the voluntary member incorrectly.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "focused_count": 9,
+      "focused_seconds": "0.856",
+      "focused_sha256": "d7512011550d97059a4faca87b2c47e13d7c8d6724fe2f0989daabb6acad2c3f",
+      "full_count": 1034,
+      "full_seconds": "89.972",
+      "full_sha256": "ef64c0ed5fa8b2d7f056f8b5d821ff474411bbcdd9ace3dec6b8197d0fe9fd9e",
+      "skips": 0
+    },
+    "id": "G2-MIXED-CUTOFF-REJECTION-23",
+    "next": "Consume actual corrected independent candidate/receipt evidence first. Pending source-specific supplier payable/actual bank settlement authentication, use exact member due clocks for later plan/observation reconciliation; preserve single shared obligation and independent liability hold. Do not add invented proof.",
+    "prior_controlled_input_blob": "b896febf0fe74943669a35a95cfc6bc23ca875d9",
+    "red": {
+      "errors": 2,
+      "failures": 5,
+      "methods": 9,
+      "passes": 2,
+      "sha256": "8f40bd735595844343b63e3519fb24e46284e8bc323a7c2ff1b1015cd511e9a3"
+    },
+    "regression": "Three funded units, one voluntary cutoff cancellation and two retained members subsequently rejected; distinct refund anchors and due dates, no double refund or cross-unit netting; exact requested roster, retained minimum, commitment, rejection date, records, original bytes and fees; whole-plan deterministic hold.",
+    "status": "FIXED_CONTROLLED_SCOPE_ONLY; independent code review and market proof pending"
+  },
+  "full_test_inputs": {
+    "C8_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_actual_read": {
+    "accepted": 0,
+    "archive_sha256": "a454a24c585e27505fc7548cbcd6801424c8d3536a7013e1f3209a3002b4a3cf",
+    "artifact": 18011543735,
+    "at": "2026-12-28T01:02:31.759Z",
+    "audits": 0,
+    "citable": 0,
+    "job": 161416839503,
+    "limitation": "No fresh qualified ledger; native producer recovery is Goal1/supervisor-owned. No duplicate dispatch.",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "protected_deploy_run": 52205337033,
+    "protected_pending_revision": "83963848b3fb567a31a0e936a27017c53adfe30e",
+    "protected_pg_run": 52205298190,
+    "run": 52199206158,
+    "serving_revision": "a7f75910f559d8b4da807c260b5612a93263a75b",
+    "stored": 0,
+    "successor": "wki_16e33f40d02744b3be03 generation 5 QUEUED no lease",
+    "supervisor_comment": 8136019688,
+    "syntheses": 0
+  },
+  "prior_goal2_head": "8c11dfb2eae8b0c13f41a5303095cd5272ebc0fa",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "bf0534062477cbf4cb8803c7213663b34fb7b1c3da34056fbf5812e5c82dbc53",
+    "release_paths": 136,
+    "source_data_files": 219
+  },
+  "projection_sha256": "f420526126f9284b3e32cdc31ea9619fe2ddeda675bee461321d1fd6df89d103",
+  "runner_sha256": "960589157909e13477a0fc2066beba1c68789ff3a5ca8fdcc670e98db09d40fb"
+}
