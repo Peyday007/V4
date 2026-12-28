@@ -57,7 +57,17 @@ def _decode(row):
     return key,raw
 
 
-def _requirements(q,response):
+def _whole_comment_address(identity):
+    """Address only the exact decoded current body returned by protected authority."""
+    digest=identity.get('comment_body_sha256')
+    if digest is None:return None
+    if not isinstance(digest,str) or not review.HASH.fullmatch(digest):
+        raise ValueError('malformed protected comment body digest')
+    return review.address({'id':f"github:Peyday007/V4:issue:2:comment:{identity['comment_id']}",
+                           'sha256':digest})
+
+
+def _requirements(q,response,whole_comment=None):
     required={}
     def add(key,role):
         roles=required.setdefault(key,[])
@@ -81,6 +91,10 @@ def _requirements(q,response):
         raise ValueError('original task/response aliases evidence')
     add(task,{'kind':'ORIGINAL_INDEPENDENT_TASK'})
     add(answer,{'kind':'ORIGINAL_INDEPENDENT_RESPONSE'})
+    if whole_comment is not None:
+        if any(k[0]==whole_comment[0] or k[1]==whole_comment[1] for k in required):
+            raise ValueError('whole review comment aliases another original')
+        add(whole_comment,{'kind':'ORIGINAL_PROTECTED_WHOLE_REVIEW_COMMENT'})
     return required,task,answer
 
 
@@ -220,6 +234,8 @@ def _protected_lineage_request(current,q,claim,binding):
         response_fingerprint=binding['response_fingerprint'],
         claimed_decision=response['decision'],claimed_recommended_index=response['recommended_index'],
         whole_reviewer=claim['review_identity'],prior_reviews=prior,
+        whole_review_comment_original=binding['whole_review_comment_original'],
+        whole_comment_original_binding_status=binding['whole_comment_original_binding_status'],
         task_artifact=response['task_artifact'],response_artifact=response['response_artifact'],
         originals=originals,alternatives=alternatives,
         no_action_comparison_sha256=fingerprint(m['no_action_comparison']),
@@ -231,6 +247,9 @@ def _protected_lineage_request(current,q,claim,binding):
             'response_origin':['immutable_repository_workflow_run_attempt_artifact_address',
                 'exact_response_sha256_and_original_task_address','authenticated_independent_reviewer_actor_matches_comment',
                 'reviewer_distinct_from_producer_and_all_prior_reviewers','completion_after_task_and_before_comment'],
+            'whole_review_comment_origin':['exact_authenticated_comment_body_utf8_sha256_and_response_semantics',
+                'recover_missing_body_digest_through_existing_protected_identity_gate',
+                'comment_body_and_detached_response_are_distinct_originals'],
             'prior_review_origin':['exact_authenticated_comment_body_utf8_sha256_and_response_semantics',
                 'recover_missing_body_digest_through_existing_protected_identity_gate',
                 'review_comment_original_not_a_substitute_for_independent_task_response_artifact_lineage'],
@@ -281,7 +300,8 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
         distinct=identity['reviewer_id'] not in {r['reviewer_id'] for r in prior}
         if distinct is not claim['distinct_from_prior_reviewers'] or identity['comment_id'] in {r['comment_id'] for r in prior}:
             return hold('HOLD_CURRENT_WHOLE_CLAIM_IDENTITY_MISMATCH')
-        required,task,answer=_requirements(q,response)
+        whole_comment=_whole_comment_address(identity)
+        required,task,answer=_requirements(q,response,whole_comment)
         if (not isinstance(manifest,dict) or set(manifest)!={'protocol','request_fingerprint','claim_fingerprint','receipts'}
             or manifest['protocol']!=RECOVERY_PROTOCOL or manifest['request_fingerprint']!=q['fingerprint']
             or manifest['claim_fingerprint']!=fingerprint(claim) or not isinstance(manifest['receipts'],list)
@@ -303,7 +323,7 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
             if size>RECOVERY_TOTAL_BYTES:raise ValueError('aggregate original byte limit')
             supplied[key]=raw;new_count+=1
         rows=[];matched=missing=bad=0
-        task_match=answer_match=False
+        task_match=answer_match=comment_match=False
         for key,roles in sorted(required.items()):
             row={'id':key[0],'sha256':key[1],'roles':roles,'receipt_authenticated':False,
                  'exact_bytes_match':False,'content_matches_current_document':None}
@@ -316,18 +336,23 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
                 row.update(exact_bytes_match=True,byte_count=len(raw),
                            recovery_source='CURRENT_PRIOR_ROUTE_BYTES' if key in reused else 'CURRENT_HELD_WORK_BYTES' if key in work else 'EXPLICIT_WHOLE_ORIGINAL_BYTES')
                 # Rehashed unrelated JSON is not the original review.
-                if key in (task,answer):
-                    expected=task_document(goal,proposals,current) if key==task else response_document(response)
+                if key in (task,answer,whole_comment):
+                    expected=(task_document(goal,proposals,current) if key==task else
+                              response_document(response) if key==answer else response)
                     try:ok=canonical(_strict_json(raw))==canonical(expected)
                     except (UnicodeError,ValueError,TypeError,RecursionError,OverflowError):ok=False
                     row['content_matches_current_document']=ok
                     if key==task:task_match=ok
-                    else:answer_match=ok
+                    elif key==answer:answer_match=ok
+                    else:comment_match=ok
                     if not ok:
                         row.update(status='ORIGINAL_DOCUMENT_CONTENT_MISMATCH');bad+=1;rows.append(row);continue
                 matched+=1;row['status']='EXACT_BYTES_MATCH_ONLY'
             rows.append(row)
-        complete=missing==bad==0 and task_match and answer_match
+        complete=missing==bad==0 and task_match and answer_match and (whole_comment is None or comment_match)
+        comment_status=('WHOLE_COMMENT_BODY_DIGEST_UNAVAILABLE' if whole_comment is None else
+                        'EXACT_WHOLE_COMMENT_BODY_MATCH_ONLY' if comment_match else
+                        'HOLD_WHOLE_COMMENT_ORIGINAL_MISSING_OR_INVALID')
         status=('HOLD_MISSING_OR_INVALID_WHOLE_ORIGINAL_BYTES' if not complete else
                 'HOLD_DISTINCT_INDEPENDENT_WHOLE_REVIEWER_REQUIRED' if not distinct else
                 'EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE')
@@ -335,6 +360,8 @@ def bind(goal,proposals,current,claim,prior_recovery,manifest,*,work_recovery=No
                     response_fingerprint=validation['response_fingerprint'],review_identity=identity,
                     distinct_from_prior_reviewers=distinct,
                     all_original_bytes_match=complete,original_task_content_matches=task_match,
+                    whole_review_comment_original=({'id':whole_comment[0],'sha256':whole_comment[1]} if whole_comment else None),
+                    whole_comment_original_binding_status=comment_status,
                     original_response_content_matches=answer_match,required_count=len(required),
                     matched_count=matched,missing_count=missing,invalid_count=bad,
                     reused_prior_count=len(reused),**({'reused_work_count':len(set(work)-set(reused))} if work_recovery is not None else {}),new_receipt_count=new_count,receipts=rows,
