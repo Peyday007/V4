@@ -25,10 +25,13 @@ BATCH_PROTOCOL='gb1_acquisition_observation_export_v5'
 BATCH_RECORD_PROTOCOL='gb1_acquisition_joint_batch_record_v1'
 BATCH_REFUND_PROTOCOL='gb1_acquisition_observation_export_v6'
 BATCH_REFUND_RECORD_PROTOCOL='gb1_acquisition_joint_batch_record_v2'
-BATCH_PROTOCOLS=(BATCH_PROTOCOL,BATCH_REFUND_PROTOCOL)
+BATCH_REJECTION_PROTOCOL='gb1_acquisition_observation_export_v7'
+BATCH_REJECTION_RECORD_PROTOCOL='gb1_acquisition_joint_batch_record_v3'
+BATCH_PROTOCOLS=(BATCH_PROTOCOL,BATCH_REFUND_PROTOCOL,BATCH_REJECTION_PROTOCOL)
 BATCH_RECORD_FIELDS=('batch_id','contract_open_on','cutoff_on','recorded_on','commitment_id','supplier_id',
     'commitment_on','shared_cost','currency','disposition','accepted_on','unit_transaction_ids')
 BATCH_REFUND_RECORD_FIELDS=BATCH_RECORD_FIELDS+('requested_cancelled_transaction_ids','refund_fee_total','supplier_obligation')
+BATCH_REJECTION_RECORD_FIELDS=BATCH_REFUND_RECORD_FIELDS+('rejected_on',)
 TRANSACTION_RECORD_PROTOCOL='gb1_acquisition_transaction_role_record_v1'
 AVAILABILITY_PROTOCOL='gb1_acquisition_availability_record_v1'
 OCCURRENCE_PROTOCOL='gb1_acquisition_occurrence_record_v1'
@@ -41,6 +44,10 @@ EXPORT_CONTRACT={
     'joint_batch_record_protocol':BATCH_RECORD_PROTOCOL,
     'joint_batch_record_fields':list(BATCH_RECORD_FIELDS),
     'joint_batch_receipt_fields':['batch_id','receipt','line_locator'],
+    'joint_batch_rejection_protocol':BATCH_REJECTION_PROTOCOL,
+    'joint_batch_rejection_record_protocol':BATCH_REJECTION_RECORD_PROTOCOL,
+    'joint_batch_rejection_record_fields':list(BATCH_REJECTION_RECORD_FIELDS),
+    'joint_batch_rejection_treatment':'v7 only: one funded shared cutoff commitment followed by rejection before acceptance; exact full roster and same rejection role/date, no voluntary cutoff cancellation, acceptance, payout or declared supplier recovery. Compare gross refund exposure from rejection, one shared declared supplier commitment and separate modeled refund fees; no actual expense, unpaid debt, liability discharge or authority established. Combined cutoff cancellation and subsequent rejection remain held.',
     'joint_batch_refund_protocol':BATCH_REFUND_PROTOCOL,
     'joint_batch_refund_record_protocol':BATCH_REFUND_RECORD_PROTOCOL,
     'joint_batch_refund_record_fields':list(BATCH_REFUND_RECORD_FIELDS),
@@ -55,7 +62,7 @@ EXPORT_CONTRACT={
         'FEE_CLEARANCE':'OWN_EARNED_FEE','VENDOR_ADVANCE':'OPERATOR_PRINCIPAL_DISBURSEMENT',
         'PRINCIPAL_REIMBURSEMENT':'PRINCIPAL_RECOVERY','VENDOR_EXPENSE':'OPERATOR_EXPENSE','DIRECT_VENDOR_PAYMENT':'OUTSIDE_OPERATOR_CASH',
         'BATCH_PAYOUT':'UNRESTRICTED_BATCH_CASH','FULL_BATCH_CANCELLATION':'NON_CASH','UNIT_CANCELLATION_AT_CUTOFF':'NON_CASH',
-        'CANCELLATION':'NON_CASH','REFUND':'CUSTOMER_REFUND'},
+        'CANCELLATION':'NON_CASH','BATCH_DELIVERY_REJECTION':'NON_CASH','REFUND':'CUSTOMER_REFUND'},
     'availability_fields':['buyer_id','available_from','available_through','recorded_on'],
     'availability_receipt_fields':['buyer_id','receipt','line_locator'],
     'availability_record_protocol':AVAILABILITY_PROTOCOL,
@@ -678,7 +685,7 @@ def audit_recovered(canonical,supplied,matched,line_span):
             roles['required_original_receipts']=[dict(id=i,sha256=d) for i,d in sorted({
                 (r['id'],r['sha256']) for r in roles['required_original_receipts']})]
     batch_scope=roles.get('batch_scope_reconciliation',{})
-    if (doc['protocol']==BATCH_REFUND_PROTOCOL
+    if (doc['protocol'] in (BATCH_REFUND_PROTOCOL,BATCH_REJECTION_PROTOCOL)
             and (batch_scope.get('declared_comparison_complete') is True
                  or isinstance(batch_scope.get('declared_refund_exposure'),dict))):
         keys={(r['id'],r['sha256']) for r in originals('occurrence_receipts','transaction_receipts')}
@@ -708,7 +715,7 @@ def unmapped_transaction_roles(mode,group):
     if mode!='payer_route_one_off':
         foreign.update({'VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT','VENDOR_EXPENSE','DIRECT_VENDOR_PAYMENT'})
     if mode!='joint_batch':
-        foreign.update({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'})
+        foreign.update({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','BATCH_DELIVERY_REJECTION'})
     return sorted(foreign & group.keys())
 
 
@@ -745,13 +752,17 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
         if terms.get('customer_prepay') is not True or terms.get('batch_contract.payout_contract.scope')!=PAYOUT_SCOPE:
             return out('HOLD_UNMAPPED_BATCH_CASH_BACKING')
         refund_variant=doc['protocol']==BATCH_REFUND_PROTOCOL
-        if not isinstance(record,dict) or set(record)!=set(BATCH_REFUND_RECORD_FIELDS if refund_variant else BATCH_RECORD_FIELDS):
+        rejection_variant=doc['protocol']==BATCH_REJECTION_PROTOCOL
+        fields=BATCH_REJECTION_RECORD_FIELDS if rejection_variant else BATCH_REFUND_RECORD_FIELDS if refund_variant else BATCH_RECORD_FIELDS
+        if not isinstance(record,dict) or set(record)!=set(fields):
             return out(invalid)
         batch_id=ident(record['batch_id']);supplier_id=ident(record['supplier_id'])
         full_cancel=refund_variant and record['disposition']=='CANCELLED_BELOW_RETAINED_MINIMUM'
         if refund_variant and record['disposition'] not in ('CANCELLED_BELOW_RETAINED_MINIMUM','PARTIALLY_REFUNDED_COMMITTED_ACCEPTED'):
             return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
-        if not refund_variant and record['disposition']!='COMMITTED_ACCEPTED':
+        if rejection_variant and record['disposition']!='COMMITTED_DELIVERY_REJECTED':
+            return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
+        if not (refund_variant or rejection_variant) and record['disposition']!='COMMITTED_ACCEPTED':
             return out('HOLD_UNSUPPORTED_BATCH_DISPOSITION')
         commitment_id=(None if full_cancel and record['commitment_id'] is None else ident(record['commitment_id']))
         if batch_id==commitment_id or record['currency']!=scope['objective_scope']['currency']:
@@ -763,7 +774,11 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
         through=day(doc['observed_through'])
         if not day(scope['objective_scope']['evidence_not_before'])<=open_on<=cutoff<=recorded<=through:
             return out(invalid)
-        if full_cancel:
+        rejected=None
+        if rejection_variant:
+            commit=day(record['commitment_on']);rejected=day(record['rejected_on']);accepted=None
+            if record['accepted_on'] is not None or not open_on<=commit<=rejected<=recorded:return out(invalid)
+        elif full_cancel:
             commit=None if record['commitment_on'] is None else day(record['commitment_on'])
             accepted=None if record['accepted_on'] is None else day(record['accepted_on'])
         else:
@@ -796,7 +811,7 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
               for v in doc[name]}
         if a!=b or ref[1]==address[1] or (ref[1],a) in used:
             return out('HOLD_INVALID_BATCH_SCOPE_RECEIPT_MAP')
-        expected={batch_id:dict(protocol=BATCH_REFUND_RECORD_PROTOCOL if refund_variant else BATCH_RECORD_PROTOCOL,cohort_id=doc['cohort_id'],
+        expected={batch_id:dict(protocol=BATCH_REJECTION_RECORD_PROTOCOL if rejection_variant else BATCH_REFUND_RECORD_PROTOCOL if refund_variant else BATCH_RECORD_PROTOCOL,cohort_id=doc['cohort_id'],
             cohort_scope_sha256=hashlib.sha256(canonical(scope)).hexdigest(),**record)}
         match='EXACT_BATCH_SCOPE_LINE_MATCH_ONLY'
         results,unresolved=resolve_exact_record_lines(expected,{batch_id:(ref,a)},joint_support,supplied,matched,
@@ -816,10 +831,10 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
         if terminal_issues:
             return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',lineage=lineage,issues=terminal_issues,
                        declared_comparison_complete=False)
-        if refund_variant:
+        if refund_variant or rejection_variant:
             return compare_batch_refund_original(record,scope,groups,out,lineage,
                 open_on,cutoff,recorded,commit,accepted,price,actual,modeled,
-                min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel)
+                min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel,rejected_on=rejected)
         issues=[];funded=0
         # No two independent batches, omitted members or invented units can
         # satisfy one shared obligation. A roster is a declaration only.
@@ -865,15 +880,16 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
 
 
 def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff,recorded,commit,accepted,
-                                  price,actual,modeled,min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel):
+                                  price,actual,modeled,min_units,max_units,capacity,cutoff_day,fulfill,payout,full_cancel,rejected_on=None):
     """An adverse original can reconcile dates and declared amounts, never discharge liabilities.
 
     The original is separately byte-matched by the existing caller. This
-    narrow model covers only voluntary cutoff cancellation followed by a
-    retained accepted delivery, and full cutoff cancellation below the
-    retained minimum. No alternate cause, post-delivery claim, supplier
-    recovery, or partial monetary leg is inferred from absent events.
+    narrow model covers cutoff cancellation and the separately versioned
+    full postcommit rejection before acceptance, without mixing both. No
+    post-acceptance claim, supplier recovery, or multi-leg monetary event
+    is inferred from absent events.
     """
+    rejection_variant=rejected_on is not None
     invalid='HOLD_INVALID_BATCH_SCOPE_EXPORT';terms=scope['stage_timing_terms']
     prefix='batch_contract.partial_refund_contract.'
     if terms.get(prefix+'scope')!=PARTIAL_REFUND_SCOPE:return out('HOLD_UNMAPPED_BATCH_REFUND_CONTRACT',lineage=lineage)
@@ -898,7 +914,14 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
     # A full cutoff cancellation is modeled with no shared supplier commitment
     # or cancellation charge; a live liability or unknown terms cannot be
     # guessed away. A full post-commitment rejection is a different route.
-    if full_cancel:
+    if rejection_variant:
+        if record['supplier_obligation']!='SINGLE_SHARED_COMMITMENT_AT_CUTOFF_NO_RECOVERY_DECLARED':
+            issues.append('REJECTED_SHARED_SUPPLIER_LIABILITY_UNRESOLVED')
+        if commit!=cutoff:issues.append('COMMITMENT_NOT_AT_CUTOFF')
+        if not 0<=(rejected_on-commit).days<=fulfill:issues.append('JOINT_REJECTION_OUTSIDE_FULFILLMENT_BOUND')
+        if actual!=modeled:issues.append('SHARED_COST_DIFFERS_FROM_MODEL')
+        if voluntary_count or requested:issues.append('COMBINED_CUTOFF_CANCELLATION_AND_REJECTION_UNSUPPORTED')
+    elif full_cancel:
         if (record['supplier_obligation']!='NO_SUPPLIER_COMMITMENT_OR_LIABILITY_AT_CUTOFF'
                 or record['commitment_id'] is not None or commit is not None or accepted is not None or actual!=0):
             issues.append('FULL_CANCELLATION_SUPPLIER_LIABILITY_UNRESOLVED')
@@ -921,24 +944,31 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
         if not common<=g.keys():
             issue('SHARED_MEMBER_REQUIRED_ROLE_MISSING');continue
         if any(day(g[r]['recorded_on'])>recorded for r in common|
-               ({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','SUPPLIER_COMMITMENT','ACCEPTANCE'}&g.keys())):
+               ({'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_DELIVERY_REJECTION'}&g.keys())):
             issue('BATCH_ORIGINAL_PREDATES_CUTOFF_ROLE_RECORD')
         booking,paid,dep=(day(g[r]['on']) for r in ('BOOKING','PAID_ORDER','RESTRICTED_DEPOSIT'))
         if not open_on<=booking<=paid<=dep<=cutoff:issue('MEMBER_FUNDING_OUTSIDE_ORDERED_CUTOFF_WINDOW')
         if Decimal(g['RESTRICTED_DEPOSIT']['amount'])!=price:issue('DEPOSIT_NOT_FULL_MODELED_GROSS')
         elif open_on<=booking<=paid<=dep<=cutoff:funded+=1
-        cancelled=full_cancel or tid in requested
-        role='FULL_BATCH_CANCELLATION' if full_cancel else 'UNIT_CANCELLATION_AT_CUTOFF'
-        cancellation_roles={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}
+        cancelled=rejection_variant or full_cancel or tid in requested
+        role='BATCH_DELIVERY_REJECTION' if rejection_variant else 'FULL_BATCH_CANCELLATION' if full_cancel else 'UNIT_CANCELLATION_AT_CUTOFF'
+        anchor=rejected_on if rejection_variant else cutoff
+        cancellation_roles={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION','BATCH_DELIVERY_REJECTION'}
         if cancelled:
             cancelled_count+=1
             def refund_issue(code):refund_issues.append(code+':'+tid)
             if role not in g or (cancellation_roles&g.keys())!={role}:
                 issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
-            elif day(g[role]['on'])!=cutoff:issue('CANCELLATION_NOT_AT_CUTOFF')
-            if {'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}&g.keys():
+            elif day(g[role]['on'])!=anchor:issue('REJECTION_NOT_AT_DECLARED_BATCH_REJECTION' if rejection_variant else 'CANCELLATION_NOT_AT_CUTOFF')
+            allowed=common|{role,'REFUND'}
+            if rejection_variant:
+                allowed.add('SUPPLIER_COMMITMENT')
+                if 'SUPPLIER_COMMITMENT' not in g or day(g['SUPPLIER_COMMITMENT']['on'])!=commit:
+                    issue('MEMBER_COMMITMENT_DATE_DIFFERS_FROM_SHARED_COMMITMENT')
+                if {'ACCEPTANCE','BATCH_PAYOUT'}&g.keys():issue('REJECTED_MEMBER_HAS_ACCEPTANCE_OR_PAYOUT')
+            elif {'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}&g.keys():
                 issue('CANCELLED_MEMBER_HAS_COMMITMENT_ACCEPTANCE_OR_PAYOUT')
-            due=cutoff+timedelta(days=full_lag if full_cancel else partial_lag)
+            due=anchor+timedelta(days=full_lag if full_cancel or rejection_variant else partial_lag)
             refund=g.get('REFUND')
             declared=Decimal(0)
             is_late=False
@@ -949,11 +979,11 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
                 declared=Decimal(refund['amount'])
                 if declared!=price:refund_issue('REFUND_NOT_FULL_MODELED_GROSS')
                 when=day(refund['on']);is_late=when>due
-                if when<cutoff:issue('REFUND_OUTSIDE_CUTOFF_BOUND')
-                elif is_late:refund_issue('REFUND_OUTSIDE_CUTOFF_BOUND')
+                if when<anchor:issue('REFUND_OUTSIDE_REJECTION_BOUND' if rejection_variant else 'REFUND_OUTSIDE_CUTOFF_BOUND')
+                elif is_late:refund_issue('REFUND_OUTSIDE_REJECTION_BOUND' if rejection_variant else 'REFUND_OUTSIDE_CUTOFF_BOUND')
                 if day(refund['recorded_on'])>recorded:issue('BATCH_ORIGINAL_PREDATES_DECLARED_REFUND_RECORD')
                 # A mismatched amount is not a fully refunded unit.
-                if declared==price and when>=cutoff and day(refund['recorded_on'])<=recorded:refunded+=1
+                if declared==price and when>=anchor and day(refund['recorded_on'])<=recorded:refunded+=1
             gap=max(Decimal(0),price-declared)
             exposure_units.append(dict(transaction_id=tid,buyer_id=key[0],
                 deposit_event_id=g['RESTRICTED_DEPOSIT']['event_id'],
@@ -965,7 +995,7 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
                 declared_excess_refund_gross=format(max(Decimal(0),declared-price),'f'),
                 past_due_unreconciled_modeled_refund_gross=format(gap if through>due else Decimal(0),'f'),
                 declared_late_refund_gross=format(declared if is_late else Decimal(0),'f')))
-            if g.keys()-(common|{role,'REFUND'}):issue('UNMAPPED_CANCELLED_MEMBER_ROLE')
+            if g.keys()-allowed:issue('UNMAPPED_CANCELLED_MEMBER_ROLE')
         else:
             if cancellation_roles&g.keys() or 'REFUND' in g:issue('CANCELLATION_ROSTER_ROLE_MISMATCH')
             required=common|{'SUPPLIER_COMMITMENT','ACCEPTANCE','BATCH_PAYOUT'}
@@ -978,7 +1008,10 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
     if not 0<funded<=max_units or len(ids)>capacity or funded!=len(ids):issues.append('FUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
     if voluntary_count>funded:issues.append('REQUESTED_CANCELLATION_COUNT_EXCEEDS_FUNDED_UNITS')
     if len(requested)!=voluntary_count:issues.append('REQUESTED_CANCELLATION_COUNT_DIFFERS_FROM_MODEL')
-    if full_cancel:
+    if rejection_variant:
+        if not min_units<=funded<=max_units or retained or cancelled_count!=funded:issues.append('REJECTED_BATCH_FUNDED_UNITS_OUTSIDE_MODELED_BOUNDS')
+        elif refunded!=funded:refund_issues.append('REJECTED_BATCH_NOT_ALL_FUNDED_UNITS_REFUNDED')
+    elif full_cancel:
         if funded-len(requested)>=min_units:issues.append('FULL_CANCELLATION_NOT_BELOW_RETAINED_MINIMUM')
         if retained or cancelled_count!=funded:issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
         elif refunded!=funded:refund_issues.append('FULL_CANCELLATION_NOT_ALL_FUNDED_UNITS_REFUNDED')
@@ -1013,8 +1046,11 @@ def compare_batch_refund_original(record,scope,groups,out,lineage,open_on,cutoff
             declared_additional_refund_fee_liability=format(refund_fee,'f'),
             actual_cash_verified=False,liability_extinguished=False,execution_authorized=False,
             limitations='Modeled conditional refund exposure less exact declared role amounts on each cancelled unit; refunded_unit_count counts exact full-gross roles, not partial or excess amounts. Missing lines do not prove nonpayment; late means later date bin than modeled due day; due day remains censored. Supplier and fee amounts are separate declared/model liabilities, not verified payments or net cash. Authenticate completeness, actual bank/escrow movement, fees and obligations before reconstruction.')
+    if rejection_variant:
+        kw['declared_rejection_on']=record['rejected_on']
+        if 'declared_refund_exposure' in kw:kw['declared_refund_exposure']['rejected_on']=record['rejected_on']
     if all_issues:return out('HOLD_DECLARED_BATCH_SCOPE_DISCREPANCY',**kw)
-    return out('HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED',**kw,
+    return out('HOLD_BATCH_REJECTION_LIABILITY_REVIEW_REQUIRED' if rejection_variant else 'HOLD_BATCH_REFUND_LIABILITY_REVIEW_REQUIRED',**kw,
         declared_amounts=dict(restricted_gross=format(price*funded,'f'),refunded_gross=format(price*refunded,'f'),
             payout_gross=format(price*retained,'f'),shared_supplier_liability=format(actual,'f'),
             additional_refund_fee_liability=format(refund_fee,'f')),
@@ -1034,7 +1070,7 @@ def compare_declared_gross_roles(groups,scope,batch_comparison=None):
     price=Decimal(str(scope['price']))
     if not price.is_finite() or price<=0:raise ValueError('positive modeled unit price required')
     amounts=[];issues=[];missing=[];batch=[]
-    cancellations={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}
+    cancellations={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION','BATCH_DELIVERY_REJECTION'}
     for key,g in sorted(groups.items()):
         base=dict(buyer_id=key[0],transaction_id=key[1],period_id=key[2])
         def issue(code):issues.append(dict(base,code=code))
@@ -1072,7 +1108,7 @@ def compare_declared_gross_roles(groups,scope,batch_comparison=None):
                 elif day(payout['on'])<day(g['ACCEPTANCE']['on']):issue('BATCH_PAYOUT_BEFORE_ACCEPTANCE')
             if refund:
                 compare('REFUND',price)
-                if (not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'}&g.keys()
+                if (not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','BATCH_DELIVERY_REJECTION'}&g.keys()
                     or 'UNIT_CANCELLATION_AT_CUTOFF' in g and 'batch_contract.partial_refund_contract.partial_refund_days' not in terms):
                     need('CANCELLATION','EXACT_MODELED_CANCELLATION_ROLE_REQUIRED')
                 if dep and Decimal(dep['amount'])!=Decimal(refund['amount']):issue('BATCH_REFUND_AMOUNT_DIFFERS_FROM_DEPOSIT')
@@ -1082,7 +1118,7 @@ def compare_declared_gross_roles(groups,scope,batch_comparison=None):
             if dep and 'BOOKING' in g and day(dep['on'])<day(g['BOOKING']['on']):issue('BATCH_DEPOSIT_BEFORE_BOOKING')
             if dep and 'ACCEPTANCE' in g and day(g['ACCEPTANCE']['on'])<day(dep['on']):issue('BATCH_ACCEPTANCE_BEFORE_DEPOSIT')
             if dep and any(day(g[r]['on'])<day(dep['on']) for r in
-                           {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'}&g.keys()):
+                           {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','BATCH_DELIVERY_REJECTION'}&g.keys()):
                 issue('BATCH_CANCELLATION_BEFORE_DEPOSIT')
             if len(cancellations&g.keys())>1:issue('CONFLICTING_CANCELLATION_ROLES')
             if not payout and not refund:need('REFUND' if cancelled else 'BATCH_PAYOUT')
@@ -1163,6 +1199,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             if (period not in period_map if period_map else period is not None):raise ValueError('wrong period')
             if not start<=day(buyer['contact']['on'])<=day(e['on'])<=day(e['recorded_on'])<=through:raise ValueError('bad role dates')
             if e['currency']!=scope['objective_scope']['currency'] or e['cash_class']!=roles[role]:raise ValueError('wrong currency or role')
+            if role=='BATCH_DELIVERY_REJECTION' and doc['protocol']!=BATCH_REJECTION_PROTOCOL:raise ValueError('rejection role requires v7 export')
             if e['cash_class']=='NON_CASH':
                 if e['amount'] is not None:raise ValueError('noncash amount')
             else:
@@ -1269,7 +1306,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             initial_acquisition_clock(key,g)
             # Paid orders do not prove booking or cleared unrestricted cash.
             if 'PAID_ORDER' not in g:missing.append(dict(transaction_id=key[1],stage='PAID_ORDER'))
-            if 'ACCEPTANCE' not in g and not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
+            if 'ACCEPTANCE' not in g and not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION','BATCH_DELIVERY_REJECTION'}&g.keys():
                 missing.append(dict(transaction_id=key[1],stage='ACCEPTANCE'))
             order(g,'BOOKING','PAID_ORDER');order(g,'SUPPLIER_COMMITMENT','ACCEPTANCE')
             # These models reserve the supplier obligation at booking (or
@@ -1310,7 +1347,10 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                 elif 'PRINCIPAL_REIMBURSEMENT' in g or 'VENDOR_ADVANCE' in g:issues.append('PRINCIPAL_ROLE_CONTRADICTS_PAYER_ROUTE')
             elif mode=='joint_batch':
                 if 'SALE_CLEARANCE' in g or 'FEE_CLEARANCE' in g or 'PRINCIPAL_REIMBURSEMENT' in g:return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
-                if 'FULL_BATCH_CANCELLATION' in g:
+                if 'BATCH_DELIVERY_REJECTION' in g:
+                    clock(key,g,'SUPPLIER_COMMITMENT','BATCH_DELIVERY_REJECTION',terms['batch_contract.fulfillment_days'])
+                    clock(key,g,'BATCH_DELIVERY_REJECTION','REFUND',terms['batch_contract.refund_days'])
+                elif 'FULL_BATCH_CANCELLATION' in g:
                     clock(key,g,'FULL_BATCH_CANCELLATION','REFUND',terms['batch_contract.refund_days'])
                 elif 'UNIT_CANCELLATION_AT_CUTOFF' in g and 'batch_contract.partial_refund_contract.partial_refund_days' in terms:
                     clock(key,g,'UNIT_CANCELLATION_AT_CUTOFF','REFUND',terms['batch_contract.partial_refund_contract.partial_refund_days'])
@@ -1337,7 +1377,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                 # the modeled booking-to-deposit window, even when refunded.
                 # A quick payout/refund cannot compensate for a late deposit.
                 clock(key,g,'BOOKING','RESTRICTED_DEPOSIT',collection)
-                for role in ('FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'):
+                for role in ('FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','BATCH_DELIVERY_REJECTION'):
                     order(g,'RESTRICTED_DEPOSIT',role)
             elif mode=='recurring_initial_cohort':
                 if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
@@ -1349,7 +1389,7 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
                     missing.append(dict(transaction_id=key[1],stage='INDEPENDENT_PRIOR_PERIOD_COMPLETION_AND_RENEWAL_REQUIRED'))
             else:raise ValueError('unknown model mode')
             if 'REFUND' in g:issues.append('REFUND_REQUIRES_LIABILITY_RECONCILIATION')
-            elif {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
+            elif {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION','BATCH_DELIVERY_REJECTION'}&g.keys():
                 missing.append(dict(transaction_id=key[1],stage='REFUND_OR_LIABILITY_CLOSURE_UNRESOLVED'))
         status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks+acquisition_checks) else
                 'HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED' if missing or not checks else 'DECLARED_ROLE_CLOCK_COMPARISON_ONLY')

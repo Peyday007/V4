@@ -1,0 +1,88 @@
+{
+  "authority": "No real buyer, supplier payment or liability authenticated; no executable plan, qualification, external action, production write, spend or independent review claimed.",
+  "changed_blobs": {
+    "acquisition_cohort.py": "2ac2bbbe80ebb96394f08e61620134b16f161243",
+    "test_joint_batch_rejection_original.py": "ccc26a0c9f8a4253a7cd1d7d14d07748763fdd74"
+  },
+  "compile_and_whitespace": "PASS",
+  "conditional_examples": {
+    "authority": "NONE; controlled diagnostic only",
+    "declared_shared_supplier_liability_once": "100",
+    "due_day_from_rejection": "2026-12-05",
+    "full_refunds": "1800",
+    "modeled_additional_refund_fee_exposure": "10",
+    "one_partial_and_one_absent_refund_residual": "1500",
+    "other_unit_unreconciled": "900",
+    "overrefund": "100",
+    "payout_gross": "0",
+    "restricted_gross": "1800"
+  },
+  "failure_register": {
+    "actual_case": "Historical pooled_local_advertising cost scope and Instantly aggregate lack original batch scope. No genuine rejected shared-batch receipt available. Controlled source-bound exact-line tests only; aggregate substitution remains held.",
+    "causal_defect": "Planning modeled full delivery rejection after shared commitment, but v5 accepted only accepted delivery and v6 only cutoff cancellations or retained accepted batches. Exact rejected-delivery originals had no typed route or rejection-anchored residual exposure. No previous false authorization observed.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "focused_count": 48,
+      "focused_seconds": "4.781",
+      "focused_sha256": "fba690277dbf66c317777027b5dcb5e54214199e838284703e8f2c4ca5d84b7b",
+      "full_count": 1020,
+      "full_seconds": "86.102",
+      "full_sha256": "ff52ba0627f9accc5c1f20233700f9928f1d178281a35e8c426139ba55c1fe0f",
+      "skips": 0
+    },
+    "id": "G2-JOINT-BATCH-POSTCOMMIT-REJECTION-21",
+    "next": "Consume genuinely qualified candidate/plan receipts once released. Otherwise reproduce v5 funding chronology: paid after deposit but before cutoff and batch original recording predating committed member evidence; fail closed only if independently reproduced. Combined voluntary cutoff cancellation plus delivery rejection and authenticated supplier payable/refund settlement remain held.",
+    "red": {
+      "errors": 2,
+      "methods": 4,
+      "sha256": "e81749acc4cf1db778a5f9f8c9fe8410487a575bb58b3838e0f2edffac3825b2"
+    },
+    "regression": "Six controlled methods including exact source and term identity, missing/partial/late/overrefund, censored due day, missing commitment, no accepted or paid release, old protocol quarantine, downstream whole-plan hold.",
+    "status": "FIXED_CONTROLLED_SCOPE_ONLY; independent code review and real receipt proof pending"
+  },
+  "full_test_inputs": {
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_actual_read": {
+    "accepted": 0,
+    "audits": 0,
+    "full_pg_result": "failure",
+    "full_pg_run": 52184108256,
+    "impacted_pg_run": 52190775308,
+    "limitation": "No current serving release change verified at initial read; supervisor owns release. No duplicate dispatch.",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "protected_deployment_result": "failure",
+    "protected_deployment_run": 52184159200,
+    "run": 52184002404,
+    "state": "QUEUED at prior observed closeout; no fresh correlated accepted receipt",
+    "successor": "wki_18ed0aa96048406d8388",
+    "supervisor_fix_pr": 2050
+  },
+  "prior_goal2_head": "2cec262556c883964cf85bdd009e4539e4285707",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "2a82468c2a3888b5755cd6fab83bec2d0787dd633e603ae5dd278f47f6183054",
+    "release_paths": 134,
+    "source_data_files": 217
+  }
+}
