@@ -1,0 +1,177 @@
+{
+  "version": "G4-42",
+  "goal4_parent": "2d05d385c7b7005fd8d7282d9f727e7d6c8583c4",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal3_head": "094b7816adf9dd6005759787c7b416e8039bab20",
+  "native_production_head_observed": "124bbaec940a588f80d72453db2145588361f5eb",
+  "actual_evidence": {
+    "repository": "Peyday007/V5",
+    "workflow_run": 52340647825,
+    "attempt": 5,
+    "artifact": 18081391330,
+    "serving_revision": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+    "zip_sha256": "e50a146608f10795ad30397f1128df7f6daae55d23148cb6612adc424fc300a6",
+    "goals_txt_sha256": "5d9421c2cf6546d5d43d2b8423cb6c973cc63b35a0bb844b6cbaf890c4939984",
+    "total_checked_across_attempts": 33,
+    "expected": 35,
+    "incomplete_360s": [
+      "wst_5e3a85b8ae854e2a9cc4",
+      "wst_a5329340d2314da7b898"
+    ],
+    "cohorts": [
+      {
+        "id": "wst_a80890a2f6cc4951a8bc",
+        "frontier": 133,
+        "ms": 13593,
+        "quant": 14246,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_ab6cdc2455b74b20acab",
+        "frontier": 141,
+        "ms": 7858,
+        "quant": 19711,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_c1a5b6f503cc42b69d98",
+        "frontier": 159,
+        "ms": 18439,
+        "quant": 37694,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_c37d498e2ef748ebb1e0",
+        "frontier": 150,
+        "ms": 22047,
+        "quant": 13069,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_ca2a2bbcebcf4b7fb471",
+        "frontier": 125,
+        "ms": 20458,
+        "quant": 11816,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_da9aa3184f894fa9ace1",
+        "frontier": 95,
+        "ms": 17944,
+        "quant": 10971,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_e072389d040d4c6ab954",
+        "frontier": 154,
+        "ms": 13988,
+        "quant": 11929,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_e181145860ad450fbfc9",
+        "frontier": 134,
+        "ms": 49969,
+        "quant": 7539,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_e6cac41b8ecd4a37b613",
+        "frontier": 126,
+        "ms": 18915,
+        "quant": 9854,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_e6f518237a49474b8491",
+        "frontier": 140,
+        "ms": 111291,
+        "quant": 9392,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_f38344cf03c3416d8fdf",
+        "frontier": 148,
+        "ms": 16788,
+        "quant": 9974,
+        "status": "CANDIDATE_ONLY"
+      },
+      {
+        "id": "wst_f3e0790df0d34808a3d5",
+        "frontier": 66,
+        "ms": 20099,
+        "quant": 3586,
+        "status": "CANDIDATE_ONLY"
+      }
+    ],
+    "new_NO_CANDIDATE": "wst_f5ad874a24f24e3381f9",
+    "reconstruction_total_ms": 331389,
+    "actual_qualified_cases": 0
+  },
+  "failure_register": {
+    "defect": "reconstructPlanOn variant reads only best and basis (and flags/committee based on them), but requests separately priced search, alternatives downside rows, and nested as-is measured floor; these are unused; its own bare measured floor remains.",
+    "real_case": "wst_e6f518237a49474b8491 reconstruction envelope 111291 ms with 140 shared frontier openings; 12 CANDIDATE_ONLY reconstruction stages observed; detailed CPU attribution unavailable.",
+    "regression": "Paired source adapter slice and exact quant/challenge engine, 12 recorded cohort identifiers with CONTROLLED activities; red 4 failing / 2 passing, green 6 passing. Unrestricted best, assurance, ranking and searched counts parity, constrained and small/no priced cases, guard, measured floor and controlled supplied verdict checks.",
+    "result": {
+      "oldCalls": 1234,
+      "newCalls": 594,
+      "saved": 640,
+      "dueChallengeLookupsAvoided": 12,
+      "localOldMs": 147,
+      "localNewMs": 61,
+      "label": "controlled activity projection, not production"
+    },
+    "status": "isolated patch demonstrated; pending supervisor integration, whole-native test and actual production replay",
+    "next": "Native supervisor review and combine with nonconflicting G2 cash integrity repairs using normal process; actual stage receipt must show change without quality regression. Continue largest remaining measured bottleneck after latest actual run."
+  },
+  "base_git_blobs": {
+    "server/services/goals/committee.ts": "ad967ec399131032dded66d035b332aab4fc90e3",
+    "server/services/goals/plan.ts": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+    "server/services/goals/portfolio.ts": "265e035d40c5a936db3af39741282adbd58aac15",
+    "server/services/goals/reasoning/directions.ts": "5a3d53511a98a5fe9c33767f0c412c9efe3f5b9d",
+    "server/services/goals/reasoning/evaluatorPool.ts": "d3c3c83aea33c4982beed7a175fb79111941a4ef",
+    "server/services/goals/reasoning/variables.ts": "ed6d7d8a5f6069f3fdbdee89968ac84576d93c53",
+    "server/services/goals/reconstruction.ts": "5bc0f7d64f825d51bbdc9b60e40d5a32c12bdb3e",
+    "server/services/quant/challenge.ts": "d5a306053f3d4693921e31c5037fdff8874fa826",
+    "server/services/quant/deadline.ts": "b529025062fab8c381d7b6a6e77e0605e2c09d28",
+    "server/services/quant/modelChallenge.ts": "5729e5f7310725fdf77e434fb82ceada5d657346",
+    "server/services/quant/portfolio.ts": "b297de9bda3f08a705e1b7b69dfc4c575d457141",
+    "server/services/scenario/random.ts": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a"
+  },
+  "proposed_git_blobs": {
+    "server/services/goals/portfolio.ts": "89ecbf0ea451b682797eaa7f1e2a2a24cbcdaab6",
+    "server/services/goals/reconstruction.ts": "26936dbd97acc9e2fcb683bc1c919aea14838d05"
+  },
+  "verification": {
+    "red": {
+      "mode": "red",
+      "passed": 2,
+      "failed": [
+        "actual 12 goal IDs/timing cohort, controlled variant activity sets preserve best and challenge exactly",
+        "full no-probe, all-priced, all-unpriced, exhaustive and zero-activity controls preserve unrestricted ranking and priced default",
+        "measured record floor retained for full read and forced floor remains a distinct evaluation; no unused repeated floor for probe",
+        "reconstruction opts in only at variant evaluator and still keeps best/basis, measured robustness and committee checks"
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 6,
+      "failed": []
+    },
+    "red_log_sha256": "66c8013ec28d193913aa06b932909a1aeb440a8d4e043c97ad5ee0e7d3ab4bad",
+    "green_log_sha256": "0a27dd911c2d15f8fe8d4dc689f0dfd51951020ba642a00a32b561af9074f7ca",
+    "git_apply_check_apply_reverse_exact": true,
+    "changed_files_transpile_diagnostics": 0,
+    "whole_native_typecheck_test": false
+  },
+  "artifacts": {
+    "goal4_native_reconstruction_probe_handoff.patch": "9bf931ecde15fe965fe6fa4dc8f083d82609a3c8baaf063c90e0a65cf5ae1021",
+    "goal4_native_reconstruction_probe_replay.cjs": "338fb20e8975bdd58733b588c7174cc39411e1ebb868d652e4808b82452d0716"
+  },
+  "limitations": [
+    "Actual production stage envelopes and cohort sizes, not original private modeled activities; controlled activity and model verdict inputs, exact code under no database and no model calls.",
+    "Model lookup difference is counted stub boundary invocations; not actual paid calls or verified cost. Local timings noisy and not actual elapsed savings.",
+    "No production code deployed, no market effects, no additional GPU or model expense, no independent reviewer or qualification evidence.",
+    "Full mode intentionally unchanged and remains required for plan eligibility, priced challenge and measured-floor output."
+  ]
+}

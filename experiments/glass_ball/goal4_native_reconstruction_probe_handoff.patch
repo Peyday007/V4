@@ -1,0 +1,92 @@
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -247,6 +247,8 @@
+   /** Worlds each combination was evaluated over: the sample a reach's interval is read from. */
+   worlds: number;
+   best: PortfolioCombination | null;
++  /** Explicitly partial internal strategy-search projection; never a full plan reading. */
++  reconstructionProbe?: true;
+   /**
+    * The strongest feasible combination whose members all have an established
+    * price, searched on the same worlds as `best` (`best` itself when it is
+@@ -1426,6 +1428,10 @@
+    * of a search's many evaluations it made a 40-opening plan read take minutes.
+    */
+   causal?: boolean;
++  /** Internal reconstruction only. The caller consumes best and basis, not the
++   * priced alternative, separate measured-floor result or runner-up portfolio.
++   * Never set on a full plan/qualification evaluation. */
++  reconstructionProbe?: true;
+   /**
+    * Constructed arrangements the goal compose's screen cut (lens S, S-6): never
+    * read by this engine, carried with the plan's inputs so a reconstruction can
+@@ -1435,6 +1441,8 @@
+   worlds?: number;
+   seed?: number;
+ }): GoalPortfolio {
++  if (input.reconstructionProbe && input.causal !== false) throw new Error('a reconstruction probe cannot be a full plan evaluation');
++  const probe = input.reconstructionProbe === true && input.causal === false;
+   const worlds = input.worlds ?? PORTFOLIO_WORLDS;
+   const seed = input.seed ?? 20261103;
+   const stated = statedContactsPerDay(input.resources);
+@@ -1810,7 +1818,9 @@
+     const id = recipes.get(key)?.one.opportunity.id ?? '';
+     return !unpriced.has(id) && !refusedByAllocation.has(id);
+   };
+-  const result = optimizePortfolio({ ...problem, ...(parameterReach ? { parameterReach } : {}), eligible: priced });
++  // Eligibility affects only the separate priced search, never the
++  // optimizer's unrestricted best. Full plan reads still require that search.
++  const result = optimizePortfolio({ ...problem, ...(parameterReach ? { parameterReach } : {}), ...(probe ? {} : { eligible: priced }) });
+   /*
+    * The adverse case never rests on an unknown (invariant 39; planning-system repair cycle 6,
+    * 2026-12-02). The sweep holds an unestablished input no better than its range's centre but
+@@ -1854,7 +1864,7 @@
+   });
+   const best = result.best ? combination(result.best) : null;
+   // The strongest combination of priced members only, searched as `best` is: the one a plan holds when `best` counts an unpriced member.
+-  const pricedBest = !result.best || result.best.keys.every(priced) ? best : result.bestEligible ? combination(result.bestEligible) : null;
++  const pricedBest = probe ? undefined : !result.best || result.best.keys.every(priced) ? best : result.bestEligible ? combination(result.bestEligible) : null;
+   /*
+    * The priced combination's own assurance (invariant 39; glass ball 1, 2026-12-04). When the strongest combination
+    * counts a member whose price nobody established, the optimizer's assurance and challenge were read on that
+@@ -1865,7 +1875,7 @@
+    */
+   const pricedAssurance = pricedBest && pricedBest !== best ? (result.eligibleAssurance ?? null) : null;
+   const seen = new Set<string>();
+-  const alternatives = result.ranked
++  const alternatives = probe ? [] : result.ranked
+     .filter((one) => one.feasible && one !== result.best)
+     .map(combination)
+     .filter((one) => {
+@@ -1891,7 +1901,7 @@
+   if (!best) missing.push('no combination of the openings held can run inside the limits');
+   // An opening held out on a limit its estimate breaks is named: its capital or cost is the blocker, and its research the way in.
+   for (const one of demand) if (one.heldOut && !one.refused) missing.push(`${one.title.slice(0, 60)}: ${one.heldOut}`);
+-  if (measuredRates && measuredRates.applied === 'AS_IS_FLOOR_ONLY' && !input.forceMeasured) {
++  if (!probe && measuredRates && measuredRates.applied === 'AS_IS_FLOOR_ONLY' && !input.forceMeasured) {
+     // The record answers one question: what if the new campaign does no better than the old ones?
+     const floor = evaluateGoalPortfolio({ ...input, forceMeasured: true, causal: false, worlds: Math.min(worlds, 600) });
+     measuredRates.asIs = floor.best
+@@ -1911,7 +1921,7 @@
+     basis,
+     worlds,
+     best,
+-    pricedBest,
++    ...(probe ? { reconstructionProbe: true as const } : { pricedBest }),
+     ...(pricedAssurance ? { pricedAssurance, pricedBasis } : {}),
+     alternatives,
+     demand,
+--- a/server/services/goals/reconstruction.ts
++++ b/server/services/goals/reconstruction.ts
+@@ -476,8 +476,10 @@
+         ...(gates.length ? { gates } : {}),
+         committed: { capital: Math.min(before, allowed.beforeProof), spend: before },
+         ...(forceMeasured ? { forceMeasured: true } : {}),
+-        // A search reads reach and settled cash only; the causal reading belongs to the plan's own portfolio.
++        // Only best and basis are consumed below; never run a second priced
++        // search or as-is floor for a probe whose result is not a full plan.
+         causal: false,
++        reconstructionProbe: true,
+         ...(state.committed < 0 ? { capitalCeiling: (limits.capitalCeiling ?? 0) * 2, perWeek: (limits.perWeek ?? 0) * 2, beforeProof: (limits.beforeProof ?? 0) * 2, committed: null } : {}),
+         worlds: w,
+       });
