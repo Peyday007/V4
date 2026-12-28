@@ -288,6 +288,9 @@ class Sources:
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self.prepared_pages = {}
+        self._web_status, self._web_hits, self._web_attempts = {}, {}, {}
+        self._web_prepared_leads, self._web_pending, self._web_seconds = {}, {}, {}
+
         # Share only the exact dated official table bytes, within this one
         # Sources session and a bounded refresh window. Every query still
         # runs its own occupation matching and semantic/quote admission.
@@ -306,8 +309,29 @@ class Sources:
                               'source_fetch_seconds':0.0, 'coalesced_wait_seconds':0.0}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
-                if isinstance(row,dict) and isinstance(row.get('hits'),list) and row['hits']:
-                    self.cache[(row.get('kind'),str(row.get('phrase','')).lower())]=row['hits']
+                if isinstance(row,dict) and isinstance(row.get('hits'),list) and (row['hits'] or row.get('kind')=='web' and isinstance(row.get('web_search_receipt'),dict)):
+                    key = (row.get('kind'),str(row.get('phrase','')).lower())
+                    receipt = row.get('web_search_receipt')
+                    if key[0]=='web' and isinstance(receipt,dict):
+                        key=('web',' '.join(str(row.get('phrase','')).split())[:80].lower())
+                        names=('publisher_index','public_web')
+                        providers=receipt.get('providers')
+                        valid=(receipt.get('query_key')==key[1] and isinstance(providers,dict) and set(providers)==set(names)
+                               and all(v in ('RETURNED','FAILED','NOT_RUN') for v in providers.values()))
+                        if (valid and receipt.get('status')=='COMPLETE'
+                                and all(v=='RETURNED' for v in providers.values())):
+                            self.cache[key]=row['hits']
+                            self._web_status[key]=dict(providers)
+                        else:
+                            # Incomplete/malformed transport observations cannot
+                            # turn partial leads into a completed cache hit.
+                            partial=(valid and receipt.get('status')=='INCOMPLETE'
+                                     and any(v!='RETURNED' for v in providers.values()))
+                            self._web_status[key]={n:'RETURNED' if partial and providers[n]=='RETURNED' else 'NOT_RUN'
+                                                   for n in names}
+                            self._web_prepared_leads[key]=row['hits']
+                    elif row['hits']:
+                        self.cache[key]=row['hits']
             for row in prepared.get('pages',[]):
                 body=row.get('text') if isinstance(row,dict) else None
                 # A bare wage table URL cannot identify a selected occupation
@@ -376,15 +400,96 @@ class Sources:
             with self.lock:
                 self._wage_inflight = None
 
+
+    def web_search_observation(self, request):
+        """Transport only. A successful empty adapter is not market proof."""
+        key = ('web', ' '.join(str(request.get('phrase', '')).split())[:80].lower())
+        if request.get('kind') != 'web':
+            return None
+        with self.lock:
+            state = self._web_status.get(key)
+            if state is None:
+                return None
+            return {'query_key': key[1], 'status': 'COMPLETE' if all(x == 'RETURNED' for x in state.values()) else 'INCOMPLETE',
+                    'providers': dict(state), 'attempts_this_session': dict(self._web_attempts.get(key, {})),
+                    'adapter_seconds_this_session': dict(self._web_seconds.get(key, {})), 'authority': 'ADAPTER_RETURN_ONLY_NOT_EVIDENCE'}
+
+    def search_preflight(self, request):
+        """One CPU-only repair pass for a known adapter failure, never for
+        successful empty results. Other adapters are not rerun."""
+        rows = self.search(request)
+        observed = self.web_search_observation(request)
+        if observed and observed['status'] == 'INCOMPLETE':
+            rows = self.search(request)
+        return rows
+
+    def _search_web(self, key, phrase):
+        providers = {'publisher_index': lambda: self.index.search(phrase),
+                     'public_web': lambda: web_search(phrase, self.fetch)}
+        with self.lock:
+            if key in self.cache:
+                return self.cache[key]
+            pending = self._web_pending.get(key)
+            owner = pending is None
+            if owner:
+                pending = self._web_pending[key] = Future()
+                status = dict(self._web_status.get(key, {p:'NOT_RUN' for p in providers}))
+                hits = dict(self._web_hits.get(key, {}))
+                attempts = dict(self._web_attempts.get(key, {}))
+                seed = self._web_prepared_leads.get(key, [])
+                seconds = dict(self._web_seconds.get(key, {}))
+        if not owner:
+            return pending.result()
+        try:
+            for name, job in providers.items():
+                if status[name] == 'RETURNED' or attempts.get(name, 0) >= 2:
+                    continue
+                attempts[name] = attempts.get(name, 0) + 1
+                began = time.monotonic()
+                try:
+                    got = job()
+                    if not isinstance(got, list):
+                        raise ValueError('source adapter did not return a list')
+                    hits[name] = got
+                    status[name] = 'RETURNED'
+                except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+                    status[name] = 'FAILED'
+                    with self.lock:
+                        self.errors.append({'kind':'web','phrase':phrase,'provider':name,'error':str(exc)[:200]})
+                finally:
+                    seconds[name] = seconds.get(name, 0.0) + time.monotonic() - began
+            rows = [r for name in providers for r in hits.get(name, [])]
+            if seed:
+                # Keep the exact already-prepared leads (including curated
+                # direct URLs). Only append new distinct rows on recovery.
+                rows = seed + [r for r in rows if r not in seed]
+            with self.lock:
+                self._web_status[key] = status
+                self._web_hits[key] = hits
+                self._web_attempts[key] = attempts
+                self._web_seconds[key] = seconds
+                if all(x == 'RETURNED' for x in status.values()):
+                    self.cache[key] = rows
+            pending.set_result(rows)
+            return rows
+        except BaseException as exc:
+            pending.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                self._web_pending.pop(key, None)
+
     def search(self, request):
         """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
         key = (kind, phrase.lower())
+        if kind == 'web':
+            return self._search_web(key, phrase)
         with self.lock:
             if key in self.cache:
                 return self.cache[key]
         rows = []
-        jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
+        jobs = {'filing': (lambda: filings(phrase, self.fetch),),
                 'wage': (lambda: wage(phrase, self._fetch_wage_table),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
         for job in jobs:
             try:

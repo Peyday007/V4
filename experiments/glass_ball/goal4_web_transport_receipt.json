@@ -1,0 +1,1693 @@
+{
+  "protocol": "goal4-web-adapter-bounded-recovery-replay-v1",
+  "historicalRun": 51680324762,
+  "historicalLedgerSHA256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+  "historicalInvestigationsSHA256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+  "goal4Parent": "4b63c95dfbc90f95fd36845b2dd32a7ee0f0e880",
+  "goal1ExactParent": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "actualInputs": "11 historical single-query web NO_SOURCE_RESULTS rounds; three have earlier same-query readable source notes (13 URLs/rows, not necessarily relevant); exact raw adapter HTTP results absent.",
+  "controlledTreatment": "first public_web call fails at adapter boundary; retry returns earlier readable URL notes for three questions, true empty for eight. Index returns empty. Read refusal simulated because original full bodies unavailable. No provider, model, business, or GPU invoked.",
+  "result": "11/11 known injected failures recovered as adapter complete on proposed, 13 untrusted prior lead rows returned vs 0; 22->33 controlled adapter calls (one additional CPU retry per failed web adapter, unchanged successful index); no evidence/qualifications added. No historical causality or speedup inferred.",
+  "timing": "mechanism captures aggregate monotonic adapter wall seconds per question/instance, not GPU time; controlled test timings deliberately omitted from canonical result",
+  "limitations": [
+    "No actual prior provider error attribution; source pipeline NO_SOURCE_RESULTS could be genuine empty or upstream filtering. Earlier recorded 13 source notes were not commercially decisive.",
+    "No live performance or recall assertion. Full integration and independent review pending. Existing candidate admission/retry lifecycle unchanged.",
+    "Provider RETURNED is adapter invocation only; does not certify source corpus completeness, semantic relevance, review, or authority."
+  ],
+  "handoffSHA256": "1875e980d2cb3cc5699ce7e8774f0910aa3b96e9cbd1d6e1d0782158f1769218",
+  "runnerSHA256": "047d112fdf4525b21c22da3da0753985aa7b1d59ee5f9a35df240ea01f8bf5be",
+  "branches": {
+    "base": {
+      "result": "EXPECTED_RED",
+      "sourceBlobs": {
+        "investigation.py": "eba20bafd364fda57c084c2de04fc02910cb5213",
+        "research_preflight.py": "99825512f0990b6d7440d9ef517869f61ada55fd",
+        "market_sources.py": "978bf88288cb34699055a2f7e9454ae934442089"
+      },
+      "cohort": {
+        "marketBlob": "978bf88288cb34699055a2f7e9454ae934442089",
+        "preflightBlob": "99825512f0990b6d7440d9ef517869f61ada55fd",
+        "investigationBlob": "eba20bafd364fda57c084c2de04fc02910cb5213",
+        "actualLedger": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+        "actualSingletons": 11,
+        "realPriorReadableLeadCases": 3,
+        "cases": [
+          {
+            "candidate": "lawn_dethatching",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA lawn dethatching standalone contract rates",
+              "to_learn": "Find actual standalone_price paid by HOA. Do not substitute a homeowner retail price. Transaction: Dethatching and overseeding a 0.25\u2011acre lawn (\u224810,900\u202fsq\u202fft) in a single service visit..",
+              "decision_target": "standalone_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:00:39.158250+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_poop_removal",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA dog waste removal contract",
+              "to_learn": "HOA bulk pricing for weekly service on 10\u2011acre sites"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:10.656822+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_walking_service",
+            "query": {
+              "kind": "web",
+              "phrase": "dog walker hourly wage",
+              "to_learn": "BLS reported average hourly wage for dog walkers (or closest occupational proxy) to determine the hired_wage cost per walk"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.955256+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "smoke_detector_install",
+            "query": {
+              "kind": "web",
+              "phrase": "property managers smoke detector install per unit contract rates",
+              "to_learn": "Find actual revenue_per_unit paid by property managers. Do not substitute a homeowner retail price. Transaction: install 20 battery-powered smoke detectors (one per unit) with documentation for code c",
+              "decision_target": "revenue_per_unit"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:07:12.104692+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "cabinet_hardware_install",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers cabinet hardware install rev contract rates",
+              "to_learn": "Find actual rev_price paid by Property managers. Do not substitute a homeowner retail price. Transaction: Installation of hardware on one 30\u2011inch base cabinet (typically 3\u20114 handles and 2 hinges)..",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:14.962025+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garbage_disposal_install",
+            "query": {
+              "kind": "web",
+              "phrase": "multifamily garbage disposal install price",
+              "to_learn": "average revenue charged to property owners for a new 1/2\u2011HP garbage disposal installation (including labor, permits, and materials) in a multifamily apartment unit"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.729578+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "home_energy_audit",
+            "query": {
+              "kind": "web",
+              "phrase": "facilities managers home energy audit audit contract rates",
+              "to_learn": "Find actual audit_price paid by facilities managers. Do not substitute a homeowner retail price. Transaction: one 10,000\u202fsq\u202fft office\u2011building energy audit (field inspection plus written report)..",
+              "decision_target": "audit_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:41.515860+00:00",
+            "priorReadableURLs": 5,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garage_floor_coating",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers garage floor coating per sqft contract rates",
+              "to_learn": "Find actual revenue_per_sqft paid by Property managers. Do not substitute a homeowner retail price. Transaction: Apply epoxy coating to a 1,000\u202fsq\u202fft garage floor (prep, application, cure).",
+              "decision_target": "revenue_per_sqft"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:53:44.146364+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "solar_panel_cleaning",
+            "query": {
+              "kind": "web",
+              "phrase": "solar farm panel cleaning total",
+              "to_learn": "web: solar farm panel cleaning total person\u2011hours per MW"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.950179+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "landlords downspout replacement rev contract rates",
+              "to_learn": "Find actual rev_price paid by landlords. Do not substitute a homeowner retail price. Transaction: Replace five downspouts (including removal of the old units, disposal, and installation of new 3\u2011inch ",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:09:55.961207+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "ladder depreciation cost job",
+              "to_learn": "Find a source for typical equipment cost (ladder purchase or rental) allocated to a single downspout replacement job."
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.756497+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          }
+        ]
+      },
+      "controls": null,
+      "outputSHA256": "c07d1819d14371dbe0e3581da5dba017c9f02c06c96d8806c2399eafd8d5f3fb",
+      "stderrSHA256": "145272b7df200f416a99d67c100936f9725a30b97d0938ddd5f892fa54895b39"
+    },
+    "proposed": {
+      "result": "PASS",
+      "sourceBlobs": {
+        "investigation.py": "855c93db3743136cfc659d3ec9cc983515560bc7",
+        "research_preflight.py": "94eaaee30f005b1a399701d6357350f5aa562fa5",
+        "market_sources.py": "0ad7915b6353e1641931fe114b38d7d146e7996d"
+      },
+      "cohort": {
+        "marketBlob": "0ad7915b6353e1641931fe114b38d7d146e7996d",
+        "preflightBlob": "94eaaee30f005b1a399701d6357350f5aa562fa5",
+        "investigationBlob": "855c93db3743136cfc659d3ec9cc983515560bc7",
+        "actualLedger": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+        "actualSingletons": 11,
+        "realPriorReadableLeadCases": 3,
+        "cases": [
+          {
+            "candidate": "lawn_dethatching",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA lawn dethatching standalone contract rates",
+              "to_learn": "Find actual standalone_price paid by HOA. Do not substitute a homeowner retail price. Transaction: Dethatching and overseeding a 0.25\u2011acre lawn (\u224810,900\u202fsq\u202fft) in a single service visit..",
+              "decision_target": "standalone_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:00:39.158250+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "hoa lawn dethatching standalone contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_poop_removal",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA dog waste removal contract",
+              "to_learn": "HOA bulk pricing for weekly service on 10\u2011acre sites"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:10.656822+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "hoa dog waste removal contract",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_walking_service",
+            "query": {
+              "kind": "web",
+              "phrase": "dog walker hourly wage",
+              "to_learn": "BLS reported average hourly wage for dog walkers (or closest occupational proxy) to determine the hired_wage cost per walk"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.955256+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "dog walker hourly wage",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "smoke_detector_install",
+            "query": {
+              "kind": "web",
+              "phrase": "property managers smoke detector install per unit contract rates",
+              "to_learn": "Find actual revenue_per_unit paid by property managers. Do not substitute a homeowner retail price. Transaction: install 20 battery-powered smoke detectors (one per unit) with documentation for code c",
+              "decision_target": "revenue_per_unit"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:07:12.104692+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "property managers smoke detector install per unit contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "cabinet_hardware_install",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers cabinet hardware install rev contract rates",
+              "to_learn": "Find actual rev_price paid by Property managers. Do not substitute a homeowner retail price. Transaction: Installation of hardware on one 30\u2011inch base cabinet (typically 3\u20114 handles and 2 hinges)..",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:14.962025+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 4,
+            "receipt": {
+              "query_key": "property managers cabinet hardware install rev contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garbage_disposal_install",
+            "query": {
+              "kind": "web",
+              "phrase": "multifamily garbage disposal install price",
+              "to_learn": "average revenue charged to property owners for a new 1/2\u2011HP garbage disposal installation (including labor, permits, and materials) in a multifamily apartment unit"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.729578+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "multifamily garbage disposal install price",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "home_energy_audit",
+            "query": {
+              "kind": "web",
+              "phrase": "facilities managers home energy audit audit contract rates",
+              "to_learn": "Find actual audit_price paid by facilities managers. Do not substitute a homeowner retail price. Transaction: one 10,000\u202fsq\u202fft office\u2011building energy audit (field inspection plus written report)..",
+              "decision_target": "audit_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:41.515860+00:00",
+            "priorReadableURLs": 5,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 5,
+            "receipt": {
+              "query_key": "facilities managers home energy audit audit contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garage_floor_coating",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers garage floor coating per sqft contract rates",
+              "to_learn": "Find actual revenue_per_sqft paid by Property managers. Do not substitute a homeowner retail price. Transaction: Apply epoxy coating to a 1,000\u202fsq\u202fft garage floor (prep, application, cure).",
+              "decision_target": "revenue_per_sqft"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:53:44.146364+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 4,
+            "receipt": {
+              "query_key": "property managers garage floor coating per sqft contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "solar_panel_cleaning",
+            "query": {
+              "kind": "web",
+              "phrase": "solar farm panel cleaning total",
+              "to_learn": "web: solar farm panel cleaning total person\u2011hours per MW"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.950179+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "solar farm panel cleaning total",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "landlords downspout replacement rev contract rates",
+              "to_learn": "Find actual rev_price paid by landlords. Do not substitute a homeowner retail price. Transaction: Replace five downspouts (including removal of the old units, disposal, and installation of new 3\u2011inch ",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:09:55.961207+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "landlords downspout replacement rev contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "ladder depreciation cost job",
+              "to_learn": "Find a source for typical equipment cost (ladder purchase or rental) allocated to a single downspout replacement job."
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.756497+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "ladder depreciation cost job",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          }
+        ]
+      },
+      "controls": {
+        "negativeControls": 8,
+        "actualRoundMixedQueryReceipt": true,
+        "malformedPreparedIncomplete": true,
+        "successfulEmptyNoRetry": true,
+        "persistentFailureBound": true,
+        "partialPreparedReusesSuccessfulAdapter": true,
+        "emptyIncompleteHydrated": true,
+        "legacyCompatible": true,
+        "concurrentOneWave": true,
+        "actualProviderTimingMeasured": false,
+        "actualQualificationAdded": 0
+      },
+      "outputSHA256": "195652408e0a4273269eb0ceaf33bf7c4326a09500a668b3337a527e5827a9a6",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "g1base": {
+      "result": "EXPECTED_RED",
+      "sourceBlobs": {
+        "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+        "research_preflight.py": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+        "market_sources.py": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce"
+      },
+      "cohort": {
+        "marketBlob": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+        "preflightBlob": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+        "investigationBlob": "feea29fa9504e6998e8e78430554617ad76832f7",
+        "actualLedger": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+        "actualSingletons": 11,
+        "realPriorReadableLeadCases": 3,
+        "cases": [
+          {
+            "candidate": "lawn_dethatching",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA lawn dethatching standalone contract rates",
+              "to_learn": "Find actual standalone_price paid by HOA. Do not substitute a homeowner retail price. Transaction: Dethatching and overseeding a 0.25\u2011acre lawn (\u224810,900\u202fsq\u202fft) in a single service visit..",
+              "decision_target": "standalone_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:00:39.158250+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_poop_removal",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA dog waste removal contract",
+              "to_learn": "HOA bulk pricing for weekly service on 10\u2011acre sites"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:10.656822+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_walking_service",
+            "query": {
+              "kind": "web",
+              "phrase": "dog walker hourly wage",
+              "to_learn": "BLS reported average hourly wage for dog walkers (or closest occupational proxy) to determine the hired_wage cost per walk"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.955256+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "smoke_detector_install",
+            "query": {
+              "kind": "web",
+              "phrase": "property managers smoke detector install per unit contract rates",
+              "to_learn": "Find actual revenue_per_unit paid by property managers. Do not substitute a homeowner retail price. Transaction: install 20 battery-powered smoke detectors (one per unit) with documentation for code c",
+              "decision_target": "revenue_per_unit"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:07:12.104692+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "cabinet_hardware_install",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers cabinet hardware install rev contract rates",
+              "to_learn": "Find actual rev_price paid by Property managers. Do not substitute a homeowner retail price. Transaction: Installation of hardware on one 30\u2011inch base cabinet (typically 3\u20114 handles and 2 hinges)..",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:14.962025+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garbage_disposal_install",
+            "query": {
+              "kind": "web",
+              "phrase": "multifamily garbage disposal install price",
+              "to_learn": "average revenue charged to property owners for a new 1/2\u2011HP garbage disposal installation (including labor, permits, and materials) in a multifamily apartment unit"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.729578+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "home_energy_audit",
+            "query": {
+              "kind": "web",
+              "phrase": "facilities managers home energy audit audit contract rates",
+              "to_learn": "Find actual audit_price paid by facilities managers. Do not substitute a homeowner retail price. Transaction: one 10,000\u202fsq\u202fft office\u2011building energy audit (field inspection plus written report)..",
+              "decision_target": "audit_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:41.515860+00:00",
+            "priorReadableURLs": 5,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garage_floor_coating",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers garage floor coating per sqft contract rates",
+              "to_learn": "Find actual revenue_per_sqft paid by Property managers. Do not substitute a homeowner retail price. Transaction: Apply epoxy coating to a 1,000\u202fsq\u202fft garage floor (prep, application, cure).",
+              "decision_target": "revenue_per_sqft"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:53:44.146364+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "solar_panel_cleaning",
+            "query": {
+              "kind": "web",
+              "phrase": "solar farm panel cleaning total",
+              "to_learn": "web: solar farm panel cleaning total person\u2011hours per MW"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.950179+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "landlords downspout replacement rev contract rates",
+              "to_learn": "Find actual rev_price paid by landlords. Do not substitute a homeowner retail price. Transaction: Replace five downspouts (including removal of the old units, disposal, and installation of new 3\u2011inch ",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:09:55.961207+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "ladder depreciation cost job",
+              "to_learn": "Find a source for typical equipment cost (ladder purchase or rental) allocated to a single downspout replacement job."
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.756497+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 1
+            },
+            "returned": 0,
+            "receipt": null,
+            "prepared": 0,
+            "decisionReady": null
+          }
+        ]
+      },
+      "controls": null,
+      "outputSHA256": "89ee0497eaed81889a94ab26b44c3228a8e2c71a3c4ef260acb530b6392009f6",
+      "stderrSHA256": "145272b7df200f416a99d67c100936f9725a30b97d0938ddd5f892fa54895b39"
+    },
+    "g1proposed": {
+      "result": "PASS",
+      "sourceBlobs": {
+        "investigation.py": "e9c824476d9b08d1201186759803953e9494e5cc",
+        "research_preflight.py": "eefdd13b3856da978b68e700f276dc28e73e65d5",
+        "market_sources.py": "db84d8dad345d97fbd69cea03759c8d7825cdbbd"
+      },
+      "cohort": {
+        "marketBlob": "db84d8dad345d97fbd69cea03759c8d7825cdbbd",
+        "preflightBlob": "eefdd13b3856da978b68e700f276dc28e73e65d5",
+        "investigationBlob": "e9c824476d9b08d1201186759803953e9494e5cc",
+        "actualLedger": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+        "actualSingletons": 11,
+        "realPriorReadableLeadCases": 3,
+        "cases": [
+          {
+            "candidate": "lawn_dethatching",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA lawn dethatching standalone contract rates",
+              "to_learn": "Find actual standalone_price paid by HOA. Do not substitute a homeowner retail price. Transaction: Dethatching and overseeding a 0.25\u2011acre lawn (\u224810,900\u202fsq\u202fft) in a single service visit..",
+              "decision_target": "standalone_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:00:39.158250+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "hoa lawn dethatching standalone contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_poop_removal",
+            "query": {
+              "kind": "web",
+              "phrase": "HOA dog waste removal contract",
+              "to_learn": "HOA bulk pricing for weekly service on 10\u2011acre sites"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:10.656822+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "hoa dog waste removal contract",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "dog_walking_service",
+            "query": {
+              "kind": "web",
+              "phrase": "dog walker hourly wage",
+              "to_learn": "BLS reported average hourly wage for dog walkers (or closest occupational proxy) to determine the hired_wage cost per walk"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.955256+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "dog walker hourly wage",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "smoke_detector_install",
+            "query": {
+              "kind": "web",
+              "phrase": "property managers smoke detector install per unit contract rates",
+              "to_learn": "Find actual revenue_per_unit paid by property managers. Do not substitute a homeowner retail price. Transaction: install 20 battery-powered smoke detectors (one per unit) with documentation for code c",
+              "decision_target": "revenue_per_unit"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:07:12.104692+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "property managers smoke detector install per unit contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "cabinet_hardware_install",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers cabinet hardware install rev contract rates",
+              "to_learn": "Find actual rev_price paid by Property managers. Do not substitute a homeowner retail price. Transaction: Installation of hardware on one 30\u2011inch base cabinet (typically 3\u20114 handles and 2 hinges)..",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:14.962025+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 4,
+            "receipt": {
+              "query_key": "property managers cabinet hardware install rev contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garbage_disposal_install",
+            "query": {
+              "kind": "web",
+              "phrase": "multifamily garbage disposal install price",
+              "to_learn": "average revenue charged to property owners for a new 1/2\u2011HP garbage disposal installation (including labor, permits, and materials) in a multifamily apartment unit"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.729578+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "multifamily garbage disposal install price",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "home_energy_audit",
+            "query": {
+              "kind": "web",
+              "phrase": "facilities managers home energy audit audit contract rates",
+              "to_learn": "Find actual audit_price paid by facilities managers. Do not substitute a homeowner retail price. Transaction: one 10,000\u202fsq\u202fft office\u2011building energy audit (field inspection plus written report)..",
+              "decision_target": "audit_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:58:41.515860+00:00",
+            "priorReadableURLs": 5,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 5,
+            "receipt": {
+              "query_key": "facilities managers home energy audit audit contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "garage_floor_coating",
+            "query": {
+              "kind": "web",
+              "phrase": "Property managers garage floor coating per sqft contract rates",
+              "to_learn": "Find actual revenue_per_sqft paid by Property managers. Do not substitute a homeowner retail price. Transaction: Apply epoxy coating to a 1,000\u202fsq\u202fft garage floor (prep, application, cure).",
+              "decision_target": "revenue_per_sqft"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T22:53:44.146364+00:00",
+            "priorReadableURLs": 4,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 4,
+            "receipt": {
+              "query_key": "property managers garage floor coating per sqft contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "solar_panel_cleaning",
+            "query": {
+              "kind": "web",
+              "phrase": "solar farm panel cleaning total",
+              "to_learn": "web: solar farm panel cleaning total person\u2011hours per MW"
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:15:52.950179+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "solar farm panel cleaning total",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "landlords downspout replacement rev contract rates",
+              "to_learn": "Find actual rev_price paid by landlords. Do not substitute a homeowner retail price. Transaction: Replace five downspouts (including removal of the old units, disposal, and installation of new 3\u2011inch ",
+              "decision_target": "rev_price"
+            },
+            "historicResult": {
+              "selection": "DETERMINISTIC",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:09:55.961207+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "landlords downspout replacement rev contract rates",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          },
+          {
+            "candidate": "downspout_replacement",
+            "query": {
+              "kind": "web",
+              "phrase": "ladder depreciation cost job",
+              "to_learn": "Find a source for typical equipment cost (ladder purchase or rental) allocated to a single downspout replacement job."
+            },
+            "historicResult": {
+              "selection": "ADVISORY",
+              "search_hits": 0,
+              "read_count": 0,
+              "retrieval_failures": 0,
+              "extraction_failures": 0,
+              "fallback_count": 0,
+              "new_findings": 0,
+              "status": "NO_SOURCE_RESULTS",
+              "attempted_urls": 0
+            },
+            "historicStarted": "2026-12-24T23:17:55.756497+00:00",
+            "priorReadableURLs": 0,
+            "adapterCalls": {
+              "publisher_index": 1,
+              "public_web": 2
+            },
+            "returned": 0,
+            "receipt": {
+              "query_key": "ladder depreciation cost job",
+              "status": "COMPLETE",
+              "providers": {
+                "publisher_index": "RETURNED",
+                "public_web": "RETURNED"
+              },
+              "attempts_this_session": {
+                "publisher_index": 1,
+                "public_web": 2
+              },
+              "authority": "ADAPTER_RETURN_ONLY_NOT_EVIDENCE"
+            },
+            "prepared": 0,
+            "decisionReady": null
+          }
+        ]
+      },
+      "controls": {
+        "negativeControls": 8,
+        "actualRoundMixedQueryReceipt": true,
+        "malformedPreparedIncomplete": true,
+        "successfulEmptyNoRetry": true,
+        "persistentFailureBound": true,
+        "partialPreparedReusesSuccessfulAdapter": true,
+        "emptyIncompleteHydrated": true,
+        "legacyCompatible": true,
+        "concurrentOneWave": true,
+        "actualProviderTimingMeasured": false,
+        "actualQualificationAdded": 0
+      },
+      "outputSHA256": "e3acf96d295c1d288301372714f3bc5a7a155353efd2ffc3a44d56dd8b35436c",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

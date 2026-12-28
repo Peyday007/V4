@@ -124,7 +124,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
     by_candidate={c['name']:c for c in plan['candidates']}
     def find(q):
-        try:return q,sources.search(q),None
+        try:return q,getattr(sources,'search_preflight',sources.search)(q),None
         except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
     with ThreadPoolExecutor(6) as pool:
         for q,hits,error in pool.map(find,selected):
@@ -132,6 +132,9 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             # Preserve all lead choices for the model, fetch a small bounded
             # subset now. Model may still choose another page later.
             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
+            observation=getattr(sources,'web_search_observation',lambda request:None)(q)
+            if observation is not None:
+                rows[-1]['web_search_receipt']=observation
             for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
                 url=h.get('url')
                 if not url:continue
