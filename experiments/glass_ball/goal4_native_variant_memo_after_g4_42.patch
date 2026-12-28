@@ -1,0 +1,81 @@
+--- a/server/services/goals/reconstruction.ts
++++ b/server/services/goals/reconstruction.ts
+@@ -45,6 +45,7 @@
+ import { ACQUISITION_LEVERS, DAYS_TO_FIRST_PROOF, PARTNER_TERMS, budgetsAllowed, purchaseCapacity, buyInbound, dailyVolumePlan, type AcquisitionLever, type VolumePlan } from './acquisitionLevers.ts';
+ import { CONVERSION_BOUNDS, MATERIAL_SHARE, SHAPE_MULTIPLES } from './pathways.ts';
+ import { createHash } from 'node:crypto';
++import { serialize } from 'node:v8';
+ import { sharedEvaluator, type Evaluator } from './reasoning/evaluatorPool.ts';
+ import { applyProgram, assumedMovesOf, defectOrder, exploreDirections, programOf, renderExploration, repriceOpening, PRICE_ELASTICITY, type ExploreContext, type Exploration, type Transform } from './reasoning/directions.ts';
+ import { sweepVariables, type VariableSweep } from './reasoning/variables.ts';
+@@ -392,6 +393,21 @@
+   }
+ }
+ 
++// A display label and opening IDs are not a computational identity. Keep the
++// entire ordered transferable state (including evidence and gates), evaluation
++// mode, and critic context. V8's representation distinguishes undefined, null,
++// non-finite numbers and signed zero; a JSON key would not. Normalise via
++// the same structured-clone boundary as worker inputs so equivalent copies
++// do not miss merely because of V8 array representation.
++function variantMemoKey(state: StrategyState, worlds: number, forceMeasured: boolean, tag: string, headroomReach: number | null): string | null {
++  try {
++    return createHash('sha256').update(serialize(structuredClone([state, worlds, forceMeasured, tag, headroomReach]))).digest('hex');
++  } catch {
++    // An unencodable input cannot justify reuse. Evaluate it independently.
++    return null;
++  }
++}
++
+ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluator): Promise<Reconstruction> {
+   // Arrangements the compose's screen cut ride with the plan's inputs; only an INCLUDE move reads them, never the engine (S-6).
+   /*
+@@ -410,6 +426,7 @@
+   const levers = input.levers ?? ACQUISITION_LEVERS;
+   const worlds = input.worlds ?? Math.max(SCREEN_MIN_WORLDS, Math.min(SCREEN_WORLDS, Math.round(SCREEN_WORK / Math.max(1, input.openings.length))));
+   const seen = new Map<string, VariantReading>();
++  let uncached = 0;
+   let evaluations = 0;
+   let committeeReviews = 0;
+   const limits = input.portfolio;
+@@ -454,9 +471,8 @@
+   };
+   const evaluate = async (state: StrategyState, w = worlds, forceMeasured = false, tag = ''): Promise<VariantReading> => {
+     const key = (state.changes.map((c) => `${c.dimension}:${c.label}`).sort().join(' + ') || 'as planned') + tag;
+-    // The cache also knows which openings the state holds: two orders of the same changes can hold different ones.
+-    const cacheKey = `${key}#${w}#${createHash('sha1').update(state.openings.map((o) => o.opportunity.id).sort().join(',')).digest('hex').slice(0, 12)}`;
+-    const cached = seen.get(cacheKey);
++    const cacheKey = variantMemoKey(state, w, forceMeasured, tag, headroomReach);
++    const cached = cacheKey === null ? undefined : seen.get(cacheKey);
+     if (cached) return cached;
+     const allowed = budgetsAllowed(limits);
+     const fits = state.committed <= allowed.ceiling + 1e-9;
+@@ -509,7 +525,8 @@
+         if (d) reading.defects = d;
+       }
+     }
+-    seen.set(cacheKey, reading);
++    // Retain uncached warnings, but never allow a later lookup to reuse them.
++    seen.set(cacheKey ?? `uncached:${uncached++}`, reading);
+     return reading;
+   };
+ 
+@@ -906,12 +923,16 @@
+ function flagged(readings: Iterable<VariantReading>, exploration: Exploration | null): Reconstruction['flags'] {
+   const rows = new Map<string, Reconstruction['flags'][number]>();
+   const add = (r: VariantReading | null | undefined) => {
+-    if (r?.implausible?.length && !r.key.startsWith('EVIDENCE:test:') && !rows.has(r.key)) rows.set(r.key, { key: r.key, reach: r.reach, settledP50: r.settledP50, flags: r.implausible });
++    if (!r?.implausible?.length || r.key.startsWith('EVIDENCE:test:')) return;
++    const row = { key: r.key, reach: r.reach, settledP50: r.settledP50, flags: r.implausible };
++    // Distinct flagged variants may share their human label.
++    const identity = createHash('sha256').update(serialize(row)).digest('hex');
++    if (!rows.has(identity)) rows.set(identity, row);
+   };
+   for (const r of readings) add(r);
+   for (const d of exploration?.all ?? []) add(d.reading);
+   // Ties break on the key, so the list does not depend on which variant finished first.
+-  return [...rows.values()].sort((a, b) => b.settledP50 - a.settledP50 || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).slice(0, 20);
++  return [...rows.entries()].sort(([ak, a], [bk, b]) => b.settledP50 - a.settledP50 || (a.key < b.key ? -1 : a.key > b.key ? 1 : ak < bk ? -1 : ak > bk ? 1 : 0)).slice(0, 20).map(([, row]) => row);
+ }
+ 
+ /** The day spending past the before-proof limit may start: first cash has to have arrived. */
