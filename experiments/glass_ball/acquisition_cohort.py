@@ -854,13 +854,20 @@ def audit_joint_batch_original(doc,scope,groups,address,joint_support,supplied,m
                 issue('SHARED_MEMBER_REQUIRED_ROLE_MISSING');continue
             if {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION','REFUND'}&g.keys():
                 issue('CANCELLATION_OR_REFUND_REQUIRES_SEPARATE_BATCH_RECONCILIATION');continue
+            # The accepted-batch original asserts funded membership and
+            # fulfillment, not subsequent payout. Later payout evidence can
+            # legitimately postdate the original; later records of its own
+            # asserted legs cannot establish the as-recorded comparison.
+            if any(day(g[r]['recorded_on'])>recorded for r in required-{'BATCH_PAYOUT'}):
+                issue('BATCH_ORIGINAL_PREDATES_CUTOFF_ROLE_RECORD')
             booking=day(g['BOOKING']['on']);paid=day(g['PAID_ORDER']['on']);dep=day(g['RESTRICTED_DEPOSIT']['on'])
+            if not open_on<=booking<=paid<=dep<=cutoff:issue('MEMBER_FUNDING_OUTSIDE_ORDERED_CUTOFF_WINDOW')
             if not open_on<=booking<=cutoff:issue('BOOKING_OUTSIDE_BATCH_CONTRACT_WINDOW')
             if not open_on<=paid<=cutoff:issue('PAID_ORDER_OUTSIDE_BATCH_CONTRACT_WINDOW')
             if dep>cutoff:issue('DEPOSIT_AFTER_CUTOFF')
             if dep<open_on:issue('DEPOSIT_BEFORE_BATCH_CONTRACT_WINDOW')
             if Decimal(g['RESTRICTED_DEPOSIT']['amount'])!=price:issue('DEPOSIT_NOT_FULL_MODELED_GROSS')
-            elif open_on<=dep<=cutoff and open_on<=booking<=dep and open_on<=paid<=cutoff:funded+=1
+            elif open_on<=booking<=paid<=dep<=cutoff:funded+=1
             if day(g['SUPPLIER_COMMITMENT']['on'])!=commit:issue('MEMBER_COMMITMENT_DATE_DIFFERS_FROM_SHARED_COMMITMENT')
             if not commit<=day(g['ACCEPTANCE']['on'])<=accepted:issue('MEMBER_ACCEPTANCE_OUTSIDE_JOINT_DELIVERY')
             released=day(g['BATCH_PAYOUT']['on'])
@@ -1317,7 +1324,11 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
             order(g,'BOOKING','SUPPLIER_COMMITMENT')
             for role in unmapped_transaction_roles(mode,g):
                 issues.append('UNMODELED_TRANSACTION_ROLE:'+role)
-            if mode=='joint_batch':order(g,'RESTRICTED_DEPOSIT','SUPPLIER_COMMITMENT')
+            if mode=='joint_batch':
+                # Versioned batch originals own the ordered funding gate.
+                # The v4 role-only path has no original to compare.
+                if doc['protocol']==PROTOCOL:order(g,'PAID_ORDER','RESTRICTED_DEPOSIT')
+                order(g,'RESTRICTED_DEPOSIT','SUPPLIER_COMMITMENT')
             if mode=='payer_route_one_off':
                 order(g,'BOOKING','VENDOR_ADVANCE');order(g,'BOOKING','VENDOR_EXPENSE')
             if mode=='one_off':

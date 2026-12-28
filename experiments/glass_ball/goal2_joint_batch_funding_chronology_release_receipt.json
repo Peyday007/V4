@@ -1,0 +1,81 @@
+{
+  "authority": "Controlled exact original-scope comparison only; no commercial qualification, independent review, release, spend, actual cash or execution authority.",
+  "changed_blobs": {
+    "acquisition_cohort.py": "e8d26ff39cd1ce19fe85a7caf4fa8f19d18eb011",
+    "test_joint_batch_funding_chronology.py": "5ea4f490cb7dbe76fff53e40bb7e7ca831d3fca2"
+  },
+  "compile_and_whitespace": "PASS",
+  "failure_register": {
+    "actual_case": "Historical pooled-local-advertising mailing-price/full-cost gap and actual Instantly aggregate remain unresolved; no authentic batch member or original paid/order date case, no fabricated commercial result. Actual negatives D9/C8/native byte-identical.",
+    "causal_defect": "v5 accepted same-batch original counted a deposit before its paid order as funded and allowed a declared batch original recorded before member evidence it asserts; generic v4 role-only mode lacked the paid-before-restricted-deposit chronology. All were diagnostic comparison statuses, not live authorization.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "focused_count": 52,
+      "focused_seconds": "4.319",
+      "focused_sha256": "48affe2ea1a429b10bdc5d450aa8c4c709aec90e66d45947f3939a07ae6b2c7b",
+      "full_count": 1025,
+      "full_seconds": "92.155",
+      "full_sha256": "36de163820bc1be702617be0a0007ed3735e00bcb4690eb87a0989375145b587",
+      "skips": 0
+    },
+    "id": "G2-BATCH-FUNDING-CHRONOLOGY-22",
+    "next": "Use genuine corrected same-packet candidate, objective and originals first. Otherwise controlled exact three-member batch: 1 voluntary cutoff cancellation, 2 remaining members committed then rejected; different refund due clocks, one shared supplier obligation, no payout, no double-refunds. Comparator presently holds combined case while planning already bounds it; only add scope if exact regression reproduced, keep liability/independent hold. Actual supplier payable and bank settlement remain unproven.",
+    "red": {
+      "failed_assertions": 8,
+      "methods": 5,
+      "passes": 1,
+      "sha256": "aa3789d259397645d5564cb867b4eaa536fe544f181a0c0521a956d41d1c2afa"
+    },
+    "regression": "Exact line matched controlled two-member batch, paid after deposit but before cutoff (funded count 2 -> 1), five delayed records, v4 chronology diagnostic, full recovered input must withhold review original path, accepted original can precede payout. Same-day dates do not establish intraday order. Other versioned batch originals retain existing validation and hold precedence.",
+    "status": "FIXED_CONTROLLED_SCOPE_ONLY; independent code review and actual qualified proof pending"
+  },
+  "full_test_inputs": {
+    "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+  },
+  "goal1_source": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_actual_read": {
+    "accepted": 0,
+    "artifact": 18010691339,
+    "audits": 0,
+    "current_successor": "wki_16e33f40d02744b3be03 generation 4 LEASED as of 00:42:01Z; then transient release at 00:46:02Z per supervisor 00:53:22Z",
+    "elapsed_since_packet_update": "05:11:05.070 at 2026-12-28T00:42:01.465Z",
+    "full_pg_result": "success",
+    "full_pg_run": 52191959914,
+    "job": 161408874562,
+    "limitation": "Separate governed native producer recovery owned by G1/supervisor; no duplicate dispatch. Latest native closeout is not a fresh qualified ledger.",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "previous_successor": "wki_18ed0aa96048406d8388 FAILED LEASE_EXPIRED",
+    "protected_deployment_result": "success",
+    "protected_deployment_run": 52191992132,
+    "run": 52196740764,
+    "serving_revision": "a7f75910f559d8b4da807c260b5612a93263a75b",
+    "step10_observation": "Supervisor reported nonempty discovery and both extraction calls empty/length at 4096 reported vs 8000 fitted; exact per-request JSON mode/revision unresolved. No accepted output or qualified candidate.",
+    "step10_run": 52198024565
+  },
+  "prior_goal2_head": "bcb7fc7e715d4e1f2c1a63246c4d798a7f27418d",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "170833e1b578be3ecb8fe9b34ee5784c6565877d4492bf2f7d48d3090f06c1f4",
+    "release_paths": 135,
+    "source_data_files": 218
+  }
+}
