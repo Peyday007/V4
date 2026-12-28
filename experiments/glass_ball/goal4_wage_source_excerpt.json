@@ -1,0 +1,328 @@
+{
+  "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+  "release": "May 2025",
+  "retrieved": "2026-12-28",
+  "representation": "Rendered official table lines (not original paid-run HTML; selected current excerpt)",
+  "rows": [
+    {
+      "line": 175,
+      "text": "    Table 1.  National employment and wage data from the Occupational Employment and Wage Statistics survey by occupation, May 2025"
+    },
+    {
+      "line": 176,
+      "text": "                                                                                                                              Median"
+    },
+    {
+      "line": 177,
+      "text": "                                         Occupation                                         Employment        Mean wages      hourly"
+    },
+    {
+      "line": 178,
+      "text": "                                                                                                         Hourly    Annual(1)   wages"
+    },
+    {
+      "line": 179,
+      "text": ""
+    },
+    {
+      "line": 721,
+      "text": "        Fire inspectors...................................................................      16,580    36.85\t76,650\t   35.42"
+    },
+    {
+      "line": 722,
+      "text": "         Fire inspectors and investigators................................................      13,800    37.82\t78,670\t   36.50"
+    },
+    {
+      "line": 723,
+      "text": "         Forest fire inspectors and prevention specialists................................       2,780    32.04\t66,640\t   27.34"
+    },
+    {
+      "line": 970,
+      "text": "         Brickmasons and blockmasons......................................................      52,550    32.83\t68,280     29.87"
+    },
+    {
+      "line": 971,
+      "text": "         Stonemasons......................................................................       7,820    29.19\t60,710     27.59"
+    },
+    {
+      "line": 972,
+      "text": "        Carpenters........................................................................     670,090    31.55\t65,630     29.12"
+    },
+    {
+      "line": 973,
+      "text": "        Carpet, floor, and tile installers and finishers..................................      76,990    28.50\t59,290     26.15"
+    },
+    {
+      "line": 974,
+      "text": "         Carpet installers................................................................      13,780    27.40\t56,990     24.20"
+    },
+    {
+      "line": 975,
+      "text": "         Floor layers, except carpet, wood, and hard tiles................................      23,640    29.69\t61,760     27.15"
+    },
+    {
+      "line": 976,
+      "text": "         Floor sanders and finishers......................................................       3,720    25.22\t52,460     24.25"
+    },
+    {
+      "line": 977,
+      "text": "         Tile and stone setters...........................................................      35,850    28.49\t59,250     26.77"
+    },
+    {
+      "line": 978,
+      "text": "        Cement masons, concrete finishers, and terrazzo workers...........................     207,340    28.94\t60,200     27.43"
+    },
+    {
+      "line": 979,
+      "text": "         Cement masons and concrete finishers.............................................     206,170    28.87\t60,050     27.41"
+    },
+    {
+      "line": 980,
+      "text": "         Terrazzo workers and finishers...................................................       1,180    40.83\t84,920     36.62"
+    },
+    {
+      "line": 981,
+      "text": "        Construction laborers.............................................................   1,096,780    25.02\t52,030     22.66"
+    },
+    {
+      "line": 982,
+      "text": "        Construction equipment operators..................................................     522,210    31.62\t65,770     28.66"
+    },
+    {
+      "line": 983,
+      "text": "         Paving, surfacing, and tamping equipment operators...............................      41,820    28.37\t59,000     25.64"
+    },
+    {
+      "line": 984,
+      "text": "         Pile driver operators............................................................       2,310    38.81\t80,710     35.24"
+    },
+    {
+      "line": 985,
+      "text": "         Operating engineers and other construction equipment operators...................     478,090    31.87\t66,290     28.78"
+    },
+    {
+      "line": 986,
+      "text": "        Drywall installers, ceiling tile installers, and tapers...........................      95,920    31.16\t64,820     28.74"
+    },
+    {
+      "line": 987,
+      "text": "         Drywall and ceiling tile installers..............................................      83,080    30.58\t63,600     28.33"
+    },
+    {
+      "line": 988,
+      "text": "         Tapers...........................................................................      12,840    34.96\t72,710     32.82"
+    },
+    {
+      "line": 989,
+      "text": "        Electricians......................................................................     757,220    34.37\t71,490     30.38"
+    },
+    {
+      "line": 990,
+      "text": "        Glaziers..........................................................................      58,480    28.71\t59,720     27.44"
+    },
+    {
+      "line": 991,
+      "text": "        Insulation workers................................................................      70,110    28.22\t58,690     24.68"
+    },
+    {
+      "line": 992,
+      "text": "         Insulation workers, floor, ceiling, and wall.....................................      44,440    26.32\t54,740     23.62"
+    },
+    {
+      "line": 993,
+      "text": "         Insulation workers, mechanical...................................................      25,660    31.50\t65,530     28.05"
+    },
+    {
+      "line": 994,
+      "text": "        Painters and paperhangers.........................................................     226,760    26.64\t55,400     23.76"
+    },
+    {
+      "line": 995,
+      "text": "         Painters, construction and maintenance...........................................     225,190    26.64\t55,420     23.75"
+    },
+    {
+      "line": 996,
+      "text": "         Paperhangers.....................................................................       1,570    25.83\t53,730     25.07"
+    },
+    {
+      "line": 997,
+      "text": "        Pipelayers, plumbers, pipefitters, and steamfitters...............................     498,890    34.14\t71,010     30.29"
+    },
+    {
+      "line": 998,
+      "text": "         Pipelayers.......................................................................      33,050    26.30\t54,700     23.56"
+    },
+    {
+      "line": 999,
+      "text": "         Plumbers, pipefitters, and steamfitters..........................................     465,840    34.70\t72,170     30.67"
+    },
+    {
+      "line": 1000,
+      "text": "        Plasterers and stucco masons......................................................      19,310    29.83\t62,050     27.72"
+    },
+    {
+      "line": 1001,
+      "text": "        Reinforcing iron and rebar workers................................................      13,800    31.76\t66,060     28.35"
+    },
+    {
+      "line": 1002,
+      "text": "        Roofers...........................................................................     135,490    27.95\t58,140     26.65"
+    },
+    {
+      "line": 1003,
+      "text": "        Sheet metal workers...............................................................     119,770    32.62\t67,850     29.71"
+    },
+    {
+      "line": 1004,
+      "text": "        Structural iron and steel workers.................................................      68,380    33.79\t70,280     30.18"
+    },
+    {
+      "line": 1005,
+      "text": "        Solar photovoltaic installers.....................................................      31,350    27.84\t57,900     25.55"
+    },
+    {
+      "line": 1006,
+      "text": "       Helpers, construction trades.......................................................     182,090    21.46\t44,640     20.80"
+    },
+    {
+      "line": 1007,
+      "text": "        Helpers, construction trades......................................................     182,090    21.46\t44,640     20.80"
+    },
+    {
+      "line": 1008,
+      "text": "         Helpers--brickmasons, blockmasons, stonemasons, and tile and marble setters......      14,170    24.48\t50,920     22.86"
+    },
+    {
+      "line": 1009,
+      "text": "         Helpers--carpenters..............................................................      21,680    21.18\t44,050     21.05"
+    },
+    {
+      "line": 1010,
+      "text": "         Helpers--electricians............................................................      63,630    21.19\t44,080     20.51"
+    },
+    {
+      "line": 1011,
+      "text": "         Helpers--painters, paperhangers, plasterers, and stucco masons...................       7,490    20.40\t42,440     19.46"
+    },
+    {
+      "line": 1012,
+      "text": "         Helpers--pipelayers, plumbers, pipefitters, and steamfitters.....................      44,330    21.03\t43,730     20.36"
+    },
+    {
+      "line": 1013,
+      "text": "         Helpers--roofers.................................................................       6,030    21.71\t45,150     21.23"
+    },
+    {
+      "line": 1014,
+      "text": "         Helpers, construction trades, all other..........................................      24,770    21.70\t45,140     20.51"
+    },
+    {
+      "line": 1015,
+      "text": "       Other construction and related workers.............................................     480,270    30.98\t64,440     28.10"
+    },
+    {
+      "line": 1016,
+      "text": "        Construction and building inspectors..............................................     146,720    37.37\t77,730     35.91"
+    },
+    {
+      "line": 1017,
+      "text": "        Elevator and escalator installers and repairers...................................      23,790    52.80    109,820     52.84"
+    },
+    {
+      "line": 1018,
+      "text": "        Fence erectors....................................................................      24,480    24.29\t50,530     23.07"
+    },
+    {
+      "line": 1019,
+      "text": "        Hazardous materials removal workers...............................................      51,710    27.13\t56,430     23.78"
+    },
+    {
+      "line": 1020,
+      "text": "        Highway maintenance workers.......................................................     154,960    25.52\t53,080     24.16"
+    },
+    {
+      "line": 1021,
+      "text": "        Rail-track laying and maintenance equipment operators.............................      19,580    33.05\t68,740     33.69"
+    },
+    {
+      "line": 1022,
+      "text": "        Septic tank servicers and sewer pipe cleaners.....................................      30,650    25.72\t53,500     23.98"
+    },
+    {
+      "line": 1023,
+      "text": "        Miscellaneous construction and related workers....................................      28,380    26.51\t55,130     24.00"
+    },
+    {
+      "line": 1024,
+      "text": "       Extraction workers.................................................................     211,130    28.77\t59,850     27.56"
+    },
+    {
+      "line": 1025,
+      "text": "        Derrick, rotary drill, and service unit operators, oil and gas....................      66,320    30.74\t63,950     28.72"
+    },
+    {
+      "line": 1026,
+      "text": "         Derrick operators, oil and gas...................................................      10,590    28.95\t60,210     28.18"
+    },
+    {
+      "line": 1027,
+      "text": "         Rotary drill operators, oil and gas..............................................      12,600    34.68\t72,130     32.64"
+    },
+    {
+      "line": 1028,
+      "text": "         Service unit operators, oil and gas..............................................      43,140    30.04\t62,470     27.96"
+    },
+    {
+      "line": 1029,
+      "text": "        Surface mining machine operators and earth drillers...............................      53,920    29.32\t60,980     28.02"
+    },
+    {
+      "line": 1030,
+      "text": "         Excavating and loading machine and dragline operators, surface mining............      34,480    28.81     59,930     27.61"
+    },
+    {
+      "line": 1031,
+      "text": "         Earth drillers, except oil and gas...............................................      19,450    30.21\t62,830     28.94"
+    },
+    {
+      "line": 1032,
+      "text": "        Explosives workers, ordnance handling experts, and blasters.......................       5,100    32.04\t66,640     29.51"
+    },
+    {
+      "line": 1323,
+      "text": "         Packers and packagers, hand......................................................     559,820    18.05\t37,540     17.44"
+    },
+    {
+      "line": 1324,
+      "text": "         Stockers and order fillers.......................................................   2,833,810    19.01\t39,540     17.95"
+    },
+    {
+      "line": 1325,
+      "text": "        Pumping station operators.........................................................      31,270    33.10\t68,840     31.34"
+    },
+    {
+      "line": 1326,
+      "text": "         Gas compressor and gas pumping station operators.................................       3,510    35.87\t74,610     37.17"
+    },
+    {
+      "line": 1327,
+      "text": "         Pump operators, except wellhead pumpers..........................................       9,780    30.75\t63,960     29.70"
+    },
+    {
+      "line": 1328,
+      "text": "         Wellhead pumpers.................................................................      17,990    33.83\t70,370     33.63"
+    },
+    {
+      "line": 1329,
+      "text": "        Refuse and recyclable material collectors.........................................     147,240    25.39\t52,820     23.89"
+    },
+    {
+      "line": 1330,
+      "text": "        Tank car, truck, and ship loaders.................................................      10,700    28.83\t59,970     28.30"
+    },
+    {
+      "line": 1331,
+      "text": "        Material moving workers, all other................................................      23,480    21.94     45,640     20.10"
+    }
+  ]
+}

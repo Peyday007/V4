@@ -1,0 +1,215 @@
+{
+  "marketBlob": "a40655a2b1e2609261badfbbaef85520a4f36b7c",
+  "investigationBlob": "eba20bafd364fda57c084c2de04fc02910cb5213",
+  "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+  "investigationsSha256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+  "excerptSha256": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+  "officialExcerptRows": 74,
+  "historicRequests": 9,
+  "historicWageReads": 0,
+  "oldVisibleRows": 9,
+  "newVisibleRows": 17,
+  "sourceRowsReturned": 17,
+  "oldPool": 17,
+  "newPool": 9,
+  "controls": 5,
+  "exactSecondOccupation": {
+    "septic_tank_pumping_service": true,
+    "garage_insulation": true
+  },
+  "results": [
+    {
+      "candidate": "plumbing_emergency_service",
+      "question": "licensed plumber",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 999,
+          "title": "Plumbers, pipefitters, and steamfitters",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 997,
+          "title": "Pipelayers, plumbers, pipefitters, and steamfitters",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "question": "concrete repair technician wages",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 979,
+          "title": "Cement masons and concrete finishers",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 978,
+          "title": "Cement masons, concrete finishers, and terrazzo workers",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question": "septic pump technician hourly wage",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 1327,
+          "title": "Pump operators, except wellhead pumpers",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 1022,
+          "title": "Septic tank servicers and sewer pipe cleaners",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "directional_boring",
+      "question": "horizontal directional drilling operators wage",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 982,
+          "title": "Construction equipment operators",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 984,
+          "title": "Pile driver operators",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "question": "fence erectors wages",
+      "historicWageReads": 0,
+      "returned": 1,
+      "oldPool": 1,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 1018,
+          "title": "Fence erectors",
+          "old": true,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "junk_removal",
+      "question": "junk removal worker wage",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 1019,
+          "title": "Hazardous materials removal workers",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 1024,
+          "title": "Extraction workers",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "question": "fire protection technician hourly wage",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 721,
+          "title": "Fire inspectors",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 722,
+          "title": "Fire inspectors and investigators",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "question": "licensed electrician hourly wage",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 989,
+          "title": "Electricians",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 1010,
+          "title": "Helpers--electricians",
+          "old": false,
+          "new": true
+        }
+      ]
+    },
+    {
+      "candidate": "garage_insulation",
+      "question": "insulation installers",
+      "historicWageReads": 0,
+      "returned": 2,
+      "oldPool": 2,
+      "newPool": 1,
+      "rows": [
+        {
+          "line": 974,
+          "title": "Carpet installers",
+          "old": true,
+          "new": true
+        },
+        {
+          "line": 991,
+          "title": "Insulation workers",
+          "old": false,
+          "new": true
+        }
+      ]
+    }
+  ],
+  "actualProviderTransportOrQualificationMeasured": false
+}
