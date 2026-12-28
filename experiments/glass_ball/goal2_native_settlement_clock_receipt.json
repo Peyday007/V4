@@ -1,0 +1,66 @@
+{
+  "id": "G2-42",
+  "goal2Parent": "e81f8ec701beacbc4e7f4917fa9a318a67f7d661",
+  "production": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "actualAudit": {
+    "path": "docs/audits/2026-11-23-10k-plan-audit.md",
+    "blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "goal": "wst_7b4fcbb5f2384f31b6c3",
+    "read": "gpr_7f5449d0d203428494f9",
+    "remainingDays": 16,
+    "scope": "Exact audit text on Etsy deposit eligibility and Stripe typical payout is replayed as source-answer text, not recovered actual historical committee input. Historic plan already refused; no causal attribution to actual timeout."
+  },
+  "latestActualGoals": {
+    "run": 52340647825,
+    "artifact": 18070684178,
+    "zipSha256": "23da317a7acc9da433bbd8c65ebecffc624a7ebe1dc8275f488f7173d025bdb0",
+    "textSha256": "50a5921b0fae22877bae46733e9544770a6624cc4c2d1febfb198e4d788b86a3",
+    "checked": 7,
+    "candidateOnly": 7,
+    "unchecked": 28,
+    "qualified": 0,
+    "scope": "Partial attempt 1; current run ongoing, no rerun."
+  },
+  "failure": "Committee payment text matched first/minimum days or checkout and passed; PROVEN point/low could pass despite upper settlement outside objective window; signed amount with unknown clock could be certified by raw text. Unstructured invoice terms also could create unjustified critical late claim.",
+  "repair": "Payment answers remain sourced evidence and leave question UNKNOWN until current scoped structured usable-cash clock is bound; complete coherent in-window evidenced range passes, proven earliest beyond deadline critically fails, crossing/partial/negative/contradictory/contested held. Does not establish separate actual agreement-specific clock or full cash/obligation proof; forecast arithmetic unchanged. Positive pending source answer must be ingested by pathway owner, not self-certified.",
+  "bases": {
+    "server/services/goals/committee.ts": "ad967ec399131032dded66d035b332aab4fc90e3",
+    "tests/investmentCommittee.test.ts": "09fced8cc007e5faa9b7af72e7c47b28a3ebcbe0",
+    "tests/committeeResearch.test.ts": "0bc213370c9eac0291e9e539386f5f183e27a51d"
+  },
+  "standalone": {
+    "server/services/goals/committee.ts": "c1d3ae2282c9829bc2e729fa3d1590900a321b56",
+    "tests/investmentCommittee.test.ts": "078165dac3ebde587d714ef477cfa3f3db087a6b",
+    "tests/committeeResearch.test.ts": "21506d2c7d11d82a6d88ea7a182fb48416340b2e"
+  },
+  "combined": {
+    "server/services/goals/committee.ts": "0dfe33c790717d444c80a7ae30c2088c0e1e9784",
+    "tests/investmentCommittee.test.ts": "dd6422c190bc2fef55d7e8fc59968182d93de48d",
+    "tests/committeeResearch.test.ts": "21506d2c7d11d82a6d88ea7a182fb48416340b2e"
+  },
+  "priorCombined": {
+    "server/services/goals/committee.ts": "61c0d200b68a4faae66eb3a338c4f6f57a60e6ee",
+    "tests/investmentCommittee.test.ts": "2da2c5da083d7fc5ad49793e28be2e628d0eccca",
+    "tests/committeeResearch.test.ts": "0bc213370c9eac0291e9e539386f5f183e27a51d"
+  },
+  "red": {
+    "expectedFailureGroups": 6,
+    "positiveControlsPass": 2,
+    "sha256": "0fd65ae3b9e6a06ffdc7cc38b01dd1f525bd13fd4693a9df83c57a8b98cfb836"
+  },
+  "green": {
+    "groupsPass": 8,
+    "standaloneSha256": "47cbf3592f36a3143acff076386b3336c3d6be38dffc46ded0753f33057b6e56",
+    "combinedSha256": "47cbf3592f36a3143acff076386b3336c3d6be38dffc46ded0753f33057b6e56",
+    "exactApplyReverseCompare": true,
+    "syntaxTranspileDiagnostics": 0
+  },
+  "files": {
+    "goal2_native_settlement_clock_handoff.patch": "313bcf198e2ba19f7d90c8f06d3b61e7c143ca8cd3e0a1d86a6b3bc1660e6ac3",
+    "goal2_native_settlement_clock_after_g2_41.patch": "2ce7c50e9233648ad84a8afd837de9f1b9139338dae351e655b96a2e8b4ffd60",
+    "goal2_native_settlement_clock_replay.cjs": "769c7bb256f3c6eb3537743403a93689737221346c2f773a1add875a562e0e2d"
+  },
+  "command": "NODE_PATH=<TypeScript node_modules> node goal2_native_settlement_clock_replay.cjs TREE ORIGINAL_AUDIT_PATH red|green",
+  "limitations": "Actual raw historical claim-to-pathway binding not accessible. Controlled replay of exact source module and audit sentences; native full tests/typecheck, actual independently scoped settlement/receipt/obligation reconstruction and reviewer evidence not completed. No spend or actions."
+}
