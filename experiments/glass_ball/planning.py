@@ -3851,7 +3851,23 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         try:validate_scope(goal["objective_scope"],objective=True)
         except ValueError as exc:scope_error=str(exc)
     base_goal={k:v for k,v in goal.items() if k not in missing_goal and not (scope_error and k=="objective_scope") and k!="objective_funding_basis"}
-    L=contract(base_goal)
+    try:
+        L=contract(base_goal)
+    except (ValueError,InvalidOperation,TypeError,KeyError,OverflowError) as exc:
+        # The core contract failed: do not synthesize usable amounts or audit
+        # any proposal. Retain the raw declarations separately for correction.
+        # Candidate evidence/routing remains independent of this objective.
+        error = str(exc) if not isinstance(exc,InvalidOperation) else "invalid numeric objective declaration"
+        return {"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
+                "objective_contract":{"target":None,"target_kind":None,"spending_cap":None,
+                    "deadline_days":None,"starting_cash":None,"preproof_cap":None,"scope":None,
+                    "funding_basis":{"status":"INVALID_OBJECTIVE_CORE","verified":False}},
+                "objective_core_error":error,"objective_scope_error":scope_error,
+                "declared_objective":dict(goal),"missing_objective_inputs":missing_goal,
+                "unmodeled_goal_terms":unmodeled_goal_terms,"required_inputs":STRUCTURAL_INPUTS,
+                "proposals":[],"verdict":"INVALID_OBJECTIVE_CORE",
+                "execution_authorized":False,"commercially_supported":False,
+                "next_actor":"Resolve the invalid core objective contract before any objective-specific calculation."}
     funding_error=None
     if "objective_funding_basis" in goal:
         try:

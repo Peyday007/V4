@@ -1,0 +1,43 @@
+{
+  "all_goal_count": 35,
+  "artifact": 18036388628,
+  "artifact_sha256": "fc0a071a272c9a8e146de94d059d11a0be0ca5f8f491a62f38895b2da946b4f2",
+  "attempt": 2,
+  "authority": "READ_ONLY_ACTUAL_RECEIPT; native supervisor owns repair, release and same-run settlement; no independent review, paid run or claim of qualified evidence",
+  "checked_failed": 2,
+  "checked_ok": 10,
+  "failures": [
+    {
+      "causal_status": "next awaited read implicated, exact lower-level cause not observed",
+      "goal_id": "wst_2e937999ee3e4a83a7bb",
+      "last_330s_heartbeat": "alive wst_2e937999ee3e4a83a7bb +330s \u00b7 tick 30s after the last \u00b7 last stage plan: pathway research rounds read 76s ago",
+      "last_completed_stage": "plan: pathway research rounds read",
+      "next_await": "missingPermissions(target.projectId)",
+      "next_diagnostic": "trace each planAuthority and readCapabilities substage, compare current attempt3 before any fix or rerun",
+      "source": "server/services/goals/plan.ts:3600-3603, implementation 2668-2676",
+      "terminal": "INTEGRITY wst_2e937999ee3e4a83a7bb ERROR the plan read did not finish within 360s and was stopped"
+    },
+    {
+      "causal_status": "unattributed interval, no evidence queue is the cause",
+      "goal_id": "wst_5e3a85b8ae854e2a9cc4",
+      "last_330s_heartbeat": "alive wst_5e3a85b8ae854e2a9cc4 +330s \u00b7 tick 30s after the last \u00b7 last stage compose: estimated arrangements: 3 of 3 in the goal's scope (of 3) (0 cut, 0 in reserve) 68s ago",
+      "last_completed_stage": "compose: estimated arrangements",
+      "next_diagnostic": "separate restructureEvidenceOf, existing Instantly promise and heldEvaluation; measure exact elapsed and queue/worker wait in next authorized trace, not a new rental",
+      "next_trace": "quant portfolio",
+      "source": "server/services/cash/goalScenario.ts:3508-3566",
+      "source_blob": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+      "terminal": "INTEGRITY wst_5e3a85b8ae854e2a9cc4 ERROR the plan read did not finish within 360s and was stopped"
+    }
+  ],
+  "incomplete": 23,
+  "new_visible_candidate_only": 3,
+  "protocol": "goal2_actual_native_goal_read_failure_handoff_v1",
+  "revision": "51fa6e6de7d7a549682a134f4482ebc1146c253b",
+  "run": 52254791224,
+  "supervisor_current_attempt": {
+    "attempt": 3,
+    "job": 161633809230,
+    "state": "observed active during initial read; not settled by this handoff"
+  },
+  "text_sha256": "23d8c5171ec09303c10bd085ce73f92aa3e33ffbdcaa5b83448e9ecb4fffc281"
+}

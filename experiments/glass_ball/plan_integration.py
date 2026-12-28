@@ -424,7 +424,7 @@ def fit_required_proofs(audit):
 def objective_construction_blocked(result):
     """Reuse the structural objective gate; candidate review is independent."""
     return bool(result['missing_objective_inputs'] or result['unmodeled_goal_terms'] or any(
-        result.get(k) for k in ('objective_scope_error','objective_funding_basis_error',
+        result.get(k) for k in ('objective_core_error','objective_scope_error','objective_funding_basis_error',
                                'owner_time_budget_error','objective_peak_funding_error')))
 
 
@@ -460,7 +460,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256, *, disposition=N
         goal_scope=result['objective_contract'].get('scope')
         declared_currency=declared_source_currency(packet)
         if goal_scope:economy.update(declared_source_currency=declared_currency,declared_objective_currency=goal_scope['currency'],currency_authority='DECLARATION_ONLY_NOT_VERIFIED')
-        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error') and not result.get('owner_time_budget_error') and not result.get('objective_peak_funding_error')
+        if (not objective_construction_blocked(result)
                 and (not goal_scope or declared_currency==goal_scope['currency'])):
             L=contract(goal)
             # Fixed source arithmetic only, no invented setup cost, fee split,

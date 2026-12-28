@@ -1,0 +1,57 @@
+{
+  "authority": "Local reproducible verification; no independent review, commercial proof, production release or spend",
+  "compile": "pass",
+  "focused": {
+    "actual_native_addresses_held": 110,
+    "controlled_invalid_revisions": 6,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 1.509,
+    "sha256": "fa1dafa33554f573c70b217a209cd966fe5aa0f1ecc9cd5f66465859d671910a",
+    "skipped": 0,
+    "tests": 3
+  },
+  "full": {
+    "command": "GOAL2_REAL_LEDGER=<D9> GOAL2_LATEST_NATIVE_LEDGER=<native> GOAL2_WORK_ARCHIVE=<E2> python -m unittest discover",
+    "errors": 0,
+    "failures": 0,
+    "seconds": 113.225,
+    "sha256": "fadc6e4c555e14929a18cbf0634481ababc2f67d62bf363ea60d4b51ce127399",
+    "skipped": 0,
+    "tests": 1070
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "native_goals_failure_handoff_sha256": "483ee942d245692fc96b44b186c4a3fad9c9679d039daf3bf97e2f3b647611df",
+  "parent": "31a57a37bd44ca96ecab2e07ec5d755a7fdb487c",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "beabb1e1ecf3e9003be05c254433a2647caccfa65658d169db1980d9ca01f6a1",
+    "release_paths": 146,
+    "source_data_files": 229
+  },
+  "projection_log_sha256": "41b34f1099cd97fc6d858542783715c114e4ab36feb43b7c50b4b8a0b02bf20e",
+  "protocol": "gb1_invalid_core_objective_release_receipt_v1",
+  "red": {
+    "errors": 8,
+    "seconds": 2.79,
+    "sha256": "d1426889407737db5cd2feaa5de837486a71c9dcf302951f63966ad0ae303c58",
+    "tests": 3
+  },
+  "runner_sha256": "c0f3d547823ad8b0e027fbf5d5bd44405149336c2179e939d4afbda12056dbcc"
+}
