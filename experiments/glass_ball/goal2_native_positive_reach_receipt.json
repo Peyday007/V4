@@ -1,0 +1,183 @@
+{
+  "record": "G2-51",
+  "starting_goal2_head": "152659bf72b3f41006bbd424e3eee75d9c6e7200",
+  "source_v5": "124bbaec940a588f80d72453db2145588361f5eb",
+  "apply_after": "G2-50 + cumulative dependencies",
+  "incremental_blobs": {
+    "server/domain/sessionPlanning.ts": {
+      "before": "e1fc07be957b2c858b99ce2e206bf575d9965e56",
+      "after": "a46882731b8726b94b51f3003cabf20761a1b5a3"
+    },
+    "server/services/planning/revisionForecast.ts": {
+      "before": "c2d0cbc5ebfc92f71eefec5df32cc3527071e861",
+      "after": "7d3bae10d2175085bfd2a6096bb97b4b1828e10b"
+    },
+    "server/services/goals/committee.ts": {
+      "before": "a1c7b28597992a0f26820e914dd8563cfdb2839f",
+      "after": "4230ce796ccd5b039bef038b2ef3ce352a8da877"
+    },
+    "tests/revisionExecutionEvidence.test.ts": {
+      "before": "d8e65c9774c5a3bdfdc3bd225df086830ecbcdfd",
+      "after": "f6537fe582cf2b865ac68d9832a6a13f15e8f7ed"
+    }
+  },
+  "sha256": {
+    "goal2_native_positive_reach_after_g2_50.patch": "e690141eff912969adb7e54fef899c40bebf7818080fcb7f4755c32df4900d5c",
+    "goal2_native_positive_reach_slice.cjs": "82b8bfc0956e0f737bab73d724365849abaaa9e427e05b2ccc5b4507a6dc041c",
+    "goal2_native_positive_reach_replay.cjs": "58c47711a0f29252d1be8a8cca43c31cba1b48b2059ed38572f9a1dd799597ea",
+    "red.log": "1517b3381a99c61c40475a9acdde76a1f31c66fc4c54fb99a6999a675011ed64",
+    "green.log": "55fe3798e09eee13720e809c1aa5375aad7b6e8a13e003e0834fa12c0eff8559"
+  },
+  "actual": {
+    "historical_audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "historical_fact": "eligible for deposit 14 days after a sale; replayed into controlled native fixture, not actual commercial outcome",
+    "latest_ledger_artifact": 17868948686,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "qualified": 0
+  },
+  "verification": {
+    "red": {
+      "mode": "red",
+      "passed": 2,
+      "failed": [
+        "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+        "insufficient contacts cannot establish ten orders",
+        "no credible completed-order success lower bound",
+        "late raw sales remain visible separately from zero bank-eligible orders",
+        "valid scoped fixture still passes under explicit and absent likelihood requirements",
+        "no imported likelihood threshold: arbitrarily small positive finite bound is permitted; zero, missing and invalid are not",
+        "stale accepted zero-bound check cannot qualify even with planned $10k cash and exact IDs",
+        "invalid joint operational samples cannot qualify"
+      ],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "ACCEPTED",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": []
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "ACCEPTED",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": []
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "ACCEPTED",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": []
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 10,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 0
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        }
+      ]
+    },
+    "test_method": "Exact projected native pure call closure with TypeScript parser and transpiler, dependencies fetched at pinned V5 source where absent. No substituted demand, parameter, cash, committee or qualification logic. 4 files syntax, patch forward/reverse verified. Native repo integration/typecheck and independent review not run. Native Vitest regression added but this run used direct source closure.",
+    "replay_command": "G2_AUDIT_PATH=/path/to/pinned/audit.md NODE_PATH=/path/to/node_modules node goal2_native_positive_reach_replay.cjs /path/to/projected/v5 green"
+  }
+}

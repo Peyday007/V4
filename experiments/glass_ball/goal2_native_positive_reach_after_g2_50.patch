@@ -1,0 +1,179 @@
+diff --git a/server/domain/sessionPlanning.ts b/server/domain/sessionPlanning.ts
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -1698,7 +1698,7 @@
+  */
+ export interface FinancialAcceptance {
+   status: string;
+-  /** The likelihood the owner's words require; null = none, and ACCEPTED then means the whole-plan evaluation found no gap. */
++  /** The likelihood the owner's words require; null = none, but ACCEPTED still needs affirmative evidenced reach. */
+   required: number | null;
+   probability: { value: number; lowerBound: number; basis: string; sample: number } | null;
+   /** The openings the accepted plan executes; null when nothing is accepted. */
+@@ -1829,6 +1829,7 @@
+     const p = financial.probability;
+     if (![p.value, p.lowerBound, p.sample].every(Number.isFinite) || p.lowerBound < 0 || p.value > 1 || p.lowerBound > p.value || p.sample < 1) block('SOFTWARE_LIMITATION', 'the probability has invalid bounds or sample size');
+     if (!(QUALIFYING_BASES as readonly string[]).includes(p.basis)) block('MISSING_EVIDENCE', `the probability's basis ${p.basis} is not evidence of reaching the target`);
++    if (p.lowerBound === 0) block('MISSING_EVIDENCE', 'the exact forecast establishes no positive financial lower bound; absence of an owner likelihood does not establish reach');
+     if (required !== null && p.lowerBound < required) block('ADVERSE_EVIDENCE', `the defensible lower bound is ${pct(p.lowerBound)}, under the required ${pct(required)} (a finding about this exact plan, not the goal)`, [financial.revisionForecast?.inputsKey ? `forecast:${financial.revisionForecast.inputsKey}` : `forecast:${p.basis}`]);
+     if (p.basis !== 'TARGET_MET') {
+       const bound = financial.revisionForecast;
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -44,7 +44,7 @@
+   /** Every gap with its ground (`grounded`), one per gap and in the same order. */
+   grounds?: GroundedGap[];
+   modelIdentity: string;
+-  legs: { opportunityId: string; lowerBound: number; salesLowerBound: number; operationalFailureBound: number; sample: number; sources: string[]; deals: { p10: number; p50: number; p90: number }; inputs?: LegInputEvidence[] }[];
++  legs: { opportunityId: string; lowerBound: number; salesLowerBound: number; operationalFailureBound: number; sample: number; sources: string[]; deals: { p10: number; p50: number; p90: number }; bankEligibleDeals: { p10: number; p50: number; p90: number }; completionScope: 'CONDITIONAL_FORECAST_NOT_OBSERVATION'; inputs?: LegInputEvidence[] }[];
+   committeeInput?: CommitteeInput;
+   committee?: CommitteeReading;
+   /**
+@@ -103,8 +103,8 @@
+ 
+ /**
+  * `required` is the likelihood the owner's words require (`requiredProbabilityFor`), or null for none (F-04): then a
+- * whole-plan forecast with no gap and no committee block is ACCEPTED on its structure, and its lower bound is reported
+- * beside it, never compared with an imported number.
++ * whole-plan forecast needs a positive evidenced lower bound, no gap and no committee block. This is not an imported
++ * probability threshold: a zero lower bound supplies no affirmative financial support.
+  */
+ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; model: RevisionModel; required: number | null; worlds?: number }): RevisionEvaluation {
+   const { revision: r, contract, model } = input;
+@@ -215,7 +215,7 @@
+     if (capacity && sum(r.steps.filter((s) => s.performer === 'OWNER').map((s) => s.ownerHours ?? 0)) < capacity.ownerHoursPerOrder * l.maxOrders) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the claimed owner work omits the delivery evidence's required hours`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (!fees || !integer(fees.basisPoints) || fees.basisPoints > 10_000 || !integer(fees.fixedCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing or invalid, including an explicit zero if applicable`);
+     if (!matchesExecutionOutcomeScope(executionOutcomeScope(l, t.windowDays), b.operationalScope)) gap('MISSING_EVIDENCE', `${l.opportunityId}: operational evidence scope must match the separate delivery, bank settlement and refund horizons of this revision`);
+-    if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
++    if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || success.samples.some(q => !Number.isFinite(q) || q < 0 || q > 1) || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
+     const variableCents = costs(l, true);
+     if (!b.fixedCosts || !integer(b.fixedCosts.costCents) || !integer(b.fixedCosts.maxContacts, 1) || !integer(b.fixedCosts.windowDays, 1) || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+     else if (b.fixedCosts.costCents > costs(l, false)) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: executionFixedCosts evidence states ${b.fixedCosts.costCents / 100}, more than the plan reserves for this contact volume and window`, [`${l.opportunityId}:executionFixedCosts`]);
+@@ -236,6 +236,14 @@
+     const sample = sampleSizeOf(planned);
+     const recipe: Recipe = { one: planned, share: 1, key, keys: [key], reach, capacityGate: undefined, ownGate: undefined, capital: 0, justified: true, sampleSize: sample, history: null, unverifiable: unverifiableOf(planned), needs: [], transform };
+     const w = demandWorlds(planned, 1, t.windowDays!, reach, worlds, 20261129);
++    const eligible = transform(w);
++    // Raw demand orders still inform buyer/fulfilment load. Only full-price
++    // orders represented in the timing- and reserve-bounded cash world can
++    // support the bank-eligible count, and even these are NOT actual completed,
++    // accepted, settled or unrefunded purchase receipts.
++    const bankEligible = eligible.cash.map((amount, i) =>
++      amount > 0 && Math.abs(amount * 100 - w.deals[i]! * l.priceCents) < 1e-6
++        ? w.deals[i]! : 0);
+     const activity = activityOf(recipe, w, (rr) => demandWorlds(planned, 1, t.windowDays!, rr, worlds, 20261129));
+     // Starting cash and cost reserves were checked above; no optimizer may silently
+     // swap in a different activity, price, outreach share or cash structure.
+@@ -249,14 +257,18 @@
+     if (!parameters || assurance.validationProblems.length) { for (const m of assurance.validationProblems.length ? assurance.validationProblems : [`${l.opportunityId}: the parameter engine returned no reading`]) gap('SOFTWARE_LIMITATION', m); continue; }
+     const salesLowerBound = quantile(parameters.draws, tail);
+     const operationalFailureBound = Math.min(1, l.maxOrders * (1 - quantile(success!.samples, tail)));
+-    results.push({ opportunityId: key, salesLowerBound, operationalFailureBound, lowerBound: Math.max(0, salesLowerBound - operationalFailureBound), sample: Math.min(sample ?? 0, success!.events ?? 0), sources: [...legSources, ...success!.sources.map((s) => `${s.kind}:${s.ref}`)], deals: { p10: quantile(w.deals, 0.1), p50: quantile(w.deals, 0.5), p90: quantile(w.deals, 0.9) }, inputs: legInputs(one) });
++    results.push({ opportunityId: key, salesLowerBound, operationalFailureBound, lowerBound: Math.max(0, salesLowerBound - operationalFailureBound), sample: Math.min(sample ?? 0, success!.events ?? 0), sources: [...legSources, ...success!.sources.map((s) => `${s.kind}:${s.ref}`)], deals: { p10: quantile(w.deals, 0.1), p50: quantile(w.deals, 0.5), p90: quantile(w.deals, 0.9) },
++      bankEligibleDeals: { p10: quantile(bankEligible, 0.1), p50: quantile(bankEligible, 0.5), p90: quantile(bankEligible, 0.9) },
++      completionScope: 'CONDITIONAL_FORECAST_NOT_OBSERVATION', inputs: legInputs(one) });
+   }
+   if (gaps.length || results.length !== legs.length) return refuse();
+   if (sum(legs.map((l) => costs(l, true))) + fixedCents > (t.totalSpendCapCents ?? Infinity)) { gap('OWNER_CONSTRAINT', 'the combined cost reserves exceed the total cap'); return refuse(); }
+   const lowerBound = Math.max(0, 1 - sum(results.map((x) => 1 - x.lowerBound)));
+   const accepted = meetsRequirement(lowerBound, input.required);
+   // The engine's own calculation on the cited evidence: a finding about this exact schedule, never about the goal.
+-  if (!accepted) gap('ADVERSE_EVIDENCE', `the conservative whole-plan lower bound of this exact schedule is ${(lowerBound * 100).toFixed(1)}%, below ${((input.required ?? 0) * 100).toFixed(1)}% (a finding about this plan's inputs, not that the goal cannot be reached)`, results.flatMap((x) => x.sources));
++  if (!Number.isFinite(lowerBound) || lowerBound < 0 || lowerBound > 1) gap('SOFTWARE_LIMITATION', 'the exact schedule returned an invalid financial lower bound');
++  else if (lowerBound === 0) gap('MISSING_EVIDENCE', 'the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible');
++  else if (!accepted) gap('ADVERSE_EVIDENCE', `the conservative whole-plan lower bound of this exact schedule is ${(lowerBound * 100).toFixed(1)}%, below ${((input.required ?? 0) * 100).toFixed(1)}% (a finding about this plan's inputs, not that the goal cannot be reached)`, results.flatMap((x) => x.sources));
+   const financial: FinancialAcceptance = { status: accepted ? 'ACCEPTED' : 'CANDIDATE_ONLY', required: input.required, probability: { value: lowerBound, lowerBound, basis: 'EVIDENCED_PORTFOLIO', sample: Math.min(...results.map((x) => x.sample)) }, acceptedIds: accepted ? [...selected] : null, revisionForecast: { revisionDigest: input.digest, contractDigest: contract.digest, scope: 'WHOLE_PLAN', engine: { worlds, basis: 'PROBABILITY', reach: lowerBound, members: [...selected] } } };
+   const committeeInput: CommitteeInput = {
+     evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, operationalScope: b.operationalScope, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
+@@ -275,7 +287,7 @@
+         const high = priceHigh !== null && fulfilLow !== null && a.low !== null ? priceHigh - fulfilLow - a.low : null;
+         const established = low !== null && high !== null && a.status === 'PROVEN' && path.revenuePerDeal.status === 'PROVEN' && path.fulfilmentCost.status === 'PROVEN';
+         path.net = { value: established && low === high ? low : null, low, high, status: established ? 'PROVEN' : 'UNKNOWN', basis: 'conditional net after direct cost, allocated fixed reserve and processing fees for one to the capped number of completed orders; whole-plan cash and operational risks assessed separately' };
+-        return { opportunityId: l.opportunityId, scope: 'COUNTED' as const, pathway: path, demand: { deals: results.find((x) => x.opportunityId === l.opportunityId)!.deals, price: { p10: one.price.value!, p50: one.price.value!, p90: one.price.value! }, unestablished: [], capitalAtStart: fixedFor(l) / 100, repeatable: one.repeatable } };
++        return { opportunityId: l.opportunityId, scope: 'COUNTED' as const, pathway: path, demand: { deals: results.find((x) => x.opportunityId === l.opportunityId)!.deals, bankEligibleDeals: results.find((x) => x.opportunityId === l.opportunityId)!.bankEligibleDeals, completionScope: 'CONDITIONAL_FORECAST_NOT_OBSERVATION' as const, price: { p10: one.price.value!, p50: one.price.value!, p90: one.price.value! }, unestablished: [], capitalAtStart: fixedFor(l) / 100, repeatable: one.repeatable } };
+       }) },
+     claims: { reach: lowerBound, reachBasis: 'PROBABILITY', probability: financial.probability, portfolioBasis: 'PROBABILITY', settledP50: null, presentedHigh: null, adverse: null, pathwayP10: null, keptP50: null, modelChallenge: null }, tier: 'FULL',
+   };
+@@ -286,9 +298,10 @@
+   };
+ }
+ 
+-/** Whether a lower bound meets the owner's requirement: always, when the owner's words require no likelihood (F-04). */
++/** An absent owner likelihood adds no numeric hurdle (F-04); zero or invalid evidence does not establish reach. */
+ export function meetsRequirement(lowerBound: number | null | undefined, required: number | null): boolean {
+-  return required === null || (lowerBound ?? 0) >= required;
++  return typeof lowerBound === 'number' && Number.isFinite(lowerBound) && lowerBound > 0 && lowerBound <= 1 &&
++    (required === null || (Number.isFinite(required) && required >= 0 && required <= 1 && lowerBound >= required));
+ }
+ 
+ export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
+diff --git a/server/services/goals/committee.ts b/server/services/goals/committee.ts
+--- a/server/services/goals/committee.ts
++++ b/server/services/goals/committee.ts
+@@ -235,7 +235,11 @@
+   /** Counted by the plan (accepted or candidate), or only presented in a figure a person reads. */
+   scope: 'COUNTED' | 'PRESENTED';
+   pathway: Pick<TransactionPathway, 'title' | 'origin' | 'buyer' | 'channel' | 'offer' | 'fulfiller' | 'revenuePerDeal' | 'fulfilmentCost' | 'acquisitionCost' | 'volume' | 'population' | 'agreed' | 'daysToCash' | 'capital' | 'gaps' | 'contribution' | 'permissionsMissing'> & Partial<Pick<TransactionPathway, 'conversion' | 'contested'>> | null;
+-  demand: (Pick<DemandEstimate, 'deals' | 'price' | 'unestablished' | 'capitalAtStart' | 'repeatable'> & Partial<Pick<DemandEstimate, 'cashStructure'>>) | null;
++  demand: (Pick<DemandEstimate, 'deals' | 'price' | 'unestablished' | 'capitalAtStart' | 'repeatable'> & Partial<Pick<DemandEstimate, 'cashStructure'>> & {
++    /** Timing/reserve-bounded full-price order forecast, never observed completion or authority. */
++    bankEligibleDeals?: { p10: number; p50: number; p90: number };
++    completionScope?: 'CONDITIONAL_FORECAST_NOT_OBSERVATION';
++  }) | null;
+ }
+ 
+ export interface CommitteeInput {
+diff --git a/tests/revisionExecutionEvidence.test.ts b/tests/revisionExecutionEvidence.test.ts
+--- a/tests/revisionExecutionEvidence.test.ts
++++ b/tests/revisionExecutionEvidence.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+ import { financialQualification, revisionDigest } from '../server/domain/sessionPlanning.ts';
+-import { evaluateRevision, fixedExecutionCostShares, reservedAcquisitionFact } from '../server/services/planning/revisionForecast.ts';
++import { evaluateRevision, fixedExecutionCostShares, reservedAcquisitionFact, meetsRequirement } from '../server/services/planning/revisionForecast.ts';
+ import { fixture, fixed } from './fixtures/revisionForecast.ts';
+ import { demandWorlds, type PlannedOpening } from '../server/services/goals/portfolio.ts';
+ import { sameExecutor } from '../server/domain/planReady.ts';
+@@ -106,3 +106,41 @@
+     ]) { const f = fixture(); mutate(f); expect(evaluate(f).financial.status).toBe('CANDIDATE_ONLY'); }
+   });
+ });
++
++
++describe('exact-plan financial support when the owner specified no likelihood (G2-51)', () => {
++  const noRequirement = (f = fixture()) => evaluateRevision({ revision: f.r, digest: revisionDigest(f.r), contract: f.contract, model: f.model, required: null, worlds: 500 });
++  it('keeps the native positive control and a genuinely positive bound without importing a numeric hurdle', () => {
++    const e = noRequirement();
++    expect(e.financial.status).toBe('ACCEPTED');
++    expect(e.legs[0]!.bankEligibleDeals).toEqual({ p10: 10, p50: 10, p90: 10 });
++    expect(meetsRequirement(.0001, null)).toBe(true);
++    expect(meetsRequirement(.0001, .9)).toBe(false);
++    for (const p of [0, null, undefined, NaN, Infinity, -.1, 1.01]) expect(meetsRequirement(p, null)).toBe(false);
++  });
++  it('does not approve raw orders whose bank timing misses the exact schedule', () => {
++    const f = fixture(); f.model.legs[0]!.model.daysToCash = fixed(14);
++    const e = noRequirement(f);
++    expect(e.legs[0]!.deals.p90).toBe(10);
++    expect(e.legs[0]!.bankEligibleDeals).toEqual({ p10: 0, p50: 0, p90: 0 });
++    expect(e.legs[0]!.completionScope).toBe('CONDITIONAL_FORECAST_NOT_OBSERVATION');
++    expect(e.committeeInput!.evidence.legs[0]!.demand!.bankEligibleDeals).toEqual(e.legs[0]!.bankEligibleDeals);
++    expect(e.financial.probability!.lowerBound).toBe(0);
++    expect(e.financial.status).toBe('CANDIDATE_ONLY');
++    expect(e.gaps.join(' ')).toMatch(/no positive whole-plan lower bound/);
++  });
++  it('does not qualify too few contacts, no supported completion, or malformed joint rates', () => {
++    const low = fixture(); low.r.execution!.legs[0]!.contactsPerDay = 1;
++    expect(noRequirement(low).financial.status).toBe('CANDIDATE_ONLY');
++    for (const rate of [0, 1.1]) {
++      const f = fixture(); const success = f.model.legs[0]!.executionSuccess!;
++      success.samples = success.samples.map(() => rate);
++      expect(noRequirement(f).financial.status).toBe('CANDIDATE_ONLY');
++    }
++  });
++  it('a previously accepted zero-bound exact check cannot reach final qualification', () => {
++    const f = fixture(); const e = noRequirement(f); const digest = revisionDigest(f.r);
++    e.financial.probability!.value = e.financial.probability!.lowerBound = 0;
++    expect(financialQualification({ revision: { ...f.r, digest }, check: { digest, problems: [], trace: { collectedInWindowCents: 1_000_000 }, brain: { completed: true, error: null, financial: e.financial } }, targetCents: 1_000_000, required: null }).qualifies).toBe(false);
++  });
++});
