@@ -1,0 +1,200 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -871,6 +871,10 @@
+ export interface CashTrace {
+   totalSpentCents: number;
+   committedOpenCents: number;
++  /** Peak actual spending plus still-open commitments, before any unproven same-day release. */
++  peakSpendCommittedCents?: number;
++  /** Invalid chronological releases never erase a reservation. */
++  commitmentProblems?: string[];
+   preProofCents: number;
+   /** Peak of spent plus committed-but-unspent money, less settled receipts. */
+   maxExposureCents: number;
+@@ -898,54 +902,87 @@
+ }
+ 
+ export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
+-  const entries = [...r.cash].sort((a, b) => a.day - b.day);
+-  let spent = 0, committed = 0, pre = 0, collected = 0, inWindow = 0, refunds = 0;
++  const entries = [...r.cash];
++  const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' ? [cashSettlementDay(e)] : [])]))].sort((a, b) => a - b);
++  const byDay = new Map<number, CashEntryInput[]>();
++  const bankByDay = new Map<number, number>();
+   for (const e of entries) {
+-    const amt = e.amountCents;
+-    if (e.kind === 'SPEND' || e.kind === 'FEE') {
+-      spent += amt;
+-      if (r.proofDay === null || e.day <= r.proofDay) pre += amt;
+-    } else if (e.kind === 'COMMIT') {
+-      committed += amt;
+-      if (r.proofDay === null || e.day <= r.proofDay) pre += amt;
+-    } else if (e.kind === 'RELEASE') {
+-      committed = Math.max(0, committed - amt);
+-      if (r.proofDay === null || e.day <= r.proofDay) pre = Math.max(0, pre - amt);
+-    } else if (e.kind === 'RECEIPT') {
+-      collected += amt;
+-      if (terms.windowDays === null || cashSettlementDay(e) <= terms.windowDays) inWindow += amt;
+-    } else if (e.kind === 'REFUND') {
+-      refunds += amt;
+-      inWindow -= amt;
+-    }
+-  }
+-  // Date-only ledger: check all day's obligations before bank receipts or owner funding on that same day.
+-  // Without intra-day sequencing evidence, the day-end balance cannot establish intraday affordability.
+-  const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' ? [cashSettlementDay(e)] : [])]))].sort((a, b) => a - b);
++    const today = byDay.get(e.day) ?? [];
++    today.push(e); byDay.set(e.day, today);
++    if (e.kind === 'RECEIPT') {
++      const bank = cashSettlementDay(e);
++      bankByDay.set(bank, (bankByDay.get(bank) ?? 0) + e.amountCents);
++    }
++  }
++  const outstanding = new Map<string, number>();
++  const commitmentProblems: string[] = [];
++  const total = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
++  const put = (m: Map<string, number>, k: string, a: number) => m.set(k, (m.get(k) ?? 0) + a);
++  let spent = 0, pre = 0, peakSpendCommitted = 0, refunds = 0, settled = 0, funded = 0, collected = 0, inWindow = 0;
+   let maxExposure = 0, minCash = Number.POSITIVE_INFINITY, minDay: number | null = null;
+   const capital = terms.exposureCapCents ?? terms.totalSpendCapCents ?? 0;
+-  const funded = entries.filter((e) => e.kind === 'FUNDING').reduce((s, e) => s + e.amountCents, 0);
+   for (const d of days) {
+-    const out = entries.filter((e) => (e.kind === 'SPEND' || e.kind === 'FEE') && e.day <= d).reduce((s, e) => s + e.amountCents, 0)
+-      + entries.filter((e) => e.kind === 'REFUND' && e.day <= d).reduce((s, e) => s + e.amountCents, 0);
+-    const settled = entries.filter((e) => e.kind === 'RECEIPT' && cashSettlementDay(e) < d).reduce((s, e) => s + e.amountCents, 0);
+-    // Committed but unspent money is exposure too: it is owed whether or not it has left yet.
+-    const committedBy = Math.max(0, entries.filter((e) => e.kind === 'COMMIT' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - entries.filter((e) => e.kind === 'RELEASE' && e.day <= d).reduce((s, e) => s + e.amountCents, 0));
+-    const exposure = out - settled + committedBy;
++    const today = byDay.get(d) ?? [];
++    const releases = new Map<string, number>();
++    const payments = new Map<string, number>();
++    let spendToday = 0, refundToday = 0, fundingToday = 0;
++    for (const e of today) {
++      const amt = e.amountCents;
++      if (e.kind === 'SPEND' || e.kind === 'FEE') {
++        spendToday += amt;
++        if (e.stepId) put(payments, e.stepId, amt);
++      } else if (e.kind === 'COMMIT') {
++        if (!e.stepId || cashEntryProblem(e)) commitmentProblems.push(`day ${d}: invalid or unlinked commitment`);
++        // Retain any positive unlinked reservation under an unreleasable key.
++        if (Number.isSafeInteger(amt) && amt >= 0) put(outstanding, e.stepId || '', amt);
++      } else if (e.kind === 'RELEASE') {
++        if (!e.stepId || cashEntryProblem(e)) commitmentProblems.push(`day ${d}: invalid or unlinked release`);
++        else put(releases, e.stepId, amt);
++      } else if (e.kind === 'REFUND') refundToday += amt;
++      else if (e.kind === 'FUNDING') fundingToday += amt;
++      else if (e.kind === 'RECEIPT') {
++        collected += amt;
++        if (terms.windowDays === null || cashSettlementDay(e) <= terms.windowDays) inWindow += amt;
++      }
++    }
++    // All new obligations occupy their reserve before uncertain intra-day cancellations/credits.
++    // One explicit same-step release paired with actual same-day payment is a conversion of that reserve, not a second cost.
++    let converted = 0;
++    const validReleases = new Map<string, number>();
++    for (const [step, amount] of [...releases].sort(([a], [b]) => a.localeCompare(b))) {
++      const open = outstanding.get(step) ?? 0;
++      if (amount > open) {
++        commitmentProblems.push(`day ${d}: step ${step} releases ${amount} cents with only ${open} cents committed`);
++        continue;
++      }
++      validReleases.set(step, amount);
++      converted += Math.min(amount, payments.get(step) ?? 0);
++    }
++    const peakToday = spent + spendToday + total(outstanding) - converted;
++    peakSpendCommitted = Math.max(peakSpendCommitted, peakToday);
++    if (r.proofDay === null || d <= r.proofDay) pre = Math.max(pre, peakToday);
++    refunds += refundToday;
++    // Bank/funding credits dated today follow obligations: only prior-day balances are available.
++    const exposure = peakToday + refunds - settled;
+     maxExposure = Math.max(maxExposure, exposure);
+-    // Same-day funding, like settlement, cannot establish prior availability; it never counts as collected.
+-    const cash = capital + entries.filter((e) => e.kind === 'FUNDING' && e.day < d).reduce((s, e) => s + e.amountCents, 0) - exposure;
++    const cash = capital + funded - exposure;
+     if (cash < minCash) { minCash = cash; minDay = d; }
++    spent += spendToday;
++    for (const [step, amount] of validReleases) outstanding.set(step, outstanding.get(step)! - amount);
++    settled += bankByDay.get(d) ?? 0;
++    funded += fundingToday;
+   }
+   return {
+     totalSpentCents: spent,
+-    committedOpenCents: committed,
++    committedOpenCents: total(outstanding),
++    peakSpendCommittedCents: peakSpendCommitted,
++    commitmentProblems: commitmentProblems.sort(),
+     preProofCents: pre,
+     maxExposureCents: maxExposure,
+     minCashCents: Number.isFinite(minCash) ? minCash : capital,
+     minCashDay: minDay,
+     collectedCents: collected,
+-    collectedInWindowCents: inWindow,
++    collectedInWindowCents: inWindow - refunds,
+     refundsCents: refunds,
+     ownerFundedCents: funded,
+     netCents: collected - refunds - spent,
+@@ -1380,9 +1417,10 @@
+   // Money: every limit separately, commitments included, receipts never raising a limit.
+   for (const e of r.cash) { const problem = cashEntryProblem(e); if (problem) add('STEP_FIELD_ABSENT', `cash entry "${e.label}" ${problem}`, `day ${e.day}`); }
+   const trace = cashTrace(r, t);
+-  const spendAndCommitted = trace.totalSpentCents + trace.committedOpenCents;
++  for (const problem of trace.commitmentProblems ?? []) add('SCHEDULE_CONFLICT', problem);
++  const spendAndCommitted = trace.peakSpendCommittedCents ?? (trace.totalSpentCents + trace.committedOpenCents);
+   if (t.totalSpendCapCents !== null && spendAndCommitted > t.totalSpendCapCents) {
+-    add('TOTAL_SPEND_OVER', `spending ${trace.totalSpentCents / 100} plus open commitments ${trace.committedOpenCents / 100} exceeds the ${t.totalSpendCapCents / 100} total-spend cap (receipts do not raise it)`);
++    add('TOTAL_SPEND_OVER', `peak spending plus open commitments ${spendAndCommitted / 100} exceeds the ${t.totalSpendCapCents / 100} total-spend cap (receipts do not raise it)`);
+   }
+   if (t.preProofSpendCapCents !== null && r.proofDay !== null && trace.preProofCents > t.preProofSpendCapCents) {
+     add('PRE_PROOF_SPEND_OVER', `spending and commitments before proof (day ${r.proofDay}) reach ${trace.preProofCents / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap`);
+@@ -1438,10 +1476,7 @@
+     }
+     // An obligation the plan never releases (an annual contract, a non-returnable buy) is irreversible: it is entered only
+     // under a stop rule that says what halts the plan if proof fails.
+-    const released = new Map<string, number>();
+-    for (const e of r.cash) if (e.kind === 'RELEASE' && e.stepId) released.set(e.stepId, (released.get(e.stepId) ?? 0) + e.amountCents);
+-    const open = r.cash.filter((e) => e.kind === 'COMMIT' && e.amountCents > (e.stepId ? released.get(e.stepId) ?? 0 : 0));
+-    if (open.length && !(r.validation?.stop ?? []).some((x) => x.trim())) add('COMMITMENT_WITHOUT_STOP', `${open.slice(0, 3).map((e) => `"${e.label}" (day ${e.day})`).join(', ')} ${open.length === 1 ? 'is a commitment' : 'are commitments'} the plan never releases, and no stop rule says what halts the plan if proof fails: state it in \`validation.stop\``, null);
++    if (trace.committedOpenCents > 0 && !(r.validation?.stop ?? []).some((x) => x.trim())) add('COMMITMENT_WITHOUT_STOP', `the plan leaves ${trace.committedOpenCents / 100} of commitments open, and no stop rule says what halts the plan if proof fails: state it in validation.stop`, null);
+     for (const m of r.members ?? []) {
+       if (!r.strategy.opportunityIds.includes(m.opportunityId) || m.deals === null) continue;
+       if (typeof m.capacity === 'number' && m.deals > m.capacity) add('CAPACITY_SHORT', `${m.opportunityId} sells ${m.deals} deals, but its performer can deliver ${m.capacity} in the window (members.capacity)`, m.opportunityId);
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -161,7 +161,8 @@
+   const trace = cashTrace(r, t);
+   if (trace.minCashCents < 0) gap('OWNER_CONSTRAINT', 'the submitted cash schedule has an interim shortfall before dated funds are available');
+   if (r.cash.some((c) => c.kind === 'FUNDING')) gap('MISSING_EVIDENCE', 'an authored owner float is not verified available starting cash; this fixed-execution adapter cannot establish its funding source');
+-  if (trace.totalSpentCents + trace.committedOpenCents > (t.totalSpendCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds total spending');
++  if (trace.commitmentProblems?.length) gap('MISSING_EVIDENCE', 'the submitted cash schedule has chronologically invalid commitment releases');
++  if ((trace.peakSpendCommittedCents ?? (trace.totalSpentCents + trace.committedOpenCents)) > (t.totalSpendCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds total spending or the peak open committed amount');
+   if (trace.preProofCents > (t.preProofSpendCapCents ?? Infinity) || (t.preProofSpendCapCents !== null && r.proofDay === null)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule does not satisfy the pre-proof limit');
+   if (trace.maxExposureCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds exposure');
+   if (fixedCents > (t.preProofSpendCapCents ?? Infinity) || fixedCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'fixed spending alone exceeds the pre-proof or exposure limit');
+--- a/tests/sessionPlanningChecks.test.ts
++++ b/tests/sessionPlanningChecks.test.ts
+@@ -121,6 +121,25 @@
+   });
+ });
+ 
++describe('each dated commitment conserves its own reservation', () => {
++  const e = (kind: 'COMMIT' | 'RELEASE' | 'SPEND', day: number, amountCents: number, stepId = 'deliver') => ({ kind, day, amountCents, stepId, label: 'controlled reservation' });
++  const trace = (cash: PlanRevisionInput['cash']) => cashTrace({ cash, proofDay: 5 }, { ...terms, exposureCapCents: 6000 });
++  it('refuses a cross-step release and retains the true outstanding exposure', () => {
++    const cash = [e('COMMIT', 1, 8000), e('RELEASE', 2, 8000, 'reach')];
++    expect(trace(cash).committedOpenCents).toBe(8000);
++    expect(trace(cash).commitmentProblems).toHaveLength(1);
++    expect(codes(plan({ cash }))).toContain('SCHEDULE_CONFLICT');
++  });
++  it('counts peak reserved spend before release, but converts a valid reservation into payment only once', () => {
++    expect(trace([e('COMMIT', 1, 8000), e('RELEASE', 2, 8000)]).preProofCents).toBe(8000);
++    const paid = trace([e('COMMIT', 1, 6000), e('RELEASE', 2, 6000), e('SPEND', 2, 6000)]);
++    expect(paid.peakSpendCommittedCents).toBe(6000);
++    expect(paid.maxExposureCents).toBe(6000);
++    expect(paid.committedOpenCents).toBe(0);
++    expect(paid.commitmentProblems).toEqual([]);
++  });
++});
++
+ describe('owner hours and fulfilment responsibility', () => {
+   it('refuses forty owner delivery hours when the goal allows none a week (regression), and states the performer mismatch', () => {
+     const r = plan();

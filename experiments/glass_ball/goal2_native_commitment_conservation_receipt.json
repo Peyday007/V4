@@ -1,0 +1,81 @@
+{
+  "record": "G2-49",
+  "starting_goal2_head": "5b570210aaa7aa741ee2157fd55f2dcac582441a",
+  "v5_observed_production_head": "124bbaec940a588f80d72453db2145588361f5eb",
+  "dependency": "apply only after G2-40..48",
+  "native_original_blob_pins": {
+    "sessionPlanning.ts": "306fbb2ceaa20cee87a5fd5073d023b35d119f4c",
+    "revisionForecast.ts": "4d52d28510b63071d6eb284b66a74173db767773",
+    "sessionPlanningChecks.test.ts": "57906ad2ab4f03fcd448bec2bbafd481b9f26700"
+  },
+  "incremental_blobs": {
+    "server/domain/sessionPlanning.ts": {
+      "before": "d64c1f0fdfb5a96fb179b4eccec5a94abd17881c",
+      "after": "81a5e69a54c14d52592953601a6207312248d47a"
+    },
+    "server/services/planning/revisionForecast.ts": {
+      "before": "7b64aaeeb018a03c40b90c291fe59f05f5db824d",
+      "after": "c2d0cbc5ebfc92f71eefec5df32cc3527071e861"
+    },
+    "tests/sessionPlanningChecks.test.ts": {
+      "before": "ae2b3852753afa7af4f6d3102781a970813d0269",
+      "after": "b871490beaf659cf700b67599c9e96e9be16ff30"
+    }
+  },
+  "actual": {
+    "audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "actual_price": 9,
+    "direct_cost": 0.47,
+    "acquisition_cost_not_modelled": true,
+    "actual_commitment_history_available": false,
+    "original": "CANDIDATE_ONLY/NOT_VIABLE"
+  },
+  "controlled_diagnostic": {
+    "cap_cents": 6000,
+    "commitment_cents": 8000,
+    "wrong_step_release_cents": 8000,
+    "original_final_open_cents": 0,
+    "repaired_final_open_cents": 8000,
+    "valid_cancellation_peak_cents": 8000,
+    "same_step_conversion_cost_cents": 6000,
+    "same_day_cross_step_peak_cents": 12000
+  },
+  "tests": {
+    "red": "0/7",
+    "green": "7/7",
+    "G2-48": "7/7",
+    "G2-47": "7/7",
+    "transpile": "3/3",
+    "apply_reverse": "PASS",
+    "native_full_tests": "not run",
+    "independent_review": "not performed",
+    "logs": {
+      "red.log": {
+        "sha256": "5cb588c7212c5191fe93b452f55f4777bd25eb792a3d16629760ac945b63c671",
+        "text": "FAIL cross-step releases cannot erase a genuine vendor obligation Expected values to be strictly equal:\nFAIL early release not backed by earlier or same-day commitments is rejected and cannot offset a later booking The expression evaluated to a falsy value:\nFAIL valid eventual cancellation does not hide peak commitments or pre-proof exposure Expected values to be strictly equal:\nFAIL matched reservation converted to actual same-step spend exactly once on release day Expected values to be strictly equal:\nFAIL same-day cancellation cannot hide transient exposure or fund spend by a different step Expected values to be strictly equal:\nFAIL over-release and split releases conserve outstanding amounts; valid partial release works Expected values to be strictly equal:\nFAIL structural check and native fixed forecast use chronological peak and error record, not final open balance alone The expression evaluated to a falsy value:\n{\"mode\":\"red\",\"passed\":0,\"failed\":[\"cross-step releases cannot erase a genuine vendor obligation\",\"early release not backed by earlier or same-day commitments is rejected and cannot offset a later booking\",\"valid eventual cancellation does not hide peak commitments or pre-proof exposure\",\"matched reservation converted to actual same-step spend exactly once on release day\",\"same-day cancellation cannot hide transient exposure or fund spend by a different step\",\"over-release and split releases conserve outstanding amounts; valid partial release works\",\"structural check and native fixed forecast use chronological peak and error record, not final open balance alone\"]}\n"
+      },
+      "green.log": {
+        "sha256": "f238d59eff7f1a794f24595029ce5fc1a7cf557326cdaf77a373c5d5676341ee",
+        "text": "PASS cross-step releases cannot erase a genuine vendor obligation\nPASS early release not backed by earlier or same-day commitments is rejected and cannot offset a later booking\nPASS valid eventual cancellation does not hide peak commitments or pre-proof exposure\nPASS matched reservation converted to actual same-step spend exactly once on release day\nPASS same-day cancellation cannot hide transient exposure or fund spend by a different step\nPASS over-release and split releases conserve outstanding amounts; valid partial release works\nPASS structural check and native fixed forecast use chronological peak and error record, not final open balance alone\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      },
+      "prior-cash.log": {
+        "sha256": "e42fcba4a36f60a59f84c21d43fd5b58e49f5aba5a1c547c7b24fec78ef74a33",
+        "text": "PASS actual payout contradiction 3.87 vs 14 days: same-bank-day supplier spend cannot assume bank cash already available\nPASS receipt already settled on earlier day can finance next-day cash safely\nPASS invoice inside target is not collected when bank date outside target\nPASS invalid reversed dates and noninteger cash rejected, valid receipt control\nPASS both aggregate and per-leg before-bank reserves include same-day variable cash and fees\nPASS planned same-day funding is not assumed available for that day, but prior-day funding still covers spend in structural trace\nPASS fixed forecast explicitly refuses unverified owner float and cash shortfall, not an optimistic aggregate total\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      },
+      "prior-scope.log": {
+        "sha256": "a513171ffcd7c593fa5135579d7fc9c26e59356a09d5a399f93e42fe13dad2e2",
+        "text": "PASS actual Nov23 audit 3.87 day assumed payout vs published 14 day eligibility: longer joint outcome record cannot certify four-day bank schedule\nPASS late delivery hidden by longer scheduled settlement rejected\nPASS separately timed delivery and settlement components can establish unequal deadlines without multiplying independence\nPASS wrong payment component cannot masquerade as matched delivery horizon, even when joint missing\nPASS same-window valid joint and different refund horizon negative\nPASS explicit joint contested record cannot be replaced by favourable components\nPASS exact scope is carried and forecast rejects stale schedule binding (including date or refund horizon changes)\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      }
+    }
+  },
+  "limitations": [
+    "All transaction commitments and releases in tests controlled, not actual supplier records.",
+    "Same-step same-day release and payment treated as explicit conversion; different step and unbacked releases invalid.",
+    "Date-only cancellations charged to peak before release except explicit matched payment; conservative absent exact event chronology.",
+    "Deferred noncollection cost incurred before proof but paid after proof can still double count a matching reservation in the existing deferred guard; next fix.",
+    "Native fixed forecast still explicitly refuses staged commitments; this patch strengthens shared structural trace, not market validation or authorization.",
+    "No full native CI or independent review, no live accepted plan."
+  ],
+  "next": "Tie deferred pre-proof cost once to already reserved obligations, including matched later conversion; then settled/accepted/unrefunded order threshold and contingent post-proof funding. Preserve actual unqualified ledger."
+}
