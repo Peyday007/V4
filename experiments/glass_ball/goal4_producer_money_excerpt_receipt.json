@@ -1,0 +1,280 @@
+{
+  "actual_avoided_calls": null,
+  "actual_avoided_wall_seconds": null,
+  "actual_saved_cost": null,
+  "case_context": {
+    "464": "generic handyman price, not proved specifically fence repair wage",
+    "469": "generic invoice template late fee, not proved actual contract",
+    "470": "generic hourly spray foam quote, not proved hired labor or exact garage operation"
+  },
+  "combined": {
+    "allSelectedSourceSentencesLiteralAndCitationsResolved": true,
+    "baseBlob": "669efe310af4e155c79044632773411cbb633017",
+    "cohorts": [
+      {
+        "baseBytes": 1642441,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 129,
+        "bytes": 1642527,
+        "changed": 54,
+        "empty": 179,
+        "emptyLexicalOnTopic": 138,
+        "emptyLexicalOnTopicAggregateSeconds": 555.5,
+        "exactQuotes": 148,
+        "gained": [
+          {
+            "bodySha256": "f2648265bb84567b0bfa3dad59dbcccace8748af5f0f671221afb34461d8c874",
+            "historicalModelSeconds": 25.68,
+            "line": 464,
+            "quoteSha256": "e4477184e50670cc8bcf93c8db15f49dbf2f666901e482db3ce231c45581445c",
+            "urlSha256": "151603b2f178fbacda5c439d204ef8420f995e9418121195bc71b3391e204aac"
+          },
+          {
+            "bodySha256": "b04e43bf7b31eca13bda2223adf8adf4edb6f89411499af4e675546f62dcf634",
+            "historicalModelSeconds": 28.38,
+            "line": 469,
+            "quoteSha256": "2b790ccb4fd22f16fe891ee9cc89d378190c3a159b5226de2d3433bc1dab616f",
+            "urlSha256": "0c002ad8c93f0a95d8795cbe657bf6b3c3a9ee9d6453448a6e56279fb0c3c874"
+          },
+          {
+            "bodySha256": "ee425b579b78bafb74874ba5e6bc68b1187e5d58fbdf7b71ee9581f4d8fb44b6",
+            "historicalModelSeconds": 37.22,
+            "line": 470,
+            "quoteSha256": "c46cacba907cc5a3049fd9512a55d9f3ff3f87db792eac5a0718a8683925cefb",
+            "urlSha256": "79e2387dae576f32cd3aa106431ca17a1ca1e7b1209ad6649e1d2a273324aabf"
+          }
+        ],
+        "lost": [],
+        "malformed": 2,
+        "nonmatchingVisible": 0,
+        "offTopic": 42,
+        "offTopicWithRawExactQuote": 1,
+        "pageCalls": 254,
+        "parsed": 252,
+        "positive": 73,
+        "rawQuotes": 194,
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "visible": 132
+      },
+      {
+        "baseBytes": 494974,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 4,
+        "bytes": 494926,
+        "changed": 3,
+        "empty": 110,
+        "emptyLexicalOnTopic": 49,
+        "emptyLexicalOnTopicAggregateSeconds": 242.35,
+        "exactQuotes": 4,
+        "gained": [],
+        "lost": [],
+        "malformed": 0,
+        "nonmatchingVisible": 0,
+        "offTopic": 61,
+        "offTopicWithRawExactQuote": 0,
+        "pageCalls": 114,
+        "parsed": 114,
+        "positive": 4,
+        "rawQuotes": 4,
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "visible": 4
+      }
+    ],
+    "pass": true,
+    "sourceGateAndDefaultSelectionUnchanged": true,
+    "workerBlob": "9196c144c8f6d4810f4901fb824e53c90fa8d871"
+  },
+  "exact_patch_forward_reverse": "PASS both exact bases",
+  "green": {
+    "allSelectedSourceSentencesLiteralAndCitationsResolved": true,
+    "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "cohorts": [
+      {
+        "baseBytes": 1642441,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 129,
+        "bytes": 1642527,
+        "changed": 54,
+        "empty": 179,
+        "emptyLexicalOnTopic": 138,
+        "emptyLexicalOnTopicAggregateSeconds": 555.5,
+        "exactQuotes": 148,
+        "gained": [
+          {
+            "bodySha256": "f2648265bb84567b0bfa3dad59dbcccace8748af5f0f671221afb34461d8c874",
+            "historicalModelSeconds": 25.68,
+            "line": 464,
+            "quoteSha256": "e4477184e50670cc8bcf93c8db15f49dbf2f666901e482db3ce231c45581445c",
+            "urlSha256": "151603b2f178fbacda5c439d204ef8420f995e9418121195bc71b3391e204aac"
+          },
+          {
+            "bodySha256": "b04e43bf7b31eca13bda2223adf8adf4edb6f89411499af4e675546f62dcf634",
+            "historicalModelSeconds": 28.38,
+            "line": 469,
+            "quoteSha256": "2b790ccb4fd22f16fe891ee9cc89d378190c3a159b5226de2d3433bc1dab616f",
+            "urlSha256": "0c002ad8c93f0a95d8795cbe657bf6b3c3a9ee9d6453448a6e56279fb0c3c874"
+          },
+          {
+            "bodySha256": "ee425b579b78bafb74874ba5e6bc68b1187e5d58fbdf7b71ee9581f4d8fb44b6",
+            "historicalModelSeconds": 37.22,
+            "line": 470,
+            "quoteSha256": "c46cacba907cc5a3049fd9512a55d9f3ff3f87db792eac5a0718a8683925cefb",
+            "urlSha256": "79e2387dae576f32cd3aa106431ca17a1ca1e7b1209ad6649e1d2a273324aabf"
+          }
+        ],
+        "lost": [],
+        "malformed": 2,
+        "nonmatchingVisible": 0,
+        "offTopic": 42,
+        "offTopicWithRawExactQuote": 1,
+        "pageCalls": 254,
+        "parsed": 252,
+        "positive": 73,
+        "rawQuotes": 194,
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "visible": 132
+      },
+      {
+        "baseBytes": 494974,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 4,
+        "bytes": 494926,
+        "changed": 3,
+        "empty": 110,
+        "emptyLexicalOnTopic": 49,
+        "emptyLexicalOnTopicAggregateSeconds": 242.35,
+        "exactQuotes": 4,
+        "gained": [],
+        "lost": [],
+        "malformed": 0,
+        "nonmatchingVisible": 0,
+        "offTopic": 61,
+        "offTopicWithRawExactQuote": 0,
+        "pageCalls": 114,
+        "parsed": 114,
+        "positive": 4,
+        "rawQuotes": 4,
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "visible": 4
+      }
+    ],
+    "pass": true,
+    "sourceGateAndDefaultSelectionUnchanged": true,
+    "workerBlob": "8c1344f566cd226332ee223cfe8d5c270e2afbe6"
+  },
+  "native_production_pin": "51fa6e6de7d7a549682a134f4482ebc1146c253b",
+  "new_spend": 0,
+  "owner_gate": "Only normal native owner review; no source or model dispatch or release; do not treat a generic price/fee quote as matching the commercial question.",
+  "paired_artifact_sha256": {
+    "combined.json": "2ff084c928b86c023030a3c784fe4e918f1b9d351304f3eb54683707460b090c",
+    "goal4_producer_money_excerpt_after_combined.patch": "86ce32f2260da61f1ccf3f8346a6e74822204577f81876b0d2a1986ea5c44347",
+    "goal4_producer_money_excerpt_handoff.patch": "510d0814179e2c55300a1124bef51db379f7732e55662b2048fb13435c8a11d2",
+    "goal4_producer_money_excerpt_replay.cjs": "041546327099e0331bd4793e719c48ddf95aa9529f9b5f2b91d507f5f8fe3497",
+    "green.json": "20f41611820437f4a2fc9c0987c259cae3888d87cf389bdbfec0045d1bea42df",
+    "prior-display.json": "780100a0ca04ce64a7a3ba419fe321948f63e71dca1f6ec1d30caa74831e7ebc",
+    "red.json": "b38fe9189a70962a433cc0658618d470811f1d667f5c913382bb2048c458fd79"
+  },
+  "prior_display_passed": 11,
+  "qualification": 0,
+  "red": {
+    "allSelectedSourceSentencesLiteralAndCitationsResolved": true,
+    "baseBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "cohorts": [
+      {
+        "baseBytes": 1642441,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 129,
+        "bytes": 1642441,
+        "changed": 0,
+        "empty": 179,
+        "emptyLexicalOnTopic": 138,
+        "emptyLexicalOnTopicAggregateSeconds": 555.5,
+        "exactQuotes": 148,
+        "gained": [],
+        "lost": [],
+        "malformed": 2,
+        "nonmatchingVisible": 0,
+        "offTopic": 42,
+        "offTopicWithRawExactQuote": 1,
+        "pageCalls": 254,
+        "parsed": 252,
+        "positive": 73,
+        "rawQuotes": 194,
+        "sourceSha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+        "visible": 129
+      },
+      {
+        "baseBytes": 494974,
+        "baseNonmatchingVisible": 0,
+        "baseVisible": 4,
+        "bytes": 494974,
+        "changed": 0,
+        "empty": 110,
+        "emptyLexicalOnTopic": 49,
+        "emptyLexicalOnTopicAggregateSeconds": 242.35,
+        "exactQuotes": 4,
+        "gained": [],
+        "lost": [],
+        "malformed": 0,
+        "nonmatchingVisible": 0,
+        "offTopic": 61,
+        "offTopicWithRawExactQuote": 0,
+        "pageCalls": 114,
+        "parsed": 114,
+        "positive": 4,
+        "rawQuotes": 4,
+        "sourceSha256": "188c844389cc9cff217e02b19169891f399313d4e9f064781e6789a43b20126d",
+        "visible": 4
+      }
+    ],
+    "pass": false,
+    "sourceGateAndDefaultSelectionUnchanged": true,
+    "workerBlob": "b5754a0b3845d55470aeb55669711338db3a945b"
+  },
+  "scope": "offline source-bound producer excerpt ranking proposal only; raw historical V4 extraction calls projected into exact V5 native fragment numbered/sources statements, not observed native replay or independent accepted evidence",
+  "selection_note": "Exploratory alternatives compared on primary captures; selected simple money-only producer bonus weight 2 after exploration. Earlier heldout corpus has only four exact raw quotes, so recall sample is limited, not an independent validation.",
+  "source_runs": [
+    {
+      "artifact": 17809315724,
+      "run": 51680324762
+    },
+    {
+      "artifact": 17805828659,
+      "run": 51676648454
+    }
+  ],
+  "variants_exploratory": {
+    "exact_named_numeric": {
+      "lost": 2,
+      "primary_visible": 127
+    },
+    "length_penalty": {
+      "lost": 6,
+      "primary_visible": 125
+    },
+    "money_figure_weight_2": {
+      "lost": 0,
+      "primary_visible": 132
+    },
+    "policy_words": {
+      "lost": 4,
+      "primary_visible": 133
+    },
+    "rare": {
+      "lost": 2,
+      "primary_visible": 132
+    },
+    "remove_named_numeric": {
+      "lost": 4,
+      "primary_visible": 125
+    },
+    "specific": {
+      "lost": 1,
+      "primary_visible": 132
+    },
+    "specific_plus_original": {
+      "lost": 12,
+      "primary_visible": 119
+    }
+  }
+}

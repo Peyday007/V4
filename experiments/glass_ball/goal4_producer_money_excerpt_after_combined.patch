@@ -1,0 +1,31 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1371,7 +1371,7 @@
+  * page's own text, cited by number and copied by Brain: what a claim must
+  * prove does not change. Pure.
+  */
+-export function pageSentences(text: string, focus: string, budget = SOURCE_CHARS, max = 90): string[] {
++export function pageSentences(text: string, focus: string, budget = SOURCE_CHARS, max = 90, moneyFigureWeight = 1): string[] {
+   const all = sentencesOf(text, 100_000);
+   const size = (list: string[]): number => list.reduce((n, one) => n + one.length + 1, 0);
+   if (all.length <= max && size(all) <= budget) return all;
+@@ -1390,7 +1390,7 @@
+       if (repeat) return { one, index, hits: 0, figure: false, keep: false };
+       const words = one.toLowerCase().match(/[a-z][a-z0-9-]{3,}/g) ?? [];
+       const namedHit = [...named].some((n) => one.includes(n)) ? 2 : 0;
+-      const moneyHit = asksMoney && /(?:[$€£¢]\s?\d|\d\s?(?:%|¢|percent\b))/.test(one) ? 1 : 0;
++      const moneyHit = asksMoney && /(?:[$€£¢]\s?\d|\d\s?(?:%|¢|percent\b))/.test(one) ? moneyFigureWeight : 0;
+       const hits = new Set(words.map(stem).filter((w) => terms.has(w))).size + namedHit + moneyHit;
+       const figure = /\d/.test(one);
+       return { one, index, hits, figure, keep: figure || one.split(' ').length >= 6 };
+@@ -2341,7 +2341,9 @@
+   //    every excerpt is verbatim by construction: the model never retypes a quote.
+   const claimSchema = schemaForModel('brain_submit_claims', 'claims');
+   const focus = [question, ...lanes.map((l) => l.description), JSON.stringify(brief.scope)].join(' ');
+-  const numbered = readable.map((one) => ({ url: one.url, sentences: pageSentences(one.text, focus) }));
++  // Keep requested literal money/rate figures competitive with topical prose
++  // in the producer only; independent verifier selection stays unchanged.
++  const numbered = readable.map((one) => ({ url: one.url, sentences: pageSentences(one.text, focus, SOURCE_CHARS, 90, 2) }));
+   const sources = renderNumberedSources(readable, numbered);
+   const prompt =
+     `Research brief:\n${JSON.stringify(brief, null, 1)}\n\nSources Brain fetched, split into numbered sentences:\n\n${sources}\n\n` +
