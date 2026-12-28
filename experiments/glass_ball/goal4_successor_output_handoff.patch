@@ -1,0 +1,192 @@
+--- a/server/services/freeLane/stageCapacity.ts
++++ b/server/services/freeLane/stageCapacity.ts
+@@ -226,8 +226,35 @@
+   notRunning: boolean;
+ }
+ 
++/** A distinct standing extraction failure, not provider downtime or market rejection. */
++export interface StandingOutputLimit {
++  route: string;
++  workItemId: string;
++  /** Present for recurrence across separate item identities of one exact fragment. */
++  fragmentId?: string;
++  orchestrationId?: string;
++  workItemIds?: string[];
++  generations: number;
++  emptyLengthCalls: number;
++  requestedTokens: number;
++  completionTokens: number;
++  latestAt: string;
++}
++interface StandingOutputRow {
++  at: string;
++  work_item_id: string | null;
++  fragment_id?: string | null;
++  orchestration_id?: string | null;
++  outcome: string | null;
++  reason: string | null;
++  measures: string | null;
++}
++
+ export interface ThroughputDiagnosis {
+   routes: RouteDiagnosis[];
++  /** Recent repeated, exact typed extraction truncations; absent on old readings. */
++  standingOutputLimits?: StandingOutputLimit[];
++  standingOutputLimitScanTruncated?: boolean;
+   gpu: GpuPodReading;
+   /** The failing route with the most failures that has not answered since: what to restore first. */
+   primary: { route: string; cause: RouteFailureCause; failures: number; evidence: string } | null;
+@@ -975,6 +1002,102 @@
+   return route.recentSubmitted * 5 < route.recentSubmitted + route.recentFailures;
+ }
+ 
++/**
++ * Distinguish a repeated empty length-limited standing extraction from ordinary
++ * unavailable transport. Match exact item, selected route, distinct lease
++ * generations, two ordered extraction calls and the adapter's numeric budget.
++ * A completed submission on the same item/route and newer generation supersedes
++ * those failures; an unrelated success cannot establish extraction recovery.
++ * A recreated item can also repeat the same symptom for one exact durable
++ * orchestration/fragment. Use a bounded three-hour historical lookback only
++ * when a matching failure is still recent (the existing 30-minute window).
++ * Two different item IDs are required for this additional diagnosis. Generation
++ * numbers are item-local: never compare generation numbers across items.
++ * This does not assert the provider's physical cap or anything about the market.
++ */
++export function standingOutputLimits(rows: readonly StandingOutputRow[], now: number): StandingOutputLimit[] {
++  type Mark = { item: string; generation: number; at: string; time: number; requested: number; completion: number; recovered: boolean };
++  type Group = { route: string; fragment?: string; orchestration?: string; marks: Map<string, Mark>; conflicts: Set<string> };
++  const groups = new Map<string, Group>();
++  const historyMs = 3 * 60 * 60 * 1000;
++  for (const row of rows) {
++    const time = Date.parse(row.at);
++    if (!Number.isFinite(time) || time < now - historyMs || time > now || !row.work_item_id || !row.measures) continue;
++    const route = routeOfReason(row.reason);
++    if (!route) continue;
++    try {
++      const value = JSON.parse(row.measures);
++      const producer = value?.standingProducerRoute;
++      const trace = value?.standingCompletion;
++      const generation = producer?.leaseGeneration;
++      if (producer?.selected !== route || !Number.isSafeInteger(generation) || generation < 1 ||
++          !Array.isArray(trace?.calls) || trace.total !== trace.calls.length || trace.total > 12) continue;
++      const calls = trace.calls.filter((call: any) => call?.phase === 'standing claims extraction');
++      const integer = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
++      const recovered = row.outcome === 'SUBMITTED' && calls.some((call: any) => call.result === 'nonempty' &&
++        call.metadata?.finishReason === 'stop' && integer(call.metadata.completionTokens));
++      const failed = (row.outcome === 'RELEASED_TRANSIENT' || row.outcome === 'FAILED_RETRYABLE') &&
++        /^model \S+: no JSON in a 0-character reply: empty$/.test(row.reason ?? '') &&
++        calls.length === 2 && calls.every((call: any, i: number) => call.askAttempt === i + 1 &&
++          integer(call.itemCallOrdinal) && call.result === 'empty' && call.metadata?.finishReason === 'length' &&
++          integer(call.metadata.maxTokens) && integer(call.metadata.completionTokens) &&
++          call.metadata.completionTokens < call.metadata.maxTokens) &&
++        calls[0].itemCallOrdinal < calls[1].itemCallOrdinal &&
++        calls[0].metadata.maxTokens === calls[1].metadata.maxTokens &&
++        calls[0].metadata.completionTokens === calls[1].metadata.completionTokens;
++      if (!recovered && !failed) continue;
++      const requested = failed ? calls[0].metadata.maxTokens : 0;
++      const completion = failed ? calls[0].metadata.completionTokens : 0;
++      const item = row.work_item_id;
++      const mark = { item, generation, at: row.at, time, requested, completion, recovered };
++      const add = (key: string, fragment?: string, orchestration?: string): void => {
++        const group = groups.get(key) ?? { route, fragment, orchestration, marks: new Map<string, Mark>(), conflicts: new Set<string>() };
++        const markKey = JSON.stringify([item, generation]);
++        const old = group.marks.get(markKey);
++        // One item generation counts once; a conflicting receipt cannot prove recovery.
++        if (!old) group.marks.set(markKey, mark);
++        else if (old.recovered !== recovered || old.requested !== requested || old.completion !== completion || old.time !== time) {
++          group.conflicts.add(markKey);
++        }
++        groups.set(key, group);
++      };
++      if (time >= now - ROUTE_RECENT_MS) add(JSON.stringify(['item', route, item]));
++      if (row.fragment_id && row.orchestration_id) {
++        add(JSON.stringify(['fragment', route, row.orchestration_id, row.fragment_id]), row.fragment_id, row.orchestration_id);
++      }
++    } catch {
++      // Missing/malformed optional metering is not affirmative failure evidence.
++    }
++  }
++  const limited: StandingOutputLimit[] = [];
++  for (const group of groups.values()) {
++    const marks = [...group.marks.entries()].filter(([key]) => !group.conflicts.has(key)).map(([, mark]) => mark);
++    // A delayed submission from an older generation cannot clear recurrence
++    // in another item merely because its event was recorded later.
++    const recoveries = marks.filter(mark => mark.recovered && !marks.some(other =>
++      other.item === mark.item && other.generation > mark.generation && other.time <= mark.time));
++    const failed = marks.filter(mark => !mark.recovered && !recoveries.some(other =>
++      (other.item === mark.item ? other.generation > mark.generation && other.time >= mark.time : other.time > mark.time)));
++    const byBudget = new Map<string, Mark[]>();
++    for (const mark of failed) {
++      const key = JSON.stringify([mark.requested, mark.completion]);
++      byBudget.set(key, [...(byBudget.get(key) ?? []), mark]);
++    }
++    for (const repeated of byBudget.values()) {
++      if (repeated.length < 2) continue;
++      repeated.sort((a, b) => a.time - b.time || a.generation - b.generation || a.item.localeCompare(b.item));
++      const latest = repeated[repeated.length - 1]!;
++      const workItemIds = [...new Set(repeated.map(one => one.item))];
++      if (latest.time < now - ROUTE_RECENT_MS || (group.fragment && workItemIds.length < 2)) continue;
++      limited.push({ route: group.route, workItemId: latest.item, generations: repeated.length,
++        ...(group.fragment ? { fragmentId: group.fragment, orchestrationId: group.orchestration, workItemIds } : {}),
++        emptyLengthCalls: repeated.length * 2, requestedTokens: latest.requested,
++        completionTokens: latest.completion, latestAt: latest.at });
++    }
++  }
++  return limited.sort((a, b) => b.latestAt.localeCompare(a.latestAt) || a.route.localeCompare(b.route) || a.workItemId.localeCompare(b.workItemId));
++}
++
+ export async function diagnoseThroughput(since: string, now: number | null = null): Promise<ThroughputDiagnosis> {
+   /*
+    * The recent window ends at `now` (the reading's own time); a caller without
+@@ -995,6 +1118,19 @@
+       GROUP BY outcome, reason`,
+     [recentSince, since],
+   );
++  // Existing item metering already carries this evidence. Limit the diagnostic
++  // read to recent standing fragments; never infer recovery from omitted rows.
++  const outputRows = await getDb().all<StandingOutputRow>(
++    `SELECT e.at, e.work_item_id, e.outcome, e.reason, e.measures,
++            CASE WHEN e.orchestration_id IS NULL OR e.orchestration_id = w.orchestration_id THEN w.fragment_id END AS fragment_id,
++            CASE WHEN e.orchestration_id IS NULL OR e.orchestration_id = w.orchestration_id THEN w.orchestration_id END AS orchestration_id
++       FROM bin_events e LEFT JOIN work_items w ON w.id = e.work_item_id AND w.work_type = 'RESEARCH_FRAGMENT'
++      WHERE e.event_type = 'FREE_LANE_ITEM' AND e.workload_class = 'RESEARCH_FRAGMENT'
++        AND e.at >= ? AND e.at <= ? AND e.measures LIKE '%"standingCompletion"%'
++      ORDER BY e.at DESC, e.id DESC LIMIT 5001`,
++    [since > new Date(anchor - 3 * 60 * 60 * 1000).toISOString() ? since : new Date(anchor - 3 * 60 * 60 * 1000).toISOString(), new Date(anchor).toISOString()],
++  );
++  const outputLimits = standingOutputLimits(outputRows.slice(0, 5000), anchor);
+   const podRows = await readPodRows(since);
+   const gpu = gpuPodReading(podRows);
+   const byRoute = new Map<string, RouteDiagnosis>();
+@@ -1044,6 +1180,8 @@
+   return {
+     routes,
+     gpu,
++    standingOutputLimits: outputLimits,
++    standingOutputLimitScanTruncated: outputRows.length > 5000,
+     primary: open && open.cause ? { route: open.route, cause: open.cause, failures: open.providerFailures, evidence: open.evidence } : null,
+     restored: routes.filter((r) => r.restored).map((r) => ({ route: r.route, cause: r.cause, at: r.lastSubmittedAt! })),
+   };
+@@ -1242,6 +1380,10 @@
+   if (!report) return lines;
+   const { primary, restored, gpu } = report.diagnosis;
+   if (primary) lines.push(`  failing route   ${primary.route}: ${primary.cause}, ${primary.failures} failure(s) — ${primary.evidence}`);
++  for (const limit of report.diagnosis.standingOutputLimits ?? []) lines.push(
++    `  extraction limit ${limit.route} ${limit.fragmentId ? `${limit.orchestrationId}/${limit.fragmentId} (${limit.workItemIds?.length} work items)` : limit.workItemId}: ${limit.generations} item generations / ${limit.emptyLengthCalls} empty length completions (${limit.completionTokens} reported vs ${limit.requestedTokens} fitted); repair extraction before growth, not a market rejection`,
++  );
++  if (report.diagnosis.standingOutputLimitScanTruncated) lines.push('  extraction limit recent metering scan truncated; no complete recovery claim');
+   for (const r of restored) lines.push(`  restored route  ${r.route} (${r.cause ?? 'unclassified'}) at ${r.at}`);
+   if (gpu.notRunning) lines.push(`  gpu pod         not running in any supervisor sample ${JSON.stringify(gpu.samples)}`);
+   if (recorded.queueAdvance) {
+@@ -1357,6 +1499,10 @@
+   if (failing && failing.route === input.model && !input.answering) {
+     return hold(`restore model route ${failing.route} first (${failing.cause}, ${failing.failures} failure(s))`);
+   }
++  const limited = report.diagnosis.standingOutputLimits?.find(one => one.route === input.model);
++  if (limited) {
++    return hold(`repair repeated standing extraction output-limit on ${limited.route} first (${limited.generations} item generations${limited.workItemIds ? ` across ${limited.workItemIds.length} items` : ''}; ${limited.completionTokens} reported vs ${limited.requestedTokens} fitted tokens); an unrelated submission does not prove recovery`);
++  }
+   const constrained = report.constrained;
+   const laneIds = LANE_STAGES().map((s) => s.id);
+   if (!constrained.stage) return hold('no measured stage has work waiting');

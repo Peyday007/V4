@@ -1,0 +1,671 @@
+{
+  "schema": "goal4.successor-output-recurrence.v1",
+  "exactBaseV4": "979c0ec8980297af13b845d3965152c4e4698445",
+  "exactCanonicalV5": "4f729f43a5d782dadc28201a36b212eebda8e16e",
+  "observedServingV5": "a7f75910f559d8b4da807c260b5612a93263a75b",
+  "baseStageCapacityBlob": "c0f5e4891567f55a0cb2693b6259e4348f2f7f8d",
+  "priorHandoffStageCapacityBlob": "6bfa025bdddafcbb7c6587d82c72e8ce02f1abec",
+  "proposedStageCapacityBlob": "704434af21166a7a18695c8073a0881e04bd2d62",
+  "sources": [
+    {
+      "run": 52198024565,
+      "job": 161413048763,
+      "decodedLogSHA256": "13c979e008df07f782cc2795b1051f6a05a22976ba631ac9f9b6fff0dac5796f",
+      "source": "Step 10 native bin events; all 11 terminal standing producer/completion pairs"
+    },
+    {
+      "run": 52199206158,
+      "job": 161416839503,
+      "artifact": 18011543735,
+      "artifactDigest": "sha256:a454a24c585e27505fc7548cbcd6801424c8d3536a7013e1f3209a3002b4a3cf",
+      "decodedLogSHA256": "da399f9bdba3c6f0c198d1222cf5637d75fdbd2617773664504b50ebb8f5d77f",
+      "source": "exact fragment membership and sampled queue state"
+    }
+  ],
+  "observations": {
+    "sha256": "f53a5fd9cbee66c89699713ec21a9a3cc128a4163b1904327942d4cff55d24db",
+    "mapping": "All 11 terminal event headers, producer & completion traces from job 161413048763 joined by exact work-item IDs to fragment/orchestration membership in closeout job 161416839503. No full prompts, provider request counts, paid tokens or independent qualification inferred."
+  },
+  "outcome": {
+    "roundOpenAt": "2026-12-27T18:38:15.492Z",
+    "observedAt": "2026-12-28T01:02:31.759Z",
+    "elapsedSeconds": 23056.267,
+    "timeBeyond4hSeconds": 8656.267,
+    "availableAt": "2026-12-28T00:56:11.106Z",
+    "availableToSampleSeconds": 380.653,
+    "queueState": "QUEUED",
+    "item": "wki_16e33f40d02744b3be03",
+    "generation": 5,
+    "storedClaims": 0,
+    "acceptedClaims": 0,
+    "audits": 0,
+    "citableClaims": 0,
+    "qualification": "NOT_PROVEN"
+  },
+  "regression": {
+    "canonical": {
+      "exit": 1,
+      "output": {
+        "sourceGitBlob": "c0f5e4891567f55a0cb2693b6259e4348f2f7f8d",
+        "actual": {
+          "events": 11,
+          "distinctWorkItems": 3,
+          "logicalCalls": 30,
+          "emptyLengthCalls": 16,
+          "reportedEmptyCompletionTokens": 65536,
+          "thrownCalls": 6,
+          "observed429Extraction": 3
+        },
+        "candidate": [],
+        "tests": {
+          "actualSuccessor": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "actualOtherRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "stableCapacity": {
+            "target": 2,
+            "held": false,
+            "reason": null
+          },
+          "actualOnly429": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "actualDuplicate": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "aged": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedBudget": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "invalidTrace": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "laterSameScopeSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "sameItemLowerGeneration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherFragmentSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherOrchestrationSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "olderSuccessBetweenFailures": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "contradictedRecovery": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "outOfWindowHistory": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "unexpectedSameGenerationAcrossItems": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          }
+        },
+        "sql": {
+          "actual": [],
+          "ordinaryPrimary": null,
+          "ordinaryRoutes": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "submitted": 0,
+              "providerFailures": 3,
+              "cause": "provider availability",
+              "causeCounts": {
+                "provider availability": 3
+              },
+              "lastFailureAt": "2026-12-28T00:23:30.987Z",
+              "lastSubmittedAt": null,
+              "recentFailures": 0,
+              "recentSubmitted": 0,
+              "restored": false,
+              "evidence": "provider availability ×3"
+            }
+          ],
+          "mismatchedFragment": [],
+          "mismatchedEventOrchestration": [],
+          "shortWindow": [],
+          "wrongWorkType": [],
+          "earlier": [],
+          "expired": [],
+          "boundedQueries": 0
+        }
+      },
+      "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at main (/workspace/scratch/a7b973be068c/g4-successor-replay-owned/goal4_successor_output_replay.cjs:87:12) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    "priorHandoff": {
+      "exit": 1,
+      "output": {
+        "sourceGitBlob": "6bfa025bdddafcbb7c6587d82c72e8ce02f1abec",
+        "actual": {
+          "events": 11,
+          "distinctWorkItems": 3,
+          "logicalCalls": 30,
+          "emptyLengthCalls": 16,
+          "reportedEmptyCompletionTokens": 65536,
+          "thrownCalls": 6,
+          "observed429Extraction": 3
+        },
+        "candidate": [],
+        "tests": {
+          "actualSuccessor": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "actualOtherRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "stableCapacity": {
+            "target": 2,
+            "held": false,
+            "reason": null
+          },
+          "actualOnly429": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "actualDuplicate": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "aged": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedBudget": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "invalidTrace": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "laterSameScopeSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "sameItemLowerGeneration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherFragmentSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherOrchestrationSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "olderSuccessBetweenFailures": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "contradictedRecovery": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "outOfWindowHistory": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "unexpectedSameGenerationAcrossItems": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          }
+        },
+        "sql": {
+          "actual": [],
+          "ordinaryPrimary": null,
+          "ordinaryRoutes": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "submitted": 0,
+              "providerFailures": 3,
+              "cause": "provider availability",
+              "causeCounts": {
+                "provider availability": 3
+              },
+              "lastFailureAt": "2026-12-28T00:23:30.987Z",
+              "lastSubmittedAt": null,
+              "recentFailures": 0,
+              "recentSubmitted": 0,
+              "restored": false,
+              "evidence": "provider availability ×3"
+            }
+          ],
+          "mismatchedFragment": [],
+          "mismatchedEventOrchestration": [],
+          "shortWindow": [],
+          "wrongWorkType": [],
+          "earlier": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "workItemId": "wki_aae00287733d47d4be25",
+              "generations": 3,
+              "emptyLengthCalls": 6,
+              "requestedTokens": 8000,
+              "completionTokens": 4096,
+              "latestAt": "2026-12-27T19:59:35.807Z"
+            }
+          ],
+          "expired": [],
+          "boundedQueries": 7
+        }
+      },
+      "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at main (/workspace/scratch/a7b973be068c/g4-successor-replay-owned/goal4_successor_output_replay.cjs:87:12) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    "proposed": {
+      "exit": 0,
+      "output": {
+        "sourceGitBlob": "704434af21166a7a18695c8073a0881e04bd2d62",
+        "actual": {
+          "events": 11,
+          "distinctWorkItems": 3,
+          "logicalCalls": 30,
+          "emptyLengthCalls": 16,
+          "reportedEmptyCompletionTokens": 65536,
+          "thrownCalls": 6,
+          "observed429Extraction": 3
+        },
+        "candidate": [
+          {
+            "route": "groq/openai/gpt-oss-120b",
+            "workItemId": "wki_16e33f40d02744b3be03",
+            "generations": 2,
+            "fragmentId": "frg_a67cbf371c4f4430b3af",
+            "orchestrationId": "orc_d4fae6294c9249f69f8a",
+            "workItemIds": [
+              "wki_18ed0aa96048406d8388",
+              "wki_16e33f40d02744b3be03"
+            ],
+            "emptyLengthCalls": 4,
+            "requestedTokens": 8000,
+            "completionTokens": 4096,
+            "latestAt": "2026-12-28T00:46:02.430Z"
+          }
+        ],
+        "tests": {
+          "actualSuccessor": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "actualOtherRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "stableCapacity": {
+            "target": 2,
+            "held": false,
+            "reason": null
+          },
+          "actualOnly429": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "actualDuplicate": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "aged": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missingOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentFragment": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "differentOrchestration": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedBudget": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "changedRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "invalidTrace": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "laterSameScopeSuccess": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "sameItemLowerGeneration": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "otherFragmentSuccess": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "otherOrchestrationSuccess": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "olderSuccessBetweenFailures": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "contradictedRecovery": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "outOfWindowHistory": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "unexpectedSameGenerationAcrossItems": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (2 item generations across 2 items; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          }
+        },
+        "sql": {
+          "actual": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "workItemId": "wki_16e33f40d02744b3be03",
+              "generations": 2,
+              "fragmentId": "frg_a67cbf371c4f4430b3af",
+              "orchestrationId": "orc_d4fae6294c9249f69f8a",
+              "workItemIds": [
+                "wki_18ed0aa96048406d8388",
+                "wki_16e33f40d02744b3be03"
+              ],
+              "emptyLengthCalls": 4,
+              "requestedTokens": 8000,
+              "completionTokens": 4096,
+              "latestAt": "2026-12-28T00:46:02.430Z"
+            }
+          ],
+          "ordinaryPrimary": null,
+          "ordinaryRoutes": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "submitted": 0,
+              "providerFailures": 3,
+              "cause": "provider availability",
+              "causeCounts": {
+                "provider availability": 3
+              },
+              "lastFailureAt": "2026-12-28T00:23:30.987Z",
+              "lastSubmittedAt": null,
+              "recentFailures": 0,
+              "recentSubmitted": 0,
+              "restored": false,
+              "evidence": "provider availability ×3"
+            }
+          ],
+          "mismatchedFragment": [],
+          "mismatchedEventOrchestration": [],
+          "shortWindow": [],
+          "wrongWorkType": [],
+          "earlier": [
+            {
+              "route": "groq/openai/gpt-oss-120b",
+              "workItemId": "wki_aae00287733d47d4be25",
+              "generations": 3,
+              "emptyLengthCalls": 6,
+              "requestedTokens": 8000,
+              "completionTokens": 4096,
+              "latestAt": "2026-12-27T19:59:35.807Z"
+            }
+          ],
+          "expired": [],
+          "boundedQueries": 7
+        }
+      }
+    },
+    "previousSameItemRegression": {
+      "exit": 0,
+      "output": {
+        "diagnosticAvailable": true,
+        "current": [
+          {
+            "route": "groq/openai/gpt-oss-120b",
+            "workItemId": "wki_aae00287733d47d4be25",
+            "generations": 3,
+            "emptyLengthCalls": 6,
+            "requestedTokens": 8000,
+            "completionTokens": 4096,
+            "latestAt": "2026-12-27T19:59:35.807Z"
+          }
+        ],
+        "observedLate": [],
+        "decisions": {
+          "realEarlier": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 item generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "realLatest": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherRoute": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "stable": {
+            "target": 2,
+            "held": false,
+            "reason": null
+          },
+          "single": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "duplicate": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "missing": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "mismatch": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "nonempty": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "phase": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "badOrdinal": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "different": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "sameRecovered": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "otherRecovered": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 item generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "conflictingRecovery": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: repair repeated standing extraction output-limit on groq/openai/gpt-oss-120b first (3 item generations; 4096 reported vs 8000 fitted tokens); an unrelated submission does not prove recovery"
+          },
+          "changedBudget": {
+            "target": 3,
+            "held": false,
+            "reason": "constrained at model-interpretation; measured gain 1 accepted facts/h for $0/h"
+          },
+          "stale": {
+            "target": 2,
+            "held": true,
+            "reason": "growth past proven capacity (2) held: the latest stage-capacity reading is 0 min old"
+          }
+        }
+      }
+    },
+    "applyCheck": "full replacement patch canonical and incremental patch previous applied and reverse-checked, each exact proposed blob",
+    "typescriptTranspileDiagnostics": 0
+  },
+  "files": {
+    "fullPatch": "3f0564fa7bc7ca40b7fc2273e66eff235a8a4694fc0ca918ecfaf91b7991502e",
+    "incrementalPatch": "b84e687f995b795879973c2639ce57443128492b14154e635aef77cf801fa0b6",
+    "runner": "b49afd436020d083aea078104f0d3252d3b067edde07222f3e5bdd22da3b3f6f",
+    "canonicalRed": "54a9b194bb0046cfab50a83effc83f1c36cbf10c45252054ebec0871c98d124d",
+    "priorRed": "5262c8eee68153809fe90cc5717bccec14f013e0845aa2d02d344e538be9830b",
+    "green": "c96825a4df29848bacfddcc0b394b308bb1d7ff8a1b6ea4b8fc508835ae47356",
+    "previousGreen": "31c006585ac347c32b08c4485b2edbc9597d1c43285defc0dab55d9ecae8c06c"
+  },
+  "scope": "Growth admission only; stable/shrink and unaffected routes preserved. Exact fragment/orchestration and route required for cross-item recurrence. Three-hour bounded lookback with latest still in existing 30-minute window. SQL projection in SQLite and actual selected AST, controlled positive stage-gain inputs; not production database, not actual scale-up or avoided cost. Same-item and cross-item diagnoses can overlap; do not add their counts. No model rerun or new spend. Independent review and full repository typecheck/PG test pending."
+}

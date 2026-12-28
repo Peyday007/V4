@@ -1,0 +1,101 @@
+[
+  {
+    "at": "2026-12-27T19:38:19.772Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":1},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5663,\"finishReason\":\"stop\",\"completionTokens\":213}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T19:47:06.198Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":1296}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T19:59:35.807Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":3},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":218}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T20:23:07.511Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":4},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":218}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T20:35:43.078Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":5},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5648,\"finishReason\":\"stop\",\"completionTokens\":215}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T21:16:14.904Z",
+    "work_item_id": "wki_aae00287733d47d4be25",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":7},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5645,\"finishReason\":\"stop\",\"completionTokens\":211}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T22:36:11.365Z",
+    "work_item_id": "wki_18ed0aa96048406d8388",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5656,\"finishReason\":\"stop\",\"completionTokens\":2741}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T22:44:54.396Z",
+    "work_item_id": "wki_18ed0aa96048406d8388",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 68ms) (standing claims extraction)",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":3},\"standingCompletion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":1},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":2}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-27T23:03:25.560Z",
+    "work_item_id": "wki_18ed0aa96048406d8388",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 205ms) (standing claims extraction)",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":4},\"standingCompletion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":1},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":2}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-28T00:23:30.987Z",
+    "work_item_id": "wki_16e33f40d02744b3be03",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 81ms) (standing claims extraction)",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2},\"standingCompletion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":1},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":2}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  },
+  {
+    "at": "2026-12-28T00:46:02.430Z",
+    "work_item_id": "wki_16e33f40d02744b3be03",
+    "outcome": "RELEASED_TRANSIENT",
+    "reason": "model groq/openai/gpt-oss-120b: no JSON in a 0-character reply: empty",
+    "measures": "{\"standingProducerRoute\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":4},\"standingCompletion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5693,\"finishReason\":\"stop\",\"completionTokens\":206}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096}}]}}",
+    "orchestration_id": "orc_d4fae6294c9249f69f8a",
+    "fragment_id": "frg_a67cbf371c4f4430b3af"
+  }
+]

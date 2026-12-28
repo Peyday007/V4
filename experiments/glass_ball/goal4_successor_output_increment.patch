@@ -1,0 +1,149 @@
+--- a/server/services/freeLane/stageCapacity.ts
++++ b/server/services/freeLane/stageCapacity.ts
+@@ -230,6 +230,10 @@
+ export interface StandingOutputLimit {
+   route: string;
+   workItemId: string;
++  /** Present for recurrence across separate item identities of one exact fragment. */
++  fragmentId?: string;
++  orchestrationId?: string;
++  workItemIds?: string[];
+   generations: number;
+   emptyLengthCalls: number;
+   requestedTokens: number;
+@@ -239,6 +243,8 @@
+ interface StandingOutputRow {
+   at: string;
+   work_item_id: string | null;
++  fragment_id?: string | null;
++  orchestration_id?: string | null;
+   outcome: string | null;
+   reason: string | null;
+   measures: string | null;
+@@ -1002,14 +1008,21 @@
+  * generations, two ordered extraction calls and the adapter's numeric budget.
+  * A completed submission on the same item/route and newer generation supersedes
+  * those failures; an unrelated success cannot establish extraction recovery.
++ * A recreated item can also repeat the same symptom for one exact durable
++ * orchestration/fragment. Use a bounded three-hour historical lookback only
++ * when a matching failure is still recent (the existing 30-minute window).
++ * Two different item IDs are required for this additional diagnosis. Generation
++ * numbers are item-local: never compare generation numbers across items.
+  * This does not assert the provider's physical cap or anything about the market.
+  */
+ export function standingOutputLimits(rows: readonly StandingOutputRow[], now: number): StandingOutputLimit[] {
+-  type Mark = { generation: number; at: string; time: number; requested: number; completion: number; recovered: boolean };
+-  const groups = new Map<string, { route: string; item: string; marks: Map<number, Mark>; conflicts: Set<number> }>();
++  type Mark = { item: string; generation: number; at: string; time: number; requested: number; completion: number; recovered: boolean };
++  type Group = { route: string; fragment?: string; orchestration?: string; marks: Map<string, Mark>; conflicts: Set<string> };
++  const groups = new Map<string, Group>();
++  const historyMs = 3 * 60 * 60 * 1000;
+   for (const row of rows) {
+     const time = Date.parse(row.at);
+-    if (!Number.isFinite(time) || time < now - ROUTE_RECENT_MS || time > now || !row.work_item_id || !row.measures) continue;
++    if (!Number.isFinite(time) || time < now - historyMs || time > now || !row.work_item_id || !row.measures) continue;
+     const route = routeOfReason(row.reason);
+     if (!route) continue;
+     try {
+@@ -1035,25 +1048,36 @@
+       if (!recovered && !failed) continue;
+       const requested = failed ? calls[0].metadata.maxTokens : 0;
+       const completion = failed ? calls[0].metadata.completionTokens : 0;
+-      const key = JSON.stringify([route, row.work_item_id]);
+-      const group = groups.get(key) ?? { route, item: row.work_item_id, marks: new Map<number, Mark>(), conflicts: new Set<number>() };
+-      const old = group.marks.get(generation);
+-      // One generation counts once, and an inconsistent duplicate cannot prove a second attempt.
+-      if (!old) group.marks.set(generation, { generation, at: row.at, time, requested, completion, recovered });
+-      else if (old.recovered !== recovered || old.requested !== requested || old.completion !== completion || old.time !== time) {
+-        group.conflicts.add(generation);
++      const item = row.work_item_id;
++      const mark = { item, generation, at: row.at, time, requested, completion, recovered };
++      const add = (key: string, fragment?: string, orchestration?: string): void => {
++        const group = groups.get(key) ?? { route, fragment, orchestration, marks: new Map<string, Mark>(), conflicts: new Set<string>() };
++        const markKey = JSON.stringify([item, generation]);
++        const old = group.marks.get(markKey);
++        // One item generation counts once; a conflicting receipt cannot prove recovery.
++        if (!old) group.marks.set(markKey, mark);
++        else if (old.recovered !== recovered || old.requested !== requested || old.completion !== completion || old.time !== time) {
++          group.conflicts.add(markKey);
++        }
++        groups.set(key, group);
++      };
++      if (time >= now - ROUTE_RECENT_MS) add(JSON.stringify(['item', route, item]));
++      if (row.fragment_id && row.orchestration_id) {
++        add(JSON.stringify(['fragment', route, row.orchestration_id, row.fragment_id]), row.fragment_id, row.orchestration_id);
+       }
+-      groups.set(key, group);
+     } catch {
+       // Missing/malformed optional metering is not affirmative failure evidence.
+     }
+   }
+   const limited: StandingOutputLimit[] = [];
+   for (const group of groups.values()) {
+-    const marks = [...group.marks.values()].filter(mark => !group.conflicts.has(mark.generation));
+-    const failed = marks.filter(mark => !mark.recovered && !marks.some(other => other.recovered &&
+-      other.generation > mark.generation && other.time >= mark.time));
+-    // Require repeated identical budget observations; changing budgets need separate diagnosis.
++    const marks = [...group.marks.entries()].filter(([key]) => !group.conflicts.has(key)).map(([, mark]) => mark);
++    // A delayed submission from an older generation cannot clear recurrence
++    // in another item merely because its event was recorded later.
++    const recoveries = marks.filter(mark => mark.recovered && !marks.some(other =>
++      other.item === mark.item && other.generation > mark.generation && other.time <= mark.time));
++    const failed = marks.filter(mark => !mark.recovered && !recoveries.some(other =>
++      (other.item === mark.item ? other.generation > mark.generation && other.time >= mark.time : other.time > mark.time)));
+     const byBudget = new Map<string, Mark[]>();
+     for (const mark of failed) {
+       const key = JSON.stringify([mark.requested, mark.completion]);
+@@ -1061,9 +1085,12 @@
+     }
+     for (const repeated of byBudget.values()) {
+       if (repeated.length < 2) continue;
+-      repeated.sort((a, b) => a.time - b.time || a.generation - b.generation);
++      repeated.sort((a, b) => a.time - b.time || a.generation - b.generation || a.item.localeCompare(b.item));
+       const latest = repeated[repeated.length - 1]!;
+-      limited.push({ route: group.route, workItemId: group.item, generations: repeated.length,
++      const workItemIds = [...new Set(repeated.map(one => one.item))];
++      if (latest.time < now - ROUTE_RECENT_MS || (group.fragment && workItemIds.length < 2)) continue;
++      limited.push({ route: group.route, workItemId: latest.item, generations: repeated.length,
++        ...(group.fragment ? { fragmentId: group.fragment, orchestrationId: group.orchestration, workItemIds } : {}),
+         emptyLengthCalls: repeated.length * 2, requestedTokens: latest.requested,
+         completionTokens: latest.completion, latestAt: latest.at });
+     }
+@@ -1094,11 +1121,14 @@
+   // Existing item metering already carries this evidence. Limit the diagnostic
+   // read to recent standing fragments; never infer recovery from omitted rows.
+   const outputRows = await getDb().all<StandingOutputRow>(
+-    `SELECT at, work_item_id, outcome, reason, measures FROM bin_events
+-      WHERE event_type = 'FREE_LANE_ITEM' AND workload_class = 'RESEARCH_FRAGMENT'
+-        AND at >= ? AND at <= ? AND measures LIKE '%"standingCompletion"%'
+-      ORDER BY at DESC, id DESC LIMIT 5001`,
+-    [since > recentSince ? since : recentSince, new Date(anchor).toISOString()],
++    `SELECT e.at, e.work_item_id, e.outcome, e.reason, e.measures,
++            CASE WHEN e.orchestration_id IS NULL OR e.orchestration_id = w.orchestration_id THEN w.fragment_id END AS fragment_id,
++            CASE WHEN e.orchestration_id IS NULL OR e.orchestration_id = w.orchestration_id THEN w.orchestration_id END AS orchestration_id
++       FROM bin_events e LEFT JOIN work_items w ON w.id = e.work_item_id AND w.work_type = 'RESEARCH_FRAGMENT'
++      WHERE e.event_type = 'FREE_LANE_ITEM' AND e.workload_class = 'RESEARCH_FRAGMENT'
++        AND e.at >= ? AND e.at <= ? AND e.measures LIKE '%"standingCompletion"%'
++      ORDER BY e.at DESC, e.id DESC LIMIT 5001`,
++    [since > new Date(anchor - 3 * 60 * 60 * 1000).toISOString() ? since : new Date(anchor - 3 * 60 * 60 * 1000).toISOString(), new Date(anchor).toISOString()],
+   );
+   const outputLimits = standingOutputLimits(outputRows.slice(0, 5000), anchor);
+   const podRows = await readPodRows(since);
+@@ -1351,7 +1381,7 @@
+   const { primary, restored, gpu } = report.diagnosis;
+   if (primary) lines.push(`  failing route   ${primary.route}: ${primary.cause}, ${primary.failures} failure(s) — ${primary.evidence}`);
+   for (const limit of report.diagnosis.standingOutputLimits ?? []) lines.push(
+-    `  extraction limit ${limit.route} ${limit.workItemId}: ${limit.generations} generations / ${limit.emptyLengthCalls} empty length completions (${limit.completionTokens} reported vs ${limit.requestedTokens} fitted); repair extraction before growth, not a market rejection`,
++    `  extraction limit ${limit.route} ${limit.fragmentId ? `${limit.orchestrationId}/${limit.fragmentId} (${limit.workItemIds?.length} work items)` : limit.workItemId}: ${limit.generations} item generations / ${limit.emptyLengthCalls} empty length completions (${limit.completionTokens} reported vs ${limit.requestedTokens} fitted); repair extraction before growth, not a market rejection`,
+   );
+   if (report.diagnosis.standingOutputLimitScanTruncated) lines.push('  extraction limit recent metering scan truncated; no complete recovery claim');
+   for (const r of restored) lines.push(`  restored route  ${r.route} (${r.cause ?? 'unclassified'}) at ${r.at}`);
+@@ -1471,7 +1501,7 @@
+   }
+   const limited = report.diagnosis.standingOutputLimits?.find(one => one.route === input.model);
+   if (limited) {
+-    return hold(`repair repeated standing extraction output-limit on ${limited.route} first (${limited.generations} generations; ${limited.completionTokens} reported vs ${limited.requestedTokens} fitted tokens); an unrelated submission does not prove recovery`);
++    return hold(`repair repeated standing extraction output-limit on ${limited.route} first (${limited.generations} item generations${limited.workItemIds ? ` across ${limited.workItemIds.length} items` : ''}; ${limited.completionTokens} reported vs ${limited.requestedTokens} fitted tokens); an unrelated submission does not prove recovery`);
+   }
+   const constrained = report.constrained;
+   const laneIds = LANE_STAGES().map((s) => s.id);
