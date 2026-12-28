@@ -533,6 +533,20 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims,*,transl
     location, price or acquisition/fulfillment terms. The exact admitted
     excerpt is review context, even if a literal number appears in it.
     """
+    # The reference scope is a caller assertion. Even an unbound cited
+    # excerpt can enter the objective-specific review dossier, so compare its
+    # recorded retrieval clock to the explicit objective's date before
+    # preparing the review. This is not the source observation/date of sale.
+    retrieval_errors=[]
+    if objective_scope:
+        for cid in sorted(set(proposal.get('evidence_ids',[]))&set(retained_context)):
+            try:
+                _,retrieved=retained_context_fields(cid,retained_context[cid])
+                if retrieval_calendar_day(retrieved)>date.fromisoformat(objective_scope['as_of']):
+                    retrieval_errors.append(cid+': retained source retrieved after the objective as-of date; revise the reference date or recover a contemporaneous original')
+            except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+                retrieval_errors.append(cid+': retained source retrieval time or exact excerpt invalid for the objective as-of check')
+    if retrieval_errors:return {},retrieval_errors
     if 'local_term_refs' not in binding:return {},[]
     raw=binding['local_term_refs']
     if not isinstance(raw,dict) or set(raw)-set(terms):
@@ -1395,7 +1409,17 @@ _EXCERPT_BOUNDARY=("\nStatus: retained source excerpt; independent provider veri
     "established. Not approved as a numeric planning input.\n\nSource excerpt:\n\n")
 
 
-def retained_context_quote(cid,row):
+def retrieval_calendar_day(value):
+    # Exact offset-bearing recorded clock; no guessed local timezone. The
+    # objective is date-granular: compare the calendar day as recorded, not
+    # an inferred transaction date or an intra-day order of knowledge.
+    if not isinstance(value,str) or re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)',value) is None:
+        raise ValueError('missing exact offset-bearing retrieval timestamp')
+    timestamp=datetime.fromisoformat(value.replace('Z','+00:00'))
+    return timestamp.date()
+
+
+def retained_context_fields(cid,row):
     if not isinstance(row,dict) or set(row)!={'excerpt','admission_manifest'}:raise ValueError('invalid retained context')
     body,manifest=row['excerpt'],row['admission_manifest']
     if not isinstance(body,str) or not isinstance(manifest,dict) or set(manifest)!={
@@ -1414,12 +1438,16 @@ def retained_context_quote(cid,row):
     # question containing the same marker is ambiguous, not numeric proof.
     header,sep,tail=body.partition(_EXCERPT_BOUNDARY)
     if not sep or _EXCERPT_BOUNDARY in tail:raise ValueError('ambiguous excerpt boundary')
-    pattern=r'[^\n]+\nGB2 reference: '+re.escape(cid)+r'\nGB2 cycle: [^\n]+\nResearch question: [\s\S]*?\nEvidence character span: (\d+)–(\d+)'
+    pattern=r'([^\n]+)\nGB2 reference: '+re.escape(cid)+r'\nGB2 cycle: [^\n]+\nResearch question: [\s\S]*?\nEvidence character span: (\d+)–(\d+)'
     match=re.fullmatch(pattern,header[len(prefix):])
     if not match:raise ValueError('excerpt source identity/span mismatch')
     quote=tail[:-1]
-    if not quote or int(match[2])-int(match[1])!=len(quote):raise ValueError('excerpt quote/span mismatch')
-    return quote
+    if not quote or int(match[3])-int(match[2])!=len(quote):raise ValueError('excerpt quote/span mismatch')
+    return quote,match[1]
+
+
+def retained_context_quote(cid,row):
+    return retained_context_fields(cid,row)[0]
 
 
 def review_context_matches(local,retained,refs,proposal,terms,goal,*,translation):
