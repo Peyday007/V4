@@ -1,0 +1,92 @@
+{
+  "schema": "g2-native-committee-objective-memo/v1",
+  "base": "d93c1cbdf0f8649915fb66b6c950153152699046",
+  "actual": {
+    "run": 52290442643,
+    "attempt": 7,
+    "job": 161829271478,
+    "artifact": 18063592860,
+    "artifactZipSha256": "8fe8a908631fa97574b128eddf87449d32416ff1b3b6b89e6fa3d45345cc89d6",
+    "artifactZipRead": false,
+    "terminalJobLogSha256": "019c24f77c3ed5da061bc2105ea6867eb58a7097558c01399f44335dcf2f4eb7",
+    "coverage": {
+      "ok": 30,
+      "failed": 5,
+      "total": 35,
+      "failedIds": [
+        "wst_293f0dd2faa04f738b12",
+        "wst_2e937999ee3e4a83a7bb",
+        "wst_5e3a85b8ae854e2a9cc4",
+        "wst_8a708836d5ab446cb878",
+        "wst_a5329340d2314da7b898"
+      ]
+    },
+    "realGoal": "wst_5e3a85b8ae854e2a9cc4",
+    "reportedGoalTitle": "Collect $10,000 in customer revenue within 30 days",
+    "actualGoalRead": "ERROR timeout 360s",
+    "actualPrivatePathwayRecovered": false,
+    "cheapLaneJob": 161727026711,
+    "cheapLogSha256": "ba2f9d38b8354b8ce118c0385d95ba1575c260fbe89cddbd328ad542ca601a09",
+    "attempt3GoalsTxtSha256": "f80afbf4699f2d5fc1d62ae716d00b3c7123175ef9aad1da2227fee49c6db5de"
+  },
+  "source": {
+    "committeeBefore": "ad967ec399131032dded66d035b332aab4fc90e3",
+    "committeeAfter": "eb683b9dc501e27aa0e21c7b60c9ba8f171fdc23",
+    "planBefore": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+    "planAfter": "43fc02c1fec84766209acd602b501c5119751082",
+    "testBefore": "09fced8cc007e5faa9b7af72e7c47b28a3ebcbe0",
+    "testAfter": "d7ce9de1e95b23fe2cc44f7cbeb82dac024407ee",
+    "leafs": [
+      "server/services/cash/towardTarget.ts",
+      "server/services/goals/reconstruction.ts",
+      "server/domain/paymentNature.ts",
+      "server/domain/industry.ts",
+      "server/domain/types.ts",
+      "server/domain/construction.ts",
+      "server/domain/jurisdiction.ts"
+    ]
+  },
+  "controlled": {
+    "objectiveCents": 1000000,
+    "gross": 12000,
+    "net": 9600,
+    "oldBothQuantCritical": true,
+    "newGrossQuantCritical": false,
+    "newNetQuantCritical": true,
+    "oldReconstructionCalls": 1,
+    "newReconstructionCalls": 6,
+    "oldMarkers": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "newMarkers": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      6
+    ],
+    "stillRefuses": [
+      "loss",
+      "late settlement",
+      "capital breach",
+      "nonpurchase"
+    ],
+    "missingMetricConservative": true,
+    "redSha256": "5c421b211af138814b1eec6b7217a72bf92c7b93b625947c548fc899aa6c3f7d",
+    "greenSha256": "70f12bc196893c9a2dd21de8bc874ecd3f028703abb5175690423ed0395d7044",
+    "nativeSyntaxDiagnostics": 0,
+    "patchApplyReverse": true,
+    "compatibleG2_36": true
+  },
+  "limits": "Exact native source extracted, existing controlled role fixture adapted; full committee/payment/industry code with exact leaf constants and reconstruction pure helper, injected evaluator/library/actual reconstruction, no real qualified packet. Does not prove timed-out actual goal had false metric or stale memo; no authentic independent review. Memo identity covers scorer inputs, not all global knowledge or cache state; possible conservative extra recompute when irrelevant fields differ, actual latency unmeasured. Full native tests/review/release pending. No paid/model/market actions."
+}
