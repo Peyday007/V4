@@ -1,0 +1,88 @@
+{
+  "protocol": "goal2_historical_candidate_routing_release_receipt_v1",
+  "prior_goal2_head": "b2912318705ba511455f94116d45d9e7396a7e5a",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "g3_head": "094b7816adf9dd6005759787c7b416e8039bab20",
+  "g4_head": "6e9c9d280ee3697d0e53ade8a7086472348d490a",
+  "v5_production": "bf61000c007447271d79affd186e9d24a64faeaa",
+  "g1_investigation_blob": "feea29fa9504e6998e8e78430554617ad76832f7",
+  "causal_defect": "The actual current G2 explicit historical-binding hold labelled the latest dossier current and offered the same generic await/refer instruction, losing G1's documented compatibility/version and rejection-integrity reopening reason. Real recorded abandonment is not equivalent to an independently verified rejection; a parked retrieval failure is not no market demand.",
+  "actual_native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+  "actual_dossier_count": 110,
+  "actual_replay_counts": {
+    "G1_CURRENT_DOSSIER_UNQUALIFIED": 46,
+    "G1_HISTORICAL_PROFILE_OR_VERSION_RECHECK_REQUIRED": 21,
+    "G1_HISTORICAL_REJECTION_RECHECK_REQUIRED": 28,
+    "G1_RECORDED_ABANDONMENT_NO_KNOWN_REOPEN": 1,
+    "G1_RECORDED_PARKED": 14
+  },
+  "actual_reopen_reasons": {
+    "previous rejection depended on unverified cost or quantity assumptions": 3,
+    "previous rejection used an unverified or mismatched buyer price": 25
+  },
+  "case_receipt_sha256": "42f29451ec11048b08bd0985d6ef951d2506e0c9d002101e6f8f71d82423528c",
+  "actual_replay_limit": "Exact existing G1 helper outcomes on retained historical ledger, using controlled deliberately incomplete explicit dossier addresses, not a historical actual GB1 proposal, qualified packet, new research, or commercial proof. G1 recheck eligibility does not authorize dispatch; no extra reviewer fetch or model call.",
+  "controlled_and_actual_red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 1,
+    "seconds": 2.512,
+    "log_sha256": "069a0b2866d5caffc56c3e40ccc8d635e15618e982ef23d9757d318bcc400045"
+  },
+  "focused_green": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 3.927,
+    "log_sha256": "2552bfd17eb59d7c7c5717a53334de35e7b740bce3d4c9487745b859916bcad7"
+  },
+  "full_green": {
+    "tests": 1061,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "seconds": 112.446,
+    "log_sha256": "5ce101158a070392f958c3e69fc675fe1e94535d254c0a5becb135af7ed7a7ff"
+  },
+  "compile_pass": true,
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "4762c6b320f0ce442783942c2f75ab79274dcc91812f1da398bff4de60bfe7da",
+    "release_paths": 143,
+    "source_data_files": 226
+  },
+  "projection_log_sha256": "03b1b977c9381ec6505503a7ea5ebbb6346c422ae2075a319a522266110d37e2",
+  "runner_sha256": "ad34d8e789255970ff44615c170002fd32e4616738f25a6a666c0a78358cf63a",
+  "actual_latest_closeout": {
+    "run": 52222310813,
+    "job": 161490887809,
+    "artifact": 18020682727,
+    "sha256": "488f1c69bc4566f971dfc1bb8c9b9d43d3ac61296ad69657bd6c237b3d086d35",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "stored": 5,
+    "accepted": 0,
+    "geography_mismatches": 5,
+    "qualification": null
+  },
+  "actual_qualified_candidate": null,
+  "independent_review_verified": false,
+  "execution_authorized": false,
+  "release_authorized": false,
+  "next_action": "G1 owner rechecks named existing rejection/profile cases according to existing priority and current evidence; supervisor owns carrier and settled-recovery receipts, normal independent review of exact G2 143-path proposal. Consume actual same-packet independently accepted commercial evidence and exact owner objective, do protected objective-specific original and whole-plan challenge, not more hypothetical routes or paid calls."
+}

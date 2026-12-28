@@ -1959,6 +1959,41 @@ def current_candidate_hold(binding, state, by_name, ledger_sha256):
                     next_action='Await G1 investigation and current review-ready evidence for this candidate.')
     d=dossiers[-1]
     model=d.get('model') or {}
+    # G1 already distinguishes incompatible/old evidence and invalidated
+    # historic rejections. Preserve its actual recheck reason on this
+    # explicit held address; do not reimplement its qualification, research
+    # priority, or dispatch policy. The historical label remains untouched.
+    import investigation as inv
+    context={'authority':'G1_EXISTING_RECHECK_CONTEXT_ONLY_NOT_QUALIFICATION_OR_DISPATCH',
+             'candidate_qualification_authenticated':False,'execution_authorized':False}
+    try:
+        candidate=book['candidates'][name]
+        compatible=inv.compatible_dossiers(candidate,dossiers)
+        current=inv.current(compatible)
+        reopen=inv.reopen_reason(candidate,compatible,book.get('standing'))
+        latest=compatible[-1] if compatible else None
+        context.update(compatible_dossier_sha256=fingerprint(latest) if latest else None,
+                       current_compatible_dossier_count=len(current),reopen_reason=reopen)
+        if reopen:
+            status='G1_HISTORICAL_REJECTION_RECHECK_REQUIRED'
+            action='Give the exact recorded rejection and existing integrity-recheck reason to G1; do not treat the historical rejection as a current commercial verdict or reopen research yourself. Await a revised review-ready packet.'
+        elif not compatible or not current or latest is not d:
+            status='G1_HISTORICAL_PROFILE_OR_VERSION_RECHECK_REQUIRED'
+            action='Give G1 the incompatible or historical dossier and retained findings; the existing G1 policy must reconcile the applicable transaction profile/version before any construction.'
+        elif latest.get('verdict')=='ABANDONED':
+            status='G1_RECORDED_ABANDONMENT_NO_KNOWN_REOPEN'
+            action='Stop this current proposal path; preserve the recorded rejection. G1 may reopen on new evidence or an integrity correction, not on an assumed margin. No independent market rejection is inferred.'
+        elif latest.get('verdict')=='PARKED':
+            status='G1_RECORDED_PARKED'
+            action='Keep this path parked; give the exact recorded gap to G1 for its bounded decision on new decisive evidence. Do not equate missing source results with lack of demand or repeat the original investigation.'
+        else:
+            status='G1_CURRENT_DOSSIER_UNQUALIFIED'
+            action='Refer the exact current G1 dossier and recorded gaps to its owner; await a newly recomputed review-ready packet. Do not construct from these statements.'
+        context['status']=status
+    except (ValueError,TypeError,KeyError,AttributeError,InvalidOperation,OverflowError,RecursionError,SyntaxError):
+        context.update(status='G1_RECHECK_CONTEXT_UNAVAILABLE',compatible_dossier_sha256=None,
+                       current_compatible_dossier_count=None,reopen_reason=None)
+        action='Hold this path and refer invalid or incomplete recheck context to G1; do not infer current viability or rejection.'
     # Preserve recorded statements verbatim, not inferred or newly vetted
     # numbers. A historical READY label never overrides review_packets().
     return dict(out,status='CURRENT_DOSSIER_NOT_REVIEW_READY',
@@ -1966,7 +2001,7 @@ def current_candidate_hold(binding, state, by_name, ledger_sha256):
                 recorded_verdict=d.get('verdict'),recorded_reason=d.get('reason'),
                 recorded_decisive_gap=model.get('decisive_gap') if isinstance(model,dict) else None,
                 recorded_strongest_objection=model.get('strongest_objection') if isinstance(model,dict) else None,
-                next_action='Refer the exact current G1 dossier and recorded gaps to its owner; await a newly recomputed review-ready packet. Do not construct from these statements.')
+                g1_recheck_context=context,next_action=action)
 
 
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
