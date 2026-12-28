@@ -1,0 +1,201 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index b5754a0..713b21a 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1100,6 +1100,8 @@ export async function ask(
+         } } : {}),
+       });
+     } catch (error) {
++      // A confirmed local lease fence is not a provider refusal or a repairable answer.
++      if (error instanceof LeaseWorkStopped) throw error;
+       observe('thrown');
+       const message = String((error as { message?: unknown } | null | undefined)?.message ?? error);
+       // On the GPU slot the error that reaches here is the fallback's: the GPU's
+@@ -1644,6 +1646,8 @@ interface Ctx {
+ interface HeldLease {
+   ctx: Ctx;
+   touched: boolean;
++  /** Only an authoritative refusal, never a timeout, latches loss for this exact lease. */
++  lost?: boolean;
+   /** `working` → `returning` (the shutdown's release is in flight) → `returned` (it matched). */
+   state: 'working' | 'returning' | 'returned';
+ }
+@@ -1687,8 +1691,8 @@ export function runpodEligibleFreeLaneLeases(): number {
+  * changed nothing (invariant 26 — a submission whose outcome is unknown is
+  * never released as not-done; its lease expires as before). Pure. Exported for tests.
+  */
+-export function releasableAtShutdown(held: { touched: boolean; state: HeldLease['state'] }): boolean {
+-  return held.state === 'working' && !held.touched;
++export function releasableAtShutdown(held: { touched: boolean; state: HeldLease['state']; lost?: boolean }): boolean {
++  return held.state === 'working' && !held.touched && !held.lost;
+ }
+ 
+ /** Release one held lease through the queue's own path, as the worker that holds it. */
+@@ -1868,6 +1872,25 @@ async function askFor(ctx: Ctx, prompt: string, options: AskOptions = {}): Promi
+ /** The queue's words for a lease that is gone: `refuseLease` and the effect fence. */
+ export const LEASE_LOST = /lease is (?:no longer current|not current for that work item)/i;
+ 
++/** Local stop, distinct from any model/provider error. An in-flight request is
++ * left to settle; no next request is started on this known-lost lease. */
++class LeaseWorkStopped extends Error {
++  constructor() {
++    super('This lease is no longer current: confirmed work fence loss.');
++  }
++}
++
++function workFenceRefused(error: unknown): boolean {
++  if (error instanceof LeaseWorkStopped) return true;
++  const category = (error as { category?: unknown } | null)?.category;
++  return typeof category === 'string' ? category === 'FENCE_LOST'
++    : LEASE_LOST.test(String((error as Error)?.message ?? error));
++}
++
++function assertLeaseWork(held: HeldLease | undefined): void {
++  if (held?.lost) throw new LeaseWorkStopped();
++}
++
+ export const BRAIN_NOT_REACHED = /database pool had no free connection|Connection terminated due to connection timeout|too many clients/i;
+ /** Waits between attempts when Brain's database was not reached. Exported for tests. */
+ export const NOT_REACHED_BACKOFF_MS = [1_000, 3_000, 9_000];
+@@ -1906,6 +1929,7 @@ export function thrownReason(error: unknown): string {
+ }
+ 
+ async function call(ctx: Ctx, tool: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
++  assertLeaseWork(ctx.held);
+   const found = findTool(tool);
+   if (!found) throw new Error(`no tool ${tool}`);
+   // A call that can change state is an effect on this lease (`HeldLease.touched`).
+@@ -1920,11 +1944,15 @@ async function call(ctx: Ctx, tool: string, args: Record<string, unknown>): Prom
+   const started = Date.now();
+   if (ctx.usage) ctx.usage.dbCalls += 1;
+   try {
+-    const outcome = await retryNotReached(() => found.run(args, { principal: ctx.principal, requestId: `req_${Math.random().toString(36).slice(2)}` }));
++    const outcome = await retryNotReached(() => {
++      assertLeaseWork(held);
++      return found.run(args, { principal: ctx.principal, requestId: `req_${Math.random().toString(36).slice(2)}` });
++    });
+     return outcome.value;
+   } catch (error) {
+     // A refusal decided before anything committed leaves the lease as untouched as it was.
+     const category = (error as { category?: unknown } | null)?.category;
++    if (held && workFenceRefused(error)) held.lost = true;
+     if (effect && held.state === 'working' && typeof category === 'string' && DEFINITE_REFUSALS.has(category)) held.touched = before;
+     throw markErrorOrigin(error, tool);
+   } finally {
+@@ -1971,6 +1999,7 @@ export async function submitDroppingRefusedClaims(ctx: Ctx, tool: string, args:
+       await call(ctx, tool, { ...current, ...proof(ctx) });
+       return;
+     } catch (error) {
++      if (workFenceRefused(error)) throw error;
+       const message = String((error as Error).message ?? error);
+       const claims = Array.isArray(current['claims']) ? (current['claims'] as unknown[]) : null;
+       const index = /\bclaims\[(\d+)\]/.exec(message);
+@@ -2023,7 +2052,8 @@ async function submitWithRepair(
+     } catch (error) {
+       ctx.why = `${tool} refused: ${String((error as Error).message ?? error).slice(0, 300)}`;
+       // Brain's database, not the answer: nothing for the model to repair.
+-      if (attempt === 1 || BRAIN_UNAVAILABLE.test(ctx.why)) return false;
++      // A fixed quote or a different JSON object cannot repair a lost lease.
++      if (workFenceRefused(error) || attempt === 1 || BRAIN_UNAVAILABLE.test(ctx.why)) return false;
+       answer = await askFor(ctx, repairPrompt(String((error as Error).message ?? error).slice(0, 1500), answer));
+     }
+   }
+@@ -3410,7 +3440,7 @@ export interface TakeInput {
+  * lease to run out under a job still working, which is the loss this exists to
+  * prevent; the next beat, a quarter-lease later, asks again.
+  */
+-export function keepLeaseAlive(renew: () => Promise<unknown>, everyMs: number): () => void {
++export function keepLeaseAlive(renew: () => Promise<unknown>, everyMs: number, onRefused: () => void = () => undefined): () => void {
+   let stopped = false;
+   /*
+    * When the renewal now in flight started, or null. A beat is skipped only while the one before it is still
+@@ -3437,6 +3467,7 @@ export function keepLeaseAlive(renew: () => Promise<unknown>, everyMs: number):
+         // Not current any more (expired, reclaimed or ended): stop asking.
+         stopped = true;
+         clearInterval(timer);
++        onRefused();
+         console.warn('[free-lane] lease heartbeat refused:', message);
+       })
+       .finally(() => {
+@@ -4600,6 +4631,7 @@ async function takeOneWith(
+   const providerIo = systemCommercial ? {
+     completer: (async (_config, model, system, prompt, options) => {
+       await checkSystemGrant();
++      assertLeaseWork(held);
+       if (systemCommercialFreeLaneRoute(config, model) !== model) throw new Error('System commercial discovery requires a free model route.');
+       // ask() already supplies the bounded research-call deadline. Keep the trusted
+       // route/config and no-paid-fallback fence, but do not silently replace that
+@@ -4625,10 +4657,12 @@ async function takeOneWith(
+     }) as Completer,
+     fetchSource: async (url: string) => {
+       await checkSystemGrant();
++      assertLeaseWork(held);
+       return sourceIo.fetchSource(url);
+     },
+     search: async (query: string) => {
+       await checkSystemGrant();
++      assertLeaseWork(held);
+       return sourceIo.search(query);
+     },
+   } : { completer: input.completer, fetchSource: input.fetchSource, search: input.search };
+@@ -4645,9 +4679,9 @@ async function takeOneWith(
+     worker,
+     principal: principalFor(worker, projectIds, session),
+     claimed: one,
+-    completer: io.completer,
+-    fetchSource: io.fetchSource,
+-    search: io.search,
++    completer: async (...args) => { assertLeaseWork(held); return io.completer(...args); },
++    fetchSource: async (url) => { assertLeaseWork(held); return io.fetchSource(url); },
++    search: async (query) => { assertLeaseWork(held); return io.search(query); },
+     config,
+     why: 'the model returned no usable JSON',
+     usage,
+@@ -4669,6 +4703,7 @@ async function takeOneWith(
+   const stopHeartbeat = keepLeaseAlive(
+     () => call(ctx, 'brain_heartbeat_work', { ...proof(ctx), lease_ms: LEASE_MS }),
+     input.heartbeatMs ?? HEARTBEAT_MS,
++    () => { held.lost = true; },
+   );
+   try {
+     ok = await answerItem(ctx);
+@@ -4691,12 +4726,14 @@ async function takeOneWith(
+     itemMeters.close(meterKey);
+     return { claimed: one, ok: false, ms: Date.now() - started };
+   }
+-  if (systemStopped && !held.touched) {
++  const leaseLost = !ok && held.lost === true;
++  if (systemStopped && !held.touched && !leaseLost) {
+     await handBack(held, SYSTEM_COMMERCIAL_WORK_STOPPED);
+     itemMeters.close(meterKey);
+     return { claimed: one, ok: false, ms: Date.now() - started };
+   }
+   ctx.held = undefined;
++  if (leaseLost) ctx.why = 'This lease is no longer current: confirmed work fence loss.';
+   /*
+    * A verification the model answered in words, and answered again in words when
+    * told what was wrong, is that model's answer to this item: asking it again
+@@ -4753,8 +4790,11 @@ async function takeOneWith(
+   // Recorded before the cooldowns are touched: one answer from a route whose recent calls still
+   // mostly failed is its re-probe, and does not reopen it to every cooled item (CAP-16-3).
+   // A check voided because a producer answered it says nothing about the route's health.
+-  const routeOpen = INDEPENDENCE_LOST.test(ctx.why) ? routeHold(route) === null : recordRouteOutcome(route, { ok, why: ctx.why });
+-  if (ok) {
++  const routeOpen = leaseLost || INDEPENDENCE_LOST.test(ctx.why) ? routeHold(route) === null : recordRouteOutcome(route, { ok, why: ctx.why });
++  if (leaseLost) {
++    // The queue already refused this lease; neither fail nor release it, and never
++    // overwrite another generation's route/item memory. Keep the observation below.
++  } else if (ok) {
+     transientStrikes.delete(one.workItemId);
+     if (routeOpen) clearRouteCooldowns(route);
+     const produced = lineage.get(one.workItemId);
+@@ -4806,7 +4846,8 @@ async function takeOneWith(
+     workerId: worker.workerId,
+     sessionRef: session,
+     workloadClass: one.workType,
+-    outcome: ok ? 'SUBMITTED' : refund ? 'RELEASED_TRANSIENT' : 'FAILED_RETRYABLE',
++    leaseGeneration: one.leaseGeneration,
++    outcome: ok ? 'SUBMITTED' : leaseLost ? 'LEASE_LOST' : refund ? 'RELEASED_TRANSIENT' : 'FAILED_RETRYABLE',
+     // The route asked, with serving route labels and reported model IDs recorded separately.
+     reason: ok ? `model ${route}` : `model ${route}: ${ctx.why}`.slice(0, 480),
+     durationMs: ms,

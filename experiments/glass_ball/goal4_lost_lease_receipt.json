@@ -1,0 +1,1545 @@
+{
+  "status": "CONTROLLED_PAIRED_ACTUAL_REASON_REPLAY_ONLY",
+  "source": {
+    "canonical": "e1bb8b59921b3aaa18488d1ec8eb5f5a9f74091f",
+    "workerBefore": "b5754a0b3845d55470aeb55669711338db3a945b",
+    "workerAfter": "713b21a9d9612fb474fa8aa04f13ef53e9e73f3c",
+    "combinedWithG4_18_20": "bfe0c18f2ec134b8deef61bee4a08cb96a3dfbe1",
+    "currentServing": "83963848b3fb567a31a0e936a27017c53adfe30e"
+  },
+  "actual": {
+    "historical": {
+      "run": 44353886005,
+      "job": 134976639703,
+      "decodedLogSha256": "b15e0b161398e4ec3bf9894987338629054b6a975cc0068259faf838c3a3429a",
+      "reportedRefusals": 25,
+      "groups": [
+        {
+          "route": "runpod/openai/gpt-oss-120b",
+          "count": 22
+        },
+        {
+          "route": "auto/best-coding",
+          "count": 3
+        }
+      ],
+      "limitation": "aggregate exact refusal text, not captured retry/model-call lineage or billable time"
+    },
+    "current": {
+      "run": 52211391413,
+      "job": 161455913585,
+      "artifact": 18015957808,
+      "artifactSha256": "75932da1e0605c3b2cfa8b892b211be2b47372ca89223b7dd8a17804bbc2e9f9",
+      "decodedLogSha256": "4fbceaa6e10af1217729fcbfd3a80360427da57113b222c4b9fbcd4dc24d71bc",
+      "elapsedSec": 29045.296,
+      "accepted": 0,
+      "stored": 0,
+      "limitation": "expired lease and zero recorded heartbeats, not actual heartbeat refusal or evidence of additional escaped model calls"
+    }
+  },
+  "verification": {
+    "redExit": 1,
+    "greenExit": 0,
+    "combinedExit": 0,
+    "red": {
+      "models": 21,
+      "sourceIo": 4,
+      "tools": 33
+    },
+    "green": {
+      "models": 13,
+      "sourceIo": 2,
+      "tools": 19
+    },
+    "standaloneSyntaxDiagnostics": 0,
+    "combinedSyntaxDiagnostics": 0,
+    "patchCleanApplyAndReverse": true,
+    "stageDropControls": {
+      "leaseLost": false,
+      "failedRetryableContent": true,
+      "failedRetryableProvider": false
+    },
+    "inputs": "36384c6140b3dbee21a67e2c8e6b2c02f9d3a0f01d3183794449e612f28ada96",
+    "runner": "d69f42377bf2a429c21a86cb40696a4b571e8769976867498ab2900af5cf248d",
+    "patch": "b53cd6f641277ff231f01ef0580945969e481f5c6553d63155679cfdf2fbccc1",
+    "redSha256": "bf1fb3fa66218470e4a5ae9cf697e2e44e93ead07e69f8478628cc995edfa7b9",
+    "greenSha256": "ac978fbe80d4e24087ce2895d070f3e7d1ba22c123ab29fce87b5892d84fc99a",
+    "combinedSha256": "630e0c329b4a71b8b05619ba701c4ea7d04ff4710771a7e958f2b2c1c3d36579",
+    "command": "node goal4_lost_lease_replay.cjs WORKER.ts goal4_lost_lease_observations.json"
+  },
+  "results": {
+    "red": {
+      "sourceBlob": "b5754a0b3845d55470aeb55669711338db3a945b",
+      "observationSha256": "36384c6140b3dbee21a67e2c8e6b2c02f9d3a0f01d3183794449e612f28ada96",
+      "actualHistoricalReportedRefusals": 25,
+      "currentElapsedSeconds": 29045.296,
+      "results": [
+        {
+          "name": "actual reason: runpod/openai/gpt-oss-120b",
+          "pass": false,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit",
+              "brain_fail_work"
+            ],
+            "events": [
+              {
+                "outcome": "FAILED_RETRYABLE",
+                "reason": "model runpod/openai/gpt-oss-120b: brain_submit_audit refused: This lease is no longer current.",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 3,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeFailure"
+            ],
+            "failedModels": [
+              "runpod/openai/gpt-oss-120b"
+            ],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "actual reason: auto/best-coding",
+          "pass": false,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit",
+              "brain_fail_work"
+            ],
+            "events": [
+              {
+                "outcome": "FAILED_RETRYABLE",
+                "reason": "model auto/best-coding: brain_submit_audit refused: This lease is no longer current.",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 3,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeFailure"
+            ],
+            "failedModels": [
+              "auto/best-coding"
+            ],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "typed fence refusal, no legacy wording",
+          "pass": false,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit",
+              "brain_fail_work"
+            ],
+            "events": [
+              {
+                "outcome": "FAILED_RETRYABLE",
+                "reason": "model groq/openai/gpt-oss-120b: brain_submit_audit refused: fence rejected",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 3,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeFailure"
+            ],
+            "failedModels": [
+              "groq/openai/gpt-oss-120b"
+            ],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "valid current lease, exact evidence validation repair remains",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "non-fence missing claim still follows existing repair",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "confirmed heartbeat fence before IO, standing",
+          "pass": false,
+          "result": {
+            "ok": true,
+            "io": [
+              "search",
+              "fetch",
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 55,
+                  "networkBytesIn": 45,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 3
+          }
+        },
+        {
+          "name": "confirmed heartbeat missing target before ordinary model",
+          "pass": false,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "expired-generation callback while prior model is in flight; do not re-ask",
+          "pass": false,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 46,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 2
+          }
+        },
+        {
+          "name": "confirmed loss while grant read awaited, no physical request",
+          "pass": false,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "uncertain heartbeat failure is not confirmed loss",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "search",
+              "fetch",
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 55,
+                  "networkBytesIn": 45,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 3
+          }
+        },
+        {
+          "name": "confirmed committed success wins over late heartbeat refusal",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 300000
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "definite indexed fence must not trigger claim-drop retries",
+          "pass": false,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_claims",
+              "brain_submit_claims",
+              "brain_submit_claims",
+              "brain_submit_claims",
+              "brain_fail_work"
+            ],
+            "events": [
+              {
+                "outcome": "FAILED_RETRYABLE",
+                "reason": "model groq/openai/gpt-oss-120b: brain_submit_claims refused: claims[0]: fence rejected",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 2,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 88,
+                  "dbCalls": 5,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeFailure"
+            ],
+            "failedModels": [
+              "groq/openai/gpt-oss-120b"
+            ],
+            "grantCalls": 2
+          }
+        },
+        {
+          "name": "genuine indexed invalid claim still drops only refused claim",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 1,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 44,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "normal success control",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": null
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        }
+      ],
+      "passed": 6,
+      "total": 14
+    },
+    "green": {
+      "sourceBlob": "713b21a9d9612fb474fa8aa04f13ef53e9e73f3c",
+      "observationSha256": "36384c6140b3dbee21a67e2c8e6b2c02f9d3a0f01d3183794449e612f28ada96",
+      "actualHistoricalReportedRefusals": 25,
+      "currentElapsedSeconds": 29045.296,
+      "results": [
+        {
+          "name": "actual reason: runpod/openai/gpt-oss-120b",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model runpod/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "actual reason: auto/best-coding",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model auto/best-coding: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "typed fence refusal, no legacy wording",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "valid current lease, exact evidence validation repair remains",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "non-fence missing claim still follows existing repair",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "confirmed heartbeat fence before IO, standing",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 0,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 0,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "confirmed heartbeat missing target before ordinary model",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 0,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 0,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "expired-generation callback while prior model is in flight; do not re-ask",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "confirmed loss while grant read awaited, no physical request",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "uncertain heartbeat failure is not confirmed loss",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "search",
+              "fetch",
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 55,
+                  "networkBytesIn": 45,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 3
+          }
+        },
+        {
+          "name": "confirmed committed success wins over late heartbeat refusal",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 300000
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "definite indexed fence must not trigger claim-drop retries",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 44,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "genuine indexed invalid claim still drops only refused claim",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 1,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 44,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "normal success control",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        }
+      ],
+      "passed": 14,
+      "total": 14
+    },
+    "combined": {
+      "sourceBlob": "bfe0c18f2ec134b8deef61bee4a08cb96a3dfbe1",
+      "observationSha256": "36384c6140b3dbee21a67e2c8e6b2c02f9d3a0f01d3183794449e612f28ada96",
+      "actualHistoricalReportedRefusals": 25,
+      "currentElapsedSeconds": 29045.296,
+      "results": [
+        {
+          "name": "actual reason: runpod/openai/gpt-oss-120b",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model runpod/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "actual reason: auto/best-coding",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model auto/best-coding: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "typed fence refusal, no legacy wording",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "valid current lease, exact evidence validation repair remains",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "non-fence missing claim still follows existing repair",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt",
+              "model:controlled repair prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_submit_audit"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 2,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 53,
+                  "networkBytesIn": 30,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "confirmed heartbeat fence before IO, standing",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 0,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 0,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "confirmed heartbeat missing target before ordinary model",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 0,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 0,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "expired-generation callback while prior model is in flight; do not re-ask",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "confirmed loss while grant read awaited, no physical request",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [],
+            "tools": [
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 0,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "uncertain heartbeat failure is not confirmed loss",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "search",
+              "fetch",
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_heartbeat_work",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 55,
+                  "networkBytesIn": 45,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 3
+          }
+        },
+        {
+          "name": "confirmed committed success wins over late heartbeat refusal",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_audit",
+              "brain_heartbeat_work"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 2,
+                  "dbMs": 300000
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 0
+          }
+        },
+        {
+          "name": "definite indexed fence must not trigger claim-drop retries",
+          "pass": true,
+          "result": {
+            "ok": false,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "LEASE_LOST",
+                "reason": "model groq/openai/gpt-oss-120b: This lease is no longer current: confirmed work fence loss.",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 44,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "genuine indexed invalid claim still drops only refused claim",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims",
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 1,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 44,
+                  "dbCalls": 2,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        },
+        {
+          "name": "normal success control",
+          "pass": true,
+          "result": {
+            "ok": true,
+            "io": [
+              "model:controlled prompt"
+            ],
+            "tools": [
+              "brain_submit_claims"
+            ],
+            "events": [
+              {
+                "outcome": "SUBMITTED",
+                "reason": "model groq/openai/gpt-oss-120b",
+                "usage": {
+                  "modelCalls": 1,
+                  "modelCallsAvoided": 0,
+                  "networkBytesOut": 23,
+                  "networkBytesIn": 15,
+                  "dbCalls": 1,
+                  "dbMs": 0
+                },
+                "leaseGeneration": 4
+              }
+            ],
+            "memory": [
+              "routeSuccess",
+              "clear",
+              "produced"
+            ],
+            "failedModels": [],
+            "grantCalls": 1
+          }
+        }
+      ],
+      "passed": 14,
+      "total": 14
+    }
+  },
+  "limitations": "Actual source extracted AST with controlled clock, transport, tools and settlement. Current queue proof not reimplemented; baseline simulation deliberately accepts fake stale tool requests in heartbeat controls to expose calls, not evidence that production queue ever accepted a stale write. Already in-flight requests not cancelled; unknown heartbeat/transport state not treated as fence loss. No full native typecheck, database tests, independent review, production or observed time/cost change. No new spend."
+}

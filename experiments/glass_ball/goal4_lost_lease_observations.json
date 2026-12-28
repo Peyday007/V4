@@ -1,0 +1,42 @@
+{
+  "historical": {
+    "run": 44353886005,
+    "job": 134976639703,
+    "rows": [
+      "2026-11-18T17:01:39.7862907Z     22 × runpod/openai/gpt-oss-120b   FAILED_RETRYABLE RESEARCH_AUDIT: brain_submit_audit refused: This lease is no longer current.",
+      "2026-11-18T17:01:39.7864017Z      3 × auto/best-coding             FAILED_RETRYABLE RESEARCH_AUDIT: brain_submit_audit refused: This lease is no longer current.",
+      "2026-11-18T17:01:39.9517907Z HELD BACK runpod/openai/gpt-oss-120b|RESEARCH_AUDIT (model|kind whose answers Brain rejected, 24h; among auto, auto/best-coding, runpod/openai/gpt-oss-120b)",
+      "2026-11-18T17:01:41.1038764Z   QUEUED RESEARCH_AUDIT                14 · claimable 14 · oldest claimable waited 103.1 min · oldest created 103.1 min ago"
+    ]
+  },
+  "current": {
+    "run": 52211391413,
+    "job": 161455913585,
+    "artifact": 18015957808,
+    "rows": [
+      "2026-12-28T02:42:14.4915005Z \u001b[36;1m  receipt=\"CLOSEOUT-OBSERVATION: OK key=$OBSERVATION_KEY revision=$EXPECTED_REVISION packet=$ref run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT\"\u001b[0m",
+      "2026-12-28T02:42:20.8911725Z       producer queue receipts 4 shown, 0 omitted (0 live omitted) · sampled 2026-12-28T02:42:20.788Z",
+      "2026-12-28T02:42:20.8914359Z         producer continuation lineage matches · recorded parent fragment frg_a67cbf371c4f4430b3af",
+      "2026-12-28T02:42:20.8914974Z       producer lease wki_56bd80fb075443c1b0eb item generation 4 · item heartbeat 2026-12-28T02:20:40.323Z expires 2026-12-28T02:40:40.323Z",
+      "2026-12-28T02:42:20.8915776Z         latest lease generation 4 worker wkr_fa3e304ea7f04967869d claimed 2026-12-28T02:20:40.323Z · heartbeat — count 0 expires 2026-12-28T02:40:40.323Z · ended — outcome —",
+      "2026-12-28T02:42:20.8917135Z         fragment frg_a67cbf371c4f4430b3af · attempts 2/2 · failure category ATTEMPTS_EXHAUSTED",
+      "2026-12-28T02:42:20.8919926Z         fragment frg_a67cbf371c4f4430b3af · attempts 2/2 · failure category LEASE_EXPIRED",
+      "2026-12-28T02:42:20.8921804Z         latest lease generation 4 worker wkr_fa3e304ea7f04967869d claimed 2026-12-27T22:59:17.636Z · heartbeat — count 0 expires 2026-12-27T23:19:17.636Z · ended 2026-12-27T23:03:25.119Z outcome RELEASED",
+      "2026-12-28T02:42:20.8923280Z         fragment frg_a67cbf371c4f4430b3af · attempts 2/2 · failure category LEASE_EXPIRED",
+      "2026-12-28T02:42:21.5683083Z   claims      0 stored, 0 accepted",
+      "2026-12-28T02:42:22.1732499Z CLOSEOUT-OBSERVATION: OK key=50a2305d666e771551dfef77ba168ecb942674f49dcda1a1df6ba76c437b9746 revision=83963848b3fb567a31a0e936a27017c53adfe30e packet=orc_d4fae6294c9249f69f8a run=52211391413 attempt=1",
+      "2026-12-28T02:42:22.1753411Z ##[notice]CLOSEOUT-OBSERVATION: OK key=50a2305d666e771551dfef77ba168ecb942674f49dcda1a1df6ba76c437b9746 revision=83963848b3fb567a31a0e936a27017c53adfe30e packet=orc_d4fae6294c9249f69f8a run=52211391413 attempt=1"
+    ],
+    "sampledAt": "2026-12-28T02:42:20.788Z",
+    "roundOpened": "2026-12-27T18:38:15.492Z",
+    "lease": {
+      "id": "wki_56bd80fb075443c1b0eb",
+      "generation": 4,
+      "claimed": "2026-12-28T02:20:40.323Z",
+      "expires": "2026-12-28T02:40:40.323Z",
+      "heartbeatCount": 0
+    },
+    "accepted": 0,
+    "stored": 0
+  }
+}
