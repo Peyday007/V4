@@ -1,0 +1,296 @@
+{
+  "ownedRed": [
+    {
+      "baseBlob": "a40655a2b1e2609261badfbbaef85520a4f36b7c",
+      "proposedBlob": "a40655a2b1e2609261badfbbaef85520a4f36b7c",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "investigationsSha256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+      "excerptSha256": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+      "actualQuestions": [
+        [
+          "plumbing_emergency_service",
+          {
+            "kind": "wage",
+            "phrase": "licensed plumber"
+          }
+        ],
+        [
+          "garage_floor_repair",
+          {
+            "kind": "wage",
+            "phrase": "concrete repair technician wages"
+          }
+        ],
+        [
+          "septic_tank_pumping_service",
+          {
+            "kind": "wage",
+            "phrase": "septic pump technician hourly wage"
+          }
+        ],
+        [
+          "directional_boring",
+          {
+            "kind": "wage",
+            "phrase": "horizontal directional drilling operators wage"
+          }
+        ],
+        [
+          "chain_link_fence_repair",
+          {
+            "kind": "wage",
+            "phrase": "fence erectors wages"
+          }
+        ],
+        [
+          "junk_removal",
+          {
+            "kind": "wage",
+            "phrase": "junk removal worker wage"
+          }
+        ],
+        [
+          "fire_extinguisher_inspection",
+          {
+            "kind": "wage",
+            "phrase": "fire protection technician hourly wage"
+          }
+        ],
+        [
+          "electric_meter_box_replacement",
+          {
+            "kind": "wage",
+            "phrase": "licensed electrician hourly wage"
+          }
+        ],
+        [
+          "garage_insulation",
+          {
+            "kind": "wage",
+            "phrase": "insulation installers"
+          }
+        ]
+      ],
+      "identicalRows": 17,
+      "sameWindowTransportCalls": [
+        9,
+        9
+      ],
+      "historicalTransportMeasured": false
+    }
+  ],
+  "ownedGreen": [
+    {
+      "baseBlob": "a40655a2b1e2609261badfbbaef85520a4f36b7c",
+      "proposedBlob": "9817bed78db6d9472960ee2dd4d809fac87045e4",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "investigationsSha256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+      "excerptSha256": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+      "actualQuestions": [
+        [
+          "plumbing_emergency_service",
+          {
+            "kind": "wage",
+            "phrase": "licensed plumber"
+          }
+        ],
+        [
+          "garage_floor_repair",
+          {
+            "kind": "wage",
+            "phrase": "concrete repair technician wages"
+          }
+        ],
+        [
+          "septic_tank_pumping_service",
+          {
+            "kind": "wage",
+            "phrase": "septic pump technician hourly wage"
+          }
+        ],
+        [
+          "directional_boring",
+          {
+            "kind": "wage",
+            "phrase": "horizontal directional drilling operators wage"
+          }
+        ],
+        [
+          "chain_link_fence_repair",
+          {
+            "kind": "wage",
+            "phrase": "fence erectors wages"
+          }
+        ],
+        [
+          "junk_removal",
+          {
+            "kind": "wage",
+            "phrase": "junk removal worker wage"
+          }
+        ],
+        [
+          "fire_extinguisher_inspection",
+          {
+            "kind": "wage",
+            "phrase": "fire protection technician hourly wage"
+          }
+        ],
+        [
+          "electric_meter_box_replacement",
+          {
+            "kind": "wage",
+            "phrase": "licensed electrician hourly wage"
+          }
+        ],
+        [
+          "garage_insulation",
+          {
+            "kind": "wage",
+            "phrase": "insulation installers"
+          }
+        ]
+      ],
+      "identicalRows": 17,
+      "sameWindowTransportCalls": [
+        9,
+        1
+      ],
+      "historicalTransportMeasured": false
+    },
+    {
+      "controls": [
+        "TTL+new session",
+        "controlled elapsed transport accounted once; no inferred GPU time",
+        "actual-question transport failure retry: old 0/new exact rows",
+        "access body and undated matching rows never durable cached",
+        "valid table, unrelated occupation remains empty without discarding other questions",
+        "7 actual distinct concurrent calls: 1 transport/6 waits; exact rows",
+        "unrelated web query cache unchanged"
+      ],
+      "concurrentMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 0,
+        "coalesced_waits": 6,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "historicFailedQuestions": 9,
+      "actualProviderTimeOrCostMeasured": false,
+      "independentQualificationMeasured": false
+    }
+  ],
+  "goal1Green": [
+    {
+      "baseBlob": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+      "proposedBlob": "27b78caf8c1936feb7139023cf1a550fccd616d8",
+      "ledgerSha256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+      "investigationsSha256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+      "excerptSha256": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+      "actualQuestions": [
+        [
+          "plumbing_emergency_service",
+          {
+            "kind": "wage",
+            "phrase": "licensed plumber"
+          }
+        ],
+        [
+          "garage_floor_repair",
+          {
+            "kind": "wage",
+            "phrase": "concrete repair technician wages"
+          }
+        ],
+        [
+          "septic_tank_pumping_service",
+          {
+            "kind": "wage",
+            "phrase": "septic pump technician hourly wage"
+          }
+        ],
+        [
+          "directional_boring",
+          {
+            "kind": "wage",
+            "phrase": "horizontal directional drilling operators wage"
+          }
+        ],
+        [
+          "chain_link_fence_repair",
+          {
+            "kind": "wage",
+            "phrase": "fence erectors wages"
+          }
+        ],
+        [
+          "junk_removal",
+          {
+            "kind": "wage",
+            "phrase": "junk removal worker wage"
+          }
+        ],
+        [
+          "fire_extinguisher_inspection",
+          {
+            "kind": "wage",
+            "phrase": "fire protection technician hourly wage"
+          }
+        ],
+        [
+          "electric_meter_box_replacement",
+          {
+            "kind": "wage",
+            "phrase": "licensed electrician hourly wage"
+          }
+        ],
+        [
+          "garage_insulation",
+          {
+            "kind": "wage",
+            "phrase": "insulation installers"
+          }
+        ]
+      ],
+      "identicalRows": 17,
+      "sameWindowTransportCalls": [
+        9,
+        1
+      ],
+      "historicalTransportMeasured": false
+    },
+    {
+      "controls": [
+        "TTL+new session",
+        "controlled elapsed transport accounted once; no inferred GPU time",
+        "actual-question transport failure retry: old 0/new exact rows",
+        "access body and undated matching rows never durable cached",
+        "valid table, unrelated occupation remains empty without discarding other questions",
+        "7 actual distinct concurrent calls: 1 transport/6 waits; exact rows",
+        "unrelated web query cache unchanged"
+      ],
+      "concurrentMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 0,
+        "coalesced_waits": 6,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "historicFailedQuestions": 9,
+      "actualProviderTimeOrCostMeasured": false,
+      "independentQualificationMeasured": false
+    }
+  ],
+  "redExit": 1,
+  "greenExit": 0,
+  "goal1Exit": 0,
+  "redFailure": "AssertionError: same-window repeated official source transport",
+  "patchApplyAndReverseCheck": true,
+  "syntaxCompile": true
+}

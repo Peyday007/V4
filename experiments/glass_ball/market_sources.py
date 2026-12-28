@@ -288,6 +288,13 @@ class Sources:
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self.prepared_pages = {}
+        # Share only the exact dated official table bytes, within this one
+        # Sources session and a bounded refresh window. Every query still
+        # runs its own occupation matching and semantic/quote admission.
+        self._wage_snapshot, self._wage_inflight = None, None
+        self._wage_metrics = {'fetches': 0, 'snapshot_hits': 0, 'coalesced_waits': 0,
+                              'unusable_bodies': 0, 'failed_fetches': 0,
+                              'transport_seconds': 0.0, 'coalesced_wait_seconds': 0.0}
         self.reviewed = reviewed
         # Read-only price-guide body snapshots for THIS Sources instance (one
         # coordinator/preflight session), never persisted across runs. The raw
@@ -310,6 +317,63 @@ class Sources:
         return self.prepared_pages.get((item.get('kind'),item.get('url')))
 
 
+    def wage_snapshot_metrics(self):
+        with self.lock:
+            return dict(self._wage_metrics, authority='SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION')
+
+    def _fetch_wage_table(self, url, *, timeout, source):
+        if url != WAGE_TABLE or not source:
+            return self.fetch(url, timeout=timeout, source=source)
+        with self.lock:
+            snapshot = self._wage_snapshot
+            # Bound the freshness of new occupation queries even in a long
+            # research session; do not persist provider data across sessions.
+            if snapshot is not None and time.monotonic() - snapshot[0] < 600:
+                self._wage_metrics['snapshot_hits'] += 1
+                return snapshot[1]
+            self._wage_snapshot = None
+            pending = self._wage_inflight
+            owner = pending is None
+            if owner:
+                pending = self._wage_inflight = Future()
+                self._wage_metrics['fetches'] += 1
+            else:
+                self._wage_metrics['coalesced_waits'] += 1
+        started = time.monotonic()
+        if not owner:
+            try:
+                return pending.result()
+            finally:
+                with self.lock:
+                    self._wage_metrics['coalesced_wait_seconds'] += time.monotonic() - started
+        try:
+            try:
+                raw = self.fetch(url, timeout=timeout, source=source)
+            finally:
+                with self.lock:
+                    self._wage_metrics['transport_seconds'] += time.monotonic() - started
+            text = html.unescape(raw.decode('utf8', 'replace'))
+            # Reuse only a dated table-shaped response, never an HTTP error,
+            # access page or undated/empty response. This is transport
+            # identity, not proof that any occupation is the right one.
+            dated = bool(re.search(r'May (20\d\d)', text))
+            row = bool(re.search(r'^\s*[A-Z][^\n]*?\.{2,}\s+[\d,]+\s+[\d.]+\s+[\d,]+\s+[\d.]+\s*$', text, re.M))
+            with self.lock:
+                if dated and row:
+                    self._wage_snapshot = (time.monotonic(), raw)
+                else:
+                    self._wage_metrics['unusable_bodies'] += 1
+            pending.set_result(raw)
+            return raw
+        except BaseException as exc:
+            with self.lock:
+                self._wage_metrics['failed_fetches'] += 1
+            pending.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                self._wage_inflight = None
+
     def search(self, request):
         """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
@@ -319,7 +383,7 @@ class Sources:
                 return self.cache[key]
         rows = []
         jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
-                'wage': (lambda: wage(phrase, self.fetch),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
+                'wage': (lambda: wage(phrase, self._fetch_wage_table),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
         for job in jobs:
             try:
                 rows += job()
@@ -327,7 +391,11 @@ class Sources:
                 with self.lock:
                     self.errors.append({'kind': kind, 'phrase': phrase, 'error': str(exc)[:200]})
         with self.lock:
-            self.cache[key] = rows
+            # Transport failure (or a temporarily empty wage answer) is not
+            # an exhausted occupation. Permit a later source attempt. All
+            # other existing query-cache behavior stays unchanged.
+            if kind != 'wage' or rows and all(re.search(r'U\.S\. Bureau of Labor Statistics, May 20\d\d\.', row.get('text', '')) for row in rows):
+                self.cache[key] = rows
         return rows
 
     def allowed(self, url):
