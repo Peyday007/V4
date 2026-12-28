@@ -1,0 +1,106 @@
+--- a/server/repos/cashJourney.ts
++++ b/server/repos/cashJourney.ts
+@@ -202,6 +202,21 @@
+   return out;
+ }
+ 
++/** Exact agreements behind repeat-business price evidence; never load another project's rows. */
++export async function agreementsByIdsInProject(projectId: string, ids: readonly string[]): Promise<Map<string, CashAgreement>> {
++  const out = new Map<string, CashAgreement>();
++  const unique = [...new Set(ids)];
++  for (let i = 0; i < unique.length; i += 200) {
++    const chunk = unique.slice(i, i + 200);
++    const rows = await getDb().all<Row>(
++      `SELECT * FROM cash_agreements WHERE project_id = ? AND id IN (${chunk.map(() => '?').join(', ')})`,
++      [projectId, ...chunk],
++    );
++    for (const row of rows) out.set(String(row['id']), mapAgreement(row));
++  }
++  return out;
++}
++
+ export async function agreementsFor(opportunityId: string, projectId?: string): Promise<CashAgreement[]> {
+   if (projectId && inReadScope()) {
+     const all = await scopedRead(`agreements:${projectId}`, async () =>
+--- a/server/services/cash/deliverables/realization.ts
++++ b/server/services/cash/deliverables/realization.ts
+@@ -742,18 +742,49 @@
+   const { cashEventsOfKindInProject } = await import('../../../repos/cashMode.ts');
+   const events = await cashEventsOfKindInProject(projectId, AFTERCARE_EVENT);
+   const out: import('../../../domain/quant.ts').Observation[] = [];
++  const candidates: { event: typeof events[number]; detail: StoredAftercare; agreementId: string }[] = [];
++  // A relationship (even one with a stated value) is not a price for a purchase.
++  // Only the row-derived repeat-agreement signal can enter plan economics.
+   for (const e of events) {
+     const d = e.detail as unknown as StoredAftercare | null;
+-    if (!d || !REPEAT_KINDS.has(d.kind) || !validCents(d.valueCents) || d.valueCents === 0 || !normName(d.payer)) continue;
+-    if (recordAftercare([d]).refused.length > 0) continue;
++    if (e.projectId !== projectId || !e.opportunityId || e.actorRef !== 'BRAIN' || !d
++      || d.kind !== 'FOLLOW_UP_REQUEST' || !Number.isSafeInteger(d.valueCents) || !validCents(d.valueCents)
++      || d.valueCents === 0 || typeof d.payer !== 'string' || !normName(d.payer)
++      || typeof d.recordKey !== 'string' || typeof d.partyId !== 'string' || typeof d.evidence !== 'string' || typeof d.at !== 'string'
++      || recordAftercare([d]).refused.length > 0) continue;
++    const prefix = `repeat:${e.opportunityId}:`;
++    if (!d.recordKey.startsWith(prefix) || !d.recordKey.slice(prefix.length)) continue;
++    candidates.push({ event: e, detail: d, agreementId: d.recordKey.slice(prefix.length) });
++  }
++  if (!candidates.length) return out;
++  const { agreementsByIdsInProject } = await import('../../../repos/cashJourney.ts');
++  const agreements = await agreementsByIdsInProject(projectId, candidates.map(c => c.agreementId));
++  const { getOpportunitiesByIds } = await import('../../../repos/cashPortfolio.ts');
++  const opportunities = await getOpportunitiesByIds([...new Set([
++    ...candidates.map(c => c.event.opportunityId!),
++    ...[...agreements.values()].map(a => a.opportunityId),
++  ])]);
++  const seen = new Set<string>();
++  for (const { event: e, detail: d, agreementId } of candidates) {
++    const a = agreements.get(agreementId);
++    if (!a || a.projectId !== projectId || a.state !== 'AGREED' || a.currency !== currency.toUpperCase()
++      || a.amountCents !== d.valueCents || a.opportunityId === e.opportunityId || !a.evidenceRef.trim()
++      || a.createdAt !== d.at || !Number.isFinite(Date.parse(e.createdAt)) || Date.parse(a.createdAt) > Date.parse(e.createdAt)
++      || d.evidence !== `agreement ${a.id} (${a.evidenceRef}) with the same payer after delivery was accepted`) continue;
++    const origin = opportunities.get(e.opportunityId!);
++    const later = opportunities.get(a.opportunityId);
++    if (origin?.projectId !== projectId || later?.projectId !== projectId
++      || normName(origin.payer) !== normName(d.payer) || normName(later.payer) !== normName(d.payer)
++      || d.partyId !== `payer:${normName(d.payer)}` || seen.has(a.id)) continue;
++    seen.add(a.id);
+     out.push({
+       id: `aftercare:${e.id}`,
+-      value: { kind: 'POINT', value: d.valueCents / 100 },
++      value: { kind: 'POINT', value: a.amountCents / 100 },
+       context: { payer: normName(d.payer), arrangement: 'repeat' },
+-      lineage: [`cash_event:${e.id}`],
+-      observedAt: e.createdAt,
+-      source: { kind: 'CASH_OPPORTUNITY', ref: e.opportunityId ?? e.id },
+-      measures: `repeat business (${d.kind.toLowerCase().replace(/_/g, ' ')}) stated with this payer${currency ? ` in ${currency}` : ''}`,
++      lineage: [`cash_agreement:${a.id}`, `cash_event:${e.id}`],
++      observedAt: a.createdAt,
++      source: { kind: 'CASH_OPPORTUNITY', ref: a.opportunityId },
++      measures: `repeat business agreed price in ${a.currency} (agreement ${a.id}; not a receipt of collected cash)`,
+     });
+   }
+   return out;
+--- a/tests/program-ea512f54-transaction-lifecycle-d0-p1-realization.test.ts
++++ b/tests/program-ea512f54-transaction-lifecycle-d0-p1-realization.test.ts
+@@ -246,9 +246,20 @@
+ 
+     const observations = await repeatBusinessObservations(projectId, 'USD');
+     expect(observations.map((o) => [o.context['payer'], o.value])).toEqual([['the owner who signs', { kind: 'POINT', value: 400 }]]);
++    // The same aftercare does not establish a price in another currency.
++    expect(await repeatBusinessObservations(projectId, 'EUR')).toEqual([]);
+     const r = await probe('r01.life-29-2');
+     expect(r.ok).toBe(true);
+     expect(r.detail).toMatch(/1 repeat-business record\(s\) feeding deal construction/);
++    // A manually stated relationship is preserved but never treated as a paid purchase price.
++    const manual = await recordAftercareEvent({
++      projectId, opportunityId: first, recordKey: 'manual-referral', actorRef: userId,
++      record: { kind: 'REFERRAL', partyId: 'buyer', at: '2026-11-10T00:00:00.000Z', evidence: 'A possible referral', valueCents: 123456 },
++    });
++    expect(manual.ok).toBe(true);
++    expect(await repeatBusinessObservations(projectId, 'USD')).toEqual(observations);
++
++
+   });
+ 
+   it('a stated aftercare relationship needs evidence, and is recorded once by its key', async () => {

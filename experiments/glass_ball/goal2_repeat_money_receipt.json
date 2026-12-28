@@ -1,0 +1,36 @@
+{
+  "protocol": "goal2_repeat_money_v1",
+  "evidence": "controlled historical source contract and event fixtures only, not customer receipt",
+  "oldUsd": 14,
+  "oldEur": 14,
+  "nextUsd": 1,
+  "nextEur": 1,
+  "valid": [
+    "good USD",
+    "EUR exact currency"
+  ],
+  "refused": [
+    "duplicate agreement",
+    "released agreement",
+    "changed amount",
+    "cross-project",
+    "wrong later payer",
+    "wrong origin payer",
+    "empty evidence ref",
+    "missing agreement",
+    "manual referral",
+    "non-BRAIN source",
+    "foreign event",
+    "mismatched observation time"
+  ],
+  "oldBlob": "4aedf32d3d46929fe8b6f4cda802283591c1a0c0",
+  "nextBlob": "498fa4b02fced3fca6bfaa47d24b995a2a212711",
+  "repositoryScopeFixture": {
+    "sqlite": true,
+    "requestedUnique": 421,
+    "matched": 419,
+    "batches": 3,
+    "foreignAndMissingExcluded": true
+  },
+  "nativePostgresExecution": false
+}
