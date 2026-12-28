@@ -1,0 +1,150 @@
+{
+  "ownedRed": [
+    {
+      "marketBlob": "9817bed78db6d9472960ee2dd4d809fac87045e4",
+      "preBaseBlob": "9dd4fc8a1dbd9229b050daf990a25603a478f181",
+      "preProposedBlob": "9dd4fc8a1dbd9229b050daf990a25603a478f181",
+      "oldPrepared": 1,
+      "retainedSearchRows": 17,
+      "preflightScreenCount": [
+        0,
+        0
+      ],
+      "preparedRows": [
+        1,
+        1
+      ],
+      "questionRowBindings": [
+        9,
+        9
+      ],
+      "positive": [],
+      "preflightMetrics": null,
+      "searchCacheAndCandidateURLsIdentical": true
+    }
+  ],
+  "ownedGreen": [
+    {
+      "marketBlob": "978bf88288cb34699055a2f7e9454ae934442089",
+      "preBaseBlob": "9dd4fc8a1dbd9229b050daf990a25603a478f181",
+      "preProposedBlob": "99825512f0990b6d7440d9ef517869f61ada55fd",
+      "oldPrepared": 1,
+      "retainedSearchRows": 17,
+      "preflightScreenCount": [
+        0,
+        4
+      ],
+      "preparedRows": [
+        1,
+        17
+      ],
+      "questionRowBindings": [
+        9,
+        17
+      ],
+      "positive": [
+        "chain_link_fence_repair",
+        "fire_extinguisher_inspection",
+        "junk_removal",
+        "septic_tank_pumping_service"
+      ],
+      "preflightMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 8,
+        "coalesced_waits": 0,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "searchCacheAndCandidateURLsIdentical": true
+    },
+    {
+      "preparedInlineRowsPreserved": 17,
+      "bareWageURLCacheAbsent": true,
+      "ordinaryGuideCacheUnchanged": true
+    },
+    {
+      "gpuBaseBlob": "81985e0fbe4619d676d6e841af6b32c4a9b040ba",
+      "gpuProposedBlob": "d8b706336bc967ecc2934b12d9ac440477d0c756",
+      "gpuCloseoutMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 8,
+        "coalesced_waits": 0,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "preexistingFilesUnchanged": true,
+      "actualGPUOrProviderTimingMeasured": false
+    }
+  ],
+  "goal1Green": [
+    {
+      "marketBlob": "29899969588c569a418b9af8db2bfd49dc85ae91",
+      "preBaseBlob": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+      "preProposedBlob": "88a3f9fe86a47bbe1c00772e9ec8bb35b7ed3db3",
+      "oldPrepared": 1,
+      "retainedSearchRows": 17,
+      "preflightScreenCount": [
+        0,
+        4
+      ],
+      "preparedRows": [
+        1,
+        17
+      ],
+      "questionRowBindings": [
+        9,
+        17
+      ],
+      "positive": [
+        "chain_link_fence_repair",
+        "fire_extinguisher_inspection",
+        "junk_removal",
+        "septic_tank_pumping_service"
+      ],
+      "preflightMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 8,
+        "coalesced_waits": 0,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "searchCacheAndCandidateURLsIdentical": true
+    },
+    {
+      "preparedInlineRowsPreserved": 17,
+      "bareWageURLCacheAbsent": true,
+      "ordinaryGuideCacheUnchanged": true
+    },
+    {
+      "gpuBaseBlob": "8ae9eb48169e2bedcf286882619a8f14eac384b8",
+      "gpuProposedBlob": "eb238f492dcc9ce8b7bc15734220464415b2dc20",
+      "gpuCloseoutMetrics": {
+        "fetches": 1,
+        "snapshot_hits": 8,
+        "coalesced_waits": 0,
+        "unusable_bodies": 0,
+        "failed_fetches": 0,
+        "transport_seconds": 0.0,
+        "coalesced_wait_seconds": 0.0,
+        "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+      },
+      "preexistingFilesUnchanged": true,
+      "actualGPUOrProviderTimingMeasured": false
+    }
+  ],
+  "redExit": 1,
+  "greenExit": 0,
+  "goal1Exit": 0,
+  "redFailure": "AssertionError",
+  "patchApplyAndReverseCheck": true,
+  "syntaxCompile": true
+}

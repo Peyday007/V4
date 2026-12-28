@@ -310,7 +310,9 @@ class Sources:
                     self.cache[(row.get('kind'),str(row.get('phrase','')).lower())]=row['hits']
             for row in prepared.get('pages',[]):
                 body=row.get('text') if isinstance(row,dict) else None
-                if isinstance(body,str) and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                # A bare wage table URL cannot identify a selected occupation
+                # row. The exact inline bodies remain in the query hit cache.
+                if isinstance(body,str) and row.get('kind')!='wage' and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
                     self.prepared_pages[(row.get('kind'),row.get('url'))]=body
 
     def prepared_page(self,item):

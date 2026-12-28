@@ -135,7 +135,13 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
                 url=h.get('url')
                 if not url:continue
-                p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set(),'questions':{}})
+                # Wages are inline occupation rows from one table URL. Keep
+                # row identity for question-specific screening/review; they
+                # remain one source URL, not independent evidence.
+                key=(h.get('kind'),url)
+                if h.get('kind')=='wage' and url==market_sources.WAGE_TABLE and isinstance(h.get('text'),str) and h['text']:
+                    key+=(hashlib.sha256(h['text'].encode()).hexdigest(),)
+                p=pages.setdefault(key,{'page':h,'candidates':set(),'questions':{}})
                 p['candidates'].update(q['candidates'])
                 for name in q['candidates']:
                     # Search deduplication must not replace a candidate's own
@@ -182,6 +188,8 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
                 question_screened_packet_count=len(packets),question_screen_authority=SCREEN_AUTHORITY,
                 decision_evidence_ready_candidate_count=None,decision_evidence_readiness='NOT_VERIFIED',
                 attempted_queries=len(rows),
+                wage_source_metrics=(sources.wage_snapshot_metrics()
+                                     if callable(getattr(sources,'wage_snapshot_metrics',None)) else None),
                 retrieval_errors=failures+list(getattr(sources,'errors',[])),
                 authority='UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION')
 
