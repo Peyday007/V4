@@ -1,0 +1,180 @@
+{
+  "id": "G4-41",
+  "V5": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "source_blobs": {
+    "cashCardFacts.ts": "aabb97da35f4c7b50f006f842e2bb48728c56d00",
+    "readScope.ts": "66ce648569a2f97e9042c98caf3932878502f9fa",
+    "goalScenario.ts": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+    "plan.ts": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952"
+  },
+  "actual_source_receipt": {
+    "run": 52340647825,
+    "attempt": 4,
+    "artifact": 18077419844,
+    "zip_sha256": "56faaf142830ab4a0f5396edb6287acbb00933964cb4829fca64100cfd4853a1"
+  },
+  "sha256": {
+    "goal4_native_card_index_handoff.patch": "1a6a7dce24fb7c269fd8e8f8010bd4a80ae963822799b59ed2235e06fe0ea66b",
+    "goal4_native_card_index_replay.cjs": "9f298a64341544d3b01b4bcd57871f47948bb2f34c322677a8624d3088afea96",
+    "red.log": "1b321f60f5f9a133418fa5c6c6454a5eed2874b15cdf19f94136408bf3b87ad6",
+    "green.log": "eb31eb6c62fc4c2b93ad80e6d322584cd163124b1cf5604eadff57094db7c3e7",
+    "evidence/attempt4.txt": "918f52212c6340db0082a622a4c2725e2d4d6b624206c7ad7efac9317e8d2c05"
+  },
+  "red": {
+    "mode": "red",
+    "receipt": [
+      {
+        "goal": "wst_9220b5eebc6f4b6f8a09",
+        "verdict": "OK",
+        "live": 38,
+        "actualModelledTraces": 37,
+        "controlledRows": 153,
+        "propertyVisits": 11475,
+        "queryCount": 1,
+        "elapsedMs": 24.091034
+      },
+      {
+        "goal": "wst_97970492c2ce476da82c",
+        "verdict": "OK",
+        "live": 79,
+        "actualModelledTraces": 76,
+        "controlledRows": 317,
+        "propertyVisits": 49135,
+        "queryCount": 1,
+        "elapsedMs": 8.39414
+      },
+      {
+        "goal": "wst_9c8f910311bc4f9599a9",
+        "verdict": "OK",
+        "live": 91,
+        "actualModelledTraces": 85,
+        "controlledRows": 365,
+        "propertyVisits": 64240,
+        "queryCount": 1,
+        "elapsedMs": 10.480881
+      },
+      {
+        "goal": "wst_9cc294945c50417bb862",
+        "verdict": "OK",
+        "live": 109,
+        "actualModelledTraces": 83,
+        "controlledRows": 437,
+        "propertyVisits": 83904,
+        "queryCount": 1,
+        "elapsedMs": 15.61812
+      },
+      {
+        "goal": "wst_a5329340d2314da7b898",
+        "verdict": "ERROR",
+        "live": 852,
+        "actualModelledTraces": 17,
+        "controlledRows": 3409,
+        "propertyVisits": 2962421,
+        "queryCount": 1,
+        "elapsedMs": 209.371067
+      },
+      {
+        "goal": "wst_a80890a2f6cc4951a8bc",
+        "verdict": "INCOMPLETE",
+        "live": 85,
+        "actualModelledTraces": 77,
+        "controlledRows": 341,
+        "propertyVisits": 55242,
+        "queryCount": 1,
+        "elapsedMs": 10.186446
+      }
+    ],
+    "baselineTotal": 3226417,
+    "observedTotal": 3226417,
+    "controls": [
+      "same ordered fields and fact identities",
+      "fresh array copy",
+      "project isolation",
+      "empty card",
+      "concurrent coalescence",
+      "unscoped fresh read",
+      "new scope fresh read",
+      "transport failure evicted; retry succeeds"
+    ]
+  },
+  "green": {
+    "mode": "green",
+    "receipt": [
+      {
+        "goal": "wst_9220b5eebc6f4b6f8a09",
+        "verdict": "OK",
+        "live": 38,
+        "actualModelledTraces": 37,
+        "controlledRows": 153,
+        "propertyVisits": 153,
+        "queryCount": 1,
+        "elapsedMs": 15.046608
+      },
+      {
+        "goal": "wst_97970492c2ce476da82c",
+        "verdict": "OK",
+        "live": 79,
+        "actualModelledTraces": 76,
+        "controlledRows": 317,
+        "propertyVisits": 317,
+        "queryCount": 1,
+        "elapsedMs": 4.018021
+      },
+      {
+        "goal": "wst_9c8f910311bc4f9599a9",
+        "verdict": "OK",
+        "live": 91,
+        "actualModelledTraces": 85,
+        "controlledRows": 365,
+        "propertyVisits": 365,
+        "queryCount": 1,
+        "elapsedMs": 10.486286
+      },
+      {
+        "goal": "wst_9cc294945c50417bb862",
+        "verdict": "OK",
+        "live": 109,
+        "actualModelledTraces": 83,
+        "controlledRows": 437,
+        "propertyVisits": 437,
+        "queryCount": 1,
+        "elapsedMs": 8.57699
+      },
+      {
+        "goal": "wst_a5329340d2314da7b898",
+        "verdict": "ERROR",
+        "live": 852,
+        "actualModelledTraces": 17,
+        "controlledRows": 3409,
+        "propertyVisits": 3409,
+        "queryCount": 1,
+        "elapsedMs": 50.748988
+      },
+      {
+        "goal": "wst_a80890a2f6cc4951a8bc",
+        "verdict": "INCOMPLETE",
+        "live": 85,
+        "actualModelledTraces": 77,
+        "controlledRows": 341,
+        "propertyVisits": 341,
+        "queryCount": 1,
+        "elapsedMs": 9.953242
+      }
+    ],
+    "baselineTotal": 3226417,
+    "observedTotal": 5022,
+    "controls": [
+      "same ordered fields and fact identities",
+      "fresh array copy",
+      "project isolation",
+      "empty card",
+      "concurrent coalescence",
+      "unscoped fresh read",
+      "new scope fresh read",
+      "transport failure evicted; retry succeeds"
+    ]
+  },
+  "actual_vs_controlled": "Actual goal IDs, live opening counts, modelled trace IDs, terminal and capped outcomes; actual card fact values/count unavailable. Four controlled facts/opening and one nonlive per project; foreign control. Exact actual repository functions and readScope; controlled DB returning exact projected shape. Access counts and local fixture timings only. Production wall-clock/cost and causal fraction of timeout unknown. No full native suite or independent review. No qualification or live action.",
+  "patch_apply_reverse_bytes": true,
+  "transpile_diagnostics": 0
+}

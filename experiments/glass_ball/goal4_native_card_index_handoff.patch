@@ -1,0 +1,31 @@
+diff --git a/server/repos/cashCardFacts.ts b/server/repos/cashCardFacts.ts
+index aabb97d..d22a910 100644
+--- a/server/repos/cashCardFacts.ts
++++ b/server/repos/cashCardFacts.ts
+@@ -203,9 +203,23 @@ export async function cardFactMap(opportunityId: string, projectId?: string): Pr
+ 
+ /** Every fact on one card, through the same scoped read as `cardFactMap`. */
+ export async function cardFactList(opportunityId: string, projectId?: string): Promise<CashCardFact[]> {
+-  return projectId && inReadScope()
+-    ? (await scopedRead(`cardFacts:${projectId}`, () => cardFactsForProject(projectId))).filter((fact) => fact.opportunityId === opportunityId)
+-    : await cardFactsFor(opportunityId);
++  if (!projectId || !inReadScope()) return cardFactsFor(opportunityId);
++  // The scope already holds a project-wide fact snapshot. Group it once,
++  // instead of walking every project's fact again for every live opening.
++  // Keep the same snapshot and retry semantics, and the old fresh list copy
++  // (a caller sorting or truncating its list must not change another read).
++  const byOpening = await scopedRead(`cardFactsByOpening:${projectId}`, async () => {
++    const facts = await scopedRead(`cardFacts:${projectId}`, () => cardFactsForProject(projectId));
++    const index = new Map<string, CashCardFact[]>();
++    for (const fact of facts) {
++      const id = fact.opportunityId;
++      const list = index.get(id);
++      if (list) list.push(fact);
++      else index.set(id, [fact]);
++    }
++    return index;
++  });
++  return byOpening.get(opportunityId)?.slice() ?? [];
+ }
+ 
+ /** `cardFactsFor` for many openings, one statement per 200 ids; each list in the same order (by field). */
