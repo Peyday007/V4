@@ -1,0 +1,42 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -47,6 +47,7 @@
+ import { auditAdmission } from '../research/auditAdmission.ts';
+ import { liveGoalWorkItemClause } from '../goals/goalWork.ts';
+ import { laneFitFailure } from '../research/gate.ts';
++import { ANY_NAMED_MARKET } from '../research/approvalEnvelope.ts';
+ import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing } from '../sources/discover.ts';
+ import { httpCompleter, laneConfig, servedRoute, type Completer, type CompletionMetadata, type LaneConfig } from '../cheap/lane.ts';
+ import { concreteReportedModel } from '../cheap/reportedModel.ts';
+@@ -2376,6 +2377,23 @@
+   return ok;
+ }
+ 
++/**
++ * Match the verifier's question to the gate's action-bounded envelope semantics.
++ * Do not make the verifier compare a source's actual place to a non-place.
++ * The submitted verdict still goes through the unchanged independent gate.
++ */
++export function verificationMarketInstruction(geography: unknown): string {
++  if (geography !== ANY_NAMED_MARKET) return '';
++  return 'Geography scope clarification: "' + ANY_NAMED_MARKET + '" is a placeholder, not a named place. ' +
++    'Evaluate any actual jurisdiction or geographic restriction stated in the fragment question or scope. ' +
++    'In geography_basis, identify the applicable question restriction (or its absence) and the source market, ' +
++    'or state why the source does not establish it. Use MISMATCH when the source conflicts with an actual ' +
++    'restriction; do not use MISMATCH merely because its place name differs from this placeholder. ' +
++    'Use the ordinary verdict meanings: MATCH when supported, UNKNOWN when the source cannot settle it, ' +
++    'NOT_APPLICABLE only when geography does not bear on the claim. Never infer an unstated market. ' +
++    'This clarification does not change any source-support, timeframe, population, definitions, or contradiction check.\n';
++}
++
+ async function verify(ctx: Ctx, assignment: Record<string, unknown>): Promise<boolean> {
+   const claims = (assignment['claimsToVerify'] as Record<string, unknown>[] | null) ?? [];
+   if (claims.length === 0) return false;
+@@ -2412,6 +2430,7 @@
+       geography: frag['geography'], timeframe: frag['timeframe'], population: frag['population'], definitions: frag['definitions'],
+     })}\nEvidence lanes: ${JSON.stringify(frag['requiredEvidence'] ?? [])}\n\nClaims to verify:\n${JSON.stringify(claims, null, 1)}\n\n` +
+     `Source pages as Brain fetched them now:\n${[...pages].map(([u, t]) => `URL ${u}\n${t}`).join('\n\n---\n\n')}\n\n` +
++    verificationMarketInstruction(frag['geography']) +
+     'For each claim decide from the page text alone whether the page supports it and whether its scope ' +
+     'matches the fragment. An unreadable page supports nothing. Then judge sufficiency for the fragment and ' +
+     `list missing lanes. Reply with one JSON object matching: ${JSON.stringify(schema)}`;

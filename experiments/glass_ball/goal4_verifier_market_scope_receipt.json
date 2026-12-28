@@ -1,0 +1,178 @@
+{
+  "red": {
+    "worker_sha256": "5d1e53706b64f7a0c748c7e6b5f48b722b0f819b0fde87855a77c404827def22",
+    "gate_sha256": "0d568eedbbdd90a90a96e7736cd1bfd720419ad20c57e658b02c141b15013ff4",
+    "observation_sha256": "1e86e015fd47c17d7030775941b9130bdf12aeeafe9dd8247a5224d2cff5639d",
+    "results": [
+      {
+        "name": "real receipt binds 5 rejected / 0 accepted and placeholder geography",
+        "pass": true
+      },
+      {
+        "name": "actual-failure projection: exact placeholder prompt distinguishes non-place and actual scope",
+        "pass": false,
+        "error": "The expression evaluated to a falsy value:\n\n  assert.ok(p.includes(basePrompt))\n"
+      },
+      {
+        "name": "placeholder with Michigan explicitly named preserves real question restriction",
+        "pass": false,
+        "error": "The input did not match the regular expression /Evaluate any actual jurisdiction or geographic restriction stated in the fragment question/. Input:\n\n'Fragment question: Research amendments in Michigan only\\n' +\n  'Scope: {\"geography\":\"the market this question names\",\"timeframe\":\"2026\",\"population\":\"wholesale trade\",\"definitions\":\"buyer opening\"}\\n' +\n  'Evidence lanes: []\\n' +\n  '\\n' +\n  'Claims to verify:\\n' +\n  '[\\n' +\n  ' {\\n' +\n  '  \"claimId\": \"controlled_claim_1\",\\n' +\n  '  \"claim\": \"Controlled claim\",\\n' +\n  '  \"sourceUrl\": \"https://example.invalid/test\"\\n' +\n  ' },\\n' +\n  ' {\\n' +\n  '  \"claimId\": \"controlled_claim_2\",\\n' +\n  '  \"claim\": \"Controlled claim\",\\n' +\n  '  \"sourceUrl\": \"https://example.invalid/test\"\\n' +\n  ' },\\n' +\n  ' {\\n' +\n  '  \"claimId\": \"controlled_claim_3\",\\n' +\n  '  \"claim\": \"Controlled claim\",\\n' +\n  '  \"sourceUrl\": \"https://example.invalid/test\"\\n' +\n  ' },\\n' +\n  ' {\\n' +\n  '  \"claimId\": \"controlled_claim_4\",\\n' +\n  '  \"claim\": \"Controlled claim\",\\n' +\n  '  \"sourceUrl\": \"https://example.invalid/test\"\\n' +\n  ' },\\n' +\n  ' {\\n' +\n  '  \"claimId\": \"controlled_claim_5\",\\n' +\n  '  \"claim\": \"Controlled claim\",\\n' +\n  '  \"sourceUrl\": \"https://example.invalid/test\"\\n' +\n  ' }\\n' +\n  ']\\n' +\n  '\\n' +\n  'Source pages as Brain fetched them now:\\n' +\n  'URL https://example.invalid/test\\n' +\n  'CONTROLLED EXAMPLE: an actual named market; not an observation from the receipt.\\n' +\n  '\\n' +\n  'For each claim decide from the page text alone whether the page supports it and whether its scope matches the fragment. An unreadable page supports nothing. Then judge sufficiency for the fragment and list missing lanes. Reply with one JSON object matching: {}'\n"
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"Michigan\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"United States\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: 99",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: null",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"the market this question names \"",
+        "pass": true
+      },
+      {
+        "name": "unreadable page remains unreadable",
+        "pass": true
+      },
+      {
+        "name": "observed mismatch projection remains rejected by exact gate for all five",
+        "pass": true
+      },
+      {
+        "name": "named market rejects unknown/mismatch/un-stated; match unchanged",
+        "pass": true
+      },
+      {
+        "name": "existing any-market UNKNOWN semantics unchanged; other mismatch remains rejected",
+        "pass": true
+      }
+    ],
+    "passed": 10,
+    "total": 12,
+    "limits": "Controlled prompt and exact gate projection of actual aggregate refusal; no stored claim evidence or model replay, no live effect, no inferred acceptance or latency savings."
+  },
+  "green": {
+    "worker_sha256": "58eb206ee36798348d981bb75aac1d13e20fbe8fec5883c0c0ff2cdb22f0f075",
+    "gate_sha256": "0d568eedbbdd90a90a96e7736cd1bfd720419ad20c57e658b02c141b15013ff4",
+    "observation_sha256": "1e86e015fd47c17d7030775941b9130bdf12aeeafe9dd8247a5224d2cff5639d",
+    "results": [
+      {
+        "name": "real receipt binds 5 rejected / 0 accepted and placeholder geography",
+        "pass": true
+      },
+      {
+        "name": "actual-failure projection: exact placeholder prompt distinguishes non-place and actual scope",
+        "pass": true
+      },
+      {
+        "name": "placeholder with Michigan explicitly named preserves real question restriction",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"Michigan\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"United States\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: 99",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: null",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"the market this question names \"",
+        "pass": true
+      },
+      {
+        "name": "unreadable page remains unreadable",
+        "pass": true
+      },
+      {
+        "name": "observed mismatch projection remains rejected by exact gate for all five",
+        "pass": true
+      },
+      {
+        "name": "named market rejects unknown/mismatch/un-stated; match unchanged",
+        "pass": true
+      },
+      {
+        "name": "existing any-market UNKNOWN semantics unchanged; other mismatch remains rejected",
+        "pass": true
+      }
+    ],
+    "passed": 12,
+    "total": 12,
+    "limits": "Controlled prompt and exact gate projection of actual aggregate refusal; no stored claim evidence or model replay, no live effect, no inferred acceptance or latency savings."
+  },
+  "combined": {
+    "worker_sha256": "ada40683b12a2a4857ed4136e22005f2e624035bcd3b3a443b4ac3f18d3ee3a9",
+    "gate_sha256": "0d568eedbbdd90a90a96e7736cd1bfd720419ad20c57e658b02c141b15013ff4",
+    "observation_sha256": "1e86e015fd47c17d7030775941b9130bdf12aeeafe9dd8247a5224d2cff5639d",
+    "results": [
+      {
+        "name": "real receipt binds 5 rejected / 0 accepted and placeholder geography",
+        "pass": true
+      },
+      {
+        "name": "actual-failure projection: exact placeholder prompt distinguishes non-place and actual scope",
+        "pass": true
+      },
+      {
+        "name": "placeholder with Michigan explicitly named preserves real question restriction",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"Michigan\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"United States\"",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: 99",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: null",
+        "pass": true
+      },
+      {
+        "name": "non-exact placeholder never changes prompt: \"the market this question names \"",
+        "pass": true
+      },
+      {
+        "name": "unreadable page remains unreadable",
+        "pass": true
+      },
+      {
+        "name": "observed mismatch projection remains rejected by exact gate for all five",
+        "pass": true
+      },
+      {
+        "name": "named market rejects unknown/mismatch/un-stated; match unchanged",
+        "pass": true
+      },
+      {
+        "name": "existing any-market UNKNOWN semantics unchanged; other mismatch remains rejected",
+        "pass": true
+      }
+    ],
+    "passed": 12,
+    "total": 12,
+    "limits": "Controlled prompt and exact gate projection of actual aggregate refusal; no stored claim evidence or model replay, no live effect, no inferred acceptance or latency savings."
+  }
+}

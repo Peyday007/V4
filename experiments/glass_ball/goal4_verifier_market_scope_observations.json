@@ -1,0 +1,24 @@
+{
+  "run": 52222310813,
+  "job": 161490887809,
+  "revision": "bf61000c007447271d79affd186e9d24a64faeaa",
+  "artifact": 18020682727,
+  "artifact_digest": "sha256:488f1c69bc4566f971dfc1bb8c9b9d43d3ac61296ad69657bd6c237b3d086d35",
+  "packet": "orc_d4fae6294c9249f69f8a",
+  "observed_lines": [
+    "2026-12-28T04:12:23.4633830Z SERVING_REVISION bf61000c007447271d79affd186e9d24a64faeaa",
+    "2026-12-28T04:12:26.5913902Z       (attempt 2, NOTHING_SURVIVED): No claim in this fragment survived the evidence gate. Not",
+    "2026-12-28T04:12:26.6986889Z       rejected    5 × Scope does not match on geography (mismatch vs \"the market this questio…",
+    "2026-12-28T04:12:26.8370062Z   RESEARCH_VERIFY SUCCEEDED          1",
+    "2026-12-28T04:12:33.7409087Z   claims      5 stored, 0 accepted",
+    "2026-12-28T04:12:34.1989102Z CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1",
+    "2026-12-28T04:12:34.2010632Z ##[notice]CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1",
+    "SERVING_REVISION bf61000c007447271d79affd186e9d24a64faeaa",
+    "      (attempt 2, NOTHING_SURVIVED): No claim in this fragment survived the evidence gate. Not",
+    "      rejected    5 × Scope does not match on geography (mismatch vs \"the market this questio…",
+    "  RESEARCH_VERIFY SUCCEEDED          1",
+    "  claims      5 stored, 0 accepted",
+    "CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1"
+  ],
+  "limits": "Actual aggregate receipt only. No source text, per-claim verdicts, verifier output, or prompt trace supplied. Replays use controlled prompt and gate projections, never fabricated real claims."
+}
