@@ -1,0 +1,21 @@
+--- a/experiments/glass_ball/review_authority.py
++++ b/experiments/glass_ball/review_authority.py
+@@ -4,6 +4,7 @@
+ and the producer account. Fetch the comment from GitHub, never from model data.
+ This adapter does not confer authority on a self-reported reviewer name.
+ """
++import hashlib
+ import json
+ import os
+ from urllib.request import Request, urlopen
+@@ -36,4 +37,9 @@
+     if not isinstance(body,str):raise ValueError('missing review body')
+     result=json.loads(body)
+     if not isinstance(result,dict):raise ValueError('invalid review response')
+-    return result, {'comment_id':comment_id,'reviewer_id':record['user']['id'],'issue_number':issue_number,'created_at':record['created_at']}
++    # Hash the exact decoded GitHub comment body preserved by this protected
++    # read, not normalized JSON, API envelope bytes, or model artifact bytes.
++    # The hash authenticates no additional reviewer and grants no new authority.
++    return result, {'comment_id':comment_id,'reviewer_id':record['user']['id'],
++                    'issue_number':issue_number,'created_at':record['created_at'],
++                    'comment_body_sha256':hashlib.sha256(body.encode('utf-8')).hexdigest()}

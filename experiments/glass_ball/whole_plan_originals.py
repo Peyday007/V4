@@ -185,6 +185,17 @@ def _protected_lineage_request(current,q,claim,binding):
                           receipt_fingerprint=fingerprint(r),
                           target_fingerprint=r['protected_request_fingerprint']))
     prior.sort(key=lambda r:(r['identity']['comment_id'],r['kind'],r['target_fingerprint']))
+    # The existing protected read may supply an exact digest of the original
+    # decoded UTF-8 comment body (not a canonical JSON or task artifact hash).
+    # Legacy adapters have no such digest: explicitly expose the unavailable
+    # binding rather than letting a receipt identity imply exact original bytes.
+    for r in prior:
+        digest=r['identity'].get('comment_body_sha256')
+        bound=isinstance(digest,str) and re.fullmatch(r'[0-9a-f]{64}',digest) is not None
+        r['comment_body_sha256']=digest if bound else None
+        r['comment_body_binding_status']=('AUTHENTICATED_COMMENT_BODY_DIGEST_RECORDED_ONLY' if bound
+                                         else 'ORIGINAL_COMMENT_BODY_DIGEST_UNAVAILABLE')
+
     # Each named original remains separately addressable, even when two
     # references share bytes. Digest equality must not imply independent origin.
     originals=[{k:r[k] for k in ('id','sha256','roles','byte_count','receipt_authenticated')}
@@ -220,6 +231,9 @@ def _protected_lineage_request(current,q,claim,binding):
             'response_origin':['immutable_repository_workflow_run_attempt_artifact_address',
                 'exact_response_sha256_and_original_task_address','authenticated_independent_reviewer_actor_matches_comment',
                 'reviewer_distinct_from_producer_and_all_prior_reviewers','completion_after_task_and_before_comment'],
+            'prior_review_origin':['exact_authenticated_comment_body_utf8_sha256_and_response_semantics',
+                'recover_missing_body_digest_through_existing_protected_identity_gate',
+                'review_comment_original_not_a_substitute_for_independent_task_response_artifact_lineage'],
             'each_original':['authenticated_source_owner_and_original_address',
                 'exact_original_sha256_and_source_timestamp','scope_and_role_specific_semantics',
                 'support_and_counterevidence_challenge_no_unresolved_material_contradiction'],

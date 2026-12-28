@@ -1,0 +1,108 @@
+{
+  "actual_qualified_candidate": null,
+  "changed_g2_files": {
+    "test_protected_comment_original_lineage.py": {
+      "kind": "regression_test",
+      "new_blob": "029ec65b3b8d5fed2975d165a1f1ae2a42115dec",
+      "prior_assembled_blob": null
+    },
+    "whole_plan_originals.py": {
+      "kind": "production_source",
+      "new_blob": "c628a5dadde677f4a4ca4bb5a37ae2beb587419d",
+      "prior_assembled_blob": "251ab3f229a98f97e8efd9e66d73f201298bb4f8"
+    }
+  },
+  "compile_pass": true,
+  "controlled_g2_focused_green": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "cc65643cfd041920cb255b1dc2d307bd2a4a26a17839fe9ad49a057b452fb9b2",
+    "tests": 10
+  },
+  "controlled_initial_red": {
+    "errors": 4,
+    "failures": 0,
+    "log_sha256": "afb1c492a3936d651ad8283637f2c8c47b84bca1eeb8d8641f62930f1a6995b9",
+    "tests": 5
+  },
+  "exact_g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "execution_authorized": false,
+  "full_g2_green": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "3dc01b3837531673aa03429977249d3613a7d9f9ef45a708a42132b15c2d2dcc",
+    "seconds": 138.449,
+    "skips": 0,
+    "tests": 1050
+  },
+  "g1_owner_only_proposal": {
+    "additional_immutable_C8_and_native_negative_controls": {
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "9bd00c5680bbdb0c40b9c3d32388106d8045ec00311be93339805cffdc07007c",
+      "protected_comment_reads": 0,
+      "tests": 2
+    },
+    "combined_rehearsal_green": {
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "5c7c58de5de6a3f62691c954f1d6fb0acad6f481426c5c4a8aab6fc3711a7e9c",
+      "tests": 34
+    },
+    "controlled_adapter_green": {
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "7968422449090a6c2fc0834564ebb4bf7cc0bf4e5832c381126957074ce70665",
+      "tests": 3
+    },
+    "controlled_adapter_red": {
+      "errors": 1,
+      "failures": 1,
+      "log_sha256": "3abd4cc5a0de284c4b44f33198f54607b12a39ee4c1acc8fd5872f1ad2dfdfb3",
+      "tests": 3
+    },
+    "not_in_g2_delta": true,
+    "original_review_authority_blob": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "patch": {
+      "blob": "120606c62c7ce09d19bb86be5c15c3e95c720213",
+      "sha256": "b27a5be413a35a714304fa42174606b121a98e10ee6ce870c1bc321034cc5973"
+    },
+    "patch_applies_and_reverses_exactly": true,
+    "proposed_review_authority_blob": "94f997d561b195e5a5810f6d3f9c7e0d47930878",
+    "red_same_identity_different_review_reason_same_protected_plan_request": "15b013bd7dc3d8fd33147d379d0db5ee1bff9c836173e4ae3b0ea7389c0de825",
+    "regression": {
+      "blob": "09387421388cfcea6fcdec5e5c831b499a446130",
+      "sha256": "b3763ac04ddbe311b687939f604f55aa8b4ced7226b4552bd35d5e391df462a2"
+    },
+    "unchanged_qualification_blob": "6a657681cb401424fbe70f67a2f75f4db7484254"
+  },
+  "independent_review_performed": false,
+  "new_paid_runs": 0,
+  "prior_goal2_head": "50473a2da951f4f8da8888d16f9247c3f36f008e",
+  "production_release": false,
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "94c0903f4c615f2fac9e36fdc1bf2d64f813036e3c39624fb867b04623c68bf9",
+    "release_paths": 140,
+    "source_data_files": 223
+  },
+  "projection_sha256": "0f0cc47408b3a0986d1c4fc6df0790340f54b97bd8942a0fa22604e5d55b3f2d",
+  "protocol": "gb1_protected_comment_original_lineage_replay_receipt_v1",
+  "provenance": "Exact UTF-8 encoding of decoded authenticated GitHub comment body, not raw API envelope or independent task/model artifact. Existing identity/decision and downstream request fingerprint retain digest; legacy absent digest stays unresolved. No duplicate read."
+}
