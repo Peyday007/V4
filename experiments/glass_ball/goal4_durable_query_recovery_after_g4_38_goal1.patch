@@ -1,0 +1,77 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -1514,30 +1514,71 @@
+     if not dossiers:
+         return False
+     done=completed_search_keys(dossiers)
+-    return any(((r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline')) or (r.get('source_pipeline') or {}).get('status') in ('RETRIEVAL_FAILED','EXTRACTION_FAILED'))
+-               and any(q.get('decision_target') and (q['kind'],q['phrase'].lower()) not in done for q in r.get('searches',[]) if isinstance(q,dict))
+-               for r in dossiers[-1].get('rounds',[]))
++    return any(q.get('decision_target') and (q['kind'],q['phrase'].lower()) not in done
++               and (incomplete_search_receipt(r,q) or
++                    (r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline')) or
++                    (r.get('source_pipeline') or {}).get('status') in ('RETRIEVAL_FAILED','EXTRACTION_FAILED'))
++               for r in dossiers[-1].get('rounds',[]) for q in r.get('searches',[]) if isinstance(q,dict))
++
++
++def incomplete_search_receipt(round_row, query):
++    """Only an exact per-query adapter receipt can establish incomplete transport.
++    This is retry eligibility, never source evidence or commercial approval.
++    """
++    kind, phrase = query.get('kind'), query.get('phrase')
++    if kind not in ('web','filing','contracts') or not isinstance(phrase,str):
++        return False
++    rows=round_row.get('source_queries')
++    if not isinstance(rows,list):return False
++    matches=[r for r in rows if isinstance(r,dict)
++             and r.get('kind')==kind and r.get('phrase')==phrase
++             and r.get('decision_target')==query.get('decision_target')]
++    if len(matches)!=1:
++        return False
++    field='web_search_receipt' if kind=='web' else 'record_search_receipt'
++    receipt=matches[0].get(field)
++    if not isinstance(receipt,dict) or receipt.get('status')!='INCOMPLETE' or receipt.get('authority')!='ADAPTER_RETURN_ONLY_NOT_EVIDENCE':
++        return False
++    if receipt.get('query_key')!=' '.join(phrase.split())[:80].lower() or (kind!='web' and receipt.get('kind')!=kind):
++        return False
++    providers=receipt.get('providers')
++    names={'publisher_index','public_web'} if kind=='web' else {kind}
++    return (isinstance(providers,dict) and set(providers)==names
++            and all(v in ('RETURNED','FAILED','NOT_RUN') for v in providers.values())
++            and any(v!='RETURNED' for v in providers.values()))
+ 
+ 
+ def completed_search_keys(dossiers):
+     """A legacy empty picker is a workflow failure, not an exhausted market.
+     Give that exact query ONE repair pass; new pipeline attempts remain bounded.
+     Preserve all earlier records, including unsuccessful source searches."""
++    # One durable retry after an exact incomplete transport receipt. Local
++    # round dedup remains unchanged; multiple rounds in one dossier do not
++    # consume the next-session repair. Completed keys are never revived.
+     completed=set()
++    incomplete_attempts={}
+     failures={}
+     for d in dossiers:
+         if d.get('version', VERSION) != VERSION:
+             continue
++        incomplete_this_dossier=set()
+         for r in d.get('rounds', []):
+             pipeline=r.get('source_pipeline') or {}
+             failed_picker = not pipeline and r.get('pool',0)>0 and not r.get('pages')
+             for q in r.get('searches', []):
+                 if not isinstance(q,dict):continue
+                 key=(q['kind'],q['phrase'].lower())
++                if incomplete_search_receipt(r,q):
++                    incomplete_this_dossier.add(key)
++                    continue
+                 if q.get('decision_target') and (failed_picker or pipeline.get('status') in ('RETRIEVAL_FAILED','EXTRACTION_FAILED')):
+                     failures[key]=failures.get(key,0)+1
+                     if failures[key]>=2:completed.add(key)
+                 else:completed.add(key)
++        for key in incomplete_this_dossier:
++            incomplete_attempts[key]=incomplete_attempts.get(key,0)+1
++            if incomplete_attempts[key]>=2:
++                completed.add(key)  # retry budget exhausted; not proof of no sources
+     return completed
+ 
+ 

@@ -1,0 +1,227 @@
+{
+  "schema": "goal4-durable-query-recovery-v1",
+  "parent": "9424081793fdcafd302bf8c4d8ee05c289d90ba7",
+  "goal1Head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "ledgerSHA256": "15ff80689f0a48d0ca308267adb5d06874be0edf7ae668acf439477bb6fdacc9",
+  "scope": "11 actual current-version NO_SOURCE_RESULTS singleton web rounds and 9 real NEW_EVIDENCE mixed contract controls; original HTTP receipts absent, exact incomplete receipts projected. No inference of actual outage or new qualification.",
+  "baseline": {
+    "actualFailureQuestions": 11,
+    "actualMixedPositiveControls": 9,
+    "cases": [
+      {
+        "candidate": "lawn_dethatching",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "c9a3686432fa61470dcd88f504fb7b9394ff013834a8f368f6183f7a65fcdb09",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "dog_poop_removal",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "8f07553cf690c209f3c08c08c42b1a17a5f698af260c413eb7fff1a856153b98",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "dog_walking_service",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "7a5528319c72ac67b5621a59a59cd546d45c8c303413ee4cdae2488734216095",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "smoke_detector_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "561798613010b2acb0a32e55565042697bd30b2435d646c6ae9fdf5bb184fe2e",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "cabinet_hardware_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "04d29dc46766ea6dc03e63391939dd34cb14382ac7159af6d5fe761ff96e9ccf",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "garbage_disposal_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "dca3f39c521b2d0f3f33f497a856186a8a3b1b0046386ea655c0bdb68f8f8f16",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "home_energy_audit",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "22adfe2946562605605a9e62f94d557383b0bc2e1ce1cf22b8d9339f6618b739",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "garage_floor_coating",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "de8dbdd96d603d3d71ab82339e11beaaf635a9f688b389168c08714f2076afc7",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "solar_panel_cleaning",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "1015fc529e3dc50fdc14f149e17c24419c181a38941f9c46e17e17cd288cff44",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "downspout_replacement",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "57785f1910d6af7dbe205265e1d4cb079b8b1d0e9f3c9bcd653b8666d07c048c",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "downspout_replacement",
+        "completeSuppressed": true,
+        "incompleteSuppressed": true,
+        "legacySuppressed": true,
+        "queryHash": "79ecc681550c85b603dc6c2e3e269beb4a3e5e9de8b3076420f437b14b2026c5",
+        "twoDossiersSuppressed": true
+      }
+    ],
+    "completeSuppressed": 11,
+    "firstIncompleteSuppressed": 11,
+    "legacySuppressed": 11,
+    "secondIncompleteSuppressed": 11
+  },
+  "proposed": {
+    "actualFailureQuestions": 11,
+    "actualMixedPositiveControls": 9,
+    "cases": [
+      {
+        "candidate": "lawn_dethatching",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "c9a3686432fa61470dcd88f504fb7b9394ff013834a8f368f6183f7a65fcdb09",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "dog_poop_removal",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "8f07553cf690c209f3c08c08c42b1a17a5f698af260c413eb7fff1a856153b98",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "dog_walking_service",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "7a5528319c72ac67b5621a59a59cd546d45c8c303413ee4cdae2488734216095",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "smoke_detector_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "561798613010b2acb0a32e55565042697bd30b2435d646c6ae9fdf5bb184fe2e",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "cabinet_hardware_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "04d29dc46766ea6dc03e63391939dd34cb14382ac7159af6d5fe761ff96e9ccf",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "garbage_disposal_install",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "dca3f39c521b2d0f3f33f497a856186a8a3b1b0046386ea655c0bdb68f8f8f16",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "home_energy_audit",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "22adfe2946562605605a9e62f94d557383b0bc2e1ce1cf22b8d9339f6618b739",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "garage_floor_coating",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "de8dbdd96d603d3d71ab82339e11beaaf635a9f688b389168c08714f2076afc7",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "solar_panel_cleaning",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "1015fc529e3dc50fdc14f149e17c24419c181a38941f9c46e17e17cd288cff44",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "downspout_replacement",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "57785f1910d6af7dbe205265e1d4cb079b8b1d0e9f3c9bcd653b8666d07c048c",
+        "twoDossiersSuppressed": true
+      },
+      {
+        "candidate": "downspout_replacement",
+        "completeSuppressed": true,
+        "incompleteSuppressed": false,
+        "legacySuppressed": true,
+        "queryHash": "79ecc681550c85b603dc6c2e3e269beb4a3e5e9de8b3076420f437b14b2026c5",
+        "twoDossiersSuppressed": true
+      }
+    ],
+    "completeSuppressed": 11,
+    "firstIncompleteSuppressed": 0,
+    "legacySuppressed": 11,
+    "secondIncompleteSuppressed": 11
+  },
+  "fullHistoryProjectedEligible": 11,
+  "decisivePriorityCases": 6,
+  "checks": {
+    "priorControls": "211 record and 11 web replay + controls pass on combined source with same temporary stub exception class",
+    "replay": "exact extracted owner functions, controlled receipt metadata, full histories, no external IO",
+    "additionalControls": "mixed scope, repeated round not second dossier, complete before or after incomplete, wrong authority/key/target, malformed duplicate receipt and missing list, bounded next-session priority; G1 projection byte-identical output",
+    "compile": "PASS"
+  },
+  "blobs": {
+    "base": "ec9abf7d91e04b899443392ba9c55f9485522d98",
+    "proposed": "46a47cdf54abcefd50db7dabe2135c69930708cb",
+    "g1-base": "1a149eb4f66cbe5fc106a0716be28a0118abda8d",
+    "g1-proposed": "7fdc4f34cd3edd5d4f5146bafe8107b77d676125"
+  },
+  "sha256": {
+    "red.log": "271b6e75ccd2288a1fb617cab7c6cc49fb463f4ca4bcff969524e27f9403d0bc",
+    "green.log": "1a1b5d3d662abfa72139f27c2ee14d3f3797e07644de1a77999153b9368e71bc",
+    "g1.log": "1a1b5d3d662abfa72139f27c2ee14d3f3797e07644de1a77999153b9368e71bc",
+    "previous_record.log": "050a3c7fd72fd55781a4b3f14daa265d57ee57644d0c49768f111ea80ecfd5d7",
+    "previous_web.log": "23e29a68ab5b2672f08b0d00957d599b2d95f1537db4aa479bd4622be26630f8",
+    "goal4_durable_query_recovery_replay.py": "7a16c53d9f8992ade1f3496e31add2d7364e827d35914bac2aba73dc64edf241",
+    "goal4_durable_query_recovery_handoff.patch": "0577e5c48b226a81b64a8f26fbfa41b3274d3d1f5695ff0c9ea813466c16b64e",
+    "goal4_durable_query_recovery_after_g4_38_goal1.patch": "5ddf78f4c075638a0bf668965d61db90762bc5ee8e309998342fe248760d35ca"
+  }
+}
