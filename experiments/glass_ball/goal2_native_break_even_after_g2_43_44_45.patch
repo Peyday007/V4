@@ -1,0 +1,180 @@
+--- a/server/services/goals/pathways.ts
++++ b/server/services/goals/pathways.ts
+@@ -86,6 +86,11 @@
+   basis: string;
+   /** Conversion only: every rate it multiplies was read from a published measurement (point or range). */
+   measured?: boolean;
++  /** Exact revision's conditional fixed-window reserve and processing fee. This
++   * is arithmetic, not observed per-order CAC or guaranteed orders. Only the
++   * server-read schedule adapter creates it; legacy per-deal facts omit it. */
++  windowCost?: { fixedReserveCents: number; priceCents: number; maxOrders: number; feeBasisPoints: number; feeFixedCents: number };
++
+   /**
+    * The card's own evidence contests this fact (`ModelledOpportunity.contested`, glass balls N1): the words that say
+    * its source does not fit the opening. A contested fact is never PROVEN, and is shown as CONTESTED.
+--- a/server/services/goals/committee.ts
++++ b/server/services/goals/committee.ts
+@@ -300,6 +300,21 @@
+   return low === null && high === null ? { low: value, high: value } : { low, high };
+ }
+ 
++/** Decode only the exact revision adapter's internally consistent cost envelope.
++ * Undefined is a legacy marginal cost; null is a malformed conditional envelope.
++ * The cap is capacity, not a minimum or an observed count. */
++function windowCostOf(f: PathFact): NonNullable<PathFact['windowCost']> | null | undefined {
++  if (!('windowCost' in f)) return undefined;
++  const w = f.windowCost;
++  if (!w || ![w.fixedReserveCents, w.priceCents, w.maxOrders, w.feeBasisPoints, w.feeFixedCents].every(n => Number.isSafeInteger(n) && n >= 0) ||
++      w.priceCents < 1 || w.maxOrders < 1 || w.feeBasisPoints > 10_000) return null;
++  const { low, high } = supportedNonnegativeRange(f);
++  const fee = (w.priceCents * (w.feeBasisPoints / 10_000) + w.feeFixedCents) / 100;
++  if (low === null || high === null || Math.abs(low - (fee + w.fixedReserveCents / (100 * w.maxOrders))) > 1e-8 ||
++      Math.abs(high - (fee + w.fixedReserveCents / 100)) > 1e-8) return null;
++  return w;
++}
++
+ const money = (x: number, currency: string) => `${currency === 'USD' ? '$' : `${currency} `}${Math.round(x).toLocaleString('en-US')}`;
+ const quote = (s: string) => `"${s.replace(/\s+/g, ' ').slice(0, 160)}"`;
+ const refOf = (leg: CommitteeLeg, fact: string, f: PathFact | null | undefined) => `${leg.opportunityId}#${fact}${f ? `: ${quote(f.basis)}` : ''}`;
+@@ -578,14 +593,32 @@
+       const priceLow = supportedNonnegativeRange(p.revenuePerDeal).low;
+       const fulfilmentHigh = supportedNonnegativeRange(p.fulfilmentCost).high;
+       const acquisitionHigh = supportedNonnegativeRange(p.acquisitionCost).high;
+-      // Known adverse costs alone can prove a downside loss; absent costs are
+-      // not zero for approval. Use the adverse acquisition bound, not its midpoint.
+-      const knownHigh = (fulfilmentHigh ?? 0) + (acquisitionHigh ?? 0);
+-      if (priceLow !== null && priceLow - knownHigh <= 0)
+-        b.fail({ claim: `"${titleOf(leg)}" makes money a deal`, evidenceRef: `${refOf(leg, 'fulfilment cost', p.fulfilmentCost)}; ${refOf(leg, 'acquisition cost', p.acquisitionCost)}`, why: `at its lowest evidenced price (${priceLow}) and known adverse costs (${Math.round(knownHigh * 100) / 100}) one deal loses money or breaks even; any unresolved cost cannot improve it`, critical: true, opportunityId: leg.opportunityId, fact: 'economics' });
+-      else if (priceLow !== null && fulfilmentHigh !== null && acquisitionHigh !== null)
+-        b.ok(leg, 'economics', `${refOf(leg, 'fulfilment cost', p.fulfilmentCost)}; ${refOf(leg, 'acquisition cost', p.acquisitionCost)}`);
+-      else b.ask({ opportunityId: leg.opportunityId, fact: 'economics', subject: `INVESTOR: full cost bounds of "${titleOf(leg)}" (${leg.opportunityId})`, question: specialistQuestion(input.evidence, leg, 'Bind per-purchase acquisition cost (not per-contact price), fulfilment, supplier/processing fees and refund obligations; distinguish measured zero from an absent estimate. Establish conservative price and total cost without double counting.') });
++      const window = windowCostOf(p.acquisitionCost);
++      const economicsRef = `${refOf(leg, 'fulfilment cost', p.fulfilmentCost)}; ${refOf(leg, 'acquisition cost', p.acquisitionCost)}`;
++      const askEconomics = (question: string) => b.ask({ opportunityId: leg.opportunityId, fact: 'economics', subject: `INVESTOR: full cost bounds of "${titleOf(leg)}" (${leg.opportunityId})`, question: specialistQuestion(input.evidence, leg, question) });
++      const failEconomics = (why: string) => b.fail({ claim: `"${titleOf(leg)}" makes money inside the window`, evidenceRef: economicsRef, why, critical: true, opportunityId: leg.opportunityId, fact: 'economics' });
++      if (window !== undefined) {
++        if (!window || priceLow === null || fulfilmentHigh === null) askEconomics('Rebuild the source-bound scheduled price, direct cost, fixed reserve, per-purchase fee and completed-order cap; malformed or missing costs cannot establish a margin.');
++        else {
++          // Conservatively round each cost up and the price down to minor units.
++          // Even with zero orders the whole fixed reserve is exposed.
++          const priceCents = Math.min(window.priceCents, Math.floor(priceLow * 100 + 1e-8));
++          const feeCents = Math.ceil(window.priceCents * (window.feeBasisPoints / 10_000) - 1e-8) + window.feeFixedCents;
++          const margin = priceCents - Math.ceil(fulfilmentHigh * 100 - 1e-8) - feeCents;
++          const minimum = margin > 0 ? Math.floor(window.fixedReserveCents / margin) + 1 : Infinity;
++          if (!Number.isSafeInteger(margin)) askEconomics('Rebuild representable minor-unit costs for the exact schedule.');
++          else if (minimum > window.maxOrders) failEconomics(`even at the schedule cap of ${window.maxOrders} completed orders, adverse marginal contribution cannot recover the fixed reserve (${window.fixedReserveCents / 100}) and leave positive cash`);
++          else if (minimum > 1) askEconomics(`Recover the full fixed reserve once: at least ${minimum} completed, paid and unrefunded orders are needed for strictly positive cash at adverse costs (cap ${window.maxOrders}); zero orders lose ${window.fixedReserveCents / 100}. Establish the scoped completion distribution and protected cash/commitment sequence, rather than treating capacity or a raw sales forecast as guaranteed orders.`);
++          else b.ok(leg, 'economics', economicsRef);
++        }
++      } else {
++        // Genuine marginal cost: the adverse per-purchase bound applies to every order.
++        const knownHigh = (fulfilmentHigh ?? 0) + (acquisitionHigh ?? 0);
++        if (priceLow !== null && priceLow - knownHigh <= 0)
++          failEconomics(`at its lowest evidenced price (${priceLow}) and known adverse costs (${Math.round(knownHigh * 100) / 100}) one deal loses money or breaks even; any unresolved cost cannot improve it`);
++        else if (priceLow !== null && fulfilmentHigh !== null && acquisitionHigh !== null) b.ok(leg, 'economics', economicsRef);
++        else askEconomics('Bind per-purchase acquisition cost (not per-contact price), fulfilment, supplier/processing fees and refund obligations; distinguish measured zero from an absent estimate. Establish conservative price and total cost without double counting.');
++      }
+     }
+   }
+   if (capitalCeiling !== null && tied > capitalCeiling + 1e-6)
+@@ -636,14 +669,32 @@
+           ? Math.max(0, Math.min(volumeHigh ?? population, Math.floor(population * conversionHigh)))
+           : 0
+         : EVIDENCED(p.volume) ? (volumeHigh ?? 0) : 0;
+-      const deals = has(leg, 'ONE_PAYER_REPEATS') ? (EVIDENCED(p.buyer) ? Math.min(1, supported) : 0) : supported;
+-      const net = Math.max(0, metric === 'GROSS_RECEIPTS' ? priceHigh : priceHigh - costLow - acquisitionLow);
++      const window = windowCostOf(p.acquisitionCost);
++      const rawDeals = has(leg, 'ONE_PAYER_REPEATS') ? (EVIDENCED(p.buyer) ? Math.min(1, supported) : 0) : supported;
++      const deals = window ? Math.min(rawDeals, window.maxOrders) : rawDeals;
++      const scheduledPrice = window ? Math.min(priceHigh, window.priceCents / 100) : priceHigh;
++      // The favourable reach bound still pays the whole fixed reserve once,
++      // even if far fewer orders than the plan's cap can be evidenced.
++      const amount = window === null ? 0 : window
++        ? Math.max(0, deals * (metric === 'GROSS_RECEIPTS' ? scheduledPrice : scheduledPrice - costLow - (scheduledPrice * window.feeBasisPoints / 10_000 + window.feeFixedCents / 100)) - (metric === 'NET_CASH' ? window.fixedReserveCents / 100 : 0))
++        : deals * Math.max(0, metric === 'GROSS_RECEIPTS' ? priceHigh : priceHigh - costLow - acquisitionLow);
++      const net = deals > 0 ? amount / deals : 0;
+       // Agreements are distinct from prospect forecasts. Their producer's conservative direct-cost
+       // net is retained; acquisition already incurred is not subtracted a second time.
+       const agreedAmount = !p.agreed || !Number.isSafeInteger(p.agreed.deals) || !(p.agreed.deals > 0) ? null : num(metric === 'GROSS_RECEIPTS' ? p.agreed.gross : p.agreed.net);
+-      const agreed = agreedAmount === null ? null : { deals: p.agreed!.deals, amount: Math.max(0, agreedAmount) };
+-      if (agreed && agreed.amount > deals * net) return { opportunityId: leg.opportunityId, deals: agreed.deals, net: agreed.amount / agreed.deals, amount: agreed.amount };
+-      return { opportunityId: leg.opportunityId, deals, net, amount: deals * net };
++      // The agreement producer establishes gross and direct-cost net, not the
++      // revision's acquisition reserve/processing fee. Rebuild its alternative
++      // on the same exact schedule, never add it to overlapping prospect reach.
++      const agreementFits = window && p.agreed && p.agreed.deals <= window.maxOrders &&
++        Number.isFinite(p.agreed.gross) && p.agreed.gross >= 0 && p.agreed.gross <= p.agreed.deals * window.priceCents / 100 + 1e-8;
++      const agreed = agreedAmount === null || window === null || (window && !agreementFits) ? null : {
++        deals: p.agreed!.deals,
++        amount: Math.max(0, window && metric === 'NET_CASH'
++          ? Math.min(agreedAmount, p.agreed!.gross) - p.agreed!.gross * window.feeBasisPoints / 10_000 - p.agreed!.deals * window.feeFixedCents / 100 - window.fixedReserveCents / 100
++          : agreedAmount),
++      };
++      if (agreed && agreed.amount > amount) return { opportunityId: leg.opportunityId, deals: agreed.deals, net: agreed.amount / agreed.deals, amount: agreed.amount };
++      return { opportunityId: leg.opportunityId, deals, net, amount };
+     });
+   return { total: byLeg.reduce((s, x) => s + x.amount, 0), byLeg };
+ }
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -94,7 +94,8 @@
+   const perPurchase = (priceCents * (fee.basisPoints / 10_000) + fee.fixedCents) / 100;
+   const low = perPurchase + fixedReserveCents / (100 * maxOrders);
+   const high = perPurchase + fixedReserveCents / 100;
+-  return { value: low === high ? high : null, low, high, status: 'PROVEN', basis: 'conditional reserve allocation and sourced processing fees over one to the capped number of completed orders; zero orders still spend fixed reserve, not measured CAC' };
++  return { value: low === high ? high : null, low, high, status: 'PROVEN', basis: 'conditional reserve allocation and sourced processing fees over one to the capped number of completed orders; zero orders still spend fixed reserve, not measured CAC',
++    windowCost: { fixedReserveCents, priceCents, maxOrders, feeBasisPoints: fee.basisPoints, feeFixedCents: fee.fixedCents } };
+ }
+ 
+ const quantile = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.floor((xs.length - 1) * p))] ?? 0;
+--- a/tests/investmentCommittee.test.ts
++++ b/tests/investmentCommittee.test.ts
+@@ -335,3 +335,38 @@
+     expect(refuseForCommittee(candidate, c)).toBe(candidate);
+   });
+ });
++
++
++describe('fixed-window reserve versus real marginal cost (controlled diagnostics)', () => {
++  const batch = (fixedReserveCents = 2000, maxOrders = 10, volume = 3) => leg({ path: {
++    revenuePerDeal: fact(9), fulfilmentCost: fact(.47), capital: fact(fixedReserveCents / 100), volume: fact(volume),
++    acquisitionCost: { ...fact(null, 'PROVEN', 'conditional reserve allocation', .5 + fixedReserveCents / (100 * maxOrders), .5 + fixedReserveCents / 100),
++      windowCost: { fixedReserveCents, maxOrders, priceCents: 900, feeBasisPoints: 0, feeFixedCents: 50 } },
++  }, demand: { capitalAtStart: fixedReserveCents / 100, deals: { p10: 0, p50: 3, p90: 10 } } });
++  const investor = (l: CommitteeLeg) => reviewRole('INVESTOR', input([l], {}, { capitalCeiling: 375 }, 'FULL'));
++  const critical = (l: CommitteeLeg) => investor(l).defects.some(d => d.critical && d.fact === 'economics');
++  it('holds a possible profitable multi-order batch; neither approves it nor mistakes a single-order loss for certain loss', () => {
++    const l = batch();
++    expect(critical(l)).toBe(false);
++    expect(investor(l).open.find(q => q.fact === 'economics')?.question).toContain('3 completed');
++    expect(reviewPlan(input([l], {}, {}, 'FULL')).blocks).toBe(true);
++    expect(critical(batch(2000, 2, 2))).toBe(true);
++    expect(critical(batch(1606, 2, 2))).toBe(true); // exact break-even is not profit
++    expect(investor(batch(300)).open.some(q => q.fact === 'economics')).toBe(false);
++  });
++  it('uses evidenced count, exact cap and the full reserve once, preserving gross separately', () => {
++    expect(evidencedReach([batch(2000, 10, 2)]).total).toBe(0);
++    expect(evidencedReach([batch()]).total).toBeCloseTo(4.09);
++    expect(evidencedReach([batch(2000, 10, 10)]).total).toBeCloseTo(60.3);
++    expect(evidencedReach([batch(2000, 3, 13)]).total).toBeCloseTo(4.09);
++    expect(evidencedReach([batch(2000, 3, 13)], 'GROSS_RECEIPTS').total).toBe(27);
++    const l = batch(2000, 10, 0);
++    l.pathway!.agreed = { deals: 3, gross: 27, net: 25.59 };
++    expect(evidencedReach([l]).total).toBeCloseTo(4.09);
++    expect(evidencedReach([l], 'GROSS_RECEIPTS').total).toBe(27);
++    l.pathway!.acquisitionCost.windowCost!.fixedReserveCents = 0; // contradicts bound
++    expect(investor(l).open.some(q => q.fact === 'economics')).toBe(true);
++    expect(evidencedReach([l]).total).toBe(0);
++    expect(evidencedReach([l], 'GROSS_RECEIPTS').total).toBe(0);
++  });
++});
+--- a/tests/revisionExecutionEvidence.test.ts
++++ b/tests/revisionExecutionEvidence.test.ts
+@@ -47,6 +47,7 @@
+     expect(p.acquisitionCost.value).toBeNull();
+     expect(p.acquisitionCost.low).toBeCloseTo(39.3);
+     expect(p.acquisitionCost.high).toBeCloseTo(129.3);
++    expect(p.acquisitionCost.windowCost).toEqual({ fixedReserveCents: 10000, priceCents: 100000, maxOrders: 10, feeBasisPoints: 290, feeFixedCents: 30 });
+     expect(fixedExecutionCostShares([10_000, 8_000], 2_000)).toEqual([12_000, 8_000]);
+     expect(fixedExecutionCostShares([10_000], 2_000)).toEqual([12_000]);
+     expect(fixedExecutionCostShares([10_000, -1], 0)).toBeNull();

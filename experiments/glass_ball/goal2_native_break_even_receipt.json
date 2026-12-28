@@ -1,0 +1,106 @@
+{
+  "goal": "2",
+  "record": "G2-46",
+  "starting_goal2_head": "9505e62834279ed6efd801ba6ec48b0974399acc",
+  "v5_observed_production_head": "124bbaec940a588f80d72453db2145588361f5eb",
+  "v5_served_receipt_revision": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+  "dependency": "Apply after G2-40..43 combined committee, G2-44 pathway and G2-45 forecast handoffs; do not apply directly to production or other branch",
+  "native_original_blob_pins": {
+    "committee.ts": "ad967ec399131032dded66d035b332aab4fc90e3",
+    "pathways.ts": "2ee788bd029cfd148de4dece357404b6f40ad7eb",
+    "revisionForecast.ts": "4d52d28510b63071d6eb284b66a74173db767773",
+    "revisionModel.ts": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+    "investmentCommittee.test.ts": "09fced8cc007e5faa9b7af72e7c47b28a3ebcbe0",
+    "revisionExecutionEvidence.test.ts": "19084ea86cdc8823b995c92263065467f2be9539",
+    "fixture": "30286a50427fabcc3ab786d62d94188eaf702cd1"
+  },
+  "incremental_blobs": {
+    "server/services/goals/pathways.ts": {
+      "before": "0bf8f7f082b06bf33ce25a800e0d97e59cc96d9f",
+      "after": "1a392111539c69fd185039d37430388cb21c1d9c"
+    },
+    "server/services/goals/committee.ts": {
+      "before": "48f2bf374932da3e1c6626576fb1af445e9b8b40",
+      "after": "a1c7b28597992a0f26820e914dd8563cfdb2839f"
+    },
+    "server/services/planning/revisionForecast.ts": {
+      "before": "b5f6f21de3c088a5fada71214baa4f45001dc512",
+      "after": "e58bd5bef2f624d7c8258a75666f9372f20fa6d6"
+    },
+    "tests/investmentCommittee.test.ts": {
+      "before": "421be02523b9ef0710c5e837328b5a905d3a6934",
+      "after": "a93bf53079e73f6c4c9bce9a5f514e3adde9a71d"
+    },
+    "tests/revisionExecutionEvidence.test.ts": {
+      "before": "872f8ec8d3a719c9f404e1f384e9365ce7df9dae",
+      "after": "77964efe6851e15317c06d2080bb691aa6e6b1ad"
+    }
+  },
+  "actual": {
+    "audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "actual_price": 9,
+    "actual_direct_cost": 0.47,
+    "acquisition_and_fees_missing": true,
+    "private_committee_inputs_available": false,
+    "original_actual_outcome": "CANDIDATE_ONLY/NOT_VIABLE",
+    "goals_run": 52340647825,
+    "attempt": 5,
+    "artifact": 18081391330,
+    "zip_sha256": "e50a146608f10795ad30397f1128df7f6daae55d23148cb6612adc424fc300a6",
+    "goals_txt_sha256": "5d9421c2cf6546d5d43d2b8423cb6c973cc63b35a0bb844b6cbaf890c4939984",
+    "read_success": 33,
+    "read_total": 35,
+    "failed_ids": [
+      "wst_5e3a85b8ae854e2a9cc4",
+      "wst_a5329340d2314da7b898"
+    ],
+    "new_segment": {
+      "CANDIDATE_ONLY": 12,
+      "NO_CANDIDATE": 1
+    }
+  },
+  "controlled_diagnostic": {
+    "fixed_reserve": 20,
+    "fee_per_purchase": 0.5,
+    "order_cap": 10,
+    "one_order_net": -11.97,
+    "two_orders_net": -3.94,
+    "three_orders_net": 4.09,
+    "ten_orders_net": 60.3,
+    "strict_positive_minimum": 3,
+    "qualification": "not asserted"
+  },
+  "tests": {
+    "paired_red": "5/10",
+    "paired_green": "10/10",
+    "prior_cost": "8/8",
+    "prior_forecast": "8/8",
+    "patch_apply_reverse_bytes": "pass",
+    "transpile_diagnostics": 0,
+    "native_full_vitest": "not executed; exact complete dependency tree unavailable",
+    "logs": {
+      "red.log": {
+        "sha256": "d2f55219dc03ea399b4806c18269e472f18b9329b337b690db75051af1ca04de",
+        "output": "PASS historical $9/$0.47 omitted fees: unchanged real-audit negative control\nFAIL controlled 3-order possible positive batch: one-order loss holds rather than irreversibly rejects The expression evaluated to a falsy value:\n\n  assert(!critical(r))\n\nPASS known max two orders cannot clear fixed cost at adverse price and direct costs\nPASS positive one-order downside retains economics pass\nFAIL supported order count below cap: subtract full reserve once, not reserve divided by max capacity {\"a\":12.059999999999999,\"b\":0}\nFAIL supported volume over hard schedule cap never increases projected or gross reach {\"a\":17.723333333333322,\"b\":4.09}\nFAIL malformed allocation metadata cannot become positive economics or net reach The expression evaluated to a falsy value:\n\n  assert(open(read(controlled(bad))))\n\nPASS zero orders and at exact break-even not profit; cap cannot turn a loss into reach\nPASS new reserve/fee assumptions bind specialist input fingerprint\nFAIL agreement scoped to same schedule pays fixed and fees once; no net without valid metadata {\"a\":25.59,\"b\":4.09}\n{\"mode\":\"red\",\"passed\":5,\"failed\":[\"controlled 3-order possible positive batch: one-order loss holds rather than irreversibly rejects\",\"supported order count below cap: subtract full reserve once, not reserve divided by max capacity\",\"supported volume over hard schedule cap never increases projected or gross reach\",\"malformed allocation metadata cannot become positive economics or net reach\",\"agreement scoped to same schedule pays fixed and fees once; no net without valid metadata\"]}\n"
+      },
+      "green.log": {
+        "sha256": "97915d1cb627d1e21e743427f2797256db556ef603db4c651973e3eb7f58f34d",
+        "output": "PASS historical $9/$0.47 omitted fees: unchanged real-audit negative control\nPASS controlled 3-order possible positive batch: one-order loss holds rather than irreversibly rejects\nPASS known max two orders cannot clear fixed cost at adverse price and direct costs\nPASS positive one-order downside retains economics pass\nPASS supported order count below cap: subtract full reserve once, not reserve divided by max capacity\nPASS supported volume over hard schedule cap never increases projected or gross reach\nPASS malformed allocation metadata cannot become positive economics or net reach\nPASS zero orders and at exact break-even not profit; cap cannot turn a loss into reach\nPASS new reserve/fee assumptions bind specialist input fingerprint\nPASS agreement scoped to same schedule pays fixed and fees once; no net without valid metadata\n{\"mode\":\"green\",\"passed\":10,\"failed\":[]}\n"
+      },
+      "prior-cost.log": {
+        "sha256": "61eb92f84769347c87513cd5a309516009e156f429daecc32f9469664079c405",
+        "output": "Actual Nov23 audit verified; native audited leg is existing projection, not original private rows.\nPASS actual audit omission projection: $9 minus $0.47 is not established full economics without acquisition/fee binding\nPASS missing fulfilment or acquisition and estimated zero are not proven costs\nPASS adverse acquisition high, not its centre, can eliminate margin\nPASS known costs alone can show adverse loss even when another cost is unknown\nPASS negative, nonfinite, inverted or contested supported cost cannot prove margin\nPASS unestablished capital and modeled/proven capital discrepancy under cap are held; actual over-cap is still critical\nPASS generic sourced answer does not settle unbound economics or tied-money constraints\nPASS positive explicit zero acquisition, supported positive upper cost and capital withstand proof; historic audit still refused\n{\"mode\":\"green\",\"failures\":[]}\n"
+      },
+      "prior-forecast.log": {
+        "sha256": "6af0deb8f09e820499b0d39789277b8037cd355bd0bdff06a9ba12a5215a6e25",
+        "output": "PASS actual fixture reserve and fee: 10-order cap is not observed 10 orders; 1..10 bounds\nPASS explicit zero fixed cost gives exact sourced fee, not a fabricated acquisition observation\nPASS Nov23 missing fee inputs never convert the $9/$0.47 audit partial margin into a full supported cost\nPASS malformed fee/reserve or zero cap cannot become established cost\nPASS uncosted route is not certified by fixed/fee evidence from direct-outreach schedule\nPASS two exact legs each pay their own reserve; common owner setup allocated once\nPASS single leg pays all fixed cost exactly once\nPASS exact revision model identity changes when only the fixed cost record changes, even under unchanged watermark\n8/8 pass, failures=[]\n"
+      }
+    }
+  },
+  "limitations": "Exact module and AST extract on controlled diagnostics and real audit negative; no independent reviewer or raw outcomes; actual paid/settled completion distribution not available; no live run or authorization. Never count cap or raw sales quantiles as paid orders. V5 integration and independent testing owned by supervisor.",
+  "artifacts": {
+    "patch_sha256": "dbc0e344c10ea9741ed373db62584f8be7941e35caefa2a13f6b2a8bf3b371dc",
+    "replay_sha256": "fcf465a741b3b4654124878d8c461b61cbcc23632c5cda974d6925c1941335a6"
+  }
+}
