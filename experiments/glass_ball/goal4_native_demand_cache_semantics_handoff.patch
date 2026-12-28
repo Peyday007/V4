@@ -1,0 +1,95 @@
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -915,24 +915,45 @@
+ export const DEMAND_CACHE_WORLDS = 200_000;
+ const demandCache = new Map<string, Worlds>();
+ let demandCached = 0;
+-const drawn = (x: ModelInput) => [x.value, x.low, x.high, x.distribution ?? null];
++/** Cache the actual random draw and conservative clamp, not merely its published range.
++ * The sampler reads establishment and reconstructed endpoints; changing either can change worlds even when ranges match.
++ * Conversely, a fixed value uses no draw from its ignored range, so irrelevant metadata cannot invalidate reuse.
++ */
++function drawn(x: ModelInput, unfavourable?: Unfavourable): unknown[] {
++  const cap = unfavourable && !isEstablished(x) ? heldCentreOf(x, unfavourable) : null;
++  if (x.value !== null) return ['CONSTANT', x.value, cap];
++  const d = x.distribution;
++  if (d?.kind === 'FIXED') return ['CONSTANT', d.value, cap];
++  if (d && (d.kind === 'RANGE' || d.kind === 'TRIANGULAR' || d.kind === 'NORMAL' || (d.kind === 'EMPIRICAL' && d.values.length))) return [d, cap];
++  const low = x.low ?? x.high ?? 0;
++  // The fallback, exactly like RANGE, consumes a random number even when the endpoints match.
++  return [{ kind: 'RANGE', min: low, max: x.high ?? low }, cap];
++}
++
++/** JSON otherwise aliases missing/nonfinite draw inputs to null, including unbounded volume. */
++function demandKeyReplacer(_key: string, value: unknown): unknown {
++  if (value === undefined) return { missing: true };
++  if (typeof value === 'number' && !Number.isFinite(value)) return { nonfinite: String(value) };
++  return value;
++}
++
+ 
+ /**
+  * One opening's demand and cash, world by world, at one share of the shared outreach.
+  *
+  * Pure in exactly the inputs its key names — the opening's index (its random
+- * stream), the six sampled inputs as `sampler` reads them, how it sells
+- * (repeatable, agreed money, deposit, payment terms), the share, the window,
++ * stream), the six sampled inputs as `sampler` reads them (including their effective conservative clamp), how it sells
++ * (repeatable, agreed money and its costed units, deposit, payment terms), the share, the window,
+  * the outreach a day, the worlds and the seed — so a reading is reused across
+  * evaluations instead of re-drawn, and is identical to the one it replaces.
+  * The returned arrays are shared: callers read them and never write them.
+  */
+ export function demandWorlds(one: PlannedOpening, share: number, daysLeft: number, contactsPerDay: ModelInput, worlds: number, seed: number): Worlds {
+   const key = JSON.stringify([
+-    one.index, one.repeatable, one.agreedValue, one.deposit ?? null, one.opportunity.paymentTerms ?? null, one.stakeDeals ?? null, one.fixedContactDays ?? null, one.population ?? null,
+-    drawn(one.price), drawn(one.daysToCash), drawn(one.respond), drawn(one.close), drawn(one.directCost), drawn(one.volume),
++    one.index, one.repeatable, one.agreedValue, one.agreedValue > 0 ? costedDeals(0, one) : 0, one.deposit ?? null, one.opportunity.paymentTerms ?? null, one.stakeDeals ?? null, one.fixedContactDays !== undefined, one.fixedContactDays ?? null, one.population ?? null,
++    drawn(one.price, 'LOW'), drawn(one.daysToCash, 'HIGH'), drawn(one.respond, 'LOW'), drawn(one.close, 'LOW'), drawn(one.directCost, 'HIGH'), drawn(one.volume, 'LOW'),
+     share, daysLeft, drawn(contactsPerDay), worlds, seed,
+-  ]);
++  ], demandKeyReplacer);
+   const hit = demandCache.get(key);
+   if (hit) {
+     // Most recently used last: eviction takes the oldest first.
+--- /dev/null
++++ b/tests/portfolioDemandCache.test.ts
+@@ -0,0 +1,38 @@
++import { describe, expect, it } from 'vitest';
++import { demandWorlds, type PlannedOpening } from '../server/services/goals/portfolio.ts';
++import type { ModelInput } from '../server/services/cash/goalScenario.ts';
++
++const fixed = (value: number): ModelInput => ({ value, low: value, high: value, provenance: 'EVIDENCE', source: null, note: 'controlled' });
++const ranged = (provenance: ModelInput['provenance'], p90 = 50): ModelInput => ({
++  value: null, low: 0, high: 75, provenance, source: null, note: 'controlled',
++  distribution: { kind: 'RANGE', min: 0, max: 75 },
++  inferred: { p90, p10: 0, p50: 25, justified: false, tier: 'DIRECT', observations: 1, events: 1, populations: 1, sizedPopulations: 1 },
++});
++const opening = (index: number) => ({
++  index, repeatable: false, agreedValue: 0, agreedDeals: 0,
++  opportunity: { id: 'controlled-' + index, paymentTerms: 'net 14' },
++  price: ranged('EVIDENCE'), daysToCash: fixed(14), respond: fixed(.25), close: fixed(1),
++  directCost: fixed(3.88), volume: fixed(10),
++} as unknown as PlannedOpening);
++const run = (one: PlannedOpening) => demandWorlds(one, 1, 30, fixed(25), 64, 20261103);
++
++describe('demand cache reuses only identical numerical draw semantics', () => {
++  it('cannot transfer favourable price worlds from evidence to a now-unsupported range; reverse transition is not suppressed', () => {
++    const a = opening(81001);
++    expect(Math.max(...run(a).price)).toBeGreaterThan(37.5);
++    expect(Math.max(...run({ ...a, price: ranged('UNKNOWN') }).price)).toBeLessThanOrEqual(37.5);
++    const b = opening(81002);
++    expect(Math.max(...run({ ...b, price: ranged('UNKNOWN', 20) }).price)).toBeLessThanOrEqual(20);
++    expect(Math.max(...run({ ...b, price: ranged('UNKNOWN', 35) }).price)).toBeGreaterThan(20);
++    expect(Math.max(...run(b).price)).toBeGreaterThan(37.5);
++  });
++  it('retains costed agreement units even when gross cash and offered price stay constant', () => {
++    const a = { ...opening(81003), agreedValue: 112.5, agreedDeals: 1, price: fixed(75) };
++    expect(run(a).spend[0]).toBeCloseTo(5.82);
++    expect(run({ ...a, agreedDeals: 2 }).spend[0]).toBeCloseTo(7.76);
++  });
++  it('reuses fixed value arrays despite irrelevant range or provenance metadata changes', () => {
++    const a = { ...opening(81004), price: fixed(75) };
++    expect(run(a)).toBe(run({ ...a, price: { ...a.price, low: 0, high: 500, provenance: 'UNKNOWN', note: 'not a changed fixed draw' } }));
++  });
++});

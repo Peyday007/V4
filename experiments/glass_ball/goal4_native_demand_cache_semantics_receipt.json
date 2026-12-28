@@ -1,0 +1,109 @@
+{
+  "record": "G4-43",
+  "starting_goal4_head": "588c5859c0841c921a67f0649ca35706394e3b0e",
+  "goal1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal2_head": "54877cbe6a12fc2f0df3e89d8b44aa793d760784",
+  "goal3_head": "094b7816adf9dd6005759787c7b416e8039bab20",
+  "v5_production_head": "124bbaec940a588f80d72453db2145588361f5eb",
+  "native_pins": {
+    "portfolio.ts": "265e035d40c5a936db3af39741282adbd58aac15",
+    "rank.ts": "f223046944fcb93d91f0ccaef9c9ae881cbf7b74",
+    "random.ts": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a",
+    "volume.ts": "2d7c56f066c528d8753732e8c5578039dcf2a50b",
+    "towardTarget.ts": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c"
+  },
+  "incremental_blobs": {
+    "server/services/goals/portfolio.ts": {
+      "before": "265e035d40c5a936db3af39741282adbd58aac15",
+      "after": "4e62a74a9adb95348f5efca6746e7351932cb857"
+    },
+    "tests/portfolioDemandCache.test.ts": {
+      "before": null,
+      "after": "59262011c0b015c4b895b18096c3e1c2bab8856e"
+    }
+  },
+  "combined_after_g4_42": {
+    "portfolio_base": "89ecbf0ea451b682797eaa7f1e2a2a24cbcdaab6",
+    "portfolio_after": "48a803e160c5979e0ebd39674878d44468a2eb18",
+    "prior_patch_sha256": "9bf931ecde15fe965fe6fa4dc8f083d82609a3c8baaf063c90e0a65cf5ae1021",
+    "replay": "9/9"
+  },
+  "actual": {
+    "run": 52340647825,
+    "final_artifact": 18081411218,
+    "attempt5_artifact": 18081391330,
+    "zip_sha256": "e50a146608f10795ad30397f1128df7f6daae55d23148cb6612adc424fc300a6",
+    "goals_txt_sha256": "5d9421c2cf6546d5d43d2b8423cb6c973cc63b35a0bb844b6cbaf890c4939984",
+    "terminal_equals_attempt5": true,
+    "served": "60611ee28b3f6d9ff059ab2b4659586f6a10d0d8",
+    "success": 33,
+    "total": 35,
+    "new_segment": {
+      "CANDIDATE_ONLY": 12,
+      "NO_CANDIDATE": 1
+    },
+    "reconstruction_aggregate_seconds": 331.389,
+    "largest_reconstruction_seconds": 111.291,
+    "largest_goal": "wst_e6f518237a49474b8491",
+    "largest_frontier": 140,
+    "audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "audit_plan_price": 75,
+    "audit_plan_cost": 3.88,
+    "standalone_price_unestablished": true,
+    "actual_private_worlds": false
+  },
+  "controlled_projection": {
+    "actual_frontier_counts": [
+      133,
+      141,
+      159,
+      150,
+      125,
+      95,
+      154,
+      134,
+      126,
+      140,
+      148,
+      66
+    ],
+    "initial_draw_calls": 1571,
+    "repeat_red_misses": 1571,
+    "repeat_green_misses": 0,
+    "worlds_per_draw": 64,
+    "avoided_projected_draw_worlds": 100544,
+    "real_paid_model_calls_avoided": null,
+    "actual_wall_clock_saving": null
+  },
+  "tests": {
+    "red": "1/9",
+    "green": "9/9",
+    "combined_g4_42": "9/9",
+    "changed_files_transpile": "2/2",
+    "patch_apply_reverse": "PASS",
+    "native_full_test_and_typecheck": "not run",
+    "independent_review": "not performed",
+    "logs": {
+      "red.log": {
+        "sha256": "bf42f1e0c10446d891102b0196a20751a0cc5611d2429faabafd8a225e2423a1",
+        "text": "FAIL actual audit rejected $75 standalone broker price: evidenced warm cache cannot leak favourable draws into unsupported same-range price Expected values to be strictly deep-equal:\nFAIL reverse order cannot suppress supported opportunity or ignore revised inferred centre Expected values to be strictly deep-equal:\nFAIL inferred justified status changes the cap even on unchanged numbers/source Expected values to be strictly deep-equal:\nFAIL agreed order count changes the actual direct cost of the same contracted gross Expected values to be strictly deep-equal:\nPASS finite values and RNG branch preserve exact fresh draw for range versus fixed and fixed-contact versus unconstrained\nFAIL all six sampled fields re-read their own adverse clamp and do not transfer old provenance price\nFAIL unbounded numeric volume does not alias missing/null zero fallback Expected values to be strictly deep-equal:\nFAIL true identical fixed draw survives irrelevant price range, provenance, estimate and label metadata changes Values have same structure but are not reference-equal:\n{\"actualFrontiers\":[133,141,159,150,125,95,154,134,126,140,148,66],\"controlledInitialDraws\":1571,\"controlledRepeatedMisses\":1571,\"localProjection\":true}\nFAIL actual 12 reconstruction frontier sizes as projection: exact identical fixed-draw work reuses arrays, all values remain cold parity Expected values to be strictly equal:\n{\"mode\":\"red\",\"passed\":1,\"failed\":[\"actual audit rejected $75 standalone broker price: evidenced warm cache cannot leak favourable draws into unsupported same-range price\",\"reverse order cannot suppress supported opportunity or ignore revised inferred centre\",\"inferred justified status changes the cap even on unchanged numbers/source\",\"agreed order count changes the actual direct cost of the same contracted gross\",\"all six sampled fields re-read their own adverse clamp and do not transfer old provenance\",\"unbounded numeric volume does not alias missing/null zero fallback\",\"true identical fixed draw survives irrelevant price range, provenance, estimate and label metadata changes\",\"actual 12 reconstruction frontier sizes as projection: exact identical fixed-draw work reuses arrays, all values remain cold parity\"]}\n"
+      },
+      "green.log": {
+        "sha256": "bc2d66645622ca80df4f2df533b4a24a7757213f3aa32af57885c38f6d0ef4cc",
+        "text": "PASS actual audit rejected $75 standalone broker price: evidenced warm cache cannot leak favourable draws into unsupported same-range price\nPASS reverse order cannot suppress supported opportunity or ignore revised inferred centre\nPASS inferred justified status changes the cap even on unchanged numbers/source\nPASS agreed order count changes the actual direct cost of the same contracted gross\nPASS finite values and RNG branch preserve exact fresh draw for range versus fixed and fixed-contact versus unconstrained\nPASS all six sampled fields re-read their own adverse clamp and do not transfer old provenance\nPASS unbounded numeric volume does not alias missing/null zero fallback\nPASS true identical fixed draw survives irrelevant price range, provenance, estimate and label metadata changes\n{\"actualFrontiers\":[133,141,159,150,125,95,154,134,126,140,148,66],\"controlledInitialDraws\":1571,\"controlledRepeatedMisses\":0,\"localProjection\":true}\nPASS actual 12 reconstruction frontier sizes as projection: exact identical fixed-draw work reuses arrays, all values remain cold parity\n{\"mode\":\"green\",\"passed\":9,\"failed\":[]}\n"
+      },
+      "combined.log": {
+        "sha256": "bc2d66645622ca80df4f2df533b4a24a7757213f3aa32af57885c38f6d0ef4cc",
+        "text": "PASS actual audit rejected $75 standalone broker price: evidenced warm cache cannot leak favourable draws into unsupported same-range price\nPASS reverse order cannot suppress supported opportunity or ignore revised inferred centre\nPASS inferred justified status changes the cap even on unchanged numbers/source\nPASS agreed order count changes the actual direct cost of the same contracted gross\nPASS finite values and RNG branch preserve exact fresh draw for range versus fixed and fixed-contact versus unconstrained\nPASS all six sampled fields re-read their own adverse clamp and do not transfer old provenance\nPASS unbounded numeric volume does not alias missing/null zero fallback\nPASS true identical fixed draw survives irrelevant price range, provenance, estimate and label metadata changes\n{\"actualFrontiers\":[133,141,159,150,125,95,154,134,126,140,148,66],\"controlledInitialDraws\":1571,\"controlledRepeatedMisses\":0,\"localProjection\":true}\nPASS actual 12 reconstruction frontier sizes as projection: exact identical fixed-draw work reuses arrays, all values remain cold parity\n{\"mode\":\"green\",\"passed\":9,\"failed\":[]}\n"
+      }
+    }
+  },
+  "limitations": [
+    "Actual terminal receipt byte-identical to prior attempt5; no new live data or qualification.",
+    "Actual trace sizes anchor controlled draw inputs only; private historical worlds, exact draw counts and causal timing contribution unavailable. Numeric old/new parity verified against exact no-cache native draw per input, not real commercial qualification.",
+    "Semantically different inputs now must miss cache even if range is unchanged; cold correctness over maximized hit count.",
+    "Native reviewed integration and real timings still pending, no spend or model/API calls."
+  ],
+  "next": "Owner review handoff alongside G4-42; inspect reconstruction per-variant seen cache exact key (currently label/world/sorted opening IDs ignores economics, order, forceMeasured; may also miss identical engine work), preserve challenge and committee effects before proposing any coalescing, replay actual traces; collect finer native stage evidence when available."
+}
