@@ -1,0 +1,59 @@
+{
+  "workstream": "G4-46",
+  "parent": "94fedf0c9917369a82e64a4d01b8448331b66c9e",
+  "observed_production": "124bbaec940a588f80d72453db2145588361f5eb",
+  "source": "server/services/goals/reasoning/evaluatorPool.ts",
+  "base_git_blob": "d3c3c83aea33c4982beed7a175fb79111941a4ef",
+  "patched_git_blob": "c1447dae9d12e85bd08e854efda18d0f6e2d8557",
+  "actual_failed_workflow": {
+    "run": 52388957523,
+    "attempt2_artifact": 18092588002,
+    "goals_sha256": "f8fe1d7e684c199b5e308519dbb522842297fdbf3844e806f6977e0f184e1849",
+    "observed_status": "27-minute SSH non-completion; 28/35 completed distinct, all candidate-only; no worker-specific cause logged"
+  },
+  "failure_register": [
+    {
+      "defect": "no exit listener on worker, unexpected silent clean exit remains busy until job timeout or stuck idle",
+      "regression": "real Node thread exits with code 0 while busy or idle in controlled worker body",
+      "result": "red busy recovery 664.4ms for 600ms timeout, green 334.8ms; idle replacement absent -> present; no inline retry for tested busy exit",
+      "status": "offline fixed"
+    },
+    {
+      "defect": "close cleared pending timers without rejecting jobs or waking queued callers; later use could dispatch to closed worker",
+      "regression": "one real hanging worker, two queued jobs, then close; subsequently call evaluate and construct",
+      "result": "red test deadline, green all three rejected and later requests rejected, no inline fallback",
+      "status": "offline fixed"
+    },
+    {
+      "defect": "synchronous postMessage DataCloneError left timer/pending entry",
+      "regression": "real postMessage uncloneable function and then healthy job",
+      "result": "red stale timer 1, green 0 and same healthy worker completes",
+      "status": "offline fixed"
+    }
+  ],
+  "regression": {
+    "red": {
+      "pass": 2,
+      "fail": 4
+    },
+    "green": {
+      "pass": 6,
+      "fail": 0
+    },
+    "both_exit_status": 0,
+    "positive_controls": "normal job and worker application error leave worker alive; partial startup failure still returns intended inline fallback without respawn"
+  },
+  "limits": [
+    "exact native pool source function; worker body is controlled fault injection with real Node worker thread, not actual production data or replay of a proven worker exit",
+    "current wall envelopes never establish worker exit as historical cause",
+    "no production speedup or CPU attribution; whole native suite and independent review pending",
+    "no spend, no external action, no deployment"
+  ],
+  "next": "normal integration and real worker tests; add queue/service/worker-boot per-kind bounded aggregate telemetry to distinguish actual bottleneck and test new failure receipts; no cost.",
+  "sha256": {
+    "goal4_native_worker_liveness_handoff.patch": "186c37b3e50d1ca1ddbd7385c95ab908b67fb0b64422a152eababdd1832735fa",
+    "goal4_native_worker_liveness_replay.cjs": "62caa4f0dcf34b3f045ef786de6b19d67b20a3891b2befd863804c1e5978b6b3",
+    "red.log": "14942b35e6655c6e7e47def43ede1ebe21a9b72f4621496c75f9851c7d2c8e0e",
+    "green.log": "1e00409467d7cf4ac64ee589d491896f52af59fb5ca6496a9243c94dd84cf628"
+  }
+}

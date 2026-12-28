@@ -1,0 +1,24 @@
+PASS normal healthy result and application error do not replace worker {"spawned":1,"terminated":0,"inline":0,"timers":0}
+busy exit recovery ms 664.4
+FAIL actual clean exit while busy: immediate retry on replacement, no 600ms timeout or inline exit waited for original 600ms job timer: 664.4 {"spawned":2,"terminated":1,"inline":0,"timers":0}
+FAIL actual clean exit while idle: retires without occupying new request timeout Expected values to be strictly equal:
+
+1 !== 2
+ {"spawned":1,"terminated":0,"inline":0,"timers":0}
+FAIL close settles busy and queued callers, rejects later requests and never invokes inline construct TEST_DEADLINE {"spawned":1,"terminated":1,"inline":0,"timers":0}
+FAIL real structured clone failure immediately removes pending timer, worker remains useful Expected values to be strictly equal:
+
+1 !== 0
+ {"spawned":1,"terminated":0,"inline":0,"timers":1}
+PASS failed startup after first worker cannot respawn during cleanup; configured fallback unchanged {"spawned":2,"terminated":1,"inline":1,"timers":0}
+{"mode":"red","passed":2,"failed":["actual clean exit while busy: immediate retry on replacement, no 600ms timeout or inline","actual clean exit while idle: retires without occupying new request timeout","close settles busy and queued callers, rejects later requests and never invokes inline construct","real structured clone failure immediately removes pending timer, worker remains useful"]}
+
+--- green ---
+PASS normal healthy result and application error do not replace worker {"spawned":1,"terminated":0,"inline":0,"timers":0}
+busy exit recovery ms 334.8
+PASS actual clean exit while busy: immediate retry on replacement, no 600ms timeout or inline {"spawned":2,"terminated":1,"inline":0,"timers":0}
+PASS actual clean exit while idle: retires without occupying new request timeout {"spawned":2,"terminated":1,"inline":0,"timers":0}
+PASS close settles busy and queued callers, rejects later requests and never invokes inline construct {"spawned":1,"terminated":1,"inline":0,"timers":0}
+PASS real structured clone failure immediately removes pending timer, worker remains useful {"spawned":1,"terminated":0,"inline":0,"timers":0}
+PASS failed startup after first worker cannot respawn during cleanup; configured fallback unchanged {"spawned":2,"terminated":1,"inline":1,"timers":0}
+{"mode":"green","passed":6,"failed":[]}
