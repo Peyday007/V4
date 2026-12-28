@@ -1,0 +1,55 @@
+--- a/experiments/glass_ball/review_authority.py
++++ b/experiments/glass_ball/review_authority.py
+@@ -4,12 +4,35 @@
+ and the producer account. Fetch the comment from GitHub, never from model data.
+ This adapter does not confer authority on a self-reported reviewer name.
+ """
++import hashlib
+ import json
++import math
++from decimal import Decimal, InvalidOperation
+ import os
+ from urllib.request import Request, urlopen
+ 
+ REPO = 'Peyday007/V4'
+ 
++def _unique_pairs(pairs):
++    result={}
++    for key,value in pairs:
++        if key in result:
++            raise ValueError('duplicate review JSON field')
++        result[key]=value
++    return result
++
++def _reject_constant(_):
++    raise ValueError('nonfinite review JSON value')
++
++def _exact_float(token):
++    value=float(token)
++    try:
++        if not math.isfinite(value) or Decimal(token)!=Decimal(str(value)):
++            raise ValueError('review JSON number not losslessly representable')
++    except InvalidOperation as e:
++        raise ValueError('invalid review JSON number') from e
++    return value
++
+ def authenticated_response(comment_id, *, issue_number, fetch=None):
+     allowed = {int(x.strip()) for x in os.environ.get('GB2_APPROVED_REVIEWER_IDS','').split(',') if x.strip()}
+     producer = int(os.environ.get('GB2_REVIEW_PRODUCER_ID','0'))
+@@ -34,6 +57,14 @@
+         raise ValueError('review is not an unedited comment by an approved independent identity on the specified issue')
+     body=record.get('body')
+     if not isinstance(body,str):raise ValueError('missing review body')
+-    result=json.loads(body)
++    # An authenticated identity cannot make an ambiguous original into a
++    # valid review. Reject duplicate fields, nonfinite numbers, lossy numeric
++    # conversion, and invalid Unicode before returning a semantic claim.
++    result=json.loads(body,object_pairs_hook=_unique_pairs,
++                      parse_constant=_reject_constant,parse_float=_exact_float)
++    json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8')
+     if not isinstance(result,dict):raise ValueError('invalid review response')
+-    return result, {'comment_id':comment_id,'reviewer_id':record['user']['id'],'issue_number':issue_number,'created_at':record['created_at']}
++    # Hash exact decoded GitHub comment body, not canonical JSON.
++    return result, {'comment_id':comment_id,'reviewer_id':record['user']['id'],
++                    'issue_number':issue_number,'created_at':record['created_at'],
++                    'comment_body_sha256':hashlib.sha256(body.encode('utf-8')).hexdigest()}

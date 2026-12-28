@@ -2058,6 +2058,22 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     return out
 
 
+def protected_review_timestamp(identity):
+    """Validate the protected adapter's metadata without creating authority.
+    Legacy adapters may omit the original-body digest; a present malformed
+    digest is not equivalent to a missing optional field.
+    """
+    if not isinstance(identity,dict):raise ValueError('invalid review identity')
+    stamp=identity.get('created_at')
+    if not isinstance(stamp,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',stamp):
+        raise ValueError('invalid review timestamp')
+    if 'comment_body_sha256' in identity:
+        digest=identity['comment_body_sha256']
+        if not isinstance(digest,str) or not re.fullmatch(r'[0-9a-f]{64}',digest):
+            raise ValueError('invalid original comment digest')
+    return datetime.fromisoformat(stamp[:-1]+'+00:00')
+
+
 def candidate_review_receipts(packets,requested_refs):
     """Use only G1's protected verifier, by exact CURRENT packet/comment.
 
@@ -2101,8 +2117,10 @@ def candidate_review_receipts(packets,requested_refs):
             or receipt.get('fingerprint')!=digest or not isinstance(identity,dict)
             or type(identity.get('comment_id')) is not int or identity['comment_id']!=ident
             or type(identity.get('issue_number')) is not int or identity['issue_number']!=2
-            or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
-            or not isinstance(identity.get('created_at'),str) or not identity['created_at']):
+            or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0):
+            records.append(dict(row,status='PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH'));continue
+        try:protected_review_timestamp(identity)
+        except (ValueError,TypeError,OverflowError):
             records.append(dict(row,status='PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH'));continue
         decision=receipt.get('decision')
         if decision not in ('PASS','NEEDS_EVIDENCE','REJECT') or receipt.get('independently_verified') is not (decision=='PASS'):
@@ -2204,12 +2222,7 @@ def protected_plan_review_receipts(targets, requested_refs, candidate_records):
         from review_authority import authenticated_response
     except (ImportError,AttributeError):
         return reject('PROTECTED_REVIEW_AUTHORITY_UNAVAILABLE')
-    def timestamp(value):
-        # GitHub returns UTC timestamps at second precision. Require review
-        # strictly after candidate approval; same-second claims need reissue.
-        if not isinstance(value,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',value):
-            raise ValueError('invalid review timestamp')
-        return datetime.fromisoformat(value[:-1]+'+00:00')
+    # A local review must be strictly after the candidate approval.
     records=[]
     for digest,ident in parsed:
         target=by_digest[digest]
@@ -2221,7 +2234,7 @@ def protected_plan_review_receipts(targets, requested_refs, candidate_records):
             if (not isinstance(identity,dict) or type(identity.get('comment_id')) is not int or identity['comment_id']!=ident
                 or type(identity.get('issue_number')) is not int or identity['issue_number']!=2
                 or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
-                or timestamp(identity.get('created_at'))<=timestamp(target['candidate_review_identity'].get('created_at'))):
+                or protected_review_timestamp(identity)<=protected_review_timestamp(target['candidate_review_identity'])):
                 raise ValueError('review identity or chronology mismatch')
         except (ValueError,TypeError,KeyError,AttributeError,OSError,ImportError,RuntimeError,OverflowError):
             records.append(dict(row,status='PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED'));continue

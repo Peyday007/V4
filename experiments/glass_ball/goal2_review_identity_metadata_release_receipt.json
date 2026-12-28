@@ -1,0 +1,147 @@
+{
+  "actual_qualified_candidate": null,
+  "actual_upstream_negative": {
+    "artifact": 18020682727,
+    "artifact_digest": "sha256:488f1c69bc4566f971dfc1bb8c9b9d43d3ac61296ad69657bd6c237b3d086d35",
+    "job": 161490887809,
+    "limits": "Actual aggregate. No source/claim/verdict original or qualified candidate packet. This verifies the negative upstream prerequisite, not replay of the controlled review defect.",
+    "packet": "orc_d4fae6294c9249f69f8a",
+    "rows": [
+      "2026-12-28T04:12:23.4633830Z SERVING_REVISION bf61000c007447271d79affd186e9d24a64faeaa",
+      "2026-12-28T04:12:24.8479277Z   status      NEEDS_HUMAN   pass \u2014",
+      "2026-12-28T04:12:26.5913902Z       (attempt 2, NOTHING_SURVIVED): No claim in this fragment survived the evidence gate. Not",
+      "2026-12-28T04:12:26.6986889Z       rejected    5 \u00d7 Scope does not match on geography (mismatch vs \"the market this questio\u2026",
+      "2026-12-28T04:12:33.7409087Z   claims      5 stored, 0 accepted",
+      "2026-12-28T04:12:34.1613394Z PACKET-REPORT: OK status=NEEDS_HUMAN claimable=0 synth=0 audits=0 bytes=0",
+      "2026-12-28T04:12:34.1989102Z CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1",
+      "2026-12-28T04:12:34.2010632Z ##[notice]CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1",
+      "SERVING_REVISION bf61000c007447271d79affd186e9d24a64faeaa",
+      "  status      NEEDS_HUMAN   pass \u2014",
+      "      (attempt 2, NOTHING_SURVIVED): No claim in this fragment survived the evidence gate. Not",
+      "      rejected    5 \u00d7 Scope does not match on geography (mismatch vs \"the market this questio\u2026",
+      "  claims      5 stored, 0 accepted",
+      "PACKET-REPORT: OK status=NEEDS_HUMAN claimable=0 synth=0 audits=0 bytes=0",
+      "CLOSEOUT-OBSERVATION: OK key=19343abd02adffcbf6e25507146993c1f60c23afd489d9e03a37aa2d3bf13979 revision=bf61000c007447271d79affd186e9d24a64faeaa packet=orc_d4fae6294c9249f69f8a run=52222310813 attempt=1"
+    ],
+    "run": 52222310813,
+    "serving": "bf61000c007447271d79affd186e9d24a64faeaa"
+  },
+  "actual_upstream_negative_sha256": "62c8a28abba141a93d69a453c07446c02e88a43642336a7fcc35d99249a1f474",
+  "addendum": {
+    "authority": "PROPOSED EXACT DELTA ADDENDUM ONLY; no release, market proof, or execution authority",
+    "changes_to_prior_assembled_delta": {
+      "plan_integration.py": {
+        "kind": "production_source",
+        "new_blob": "187eb3a7d9fb39a0da7913bd09d827340c4bb37c",
+        "prior_assembled_blob": "fc8caf0b76e719c84acd6628712d9d8a99b6ec93"
+      },
+      "test_protected_review_identity_metadata.py": {
+        "kind": "regression_test",
+        "new_blob": "094b1493634cd731ddf02cb8139e6ab09414ba9a",
+        "prior_assembled_blob": null
+      },
+      "whole_plan_review.py": {
+        "kind": "production_source",
+        "new_blob": "3da2588346e1a9d691250e0071c70cc70719d715",
+        "prior_assembled_blob": "2520e667724c5db0e64bcf6878fd07af42df67b1"
+      }
+    },
+    "external_real_test_inputs": {
+      "C8_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "D9_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "E2_illustrative_archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "native_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+    },
+    "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "preserve_all_unlisted_paths": true,
+    "prior_addendum_sha256": "defc01418e2df087a3a0881cb50230773a6937ca2eecfab3f1cf36ecd2743299",
+    "prior_goal2_head": "88ea2fd57018b788dfd29489ae511d5866e50ab8",
+    "prior_runner_sha256": "7e5f9bc8ff98e5bdc49d43970d47b397b609b9a16cfcf26e3b33bdf14af7438b",
+    "protocol": "gb1_exact_release_delta_addendum_v1",
+    "total_minimal_source_data_files": 225,
+    "total_release_paths": 142
+  },
+  "causal_defect": "Candidate consumer accepted impossible/noncanonical time or malformed present original digest; malformed digest passed local or whole protected claim boundary. One malformed candidate receipt could promote the entire set.",
+  "compile_pass": true,
+  "controlled_and_actual_focused_green": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "25ff1cec4f63442162cf9eb3373aa7545978d8a57c7662af128a4bcff7f6017d",
+    "seconds": 8.198,
+    "skips": 0,
+    "tests": 30
+  },
+  "controlled_initial_red": {
+    "errors": 0,
+    "failures": 12,
+    "log_sha256": "c6cffb64fada4d8982a88fdab11da9bd171e0711d35096beae0ffd042f1b26da",
+    "seconds": 1.485,
+    "skips": 0,
+    "tests": 5
+  },
+  "exact_g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "exact_projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "453edb4d424b2a0759bc71a48e16ff2b2270ed7b62dbca49d7838e1bb6cfb566",
+    "release_paths": 142,
+    "source_data_files": 225
+  },
+  "execution_authorized": false,
+  "full_g2_green": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "d53fa6b5c0df1cf390e3f365b62565edeffa3683bd9fd73041ecf1aa4b5e6d23",
+    "seconds": 123.595,
+    "skips": 0,
+    "tests": 1059
+  },
+  "g1_owner_only_handoff": {
+    "causal_defect": "Last-key-wins JSON permits conflicting decision to authenticate and promote the controlled candidate through G2. Nonfinite, lossy, invalid-Unicode original bodies can be accepted. Missing raw-body digest remains open. No real reviewer comment defect claimed.",
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "c50384bd185900131bc7fa28647e115e7f5b7442cc9a493d32fc32460cb94554",
+      "seconds": 3.472,
+      "skips": 0,
+      "tests": 11
+    },
+    "patch_sha256": "4fce3570e672179ebb4badf11a133c3a7fe65c7ae6c8693e4672e942f77d9bfc",
+    "prior_blob": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "proposed_blob": "5e64ef36f33410dff0e96306a4cfa2061545ef8c",
+    "red": {
+      "errors": 1,
+      "failures": 8,
+      "log_sha256": "c39c0ada1a3df0e2adfde96c5c2a953adffb15f83b65e4366e41f16f4e8f4d52",
+      "seconds": 0.041,
+      "skips": 0,
+      "tests": 3
+    },
+    "regression_sha256": "0fb6949183dbe70c114d2b934cf59b12b4debadcc2578d5cbf62fd580c2734a1",
+    "status": "REHEARSED_OWNER_REVIEW_ONLY_NOT_APPLIED",
+    "supersedes": "goal2_g1_review_original_digest_handoff.patch"
+  },
+  "independent_review_verified": false,
+  "next_action": "G1 owner independently challenge the strict original adapter patch. Supervisor independently reviews exact 142-path G2 delta. Consume same-packet genuine accepted originals and authentic reviewer receipts once available; do not counterfeit market outcomes or release.",
+  "prior_goal2_head": "88ea2fd57018b788dfd29489ae511d5866e50ab8",
+  "projection_log_sha256": "7cd98bc4cc4d3879ca1ff8b24f25bb52cefef99ff667b5ca7793dda92c95d455",
+  "protocol": "goal2_review_identity_metadata_release_receipt_v1",
+  "real_review_defect_reproduction": null,
+  "release_authorized": false,
+  "runner_sha256": "1abd19a8e7f9af5280944ca13b2ca17ff02c63479b83cc3fc6d1b0b0cee48797"
+}

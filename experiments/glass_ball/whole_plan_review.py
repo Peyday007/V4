@@ -5,8 +5,7 @@ coordinator result remains unchanged and separately reproducible; a receipt
 is a linked claim, not an input to its own manifest and not proof of originals.
 """
 import re
-from datetime import datetime
-from plan_integration import fingerprint, whole_plan_challenge_matches_inputs
+from plan_integration import fingerprint, whole_plan_challenge_matches_inputs, protected_review_timestamp
 PROTOCOL='gb1_whole_objective_review_response_v1'
 REQUEST='gb1_whole_objective_review_request_v1'
 TASK_PROTOCOL='gb1_whole_objective_review_task_v1'
@@ -146,13 +145,10 @@ def protected_claim(goal,proposals,result,reference):
         if not prior or ident in {r['comment_id'] for r in prior}:return deny('HOLD_REUSED_REVIEW_COMMENT')
         from review_authority import authenticated_response
         response,identity=authenticated_response(ident,issue_number=2)
-        def ts(x):
-            if not isinstance(x,str) or re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',x) is None:raise ValueError('invalid time')
-            return datetime.fromisoformat(x[:-1]+'+00:00')
         if (not isinstance(identity,dict) or type(identity.get('comment_id')) is not int or identity['comment_id']!=ident
             or type(identity.get('issue_number')) is not int or identity['issue_number']!=2
             or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
-            or ts(identity['created_at'])<=max(ts(r['created_at']) for r in prior)):
+            or protected_review_timestamp(identity)<=max(protected_review_timestamp(r) for r in prior)):
             raise ValueError('invalid identity or chronology')
         v=validate(q,response)
         if not v['valid_response']:return deny('HOLD_WHOLE_REVIEW_RESPONSE_INVALID')
