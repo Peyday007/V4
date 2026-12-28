@@ -1,0 +1,28 @@
+--- a/server/repos/monetization.ts
++++ b/server/repos/monetization.ts
+@@ -1269,9 +1269,9 @@
+     ? await getDb().all<MonetizationPathRow>(
+         `SELECT * FROM monetization_paths
+           WHERE project_id = ? AND design_signature IS NOT NULL
+-            AND (created_at > ? OR (created_at = ? AND id > ?))
++            AND (created_at, id) > (?, ?)
+           ORDER BY created_at, id LIMIT ?`,
+-        [projectId, after.createdAt, after.createdAt, after.pathId, limit],
++        [projectId, after.createdAt, after.pathId, limit],
+       )
+     : await getDb().all<MonetizationPathRow>(
+         `SELECT * FROM monetization_paths
+--- /dev/null
++++ b/server/db/migrations/173_constructed_page_index.sql
+@@ -0,0 +1,4 @@
++-- Match the exact constructed-only keyset and total order used by the library.
++CREATE INDEX IF NOT EXISTS idx_monetization_paths_constructed_page
++  ON monetization_paths(project_id, created_at, id)
++  WHERE design_signature IS NOT NULL;
+--- /dev/null
++++ b/server/db/pg-migrations/164_constructed_page_index.sql
+@@ -0,0 +1,4 @@
++-- Match the exact constructed-only keyset and total order used by the library.
++CREATE INDEX IF NOT EXISTS idx_monetization_paths_constructed_page
++  ON monetization_paths(project_id, created_at, id)
++  WHERE design_signature IS NOT NULL;

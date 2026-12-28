@@ -1,0 +1,73 @@
+{
+  "actual_aggregate_ms": 214732,
+  "actual_receipt_sha256": "28b36e777bf9a9dbc9aab91ff9427963f7957ead4bb1e16178015c8b6746d7b5",
+  "actual_stage_ms": [
+    26883,
+    27005,
+    79306,
+    35556,
+    45982
+  ],
+  "controlled_sqlite_version": "3.55.0",
+  "indexed_or": {
+    "approx_sql_vm_ops": 1099400,
+    "count": 9908,
+    "digest": "13d8e4340b097eb57ebc8b548a59ef4a05749dff2e5b89b6dc85d8502cc70efc",
+    "pages": 20,
+    "wall_seconds_including_hash": 0.47603
+  },
+  "indexed_or_plan": {
+    "first": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_constructed_page (project_id=?)"
+    ],
+    "tail": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_constructed_page (project_id=?)"
+    ]
+  },
+  "limits": "Actual production query plan, rows, PostgreSQL performance and wall time are unverified. Controlled SQLite rows only.",
+  "migration_sha256": "e71e7da5c5c294b73908b4a4a8442cb2336f07b3d50a53bcbab3fa6ecd6dc324",
+  "negative_controls": [
+    "other project",
+    "absent project",
+    "different page sizes",
+    "equal created_at ties",
+    "unconstructed rows excluded",
+    "malformed design JSON bytes preserved"
+  ],
+  "new": {
+    "approx_sql_vm_ops": 434500,
+    "count": 9908,
+    "digest": "13d8e4340b097eb57ebc8b548a59ef4a05749dff2e5b89b6dc85d8502cc70efc",
+    "pages": 20,
+    "wall_seconds_including_hash": 0.57814
+  },
+  "new_plan": {
+    "first": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_constructed_page (project_id=?)"
+    ],
+    "tail": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_constructed_page (project_id=? AND (created_at,id)>(?,?))"
+    ]
+  },
+  "old": {
+    "approx_sql_vm_ops": 2492700,
+    "count": 9908,
+    "digest": "13d8e4340b097eb57ebc8b548a59ef4a05749dff2e5b89b6dc85d8502cc70efc",
+    "pages": 20,
+    "wall_seconds_including_hash": 0.77595
+  },
+  "old_plan": {
+    "first": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_signature (project_id=? AND design_signature>?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "tail": [
+      "SEARCH monetization_paths USING INDEX idx_monetization_paths_signature (project_id=? AND design_signature>?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "proposed_source_sha256": "ba6f757b20288a1c43204a218794f1bab3904e32025d410bb22066476a6618c3",
+  "protocol": "goal2_native_library_keyset_replay_v1",
+  "schema_sha256": "2739f5aef0b060f534164c3a3daf70f3ba6d78e19a02a6c2bac64721667906c5",
+  "source_sha256": "83d0f26e6163894a68083c1a64a65920d576f13eb7f76239a33f90035fb7488b"
+}
