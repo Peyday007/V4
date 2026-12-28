@@ -1,0 +1,163 @@
+diff --git a/server/repos/monetization.ts b/server/repos/monetization.ts
+--- a/server/repos/monetization.ts
++++ b/server/repos/monetization.ts
+@@ -1282,6 +1282,64 @@
+   return rows.map(mapArrangement);
+ }
+ 
++/**
++ * Only the index of a stored design is needed to rank and deduplicate the
++ * whole library. Full designs are still read by id for the selected
++ * compositions. Keep malformed/legacy bytes on the ordinary parser's path
++ * and use the existing full read on older Postgres or SQLite.
++ */
++type ArrangementIndexRecord = Pick<ConstructedArrangementRecord, 'pathId' | 'signature' | 'verdict' | 'evaluatedCount' | 'updatedAt' | 'lastComposedAt' | 'createdAt' | 'design'>;
++type ArrangementIndexRow = Pick<MonetizationPathRow, 'id' | 'design_signature' | 'research_verdict' | 'verdict_inputs_digest' | 'verdict_round_id' | 'verdict_at' | 'evaluated_count' | 'updated_at' | 'last_composed_at' | 'created_at' | 'design_json'>;
++
++export async function arrangementIndexReader(projectId: string): Promise<(after: { createdAt: string; pathId: string } | null, limit?: number) => Promise<ArrangementIndexRecord[]>> {
++  const db = getDb();
++  // The safe input probe is available from Postgres 16. No speculative cast
++  // of arbitrary old text (a malformed design is not a failed plan read).
++  const version = db.dialect === 'postgres' ? await db.get<{ version: string }>("SELECT current_setting('server_version_num') AS version") : undefined;
++  if (!(Number(version?.version) >= 160000)) return (after, limit) => constructedArrangementsPage(projectId, after, limit);
++
++  return async (after, limit = ARRANGEMENT_PAGE) => {
++    // Materialize only this page before parsing. Keep exactly the six top-level
++    // fields libraryFor consumes; actual selected design bodies are read by id.
++    // jsonb_object_agg retains explicit nulls and missing keys as distinct.
++    const rows = await db.all<ArrangementIndexRow>(
++      `WITH page AS MATERIALIZED (
++         SELECT id, design_signature, research_verdict, verdict_inputs_digest, verdict_round_id, verdict_at,
++                evaluated_count, updated_at, last_composed_at, created_at, design_json
++           FROM monetization_paths
++          WHERE project_id = ? AND design_signature IS NOT NULL${after ? ' AND (created_at, id) > (?, ?)' : ''}
++          ORDER BY created_at, id LIMIT ?
++       ), parsed AS MATERIALIZED (
++         SELECT *, CASE WHEN pg_input_is_valid(design_json, 'jsonb') THEN design_json::jsonb ELSE NULL END AS doc
++           FROM page
++       )
++       SELECT id, design_signature, research_verdict, verdict_inputs_digest, verdict_round_id, verdict_at,
++              evaluated_count, updated_at, last_composed_at, created_at,
++              CASE WHEN jsonb_typeof(doc->'arrangement') = 'object' THEN
++                jsonb_build_object('arrangement', COALESCE(
++                  (SELECT jsonb_object_agg(key, value) FROM jsonb_each(doc->'arrangement')
++                    WHERE key IN ('signature', 'composedUnder', 'design', 'demand', 'need', 'supply')),
++                  '{}'::jsonb
++                ))::text
++              ELSE design_json END AS design_json
++         FROM parsed ORDER BY created_at, id`,
++      after ? [projectId, after.createdAt, after.pathId, limit] : [projectId, limit],
++    );
++    return rows.map((row) => ({
++      pathId: row.id,
++      signature: row.design_signature ?? '',
++      verdict: row.research_verdict === 'CONFIRMED' || row.research_verdict === 'REFUTED'
++        ? { verdict: row.research_verdict, inputsDigest: row.verdict_inputs_digest ?? '', roundId: row.verdict_round_id, at: row.verdict_at }
++        : null,
++      evaluatedCount: Number(row.evaluated_count ?? 0),
++      updatedAt: row.updated_at,
++      lastComposedAt: row.last_composed_at,
++      createdAt: row.created_at,
++      design: parseDesign(row.design_json),
++    }));
++  };
++}
++
+ /** The named constructed arrangements, `ARRANGEMENT_PAGE` per statement, in no particular order. */
+ export async function constructedArrangementsByIds(pathIds: readonly string[]): Promise<ConstructedArrangementRecord[]> {
+   const unique = [...new Set(pathIds)];
+diff --git a/server/services/cash/construct.ts b/server/services/cash/construct.ts
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -1441,7 +1441,8 @@
+  * `planningSpeed`'s re-read composed a different 400 and its plan changed.
+  */
+ async function libraryFor(projectId: string, goalId: string | undefined): Promise<{ known: NonNullable<ConstructionJob['known']>; reusable: Map<string, string>; held: string[] }> {
+-  const { ARRANGEMENT_PAGE, constructedArrangementsPage, recentLeaderSignatures } = await import('../../repos/monetization.ts');
++  const { ARRANGEMENT_PAGE, arrangementIndexReader, recentLeaderSignatures } = await import('../../repos/monetization.ts');
++  const readIndexPage = await arrangementIndexReader(projectId);
+   /*
+    * The library a page at a time, keeping of each design only what this needs
+    * (production, 2026-11-24: 9,908 designs, 74 MB of JSON, read and parsed
+@@ -1457,7 +1458,7 @@
+   };
+   const rows: Held[] = [];
+   for (let after: { createdAt: string; pathId: string } | null = null; ; ) {
+-    const page = await constructedArrangementsPage(projectId, after);
++    const page = await readIndexPage(after);
+     for (const one of page) {
+       const stored = one.design['arrangement'] as Partial<ConstructedArrangement> | undefined;
+       rows.push({
+diff --git a/tests/arrangementLibraryReadBound.test.ts b/tests/arrangementLibraryReadBound.test.ts
+--- a/tests/arrangementLibraryReadBound.test.ts
++++ b/tests/arrangementLibraryReadBound.test.ts
+@@ -21,9 +21,9 @@
+ import { activate } from '../server/services/cash/lifecycle.ts';
+ import { createNode } from '../server/repos/industry.ts';
+ import { getDb } from '../server/db/database.ts';
+-import { clearConstructionMemo, constructArrangements, lastConstructionReport } from '../server/services/cash/construct.ts';
++import { canonicalSignature, clearConstructionMemo, constructArrangements, lastConstructionReport } from '../server/services/cash/construct.ts';
+ import { rememberArrangements } from '../server/services/cash/arrangementLibrary.ts';
+-import { ARRANGEMENT_PAGE, recordConstructedArrangements } from '../server/repos/monetization.ts';
++import { ARRANGEMENT_PAGE, arrangementIndexReader, constructedArrangementsPage, recordConstructedArrangements } from '../server/repos/monetization.ts';
+ import { forgetKnowledge } from '../server/services/quant/knowledge.ts';
+ 
+ let projectId = '';
+@@ -114,6 +114,57 @@
+     expect(again.map((one) => one.signature).sort()).toEqual(first.map((one) => one.signature).sort());
+   }, 120_000);
+ 
++  it('reads only index fields on Postgres 16+, with unchanged legacy identity and exact design reuse', async () => {
++    const first = await constructArrangements(input());
++    await rememberArrangements(projectId, null, first);
++    await padLibrary(ARRANGEMENT_PAGE + 7);
++    const legacy = [
++      '{bad json',
++      '{"arrangement":{"signature":"first","signature":"last","composedUnder":"dup"}}',
++      '{"arrangement":{"signature":null,"design":null,"need":null,"label":"ignored"}}',
++      '{"arrangement":{"signature":"escaped\\u0000","composedUnder":"edge"}}',
++      '{"arrangement":[1,2,3]}',
++    ];
++    await recordConstructedArrangements(projectId, null, legacy.map((designJson, i) => ({
++      signature: `edge-${i}`, legacyKey: `edge:${i}`, method: 'SERVICE_FEE' as never,
++      title: `Edge ${i}`, thesis: null, constructionOrigin: 'FORWARD' as const,
++      opportunityId: null, industryNodeId: null, precedentOpportunityId: null,
++      inputsDigest: `edge-digest-${i}`, designJson, positionJson: null, positionKey: null,
++    })));
++    const readIndex = await arrangementIndexReader(projectId);
++    let rows = 0;
++    let fullBytes = 0;
++    let indexBytes = 0;
++    const identity = (one: Awaited<ReturnType<typeof readIndex>>[number]) => {
++      const stored = one.design.arrangement as { signature?: unknown; composedUnder?: unknown } | undefined;
++      return { id: one.pathId, signature: one.signature, verdict: one.verdict, count: one.evaluatedCount,
++        updatedAt: one.updatedAt, lastComposedAt: one.lastComposedAt, createdAt: one.createdAt,
++        canonical: canonicalSignature(one.signature, stored),
++        storedSignature: stored && typeof stored === 'object' ? stored.signature : undefined,
++        composedUnder: stored && typeof stored === 'object' && typeof stored.composedUnder === 'string' ? stored.composedUnder : undefined };
++    };
++    for (let after: { createdAt: string; pathId: string } | null = null; ; ) {
++      const full = await constructedArrangementsPage(projectId, after);
++      const index = await readIndex(after);
++      expect(index.map(identity)).toEqual(full.map(identity));
++      rows += full.length;
++      fullBytes += Buffer.byteLength(JSON.stringify(full.map((one) => one.design)));
++      indexBytes += Buffer.byteLength(JSON.stringify(index.map((one) => one.design)));
++      const last = full.at(-1);
++      if (!last || full.length < ARRANGEMENT_PAGE) break;
++      after = { createdAt: last.createdAt, pathId: last.pathId };
++    }
++    expect(rows).toBeGreaterThan(ARRANGEMENT_PAGE);
++    const version = getDb().dialect === 'postgres'
++      ? await getDb().get<{ version: string }>("SELECT current_setting('server_version_num') AS version") : undefined;
++    if (Number(version?.version) >= 160000) expect(indexBytes).toBeLessThan(fullBytes / 2);
++    else expect(indexBytes).toEqual(fullBytes);
++    clearConstructionMemo();
++    const again = await constructArrangements(input());
++    expect(lastConstructionReport(projectId)!.reused).toBeGreaterThan(0);
++    expect(again.map((one) => one.signature).sort()).toEqual(first.map((one) => one.signature).sort());
++  }, 120_000);
++
+   it('writing a pass back reads only the rows it could match, not the whole library', async () => {
+     const first = await constructArrangements(input());
+     await padLibrary(ARRANGEMENT_PAGE + 3);

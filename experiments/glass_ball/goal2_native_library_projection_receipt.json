@@ -1,0 +1,85 @@
+{
+  "actualAggregateMs": 440242,
+  "actualArtifactId": 18054942246,
+  "actualArtifactZipSha256": "e371914ccfeb3905deb27baeb102b3c1c7632a8103d99f7796bad5d6cf1b4fd4",
+  "actualAttempt": 3,
+  "actualCheckpointResults": {
+    "FAILED": 3,
+    "OK": 11,
+    "newlyOKCandidateOnly": 3,
+    "total": 35,
+    "unchecked": 21
+  },
+  "actualPostgresExecution": false,
+  "actualReceiptSha256": "f80afbf4699f2d5fc1d62ae716d00b3c7123175ef9aad1da2227fee49c6db5de",
+  "actualRevision": "d93c1cbdf0f8649915fb66b6c950153152699046",
+  "actualRunId": 52290442643,
+  "actualStageMs": [
+    59424,
+    195441,
+    80235,
+    42072,
+    63070
+  ],
+  "actualTimedOutGoal": "wst_5e3a85b8ae854e2a9cc4",
+  "actualTimedOutGoalLibraryIndexMs": 195441,
+  "actualTimeoutSeconds": 360,
+  "baselineC": "d1819a496629be7ee575ea090e9b593435b18ea3",
+  "baselineM": "fc66f4d0058b4f50f45c0aeafe79d8166ca46c7b",
+  "controls": [
+    {
+      "version": "150010"
+    },
+    {
+      "dialect": "sqlite"
+    },
+    {
+      "version": "malformed"
+    },
+    {
+      "empty": true
+    }
+  ],
+  "greenExit": 0,
+  "greenLogSha256": "88de535248cdad01d2c8e062fb32c4f8667c4b15d670270f51e4531bc7e33daa",
+  "held": [
+    "3d08663e3d1cea3b98f7dfcd4851c135",
+    "sig-4",
+    "unseen"
+  ],
+  "known": 9907,
+  "limitations": [
+    "Actual timed-out input is an aggregate trace, no private rows or native database plan available.",
+    "Payload metric is raw design JSON bytes in representative controlled IO, not actual network traffic or wall time.",
+    "PG16+ query not executed here; native malformed/duplicate/NUL legacy-boundary DB test and full typecheck, integrated query plan, review and real serving observation are required.",
+    "No model calls, business execution, added spend, production edits, or release."
+  ],
+  "mode": "controlled exact TS source and mocked repository IO, SQL projection emulation only",
+  "next": {
+    "bytes": 3058025,
+    "calls": 20,
+    "pages": 20,
+    "projected": 20,
+    "versionReads": 1
+  },
+  "old": {
+    "bytes": 76171894,
+    "calls": 20,
+    "pages": 20,
+    "projected": 0,
+    "versionReads": 0
+  },
+  "patchApplyReverseBaseAndPriorKeyset": "PASS",
+  "patchSha256": "64f58422c503f86133ba7996e913ef8d502ca67f37ba15cdf551c7c38db92e48",
+  "payloadReductionFraction": 0.9598536305267662,
+  "proposedC": "3019498fd4c83a651a462472122c8f801946ccc2",
+  "proposedM": "df563e14afea125061afb7f80bcb82dc7a916ca5",
+  "protocol": "goal2_native_library_projection_replay_v1",
+  "redExit": 1,
+  "redLogSha256": "b72d2fb5994d20fce31c5bdd68d0ac87367465ea99790806f0a93ae59325a7ce",
+  "reusable": 9900,
+  "runnerSha256": "3f7c370a5bf296398f13eb494f8a0076610ea8f588a686b0fbd4549bbb98d4d5",
+  "status": "PROPOSED_NATIVE_HANDOFF_ONLY",
+  "testSourceAfter": "420e479cc7fe06e20886418c420cd7954626eb3d",
+  "testSourceBefore": "2882e38aa1f147e7cef6b2a36a18ddc6bb085ffa"
+}
