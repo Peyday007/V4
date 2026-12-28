@@ -1,0 +1,104 @@
+{
+  "record": "G2-47",
+  "starting_goal2_head": "5fc50e718edacafa7d801ac613d33e1c3afaabf8",
+  "v5_observed_production_head": "124bbaec940a588f80d72453db2145588361f5eb",
+  "goal1_observed_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "goal4_observed_head": "588c5859c0841c921a67f0649ca35706394e3b0e",
+  "goal3_observed_head": "094b7816adf9dd6005759787c7b416e8039bab20",
+  "dependency": "Apply after G2-40..46 incrementally, not directly to V5 production.",
+  "native_original_blob_pins": {
+    "revisionForecast.ts": "4d52d28510b63071d6eb284b66a74173db767773",
+    "revisionModel.ts": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+    "sessionPlanning.ts": "306fbb2ceaa20cee87a5fd5073d023b35d119f4c",
+    "knowledge.ts": "af333e8006c50a45cc63642401e8f1364e9a0cfb",
+    "reconstruct.ts": "afd5d34cdb7a6944d345d7c51d3f8e7ea1b4ad5c",
+    "pool.ts": "1a8b452c912f9d8d712b41f2e65fedea455daf85",
+    "quant.ts": "3355bf99059357d2ab20b1c7d1c401f23374ffc0",
+    "random.ts": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a",
+    "scenario.ts": "e3055f10881d8de40d0440707ddd9616625eb22d",
+    "revisionModel.test.ts": "958269eefa140961107a467dce18becf056adac6",
+    "revisionExecutionEvidence.test.ts": "19084ea86cdc8823b995c92263065467f2be9539",
+    "fixture": "30286a50427fabcc3ab786d62d94188eaf702cd1"
+  },
+  "incremental_blobs": {
+    "server/domain/sessionPlanning.ts": {
+      "before": "306fbb2ceaa20cee87a5fd5073d023b35d119f4c",
+      "after": "1467a01a6dbbec0423099bfb19340ecb1e97b5b4"
+    },
+    "server/services/planning/revisionForecast.ts": {
+      "before": "e58bd5bef2f624d7c8258a75666f9372f20fa6d6",
+      "after": "8b799678b0536e9fb98a92a59aec5f1478686aed"
+    },
+    "server/services/planning/revisionModel.ts": {
+      "before": "18a2e08535518a8fdaa258f8a32ffac62a540b04",
+      "after": "ed21244b1ee122766c43516f1f15b559436306a4"
+    },
+    "tests/fixtures/revisionForecast.ts": {
+      "before": "30286a50427fabcc3ab786d62d94188eaf702cd1",
+      "after": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0"
+    },
+    "tests/revisionExecutionEvidence.test.ts": {
+      "before": "77964efe6851e15317c06d2080bb691aa6e6b1ad",
+      "after": "947e7b278b19967671139f46eee65e4c862f8a70"
+    },
+    "tests/revisionModel.test.ts": {
+      "before": "958269eefa140961107a467dce18becf056adac6",
+      "after": "eb99f13143167efcd3ed739f394a93794e575b3c"
+    }
+  },
+  "actual": {
+    "audit_blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "audit_sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "audit_assumed_cash_days": 3.87,
+    "observed_published_etsy_eligibility_days": 14,
+    "original_outcome": "CANDIDATE_ONLY/NOT_VIABLE",
+    "actual_timed_order_cohort_available": false,
+    "goals_run": 52340647825,
+    "attempt": 5,
+    "artifact": 18081391330,
+    "final_artifact": 18081411218,
+    "read_success": 33,
+    "read_total": 35,
+    "new_segment": {
+      "CANDIDATE_ONLY": 12,
+      "NO_CANDIDATE": 1
+    }
+  },
+  "controlled_diagnostic": "Actual timing contradiction anchors test. Outcome trials, component deadlines and refund observations controlled, not actual outcomes. No commercial acceptance asserted.",
+  "tests": {
+    "red": "1/7",
+    "green": "7/7",
+    "prior_g2_46": "10/10",
+    "prior_g2_45": "8/8",
+    "changed_transpile": "6/6",
+    "patch_apply_reverse": "PASS",
+    "native_full_vitest": "not run; exact runtime unavailable",
+    "independent_review": "not performed",
+    "logs": {
+      "red.log": {
+        "sha256": "f356e85423f4322c192d383ec16ef2671af18fa589b23dcbff2994f701067e43",
+        "text": "FAIL actual Nov23 audit 3.87 day assumed payout vs published 14 day eligibility: longer joint outcome record cannot certify four-day bank schedule accepted later joint horizon\nFAIL late delivery hidden by longer scheduled settlement rejected The expression evaluated to a falsy value:\nFAIL separately timed delivery and settlement components can establish unequal deadlines without multiplying independence matching scoped component evidence did not reconstruct\nFAIL wrong payment component cannot masquerade as matched delivery horizon, even when joint missing The expression evaluated to a falsy value:\nPASS same-window valid joint and different refund horizon negative\nFAIL explicit joint contested record cannot be replaced by favourable components contradictory joint was overwritten by components\nFAIL exact scope is carried and forecast rejects stale schedule binding (including date or refund horizon changes) The expression evaluated to a falsy value:\n{\"mode\":\"red\",\"passed\":1,\"failed\":[\"actual Nov23 audit 3.87 day assumed payout vs published 14 day eligibility: longer joint outcome record cannot certify four-day bank schedule\",\"late delivery hidden by longer scheduled settlement rejected\",\"separately timed delivery and settlement components can establish unequal deadlines without multiplying independence\",\"wrong payment component cannot masquerade as matched delivery horizon, even when joint missing\",\"explicit joint contested record cannot be replaced by favourable components\",\"exact scope is carried and forecast rejects stale schedule binding (including date or refund horizon changes)\"]}\n"
+      },
+      "green.log": {
+        "sha256": "a513171ffcd7c593fa5135579d7fc9c26e59356a09d5a399f93e42fe13dad2e2",
+        "text": "PASS actual Nov23 audit 3.87 day assumed payout vs published 14 day eligibility: longer joint outcome record cannot certify four-day bank schedule\nPASS late delivery hidden by longer scheduled settlement rejected\nPASS separately timed delivery and settlement components can establish unequal deadlines without multiplying independence\nPASS wrong payment component cannot masquerade as matched delivery horizon, even when joint missing\nPASS same-window valid joint and different refund horizon negative\nPASS explicit joint contested record cannot be replaced by favourable components\nPASS exact scope is carried and forecast rejects stale schedule binding (including date or refund horizon changes)\n{\"mode\":\"green\",\"passed\":7,\"failed\":[]}\n"
+      },
+      "prior-break-even.log": {
+        "sha256": "97915d1cb627d1e21e743427f2797256db556ef603db4c651973e3eb7f58f34d",
+        "text": "PASS historical $9/$0.47 omitted fees: unchanged real-audit negative control\nPASS controlled 3-order possible positive batch: one-order loss holds rather than irreversibly rejects\nPASS known max two orders cannot clear fixed cost at adverse price and direct costs\nPASS positive one-order downside retains economics pass\nPASS supported order count below cap: subtract full reserve once, not reserve divided by max capacity\nPASS supported volume over hard schedule cap never increases projected or gross reach\nPASS malformed allocation metadata cannot become positive economics or net reach\nPASS zero orders and at exact break-even not profit; cap cannot turn a loss into reach\nPASS new reserve/fee assumptions bind specialist input fingerprint\nPASS agreement scoped to same schedule pays fixed and fees once; no net without valid metadata\n{\"mode\":\"green\",\"passed\":10,\"failed\":[]}\n"
+      },
+      "prior-forecast.log": {
+        "sha256": "6af0deb8f09e820499b0d39789277b8037cd355bd0bdff06a9ba12a5215a6e25",
+        "text": "PASS actual fixture reserve and fee: 10-order cap is not observed 10 orders; 1..10 bounds\nPASS explicit zero fixed cost gives exact sourced fee, not a fabricated acquisition observation\nPASS Nov23 missing fee inputs never convert the $9/$0.47 audit partial margin into a full supported cost\nPASS malformed fee/reserve or zero cap cannot become established cost\nPASS uncosted route is not certified by fixed/fee evidence from direct-outreach schedule\nPASS two exact legs each pay their own reserve; common owner setup allocated once\nPASS single leg pays all fixed cost exactly once\nPASS exact revision model identity changes when only the fixed cost record changes, even under unchanged watermark\n8/8 pass, failures=[]\n"
+      }
+    }
+  },
+  "limitations": [
+    "Joint schema single deadline uses exact stricter deadline. Faster mismatched evidence not extrapolated; can need new review.",
+    "Same-day outcome horizon unsupported; absent/stale scope blocked.",
+    "Refund observation horizon remains contract window, not proof of all later obligations.",
+    "No observed actual completion cohort or authenticated whole-plan review.",
+    "Patch prepared offline; supervisor-owned protected release integration pending."
+  ],
+  "next": "Bind completed/accepted/settled/unrefunded order distribution and conservative chronological reserve/release exposure, using actual known cash timing and exact objective; independently reconcile same-day ordering and speculative receipt funding. Preserve actual negative and check paid-run authorization separately."
+}

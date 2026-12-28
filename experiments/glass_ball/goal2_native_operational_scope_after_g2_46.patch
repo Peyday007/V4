@@ -1,0 +1,196 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -502,6 +502,27 @@
+   /** Latest day delivery is completed, and cash is in the bank, respectively. */
+   deliveryDay: number;
+   settlesDay: number;
++}
++
++/** Evidence deadlines are separate: later delivery must never relax a bank settlement deadline (or vice versa). */
++export interface ExecutionOutcomeScope {
++  deliveryWithinDays: number;
++  paymentWithinDays: number;
++  refundObservationDays: number;
++}
++
++/** The existing outcome records require positive elapsed-day horizons; unsupported schedules have no evidence scope. */
++export function executionOutcomeScope(l: Pick<ExecutionLeg, 'lastContactDay' | 'deliveryDay' | 'settlesDay'>, windowDays: number | null): ExecutionOutcomeScope | null {
++  if (windowDays == null || !Number.isSafeInteger(windowDays) || windowDays < 1 ||
++      ![l.lastContactDay, l.deliveryDay, l.settlesDay].every((n) => Number.isSafeInteger(n) && n >= 0) ||
++      l.deliveryDay <= l.lastContactDay || l.settlesDay <= l.lastContactDay ||
++      l.deliveryDay > windowDays || l.settlesDay > windowDays) return null;
++  return { deliveryWithinDays: l.deliveryDay - l.lastContactDay, paymentWithinDays: l.settlesDay - l.lastContactDay, refundObservationDays: windowDays };
++}
++
++export function matchesExecutionOutcomeScope(expected: ExecutionOutcomeScope | null, actual: ExecutionOutcomeScope | null | undefined): boolean {
++  return !!expected && !!actual && expected.deliveryWithinDays === actual.deliveryWithinDays &&
++    expected.paymentWithinDays === actual.paymentWithinDays && expected.refundObservationDays === actual.refundObservationDays;
+ }
+ 
+ /** The chain links a cash plan rests on (the planner's `CHAIN_LINKS`). */
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -24,6 +24,7 @@
+   capacity: ExecutionCapacity | null;
+   fees: PaymentFees | null;
+   executionSuccess: Estimate | null;
++  operationalScope?: ExecutionOutcomeScope | null;
+   fixedCosts: { costCents: number; maxContacts: number; windowDays: number } | null;
+   sources: string[];
+ }
+@@ -209,6 +210,7 @@
+     if (capacity && capacity.recurringPayer === 'OWNER' && capacity.recurringCostAfterWindowCents > 0) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: ongoing owner obligations require an explicit recurring-cost adapter`);
+     if (capacity && sum(r.steps.filter((s) => s.performer === 'OWNER').map((s) => s.ownerHours ?? 0)) < capacity.ownerHoursPerOrder * l.maxOrders) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the claimed owner work omits the delivery evidence's required hours`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (!fees || !integer(fees.basisPoints) || fees.basisPoints > 10_000 || !integer(fees.fixedCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing or invalid, including an explicit zero if applicable`);
++    if (!matchesExecutionOutcomeScope(executionOutcomeScope(l, t.windowDays), b.operationalScope)) gap('MISSING_EVIDENCE', `${l.opportunityId}: operational evidence scope must match the separate delivery, bank settlement and refund horizons of this revision`);
+     if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
+     const variableCents = costs(l, true);
+     if (!b.fixedCosts || !integer(b.fixedCosts.costCents) || !integer(b.fixedCosts.maxContacts, 1) || !integer(b.fixedCosts.windowDays, 1) || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+@@ -253,7 +255,7 @@
+   if (!accepted) gap('ADVERSE_EVIDENCE', `the conservative whole-plan lower bound of this exact schedule is ${(lowerBound * 100).toFixed(1)}%, below ${((input.required ?? 0) * 100).toFixed(1)}% (a finding about this plan's inputs, not that the goal cannot be reached)`, results.flatMap((x) => x.sources));
+   const financial: FinancialAcceptance = { status: accepted ? 'ACCEPTED' : 'CANDIDATE_ONLY', required: input.required, probability: { value: lowerBound, lowerBound, basis: 'EVIDENCED_PORTFOLIO', sample: Math.min(...results.map((x) => x.sample)) }, acceptedIds: accepted ? [...selected] : null, revisionForecast: { revisionDigest: input.digest, contractDigest: contract.digest, scope: 'WHOLE_PLAN', engine: { worlds, basis: 'PROBABILITY', reach: lowerBound, members: [...selected] } } };
+   const committeeInput: CommitteeInput = {
+-    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
++    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, operationalScope: b.operationalScope, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
+       legs: legs.map((l) => {
+         const one = model.legs.find((x) => x.model.opportunity.id === l.opportunityId)!.model;
+         const bounded = { ...one, volume: { ...one.volume, value: Math.min(l.maxOrders, one.volume.value ?? l.maxOrders), low: Math.min(l.maxOrders, one.volume.low ?? l.maxOrders), high: Math.min(l.maxOrders, one.volume.high ?? l.maxOrders), note: `${one.volume.note}; bounded by the actual order cap` }, daysToCash: { ...one.daysToCash, value: l.settlesDay, low: l.settlesDay, high: l.settlesDay, note: `${one.daysToCash.note}; scheduled bank date, delay risk evaluated separately` } };
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,4 +1,4 @@
+-import { digestOf, grounded, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
++import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget } from '../quant/knowledge.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
+@@ -46,12 +46,24 @@
+ }
+ 
+ /** Existing component reconstruction, with a lower confidence envelope valid for any dependence. */
+-export function operationalEstimate(knowledge: CashKnowledge, target: InferenceTarget) {
+-  const joint = inferCashQuantity(knowledge, 'executionSuccess', target);
+-  if (joint?.distributionJustified && !joint.contested) return joint;
++export function operationalEstimate(knowledge: CashKnowledge, target: InferenceTarget, scope?: ExecutionOutcomeScope) {
++  // Legacy callers with explicitly specified common deadlines retain that scope; never infer from missing horizons.
++  const exact = scope ?? { deliveryWithinDays: target.executionWindowDays, paymentWithinDays: target.executionWindowDays, refundObservationDays: target.executionRefundDays };
++  const { deliveryWithinDays, paymentWithinDays, refundObservationDays } = exact;
++  if (deliveryWithinDays == null || paymentWithinDays == null || refundObservationDays == null ||
++      !integer(deliveryWithinDays, 1) || !integer(paymentWithinDays, 1) || !integer(refundObservationDays, 1) ||
++      refundObservationDays < Math.max(deliveryWithinDays, paymentWithinDays)) return null;
++  // A joint record has just one completion horizon: its evidence must meet both deadlines.
++  const forQuantity = (q: keyof typeof OUTCOME_DEFINITION): InferenceTarget => ({
++    ...target,
++    executionWindowDays: q === 'executionDelivery' ? deliveryWithinDays : q === 'executionPayment' ? paymentWithinDays : Math.min(deliveryWithinDays, paymentWithinDays),
++    executionRefundDays: refundObservationDays,
++  });
++  const joint = inferCashQuantity(knowledge, 'executionSuccess', forQuantity('executionSuccess'));
++  if (joint?.contested || joint?.distributionJustified) return joint;
+   const children = ['executionDelivery', 'executionPayment', 'executionRefund'] as const;
+-  const nodes = children.map((q) => nodeFor(knowledge, q, target));
+-  const root = { ...nodeFor(knowledge, 'executionSuccess', target), observations: [], formula: `max(0, ${nodes.map((n) => n.key).join(' + ')} - 2)` };
++  const nodes = children.map((q) => nodeFor(knowledge, q, forQuantity(q)));
++  const root = { ...nodeFor(knowledge, 'executionSuccess', forQuantity('executionSuccess')), observations: [], formula: `max(0, ${nodes.map((n) => n.key).join(' + ')} - 2)` };
+   const read = reconstruct({ nodes: [...nodes, root] }, root.key);
+   const estimate = read.estimates[root.key]!;
+   const parts = nodes.map((n) => read.estimates[n.key]!);
+@@ -114,11 +126,13 @@
+     }
+     if (judged && interval && (authority === 'TRANSFERABLE' || authority === 'COMPARABLE')) one = withMeasuredReply(one, { ...judged, ...interval }, authority === 'TRANSFERABLE' ? 'BINDS' : 'FLOOR_OF_RANGE');
+     const l = revision.execution?.legs.find((x) => x.opportunityId === id);
++    const operationalScope = l ? executionOutcomeScope(l, contract.terms.windowDays) : null;
+     return [{ model: one,
+       capacity: json<ExecutionCapacity>(id, 'deliveryCapacity', (v) => validExecutionEvidence('deliveryCapacity', v)),
+       fees: json<PaymentFees>(id, 'paymentFees', (v) => validExecutionEvidence('paymentFees', v)),
+       fixedCosts: json(id, 'executionFixedCosts', (v) => validExecutionEvidence('executionFixedCosts', v)),
+-      executionSuccess: l ? operationalEstimate(operationalKnowledge, { ...one.opportunity, executionWindowDays: Math.max(l.deliveryDay, l.settlesDay) - l.lastContactDay, executionRefundDays: contract.terms.windowDays ?? undefined }) : null,
++      executionSuccess: operationalScope ? operationalEstimate(operationalKnowledge, one.opportunity, operationalScope) : null,
++      operationalScope,
+       sources: knowledge.facts.filter((f) => f.opportunityId === id && f.kind === 'EVIDENCE').map((f) => f.claimId ?? f.id),
+     }];
+   });
+@@ -126,7 +140,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+--- a/tests/fixtures/revisionForecast.ts
++++ b/tests/fixtures/revisionForecast.ts
+@@ -26,6 +26,6 @@
+   contract.digest = contractDigest(contract); r.contractDigest = contract.digest;
+   const operational = reconstruct({ nodes: [{ key: 'op', label: 'completed orders', unit: 'share', kind: 'RATE', min: 0, max: 1, context: { opportunity: 'o' }, material: [], observations: [{ id: 'record', context: { opportunity: 'o' }, lineage: ['complete-order-record'], source: { kind: 'URL', ref: 'https://fixture.example/orders' }, value: { kind: 'COUNT', successes: 999_999, trials: 1_000_000 } }] }] }, 'op').estimates['op']!;
+   const one = { opportunity: { id: 'o', title: 'Bookkeeping cleanup for dental practices', payer: 'Independent dental practices', reachableChannel: 'email to practice managers', offerScope: 'Year-end bookkeeping cleanup', fulfillmentOwner: 'A quoted bookkeeping contractor', requiredCapabilities: [], buyingSignal: 'practice managers buy bookkeeping cleanup', signalObservedAt: '2026-11-20', paymentTerms: 'prepaid', deliveryMethod: 'remote software delivery' }, index: 1, tier: 'QUALIFIED', agreed: false, agreedDeals: 0, competitiveAward: false, repeatable: true, columns: { payer: 'EVIDENCE', reachableChannel: 'EVIDENCE', offerScope: 'EVIDENCE', fulfillmentOwner: 'EVIDENCE', buyingSignal: 'EVIDENCE' }, fulfilledBy: { value: 'A quoted bookkeeping contractor', provenance: 'EVIDENCE', source: { kind: 'URL', ref: 'https://fixture.example/quote' } }, price: fixed(1000), capital: fixed(0), hours: fixed(0), daysToCash: fixed(2), directCost: fixed(20), volume: fixed(10_000), prospects: 10_000, respond: measuredRateInput({ trials: 100_000, low: 10_000, high: 10_000 }), close: measuredRateInput({ trials: 100_000, low: 50_000, high: 50_000 }), agreedValue: 0 } as unknown as ModelledOpportunity;
+-  const model: RevisionModel = { contactsPerDay: 200, gaps: [], permissionsMissing: [], identity: 'fixture-evidence', legs: [{ model: one, capacity: { orders: 10, withinDays: 5, ownerHoursPerOrder: 0, recurringCostAfterWindowCents: 0, recurringPayer: 'NONE' }, fees: { basisPoints: 290, fixedCents: 30 }, fixedCosts: { costCents: 10_000, maxContacts: 2000, windowDays: 30 }, executionSuccess: operational, sources: ['source-fixture'] }] };
++  const model: RevisionModel = { contactsPerDay: 200, gaps: [], permissionsMissing: [], identity: 'fixture-evidence', legs: [{ model: one, capacity: { orders: 10, withinDays: 5, ownerHoursPerOrder: 0, recurringCostAfterWindowCents: 0, recurringPayer: 'NONE' }, fees: { basisPoints: 290, fixedCents: 30 }, fixedCosts: { costCents: 10_000, maxContacts: 2000, windowDays: 30 }, executionSuccess: operational, operationalScope: { deliveryWithinDays: 10, paymentWithinDays: 5, refundObservationDays: 30 }, sources: ['source-fixture'] }] };
+   return { r, contract, model };
+ }
+--- a/tests/revisionExecutionEvidence.test.ts
++++ b/tests/revisionExecutionEvidence.test.ts
+@@ -73,6 +73,15 @@
+       (f: ReturnType<typeof fixture>) => { f.contract.terms.totalSpendCapCents = 10_000; },
+     ]) { const f = fixture(); mutate(f); expect(evaluate(f).financial.status).toBe('CANDIDATE_ONLY'); }
+   });
++  it('requires the server-owned operational estimate to be scoped to this exact schedule', () => {
++    for (const stale of [undefined, { deliveryWithinDays: 10, paymentWithinDays: 6, refundObservationDays: 30 }, { deliveryWithinDays: 11, paymentWithinDays: 5, refundObservationDays: 30 }, { deliveryWithinDays: 10, paymentWithinDays: 5, refundObservationDays: 31 }]) {
++      const f = fixture();
++      f.model.legs[0]!.operationalScope = stale;
++      const result = evaluate(f);
++      expect(result.financial.status).toBe('CANDIDATE_ONLY');
++      expect(result.gaps.join(' ')).toMatch(/operational evidence scope/);
++    }
++  });
+   it('does not silently drop contradictory arithmetic carried beside the execution schedule', () => {
+     const f = fixture();
+     f.r.members = [{ opportunityId: 'o', deals: 10, price: 1000, directCost: 20, capital: 0, contacts: 1 }];
+--- a/tests/revisionModel.test.ts
++++ b/tests/revisionModel.test.ts
+@@ -11,7 +11,7 @@
+     deliveryCapacity: { orders: 10, withinDays: 5, ownerHoursPerOrder: 0, recurringCostAfterWindowCents: 0, recurringPayer: 'NONE' },
+     paymentFees: { basisPoints: 290, fixedCents: 30 },
+     executionFixedCosts: { costCents: 10_000, maxContacts: 2000, windowDays: 30 },
+-    executionSuccess: { successes: 999_999, trials: 1_000_000, definition: 'DELIVERED_ACCEPTED_SETTLED_NO_REFUND', unit: 'ORDER', withinDays: 10, refundDays: 30 },
++    executionSuccess: { successes: 999_999, trials: 1_000_000, definition: 'DELIVERED_ACCEPTED_SETTLED_NO_REFUND', unit: 'ORDER', withinDays: 5, refundDays: 30 },
+   };
+   const facts = Object.entries(records).map(([field, value]) => ({ id: field, projectId: 'p', opportunityId: 'o', field, kind: 'EVIDENCE', value: JSON.stringify(value), claimId: field, createdAt: '2026-11-20T00:00:00Z', updatedAt: '2026-11-20T00:00:00Z' }));
+   const sources = new Map(facts.map((x) => [x.claimId, { sourceUrl: `https://fixture.example/${x.field}`, sourcePublisher: 'fixture publisher', sourceDate: '2026-11-20' }]));
+@@ -46,6 +46,19 @@
+     expect(read.legs[0]!.executionSuccess?.tier).toBe('DIRECT');
+     expect(read.legs[0]!.executionSuccess!.sources.length).toBeGreaterThan(0);
+     expect(read.contactsPerDay).toBe(200);
++    expect(read.legs[0]!.operationalScope).toEqual({ deliveryWithinDays: 10, paymentWithinDays: 5, refundObservationDays: 30 });
++  });
++  it('does not certify a longer joint outcome horizon against either shorter execution deadline', async () => {
++    const { f, facts } = await prepare();
++    const row = facts.find((x) => x.field === 'executionSuccess')!;
++    row.value = JSON.stringify({ ...JSON.parse(row.value), withinDays: 10 });
++    const lateBank = await loadRevisionModel(f.r, f.contract);
++    expect(lateBank.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
++    f.r.execution!.legs[0]!.settlesDay = 20;
++    f.r.execution!.legs[0]!.deliveryDay = 15;
++    const lateDelivery = await loadRevisionModel(f.r, f.contract);
++    expect(lateDelivery.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
++    expect(lateDelivery.identity).not.toBe(lateBank.identity);
+   });
+   it('rejects a withdrawn source rather than trusting an old EVIDENCE label', async () => {
+     const { f, accepted } = await prepare();
+@@ -71,7 +84,7 @@
+     facts.splice(facts.findIndex((x) => x.field === 'executionSuccess'), 1);
+     for (const [field, definition, timing] of [
+       ['executionDelivery', 'DELIVERED_ACCEPTED_ON_TIME', { withinDays: 10 }],
+-      ['executionPayment', 'SETTLED_ON_TIME', { withinDays: 10 }],
++      ['executionPayment', 'SETTLED_ON_TIME', { withinDays: 5 }],
+       ['executionRefund', 'NO_REFUND', { refundDays: 30 }],
+     ] as const) {
+       facts.push({ ...facts[0]!, id: field, field, claimId: field, value: JSON.stringify({ successes: 999_999, trials: 1_000_000, unit: 'ORDER', definition, ...timing }) });
