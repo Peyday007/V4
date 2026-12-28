@@ -1,0 +1,660 @@
+{
+  "actual_avoided_calls": null,
+  "actual_avoided_seconds": null,
+  "actual_observations": {
+    "job": 161470174499,
+    "limits": "One normalized report group repeated in final output, two reported failures, no raw audit response, exact indices/claims/physical call timing not visible. Controlled payloads not actual audit evidence.",
+    "observed_lines": [
+      "2026-12-28T03:19:21.6961913Z      2 × auto/best-coding             FAILED_RETRYABLE RESEARCH_AUDIT: brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[N].attack\" still contains the templa",
+      "     2 × auto/best-coding             FAILED_RETRYABLE RESEARCH_AUDIT: ",
+      "2026-12-28T03:24:44.9486046Z ##[notice]brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[N].attack\" still contains the templa"
+    ],
+    "reported_group_count": 2,
+    "run": 52215858338,
+    "serving_context": "report from e1bb8b59921b3aaa18488d1ec8eb5f5a9f74091f before canonical bf61000c"
+  },
+  "actual_qualified_candidates": null,
+  "artifacts": {
+    "goal4_audit_preflight_after_combined.patch": "c72a4e599c6c5eeb0466fb76552675f220387e502e9c793ff273d2a27e1c8d79",
+    "goal4_audit_preflight_after_coverage.patch": "24d49e384d7b58cb35401066a9bab86c6314a10378cbaa2683f8898cef1b5549",
+    "goal4_audit_preflight_observations.json": "50c21f651838c7ca8fb0351b20e2344f97e8465ab765d0d48e9801f6671386d7",
+    "goal4_audit_preflight_replay.cjs": "7df155a10eb74e74a31d0c90b0393130153fdc646ee778acb338f6c9c643e907"
+  },
+  "combined_prerequisite_blob": "16fd4615757d4b357a38e760d64087267d04e47a",
+  "domain_types_blob": "fcbf0eb34b8dcc4416f071a14d95659d0d3d4cb3",
+  "exact_apply_reverse": true,
+  "exact_g4_parent": "4d0b81b2f006024efb48a660fc5a40bb9655cc94",
+  "exact_protected_head": "bf61000c007447271d79affd186e9d24a64faeaa",
+  "full_native_integration": false,
+  "independent_review": false,
+  "limits": "Exact server parser reused negative-only. Do not apply both patches; choose exact prerequisite. No new dispatch/spend or direct native code edits; existing authoritative tool and lease/audit gates remain unchanged. Controlled paired projections, no raw historical audit output.",
+  "prerequisite_coverage_worker_blob": "033c050da1a7b866718f08f36a0a9999fa51b0e1",
+  "proposed_after_combined_blob": "23216f0531c00b530c120fb5800531af016a9ff3",
+  "proposed_after_coverage_blob": "dacdad109b9247e7ef9904abf9631215142bd70d",
+  "protocol": "goal4_native_audit_preflight_v1",
+  "raw_worker_blob": "b5754a0b3845d55470aeb55669711338db3a945b",
+  "runs": {
+    "combined.json": {
+      "result": {
+        "controlled_asks": 22,
+        "controlled_submits": 10,
+        "limits": "Actual normalized report group only. Exact shared server parser, controlled payloads, mock transport/context; no claimed real attack text, restored market qualification or measured production savings.",
+        "observation_sha256": "50c21f651838c7ca8fb0351b20e2344f97e8465ab765d0d48e9801f6671386d7",
+        "passed": 14,
+        "results": [
+          {
+            "exactControlledReason": "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "actual normalized refusal reason -> exact server parser controlled projection",
+            "pass": true
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then concrete recovery",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "persistent placeholder holds",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then no answer",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "brain_submit_audit refused: audit context changed",
+            "name": "placeholder then valid but authoritative server refusal",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [
+              "audit context changed"
+            ],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial wrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial unwrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid negative attack list unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The PRIMARY output is not valid: \"assignment_satisfied\" names more than one value (\"YES or NO\"), which is a menu rather than a decision.",
+            "name": "primary invalid enum then unchanged valid",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge conflicting declared count then valid hold",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge repeated invalid count stays held",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "brain_submit_audit refused: evidence changed after assignment",
+            "name": "valid shape server rejects context both attempts",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [
+              "evidence changed after assignment",
+              "evidence changed after assignment"
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "no model output remains no submission",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "struck compact audit still preflights same parser",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          }
+        ],
+        "schema_sha256": "3e4a3134144a06cd2c969081b055c52d2da55011e12cb45e4ca215b8e7b1dbe4",
+        "total": 14,
+        "types_sha256": "1d897b3df5cb38a5d8db48eed656ed2598df192f2c8ffa25cd674f1e486c652e",
+        "worker_sha256": "a54d875d28fd11c777ccebdabaf26376096789eaf534b9a5a3d9ea75bfe0623e"
+      },
+      "sha256": "fdf8816a9bf5abda4efd1c6987281391c4c33062d56e5619c8a60e7e1324cdb1"
+    },
+    "green.json": {
+      "result": {
+        "controlled_asks": 22,
+        "controlled_submits": 10,
+        "limits": "Actual normalized report group only. Exact shared server parser, controlled payloads, mock transport/context; no claimed real attack text, restored market qualification or measured production savings.",
+        "observation_sha256": "50c21f651838c7ca8fb0351b20e2344f97e8465ab765d0d48e9801f6671386d7",
+        "passed": 14,
+        "results": [
+          {
+            "exactControlledReason": "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "actual normalized refusal reason -> exact server parser controlled projection",
+            "pass": true
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then concrete recovery",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "persistent placeholder holds",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then no answer",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "brain_submit_audit refused: audit context changed",
+            "name": "placeholder then valid but authoritative server refusal",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [
+              "audit context changed"
+            ],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial wrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial unwrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid negative attack list unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The PRIMARY output is not valid: \"assignment_satisfied\" names more than one value (\"YES or NO\"), which is a menu rather than a decision.",
+            "name": "primary invalid enum then unchanged valid",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge conflicting declared count then valid hold",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge repeated invalid count stays held",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "brain_submit_audit refused: evidence changed after assignment",
+            "name": "valid shape server rejects context both attempts",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [
+              "evidence changed after assignment",
+              "evidence changed after assignment"
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "no model output remains no submission",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "finalWhy": "the answer did not survive Brain's own checks: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "struck compact audit still preflights same parser",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          }
+        ],
+        "schema_sha256": "3e4a3134144a06cd2c969081b055c52d2da55011e12cb45e4ca215b8e7b1dbe4",
+        "total": 14,
+        "types_sha256": "1d897b3df5cb38a5d8db48eed656ed2598df192f2c8ffa25cd674f1e486c652e",
+        "worker_sha256": "ade18ce9520da0284b2dee871b63af142594d0a9e91bbde80b849208d84329c8"
+      },
+      "sha256": "4aaab8bc38fcb851ea15b55dd35054fcf067674483d5cf88334b634ce3516442"
+    },
+    "prior-coverage.json": {
+      "result": {
+        "controlled_asks": 20,
+        "controlled_submits": 9,
+        "limits": "Actual aggregate refusal with controlled payload projections. Server mock enforces known coverage; allows duplicate payloads to expose local ambiguity, not evidence production accepted duplicates. No live outcomes or avoided real calls established.",
+        "obs_sha256": "115d6e43ab704779d039fa41ac00cb36ee38d1015dca7508ba6a83aaa658d59c",
+        "passed": 13,
+        "results": [
+          {
+            "name": "actual reported reason bound",
+            "pass": true
+          },
+          {
+            "asks": 2,
+            "completions": 1,
+            "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess.",
+            "name": "partial verdict projection recovers without doomed submission",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "completions": 0,
+            "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-A\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess.",
+            "name": "repeated partial remains fail closed",
+            "ok": false,
+            "pass": true,
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "completions": 0,
+            "finalWhy": "brain_submit_verification refused: genuine source refusal",
+            "name": "partial then full but server refuses genuine different defect: same budget",
+            "ok": false,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "completions": 1,
+            "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess.",
+            "name": "duplicate contradictory verdict recovered, not silently selected",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "completions": 0,
+            "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: []; repeated claim IDs: [\"controlled-A\"]. Return a complete, non-duplicated response; do not guess.",
+            "name": "duplicate even identical remains fail closed when repeated",
+            "ok": false,
+            "pass": true,
+            "submits": 0
+          },
+          {
+            "asks": 1,
+            "completions": 1,
+            "finalWhy": "",
+            "name": "complete answer no repair or mutation",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "completions": 1,
+            "finalWhy": "the answer did not survive Brain's own checks: no verdict named a claim it was asked about; 1 verdict(s) named [\"unknown\"], asked [\"controlled-A\",\"controlled-B\",\"controlled-C\"]",
+            "name": "no matching IDs uses existing drop repair",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "completions": 1,
+            "finalWhy": "",
+            "name": "extraneous unknown still filtered as before",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "completions": 1,
+            "finalWhy": "",
+            "name": "claimId aliases still normalized",
+            "ok": true,
+            "pass": true,
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "completions": 0,
+            "finalWhy": "brain_submit_verification refused: 1 of this fragment's 4 claims have no verdict. Every claim must be answered. Missing: different-server-id",
+            "name": "full exact assignment, server disagreement stays authoritative",
+            "ok": false,
+            "pass": true,
+            "submits": 2
+          },
+          {
+            "asks": 1,
+            "completions": 0,
+            "finalWhy": "",
+            "name": "first no answer remains fail closed",
+            "ok": false,
+            "pass": true,
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "completions": 0,
+            "finalWhy": "the answer did not survive Brain's own checks: Each assigned claim needs exactly one verdict. Missing claim IDs: [\"controlled-B\",\"controlled-C\"]; repeated claim IDs: []. Return a complete, non-duplicated response; do not guess.",
+            "name": "actual missing projection second answer absent",
+            "ok": false,
+            "pass": true,
+            "submits": 0
+          }
+        ],
+        "total": 13,
+        "worker_sha256": "a54d875d28fd11c777ccebdabaf26376096789eaf534b9a5a3d9ea75bfe0623e"
+      },
+      "sha256": "d93d161e9e8a749220cc3ae1198213313bd758afbf293d51ea808f76bbb8dc9d"
+    },
+    "red.json": {
+      "result": {
+        "controlled_asks": 22,
+        "controlled_submits": 20,
+        "limits": "Actual normalized report group only. Exact shared server parser, controlled payloads, mock transport/context; no claimed real attack text, restored market qualification or measured production savings.",
+        "observation_sha256": "50c21f651838c7ca8fb0351b20e2344f97e8465ab765d0d48e9801f6671386d7",
+        "passed": 6,
+        "results": [
+          {
+            "exactControlledReason": "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "actual normalized refusal reason -> exact server parser controlled projection",
+            "pass": true
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+            "finalWhy": "brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then concrete recovery",
+            "ok": true,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer."
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 0\n",
+            "finalWhy": "brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "persistent placeholder holds",
+            "ok": false,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer."
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+            "finalWhy": "brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "placeholder then no answer",
+            "ok": false,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer."
+            ],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+            "finalWhy": "brain_submit_audit refused: audit context changed",
+            "name": "placeholder then valid but authoritative server refusal",
+            "ok": false,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+              "audit context changed"
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial wrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid adversarial unwrapped unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "valid negative attack list unchanged",
+            "ok": true,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 1
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+            "finalWhy": "brain_submit_audit refused: The PRIMARY output is not valid: \"assignment_satisfied\" names more than one value (\"YES or NO\"), which is a menu rather than a decision.",
+            "name": "primary invalid enum then unchanged valid",
+            "ok": true,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The PRIMARY output is not valid: \"assignment_satisfied\" names more than one value (\"YES or NO\"), which is a menu rather than a decision."
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+            "finalWhy": "brain_submit_audit refused: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge conflicting declared count then valid hold",
+            "ok": true,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP."
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 0\n",
+            "finalWhy": "brain_submit_audit refused: The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+            "name": "judge repeated invalid count stays held",
+            "ok": false,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP.",
+              "The JUDGE output is not valid: \"foundational_gap_count\" is 1 but 0 gap(s) are classified FOUNDATIONAL_GAP."
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 2,
+            "finalWhy": "brain_submit_audit refused: evidence changed after assignment",
+            "name": "valid shape server rejects context both attempts",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [
+              "evidence changed after assignment",
+              "evidence changed after assignment"
+            ],
+            "submits": 2
+          },
+          {
+            "asks": 1,
+            "finalWhy": "",
+            "name": "no model output remains no submission",
+            "ok": false,
+            "pass": true,
+            "reads": 1,
+            "serverRefusals": [],
+            "submits": 0
+          },
+          {
+            "asks": 2,
+            "error": "Expected values to be strictly equal:\n\n2 !== 1\n",
+            "finalWhy": "brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer.",
+            "name": "struck compact audit still preflights same parser",
+            "ok": true,
+            "pass": false,
+            "reads": 1,
+            "serverRefusals": [
+              "The ADVERSARIAL output is not valid: \"attacks[0].attack\" still contains the template placeholder, not an answer."
+            ],
+            "submits": 2
+          }
+        ],
+        "schema_sha256": "3e4a3134144a06cd2c969081b055c52d2da55011e12cb45e4ca215b8e7b1dbe4",
+        "total": 14,
+        "types_sha256": "1d897b3df5cb38a5d8db48eed656ed2598df192f2c8ffa25cd674f1e486c652e",
+        "worker_sha256": "834dcaf2f2de214ac85969125085aeb66c6585a47d515251292096ecf4d31f24"
+      },
+      "sha256": "536d6ad136cbfa1944d9d29f8894c3cec1e2ed80bf3d26ec724b5c294c1581c0"
+    }
+  },
+  "schema_blob": "908a8b627d12d93305daed33d4a611e3d3235d9b",
+  "server_tool_blob": "388e2c7f427a40e923b5c882fbccb9658f14af41",
+  "worker_transpile_errors": 0
+}

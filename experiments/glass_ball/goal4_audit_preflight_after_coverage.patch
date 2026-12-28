@@ -1,0 +1,59 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -45,6 +45,7 @@
+ import { MAX_LIST_ITEMS } from '../../mcp/researchTools.ts';
+ import { workerIdentity } from '../identity/authenticate.ts';
+ import { auditAdmission } from '../research/auditAdmission.ts';
++import { parseAdversarialPass, parseJudgePass, parsePrimaryPass } from '../audit/schema.ts';
+ import { liveGoalWorkItemClause } from '../goals/goalWork.ts';
+ import { laneFitFailure } from '../research/gate.ts';
+ import { fragmentSearchRoom, isEncyclopediaPage, readWithoutAnswerFor, rememberReadWithoutAnswer, webSearch, webSearchRefusing } from '../sources/discover.ts';
+@@ -2532,6 +2533,23 @@
+   );
+ }
+ 
++/** Negative-only preflight using the same strict parser as brain_submit_audit.
++ * A valid parse is not audit admission, independence, or a server acceptance.
++ */
++export function auditPayloadRefusal(role: string, args: Record<string, unknown>): string | null {
++  if (role !== 'PRIMARY' && role !== 'ADVERSARIAL' && role !== 'JUDGE') return null;
++  const payload = args[role.toLowerCase()];
++  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return null;
++  const json = JSON.stringify(payload);
++  const parsed = role === 'PRIMARY' ? parsePrimaryPass(json)
++    : role === 'ADVERSARIAL' ? parseAdversarialPass(json) : parseJudgePass(json);
++  return parsed.ok ? null : `The ${role} output is not valid: ${parsed.error}`;
++}
++
++const AUDIT_CONCRETE_ANSWER =
++  'Do not echo schema placeholders or enum menus. Give concrete findings grounded in the brief; ' +
++  'do not invent an objection just to fill a field. ';
++
+ async function audit(ctx: Ctx, role: string): Promise<boolean> {
+   const brief = await call(ctx, 'brain_get_audit_brief', { work_item_id: ctx.claimed.workItemId });
+   const key = role.toLowerCase();
+@@ -2539,6 +2557,7 @@
+   const prompt =
+     `You are the ${role} auditor of a research packet. Audit brief (the document, its claim ledger and what ` +
+     `it was asked to do):\n${JSON.stringify(brief).slice(0, 60_000)}\n\nJudge it strictly against the brief. ` +
++    AUDIT_CONCRETE_ANSWER +
+     `Reply as {"${key}": <object>} where the object matches: ${JSON.stringify(schema)}`;
+   /*
+    * An audit that already came back transient (a timeout, a provider error) is
+@@ -2562,6 +2581,7 @@
+     const compact =
+       `You are the ${role} auditor of a research packet. Audit brief (shortened; the document, its claim ledger ` +
+       `and the assignment):\n${JSON.stringify(brief).slice(0, 20_000)}\n\nJudge it strictly against the brief. ` +
++      AUDIT_CONCRETE_ANSWER +
+       `Reply with ONLY one JSON object, no prose and no code fence: {"${key}": <object>} where the object matches: ` +
+       JSON.stringify(schema);
+     raw = await askFor(ctx, compact);
+@@ -2576,6 +2596,8 @@
+     answer,
+     (error, previous) => `${prompt}\n\nBrain refused your previous answer: ${error}\nPrevious: ${JSON.stringify(previous).slice(0, 4000)}\nCorrect it.`,
+     (r) => ({ [key]: r[key] && typeof r[key] === 'object' ? r[key] : r }),
++    undefined,
++    (args) => auditPayloadRefusal(role, args),
+   );
+ }
+ 

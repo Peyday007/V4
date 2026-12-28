@@ -1,0 +1,12 @@
+{
+  "run": 52215858338,
+  "job": 161470174499,
+  "serving_context": "report from e1bb8b59921b3aaa18488d1ec8eb5f5a9f74091f before canonical bf61000c",
+  "reported_group_count": 2,
+  "observed_lines": [
+    "2026-12-28T03:19:21.6961913Z      2 × auto/best-coding             FAILED_RETRYABLE RESEARCH_AUDIT: brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[N].attack\" still contains the templa",
+    "     2 × auto/best-coding             FAILED_RETRYABLE RESEARCH_AUDIT: ",
+    "2026-12-28T03:24:44.9486046Z ##[notice]brain_submit_audit refused: The ADVERSARIAL output is not valid: \"attacks[N].attack\" still contains the templa"
+  ],
+  "limits": "One normalized report group repeated in final output, two reported failures, no raw audit response, exact indices/claims/physical call timing not visible. Controlled payloads not actual audit evidence."
+}
