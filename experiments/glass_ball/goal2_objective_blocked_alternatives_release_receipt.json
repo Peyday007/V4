@@ -1,0 +1,56 @@
+{
+  "authority": "Local reproducible verification; no independent review, commercial proof, production release or spend",
+  "case_manifest_sha256": "b51853069109b606cfede656c05bad647eab2c9aaa741299fa4dc42a15c0c9ec",
+  "compile": "pass",
+  "focused": {
+    "errors": 0,
+    "failures": 0,
+    "seconds": 7.799,
+    "sha256": "8fcb41d2531334ebec29b242282bd7208cb505f6e842b1a17e9c19365bc5d912",
+    "skipped": 0,
+    "tests": 39
+  },
+  "full": {
+    "command": "GOAL2_REAL_LEDGER=<D9> GOAL2_LATEST_NATIVE_LEDGER=<native> GOAL2_WORK_ARCHIVE=<E2> python -m unittest discover",
+    "errors": 0,
+    "failures": 0,
+    "seconds": 120.327,
+    "sha256": "ad1018b0677c12ff0f4af6d0c1d28f1dcbcb2403d5d81a8aed419f3a2035a9dd",
+    "skipped": 0,
+    "tests": 1067
+  },
+  "g1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "owner_check": "sole active root; exact current remote parent recheck required before update_ref",
+  "parent": "1141d37a785a47bf937f6cfe015417c525db0caf",
+  "projection": {
+    "actual_negative_pairs": [
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "result_sha256": "b7073ee6c6a228a460328e143dc4361dad1803be585e58ca8d5f77e557fcdc99"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "result_sha256": "93ada2096ea7f5fd1e009e5a4bcd83e5b55a10f70aef8ef86bda2c6496c4de3e"
+      },
+      {
+        "exact_prior_equal": true,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "result_sha256": "5fbc0bc10366738d11ad9c5b4d2ce107ce3f8a53fce3163037519d4e12c8d9e0"
+      }
+    ],
+    "addendum_sha256": "b35865a87289f3afbd929d97180d3e40c069f432026ce5a578ece4ee0e4c74dd",
+    "release_paths": 145,
+    "source_data_files": 228
+  },
+  "projection_log_sha256": "c68c953aac2f23b7ef7ab3db48b0ff2eec1389e25df9e5d5d32291a0182712e7",
+  "protocol": "gb1_objective_blocked_alternatives_release_receipt_v1",
+  "red": {
+    "errors": 3,
+    "seconds": 1.418,
+    "sha256": "042127ce07684b0da563c2f385eeca4ddeba3bd53f39c7cce50a41ab7777361a",
+    "tests": 3
+  },
+  "runner_sha256": "8eff6906a1bed54a9bfaa315891391dd77fbceae7cbf7dcb748affaf22507272"
+}

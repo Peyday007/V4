@@ -2050,7 +2050,7 @@ def current_candidate_hold(binding, state, by_name, ledger_sha256):
                 g1_recheck_context=context,next_action=action)
 
 
-def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
+def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None, objective_blocked=False):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
     if not isinstance(proposal,dict) or 'gb2_binding' not in proposal:
@@ -2062,6 +2062,10 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     if not packet or packet['fingerprint']!=b['packet_fingerprint']:
         return dict(out,status='PACKET_NOT_CURRENT')
     out.update(candidate=packet['candidate'],packet_fingerprint=packet['fingerprint'])
+    if objective_blocked:
+        # Address only: invalid/missing objective terms cannot be used to
+        # evaluate local transaction scope, economics or dispatch a review.
+        return dict(out,status='CURRENT_PACKET_ADDRESS_ONLY_OBJECTIVE_BLOCKED')
     scope_errors=[p for p,f in FRAME_FIELDS.items() if not normalized(proposal.get(p)) or normalized(proposal.get(p))!=normalized(packet['frame'].get(f))]
     if not normalized(packet['model'].get('unit')) or normalized(b['transaction_unit'])!=normalized(packet['model']['unit']):
         scope_errors.append('transaction_unit')
@@ -2931,12 +2935,14 @@ def route_current_construction(result, qualified):
     No new evidence or authority. Keep unrelated/unrepresented candidate work
     available; whole-objective readiness is separately decided by its manifest.
     """
-    if not qualified:return
     i=result['gb2_integration']
     if objective_construction_blocked(result):
-        i.update(next_action_code='RESOLVE_OBJECTIVE_INPUTS',
-                 next_action='Resolve the named missing, unmodeled or invalid objective inputs before local plan construction. Candidate qualification is separate; no plan selected.')
+        action='Resolve the named missing, unmodeled or invalid objective inputs before local plan construction. Candidate qualification is separate; no plan selected.'
+        if not qualified:
+            action+=' No authenticated qualified candidate is available; obtain independently accepted current evidence through G1 in parallel.'
+        i.update(next_action_code='RESOLVE_OBJECTIVE_INPUTS',next_action=action)
         return
+    if not qualified:return
     recovery=i.get('receipt_recovery_set',{})
     work=i.get('work_event_receipt_recovery_set',{})
     if (i.get('candidate_review_reference_set_status') or i.get('plan_review_reference_set_status')
@@ -3091,6 +3097,25 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied review references and revalidate the complete current set, preserving all dispositions. Do not request plan approval.'
     if packets and not qualified and not pending:
         result['gb2_integration']['next_action']='No candidate PASS. Hold reviewed candidates; stop rejected packets and obtain missing candidate evidence before reviewing changed packets. Do not request plan approval.'
+    # Structural guidance deliberately does not audit most alternatives when
+    # the objective is incomplete or invalid. Preserve their exact submitted
+    # addresses and independent GB2 holds without fabricating a financial
+    # audit or silently treating discarded alternatives as absent.
+    if isinstance(proposals,list) and objective_construction_blocked(result):
+        audited_indices={item['index'] for item in result['proposals']}
+        held=[]
+        for index,proposal in enumerate(proposals):
+            if index in audited_indices:continue
+            link=binding_audit(goal,proposal,{},by_name,ledger_sha256,objective_blocked=True)
+            if link['status']=='PACKET_NOT_CURRENT':
+                link['current_candidate_hold']=current_candidate_hold(
+                    proposal['gb2_binding'],state,by_name,ledger_sha256)
+            held.append({'index':index,'proposal_sha256':fingerprint(proposal),
+                         'audit_status':'NOT_AUDITED_OBJECTIVE_HOLD',
+                         'objective_verdict':result['verdict'],'gb2_binding':link,
+                         'commercially_supported':False,'execution_authorized':False})
+        if held:
+            result['gb2_integration']['objective_blocked_alternatives']=held
     targets=[]
     if isinstance(proposals,list):
         for item in result['proposals']:

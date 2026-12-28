@@ -1,0 +1,38 @@
+{
+  "archived_e2": {
+    "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "explicit_missing": [
+      "starting_cash"
+    ],
+    "objective_sha256": "647d9d8c5458b0ee23a849da97c673bf9d28ec6d244c744ac83bb9ed96c7d61c",
+    "original_preproof_terms_sha256": "5022770e42df05c116320fce8e9a851f4b59c0fa62d4eac40a4ed22212f63ebd"
+  },
+  "archived_gb1": {
+    "explicit_missing": [
+      "starting_cash"
+    ],
+    "original_fixture_git_blob": "3c4b7383cff855374a6ca2caef37c600317ff89a",
+    "proposal_sha256": "7c7e008de0bf9b00ae7f16bf862864f1d6931bdb3fd4303f0fea775077b0492e",
+    "revised_objective_sha256": "d58171378cd49ac5bbcf086577615182fbc68e90dcd7013a5203afa125a99e29",
+    "run_id": 50605234848
+  },
+  "authority": "Actual archived proposals and retained native ledger addresses; controlled missing-objective inputs and comparisons only; no authentic qualifying plan or execution",
+  "native": {
+    "first_two": [
+      {
+        "candidate": "regulatory_compliance_documentation_verification",
+        "dossier_sha256": "be3171ffacf04a77c4b749e9d822cbc61f5dd32bd7658ce7e9b3bc4e4a1e89af",
+        "proposal_sha256": "7ceaad064f03c20d85b6e663686cb535e9c0723a4bd410664649385e018350ce"
+      },
+      {
+        "candidate": "niche_data_aggregation_licensing",
+        "dossier_sha256": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+        "proposal_sha256": "ae5b0d473b3fea3d40a7ce1efc8143b369fb2017c9f0fff875157b30e6ec451d"
+      }
+    ],
+    "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+    "ordered_proposal_set_sha256": "93700baaf2e5bed22942b54d782b81865f505837306a0201e801e6c7bca3993c",
+    "proposal_count": 110,
+    "run_id": 51989924463
+  }
+}
