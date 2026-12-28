@@ -1,0 +1,115 @@
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -129,6 +129,32 @@
+   if (t.targetCents !== null && sum(legs.map((l) => l.targetCents)) < t.targetCents) gap('OWNER_CONSTRAINT', 'execution target allocations do not carry the goal');
+   const covered = legs.flatMap((l) => l.stepIds);
+   if (new Set(covered).size !== covered.length) gap('MISSING_EVIDENCE', 'execution legs double-count a step');
++  // Owner hours are one shared, dated resource. Unassigned setup still consumes
++  // the owner's time, but cannot also establish each leg's per-order delivery.
++  // Validate this here as well as in checkRevision: a stale or direct financial
++  // forecast must not certify a schedule with an unread or exceeded constraint.
++  if (new Set(r.steps.map(s => s.id)).size !== r.steps.length) gap('MISSING_EVIDENCE', 'the execution schedule has duplicate step identities');
++  const ownerSteps = r.steps.filter(s => s.performer === 'OWNER');
++  const validOwner = (s: PlanRevisionInput['steps'][number]) => typeof s.ownerHours === 'number' && Number.isFinite(s.ownerHours) &&
++    s.ownerHours >= 0 && typeof s.day === 'number' && integer(s.day) && s.day <= t.windowDays!;
++  if (ownerSteps.some(s => !validOwner(s))) gap('MISSING_EVIDENCE', 'each owner step needs finite non-negative owner hours and a dated step in the goal window');
++  const totalOwnerHours = sum(ownerSteps.filter(validOwner).map(s => s.ownerHours!));
++  if (!Number.isFinite(totalOwnerHours)) gap('MISSING_EVIDENCE', 'the owner hours total is not finite');
++  else if (t.ownerHoursPerWeek === null && totalOwnerHours > 0) gap('MISSING_EVIDENCE', 'owner availability is unknown; a financial forecast cannot certify a schedule requiring positive owner hours without a goal allowance');
++  if (t.ownerHoursPerWeek !== null) {
++    if (!Number.isFinite(t.ownerHoursPerWeek) || t.ownerHoursPerWeek < 0) gap('MISSING_EVIDENCE', 'the owner weekly hours limit is invalid');
++    else {
++      if (totalOwnerHours > t.ownerHoursPerWeek * (t.windowDays! / 7) + 1e-9) gap('OWNER_CONSTRAINT', `owner hours over the window: ${totalOwnerHours} exceed the goal allowance of ${t.ownerHoursPerWeek * (t.windowDays! / 7)}`);
++      const weeklyOwnerHours = new Map<number, number>();
++      for (const s of ownerSteps.filter(validOwner)) {
++        const week = Math.floor(s.day! / 7);
++        weeklyOwnerHours.set(week, (weeklyOwnerHours.get(week) ?? 0) + s.ownerHours!);
++      }
++      for (const [week, hours] of weeklyOwnerHours) if (!Number.isFinite(hours) || hours > t.ownerHoursPerWeek + 1e-9)
++        gap('OWNER_CONSTRAINT', `owner hours in week ${week + 1}: ${hours} exceed the goal's weekly limit of ${t.ownerHoursPerWeek}`);
++    }
++  }
++
+   if (r.steps.some((s) => s.performer !== 'OWNER' && !covered.includes(s.id))) gap('MISSING_EVIDENCE', 'an operational step is not represented in execution.legs');
+   if (covered.some((id) => !r.steps.some((s) => s.id === id))) gap('MISSING_EVIDENCE', 'execution names a nonexistent step');
+   if (r.cash.some((c) => c.kind === 'RECEIPT' && !covered.includes(c.stepId ?? ''))) gap('MISSING_EVIDENCE', 'a receipt is not mapped to an execution leg');
+@@ -212,7 +238,14 @@
+     if (!capacity) gap('MISSING_EVIDENCE', `${l.opportunityId}: deliveryCapacity evidence does not establish this throughput inside the scheduled delivery window`);
+     else if (capacity.orders < l.maxOrders || capacity.withinDays > l.deliveryDay - l.lastContactDay) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: deliveryCapacity evidence does not establish this throughput inside the scheduled delivery window (it shows ${capacity.orders} orders in ${capacity.withinDays} days)`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (capacity && capacity.recurringPayer === 'OWNER' && capacity.recurringCostAfterWindowCents > 0) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: ongoing owner obligations require an explicit recurring-cost adapter`);
+-    if (capacity && sum(r.steps.filter((s) => s.performer === 'OWNER').map((s) => s.ownerHours ?? 0)) < capacity.ownerHoursPerOrder * l.maxOrders) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the claimed owner work omits the delivery evidence's required hours`, [`${l.opportunityId}:deliveryCapacity`]);
++    if (capacity) {
++      const requiredOwnerHours = capacity.ownerHoursPerOrder * l.maxOrders;
++      const allocatedOwnerHours = sum(ownerSteps.filter(s => validOwner(s) && l.stepIds.includes(s.id) && s.day! <= l.deliveryDay).map(s => s.ownerHours!));
++      if (!Number.isFinite(requiredOwnerHours) || requiredOwnerHours < 0)
++        gap('MISSING_EVIDENCE', `${l.opportunityId}: deliveryCapacity has invalid required owner hours`);
++      else if (!Number.isFinite(allocatedOwnerHours) || allocatedOwnerHours + 1e-9 < requiredOwnerHours)
++        gap('OWNER_CONSTRAINT', `${l.opportunityId}: only ${allocatedOwnerHours} owner hours are uniquely allocated by delivery; the schedule requires ${requiredOwnerHours} hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time`, [`${l.opportunityId}:deliveryCapacity`]);
++    }
+     if (!fees || !integer(fees.basisPoints) || fees.basisPoints > 10_000 || !integer(fees.fixedCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing or invalid, including an explicit zero if applicable`);
+     if (!matchesExecutionOutcomeScope(executionOutcomeScope(l, t.windowDays), b.operationalScope)) gap('MISSING_EVIDENCE', `${l.opportunityId}: operational evidence scope must match the separate delivery, bank settlement and refund horizons of this revision`);
+     if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || success.samples.some(q => !Number.isFinite(q) || q < 0 || q > 1) || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
+--- /dev/null
++++ b/tests/revisionOwnerCapacity.test.ts
+@@ -0,0 +1,61 @@
++import { describe, expect, it } from 'vitest';
++import { contractDigest, revisionDigest } from '../server/domain/sessionPlanning.ts';
++import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { fixture, fixed } from './fixtures/revisionForecast.ts';
++
++type F = ReturnType<typeof fixture>;
++function twice(): F {
++  const f = fixture(), r = f.r;
++  const l = structuredClone(r.execution!.legs[0]!);
++  l.opportunityId = 'o2'; l.stepIds = l.stepIds.map(x => x + '2');
++  r.steps.push(...r.steps.map(s => ({ ...s, id: s.id + '2', dependsOn: s.dependsOn ? s.dependsOn + '2' : null })));
++  r.cash.push(...r.cash.map(c => ({ ...c, stepId: c.stepId ? c.stepId + '2' : c.stepId })));
++  r.execution!.legs.push(l); r.strategy.opportunityIds.push('o2'); r.chain!.push({ opportunityId: 'o2', missing: [] });
++  const b = structuredClone(f.model.legs[0]!);
++  b.model.opportunity.id = 'o2'; b.model.opportunity.title = 'Other controlled service';
++  f.model.legs.push(b); f.model.contactsPerDay = 400;
++  Object.assign(f.contract.terms, { targetCents: 2_000_000, totalSpendCapCents: 300_000, preProofSpendCapCents: 150_000, exposureCapCents: 300_000, ownerHoursPerWeek: 30 });
++  return f;
++}
++function owner(f:F,id:string,hours:number|null,day:number,leg:number|null) {
++  f.r.steps.push({id,kind:'OTHER',label:'controlled owner handling',performer:'OWNER',ownerHours:hours,day,costCents:0,dependsOn:null,evidence:[]});
++  if (leg !== null) f.r.execution!.legs[leg]!.stepIds.push(id);
++}
++function need(f:F,h=.5) { for (const b of f.model.legs) { b.capacity!.ownerHoursPerOrder=h; b.model.hours=fixed(h); } }
++function evaluate(f:F) {
++  f.contract.digest=contractDigest(f.contract); f.r.contractDigest=f.contract.digest;
++  return evaluateRevision({revision:f.r,digest:revisionDigest(f.r),contract:f.contract,model:f.model,required:null,worlds:500});
++}
++function reject(f:F,match:RegExp) {
++  const result=evaluate(f);
++  expect(result.financial.status).toBe('CANDIDATE_ONLY');
++  expect(result.financial.acceptedIds).toBeNull();
++  expect(result.gaps.join(' ')).toMatch(match);
++}
++describe('fixed multi-leg owner capacity is allocated exactly once',()=>{
++  it('keeps separate dated leg allocations and exact weekly boundary viable in the controlled model',()=>{
++    const f=twice();need(f);owner(f,'a',5,12,0);owner(f,'b',5,12,1);f.contract.terms.ownerHoursPerWeek=10;
++    expect(evaluate(f).financial.status).toBe('ACCEPTED');
++    expect(evaluate(twice()).financial.status).toBe('ACCEPTED');
++  });
++  it('does not credit another leg or unallocated setup hours',()=>{
++    const f=twice();need(f);owner(f,'a',5,12,0);reject(f,/o2:.*hours/);
++    const g=twice();need(g);owner(g,'setup',10,1,null);reject(g,/hours/);
++  });
++  it('does not credit work after delivery or duplicate owner step identities',()=>{
++    const f=twice();need(f);owner(f,'a',5,25,0);owner(f,'b',5,12,1);reject(f,/o:.*hours/);
++    const g=twice();need(g);owner(g,'a',2.5,12,0);owner(g,'a',2.5,12,null);owner(g,'b',5,12,1);reject(g,/duplicate step identities/);
++  });
++  it('honors zero, unknown, and shared cumulative contract hours',()=>{
++    for (const limit of [0,null,11]) {
++      const f=twice();need(f);owner(f,'a',5,12,0);owner(f,'b',5,12,1);owner(f,'setup',2,12,null);f.contract.terms.ownerHoursPerWeek=limit;
++      reject(f,/owner.*week|owner hours over the window|availability/i);
++    }
++  });
++  it('refuses an unknown owner duration and a prorated whole-window overrun',()=>{
++    const f=twice();owner(f,'unknown',null,12,0);reject(f,/owner.*hours/i);
++    const g=twice();g.contract.terms.ownerHoursPerWeek=10;
++    for (const day of [1,8,15,22,29]) owner(g,'setup'+day,9,day,null);
++    reject(g,/owner hours over the window/);
++  });
++});

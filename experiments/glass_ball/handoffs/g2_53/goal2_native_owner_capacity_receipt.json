@@ -1,0 +1,480 @@
+{
+  "parent_v4": "90cbbb11659e116bc19f4725830cd2eb5bc55f21",
+  "prior_checkpoint_blob": "de05138cf9ac4155d8be08bdb56297a5eaf9efea",
+  "operating_v4": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "original_v5": "124bbaec940a588f80d72453db2145588361f5eb",
+  "scope": "G2-53 native cumulative G2-52 projection. Owner-time capacity only; no release, spending, actual sales or native approval.",
+  "projection": {
+    "path": "server/services/planning/revisionForecast.ts",
+    "before_blob": "7d3bae10d2175085bfd2a6096bb97b4b1828e10b",
+    "after_blob": "da098fd8d6e9eafdc221fafed42e77372cba021c",
+    "tests/revisionOwnerCapacity.test.ts": "c1c0bb91a437c43e6a2790fed9a7be43127bae78"
+  },
+  "actual_audit": {
+    "blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "record": "Nov23 owner constraint 0 hours; planner noted 1\u201340 hours per deal with no performer established; audit estimates owner setup/scoping/reply/handling time. Zero-hour limit replayed as a negative control; not actual order completions or measured labor. Historical actual plan audit independently records shared one-sender capacity issue; this regression covers owner-time allocation separately."
+  },
+  "inputs": "Exact existing native controlled revisionForecast fixture, duplicated as two separately scoped controlled legs; no inferred real demand or qualification.",
+  "results": {
+    "red": {
+      "mode": "red",
+      "passed": 4,
+      "failed": [
+        "same five owner hours claimed twice across two distinct legs",
+        "unallocated shared setup cannot count as every leg order handling",
+        "owner work after delivery cannot establish prior order fulfillment",
+        "zero owner hours contract from actual Nov23 audit cannot support owner handling",
+        "shared setup counts once toward weekly cap, not silently excluded",
+        "unknown owner duration cannot count as zero",
+        "unknown owner availability cannot establish an exact financial forecast",
+        "total partial-week allowance still binds even where each week fits",
+        "a duplicated owner step ID cannot manufacture unique allocation"
+      ],
+      "receipts": [
+        {
+          "n": "controlled two-leg positive distinct allocated owner hours",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "same five owner hours claimed twice across two distinct legs",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "unallocated shared setup cannot count as every leg order handling",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "owner work after delivery cannot establish prior order fulfillment",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "zero owner hours contract from actual Nov23 audit cannot support owner handling",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "shared setup counts once toward weekly cap, not silently excluded",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "unknown owner duration cannot count as zero",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "unknown owner availability cannot establish an exact financial forecast",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "total partial-week allowance still binds even where each week fits",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "a duplicated owner step ID cannot manufacture unique allocation",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "valid zero-hour separate legs",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "valid single-leg no owner required",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "n": "valid leg allocation with weekly cap exactly met",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 13,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "controlled two-leg positive distinct allocated owner hours",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "same five owner hours claimed twice across two distinct legs",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o2: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unallocated shared setup cannot count as every leg order handling",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time",
+            "o2: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "owner work after delivery cannot establish prior order fulfillment",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "zero owner hours contract from actual Nov23 audit cannot support owner handling",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours over the window: 10 exceed the goal allowance of 0",
+            "owner hours in week 2: 10 exceed the goal's weekly limit of 0"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "shared setup counts once toward weekly cap, not silently excluded",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours in week 2: 12 exceed the goal's weekly limit of 11"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unknown owner duration cannot count as zero",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "each owner step needs finite non-negative owner hours and a dated step in the goal window"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unknown owner availability cannot establish an exact financial forecast",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner availability is unknown; a financial forecast cannot certify a schedule requiring positive owner hours without a goal allowance"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "total partial-week allowance still binds even where each week fits",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours over the window: 45 exceed the goal allowance of 42.857142857142854"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "a duplicated owner step ID cannot manufacture unique allocation",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "the execution schedule has duplicate step identities"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "valid zero-hour separate legs",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "valid single-leg no owner required",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "n": "valid leg allocation with weekly cap exactly met",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        }
+      ]
+    },
+    "prior51": {
+      "mode": "green",
+      "passed": 10,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 0
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        }
+      ]
+    },
+    "prior52": {
+      "mode": "green",
+      "passed": 17,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "impossible positive ratio: more paid orders than tested contacts",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 8008000 cents for 1001 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "fractional customer count",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "pilot denominator cannot exceed planned reach",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 200000 cents for 25 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "authored reach 5000 cannot cover actual member contact cap 1000",
+          "problems": [
+            "validation.threshold reach must equal the selected member\u2019s scheduled distinct contact reach (including its pilot), not a larger authored extrapolation"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing member order target cannot make check vacuous",
+          "problems": [
+            "state the selected member\u2019s whole positive order count needed for the target: a missing count cannot make the conversion test pass",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "two selected different offers cannot share one scalar conversion ratio",
+          "problems": [
+            "a scalar conversion test must bind one opening and its contact population; multiple openings need separate per-opening thresholds and target allocations",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "only four of five threshold purchases covered by planned cash before proof",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "known refund reduces pilot cash below the threshold",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "invalid fractional proof day",
+          "problems": [
+            "the proof day must be a whole non-negative day inside the goal window"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing explicit bank date cannot release higher spend",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "conversion test without observation cutoff",
+          "problems": [
+            "a paid-conversion test needs a scheduled proof day; a threshold with no observation cutoff cannot release spending"
+          ],
+          "trace": 60000
+        },
+        {
+          "n": "exact schedule has fewer tested contacts by proof than authored pilot",
+          "problems": [
+            "the exact execution schedule cannot supply the tested contacts by proof day or the stated total reach, offer price and required orders inside the window",
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 4, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        }
+      ]
+    }
+  },
+  "patch_verification": "apply/check/reverse/cmp passed against exact cumulative native G2-52 base. Changed TS source and test transpile diagnostics zero. Native Vitest test supplied but not run; replay executes exact pure native dependency AST closure, not stubs or real operational DB.",
+  "limits": "No full native typecheck or DB integration, independent commercial review, qualifying actual completion receipt, new rental or effects. Latest ledger/run unchanged since G2-52; reuse verified proof.",
+  "sha256": {
+    "goal2_native_owner_capacity_after_g2_52.patch": "fab00ca90044226ff141ed33efada020b3ca8692eaedccb40a6c2dbb503df8aa",
+    "replay.cjs": "b4b8d8e09c499c68900ca8572e0508cb0890d40bfb45d9ea07d621a80a4d7c3d",
+    "commercial_slice.cjs": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+    "red.log": "592ad729229eb65ea024242ddc72738d3cb6980f2eb65c2795b39d386bfbae4d",
+    "green.log": "de75cf993ddfd4e480d289cfafbeccb797e9da9db614769e02b628f4d3fde030",
+    "prior51.log": "55fe3798e09eee13720e809c1aa5375aad7b6e8a13e003e0834fa12c0eff8559",
+    "prior52.log": "624d93f140f207e5b2359ea44dff9cf6b8ac90ac5b7e3f2a087886338320c329"
+  },
+  "reproduce": "Apply after G2-52 cumulative native patches; use exact controlled fixture and audit (G2_AUDIT_PATH). NODE_PATH to TypeScript; node replay.cjs <projection root> red|green. Native test should run in full native repo.",
+  "next": "Native supervisor review cumulative patches, full suite and authenticated reviewer. Actual customer order proof remains missing; exact cohort/goal/revision linkage and refund maturity contracts needed. Reuse real negative control; audit objective scope against candidate evidence and continue actual receipt mapping when authorized."
+}
