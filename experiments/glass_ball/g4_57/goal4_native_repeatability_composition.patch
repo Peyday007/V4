@@ -1,0 +1,181 @@
+--- a/server/services/goals/reasoning/variables.ts
++++ b/server/services/goals/reasoning/variables.ts
+@@ -467,6 +467,11 @@
+   only?: string;
+ }
+ 
++// The allocation order is a function of the compiled rows, not of the challenge or condition being read.
++function readingOrder(rows: Compiled[]): number[] {
++  return rows.map((r, i) => i).sort((a, b) => rows[b]!.vpi - rows[a]!.vpi || (rows[a]!.id < rows[b]!.id ? -1 : 1));
++}
++
+ /**
+  * The closed-form reading of one compiled plan: expected settled cash, its
+  * spread, the share of worlds that reach the remaining amount, and what binds.
+@@ -476,6 +481,11 @@
+  * the weakest openings per dollar tied up.
+  */
+ export function fastReading(rows: Compiled[], L: Limits, committed: number, adj: Adjust = {}): FastReading {
++  // External callers can mutate their rows between reads; never retain their order.
++  return fastReadingWithOrder(rows, L, committed, adj, readingOrder);
++}
++
++function fastReadingWithOrder(rows: Compiled[], L: Limits, committed: number, adj: Adjust, orderFor: (rows: Compiled[]) => readonly number[]): FastReading {
+   if (committed > L.ceiling + 1e-9) return { feasible: false, mean: 0, p10: 0, p50: 0, p90: 0, reach: 0, committed, binding: 'CAPITAL' };
+   const days = L.daysLeft * (adj.days ?? 1);
+   const k = (id: string, f: number | undefined) => (f === undefined || (adj.only && adj.only !== id && !id.startsWith(`${adj.only}~`)) ? 1 : f);
+@@ -490,7 +500,7 @@
+   let capitalBound = false;
+   let timeBound = false;
+   // Highest value per contact first; agreed and one-off money does not compete for contacts.
+-  const order = rows.map((r, i) => i).sort((a, b) => rows[b]!.vpi - rows[a]!.vpi || (rows[a]!.id < rows[b]!.id ? -1 : 1));
++  const order = orderFor(rows);
+   // One market, however many ways it is reached: what an opening sells comes out of what its clones can (Q-6).
+   const marketLeft = new Map<string, number>();
+   let ceilingSpend = 0;
+@@ -883,6 +893,20 @@
+     workCut = true;
+     return true;
+   };
++  // A sweep owns its compiled row arrays. Transforms create a new array and never mutate an old one;
++  // condition, challenge and speed reads on that exact array keep its allocation order.
++  // Weak keys let transient combinations be collected; no reuse across sweeps or external callers.
++  const orderCache = new WeakMap<Compiled[], readonly number[]>();
++  const orderFor = (rows: Compiled[]): readonly number[] => {
++    let order = orderCache.get(rows);
++    if (!order) {
++      order = readingOrder(rows);
++      orderCache.set(rows, order);
++    }
++    return order;
++  };
++  const readCompiled = (rows: Compiled[], L: Limits, committed: number, adj: Adjust = {}) =>
++    fastReadingWithOrder(rows, L, committed, adj, orderFor);
+   const challengeAdj: Adjust = { respond: 0.5, close: 0.5 };
+   const labelOf = (levels: number[]) => variables.map((v, i) => (levels[i] ? v.levels[levels[i]!]!.label : '')).filter(Boolean).join(' + ') || 'as held';
+   const assumptionsOf = (levels: number[]) => variables.flatMap((v, i) => (levels[i] && v.levels[levels[i]!]!.assumed ? [v.levels[levels[i]!]!.label] : []));
+@@ -891,13 +915,34 @@
+   const executable = ctx.executable ? new Set(ctx.executable) : null;
+   /** Every leg a plan sells from (agreed money and refused rows aside) is executable, or no executable set was given. */
+   const sellsFromExecutable = (rows: readonly Compiled[]) => !executable || rows.every((r) => r.kind === 'AGREED' || r.refused || executable.has(r.id.split('~')[0]!));
++  // Screen, factorial, and local directions revisit exact level vectors.
++  // Keep only a bounded sweep-local numeric reading cache: never share a
++  // Strategy object (its approach and identity participate in selection).
++  // The full vector, not the mixed-radix number or lossy signature, is the key.
++  type LevelReading = Pick<Strategy, 'reading' | 'challenged' | 'score' | 'supported'> & { sigHash: number };
++  const levelReadings = new Map<string, LevelReading | null>();
++  const LEVEL_READING_LIMIT = 4096;
+   const evalLevels = (levels: number[], approach: string): (Strategy & { sigHash: number }) | null => {
+-    const f = finish(levels);
+-    if (!f) return null;
+-    const reading = fastReading(f.rows, f.L, f.committed);
+-    const challenged = fastReading(f.rows, f.L, f.committed, challengeAdj);
+-    const n = assumedCount(levels);
+-    return { approach, levels: [...levels], conditions: {}, reading, challenged, score: fastScore(reading, challenged, n, ctx.remaining), supported: n === 0 && sellsFromExecutable(f.rows), assumptions: [], label: '', sigHash: hash(f.sig) };
++    const key = levels.join(',');
++    let result = levelReadings.get(key);
++    if (result === undefined) {
++      const f = finish(levels);
++      if (!f) result = null;
++      else {
++        const reading = readCompiled(f.rows, f.L, f.committed);
++        const challenged = readCompiled(f.rows, f.L, f.committed, challengeAdj);
++        const n = assumedCount(levels);
++        result = { reading, challenged, score: fastScore(reading, challenged, n, ctx.remaining), supported: n === 0 && sellsFromExecutable(f.rows), sigHash: hash(f.sig) };
++      }
++      // Reuse only while the underlying operator state itself was retained;
++      // a beyond-cap state should continue to be recomputed as before.
++      if (stateCache.has(opVars.map(({ i }) => levels[i]).join(','))) {
++        if (levelReadings.size >= LEVEL_READING_LIMIT) levelReadings.delete(levelReadings.keys().next().value!);
++        levelReadings.set(key, result);
++      }
++    }
++    if (!result) return null;
++    return { approach, levels: [...levels], conditions: {}, reading: { ...result.reading }, challenged: { ...result.challenged }, score: result.score, supported: result.supported, assumptions: [], label: '', sigHash: result.sigHash };
+   };
+   const materialize = (s: Strategy): Strategy => ({ ...s, label: s.label || labelOf(s.levels), assumptions: s.assumptions.length ? s.assumptions : assumptionsOf(s.levels) });
+ 
+@@ -907,7 +952,7 @@
+   let poolFloor = -Infinity;
+   const speedOf = (s: Strategy): number => {
+     const f = finish(s.levels);
+-    return f ? fastReading(f.rows, f.L, f.committed, { days: 0.5 }).mean / ctx.remaining : 0;
++    return f ? readCompiled(f.rows, f.L, f.committed, { days: 0.5 }).mean / ctx.remaining : 0;
+   };
+   const objective: Record<(typeof APPROACHES)[number], (s: Strategy) => number> = {
+     FORWARD: (s) => (s.supported && s.reading.committed <= beforeProof + 1e-9 ? s.score : -1),
+@@ -967,7 +1012,7 @@
+     const f = finish(zero);
+     if (!f) return null;
+     const rows = f.rows.filter((r) => r.kind === 'AGREED' || heldIds.has(r.id.split('~')[0]!));
+-    return rows.length > 0 ? fastReading(rows, f.L, f.committed) : null;
++    return rows.length > 0 ? readCompiled(rows, f.L, f.committed) : null;
+   })();
+   // §99's plan in the variable space: each of its changes matched to the level that makes it.
+   const greedyLevels = variables.map((v) => {
+@@ -1135,12 +1180,28 @@
+     const sb = Object.values(b.conditions).reduce((n, v) => n + Math.abs(Math.log(v)), 0);
+     return moves(a) < moves(b) || (moves(a) === moves(b) && (sa < sb - 1e-9 || (Math.abs(sa - sb) <= 1e-9 && a.score > b.score)));
+   };
++  // Multiple approaches can carry the same exact decision levels. Once a
++  // supported (or unsupported) vector has exhausted this condition grid, an
++  // identical vector cannot improve mathBetter's current winner: every
++  // reading, score and moved condition has already competed. Preserve the
++  // logical variation/time budget and yields while avoiding the repeated math.
++  // Never reuse a nonretained operator state or a rounded plan signature.
++  const completedConditionLeaders = new Set<string>();
+   outer: for (const s of leaders) {
+     const f = finish(s.levels);
+     if (!f) continue;
++    const key = stateCache.has(opVars.map(({ i }) => s.levels[i]).join(','))
++      ? `${s.levels.join(',')}|${s.supported}` : null;
++    const repeatedConditionLeader = key !== null && completedConditionLeaders.has(key);
+     const combos = Math.pow(STEPS.length, globalConds.length);
+     for (let c = 1; c < combos; c++) {
+       if (late()) break outer;
++      if (repeatedConditionLeader) {
++        conditionReads++;
++        variations++;
++        await breathe();
++        continue;
++      }
+       let x = c;
+       const adj: Adjust = {};
+       const moved: Record<string, number> = {};
+@@ -1154,12 +1215,14 @@
+       }
+       conditionReads++;
+       variations++;
+-      const reading = fastReading(f.rows, f.L, f.committed, adj);
+-      const challenged = fastReading(f.rows, f.L, f.committed, { ...adj, respond: (adj.respond ?? 1) * 0.5, close: (adj.close ?? 1) * 0.5 });
++      const reading = readCompiled(f.rows, f.L, f.committed, adj);
++      const challenged = readCompiled(f.rows, f.L, f.committed, { ...adj, respond: (adj.respond ?? 1) * 0.5, close: (adj.close ?? 1) * 0.5 });
+       const st: Strategy = { ...s, approach: 'CONDITIONS', conditions: moved, reading, challenged, score: fastScore(reading, challenged, assumedCount(s.levels) + Object.keys(moved).length, ctx.remaining), supported: false, assumptions: [], label: '' };
+       if (s.supported && mathBetter(st, bestMathematical)) bestMathematical = st;
+       await breathe();
+     }
++    // A partial grid can never be marked complete (late() exits the outer loop).
++    if (key !== null) completedConditionLeaders.add(key);
+   }
+   if (bestMathematical) {
+     const m: Strategy = materialize(bestMathematical);
+@@ -1214,7 +1277,7 @@
+         checkDeadline();
+         conditionReads++;
+         variations++;
+-        return fastReading(af.rows, af.L, af.committed, adjFor(c, inverse(c) ? 1 / m : m)).reach;
++        return readCompiled(af.rows, af.L, af.committed, adjFor(c, inverse(c) ? 1 / m : m)).reach;
+       };
+       let needed: number | null = null;
+       if (at(1) >= ctx.required) needed = 1;
+@@ -1239,8 +1302,8 @@
+       const x = o[c.field as keyof ModelledOpportunity] as ModelInput;
+       const m = mid(x) ?? 0;
+       if (m <= 0) continue;
+-      const lowR = fastReading(af.rows, af.L, af.committed, { ...adjFor(c, lo(x) / m) });
+-      const highR = fastReading(af.rows, af.L, af.committed, { ...adjFor(c, hi(x) / m) });
++      const lowR = readCompiled(af.rows, af.L, af.committed, { ...adjFor(c, lo(x) / m) });
++      const highR = readCompiled(af.rows, af.L, af.committed, { ...adjFor(c, hi(x) / m) });
+       conditionReads += 2;
+       variations += 2;
+       sensitive.push({ condition: c.key, swing: Math.abs(highR.mean - lowR.mean) });
