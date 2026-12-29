@@ -121,22 +121,23 @@ def _continuation_inputs(waves,prior_round,*,multi,keep_archive=False):
     """
     bound_archive=None
     if isinstance(prior_round,dict) and ("archive_fingerprint" in prior_round or multi):
-        from execution_workbench_archive import _select_archive_context,_validate_round_selectors,_resolve_archive_input
+        from execution_workbench_archive import _select_archive_context,_validate_round_selectors,_resolve_archive_input,_window_receipts
         key="round_fingerprints" if multi else "round_fingerprint"
         _fields(prior_round,("archive_fingerprint",key))
         ids=prior_round[key] if multi else [prior_round[key]]
         _validate_round_selectors(ids,prior_round["archive_fingerprint"])
-        waves=_resolve_archive_input(waves)
-        waves,selected,originals=_select_archive_context(waves,ids,expected_fingerprint=prior_round["archive_fingerprint"])
+        archive=_resolve_archive_input(waves)
+        waves,selected,originals=_select_archive_context(archive,ids,expected_fingerprint=prior_round["archive_fingerprint"])
         if keep_archive:
-            bound_archive=(prior_round["archive_fingerprint"],waves,originals)
+            bound_archive=(prior_round["archive_fingerprint"],waves,originals,_window_receipts(archive))
         prior_round=selected if multi else selected[0]
     elif keep_archive and isinstance(waves,dict):
         # Only isolated in-memory archives reach this private session path.
-        from execution_workbench_archive import _decode
-        root=waves.get("archive_fingerprint")
-        waves,originals=_decode(waves)
-        bound_archive=(root,waves,originals)
+        from execution_workbench_archive import _decode,_window_receipts
+        archive=waves
+        root=archive.get("archive_fingerprint")
+        waves,originals=_decode(archive)
+        bound_archive=(root,waves,originals,_window_receipts(archive))
     return _validate_history(waves),prior_round,bound_archive
 
 
@@ -571,18 +572,18 @@ class ContinuationRoundSession:
         (including unselected and repeated records); use the existing complete
         pack validation. No file writes, live archive claims or action authority.
         """
-        from execution_workbench_archive import _bounded,_bounded_rounds,pack
+        from execution_workbench_archive import _bounded,_bounded_rounds,pack,_with_window_receipts
         with self.__claim_lock:
             self.__check_completion(expected_round_fingerprint)
             if self.__archive is None or self.__archive[0]!=expected_archive_fingerprint:
                 raise ValueError("exact session archive parent fingerprint required")
-            _,old,originals=self.__archive
+            _,old,originals,window_receipts=self.__archive
             if self.__collected["prior_waves"]!=old:
                 raise ValueError("round must use exact current archive history")
             _bounded([*old,None])
             all_originals=_bounded_rounds([*(originals or []),self.__collected])
             result=self.__completion(notes,recheck_by)
-            updated=pack(result["waves"],rounds=all_originals)
+            updated=_with_window_receipts(pack(result["waves"],rounds=all_originals),window_receipts)
             detached=_isolate(result)
             self.__completed=True
             return {"archive":updated,"completion":detached,"execution_authorized":False}

@@ -4,6 +4,8 @@ A serialized archive is an immutable snapshot: content addressed records,
 complete sequence (including repetitions), and exact manifest fingerprint.
 V2 optionally retains original research rounds using exact prior-wave prefix
 references, never replacing a round or reviewed wave with an asserted result.
+V3 also retains exact auxiliary bounded-window review receipts with their
+original round and ordinary reviewed-wave positions.
 Only caller-supplied originals are stored. This is not source authenticity,
 semantic review, qualification or action authority.
 """
@@ -19,6 +21,7 @@ MAX_RECOVERED_ROUNDS=16
 MAX_ARCHIVE_FILE_BYTES=64*1024*1024
 PROTOCOL="goal5_exact_wave_archive_v1"
 ROUND_PROTOCOL="goal5_exact_wave_round_archive_v2"
+WINDOW_PROTOCOL="goal5_exact_wave_round_window_archive_v3"
 WAVE_FIELDS=("request","directives","collection","notes","expected_fingerprint","recheck_by")
 
 
@@ -69,14 +72,83 @@ def pack(waves,*,rounds=None):
     return dict(body,archive_fingerprint=_fingerprint(body))
 
 
+def _window_receipts(archive):
+    if archive["protocol"]!=WINDOW_PROTOCOL:
+        return []
+    return [archive["window_review_records"][key] for key in archive["window_review_order"]]
+
+
+def _check_window_records(archive,waves,rounds):
+    ids=_bounded(archive["window_review_order"])
+    records=archive["window_review_records"]
+    if (not ids or any(not _round_id(k) for k in ids) or len(set(ids))!=len(ids)
+            or not isinstance(records,dict) or set(ids)!=set(records)):
+        raise ValueError("invalid exact window-review archive manifest")
+    by_round={r["round_fingerprint"]:r for r in rounds}
+    last=-1
+    for key in ids:
+        receipt=records[key]
+        base=("protocol","round_fingerprint","progress","selections","notes","unselected_review_ids",
+              "independent_review_authenticated","source_context_authenticated","best_proven",
+              "execution_authorized","authority","limitation","recheck_by","wave_fingerprint",
+              "receipt_fingerprint")
+        _fields(receipt,base+(("submitted_results",) if isinstance(receipt,dict) and
+                              "submitted_results" in receipt else ()))
+        if (receipt["protocol"]!="goal5_untrusted_window_round_completion_v1"
+                or receipt["receipt_fingerprint"]!=key
+                or _fingerprint({k:v for k,v in receipt.items() if k!="receipt_fingerprint"})!=key
+                or not _round_id(receipt["round_fingerprint"])
+                or receipt["round_fingerprint"] not in by_round
+                or any(receipt[k] is not False for k in ("execution_authorized","best_proven",
+                           "independent_review_authenticated","source_context_authenticated"))):
+            raise ValueError("changed or out-of-scope exact window receipt")
+        r=by_round[receipt["round_fingerprint"]]
+        pos=len(r["prior_waves"])
+        if pos<=last or pos>=len(waves):
+            raise ValueError("window receipt requires unique ordered completed original wave")
+        last=pos;wave=waves[pos];c=r.get("collection");p=receipt["progress"]
+        if (not isinstance(c,dict) or not isinstance(p,dict)
+                or p.get("protocol")!="goal5_untrusted_window_review_progress_v1"
+                or p.get("progress_fingerprint")!=_fingerprint({k:v for k,v in p.items()
+                                                                 if k!="progress_fingerprint"})
+                or any(p.get(k) is not False for k in ("execution_authorized","best_proven",
+                           "independent_review_authenticated","source_context_authenticated"))
+                or p.get("collection_fingerprint")!=c["collection_fingerprint"]
+                or wave!={"request":r["active_request"],"directives":r["directives"],
+                          "collection":c,"notes":receipt["notes"],
+                          "expected_fingerprint":c["collection_fingerprint"],
+                          "recheck_by":receipt["recheck_by"]}
+                or receipt["wave_fingerprint"]!=_fingerprint(wave)):
+            raise ValueError("window receipt does not match exact completed original wave")
+
+
+def _with_window_receipts(archive,receipts):
+    # Only internal completion/append paths attach auxiliary receipts.
+    # V1/V2 output is byte-identical when no window receipts are retained.
+    if not receipts:return archive
+    if archive["protocol"]!=ROUND_PROTOCOL:
+        raise ValueError("exact original round archive required for window receipts")
+    order=[];records={}
+    for receipt in _bounded(receipts):
+        key=receipt["receipt_fingerprint"]
+        order.append(key);records[key]=deepcopy(receipt)
+    body={k:v for k,v in archive.items() if k!="archive_fingerprint"}
+    body.update(protocol=WINDOW_PROTOCOL,window_review_order=order,window_review_records=records)
+    updated=dict(body,archive_fingerprint=_fingerprint(body))
+    _decode(updated)
+    return updated
+
+
 def _decode(archive):
     if not isinstance(archive,dict):raise ValueError("exact wave archive required")
-    extended=archive.get("protocol")==ROUND_PROTOCOL
+    window=archive.get("protocol")==WINDOW_PROTOCOL
+    extended=archive.get("protocol") in (ROUND_PROTOCOL,WINDOW_PROTOCOL)
     _fields(archive,("protocol","order","records","archive_fingerprint")+
-            (("round_order","round_records") if extended else ()))
+            (("round_order","round_records") if extended else ()) +
+            (("window_review_order","window_review_records") if window else ()))
     body={k:v for k,v in archive.items() if k!="archive_fingerprint"}
     order=_bounded(archive["order"]);records=archive["records"]
-    if (archive["protocol"] not in (PROTOCOL,ROUND_PROTOCOL) or not isinstance(records,dict)
+    if (archive["protocol"] not in (PROTOCOL,ROUND_PROTOCOL,WINDOW_PROTOCOL) or not isinstance(records,dict)
         or any(not isinstance(k,str) for k in order)
         or set(order)!=set(records)
         or archive["archive_fingerprint"]!=_fingerprint(body)):
@@ -104,7 +176,9 @@ def _decode(archive):
         if _fingerprint({k:v for k,v in original.items() if k!="round_fingerprint"})!=key:
             raise ValueError("changed exact round archive record or prior-wave prefix")
         rounds[key]=original
-    return waves,[rounds[k] for k in ids]
+    originals=[rounds[k] for k in ids]
+    if window:_check_window_records(archive,waves,originals)
+    return waves,originals
 
 
 def unpack(archive):
@@ -123,7 +197,8 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
         raise ValueError("archive parent fingerprint changed")
     new_rounds=None if originals is None and rounds is None else [
         *(originals or []),*(_bounded_rounds(rounds) if rounds is not None else [])]
-    return pack([*old,*_bounded(new_waves)],rounds=new_rounds)
+    return _with_window_receipts(pack([*old,*_bounded(new_waves)],rounds=new_rounds),
+                                 _window_receipts(archive))
 
 
 def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=None):
@@ -134,6 +209,14 @@ def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=
     inferred review, or authority; caller persists returned snapshot.
     """
     from execution_workbench_round import complete
+    archive,originals=_archive_completion_base(archive,round_,expected_fingerprint)
+    result=complete(round_,notes,recheck_by=recheck_by)
+    updated=_with_window_receipts(pack(result["waves"],rounds=[*originals,round_]),
+                                  _window_receipts(archive))
+    return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}
+
+
+def _archive_completion_base(archive,round_,expected_fingerprint):
     if not _round_id(expected_fingerprint):
         raise ValueError("exact archive parent fingerprint required")
     archive=_resolve_archive_input(archive)
@@ -144,9 +227,61 @@ def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=
         raise ValueError("round must use exact current archive history")
     _bounded([*old,None])
     _bounded_rounds([*(originals or []),round_])
-    result=complete(round_,notes,recheck_by=recheck_by)
-    updated=pack(result["waves"],rounds=[*(originals or []),round_])
+    return archive,originals or []
+
+
+def complete_window_review_and_archive(archive,round_,results,selections,*,expected_fingerprint,
+                                       expected_round_fingerprint,expected_progress_fingerprint,
+                                       max_chars,overlap_chars,max_next_windows,recheck_by=None):
+    """Atomically return ordinary wave, original round and exact auxiliary receipt.
+
+    The caller persists the immutable V3 snapshot. No file write, semantic
+    admission, or action authority. All older receipts survive appends.
+    """
+    from execution_workbench_round import complete_window_review_round
+    archive,originals=_archive_completion_base(archive,round_,expected_fingerprint)
+    result=complete_window_review_round(round_,results,selections,
+        expected_round_fingerprint=expected_round_fingerprint,
+        expected_progress_fingerprint=expected_progress_fingerprint,max_chars=max_chars,
+        overlap_chars=overlap_chars,max_next_windows=max_next_windows,recheck_by=recheck_by)
+    updated=_with_window_receipts(pack(result["waves"],rounds=[*originals,round_]),
+        [*_window_receipts(archive),result["window_review_receipt"]])
     return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}
+
+
+def recover_window_review_receipts(archive,receipt_fingerprints,*,expected_fingerprint):
+    """Replay selected caller-declared receipts against original round/wave.
+
+    Manifest/record hashes alone do not establish even deterministic review
+    correctness. Re-run the exact completion for selected receipts only.
+    """
+    from execution_workbench_round import complete_window_review_round
+    _validate_round_selectors(receipt_fingerprints,expected_fingerprint)
+    archive=_resolve_archive_input(archive)
+    waves,rounds=_decode(archive)
+    if archive["archive_fingerprint"]!=expected_fingerprint or archive["protocol"]!=WINDOW_PROTOCOL:
+        raise ValueError("exact window review archive fingerprint required")
+    by_round={r["round_fingerprint"]:r for r in rounds}
+    by_id=archive["window_review_records"]
+    if not set(receipt_fingerprints)<=set(by_id):
+        raise ValueError("missing exact window review receipt")
+    selected=[]
+    for key in receipt_fingerprints:
+        receipt=by_id[key];r=by_round[receipt["round_fingerprint"]];p=receipt["progress"]
+        _checked_round(waves,r)
+        try:
+            done=complete_window_review_round(r,receipt["submitted_results"] if "submitted_results" in receipt
+                     else p["results"],receipt["selections"],expected_round_fingerprint=r["round_fingerprint"],
+                     expected_progress_fingerprint=p["progress_fingerprint"],max_chars=p["max_chars"],
+                     overlap_chars=p["overlap_chars"],max_next_windows=p["max_next_windows"],
+                     recheck_by=receipt["recheck_by"])
+        except (KeyError,TypeError) as exc:
+            raise ValueError("invalid exact window review replay input") from exc
+        if (done["window_review_receipt"]!=receipt
+                or done["waves"][-1]!=waves[len(r["prior_waves"])]):
+            raise ValueError("window review receipt does not reproduce exact completed wave")
+        selected.append(receipt)
+    return deepcopy(selected)
 
 
 def _validate_round_selectors(round_fingerprints,expected_fingerprint):
@@ -181,7 +316,7 @@ def load_archive_file(path,*,expected_sha256):
     finally:
         os.close(fd)
     value=_exact_json(raw,expected_sha256)
-    if value.get("protocol")!=ROUND_PROTOCOL:
+    if value.get("protocol") not in (ROUND_PROTOCOL,WINDOW_PROTOCOL):
         raise ValueError("exact original-round archive file required")
     return value
 

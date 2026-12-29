@@ -1,0 +1,60 @@
+{
+  "protocol": "goal5_window_review_archive_offline_measurement_v1",
+  "date": "2026-12-29",
+  "parent": "3303b34b767b69ec8b51915f90475cd6e5dcefb2",
+  "claim": 8202576791,
+  "fixture_only": true,
+  "archive_source": "036549cbafa6215e5c40a446dab4a736faa6b6a4",
+  "continuation_source": "8fe2fde9b18506ba7332d94330299305eb656aad",
+  "cli": "60e540295adf44f0909f3da82c412d48969f775d",
+  "test": "745c9c366fc253b57254eca6827b3e3cb3d552cd",
+  "parent_red": {
+    "methods": 5,
+    "errors": 5,
+    "reason": "no atomic auxiliary review archive"
+  },
+  "intermediate_red": {
+    "methods": 6,
+    "failures": 2,
+    "reason": "ordinary continuation session downgraded V3 to V2 and dropped receipt, direct and selector paths"
+  },
+  "final": {
+    "new_methods": 6,
+    "reconstructed_discover_pass": 421,
+    "independent_focused_pass": 52,
+    "independent_v1_v2_exact_wire_shape": true,
+    "independent_direct_and_selector_session_recovery": true,
+    "multi_selector_session_recovery_suite": true
+  },
+  "controls": {
+    "old_manual_persistence_artifacts": 2,
+    "new_atomic_snapshot_artifacts": 1,
+    "ordinary_wave_schema_unchanged": true,
+    "retains_two_exact_receipts_and_original_rounds": true,
+    "selected_reverse_order_recovery": true,
+    "ordinary_append_and_complete_preserve": true,
+    "pinned_file_recovery_read_only": true,
+    "rehashed_progress_invalid_on_selected_replay": true,
+    "stale_parent_and_mismatched_wave_rejected": true,
+    "known_contrary_ordinary_conflict_retained": true,
+    "automatic_admissions": 0
+  },
+  "limitations": [
+    "V3 structural manifest/record linkage is internal integrity only, not authentication. Selected recovery replays exact completion to detect inconsistent rehashed progress.",
+    "Use archive-aware append/completion, not manually rebuilding raw waves without original auxiliary receipts. Caller persists immutable returned archive.",
+    "No measured real research time/semantic/cash gain; competent manual pair of exact wave archive and auxiliary receipt can retain same evidence.",
+    "No live source/model execution or V5 change/dispatch."
+  ],
+  "native_reference": {
+    "pr": 2075,
+    "head": "b4221926fc25c3d5a814b314c6cba6c0460b7a4d",
+    "review": "tonycapecod APPROVED 22:52:51Z",
+    "workflow": 52631280591,
+    "workflow_conclusion": "success",
+    "handoff": 8202657791,
+    "owner_requested_reviewer": "Peyday007",
+    "merged": false
+  },
+  "actual_commercial_qualification_verified": false,
+  "execution_authorized": false
+}
