@@ -273,6 +273,29 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             "next_step": "Resolve missing/contrary context; independently check semantic scope, source, freshness and decision consequence."}
 
 
+def _review_window_layout(collection, routed, max_chars, overlap_chars):
+    by_url = {}
+    for item in routed["unreviewed"]:
+        by_url.setdefault(item["url"], []).append(item["review_id"])
+    stride = max_chars - overlap_chars
+    layout, total = [], 0
+    for page in collection["pages"]:
+        count = 1 + (max(0, len(page["text"]) - max_chars) + stride - 1) // stride
+        layout.append((total, count, page, by_url[page["url"]]))
+        total += count
+    return stride, layout, total
+
+
+def _review_window_row(first, page, review_ids, index, fingerprint, max_chars, stride):
+    start = (index-first)*stride
+    end = min(start+max_chars, len(page["text"]))
+    identity = dict(collection_fingerprint=fingerprint, url=page["url"],
+                    text_sha256=page["text_sha256"], start=start, end=end,
+                    review_ids=list(review_ids))
+    return dict(**identity, index=index, window_id=_fingerprint(identity),
+                text=page["text"][start:end])
+
+
 def plan_review_windows(request, directives, collection, *, expected_fingerprint,
                         max_chars, overlap_chars, start_window, max_windows):
     """Page bounded, exact source-text windows for caller-side semantic work.
@@ -291,27 +314,14 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
         raise ValueError("explicit bounded source text window and page parameters required")
     routed = review(request, directives, collection, [],
                     expected_fingerprint=expected_fingerprint)
-    by_url = {}
-    for item in routed["unreviewed"]:
-        by_url.setdefault(item["url"], []).append(item["review_id"])
-    stride = max_chars - overlap_chars
-    rows, total = [], 0
-    for page in collection["pages"]:
-        body = page["text"]
-        count = 1 + (max(0, len(body) - max_chars) + stride - 1) // stride
-        # Jump directly to the requested global window interval. No allocation
-        # of the omitted body slices, including for very large original pages.
-        first = max(0, start_window - total)
-        stop = min(count, start_window + max_windows - total)
-        for i in range(first, stop):
-            start = i * stride
-            end = min(start + max_chars, len(body))
-            identity = dict(collection_fingerprint=expected_fingerprint,
-                            url=page["url"], text_sha256=page["text_sha256"],
-                            start=start, end=end, review_ids=list(by_url[page["url"]]))
-            rows.append(dict(**identity, index=total+i,
-                             window_id=_fingerprint(identity), text=body[start:end]))
-        total += count
+    stride, layout, total = _review_window_layout(collection, routed, max_chars, overlap_chars)
+    rows = []
+    for first, count, page, review_ids in layout:
+        # Jump directly to the requested global window interval; omitted
+        # source-text slices are never allocated.
+        for index in range(max(first, start_window), min(first+count, start_window+max_windows)):
+            rows.append(_review_window_row(first, page, review_ids, index,
+                                           expected_fingerprint, max_chars, stride))
     if start_window > total:
         raise ValueError("source review window cursor beyond exact collection")
     end_window = start_window + len(rows)
@@ -332,6 +342,131 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
                              "Every association stays unreviewed; select exact quotes and check missing or "
                              "cross-window context before using the existing review and lineage gates.")
     return dict(result, worksheet_fingerprint=_fingerprint(result))
+
+
+def reconcile_review_windows(request, directives, collection, *, expected_fingerprint,
+                             max_chars, overlap_chars, results, max_next_windows):
+    """Reconcile caller-declared window work; never admit evidence or a finding.
+
+    Exact progress is per window AND scoped review receipt. Explicit context
+    holds are not silently requeued or treated as resolved. Overlapping exact
+    quote observations share identity only when association, absolute original
+    offsets, classification and decision content all match. All review receipts
+    still require the existing whole-context review/lineage process.
+    """
+    if (type(max_chars) is not int or not 32 <= max_chars <= 65536
+            or type(overlap_chars) is not int or not 0 <= overlap_chars <= max_chars//2
+            or type(max_next_windows) is not int or not 1 <= max_next_windows <= 128
+            or not isinstance(results,list) or len(results)>8192):
+        raise ValueError("bounded exact window progress parameters required")
+    routed = review(request,directives,collection,[],expected_fingerprint=expected_fingerprint)
+    stride, layout, total = _review_window_layout(collection,routed,max_chars,overlap_chars)
+    # Refuse a layout that cannot fit a complete normalized result journal.
+    # Without this guard a caller could spend effort recording thousands of
+    # dispositions and then be unable to reconcile the final window.
+    total_associations=sum(count*len(ids) for _,count,_,ids in layout)
+    if total_associations>8192:
+        raise ValueError("window progress exceeds 8192 associations; choose larger windows or smaller scope before recording work")
+    associations = {rid:dict(review_id=rid,total_windows=count,recorded_windows=0,
+                             context_hold_windows=0,contrary_observations=0)
+                    for _,count,_,ids in layout for rid in ids}
+    recorded, seen_results, duplicate_results = {}, {}, 0
+    observations, holds = {}, []
+    duplicates = 0
+    for record in results:
+        _fields(record,("window_index","window_id","review_id","disposition","reason","observations"))
+        index=record["window_index"]; rid=_text(record["review_id"])
+        if (type(index) is not int or not 0<=index<total
+                or record["disposition"] not in ("NO_RELEVANT_CONTEXT","OBSERVED","NEEDS_CONTEXT")
+                or not isinstance(record["observations"],list) or len(record["observations"])>16):
+            raise ValueError("invalid window progress disposition")
+        _text(record["reason"])
+        first,count,page,ids=next(l for l in layout if l[0]<=index<l[0]+l[1])
+        window=_review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
+        if rid not in ids or record["window_id"]!=window["window_id"] or rid!=record["review_id"]:
+            raise ValueError("out-of-scope window or review association")
+        if ((record["disposition"]=="NO_RELEVANT_CONTEXT" and record["observations"])
+                or (record["disposition"]=="OBSERVED" and not record["observations"])):
+            raise ValueError("disposition requires consistent explicit observations")
+        key=(index,rid)
+        if key in seen_results:
+            if seen_results[key]!=record:
+                raise ValueError("competing exact window dispositions require explicit reconciliation")
+            duplicate_results+=1
+            continue
+        accepted=deepcopy(record); seen_results[key]=accepted
+        recorded.setdefault(index,set()).add(rid)
+        associations[rid]["recorded_windows"]+=1
+        needs_context=record["disposition"]=="NEEDS_CONTEXT"
+        for observation in record["observations"]:
+            _fields(observation,("start","end","quote","classification","claim","decision_effect"))
+            start,end=observation["start"],observation["end"]
+            if (type(start) is not int or type(end) is not int
+                    or not window["start"]<=start<end<=window["end"]
+                    or not isinstance(observation["classification"],str)
+                    or observation["classification"] not in CLASSIFICATIONS):
+                raise ValueError("observation outside exact window or unsupported classification")
+            _text(observation["quote"]); _text(observation["claim"]); _text(observation["decision_effect"])
+            if page["text"][start:end]!=observation["quote"]:
+                raise ValueError("observation requires exact original source offsets and text")
+            body=dict(collection_fingerprint=expected_fingerprint,review_id=rid,
+                      url=page["url"],text_sha256=page["text_sha256"],**deepcopy(observation))
+            oid=_fingerprint(body)
+            if oid in observations:
+                duplicates+=1
+            else:
+                observations[oid]=dict(**body,observation_id=oid,windows={})
+                associations[rid]["contrary_observations"]+=int(observation["classification"]=="CONTRADICTS")
+            observations[oid]["windows"][index]=window["window_id"]
+            if observation["classification"] in ("PARTIAL","UNKNOWN"):
+                needs_context=True
+        if needs_context:
+            associations[rid]["context_hold_windows"]+=1
+            holds.append(dict(window_index=index,window_id=window["window_id"],review_id=rid,
+                              reason=record["reason"],disposition=record["disposition"]))
+    for row in associations.values():
+        row["unseen_windows"]=row["total_windows"]-row["recorded_windows"]
+        row["route"]=("REVIEW_UNSEEN_WINDOWS" if row["unseen_windows"] else
+                      "RESOLVE_CONTEXT_HOLDS" if row["context_hold_windows"] else
+                      "CONTRARY_CONTEXT_CHALLENGE" if row["contrary_observations"] else
+                      "READY_FOR_SCOPE_SYNTHESIS")
+    pending=[]
+    for first,count,page,ids in layout:
+        for index in range(first,first+count):
+            remaining=[rid for rid in ids if rid not in recorded.get(index,())]
+            if remaining:
+                window=_review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
+                pending.append(dict(**window,pending_review_ids=remaining))
+            if len(pending)>=max_next_windows:
+                break
+        if len(pending)>=max_next_windows:
+            break
+    # The scan visits only recorded windows plus a bounded next page, even
+    # when a long original page would generate many more windows.
+    unique=[]
+    for oid in sorted(observations):
+        entry=observations[oid]
+        windows=entry.pop("windows")
+        unique.append(dict(**entry,window_ids=[windows[i] for i in sorted(windows)]))
+    result=dict(protocol="goal5_untrusted_window_review_progress_v1",
+                collection_fingerprint=expected_fingerprint,max_chars=max_chars,overlap_chars=overlap_chars,
+                max_next_windows=max_next_windows,total_windows=total,
+                results=[seen_results[key] for key in sorted(seen_results)],
+                observations=unique,associations=list(associations.values()),
+                context_holds=sorted(holds,key=lambda x:(x["window_index"],x["review_id"])),
+                next_windows=pending,work_items=deepcopy(collection["work_items"]),
+                unreviewed=routed["unreviewed"],missing_reads=routed["missing_reads"],
+                unassigned_pending_tasks=routed["unassigned_pending_tasks"],
+                metrics=dict(total_associations=total_associations,recorded_associations=len(seen_results),
+                             unseen_associations=total_associations-len(seen_results),
+                             context_hold_associations=len(holds),duplicate_results=duplicate_results,
+                             unique_observations=len(unique),avoided_duplicate_observations=duplicates),
+                findings=[],independent_review_authenticated=False,source_context_authenticated=False,
+                best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+                limitation="Caller-declared progress only; no verified source/semantic completion. "
+                           "Retain normalized exact results; resolve context holds and contrary observations "
+                           "and use existing whole-source review/lineage gates before provisional context.")
+    return dict(result,progress_fingerprint=_fingerprint(result))
 
 
 def ingest_context(request, directives, collection, notes, *, expected_fingerprint, recheck_by):

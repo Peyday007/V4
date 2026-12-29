@@ -1,0 +1,76 @@
+{
+  "protocol": "goal5_window_review_progress_offline_measurement_v1",
+  "date": "2026-12-29",
+  "parent": "e666222b70fdefeb568a9f2d9a3ba099fcdba5a3",
+  "claim": 8202211684,
+  "fixture_only": true,
+  "source": "feeba1ec62052052d3f0c28d8182988de7c8373b",
+  "cli": "fe5b2a0cae0403bfca7205becda2939a04dc3797",
+  "test": "695f8a485e497c0f4f7400268d93419ee733db0a",
+  "parent_red": {
+    "methods": 6,
+    "errors": 16,
+    "reason": "no exact review progress reconciliation"
+  },
+  "intermediate_red": {
+    "methods": 7,
+    "failures": 1,
+    "reason": "8193 associations allowed to start with 8192 journal cap"
+  },
+  "final": {
+    "new_methods": 7,
+    "reconstructed_discover_pass": 407,
+    "independent_focused_pass": 34,
+    "parent_planner_exact_output_equal": 16,
+    "independent_boundary": {
+      "count_8192_recorded": 8192,
+      "count_8192_unseen": 0,
+      "count_8192_next_windows": 0,
+      "count_8193_rejected_before_work": true
+    }
+  },
+  "fixtures": [
+    {
+      "mechanism": "synthetic equipment rental",
+      "total_window_associations": 9,
+      "retained_results": 6,
+      "exact_outstanding": 3,
+      "competent_manual_indexed_baseline_outstanding": 3,
+      "full_replay_count": 9,
+      "automatic_findings": 0
+    },
+    {
+      "mechanism": "synthetic monthly reconciliation",
+      "total_window_associations": 9,
+      "retained_results": 6,
+      "exact_outstanding": 3,
+      "competent_manual_indexed_baseline_outstanding": 3,
+      "full_replay_count": 9,
+      "automatic_findings": 0
+    },
+    {
+      "mechanism": "synthetic digital licensing",
+      "total_window_associations": 9,
+      "retained_results": 6,
+      "exact_outstanding": 3,
+      "competent_manual_indexed_baseline_outstanding": 3,
+      "full_replay_count": 9,
+      "automatic_findings": 0
+    }
+  ],
+  "overlap_fixture": {
+    "exact_observation_submissions": 2,
+    "unique_offset_bound_observations": 1,
+    "avoided_duplicate_observations": 1,
+    "distinct_contradiction_retained": true
+  },
+  "limitations": [
+    "Caller-declared results and no proof of source/semantic correctness or review authority.",
+    "Normalized exact journal cap 8192 and max 16 observations per window-association, rejected oversized layout before work; use larger windows or smaller explicitly supplied scope.",
+    "Explicit context holds and contradictory evidence remain visible; no automatic source/claim admission. Use existing whole-source review/lineage process.",
+    "Competent indexed manual baseline has same outstanding work; no measured real research time or semantic efficacy gain.",
+    "No V5 code/route change or native dispatch."
+  ],
+  "actual_commercial_qualification_verified": false,
+  "real_execution_authorized": false
+}

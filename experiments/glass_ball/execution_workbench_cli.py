@@ -114,6 +114,12 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "directives", "collection") + options)
         return plan_review_windows(*(envelope[k] for k in ("request", "directives", "collection")),
                                    **{k: envelope[k] for k in options})
+    if op == "reconcile_review_windows":
+        from execution_workbench_sources import reconcile_review_windows
+        options = ("expected_fingerprint","max_chars","overlap_chars","results","max_next_windows")
+        _fields(envelope, ("operation","request","directives","collection") + options)
+        return reconcile_review_windows(*(envelope[k] for k in ("request","directives","collection")),
+                                        **{k:envelope[k] for k in options})
     if op in ("review", "ingest"):
         keys = ("operation", "request", "directives", "collection", "notes", "expected_fingerprint")
         _fields(envelope, keys + (("recheck_by",) if op == "ingest" else ()))
