@@ -18,6 +18,7 @@ import html
 from http.client import HTTPException
 import json
 import math
+import os
 import re
 import threading
 import time
@@ -297,6 +298,8 @@ class Sources:
         # Only active/queued exact search keys own a lock. Never hold the
         # global cache lock while invoking a provider or waiting for a key.
         self._search_key_locks = {}
+        self._robots_key_locks = {}
+        self._robots_provider_holds = {}
         self.prepared_pages = {}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
@@ -427,22 +430,60 @@ class Sources:
     def allowed(self, url):
         host = urlsplit(url).hostname
         with self.lock:
-            rules = self.robots.get(host)
-        if rules is None:
-            rules = urllib.robotparser.RobotFileParser()
-            try:
-                rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
-            except web.HTTPError as exc:
-                rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
-            except HTTPException:
-                # RemoteDisconnected is also an OSError. An incomplete HTTP
-                # authorization response is not an empty robots policy.
-                raise
-            except (OSError, ValueError):
-                rules.parse([])
+            entry = self._robots_key_locks.get(host)
+            if entry is None:
+                entry = [threading.Lock(), 0]
+                self._robots_key_locks[host] = entry
+            entry[1] += 1
+        try:
+            # Within this reader, concurrent exact-host reads share a
+            # completed policy; other hosts remain independent.
+            with entry[0]:
+                with self.lock:
+                    rules = self.robots.get(host)
+                    hold = self._robots_provider_holds.get(host)
+                if hold:
+                    raise OSError(hold)
+                if rules is None:
+                    rules = urllib.robotparser.RobotFileParser()
+                    try:
+                        policy = self.fetch(f'https://{host}/robots.txt').decode('utf-8-sig', 'replace')
+                        # Successful HTTP status alone is not a usable robots
+                        # file. Recognize common HTML challenge/error pages.
+                        if re.match(r'\s*<(?:!doctype\s+html\b|html\b|head\b|body\b)', policy, re.I):
+                            raise ValueError('HTML response instead of robots policy')
+                        rules.parse(policy.splitlines())
+                    except web.HTTPError as exc:
+                        marker = f'ROBOTS_POLICY_UNAVAILABLE: HTTP {exc.code}'
+                        # A rate limit or explicit Retry-After takes priority
+                        # over status inference. Do not automatically retry.
+                        if exc.code == 429 or (exc.headers and exc.headers.get('Retry-After') is not None):
+                            with self.lock:
+                                self._robots_provider_holds[host] = marker
+                            raise OSError(marker) from None
+                        if exc.code in (404, 410):
+                            rules.parse([])
+                        elif exc.code in (401, 403):
+                            rules.parse(['User-agent: *', 'Disallow: /'])
+                        else:
+                            raise OSError(marker) from None
+                    except HTTPException:
+                        # The existing collection path preserves this exact
+                        # bounded transport failure class, never page content.
+                        raise
+                    except (OSError, ValueError) as exc:
+                        # DNS, timeout, bounded-response and similar failures
+                        # cannot establish permission or an explicit opt-out.
+                        raise OSError(f'ROBOTS_POLICY_UNAVAILABLE: {type(exc).__name__}') from None
+                    with self.lock:
+                        self.robots[host] = rules
+                # Match the user agent emitted by public_discovery.fetch.
+                return rules.can_fetch(os.environ.get('GB2_USER_AGENT') or web.CLIENT, url)
+        finally:
             with self.lock:
-                self.robots[host] = rules
-        return rules.can_fetch(web.CLIENT, url)
+                entry[1] -= 1
+                if not entry[1]:
+                    del self._robots_key_locks[host]
 
     def read(self, item, parse):
         """The page's text, or a stated reason it could not be read. API answers carry their own text."""

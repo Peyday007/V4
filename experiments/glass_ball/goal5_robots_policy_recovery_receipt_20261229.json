@@ -1,0 +1,33 @@
+{
+  "protocol": "goal5_offline_robots_policy_recovery_v1",
+  "parent": "14304425a7043feb540f318dc6a71ace625d653d",
+  "prior_checkpoint": "f1027190135d174cff1a1dba9f3f43c5db3097e9",
+  "issue_claim": 8199552168,
+  "source_blob": "d1a4315c6f94d6d01ec8daddc5d7712d989ca2ad",
+  "test_blob": "3362027d077d38f35a2a264a9e8f759104452cc6",
+  "patch_sha256": "64c7dbb3f2a7738643bb2076ee6434555cb3a8b0fa7bb238117fa5d2e3850b7a",
+  "exact_parent": {"methods": 7, "subtest_failures": 11, "subtest_errors": 3},
+  "final": {"new_methods": 7, "focused_pass": 25, "reconstructed_unittest_pass": 331, "independent_focused_pass": 30},
+  "controls": {
+    "sixteen_same_host_simultaneous": {
+      "parent_policy_calls": 16, "fixed_policy_calls": 1,
+      "allowed_both": 8, "denied_both": 8, "new_retained_locks": 0
+    },
+    "unknown_policy_first_attempt": "OSError, timeout, URLError, ValueError, HTTP 503 and common HTML; no page fetched on ambiguous policy, subsequent valid policy can recover",
+    "actual_collection": "first wave retained one unrelated successful source and one missing read with bounded policy marker, later exact read recovered missing source; unknown policy did not trigger page fetch",
+    "independent": "six HTTP statuses with Retry-After honored (including 404/410/401/403), four HTML-shaped body cases rejected and BOM-valid denial recovered; no material remaining defect in changed scope"
+  },
+  "invariants": [
+    "explicit HTTP 404/410 absence and 401/403 denial preserved when no Retry-After",
+    "rate limit or Retry-After takes priority and holds within reader lifetime without automatic retry",
+    "configured actual request user agent used for rules",
+    "same-host completed policy reused; different hosts remain parallel",
+    "existing HTTP protocol failure handling retained; no policy transport diagnostic includes arbitrary remote payload"
+  ],
+  "limits": [
+    "controlled transport only; no real web or market data, time/cash improvement or production effect demonstrated",
+    "HTML-shaped body detection is heuristic, not universal detection of challenge, malformed or stale policy",
+    "per instance and host only; provider hold intentionally has no automatic retry; later authorized caller must respect provider limits",
+    "404/410 absence is not commercial or legal permission; existing source reader and redirect behavior otherwise unchanged"
+  ]
+}
