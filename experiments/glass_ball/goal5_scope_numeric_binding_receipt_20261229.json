@@ -1,0 +1,35 @@
+{
+  "parent": "33f2cc60747e8347be502c61f2a1fdf9f7c2bc86",
+  "claim": 8198047875,
+  "checkpoint_parent": "4f55f5bf31e3b9529d418660136ca5987fd60377",
+  "timestamp_utc": "2026-12-29T19:59:45Z",
+  "scope": "isolated TOOL: scope adjudication and prepare/start scope research round numeric handoff",
+  "prior_regression": "Numeric helper signature changed to require validated original source bodies; scope adjudication's optional numeric_measures path remained unwired and raised TypeError.",
+  "repair": "Validate retained history once per worksheet, reuse validated decision and original body map in competing parent candidate scan. Preserve nonnumeric behavior and independent mapping hold.",
+  "exact_parent_red": {
+    "methods": 6,
+    "errors": 7,
+    "missing_source_bodies_errors": 6,
+    "missing_validation_symbol_errors": 1
+  },
+  "verification": {
+    "new_methods": 6,
+    "focused": 12,
+    "reconstructed": 288,
+    "independent_scope_tests": 10,
+    "independent_symbol_callsite_scan": true,
+    "independent_exact_conflict_and_validation_once": true,
+    "compile": true,
+    "diff_check": true
+  },
+  "patch_sha256": "734d84bc911d1e1f0011a841479642fb6c1393d91e3ece63260cdda4f418777c",
+  "modified_blobs": {
+    "execution_workbench_scope_adjudication.py": "4da617fea5324a9d11ef84fd87a64dbce709aefd",
+    "test_execution_workbench_scope_numeric_binding.py": "1b0e371c5a3d662fe72e17d620d79ce8ebd38995"
+  },
+  "limitations": [
+    "offline reconstructed tests only; no full repo suite",
+    "no live research/runtime commercial improvement measured",
+    "no authorization or contact/transport/spend expansion"
+  ]
+}

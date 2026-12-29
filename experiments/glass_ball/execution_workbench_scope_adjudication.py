@@ -10,14 +10,16 @@ criteria or review versions.
 from collections import defaultdict
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_text
 from execution_workbench import _fields
-from execution_workbench_decisions import (challenge,criterion_task,SCOPE_MATCH,
+from execution_workbench_decisions import (_challenge,criterion_task,SCOPE_MATCH,
     _parent_candidate_id,_parent_candidate_reviews,_parent_candidate_state)
-from execution_workbench_numeric import _measure_definitions,_competing_parent_candidates
+from execution_workbench_numeric import _measure_definitions,_competing_parent_candidates,_source_bodies
+from execution_workbench_retention import _validate_history
 
 MAX_SCOPE_RECORDS=16384
 
 def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments,*,parent_candidate_reviews=None,numeric_measures=None):
-    decision=challenge(request,waves,task_id,criteria,mappings)
+    validated=_validate_history(waves)
+    decision=_challenge(request,validated,task_id,criteria,mappings)
     if not isinstance(assessments,list) or len(assessments)>MAX_SCOPE_RECORDS:
         raise ValueError("bounded explicit per-review scope assessments required")
     by_assessment=defaultdict(list)
@@ -32,7 +34,7 @@ def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessmen
         if a not in by_assessment[aid]:by_assessment[aid].append(a)
     parent_candidate_reviews,by_candidate=_parent_candidate_reviews(parent_candidate_reviews)
     competing=({} if numeric_measures is None else
-        _competing_parent_candidates(decision,_measure_definitions(decision,numeric_measures),by_candidate))
+        _competing_parent_candidates(decision,_measure_definitions(decision,numeric_measures),by_candidate,_source_bodies(validated)))
     # Index active exact review versions once. A review ID may recur with a
     # changed quote or interpretation, so bind each scope assessment to its
     # entire reviewed note, not merely its collection-level identifier.
