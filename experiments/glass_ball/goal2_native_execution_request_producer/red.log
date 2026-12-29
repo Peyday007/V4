@@ -1,0 +1,266 @@
+FAIL deliveryCapacity dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL deliveryCapacity dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL deliveryCapacity acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL deliveryCapacity acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL deliveryCapacity pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL deliveryCapacity pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL paymentFees dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL paymentFees dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL paymentFees acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL paymentFees acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL paymentFees pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL paymentFees pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionFixedCosts dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionFixedCosts dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionFixedCosts acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionFixedCosts acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionFixedCosts pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL executionFixedCosts pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionSuccess dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionSuccess dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionSuccess acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionSuccess acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionSuccess pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL executionSuccess pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionDelivery dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionDelivery dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionDelivery acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionDelivery acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionDelivery pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL executionDelivery pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionPayment dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionPayment dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionPayment acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionPayment acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionPayment pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL executionPayment pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionRefund dependent original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionRefund dependent missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionRefund acquire original forecast -> candidate -> compiler -> fragment The expression evaluated to a falsy value:
+
+  assert(n.nextStep.includes('Exact proposed execution requirement'))
+
+FAIL executionRefund acquire missing source blocks before candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL executionRefund pathway source scope reaches exact captured question Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+FAIL executionRefund pathway unscoped not runnable on dry or actual pass Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold wrong source claim id Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold wrong fragment Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold foreign fragment Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold wrong source URL Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold wrong signal Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold missing source timeframe Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold date-only is not scope Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold wrong population Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold unretrieved Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold disputed Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold stale source Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold invalidated source Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold other project Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold missing opening cohort Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold bad schedule Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hold duplicate leg Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL generated original source revision invalidates actual candidate-fragment witness Expected values to be strictly equal:
+
+false !== true
+
+FAIL source revised after original need capture => no candidate Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL source scope injection marker cannot create original scope f.api.executionResearchQuestion is not a function
+PASS ordinary nonexecution need unaffected
+FAIL exact proposed quantity changes with schedule, fixed vs payment separate q is not a function
+FAIL actual older native report has no source-bound execution scope Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual fresh queued receipt has no source-bound execution scope Expected values to be strictly equal:
+
+1 !== 0
+
+{"pass":1,"fail":64}

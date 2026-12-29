@@ -1,0 +1,12 @@
+PASS owned unallocated scope clarification superseded once (legacy=false)
+PASS owned unallocated scope clarification superseded once (legacy=true)
+PASS no supersession person-owned
+PASS no supersession allocated
+PASS no supersession already scoped
+PASS no supersession ambiguous receipt
+PASS no supersession blocks state
+PASS no supersession typed owner
+PASS no supersession race allocated
+PASS stale origin refusal
+PASS withdraw and new occurrence rollback when receipt fails
+{"pass":11,"fail":0}

@@ -1,0 +1,444 @@
+diff --git a/server/domain/executionAskTransport.ts b/server/domain/executionAskTransport.ts
+index 419b4f4..08de8b4 100644
+--- a/server/domain/executionAskTransport.ts
++++ b/server/domain/executionAskTransport.ts
+@@ -18,7 +18,7 @@ export function mentionsExecutionAsk(question: string): boolean {
+   return question.includes('Execution ask scope v1') || question.includes('End execution ask scope v1');
+ }
+ 
+-function explicitDimensions(question: string): Dimensions | null {
++export function explicitDimensions(question: string): Dimensions | null {
+   if (question.split(DIMENSIONS_MARKER).length !== 2 || question.split(DIMENSIONS_END).length !== 2) return null;
+   const start = question.indexOf(DIMENSIONS_MARKER) + DIMENSIONS_MARKER.length;
+   const end = question.indexOf(DIMENSIONS_END, start);
+@@ -33,6 +33,12 @@ function explicitDimensions(question: string): Dimensions | null {
+   } catch { return null; }
+ }
+ 
++/** Serialize only dimensions that survive the same strict parser used by the compiler. */
++export function executionDimensionsDeclaration(value: Dimensions): string | null {
++  const declaration = `\n${DIMENSIONS_MARKER}${JSON.stringify(value)}${DIMENSIONS_END}`;
++  return explicitDimensions(declaration) ? declaration : null;
++}
++
+ type ExecutionAsk = { kind: 'ORDINARY' } | { kind: 'INVALID'; reason: string } |
+   { kind: 'SCOPED'; projectId: string; opportunityId: string; field: string; dimensions: Dimensions };
+ 
+diff --git a/server/repos/cashPortfolio.ts b/server/repos/cashPortfolio.ts
+index c2931c3..8193452 100644
+--- a/server/repos/cashPortfolio.ts
++++ b/server/repos/cashPortfolio.ts
+@@ -1064,14 +1064,20 @@ export async function settleNeed(input: {
+    * mattering rather than that it was met, and the two must not read alike.
+    */
+   verifiedBy?: CashNeed['verifiedBy'];
++  /** Only for superseding the unallocated original execution clarification. */
++  unallocatedScope?: { projectId: string; opportunityId: string; requestKey: string; nextStep: string };
+ }): Promise<boolean> {
+   const at = portfolioNow();
++  const guard = input.unallocatedScope;
++  if (guard && input.to !== 'WITHDRAWN') return false;
+   const result = await getDb().run(
+     `UPDATE cash_needs
+         SET state = ?, resolution = ?, resolved_by_user_id = ?, resolved_at = ?,
+             verified_by = ?, updated_at = ?
+-      WHERE id = ? AND state = 'OPEN'`,
+-    [input.to, input.resolution, input.actorUserId, at, input.verifiedBy ?? null, at, input.id],
++      WHERE id = ? AND state = 'OPEN'${guard ? ` AND candidate_id IS NULL AND blocks_state IS NULL AND blocker_key IS NULL
++        AND project_id = ? AND opportunity_id = ? AND request_key = ? AND next_step = ?` : ''}`,
++    [input.to, input.resolution, input.actorUserId, at, input.verifiedBy ?? null, at, input.id,
++      ...(guard ? [guard.projectId, guard.opportunityId, guard.requestKey, guard.nextStep] : [])],
+   );
+   return result.changes === 1;
+ }
+diff --git a/server/services/cash/needs.ts b/server/services/cash/needs.ts
+index 80e320b..1380f9a 100644
+--- a/server/services/cash/needs.ts
++++ b/server/services/cash/needs.ts
+@@ -30,7 +30,9 @@ import {
+   recordNeedContinuation,
+   settleNeed,
+ } from '../../repos/cashPortfolio.ts';
+-import { recordCashEvent } from '../../repos/cashMode.ts';
++import { recordCashEvent, cashEventsOfKind } from '../../repos/cashMode.ts';
++import { getDb } from '../../db/database.ts';
++import { explicitDimensions, EXECUTION_EVIDENCE_FIELDS } from '../../domain/executionAskTransport.ts';
+ import { executionQuestionField, readNeedCondition } from './conditions.ts';
+ import { parseBlockerKey } from '../../domain/types.ts';
+ import type { BlockerKey, BlockerKind, CashNeed, CashOpportunityState } from '../../domain/types.ts';
+@@ -177,6 +179,7 @@ export async function raiseNeed(input: {
+     actorRef: input.actorRef,
+     summary: `Blocked: ${fields.blockedAction}. Recommended: ${fields.recommendedPath}.`,
+     detail: {
++      needId: need.id,
+       nextStep: fields.nextStep,
+       completionCondition: fields.completionCondition,
+       blocksState: input.blocksState ?? null,
+@@ -193,6 +196,43 @@ export async function raiseNeed(input: {
+   };
+ }
+ 
++/** Re-raise a forecaster-owned unallocated scope clarification only when
++ * the exact opening now has a complete original question. Preserve the old
++ * occurrence and event; a running, already allocated, person-owned, ambiguous
++ * or different scoped request must not be replaced. No duplicate research. */
++export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseNeed>[0]): Promise<Outcome<CashNeed>> {
++  const field = EXECUTION_EVIDENCE_FIELDS.find(f => input.requestKey === `question:${input.opportunityId}:${f}`);
++  if (input.actorRef !== 'brain:revision-forecast' || !field || !input.opportunityId || !input.requestKey ||
++      input.candidateId != null || input.blocksState != null || input.blockerKey != null ||
++      !explicitDimensions(input.nextStep) || !input.nextStep.includes('Execution scope origin v1: ')) return raiseNeed(input);
++  const { executionResearchQuestionCurrent } = await import('../planning/revisionModel.ts');
++  const opportunityId = input.opportunityId, requestKey = input.requestKey;
++  return getDb().transaction(async () => {
++    const opening = await getOpportunity(opportunityId);
++    if (!opening || opening.projectId !== input.projectId || !(await executionResearchQuestionCurrent(opening, field, input.nextStep)))
++      return refuse('The originating execution research scope is no longer current; retain the gap and reassess.');
++    const old = await openNeedForKey(input.projectId, requestKey);
++    if (!old || old.candidateId !== null || old.opportunityId !== opportunityId || old.projectId !== input.projectId ||
++        old.blockedAction !== input.blockedAction || old.blocksState !== null || old.blockerKey !== null ||
++        explicitDimensions(old.nextStep)) return raiseNeed(input);
++    const created = Date.parse(old.createdAt);
++    const receipts = (await cashEventsOfKind(opportunityId, 'CASH_NEED_RAISED')).filter(e => e.projectId === input.projectId &&
++      e.detail.nextStep === old.nextStep && e.detail.completionCondition === old.completionCondition &&
++      (e.detail.needId === old.id || (e.detail.needId == null && Number.isFinite(created) &&
++        Date.parse(e.createdAt) >= created && Date.parse(e.createdAt) - created <= 60_000)));
++    if (receipts.length !== 1 || receipts[0]!.actorRef !== input.actorRef) return raiseNeed(input);
++    const resolution = 'Superseded by a newly source-scoped original execution research request. No execution evidence was established by this withdrawal.';
++    const did = await settleNeed({ id: old.id, to: 'WITHDRAWN', resolution, actorUserId: 'BRAIN',
++      unallocatedScope: { projectId: input.projectId, opportunityId, requestKey, nextStep: old.nextStep } });
++    if (!did) return raiseNeed(input);
++    await recordCashEvent({ projectId: input.projectId, opportunityId, kind: 'CASH_NEED_WITHDRAWN', actorRef: 'BRAIN',
++      summary: resolution, detail: { needId: old.id, occurrence: old.occurrence, previousReceiptId: receipts[0]!.id, verifiedBy: null } });
++    const next = await raiseNeed(input);
++    if (!next.ok || next.value.id === old.id || next.value.nextStep !== input.nextStep.trim()) throw new Error('Original scope replacement did not create the exact new need occurrence; rolling back.');
++    return next;
++  });
++}
++
+ export async function closeNeed(input: {
+   needId: string;
+   to: 'RESOLVED' | 'WITHDRAWN';
+diff --git a/server/services/cash/operate.ts b/server/services/cash/operate.ts
+index ceee6ea..3276231 100644
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -91,7 +91,8 @@ import { evidenceCard } from './card.ts';
+ import { cashEngineCard, NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { CAPTURE_INPUTS, cashTier } from './tier.ts';
+ import { questionKey } from './conditions.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, executionAskScopeMatches, scopeExecutionAsk } from '../planning/revisionModel.ts';
++import { executionAskTransport } from '../../domain/executionAskTransport.ts';
++import { EXECUTION_EVIDENCE_FIELDS, executionAskScopeMatches, scopeExecutionAsk, executionResearchQuestionCurrent } from '../planning/revisionModel.ts';
+ import { closeNeed, raiseNeed } from './needs.ts';
+ import { readOperatePermission } from '../sources/acquisition.ts';
+ import { positionNeedKey, seekCompliantPositions, type PositionPass } from './regulatedPositions.ts';
+@@ -1364,6 +1365,15 @@ function scopedDependentQuestion(opportunity: CashOpportunity, need: CashNeed, a
+   return scopeExecutionAsk(dependentQuestion(opportunity, { nextStep: ask }), opportunity, field, need);
+ }
+ 
++async function executionNeedQuestionReady(opportunity: CashOpportunity, need: CashNeed): Promise<boolean> {
++  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey);
++  if (!field) return true;
++  if (opportunity.projectId !== need.projectId || opportunity.id !== need.opportunityId) return false;
++  return executionResearchQuestionCurrent(opportunity, field, need.nextStep, cashNow().getTime());
++}
++
++const EXECUTION_NEED_SCOPE_REFUSAL = 'Hold this execution question: establish the current exact originating scope (geography, observation timeframe, buyer/transaction population and quantity definition) in the original need before allocating research. No candidate or mission is created.';
++
+ type ExecutionNeedScopeWork = 'OTHER' | 'CURRENT' | 'WAITING' | 'REPLACE';
+ 
+ /**
+@@ -1458,6 +1468,7 @@ export async function startDependentWork(projectId: string): Promise<DependentWo
+      */
+     const opportunity = await getOpportunity(need.opportunityId);
+     if (!opportunity) continue;
++    if (!(await executionNeedQuestionReady(opportunity, need))) continue;
+     const scopeWork = await executionNeedScopeWork(opportunity, need);
+     if (scopeWork === 'WAITING') continue;
+     const previous = scopeWork === 'REPLACE' ? need.candidateId :
+@@ -1489,11 +1500,13 @@ export async function startDependentWork(projectId: string): Promise<DependentWo
+       // record the refusal where the question is chosen and where it is launched.
+       if (byGoal) continue;
+     }
++    const statement = scopedDependentQuestion(opportunity, need);
++    if (executionAskTransport(statement).kind === 'INVALID') continue;
+     const create = () => createCandidate({
+       projectId,
+       visibility: 'SHARED',
+       title: need.blockedAction,
+-      statement: scopedDependentQuestion(opportunity, need),
++      statement,
+     });
+     if (previous && scopeWork === 'REPLACE') {
+       const result = await repointExecutionNeed(need, previous, create);
+@@ -1583,6 +1596,7 @@ export async function startNeedWork(need: CashNeed, route: AcquiringRoute): Prom
+   if (need.state !== 'OPEN') return { kind: 'REFUSED', needId: need.id, reason: `the need is ${need.state}` };
+   const opportunity = need.opportunityId ? await getOpportunity(need.opportunityId) : null;
+   if (need.opportunityId && !opportunity) return { kind: 'REFUSED', needId: need.id, reason: 'its opening no longer exists' };
++  if (opportunity && !(await executionNeedQuestionReady(opportunity, need))) return { kind: 'REFUSED', needId: need.id, reason: EXECUTION_NEED_SCOPE_REFUSAL };
+   const scopeWork = opportunity ? await executionNeedScopeWork(opportunity, need) : 'OTHER';
+   if (scopeWork === 'WAITING') return { kind: 'REFUSED', needId: need.id,
+     reason: 'the previous execution question has stale or unknown scope and may still be active; not a current allocation' };
+@@ -1626,11 +1640,13 @@ export async function startNeedWork(need: CashNeed, route: AcquiringRoute): Prom
+     return { kind: 'REFUSED', needId: need.id, reason: `${reason}; withdrawn` };
+   }
+   const ask = acquisitionAsk(asked ? { ...need, ...asked } : need, route);
++  const statement = opportunity ? scopedDependentQuestion(opportunity, need, ask) : ask;
++  if (executionAskTransport(statement).kind === 'INVALID') return { kind: 'REFUSED', needId: need.id, reason: EXECUTION_NEED_SCOPE_REFUSAL };
+   const create = () => createCandidate({
+     projectId: need.projectId,
+     visibility: 'SHARED',
+     title: need.blockedAction.slice(0, 200),
+-    statement: opportunity ? scopedDependentQuestion(opportunity, need, ask) : ask,
++    statement,
+   });
+   if (need.candidateId && scopeWork === 'REPLACE') {
+     const result = await repointExecutionNeed(need, need.candidateId, create);
+@@ -1647,7 +1663,7 @@ export async function startNeedWork(need: CashNeed, route: AcquiringRoute): Prom
+   const now = await getNeed(need.id);
+   if (now?.state === 'OPEN' && now.candidateId && (await ideaAlive(now.candidateId))) {
+     const currentOpening = now.opportunityId ? await getOpportunity(now.opportunityId) : null;
+-    const state = currentOpening ? await executionNeedScopeWork(currentOpening, now) : now.opportunityId ? 'WAITING' : 'OTHER';
++    const state = currentOpening ? (await executionNeedQuestionReady(currentOpening, now) ? await executionNeedScopeWork(currentOpening, now) : 'WAITING') : now.opportunityId ? 'WAITING' : 'OTHER';
+     if (state === 'CURRENT' || state === 'OTHER') return { kind: 'ALLOCATED', needId: need.id, candidateId: now.candidateId, reused: true };
+   }
+   return { kind: 'REFUSED', needId: need.id, reason: 'the need changed while its work was being started' };
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index af35593..e16502c 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -42,7 +42,8 @@ import { newId } from '../../repos/util.ts';
+ import { getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, supersedeLink, workstreamEventsOfKind } from '../../repos/register.ts';
+ import { goalRoutePrefix, isRouteOpening, ROUTE_RANK_FIELD, routeRankOf } from '../../domain/routeOrigin.ts';
+ import { getOpportunity, liveOpeningsWithRecordPrefix, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk } from '../planning/revisionModel.ts';
++import { executionAskTransport } from '../../domain/executionAskTransport.ts';
++import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk, executionResearchQuestion, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { cardFact } from '../../repos/cashCardFacts.ts';
+ import { readCapabilities } from '../cash/capabilities.ts';
+ import { recordPathwayAsk } from '../cash/answers.ts';
+@@ -7153,11 +7154,6 @@ export async function askPathwayConstructions(
+     const move = pathway?.moves.find((one) => one.action === 'CONSTRUCT' && one.ask === action.ask);
+     if (!pathway || !move) continue;
+     const key = pathwayRoundKey(pathway.opportunityId, move.gap);
+-    if (dryRun) {
+-      note(`would ask mx-${key}: ${move.construct.slice(0, 100)} (from "${pathway.title.slice(0, 60)}")`);
+-      opened.push(key);
+-      continue;
+-    }
+     let question =
+       `Brain constructed a transaction from evidence it already holds: ${move.construct}. ${move.ask} ` +
+       (move.mustHit ? `For it to matter to the goal: ${move.mustHit}. ` : '') +
+@@ -7167,7 +7163,15 @@ export async function askPathwayConstructions(
+     if (typeof move.field === 'string' && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(move.field)) {
+       const opening = await getOpportunity(pathway.opportunityId);
+       if (!opening || opening.projectId !== t.projectId) continue;
+-      question = scopeExecutionAsk(question, opening, move.field, null);
++      const asked = await executionResearchQuestion(opening, move.field as ExecutionEvidenceField, question, now.getTime());
++      if (!asked.ready) { note(`mx-${key} held: ${asked.question}`); continue; }
++      question = scopeExecutionAsk(asked.question, opening, move.field, null);
++      if (executionAskTransport(question).kind !== 'SCOPED') { note(`mx-${key} held: original execution research scope is incomplete`); continue; }
++    }
++    if (dryRun) {
++      note(`would ask mx-${key}: ${move.construct.slice(0, 100)} (from "${pathway.title.slice(0, 60)}")`);
++      opened.push(key);
++      continue;
+     }
+     const round = await openConstructedRound({
+       goal,
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+index 4d52d28..b1d1454 100644
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, digestOf, grounded, executionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -244,16 +244,39 @@ export function meetsRequirement(lowerBound: number | null | undefined, required
+   return required === null || (lowerBound ?? 0) >= required;
+ }
+ 
++/** The requested quantity is a proposed requirement, not observed evidence.
++ * Bind the exact leg's unit, dates and relevant limit without turning them
++ * into a measured cohort or silently accepting a malformed schedule. */
++export function executionRequestedQuantity(field: string, leg: ExecutionLeg, terms: GoalContract['terms']): string | null {
++  const scope = executionOutcomeScope(leg, terms.windowDays);
++  if (!scope || !integer(leg.startDay) || leg.startDay > leg.lastContactDay || !integer(leg.contactsPerDay, 1) ||
++      !integer(leg.maxOrders, 1) || !integer(leg.priceCents, 1) || !terms.currency?.trim()) return null;
++  const contacts = leg.contactsPerDay * (leg.lastContactDay - leg.startDay + 1);
++  if (!integer(contacts, 1)) return null;
++  let requested: object;
++  switch (field) {
++    case 'deliveryCapacity': requested = { orders: leg.maxOrders, withinDays: scope.deliveryWithinDays }; break;
++    case 'paymentFees': requested = { unit: 'ORDER', priceCents: leg.priceCents, currency: terms.currency }; break;
++    case 'executionFixedCosts': requested = { maxContacts: contacts, windowDays: terms.windowDays, currency: terms.currency }; break;
++    case 'executionSuccess': requested = { unit: 'ORDER', ...scope }; break;
++    case 'executionDelivery': requested = { unit: 'ORDER', withinDays: scope.deliveryWithinDays }; break;
++    case 'executionPayment': requested = { unit: 'ORDER', withinDays: scope.paymentWithinDays }; break;
++    case 'executionRefund': requested = { unit: 'ORDER', refundDays: scope.refundObservationDays }; break;
++    default: return null;
++  }
++  return `Exact proposed execution requirement (not an observed figure): ${JSON.stringify(requested)}.`;
++}
++
+ export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
+   if (!input.revision.execution?.legs.length || input.revision.stance !== 'EXECUTABLE') return evaluateRevision({ ...input, model: { legs: [], contactsPerDay: null, gaps: [], identity: 'no-execution-model' } });
+-  const { loadRevisionModel } = await import('./revisionModel.ts');
++  const { loadRevisionModel, executionResearchQuestion } = await import('./revisionModel.ts');
+   const job = { ...input, model: await loadRevisionModel(input.revision, input.contract) };
+   const { sharedEvaluator, inlineEvaluator } = await import('../goals/reasoning/evaluatorPool.ts');
+   const evaluator = sharedEvaluator();
+   try {
+     const result = await (evaluator.revision ? evaluator.revision(job) : inlineEvaluator().revision!(job));
+     const fields = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
+-    const { raiseNeed } = await import('../cash/needs.ts');
++    const { raiseNeed, raiseExecutionForecastNeed } = await import('../cash/needs.ts');
+     const { questionKey } = await import('../cash/conditions.ts');
+     const { getWorkstream } = await import('../../repos/register.ts');
+     const goal = await getWorkstream(input.revision.goalId);
+@@ -317,7 +340,15 @@ export async function forecastExecutionRevision(input: { revision: PlanRevisionI
+       const gap = (result.grounds ?? []).find((g) => g.detail.startsWith(`${id}:`) && g.detail.includes(field) && (g.basis === 'MISSING_EVIDENCE' || g.basis === 'ADVERSE_EVIDENCE'))?.detail;
+       if (!gap) continue;
+       const format = { deliveryCapacity: '{orders,withinDays,ownerHoursPerOrder,recurringCostAfterWindowCents,recurringPayer: OWNER|CLIENT|NONE}', paymentFees: '{basisPoints,fixedCents}', executionFixedCosts: '{costCents,maxContacts,windowDays}', executionSuccess: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_SETTLED_NO_REFUND,withinDays,refundDays}', executionDelivery: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_ON_TIME,withinDays}', executionPayment: '{successes,trials,unit: ORDER,definition: SETTLED_ON_TIME,withinDays}', executionRefund: '{successes,trials,unit: ORDER,definition: NO_REFUND,refundDays}' }[field];
+-      await raiseNeed({ projectId, opportunityId: id, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: gap, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field}: ${gap}. Accepted sourced fact value format: JSON ${format}. Retain source, exact passage, date and sample; never invent missing fields or zero costs. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `Independently verified evidence resolves ${field} for this execution schedule`, requestKey: questionKey(id, field) });
++      const legs = input.revision.execution!.legs.filter((l) => l.opportunityId === id);
++      const quantity = legs.length === 1 ? executionRequestedQuantity(field, legs[0], input.contract.terms) : null;
++      const { getOpportunity } = await import('../../repos/cashPortfolio.ts');
++      const opening = await getOpportunity(id);
++      const base = `Research ${field}: ${gap}. Accepted sourced fact value format: JSON ${format}. Retain source, exact passage, date and sample; never invent missing fields or zero costs. Comparable/component evidence is admissible when justified by the quantitative engine.`;
++      const ask = quantity && opening?.projectId === projectId ? await executionResearchQuestion(opening, field, `${base} ${quantity}`) : {
++        question: `${base} First clarify the single valid execution leg, currency and exact required quantity; no scoped execution research can be allocated yet.`, ready: false,
++      };
++      await raiseExecutionForecastNeed({ projectId, opportunityId: id, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: gap, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: ask.question, completionCondition: `Independently verified evidence resolves ${field} for this execution schedule`, requestKey: questionKey(id, field) });
+     }
+     return result;
+   }
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 96e3092..84ea452 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,4 +1,4 @@
+-import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment } from '../../domain/executionAskTransport.ts';
++import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment, executionAskTransport, executionDimensionsDeclaration, explicitDimensions } from '../../domain/executionAskTransport.ts';
+ import type { CashOpportunity, CashNeed, CashEvent } from '../../domain/types.ts';
+ import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+@@ -218,6 +218,75 @@ function executionAskScopeSuffix(opening: CashOpportunity, field: string, need:
+     field, need: need ? { id: need.id, nextStep: need.nextStep } : null,
+   }) + EXECUTION_ASK_SCOPE_END;
+ }
++/** Scope for a *question*, never an admission of an execution figure. The exact
++ * source that originated this opening must have a retained, current, explicitly
++ * scoped claim/fragment. A broad discovery query, mere payer name, source date
++ * or approved geography is not sufficient. Do not borrow another claim's scope. */
++const EXECUTION_RESEARCH_DEFINITIONS: Record<ExecutionEvidenceField, string> = {
++  deliveryCapacity: 'Orders fulfilled and accepted within the requested delivery window, including owner hours and post-window obligations',
++  paymentFees: 'Payment processing fee per collected order in the stated currency',
++  executionFixedCosts: 'Total fixed execution cost for the stated contact volume and window',
++  executionSuccess: 'Delivered, accepted, settled and unrefunded orders within the requested windows',
++  executionDelivery: 'Delivered and accepted orders within the requested delivery window',
++  executionPayment: 'Orders settled within the requested payment window',
++  executionRefund: 'Orders without a refund through the requested refund observation window',
++};
++const EXECUTION_SCOPE_ORIGIN = 'Execution scope origin v1: ';
++const EXECUTION_SCOPE_CLARIFICATION = 'Establish the exact source-supported research geography, observation timeframe, buyer/transaction population and requested quantity definition; retain the exact source claim and fragment. Do not substitute the source publication date, a payer name or the allowed research envelope.';
++
++async function executionResearchOrigin(opening: CashOpportunity, field: ExecutionEvidenceField, now: number) {
++  if (!opening.sourceClaimId || !opening.fragmentId || !opening.orchestrationId || !opening.source || !opening.buyingSignal) return null;
++  const { getClaim, getFragment } = await import('../../repos/research.ts');
++  const claim = await getClaim(opening.sourceClaimId);
++  if (!claim || claim.id !== opening.sourceClaimId || claim.fragmentId !== opening.fragmentId ||
++      claim.orchestrationId !== opening.orchestrationId || claim.sourceUrl !== opening.source ||
++      claim.claim !== opening.buyingSignal || !executionClaimEligible(claim, now)) return null;
++  const fragment = await getFragment(opening.fragmentId);
++  if (!fragment || !executionFragmentAttested(claim, fragment, opening.projectId) ||
++      claim.geography !== fragment.geography || claim.timeframe !== fragment.timeframe ||
++      claim.population !== fragment.population || claim.definition !== fragment.definitions ||
++      !claim.geography || !claim.timeframe || !claim.population) return null;
++  // The observed source's timeframe is a research cohort, not the plan's
++  // prospective operating window. The quantity definition is the question's
++  // defined metric, not a claim the originating source already answered.
++  const declaration = executionDimensionsDeclaration({ geography: claim.geography, timeframe: claim.timeframe,
++    population: claim.population, definitions: EXECUTION_RESEARCH_DEFINITIONS[field] });
++  if (!declaration) return null;
++  const digest = executionQuestionDigest(JSON.stringify({ opening: executionAskScopeSuffix(opening, field, null),
++    claim: claim.id, sourceUrl: claim.sourceUrl, sourceDate: claim.sourceDate, validUntil: claim.validUntil ?? null,
++    excerpt: claim.evidenceExcerpt, scope: claim.scopeMatch, fragment: fragment.id, declaration }));
++  return { declaration, digest };
++}
++
++/** Build the original request at the question producer, before a need is
++ * persisted. Untrusted detail cannot inject a scope marker; a missing scope
++ * leaves an explicit actionable gap rather than a runnable execution ask. */
++export async function executionResearchQuestion(opening: CashOpportunity, field: ExecutionEvidenceField,
++  question: string, now = Date.now()): Promise<{ question: string; ready: boolean }> {
++  if (/Execution (?:ask scope|research dimensions|scope origin) v1/.test(question)) return {
++    question: EXECUTION_SCOPE_CLARIFICATION, ready: false,
++  };
++  const origin = await executionResearchOrigin(opening, field, now);
++  if (!origin) return { question: `${question} ${EXECUTION_SCOPE_CLARIFICATION}`, ready: false };
++  return { question: `${question}\nUse the originating source's declared research cohort only; establish applicability to the exact requested commercial terms and schedule separately.\n${EXECUTION_SCOPE_ORIGIN}${origin.digest}${origin.declaration}`, ready: true };
++}
++
++/** Generated scope is only current while its original source and opening
++ * remain exactly bound. An explicit original human-authored declaration need
++ * not claim this generated origin. No scope can be added at launch time. */
++export async function executionResearchQuestionCurrent(opening: CashOpportunity, field: ExecutionEvidenceField,
++  question: string, now = Date.now()): Promise<boolean> {
++  const dimensions = explicitDimensions(question);
++  if (!dimensions) return false;
++  const parts = question.split(EXECUTION_SCOPE_ORIGIN);
++  if (parts.length === 1) return true;
++  if (parts.length !== 2) return false;
++  const match = /^([a-f0-9]{64})\nExecution research dimensions v1: /.exec(parts[1]);
++  if (!match) return false;
++  const origin = await executionResearchOrigin(opening, field, now);
++  return !!origin && match[1] === origin.digest && question.endsWith(origin.declaration);
++}
++
+ export function scopeExecutionAsk(question: string, opening: CashOpportunity, field: string | null,
+   need: ExecutionAskNeed | null): string {
+   return field && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field)
+@@ -227,7 +296,7 @@ export function executionAskScopeMatches(statement: string, opening: CashOpportu
+   need: ExecutionAskNeed | null): boolean {
+   // The captured candidate statement is immutable. Legacy candidates were
+   // never asked with this binding; do not retrofit or bless them.
+-  return typeof statement === 'string' && statement.split(EXECUTION_ASK_SCOPE_MARKER).length === 2 &&
++  return typeof statement === 'string' && executionAskTransport(statement).kind === 'SCOPED' && statement.split(EXECUTION_ASK_SCOPE_MARKER).length === 2 &&
+     statement.split(EXECUTION_ASK_SCOPE_END).length === 2 &&
+     statement.includes(executionAskScopeSuffix(opening, field, need));
+ }
+@@ -409,7 +478,7 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+     Promise.all(fragmentIds.map(async (id) => [id, await getFragment(id)] as const)),
+   ]);
+   const byOpening = new Map(openings), byFragment = new Map(fragments);
+-  return refs.map((r, at) => {
++  return Promise.all(refs.map(async (r, at) => {
+     const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): Omit<ExecutionAskWitness, 'questionDigest'>[] => {
+       // Same latest-attempt rule as roundMissions, but keep the exact
+       // source attempt as well. An older accepted claim may be retained when
+@@ -436,12 +505,17 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+     if (!fragment || fragment.id !== r.fragmentId || fragment.orchestrationId !== r.orchestrationId ||
+         fragment.projectId !== projectId || !executionQuestionMatchesFragment(original.statement, fragment)) return null;
+     const bound = { ...match, questionDigest: executionQuestionDigest(original.statement) };
+-    if (mode === 'CURRENT') return executionAskScopeMatches(original.statement, opening, r.field, need ?? null) ? bound : null;
++    if (mode === 'CURRENT') {
++      if (!executionAskScopeMatches(original.statement, opening, r.field, need ?? null)) return null;
++      const originalQuestion = need?.nextStep ?? original.statement.slice(0, original.statement.indexOf(EXECUTION_ASK_SCOPE_MARKER));
++      if (!(await executionResearchQuestionCurrent(opening, r.field as ExecutionEvidenceField, originalQuestion))) return null;
++      return bound;
++    }
+     const previous = differentExecutionAskScope(original.statement, opening, r.field, r.needId);
+     if (!previous) return null;
+     const link = candidates[at]!.find((one) => one.candidateId === match.candidateId);
+     return { ...bound, historicalScope: { ...previous, repointedAt: link?.repointedAt ?? null } };
+-  });
++  }));
+ }
+ 
+ export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {

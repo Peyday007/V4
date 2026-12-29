@@ -1,0 +1,21 @@
+FAIL owned unallocated scope clarification superseded once (legacy=false) Expected values to be strictly equal:
+
+1 !== 2
+
+FAIL owned unallocated scope clarification superseded once (legacy=true) Expected values to be strictly equal:
+
+1 !== 2
+
+PASS no supersession person-owned
+PASS no supersession allocated
+PASS no supersession already scoped
+PASS no supersession ambiguous receipt
+PASS no supersession blocks state
+PASS no supersession typed owner
+PASS no supersession race allocated
+FAIL stale origin refusal Expected values to be strictly equal:
+
+true !== false
+
+FAIL withdraw and new occurrence rollback when receipt fails Missing expected rejection.
+{"pass":7,"fail":4}
