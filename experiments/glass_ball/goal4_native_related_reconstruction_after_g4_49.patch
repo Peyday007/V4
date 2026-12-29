@@ -1,0 +1,112 @@
+--- a/server/services/quant/reconstruct.ts
++++ b/server/services/quant/reconstruct.ts
+@@ -173,6 +173,8 @@
+   now: Date;
+   visited: number;
+   correlations: QuantGraph['correlations'];
++  // Same immutable graph and clock, within one related-target read only.
++  sharedLeaves?: Map<string, Estimate>;
+ }
+ 
+ function blank(node: QuantityNode, tier: EvidenceTier): Estimate {
+@@ -218,7 +220,11 @@
+   if (ctx.visited > QUANT_LIMITS.maxNodes) throw new ReconstructionError(`Reconstruction visited more than ${QUANT_LIMITS.maxNodes} quantities.`);
+   ctx.stack.add(key);
+   try {
+-    const est = climb(ctx, node, depth);
++    // A formula-free leaf never reads another node or graph correlation. Its
++    // estimate is identical on each root's path, but the root still visits it
++    // and enforces its own depth/node/cycle limits exactly as before.
++    const est = (!node.formula ? ctx.sharedLeaves?.get(key) : undefined) ?? climb(ctx, node, depth);
++    if (!node.formula) ctx.sharedLeaves?.set(key, est);
+     ctx.memo.set(key, est);
+     return est;
+   } finally {
+@@ -509,17 +515,46 @@
+   return a !== 0 && a < 1 ? x.toFixed(3) : a < 100 ? x.toFixed(1) : String(Math.round(x));
+ }
+ 
+-/** Reconstruct one quantity. Throws `ReconstructionError` with the reason. */
+-export function reconstruct(graph: QuantGraph, target: string, now: Date = new Date()): Reconstruction {
+-  const started = Date.now();
++/** Validate and index a graph before any read. */
++function indexedGraph(graph: QuantGraph): Map<string, QuantityNode> {
+   const byKey = new Map<string, QuantityNode>();
+   for (const node of graph.nodes) {
+     if (byKey.has(node.key)) throw new ReconstructionError(`Two nodes are both called "${node.key}".`);
+     if (!/^[a-z][a-z0-9_]*$/.test(node.key)) throw new ReconstructionError(`"${node.key}" is not a usable name: lower case, digits and underscores, starting with a letter.`);
+     byKey.set(node.key, node);
+   }
+-  const ctx: Context = { graph: byKey, memo: new Map(), stack: new Set(), now, visited: 0, correlations: graph.correlations };
++  return byKey;
++}
++
++function reconstructIndexed(graph: QuantGraph, byKey: Map<string, QuantityNode>, target: string, now: Date, started: number, sharedLeaves?: Map<string, Estimate>): Reconstruction {
++  const ctx: Context = { graph: byKey, memo: new Map(), stack: new Set(), now, visited: 0, correlations: graph.correlations, sharedLeaves };
+   resolve(ctx, target, 0);
+   const estimates = Object.fromEntries(ctx.memo);
+   return { target, estimates, notNeeded: graph.nodes.map((one) => one.key).filter((one) => !ctx.memo.has(one)), visited: ctx.visited, elapsedMs: Date.now() - started };
+ }
++
++/** Reconstruct one quantity. Throws `ReconstructionError` with the reason. */
++export function reconstruct(graph: QuantGraph, target: string, now: Date = new Date()): Reconstruction {
++  const started = Date.now();
++  return reconstructIndexed(graph, indexedGraph(graph), target, now, started);
++}
++
++/**
++ * One synchronous read of related roots for a constructed arrangement.
++ * Preserve the primary root's precedence over the exposure root, then read
++ * supplementary quantities only if missing, in order. Each root keeps an
++ * independent resolver memo and traversal limits; only formula-free leaf
++ * estimates, from this exact graph and clock, are shared. No cross-graph,
++ * cross-date, or caller-visible cache; a failed root still rejects the read.
++ */
++export function reconstructRelated(graph: QuantGraph, primary: string, exposure: string | null, supplementary: readonly string[], now: Date): Record<string, Estimate> {
++  const byKey = indexedGraph(graph);
++  const sharedLeaves = new Map<string, Estimate>();
++  const read = (target: string) => reconstructIndexed(graph, byKey, target, now, Date.now(), sharedLeaves).estimates;
++  let estimates = read(primary);
++  if (exposure) estimates = { ...read(exposure), ...estimates };
++  for (const leaf of supplementary) {
++    if (!estimates[leaf] && byKey.has(leaf)) estimates = { ...estimates, ...read(leaf) };
++  }
++  return estimates;
++}
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -55,7 +55,7 @@
+ import { describesOwnAction } from '../research/actorScope.ts';
+ import { composeArrangement, type Arrangement, type Levers, type Part } from '../quant/mechanism.ts';
+ import { leverageOfYielding, type ArrangementLeverage, type LeverageConstraints } from '../quant/leverage.ts';
+-import { reconstruct } from '../quant/reconstruct.ts';
++import { reconstruct, reconstructRelated } from '../quant/reconstruct.ts';
+ import { inputSample, toScenarioInput, type InputSample } from '../quant/export.ts';
+ import { emptyLeverEvidence, leverEvidenceFrom, type LeverEvidence, type LeverPart } from '../quant/leverEvidence.ts';
+ import { claimSources, claimsByIds } from '../../repos/research.ts';
+@@ -2773,19 +2773,14 @@
+   const levered: Arrangement = { ...base, levers };
+   let estimates: Record<string, Estimate> = {};
+   try {
+-    estimates = reconstruct(composed.graph, composed.contribution, args.now).estimates;
+-    if (composed.exposure) estimates = { ...reconstruct(composed.graph, composed.exposure, args.now).estimates, ...estimates };
+     /*
+-     * What these buyers pay is read whether or not the contribution formula
+-     * passes through it. A FEE design (PRODUCE, REFERRAL) earns its fee, so
+-     * `a_value` is not on the contribution's path and `reconstruct` never
+-     * resolved it: production, 2026-11-15, held 43 OBSERVED prices filed
+-     * against buyer populations, and every PRODUCE arrangement for those very
+-     * buyers (360 of 404) still read value UNKNOWN, so the plan admitted 0.
++     * A FEE design earns its fee independently of what these buyers pay, so
++     * its value and other missing supplementary quantities must still be
++     * read. Reuse only identical formula-free estimates within this graph
++     * and clock; each root keeps its own traversal limits and precedence.
+      */
+-    for (const leaf of ['a_value', 'a_conversion', 'a_prepay_share', 'a_repeat_rate', 'a_fixed_cost']) {
+-      if (!estimates[leaf] && composed.graph.nodes.some((n) => n.key === leaf)) estimates = { ...estimates, ...reconstruct(composed.graph, leaf, args.now).estimates };
+-    }
++    estimates = reconstructRelated(composed.graph, composed.contribution, composed.exposure,
++      ['a_value', 'a_conversion', 'a_prepay_share', 'a_repeat_rate', 'a_fixed_cost'], args.now);
+   } catch {
+     estimates = {};
+   }

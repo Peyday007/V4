@@ -1,0 +1,665 @@
+{
+  "id": "G4-50",
+  "status": "offline proposed patch, not integrated or independently reviewed",
+  "parent": "387f45647adf887c8ad3492d8e1dd64bc109e5bf",
+  "canonical": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "source": {
+    "before": {
+      "construct_after_g4_49": "0b81d0803ab9c758a53355138bfc7877ef7557d0",
+      "reconstruct": "afd5d34cdb7a6944d345d7c51d3f8e7ea1b4ad5c",
+      "mechanism": "07be651dcc74717016ecfbd0ab6efcd8fa224bc7",
+      "pool": "1a8b452c912f9d8d712b41f2e65fedea455daf85",
+      "expr": "2e15b4c5c1ced23a0d03775bece5c291d38bd977",
+      "random": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a",
+      "quantTypes": "3355bf99059357d2ab20b1c7d1c401f23374ffc0",
+      "scenarioTypes": "e3055f10881d8de40d0440707ddd9616625eb22d"
+    },
+    "after": {
+      "construct": "0d3ceeac7dfc80569263e77ca07c5b146ea62b09",
+      "reconstruct": "654500431410aa7b73bb1b5b83a96bc03d818515",
+      "construct_g2_38_combined": "ed9b969a196e3c062538427f661c2e030b12a42f"
+    }
+  },
+  "actualTrace": {
+    "run": 52412839684,
+    "job": 162128907312,
+    "artifact": 18102125908,
+    "goalsSha": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+    "constructionStages": 13,
+    "composedPerStage": 404,
+    "completed": 12,
+    "candidateOnly": 12,
+    "qualification": 0,
+    "constructionWallSumSec": 488.404,
+    "compositionWallSumSec": 171.998,
+    "evaluatorEnvelopeWallSumSec": 136.624,
+    "limitations": "nested envelopes, not exclusive worker CPU or attribution of repeated leaf climbs; private actual candidate graph inputs missing"
+  },
+  "failure": {
+    "cause": "related contribution/exposure/supplementary reads validate/index the same graph and classify/pool/draw the same formula-free leaves independently",
+    "realFailingCase": "captured terminal Goals timeout and construction stage counts, not measured causal attribution to this substage",
+    "regression": "exact native graph composer, quant engine and extracted construction try/catch, 13 captured stage counts × 8 controlled graph cases, 10 adversarial/date controls; baseline and candidate actual estimates complete deep equality including all samples, provenance and unknowns",
+    "result": "formula-free leaf climbs 1222->1170 (52 fewer, 4.26% of leaf climbs), formulas 572 unchanged; 13 cohort hashes exact and all adversarial parity; no candidate threshold change",
+    "next": "integrate with previous G4 and G2-38 using protected supervisor, independently review and measure native per-kind/leaf service cost and actual candidate parity"
+  },
+  "replay": {
+    "command": "NODE_PATH=<typescript modules> node --experimental-transform-types goal4_native_related_reconstruction_replay.cjs EXACT_G4_49_SOURCE_TREE EXACT_TEST_TREE ACTUAL_GOALS_TXT red|green",
+    "red": {
+      "mode": "red",
+      "traceSha": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+      "totals": {
+        "old": {
+          "leaf": 1222,
+          "formula": 572,
+          "wallMs": 995.1443050000014
+        },
+        "new": {
+          "leaf": 1222,
+          "formula": 572,
+          "wallMs": 881.4115900000013
+        }
+      },
+      "leafReduction": 0,
+      "cohorts": [
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "4461c7f70b8a59a4f87c98b017edc16f71bb7a264bcd2c565bffd3c534d3eb36"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "3b303cdc64d794c04db332595440921f608dd973c2e214bec1b6723b5094f27c"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "aef9d74ad29857db1afa249bf518674145b3d4fb4331c67fde5d7d38fc3025cc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "0172e9bd1cd37b532e468ccc11f7be5deba0def8f5d3559103559c21f391d951"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "66c72e8de8cd510d3b6493481fede24a98fbf1142ad8e251a64bfe79704f0d5d"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "6085b3c63c8e9a0434ca13980a389c869adfccb70fe824690ef245d9c31eff76"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "62e27a2d7183503da1a59612e0f65c40b64253d5ca3cb68cc0f68807e65e8659"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "74301960c0807d229ca99780c984916a4e6516dbe4d2e56a533cab0acf7aa740"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b477a78c5444bb83222b9a55b76bad1641994087704ee10e066434df2c5cf422"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "baad1cea819e19e67a02aff14c1340c07282290964b05d60d767e76d257309ee"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b99b528f81488123bd5719760ec915aa36cf019483973d57c268f6bb5f3ddbdc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "adb57e7c2d69f98d568a5b35b7f81205fff65ea20ce51ad8c34bc6e514d457a5"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "ecad29f640455ce6cd997899806241bfa3ff661030e095b52ccd9a4a1c9c6944"
+        }
+      ],
+      "cases": [
+        {
+          "name": "cycle after shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "unknown referenced node",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 2,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 2,
+            "formula": 1
+          }
+        },
+        {
+          "name": "duplicate graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "invalid graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "depth guard despite cached leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 9
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 9
+          }
+        },
+        {
+          "name": "shared leaf on independent roots",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 3,
+            "formula": 2
+          }
+        },
+        {
+          "name": "same keys changed graph",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 3,
+            "formula": 2
+          }
+        },
+        {
+          "name": "node budget despite shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "date 2026-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        },
+        {
+          "name": "date 2028-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "traceSha": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+      "totals": {
+        "old": {
+          "leaf": 1222,
+          "formula": 572,
+          "wallMs": 918.6345380000014
+        },
+        "new": {
+          "leaf": 1170,
+          "formula": 572,
+          "wallMs": 846.4912610000009
+        }
+      },
+      "leafReduction": 52,
+      "cohorts": [
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "4461c7f70b8a59a4f87c98b017edc16f71bb7a264bcd2c565bffd3c534d3eb36"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "3b303cdc64d794c04db332595440921f608dd973c2e214bec1b6723b5094f27c"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "aef9d74ad29857db1afa249bf518674145b3d4fb4331c67fde5d7d38fc3025cc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "0172e9bd1cd37b532e468ccc11f7be5deba0def8f5d3559103559c21f391d951"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "66c72e8de8cd510d3b6493481fede24a98fbf1142ad8e251a64bfe79704f0d5d"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "6085b3c63c8e9a0434ca13980a389c869adfccb70fe824690ef245d9c31eff76"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "62e27a2d7183503da1a59612e0f65c40b64253d5ca3cb68cc0f68807e65e8659"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "74301960c0807d229ca99780c984916a4e6516dbe4d2e56a533cab0acf7aa740"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b477a78c5444bb83222b9a55b76bad1641994087704ee10e066434df2c5cf422"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "baad1cea819e19e67a02aff14c1340c07282290964b05d60d767e76d257309ee"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b99b528f81488123bd5719760ec915aa36cf019483973d57c268f6bb5f3ddbdc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "adb57e7c2d69f98d568a5b35b7f81205fff65ea20ce51ad8c34bc6e514d457a5"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "ecad29f640455ce6cd997899806241bfa3ff661030e095b52ccd9a4a1c9c6944"
+        }
+      ],
+      "cases": [
+        {
+          "name": "cycle after shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "unknown referenced node",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 2,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "duplicate graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "invalid graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "depth guard despite cached leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 9
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 9
+          }
+        },
+        {
+          "name": "shared leaf on independent roots",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 2,
+            "formula": 2
+          }
+        },
+        {
+          "name": "same keys changed graph",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 2,
+            "formula": 2
+          }
+        },
+        {
+          "name": "node budget despite shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "date 2026-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        },
+        {
+          "name": "date 2028-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        }
+      ]
+    },
+    "combined": {
+      "mode": "green",
+      "traceSha": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+      "totals": {
+        "old": {
+          "leaf": 1222,
+          "formula": 572,
+          "wallMs": 1350.6902289999982
+        },
+        "new": {
+          "leaf": 1170,
+          "formula": 572,
+          "wallMs": 1188.7182019999993
+        }
+      },
+      "leafReduction": 52,
+      "cohorts": [
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "4461c7f70b8a59a4f87c98b017edc16f71bb7a264bcd2c565bffd3c534d3eb36"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "3b303cdc64d794c04db332595440921f608dd973c2e214bec1b6723b5094f27c"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "aef9d74ad29857db1afa249bf518674145b3d4fb4331c67fde5d7d38fc3025cc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "0172e9bd1cd37b532e468ccc11f7be5deba0def8f5d3559103559c21f391d951"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "66c72e8de8cd510d3b6493481fede24a98fbf1142ad8e251a64bfe79704f0d5d"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "6085b3c63c8e9a0434ca13980a389c869adfccb70fe824690ef245d9c31eff76"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "62e27a2d7183503da1a59612e0f65c40b64253d5ca3cb68cc0f68807e65e8659"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "74301960c0807d229ca99780c984916a4e6516dbe4d2e56a533cab0acf7aa740"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b477a78c5444bb83222b9a55b76bad1641994087704ee10e066434df2c5cf422"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "baad1cea819e19e67a02aff14c1340c07282290964b05d60d767e76d257309ee"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "b99b528f81488123bd5719760ec915aa36cf019483973d57c268f6bb5f3ddbdc"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "adb57e7c2d69f98d568a5b35b7f81205fff65ea20ce51ad8c34bc6e514d457a5"
+        },
+        {
+          "observedComposed": 404,
+          "controlledCases": 8,
+          "outputSha": "ecad29f640455ce6cd997899806241bfa3ff661030e095b52ccd9a4a1c9c6944"
+        }
+      ],
+      "cases": [
+        {
+          "name": "cycle after shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "unknown referenced node",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 2,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "duplicate graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "invalid graph key",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 0,
+            "formula": 0
+          },
+          "new": {
+            "leaf": 0,
+            "formula": 0
+          }
+        },
+        {
+          "name": "depth guard despite cached leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 9
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 9
+          }
+        },
+        {
+          "name": "shared leaf on independent roots",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 2,
+            "formula": 2
+          }
+        },
+        {
+          "name": "same keys changed graph",
+          "parity": true,
+          "held": false,
+          "old": {
+            "leaf": 3,
+            "formula": 2
+          },
+          "new": {
+            "leaf": 2,
+            "formula": 2
+          }
+        },
+        {
+          "name": "node budget despite shared leaf",
+          "parity": true,
+          "held": true,
+          "old": {
+            "leaf": 1,
+            "formula": 1
+          },
+          "new": {
+            "leaf": 1,
+            "formula": 1
+          }
+        },
+        {
+          "name": "date 2026-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        },
+        {
+          "name": "date 2028-12-28T12:00:00.000Z",
+          "parity": true,
+          "held": false
+        }
+      ]
+    }
+  },
+  "validation": {
+    "forwardReverseByteCompare": true,
+    "combinedG2_38PatchApplies": true,
+    "strictTypecheckQuantSubset": true,
+    "fullFileSyntaxTranspileDiagnostics": 0,
+    "fullRepositoryTypecheck": false,
+    "independentReview": false
+  },
+  "hashes": {
+    "patch": "e4a961062a64328db1343dab941480d21ac3fbb12cbc0494551ee66af28b68d9",
+    "runner": "d3b3a790d67816f4e190b7e4bf745f02eaa5ff065a62e92e148ca30d3b595de5",
+    "red": "dce08f8f82d8b3ae72229b6d99a05376c352df6ee8b8ba8cf34bc8d443bdd67a",
+    "green": "0e10da2d9ade8f9811497134c2bf8714c0a2c968824e3db4dd65a13b639e1326",
+    "combined": "1489fddcd485440d22d868b76209dfce4b9cfd7ddbf4e8c9e0196e984f461196"
+  },
+  "cost": 0,
+  "commercialProof": "still zero verified GB2 candidates; prior 51836815409 artifact 17868948686 unchanged, 140/110/0; existing 52426729851 in progress with no artifact at 02:18Z"
+}
