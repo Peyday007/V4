@@ -1,0 +1,51 @@
+--- a/server/services/goals/reasoning/evaluatorPool.ts
++++ b/server/services/goals/reasoning/evaluatorPool.ts
+@@ -60,8 +60,10 @@
+ export const REPLACEMENT_WINDOW_MS = 10 * 60_000;
+ /** Only the pool may classify a transport failure; a worker's application error text is not authority. */
+ class EvaluationThreadFault extends Error {}
++/** A timed-out computation is already known to exceed the service budget. */
++class EvaluationThreadTimeout extends EvaluationThreadFault {}
+ class NoEvaluationThread extends Error {}
+-/** A construction pass on a thread is abandoned and run inline (yielding) after this long. */
++/** A construction pass on a thread is abandoned after this service budget. */
+ export const CONSTRUCTION_TIMEOUT_MS = 120_000;
+ 
+ type PortfolioInput = Parameters<typeof evaluateGoalPortfolio>[0];
+@@ -310,7 +312,7 @@
+         const timer = setTimeout(() => {
+           pending.delete(id);
+           stats.timeouts++;
+-          reject(new EvaluationThreadFault('timed out on its thread'));
++          reject(new EvaluationThreadTimeout('timed out on its thread'));
+         }, timeoutMs);
+         pending.set(id, { resolve, reject, timer, worker, stats });
+         try {
+@@ -362,8 +364,25 @@
+     revision: (job) => onThread<RevisionEvaluation>({ kind: 'revision', job }, evaluationTimeoutMs, (error) => Promise.reject(error)),
+     // A sweep is never run inline: it holds a loop for up to a minute. A failed one is no sweep, and the plan reads without it.
+     sweep: (job) => onThread<VariableSweep>({ kind: 'sweep', job }, (job.maxMs ?? DEFAULT_SWEEP_MS) + 120_000, (error) => Promise.reject(new Error(`variable sweep abandoned: ${error.message}`))),
+-    // A failed construction is composed inline, handing the loop back every 25 ms (§109): its result is the plan's arrangements.
+-    construct: (job, plan) => onThread<ConstructedArrangement[]>({ kind: 'construct', job, plan }, CONSTRUCTION_TIMEOUT_MS, () => runInline('construct', () => inline.construct!(job, plan))),
++    // Large construction work is only inline if no worker could boot initially. A known slow or
++    // invalid job must not be repeated on the server loop, and a once-ready pool becoming
++    // exhausted is not startup failure. Recover a real crashed thread once, not a timeout.
++    construct: async (job, plan) => {
++      for (let attempt = 1; ; attempt++) {
++        try {
++          return await onThread<ConstructedArrangement[]>({ kind: 'construct', job, plan }, CONSTRUCTION_TIMEOUT_MS, (error) => Promise.reject(error));
++        } catch (error) {
++          const message = (error as Error).message;
++          if (error instanceof NoEvaluationThread) {
++            if (attempt === 1 && timing.boot.ready === 0) return runInline('construct', () => inline.construct!(job, plan));
++            throw new Error(`construction abandoned: ${message}`);
++          }
++          if (error instanceof EvaluationThreadTimeout) throw new Error(`construction abandoned: ${message}`);
++          if (!(error instanceof EvaluationThreadFault)) throw error;
++          if (attempt >= EVALUATION_ATTEMPTS) throw new Error(`construction abandoned after ${attempt} attempts on a thread: ${message}`);
++        }
++      }
++    },
+     async close() {
+       if (closed) return;
+       closed = true;

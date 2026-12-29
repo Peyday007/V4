@@ -1,0 +1,322 @@
+{
+  "id": "G4-51",
+  "status": "offline proposed native patch; independent full review and native integration open",
+  "parent": "b0e1ef2d43506d6d754101b6b9dc5a2745bf5b4e",
+  "source": {
+    "canonicalV5": "9514c5433397e82e96a8607e069bb579b64711e3",
+    "native_evaluatorPool": "d3c3c83aea33c4982beed7a175fb79111941a4ef",
+    "base_after_G4_46_47_48_49": "37ddeae0303dded37163e03920ab4df151e3a190",
+    "proposed": "605c288c308517e81041ba03b297116eb00ff6da",
+    "construct_caller": "d1819a496629be7ee575ea090e9b593435b18ea3"
+  },
+  "failure_register": [
+    {
+      "cause": "construct's unconditional inline fallback caught worker application errors, clone rejection, timeout, transport crash or exhaustion even after a worker had been ready",
+      "real_case": "native source documents observed 11.6s main thread blockage and prior ~11s/min CPU; new real run contains aggregate construction envelopes but not failure-type events; no causal attribution claimed",
+      "red": "13/19 selected-source controlled actual Node thread tests passed; six new false-fallback/recovery failures",
+      "green": "19/19 PASS; no inline for ready worker error, clone, service timeout, or exhausted pool; crash retries once on healthy replacement; initial all-stalled bounded fallback retained; exact prepared plan payload preserved",
+      "next": "normal supervisor integration and native suite; measured actual service/queue/worker CPU, no paid run until gates satisfied"
+    }
+  ],
+  "actual_run": {
+    "run_id": "52426729851",
+    "job_id": "162175996530",
+    "artifact_id": "18106698125",
+    "zip_sha256": "9fb3816353ee6291ef51527d9bc20ff6f5e84f2978eda6dcbeb32190cbd2d831",
+    "goals_txt_sha256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "completed": [
+      [
+        "wst_03df3e1850144a31a90c",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_0517ecbaecaa49a08b56",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_09d802f4ca6048e593f7",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_0aa5f7288ee9433f8012",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_1005483f082b46a6ad65",
+        "CANDIDATE_ONLY",
+        "91.8%"
+      ],
+      [
+        "wst_2376b6a802a440538f0b",
+        "CANDIDATE_ONLY",
+        "99.1%"
+      ],
+      [
+        "wst_24d10f739866438190f3",
+        "CANDIDATE_ONLY",
+        "95.8%"
+      ],
+      [
+        "wst_293f0dd2faa04f738b12",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_2e937999ee3e4a83a7bb",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_3fc9b650355b42faa0bf",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ],
+      [
+        "wst_513dd142051c4ee0a955",
+        "CANDIDATE_ONLY",
+        "n/a"
+      ]
+    ],
+    "failure": "GOALS: FAILED the SSH session did not end within 27m; the read inside it is bounded at 20 minutes (plan) or 26 (check)",
+    "timings": {
+      "compose: cash knowledge": {
+        "events": 12,
+        "sum_delta_ms": 41461
+      },
+      "compose: estimated arrangements: 0 of 400 in the goal's scope (of 400) (400 cut, 0 in reserve); cuts: 400× it does not fit this goal: its money settles no sooner than N days, after the N this goal has left": {
+        "events": 1,
+        "sum_delta_ms": 230
+      },
+      "compose: estimated arrangements: 12 of 241 in the goal's scope (of 400) (229 cut, 6 in reserve); cuts: 94× below the cut: screens N against N for the weakest of the N kept · 60× the model reads it exactly as another design over the same buyers (same price, cost, close, capital and market), so it is that strategy run another way · 33× it does not fit this goal: every deal loses money at the middle readings: direct cost pN N against price pN N · 17× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than SUBSCRIPTION · 12× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than RECURRING_COHORT · 10× nothing reconstructs its value, and no comparable price: published prices for other buyers span $N–$N · 3× the same design over the same buyers is already read": {
+        "events": 1,
+        "sum_delta_ms": 121
+      },
+      "compose: estimated arrangements: 12 of 305 in the goal's scope (of 399) (293 cut, 6 in reserve); cuts: 100× the model reads it exactly as another design over the same buyers (same price, cost, close, capital and market), so it is that strategy run another way · 97× below the cut: screens N against N for the weakest of the N kept · 46× it does not fit this goal: every deal loses money at the middle readings: direct cost pN N against price pN N · 21× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than RECURRING_COHORT · 21× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than SUBSCRIPTION · 8× the same design over the same buyers is already read": {
+        "events": 1,
+        "sum_delta_ms": 192
+      },
+      "compose: estimated arrangements: 12 of 396 in the goal's scope (of 396) (384 cut, 6 in reserve); cuts: 107× the model reads it exactly as another design over the same buyers (same price, cost, close, capital and market), so it is that strategy run another way · 103× below the cut: screens N against N for the weakest of the N kept · 70× it does not fit this goal: every deal loses money at the middle readings: direct cost pN N against price pN N · 39× nothing reconstructs its value, and no comparable price: published prices for other buyers span $N–$N · 20× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than RECURRING_COHORT · 20× nothing reconstructs its value, and no comparable price: published prices for other buyers span $N–$N; in the same sector (Graphic Design) they span $N–$N · 15× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than SUBSCRIPTION · 5× nothing reconstructs its value, and no comparable price: published prices for other buyers span $N–$N; in the same sector (Branding) they span $N–$N · 4× the same design over the same buyers is already read · 1× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats SUBSCRIPTION rather than ONE_OFF": {
+        "events": 1,
+        "sum_delta_ms": 207
+      },
+      "compose: estimated arrangements: 12 of 400 in the goal's scope (of 400) (388 cut, 6 in reserve); cuts: 116× the model reads it exactly as another design over the same buyers (same price, cost, close, capital and market), so it is that strategy run another way · 65× below the cut: screens N against N for the weakest of the N kept · 60× nothing reconstructs its value, and no comparable price: published prices for other buyers span $N–$N · 47× every deal loses money at the middle readings: direct cost pN N against price pN N (the cost is a blind sweep nobody established), so it is read as keeping nothing at the middle and enters only on its upside · 34× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than SUBSCRIPTION · 33× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than RECURRING_COHORT · 32× the same design over the same buyers is already read · 1× its buyers already have N designs in the model": {
+        "events": 1,
+        "sum_delta_ms": 222
+      },
+      "compose: estimated arrangements: 12 of 400 in the goal's scope (of 400) (388 cut, 6 in reserve); cuts: 136× the model reads it exactly as another design over the same buyers (same price, cost, close, capital and market), so it is that strategy run another way · 82× below the cut: screens N against N for the weakest of the N kept · 76× every deal loses money at the middle readings: direct cost pN N against price pN N (the cost is a blind sweep nobody established), so it is read as keeping nothing at the middle and enters only on its upside · 49× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than SUBSCRIPTION · 29× it sells the same offer to the same buyers at the same price as another design, so it draws on that one population and is a variant of it, not a second source of money: repeats ONE_OFF rather than RECURRING_COHORT · 16× the same design over the same buyers is already read": {
+        "events": 1,
+        "sum_delta_ms": 215
+      },
+      "compose: estimated arrangements: 3 of 3 in the goal's scope (of 3) (0 cut, 0 in reserve)": {
+        "events": 1,
+        "sum_delta_ms": 279
+      },
+      "compose: live openings: 104": {
+        "events": 1,
+        "sum_delta_ms": 36
+      },
+      "compose: live openings: 107": {
+        "events": 1,
+        "sum_delta_ms": 49
+      },
+      "compose: live openings: 26": {
+        "events": 1,
+        "sum_delta_ms": 23
+      },
+      "compose: live openings: 287": {
+        "events": 1,
+        "sum_delta_ms": 161
+      },
+      "compose: live openings: 54": {
+        "events": 1,
+        "sum_delta_ms": 57
+      },
+      "compose: live openings: 60": {
+        "events": 1,
+        "sum_delta_ms": 53
+      },
+      "compose: live openings: 62": {
+        "events": 1,
+        "sum_delta_ms": 35
+      },
+      "compose: live openings: 65": {
+        "events": 1,
+        "sum_delta_ms": 53
+      },
+      "compose: live openings: 76": {
+        "events": 1,
+        "sum_delta_ms": 53
+      },
+      "compose: live openings: 852": {
+        "events": 1,
+        "sum_delta_ms": 517
+      },
+      "compose: live openings: 91": {
+        "events": 1,
+        "sum_delta_ms": 56
+      },
+      "compose: live openings: 98": {
+        "events": 1,
+        "sum_delta_ms": 43
+      },
+      "compose: outcome lessons": {
+        "events": 12,
+        "sum_delta_ms": 234
+      },
+      "compose: quant portfolio": {
+        "events": 11,
+        "sum_delta_ms": 88722
+      },
+      "construct: composed <count>": {
+        "events": 12,
+        "sum_delta_ms": 3
+      },
+      "construct: construction candidates selected": {
+        "events": 12,
+        "sum_delta_ms": 2395
+      },
+      "construct: construction composed inline": {
+        "events": 5,
+        "sum_delta_ms": 24566
+      },
+      "construct: construction composing inline": {
+        "events": 5,
+        "sum_delta_ms": 0
+      },
+      "construct: construction composition plan prepared": {
+        "events": 12,
+        "sum_delta_ms": 50
+      },
+      "construct: construction evaluator envelope finished (setup, queue, execution or fallback)": {
+        "events": 7,
+        "sum_delta_ms": 65525
+      },
+      "construct: construction evaluator envelope started": {
+        "events": 7,
+        "sum_delta_ms": 2
+      },
+      "construct: construction evidence read": {
+        "events": 12,
+        "sum_delta_ms": 38796
+      },
+      "construct: construction graph read and parts added": {
+        "events": 12,
+        "sum_delta_ms": 33692
+      },
+      "construct: construction input": {
+        "events": 12,
+        "sum_delta_ms": 51936
+      },
+      "construct: construction lever inputs and constraints read": {
+        "events": 12,
+        "sum_delta_ms": 6575
+      },
+      "construct: construction library indexed": {
+        "events": 12,
+        "sum_delta_ms": 110875
+      },
+      "construct: construction memo key calculated": {
+        "events": 12,
+        "sum_delta_ms": 201
+      },
+      "construct: construction parts assembled": {
+        "events": 12,
+        "sum_delta_ms": 4790
+      },
+      "construct: construction results retained": {
+        "events": 12,
+        "sum_delta_ms": 550
+      },
+      "construct: construction reusable designs read": {
+        "events": 12,
+        "sum_delta_ms": 5478
+      },
+      "construct: local construction inputs read": {
+        "events": 12,
+        "sum_delta_ms": 5116
+      },
+      "construct: over a population 391": {
+        "events": 1,
+        "sum_delta_ms": 4
+      },
+      "construct: over a population 403": {
+        "events": 1,
+        "sum_delta_ms": 5
+      },
+      "construct: over a population 404": {
+        "events": 10,
+        "sum_delta_ms": 58
+      },
+      "construct: remembered": {
+        "events": 12,
+        "sum_delta_ms": 24858
+      },
+      "plan: composed": {
+        "events": 11,
+        "sum_delta_ms": 143476
+      },
+      "plan: considered openings judged": {
+        "events": 11,
+        "sum_delta_ms": 333
+      },
+      "plan: constructed <count>": {
+        "events": 12,
+        "sum_delta_ms": 381280
+      },
+      "plan: pathway capabilities read": {
+        "events": 11,
+        "sum_delta_ms": 915
+      },
+      "plan: pathway permissions read": {
+        "events": 11,
+        "sum_delta_ms": 37163
+      },
+      "plan: pathway research rounds read": {
+        "events": 11,
+        "sum_delta_ms": 402
+      },
+      "plan: pathways": {
+        "events": 11,
+        "sum_delta_ms": 598
+      },
+      "plan: reconstruction": {
+        "events": 11,
+        "sum_delta_ms": 587554
+      },
+      "plan: scenario run": {
+        "events": 11,
+        "sum_delta_ms": 11196
+      },
+      "plan: strategies and market tests": {
+        "events": 11,
+        "sum_delta_ms": 5627
+      }
+    },
+    "scope": "sum recorded stage deltas, overlapping nested envelopes, not actual total elapsed or exclusive compute. No worker fallback event receipts; 5 explicit inline marker pairs are the intentional small-plan direct branch, not evidence of fault fallback."
+  },
+  "latest_verified_gb2": {
+    "run": "51836815409",
+    "artifact": "17868948686",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "candidates": 140,
+    "investigated": 110,
+    "qualified": 0
+  },
+  "reproduction": "Apply G4-46/47/48/49 patches to exact canonical base; NODE_PATH=<typescript modules> node goal4_native_construction_fallback_replay.cjs EXACT_G4_49_POOL.ts ACTUAL_GOALS_TXT red; same on proposed green. Real Node transport, controlled worker body, actual captured trace digest checked. Native syntax/transpile and patch forward/reverse --check PASS, not full V5 type/DB/integration/review. Small direct inline caller intentionally unchanged; large construct error propagates to existing degraded composition path, not successful empty construction. No claimed commercial candidate recall beyond controlled exact payload controls.",
+  "files": {
+    "goal4_native_construction_fallback_after_g4_49.patch": "e291f56671c1f6d6c8c9ceb6409c5ebfd7015a86a863c9e13c94d06e2089ac65",
+    "goal4_native_construction_fallback_replay.cjs": "eb3182aca0693debcb26a4443b4a03f7b5f62d7477ea70e716f149c14a29405c",
+    "goal4_native_construction_fallback_red.log": "9d7967cfc80372f5144d60967deb343e8846fa4d46f9ed940daa6b86c8fbcd2c",
+    "goal4_native_construction_fallback_green.log": "1d2b3c374e7ee195214db2003a5050b179397e9fc10f5156030e67e6487ac685",
+    "goal4_52426729851_actual_stage_receipt.json": "f6107460146a8c02f86e06eea9412a4f73f485ecbd81aaa5f2a820cd7cfa9ff4"
+  },
+  "limitations": [
+    "No actual new independent qualification, no cost-per-qualified denominator, no measured production speedup or fault incidence",
+    "Only source-level native handoff; no production install or paid inference",
+    "No extra spend/live action, no other-owned branch write"
+  ]
+}
