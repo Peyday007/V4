@@ -1,0 +1,23 @@
+PASS stable while all rows and temporal state unchanged
+PASS reordered rows preserve fingerprint
+PASS buyer renamed without changing fact or claim IDs
+PASS buyer node retired without retiring its observed fact
+PASS buyer moves to a different root
+PASS root name changes the matched industry
+PASS linked node source withdrawal without graph fact mutation
+PASS changed map payment-term description binds
+PASS discard irrelevant retired node and nonsemantic timestamp churn
+PASS retired ancestor still used by graph observation path binds
+PASS strict validity transition at first instant after fact expiry
+PASS date-only expiry is inclusive through UTC day end
+PASS aged comparable remains in dated evidence; daily material freshness changes stamp
+PASS future-dated fact becoming contemporaneous changes stamp
+PASS price source claim withdrawn still changes fingerprint
+PASS price amount revision still changes fingerprint
+PASS priced comparable archived without changing its numeric amount
+PASS priced comparable marked duplicate without changing its amount
+PASS same price but changed transaction unit/market text
+PASS changed tied-up working capital affects held evidence
+PASS unlinked priced comparable snapshot still binds, without upgrading provenance
+PASS ordinary nonprice nonfunding row stays outside held numeric snapshot
+{"pass":22,"fail":0}

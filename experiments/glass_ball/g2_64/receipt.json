@@ -1,0 +1,28 @@
+{
+  "canonical": "bb7708738e9efcd3f6709b49219ce9775d547813",
+  "canonicalModel": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+  "canonicalConstruct": "d1819a496629be7ee575ea090e9b593435b18ea3",
+  "canonicalAgeOf": "1a8b452c912f9d8d712b41f2e65fedea455daf85",
+  "sourceProjectionBefore": "c688662e57bc518f9aa2188bde32448f59a2a584",
+  "sourceProjectionAfter": "5f7fefb3f167083a2527e369c4495c25bc735517",
+  "scope": "exact G2-59 fingerprint hunk and G2-58 helper projected on canonical; not cumulative full native file",
+  "red": {
+    "pass": 6,
+    "fail": 16
+  },
+  "green": {
+    "pass": 22,
+    "fail": 0
+  },
+  "actualHistorical": {
+    "gb2Run": 51836815409,
+    "artifact": 17868948686,
+    "qualified": 0,
+    "goalsRun": 52426729851,
+    "completedCandidateOnly": 11
+  },
+  "controlledFixture": true,
+  "fullNative": false,
+  "independentReview": false,
+  "spend": 0
+}

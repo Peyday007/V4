@@ -1,0 +1,55 @@
+PASS stable while all rows and temporal state unchanged
+PASS reordered rows preserve fingerprint
+FAIL buyer renamed without changing fact or claim IDs Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL buyer node retired without retiring its observed fact Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL buyer moves to a different root Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL root name changes the matched industry Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL linked node source withdrawal without graph fact mutation Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL changed map payment-term description binds Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+PASS discard irrelevant retired node and nonsemantic timestamp churn
+FAIL retired ancestor still used by graph observation path binds Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL strict validity transition at first instant after fact expiry Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL date-only expiry is inclusive through UTC day end Expected "actual" to be strictly unequal to:
+
+'ce5063b0158dfb37a582c48de500a16406c719da1a4d1442dfdbae2d4adda972'
+FAIL aged comparable remains in dated evidence; daily material freshness changes stamp Expected "actual" to be strictly unequal to:
+
+'99ed99f42599f5e1ef121d8c4b64395aa04d3d0a832d8ae8f774f968319d8afe'
+FAIL future-dated fact becoming contemporaneous changes stamp Expected "actual" to be strictly unequal to:
+
+'4f77c01563f3cf7eb696c669fca46f4a8ccbb0bd8dc66abf88e5e0519a0d3311'
+PASS price source claim withdrawn still changes fingerprint
+PASS price amount revision still changes fingerprint
+FAIL priced comparable archived without changing its numeric amount Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL priced comparable marked duplicate without changing its amount Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL same price but changed transaction unit/market text Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL changed tied-up working capital affects held evidence Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+FAIL unlinked priced comparable snapshot still binds, without upgrading provenance Expected "actual" to be strictly unequal to:
+
+'2a829cfa33e3a756ceeb84870e272eedab5ba0114504935c4aabda780c5505d1'
+PASS ordinary nonprice nonfunding row stays outside held numeric snapshot
+{"pass":6,"fail":16}
