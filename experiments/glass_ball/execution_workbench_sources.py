@@ -7,6 +7,7 @@ or a controlled reader for fixtures). Only exact URL reads are deduplicated;
 separate decision/alternative questions and all missing context remain visible.
 """
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
 from http.client import HTTPException
@@ -270,6 +271,67 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             "source_context_authenticated": False, "best_proven": False,
             "execution_authorized": False, "authority": NOT_AUTHORIZED,
             "next_step": "Resolve missing/contrary context; independently check semantic scope, source, freshness and decision consequence."}
+
+
+def plan_review_windows(request, directives, collection, *, expected_fingerprint,
+                        max_chars, overlap_chars, start_window, max_windows):
+    """Page bounded, exact source-text windows for caller-side semantic work.
+
+    One window can serve multiple separate review associations for the same
+    original body. Offsets are half-open Python Unicode character positions.
+    This is a text bound, not a tokenizer, prompt/output budget or a semantic
+    completion check: the caller may need more surrounding context. Paging
+    never certifies even a previously returned window as reviewed. Normal
+    review/ingest and original-wave lineage requirements are unchanged.
+    """
+    if (type(max_chars) is not int or not 32 <= max_chars <= 65536
+            or type(overlap_chars) is not int or not 0 <= overlap_chars <= max_chars // 2
+            or type(start_window) is not int or start_window < 0
+            or type(max_windows) is not int or not 1 <= max_windows <= 128):
+        raise ValueError("explicit bounded source text window and page parameters required")
+    routed = review(request, directives, collection, [],
+                    expected_fingerprint=expected_fingerprint)
+    by_url = {}
+    for item in routed["unreviewed"]:
+        by_url.setdefault(item["url"], []).append(item["review_id"])
+    stride = max_chars - overlap_chars
+    rows, total = [], 0
+    for page in collection["pages"]:
+        body = page["text"]
+        count = 1 + (max(0, len(body) - max_chars) + stride - 1) // stride
+        # Jump directly to the requested global window interval. No allocation
+        # of the omitted body slices, including for very large original pages.
+        first = max(0, start_window - total)
+        stop = min(count, start_window + max_windows - total)
+        for i in range(first, stop):
+            start = i * stride
+            end = min(start + max_chars, len(body))
+            identity = dict(collection_fingerprint=expected_fingerprint,
+                            url=page["url"], text_sha256=page["text_sha256"],
+                            start=start, end=end, review_ids=list(by_url[page["url"]]))
+            rows.append(dict(**identity, index=total+i,
+                             window_id=_fingerprint(identity), text=body[start:end]))
+        total += count
+    if start_window > total:
+        raise ValueError("source review window cursor beyond exact collection")
+    end_window = start_window + len(rows)
+    result = dict(protocol="goal5_untrusted_source_review_windows_v1",
+                  collection_fingerprint=expected_fingerprint,
+                  max_chars=max_chars, overlap_chars=overlap_chars,
+                  start_window=start_window, max_windows=max_windows,
+                  total_windows=total, windows=rows,
+                  next_window=end_window if end_window < total else None,
+                  omitted_before=start_window, omitted_after=total-end_window,
+                  work_items=deepcopy(collection["work_items"]), unreviewed=routed["unreviewed"],
+                  missing_reads=routed["missing_reads"],
+                  unassigned_pending_tasks=routed["unassigned_pending_tasks"],
+                  findings=[], independent_review_authenticated=False,
+                  source_context_authenticated=False, best_proven=False,
+                  execution_authorized=False, authority=NOT_AUTHORIZED,
+                  limitation="Bounds only source text characters, not model tokens, prompt or response size. "
+                             "Every association stays unreviewed; select exact quotes and check missing or "
+                             "cross-window context before using the existing review and lineage gates.")
+    return dict(result, worksheet_fingerprint=_fingerprint(result))
 
 
 def ingest_context(request, directives, collection, notes, *, expected_fingerprint, recheck_by):

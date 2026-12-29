@@ -1,0 +1,91 @@
+{
+  "protocol": "goal5_source_review_windows_offline_measurement_v1",
+  "date": "2026-12-29",
+  "parent": "cca8fdf4916b4bec89641faad03bea5ecfb0ed10",
+  "claim": 8202083773,
+  "fixture_only": true,
+  "source": "5ffdd9a246f5a86250538252dc2aefd3cb680b12",
+  "cli": "340989fb61376aeab3bdd36f7c5e35b0ccbd5a33",
+  "test": "999d8c3eb36430d183715758a29cc5726438ae68",
+  "parent_red": {
+    "methods": 5,
+    "errors": 16,
+    "reason": "no callable window planner"
+  },
+  "intermediate_red": {
+    "methods": 6,
+    "failures": 1,
+    "reason": "worksheet mutation changed original and shared sibling metadata"
+  },
+  "final": {
+    "new_methods": 6,
+    "reconstructed_discover_pass": 400,
+    "independent_focused_pass": 33,
+    "independent_alias_replay_pass": true
+  },
+  "fixtures": [
+    {
+      "mechanism": "synthetic equipment rental",
+      "original_body_characters": 3136,
+      "max_chars": 256,
+      "overlap_chars": 32,
+      "review_associations": 3,
+      "original_body_reads": 1,
+      "windows": 14,
+      "unique_window_characters": 3552,
+      "competent_manual_indexed_windows": 14,
+      "competent_manual_indexed_characters": 3552,
+      "per_association_copy_characters": 10656,
+      "complete_original_character_coverage": true,
+      "missing_and_unassigned_preserved": true,
+      "automatic_semantic_admissions": 0
+    },
+    {
+      "mechanism": "synthetic subscription reconciliation",
+      "original_body_characters": 3136,
+      "max_chars": 256,
+      "overlap_chars": 32,
+      "review_associations": 3,
+      "original_body_reads": 1,
+      "windows": 14,
+      "unique_window_characters": 3552,
+      "competent_manual_indexed_windows": 14,
+      "competent_manual_indexed_characters": 3552,
+      "per_association_copy_characters": 10656,
+      "complete_original_character_coverage": true,
+      "missing_and_unassigned_preserved": true,
+      "automatic_semantic_admissions": 0
+    },
+    {
+      "mechanism": "synthetic digital licensing",
+      "original_body_characters": 3136,
+      "max_chars": 256,
+      "overlap_chars": 32,
+      "review_associations": 3,
+      "original_body_reads": 1,
+      "windows": 14,
+      "unique_window_characters": 3552,
+      "competent_manual_indexed_windows": 14,
+      "competent_manual_indexed_characters": 3552,
+      "per_association_copy_characters": 10656,
+      "complete_original_character_coverage": true,
+      "missing_and_unassigned_preserved": true,
+      "automatic_semantic_admissions": 0
+    }
+  ],
+  "limits": [
+    "No live semantic work or source research; comparable indexed manual text work, no measured time reduction.",
+    "Bounds Unicode source characters only, not tokens or total prompt/response; long cross-boundary evidence may require additional context.",
+    "Returned windows do not imply reviewed or source-authenticated. Normal original-wave and review gate unchanged.",
+    "Native V5 failure remains open, no V5 code/route change, retry or dispatch here."
+  ],
+  "native_reference": {
+    "run": 52626640217,
+    "job": 162854324359,
+    "artifact": 18189451353,
+    "supervisor_ack": 8202046203,
+    "diagnosis": 8202023359
+  },
+  "actual_commercial_qualification_verified": false,
+  "real_execution_authorized": false
+}
