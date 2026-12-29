@@ -1,0 +1,313 @@
+diff --git a/server/repos/cashCardFacts.ts b/server/repos/cashCardFacts.ts
+index aabb97d..d5a4714 100644
+--- a/server/repos/cashCardFacts.ts
++++ b/server/repos/cashCardFacts.ts
+@@ -117,30 +117,61 @@ export async function recordEvidenceFact(input: {
+   field: string;
+   value: string;
+   claimId: string;
++  needId?: string | null;
++  /** A caller writing its event in the same transaction needs an actual write, not a replay. */
++  requireWrite?: boolean;
+ }): Promise<boolean> {
+   const at = nowIso();
+-  await getDb().run(
++  const result = await getDb().run(
+     `INSERT INTO cash_card_facts
+        (id, project_id, opportunity_id, field, kind, value, claim_id, need_id,
+         basis, assumptions, uncertainty, decided_by, created_at, updated_at)
+-     VALUES (?, ?, ?, ?, 'EVIDENCE', ?, ?, NULL, NULL, NULL, NULL, 'BRAIN', ?, ?)
++     VALUES (?, ?, ?, ?, 'EVIDENCE', ?, ?, ?, NULL, NULL, NULL, 'BRAIN', ?, ?)
+      ON CONFLICT (opportunity_id, field) DO UPDATE SET
+        kind = excluded.kind,
+        value = excluded.value,
+        claim_id = excluded.claim_id,
+-       need_id = NULL,
++       need_id = excluded.need_id,
+        basis = NULL,
+        assumptions = NULL,
+        uncertainty = NULL,
+        decided_by = excluded.decided_by,
+        updated_at = excluded.updated_at
+-     WHERE cash_card_facts.kind = 'RECOMMENDATION'`,
+-    [newId('ccf'), input.projectId, input.opportunityId, input.field, input.value, input.claimId, at, at],
++     WHERE cash_card_facts.kind = 'RECOMMENDATION' AND cash_card_facts.project_id = excluded.project_id`,
++    [newId('ccf'), input.projectId, input.opportunityId, input.field, input.value, input.claimId, input.needId ?? null, at, at],
+   );
++  if (input.requireWrite) return result.changes === 1;
+   const found = await cardFact(input.opportunityId, input.field);
+   return found?.kind === 'EVIDENCE' && found.claimId === input.claimId;
+ }
+ 
++/**
++ * Replace an exact obsolete EVIDENCE row after its current claim has been
++ * assessed and locked by the execution-evidence writer. No insert fallback:
++ * disappearance, new evidence, or a person's answer is a refused CAS.
++ * The caller records the old value and both claim IDs in the same transaction.
++ */
++export async function replaceEvidenceFactIfStill(input: {
++  previous: CashCardFact;
++  value: string;
++  claimId: string;
++  needId: string | null;
++}): Promise<boolean> {
++  const old = input.previous;
++  if (old.kind !== 'EVIDENCE' || !old.claimId || old.claimId === input.claimId) return false;
++  const result = await getDb().run(
++    `UPDATE cash_card_facts
++        SET value = ?, claim_id = ?, need_id = ?, basis = NULL, assumptions = NULL,
++            uncertainty = NULL, decided_by = 'BRAIN', updated_at = ?
++      WHERE id = ? AND project_id = ? AND opportunity_id = ? AND field = ?
++        AND kind = 'EVIDENCE' AND claim_id = ? AND value = ? AND updated_at = ?
++        AND need_id IS NOT DISTINCT FROM ? AND decided_by = ?`,
++    [input.value, input.claimId, input.needId, nowIso(), old.id, old.projectId, old.opportunityId,
++      old.field, old.claimId, old.value, old.updatedAt, old.needId, old.decidedBy],
++  );
++  return result.changes === 1;
++}
++
+ /**
+  * Record Brain's proposal for a field, only where the field is empty.
+  *
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 2193a12..10b59eb 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -62,7 +62,8 @@
+ import { breaksOperatingModel, operatingFactsOf, operatingFit } from '../../domain/operatingModel.ts';
+ import { COMPARABLE_DEMAND_FIELD } from '../../domain/routeOrigin.ts';
+ import { openingOwnerLabour } from '../goals/ownerLabour.ts';
+-import { citableClaims } from '../../repos/research.ts';
++import { citableClaims, getClaim } from '../../repos/research.ts';
++import { getDb } from '../../db/database.ts';
+ import { getMission } from '../../repos/russellMissions.ts';
+ import { missionsForRounds } from '../russell/roundMissions.ts';
+ import { getOpportunity, listOpportunities, updateOpportunity } from '../../repos/cashPortfolio.ts';
+@@ -74,12 +75,14 @@ import {
+   clearColumnIfStill,
+   mayReplace,
+   recordCardFact,
++  recordEvidenceFact,
++  replaceEvidenceFactIfStill,
+   withdrawRecommendationValue,
+ } from '../../repos/cashCardFacts.ts';
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, executionClaimEligible, executionEvidenceConflict, executionEvidenceValue, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -553,6 +556,87 @@ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> =
+   SIGNAL_UNDATED: 'a buying signal is evidence only with the date its source prints, and the claim has none',
+ });
+ 
++function isExecutionField(field: string): field is ExecutionEvidenceField {
++  return (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
++}
++
++/** For refresh only, insist on the same source and explicit stable scope.
++ * Do not infer buyer, unit, geography or an equivalence from equal numbers.
++ * A different/underspecified scope requires its own adjudicated evidence.
++ */
++function sameExecutionRefreshScope(old: ResearchClaim, incoming: ResearchClaim): boolean {
++  return old.sourceUrl === incoming.sourceUrl &&
++    [old.geography, old.population, old.definition].every((v) => typeof v === 'string' && v.trim().length > 0) &&
++    old.geography === incoming.geography && old.population === incoming.population && old.definition === incoming.definition &&
++    (old.route ?? null) === (incoming.route ?? null) && old.evidenceLane === incoming.evidenceLane &&
++    (old.measurementMethod ?? null) === (incoming.measurementMethod ?? null) && old.sourcePublisher === incoming.sourcePublisher;
++}
++
++async function mayRefreshExecutionFact(existing: CashCardFact, field: ExecutionEvidenceField): Promise<boolean> {
++  if (existing.kind !== 'EVIDENCE' || !existing.claimId || existing.field !== field) return false;
++  const old = await getClaim(existing.claimId);
++  // Discovery only; the writer repeats this under its transaction and claim locks.
++  return Boolean(old && old.id === existing.claimId && executionObsoleteAfter(old) !== null &&
++    boundExecutionRecord(field, existing.value, old.claim));
++}
++
++/** No opportunity-column effects for these seven fields. Protect the card's
++ * authority at the write, lock the exact claim state on Postgres, and commit
++ * the old and new fact receipts with the card update. SQLite's transaction
++ * holds its connection. The next forecast/need still revalidates the source.
++ */
++async function writeExecutionEvidenceAnswer(input: {
++  opportunity: CashOpportunity; field: ExecutionEvidenceField; claim: ResearchClaim; needId: string | null;
++}, value: string): Promise<true | EvidenceRefusal> {
++  const db = getDb();
++  return db.transaction(async () => {
++    const existing = await cardFact(input.opportunity.id, input.field);
++    if (existing && (existing.projectId !== input.opportunity.projectId || existing.opportunityId !== input.opportunity.id ||
++        existing.field !== input.field || existing.kind === 'PERSON')) return 'OUTRANKED';
++    const ids = [...new Set([input.claim.id, ...(existing?.claimId ? [existing.claimId] : [])])].sort();
++    if (db.dialect === 'postgres') {
++      // Consistent lock order even when two refreshes name opposite claims.
++      await db.all(`SELECT id FROM research_claims WHERE id IN (${ids.map(() => '?').join(', ')}) ORDER BY id FOR UPDATE`, ids);
++    }
++    const current = await getClaim(input.claim.id);
++    const now = Date.now();
++    if (!current || current.id !== input.claim.id || current.sourceUrl !== input.claim.sourceUrl ||
++        current.orchestrationId !== input.claim.orchestrationId || !executionClaimEligible(current, now) ||
++        !boundExecutionRecord(input.field, value, current.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++
++    if (existing?.kind === 'EVIDENCE' && existing.claimId === current.id) {
++      // A prior write may have succeeded but its need settlement failed. Let
++      // the same current record settle now, without another card/event write.
++      return boundExecutionRecord(input.field, existing.value, current.claim) ? true : 'OUTRANKED';
++    }
++    if (existing?.kind === 'EVIDENCE') {
++      if (!existing.claimId) return 'OUTRANKED';
++      const old = await getClaim(existing.claimId);
++      const obsoleteAfter = old ? executionObsoleteAfter(old, now) : null;
++      if (!old || old.id !== existing.claimId || obsoleteAfter === null ||
++          !boundExecutionRecord(input.field, existing.value, old.claim) ||
++          !sameExecutionRefreshScope(old, current) || Date.parse(current.sourceDate!) <= obsoleteAfter) return 'OUTRANKED';
++      if (!(await replaceEvidenceFactIfStill({ previous: existing, value, claimId: current.id, needId: input.needId }))) return 'OUTRANKED';
++      await recordCashEvent({
++        projectId: input.opportunity.projectId, opportunityId: input.opportunity.id, kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: BRAIN,
++        summary: `The earlier ${input.field} source is no longer current; its record is retained in this correction.`,
++        detail: { field: input.field, claimId: old.id, value: existing.value, previousNeedId: existing.needId,
++          sourceUrl: old.sourceUrl, sourceDate: old.sourceDate, validUntil: old.validUntil ?? null,
++          invalidationMetAt: old.invalidationMetAt ?? null, replacingClaimId: current.id, authority: 'TEMPORAL_REFRESH_NOT_PLAN_APPROVAL' },
++      });
++    } else {
++      if (!(await recordEvidenceFact({ projectId: input.opportunity.projectId, opportunityId: input.opportunity.id,
++        field: input.field, value, claimId: current.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
++    }
++    await recordCashEvent({
++      projectId: input.opportunity.projectId, opportunityId: input.opportunity.id, kind: 'CASH_CARD_ANSWERED', actorRef: BRAIN,
++      summary: `The ${input.field} was established by research.`,
++      detail: { field: input.field, claimId: current.id, needId: input.needId, sourceUrl: current.sourceUrl },
++    });
++    return true;
++  });
++}
++
+ /** `writeEvidenceAnswer`, saying why when it writes nothing. */
+ export async function writeEvidenceAnswerOrWhy(input: {
+   opportunity: CashOpportunity;
+@@ -581,18 +665,19 @@ export async function writeEvidenceAnswerOrWhy(input: {
+    * structured record, so the fact holds the record the claim states and never its prose: a claim stating no complete
+    * record answers nothing (rehearsal, 2026-11-30 — these questions were raised and no answer could ever land).
+    */
+-  const execution = (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(input.field)
+-    ? executionEvidenceValue(input.field as ExecutionEvidenceField, input.claim.claim)
+-    : undefined;
+-  if (execution === null) return 'NO_EXECUTION_RECORD';
+-  if (execution !== undefined && !executionClaimEligible(input.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+-  const engineOnly = !column && (comparable || execution !== undefined || (NEED_RESEARCHABLE_ENGINE_FIELDS as readonly string[]).includes(input.field));
++  if (isExecutionField(input.field)) {
++    const execution = executionEvidenceValue(input.field, input.claim.claim);
++    if (execution === null) return 'NO_EXECUTION_RECORD';
++    if (!executionClaimEligible(input.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    return writeExecutionEvidenceAnswer({ ...input, field: input.field }, execution);
++  }
++  const engineOnly = !column && (comparable || (NEED_RESEARCHABLE_ENGINE_FIELDS as readonly string[]).includes(input.field));
+   if (!column && !engineOnly) return 'NO_DESTINATION';
+ 
+   const existing = await cardFact(input.opportunity.id, input.field);
+   if (!mayReplace(existing, 'EVIDENCE')) return 'OUTRANKED';
+ 
+-  const value = execution ?? clamp(input.claim.claim, 600);
++  const value = clamp(input.claim.claim, 600);
+   /*
+    * An engine field has no column: the qualification set reads it from the
+    * card fact alone, so the fact below is the whole of the write.
+@@ -728,22 +813,50 @@ export async function applyPathwayAnswers(projectId: string, handoffs?: Research
+   if (asks.size === 0) return out;
+   const pending: string[] = [];
+   for (const [candidateId, ask] of asks) {
+-    if (!mayReplace(await cardFact(ask.opportunityId, ask.field), 'EVIDENCE')) continue;
++    const existing = await cardFact(ask.opportunityId, ask.field);
++    if (!mayReplace(existing, 'EVIDENCE') &&
++        !(existing && existing.projectId === projectId && isExecutionField(ask.field) && await mayRefreshExecutionFact(existing, ask.field))) continue;
+     pending.push(candidateId);
+   }
+   if (pending.length === 0) return out;
+   const missions = await missionsForRounds(pending);
++  // Distinct pathway rounds can ask the same exact field. Before any of
++  // their current execution records is written, check the union, not just
++  // the first candidate to be iterated. Read each completed round once.
++  const executionSiblings = new Map<string, string[]>();
++  const fieldKey = (ask: { opportunityId: string; field: string }) => JSON.stringify([ask.opportunityId, ask.field]);
++  for (const candidateId of pending) {
++    const ask = asks.get(candidateId)!;
++    if (!isExecutionField(ask.field)) continue;
++    const key = fieldKey(ask);
++    const siblings = executionSiblings.get(key) ?? [];
++    siblings.push(candidateId);
++    executionSiblings.set(key, siblings);
++  }
++  const claimsByCandidate = new Map<string, Promise<ResearchClaim[]>>();
++  const loadClaims = (candidateId: string): Promise<ResearchClaim[]> => {
++    const cached = claimsByCandidate.get(candidateId);
++    if (cached) return cached;
++    const rounds = missions.get(candidateId);
++    const mission = rounds?.latest;
++    const result = !mission || mission.state !== 'DONE' || !mission.orchestrationId
++      ? Promise.resolve([])
++      : Promise.all((rounds?.orchestrationIds ?? []).map((id) => citableClaims(id)))
++        .then((groups) => groups.flat().filter((claim) => claim.sourceUrl !== null && claim.claimType !== 'NEGATIVE_EXISTENCE'));
++    claimsByCandidate.set(candidateId, result);
++    return result;
++  };
+   for (const candidateId of pending) {
+     const ask = asks.get(candidateId)!;
+     const mission = missions.get(candidateId)?.latest ?? null;
+     if (!mission || mission.state !== 'DONE' || !mission.orchestrationId) continue;
+     const opportunity = await getOpportunity(ask.opportunityId);
+     if (!opportunity || opportunity.projectId !== projectId || opportunity.duplicateOfId) continue;
+-    const claims = (await Promise.all((missions.get(candidateId)?.orchestrationIds ?? []).map((id) => citableClaims(id))))
+-      .flat()
+-      .filter((claim) => claim.sourceUrl !== null && claim.claimType !== 'NEGATIVE_EXISTENCE');
++    const claims = await loadClaims(candidateId);
+     const ordered = [...claims.filter((claim) => claim.opportunitySignal), ...claims.filter((claim) => !claim.opportunitySignal)];
+-    if (executionEvidenceConflict(ask.field, ordered)) {
++    const siblings = executionSiblings.get(fieldKey(ask));
++    const conflictClaims = siblings && siblings.length > 1 ? (await Promise.all(siblings.map(loadClaims))).flat() : ordered;
++    if (executionEvidenceConflict(ask.field, conflictClaims)) {
+       if (handoffs) handoffs.push({ ref: `pathway:${candidateId}`, opportunityId: opportunity.id, field: ask.field,
+         claimIds: ordered.map((c) => c.id), applied: false,
+         unanswered: { state: 'NO_SUPPORT', detail: 'The gated execution records disagree or are ambiguous for this field; resolve their exact scope before selecting a value.' } });
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 009c791..091ca8a 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -112,9 +112,34 @@ type ExecutionClaimStatus = {
+   sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null;
+ };
+ 
+-function currentExecutionClaim(claim: ExecutionClaimStatus, now: number): boolean {
++const EXECUTION_SOURCE_MAX_AGE_DAYS = 365;
++
++function directExecutionClaim(claim: ExecutionClaimStatus): boolean {
+   return claim.accepted === true && claim.sourced === true && claim.derived === false && claim.validationState === 'SOURCED' &&
+-    (claim.claimType === 'SOURCED_FACT' || claim.claimType === 'QUOTATION') && sourceValidity(claim, now, 365);
++    (claim.claimType === 'SOURCED_FACT' || claim.claimType === 'QUOTATION');
++}
++
++function currentExecutionClaim(claim: ExecutionClaimStatus, now: number): boolean {
++  return directExecutionClaim(claim) && sourceValidity(claim, now, EXECUTION_SOURCE_MAX_AGE_DAYS);
++}
++
++/** An auditable temporal reason to seek newer evidence. Missing, malformed,
++ * rejected, unbound or disputed records are not permission to replace evidence.
++ * A successor must be observed after the old observation and any expired
++ * explicit validity/invalidation boundary. This is not market corroboration.
++ */
++export function executionObsoleteAfter(claim: ExecutionClaimStatus, now = Date.now()): number | null {
++  if (!directExecutionClaim(claim) || !claim.sourceUrl?.trim() || !claim.sourceDate ||
++      (claim.contradictionState !== 'UNCHALLENGED' && claim.contradictionState !== 'SUPPORTED')) return null;
++  const observed = Date.parse(claim.sourceDate);
++  const expiry = claim.validUntil == null ? null : Date.parse(claim.validUntil);
++  const invalidated = claim.invalidationMetAt == null ? null : Date.parse(claim.invalidationMetAt);
++  if (!Number.isFinite(observed) || observed > now ||
++      (expiry !== null && (!Number.isFinite(expiry) || expiry < observed)) ||
++      (invalidated !== null && (!Number.isFinite(invalidated) || invalidated < observed || invalidated > now))) return null;
++  if (now - observed <= EXECUTION_SOURCE_MAX_AGE_DAYS * 86_400_000 &&
++      (expiry === null || expiry >= now) && invalidated === null) return null;
++  return Math.max(observed, expiry !== null && expiry < now ? expiry : observed, invalidated ?? observed);
+ }
+ 
+ export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
