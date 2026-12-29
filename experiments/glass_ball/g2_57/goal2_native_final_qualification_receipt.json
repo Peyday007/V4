@@ -1,0 +1,781 @@
+{
+  "workstream": "G2-57",
+  "parent": "ce30305de35c5088adc29c3c94bc7528b2a02c3e",
+  "native_canonical": "61a085f3b03a6b37ef6fc64da43c6654c7d24ecc",
+  "real_artifact": {
+    "run": 52412839684,
+    "job": 162128907312,
+    "artifact": 18102125908,
+    "zip_sha256": "1fa3f7cbb633ac8624feba89451dc86a86a48086be567982e2ead55e08fd7a05",
+    "trace": {
+      "sha256": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+      "git_blob": "c5c3dcd5045d484aecdb2f36f3e466cae7aac718",
+      "bytes": 129978
+    },
+    "terminal_status": "failure: SSH read did not end within 27m",
+    "completed_distinct": 12,
+    "candidate_only": 12,
+    "reach_labeled": 3,
+    "reach_unavailable": 9,
+    "last_in_progress": "wst_6ab1335417764e8c9286",
+    "rows": [
+      {
+        "id": "wst_03df3e1850144a31a90c",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_0517ecbaecaa49a08b56",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_09d802f4ca6048e593f7",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_0aa5f7288ee9433f8012",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_1005483f082b46a6ad65",
+        "status": "CANDIDATE_ONLY",
+        "reach": "91.8%"
+      },
+      {
+        "id": "wst_2376b6a802a440538f0b",
+        "status": "CANDIDATE_ONLY",
+        "reach": "99.1%"
+      },
+      {
+        "id": "wst_24d10f739866438190f3",
+        "status": "CANDIDATE_ONLY",
+        "reach": "95.8%"
+      },
+      {
+        "id": "wst_293f0dd2faa04f738b12",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_2e937999ee3e4a83a7bb",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_3fc9b650355b42faa0bf",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_513dd142051c4ee0a955",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      },
+      {
+        "id": "wst_5e3a85b8ae854e2a9cc4",
+        "status": "CANDIDATE_ONLY",
+        "reach": "n/a"
+      }
+    ]
+  },
+  "historical_controlled_defect_sha256": "2e5aa132af1060b38ac8ceb60e659ac73abf15454525e525bfeb17fbcf377533",
+  "source": {
+    "server/domain/sessionPlanning.ts": {
+      "base": {
+        "sha256": "74aa4082400d9f2850c380731ade2f281426043209eec1d6db7832f8bbe6ec73",
+        "git_blob": "bf3f137c522832036b4b92d29605377fcf01539d",
+        "bytes": 164403
+      },
+      "proposed": {
+        "sha256": "c977225e6d6bd6658c4168a31a3b316004b3563501c8137185eafb8c2d298a8a",
+        "git_blob": "57d9b1129cc87f2560e48d6fa90b9097cbee6370",
+        "bytes": 165933
+      }
+    },
+    "server/services/goals/plan.ts": {
+      "base": {
+        "sha256": "e932aea3d5fc22dfe4065822c3bbadf5bf4e11d5a2da5f2b1c1e48bac41cb8f3",
+        "git_blob": "43fc02c1fec84766209acd602b501c5119751082",
+        "bytes": 487142
+      },
+      "proposed": {
+        "sha256": "0a3f81fe684e2ae69652faaa12585733eb91d211ccb5777cc67295c4ef6a40e5",
+        "git_blob": "517bf69aa5af1fe6f6d62ca4777a608261f1c68a",
+        "bytes": 487334
+      }
+    },
+    "tests/revisionFinalQualification.test.ts": {
+      "base": null,
+      "proposed": {
+        "sha256": "7c8368024495aa41b7e51606535d55bb4235a8eef05392bac9aed36d38338e05",
+        "git_blob": "449f0e34cccf3e24bf04423ee277e0b04aebc318",
+        "bytes": 3303
+      }
+    }
+  },
+  "files": {
+    "goal2_native_final_qualification_after_g2_56.patch": {
+      "sha256": "4324f1594617ca0bec206671c95e24088e0c58d56fea9da650ea6676d57ace52",
+      "git_blob": "101318830292b849ccdd37e76a03143d5371a0f6",
+      "bytes": 11660
+    },
+    "replay.cjs": {
+      "sha256": "6e96418998fbfe2be266d00c4eb1ee75a794ffc11bc7e70f616b46187d1fe793",
+      "git_blob": "aec454b381d3001b9d6ac40f49d5032c84ae29f5",
+      "bytes": 5003
+    },
+    "commercial_slice.cjs": {
+      "sha256": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+      "git_blob": "9ce14190ce89371056dbad0870b65fb589165332",
+      "bytes": 5190
+    },
+    "producer_replay.cjs": {
+      "sha256": "d63bf1c6041043b75cdaa39b90e9821f1887411ee7a4999dd01f32d44d2d791a",
+      "git_blob": "ffbd9cd143011074d61a4f690cae840f65872157",
+      "bytes": 2534
+    }
+  },
+  "focused_tests": {
+    "red": {
+      "mode": "red",
+      "passed": 5,
+      "failed": [
+        "goal already attained is not an evaluated proposed revision",
+        "old goal-level target-met receipt cannot certify a specified revision even with attached ids",
+        "NaN cash trace cannot establish target",
+        "infinite cash trace cannot establish target",
+        "fractional minor units in recorded cash cannot establish target",
+        "malformed numeric target is not an unset target",
+        "missing chain row cannot certify a selected opening",
+        "duplicate chain witness for selected opening is ambiguous",
+        "accepted ids cannot repeat",
+        "fractional sample cannot certify reach",
+        "contradictory recorded evaluation gap still holds accepted summary"
+      ],
+      "receipts": [
+        {
+          "name": "exact evidenced scheduled plan positive",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "numeric likelihood positive control",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "goal already attained is not an evaluated proposed revision",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "old goal-level target-met receipt cannot certify a specified revision even with attached ids",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "NaN cash trace cannot establish target",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "infinite cash trace cannot establish target",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "fractional minor units in recorded cash cannot establish target",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "malformed numeric target is not an unset target",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "missing chain row cannot certify a selected opening",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "duplicate chain witness for selected opening is ambiguous",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "accepted ids cannot repeat",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "fractional sample cannot certify reach",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "contradictory recorded evaluation gap still holds accepted summary",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "missing whole plan binding still blocked",
+          "qualifies": false,
+          "reasons": [
+            "the financial forecast did not evaluate this exact revision and contract as a whole plan; matching opening IDs alone is insufficient"
+          ]
+        },
+        {
+          "name": "genuine forecast gap still blocked",
+          "qualifies": false,
+          "reasons": [
+            "the whole-plan forecast could not evaluate it: controlled unverified acquisition"
+          ]
+        },
+        {
+          "name": "actual reach labels remain candidate-only (status projection; no original private revision or financial forecast)",
+          "qualifies": false,
+          "reasons": []
+        }
+      ],
+      "observed": [
+        {
+          "id": "wst_03df3e1850144a31a90c",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_0517ecbaecaa49a08b56",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_09d802f4ca6048e593f7",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_0aa5f7288ee9433f8012",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_1005483f082b46a6ad65",
+          "status": "CANDIDATE_ONLY",
+          "reach": "91.8%"
+        },
+        {
+          "id": "wst_2376b6a802a440538f0b",
+          "status": "CANDIDATE_ONLY",
+          "reach": "99.1%"
+        },
+        {
+          "id": "wst_24d10f739866438190f3",
+          "status": "CANDIDATE_ONLY",
+          "reach": "95.8%"
+        },
+        {
+          "id": "wst_293f0dd2faa04f738b12",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_2e937999ee3e4a83a7bb",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_3fc9b650355b42faa0bf",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_513dd142051c4ee0a955",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_5e3a85b8ae854e2a9cc4",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 16,
+      "failed": [],
+      "receipts": [
+        {
+          "name": "exact evidenced scheduled plan positive",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "numeric likelihood positive control",
+          "qualifies": true,
+          "reasons": []
+        },
+        {
+          "name": "goal already attained is not an evaluated proposed revision",
+          "qualifies": false,
+          "reasons": [
+            "the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision"
+          ]
+        },
+        {
+          "name": "old goal-level target-met receipt cannot certify a specified revision even with attached ids",
+          "qualifies": false,
+          "reasons": [
+            "the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision"
+          ]
+        },
+        {
+          "name": "NaN cash trace cannot establish target",
+          "qualifies": false,
+          "reasons": [
+            "the recorded cash trace lacks a valid integer minor-unit collection total"
+          ]
+        },
+        {
+          "name": "infinite cash trace cannot establish target",
+          "qualifies": false,
+          "reasons": [
+            "the recorded cash trace lacks a valid integer minor-unit collection total"
+          ]
+        },
+        {
+          "name": "fractional minor units in recorded cash cannot establish target",
+          "qualifies": false,
+          "reasons": [
+            "the recorded cash trace lacks a valid integer minor-unit collection total"
+          ]
+        },
+        {
+          "name": "malformed numeric target is not an unset target",
+          "qualifies": false,
+          "reasons": [
+            "the financial target is not a valid non-negative minor-unit amount (a model-support limit of Brain's adapter, not evidence that the business fails)"
+          ]
+        },
+        {
+          "name": "missing chain row cannot certify a selected opening",
+          "qualifies": false,
+          "reasons": [
+            "the financial plan needs each selected opening exactly once, with one explicit chain reading for each"
+          ]
+        },
+        {
+          "name": "duplicate chain witness for selected opening is ambiguous",
+          "qualifies": false,
+          "reasons": [
+            "the financial plan needs each selected opening exactly once, with one explicit chain reading for each"
+          ]
+        },
+        {
+          "name": "accepted ids cannot repeat",
+          "qualifies": false,
+          "reasons": [
+            "Brain accepted a different plan (o), not this revision's openings (o)"
+          ]
+        },
+        {
+          "name": "fractional sample cannot certify reach",
+          "qualifies": false,
+          "reasons": [
+            "the probability has invalid bounds or sample size (a model-support limit of Brain's adapter, not evidence that the business fails)"
+          ]
+        },
+        {
+          "name": "contradictory recorded evaluation gap still holds accepted summary",
+          "qualifies": false,
+          "reasons": [
+            "the whole-plan forecast could not evaluate it: controlled delivery scope missing"
+          ]
+        },
+        {
+          "name": "missing whole plan binding still blocked",
+          "qualifies": false,
+          "reasons": [
+            "the financial forecast did not evaluate this exact revision and contract as a whole plan; matching opening IDs alone is insufficient"
+          ]
+        },
+        {
+          "name": "genuine forecast gap still blocked",
+          "qualifies": false,
+          "reasons": [
+            "the whole-plan forecast could not evaluate it: controlled unverified acquisition"
+          ]
+        },
+        {
+          "name": "actual reach labels remain candidate-only (status projection; no original private revision or financial forecast)",
+          "qualifies": false,
+          "reasons": []
+        }
+      ],
+      "observed": [
+        {
+          "id": "wst_03df3e1850144a31a90c",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_0517ecbaecaa49a08b56",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_09d802f4ca6048e593f7",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_0aa5f7288ee9433f8012",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_1005483f082b46a6ad65",
+          "status": "CANDIDATE_ONLY",
+          "reach": "91.8%"
+        },
+        {
+          "id": "wst_2376b6a802a440538f0b",
+          "status": "CANDIDATE_ONLY",
+          "reach": "99.1%"
+        },
+        {
+          "id": "wst_24d10f739866438190f3",
+          "status": "CANDIDATE_ONLY",
+          "reach": "95.8%"
+        },
+        {
+          "id": "wst_293f0dd2faa04f738b12",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_2e937999ee3e4a83a7bb",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_3fc9b650355b42faa0bf",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_513dd142051c4ee0a955",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        },
+        {
+          "id": "wst_5e3a85b8ae854e2a9cc4",
+          "status": "CANDIDATE_ONLY",
+          "reach": "n/a"
+        }
+      ]
+    },
+    "producer-red": {
+      "mode": "red",
+      "passed": 1,
+      "failed": [
+        "exact unforecast revision is candidate-only, no accepted IDs or probability"
+      ],
+      "financial": {
+        "status": "ACCEPTED",
+        "required": null,
+        "probability": {
+          "value": 1,
+          "lowerBound": 1,
+          "basis": "TARGET_MET",
+          "sample": 1
+        },
+        "acceptedIds": [],
+        "revisionForecast": null,
+        "gaps": [],
+        "applied": [
+          "the ledger holds the target"
+        ]
+      },
+      "acceptance": {
+        "status": "ACCEPTED",
+        "required": null,
+        "probability": {
+          "value": 1,
+          "lowerBound": 1,
+          "basis": "TARGET_MET",
+          "sample": 1,
+          "note": "the ledger already holds the target"
+        }
+      }
+    },
+    "producer-green": {
+      "mode": "green",
+      "passed": 2,
+      "failed": [],
+      "financial": {
+        "status": "CANDIDATE_ONLY",
+        "required": null,
+        "probability": null,
+        "acceptedIds": null,
+        "revisionForecast": null,
+        "gaps": [
+          "the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision"
+        ],
+        "grounds": [
+          {
+            "basis": "MISSING_EVIDENCE",
+            "detail": "the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision",
+            "evidence": []
+          }
+        ],
+        "applied": [
+          "the ledger holds the target"
+        ]
+      },
+      "acceptance": {
+        "status": "ACCEPTED",
+        "required": null,
+        "probability": {
+          "value": 1,
+          "lowerBound": 1,
+          "basis": "TARGET_MET",
+          "sample": 1,
+          "note": "the ledger already holds the target"
+        }
+      }
+    },
+    "prior51": {
+      "mode": "green",
+      "passed": 10,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 0
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        }
+      ]
+    },
+    "prior56": {
+      "mode": "green",
+      "passed": 17,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "raw exact current revision",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "native wrapper carries attached digest but hashes content",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "stored metadata does not alter exact content",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "different input revision content under old digest",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the supplied digest does not match this exact revision payload"
+          ]
+        },
+        {
+          "n": "attached digest contradicts supplied exact digest",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the supplied digest does not match this exact revision payload"
+          ]
+        },
+        {
+          "n": "old contract digest after objective content changes",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the contract digest does not match its exact current objective and terms"
+          ]
+        },
+        {
+          "n": "new contract objective digest with old revision",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the revision was built on contract 8618e4786c13933522899732; the current contract is 9a68db082158cdb29c0a07c1 (v1). Rebuild it on the current objective."
+          ]
+        },
+        {
+          "n": "cross-goal revision cannot borrow current commercial model",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the revision and contract belong to different goals"
+          ]
+        },
+        {
+          "n": "truncated revision still has same raw digest but cannot qualify",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the submission arrived truncated; nothing in it is checked or certified"
+          ]
+        },
+        {
+          "n": "historic ID-1 controlled scheduled work before its dependency",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "step reach runs on day 1, before step collect it follows (day 10)",
+            "step reach depends on itself through collect",
+            "step collect depends on itself through reach"
+          ]
+        },
+        {
+          "n": "nonexistent dependency",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "step collect follows absent, which the plan does not have"
+          ]
+        },
+        {
+          "n": "same day cycle cannot pass chronology",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "step reach depends on itself through loop",
+            "step loop depends on itself through reach"
+          ]
+        },
+        {
+          "n": "collection work has no prerequisite",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "an order, delivery or collection step must name what it follows"
+          ]
+        },
+        {
+          "n": "historic UC-4 controlled proof before producer",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "proof is evaluated on day 8, before the first collection that produces it runs (day 10): spending after day 8 would be released on a result nobody has seen"
+          ]
+        },
+        {
+          "n": "fractional proof cutoff",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the proof day must be a whole non-negative day inside the goal window"
+          ]
+        },
+        {
+          "n": "explicit current complete-plan check qualifies",
+          "status": "ACCEPTED",
+          "acceptedIds": null,
+          "gaps": []
+        },
+        {
+          "n": "stale persisted content cannot inherit matching old check/forecast digest",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the persisted revision is truncated or its exact content digest no longer matches the check binding"
+          ]
+        }
+      ]
+    }
+  },
+  "checks": {
+    "patch_apply_reverse_byte_compare": "passed",
+    "typescript_syntax_transpile": "passed",
+    "native_vitest": "provided not run",
+    "full_native_typecheck_db_integration": "not run",
+    "independent_review": "not performed"
+  },
+  "limitations": "Real artifact statuses projected into controlled qualification inputs (not original private revision receipts). Exact native goal-attainment producer tested with controlled readTarget/judgeAcceptance stubs. No historical live target-met misapproval asserted. No production changes, effects, paid compute, or real completed orders. Goal 2 NOT_PROVEN; native protected integration, real scoped completed evidence and genuine qualified GB2 and independent whole-plan review remain."
+}

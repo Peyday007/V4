@@ -1,0 +1,133 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -1890,11 +1890,20 @@
+       for (const one of problems) byBasis.set(problemBasis(one), [...(byBasis.get(problemBasis(one)) ?? []), one.code]);
+       for (const [basis, codes] of byBasis) block(basis, `its check found ${check.problems.length} problem(s)${byBasis.size > 1 || basis !== 'MISSING_EVIDENCE' ? ` (${basis}: ${[...new Set(codes)].join(', ')})` : ''}`, basis === 'ADVERSE_EVIDENCE' ? codes.map((c) => `check:${c}`) : []);
+     }
+-    if (input.targetCents !== null && (!check.trace || check.trace.collectedInWindowCents < input.targetCents)) block('OWNER_CONSTRAINT', `its cash collects ${(check.trace?.collectedInWindowCents ?? 0) / 100} in the window, under the ${input.targetCents / 100} target`);
++    if (input.targetCents !== null) {
++      if (!Number.isSafeInteger(input.targetCents) || input.targetCents < 0) block('SOFTWARE_LIMITATION', 'the financial target is not a valid non-negative minor-unit amount');
++      else if (!check.trace || !Number.isSafeInteger(check.trace.collectedInWindowCents))
++        block('MISSING_EVIDENCE', 'the recorded cash trace lacks a valid integer minor-unit collection total');
++      else if (check.trace.collectedInWindowCents < input.targetCents)
++        block('OWNER_CONSTRAINT', `its cash collects ${check.trace.collectedInWindowCents / 100} in the window, under the ${input.targetCents / 100} target`);
++    }
+   }
+   if (r.stance !== 'EXECUTABLE') block('MISSING_EVIDENCE', `it is ${r.stance}: an experiment or a finding, not a plan that meets the goal`);
+   if ((r.validation?.decides ?? []).length > 0) block('MISSING_EVIDENCE', `a test still decides whether it goes on (${r.validation!.decides!.join(', ')})`);
+   const own = new Set(r.strategy.opportunityIds);
++  if (input.targetCents !== null && (!own.size || own.size !== r.strategy.opportunityIds.length ||
++      [...own].some(id => (r.chain ?? []).filter(c => c.opportunityId === id).length !== 1)))
++    block('MISSING_EVIDENCE', 'the financial plan needs each selected opening exactly once, with one explicit chain reading for each');
+   const broken = (r.chain ?? []).filter((c) => own.has(c.opportunityId) && c.missing.length > 0);
+   if (broken.length > 0) block('MISSING_EVIDENCE', `its chain is incomplete: ${broken.map((c) => `${c.opportunityId} lacks ${c.missing.join(', ')}`).join('; ')}`);
+   const cited = new Set((r.steps ?? []).flatMap((s) => s.evidence ?? []));
+@@ -1913,26 +1922,37 @@
+   else if (!financial) block('SOFTWARE_LIMITATION', 'the planner run behind this check recorded no financial acceptance');
+   else if (financial.status !== 'ACCEPTED' || !financial.probability) {
+     block('MISSING_EVIDENCE', `Brain's financial acceptance is ${financial.status}: no defensible probability of reaching the target`);
+-    blockers.push(...forecastGrounds(check.brain.revisionEvaluation));
+   }
+   else {
+     const p = financial.probability;
+-    if (![p.value, p.lowerBound, p.sample].every(Number.isFinite) || p.lowerBound < 0 || p.value > 1 || p.lowerBound > p.value || p.sample < 1) block('SOFTWARE_LIMITATION', 'the probability has invalid bounds or sample size');
++    if (![p.value, p.lowerBound, p.sample].every(Number.isFinite) || p.lowerBound < 0 || p.value > 1 || p.lowerBound > p.value || !Number.isSafeInteger(p.sample) || p.sample < 1) block('SOFTWARE_LIMITATION', 'the probability has invalid bounds or sample size');
+     if (!(QUALIFYING_BASES as readonly string[]).includes(p.basis)) block('MISSING_EVIDENCE', `the probability's basis ${p.basis} is not evidence of reaching the target`);
+     if (p.lowerBound === 0) block('MISSING_EVIDENCE', 'the exact forecast establishes no positive financial lower bound; absence of an owner likelihood does not establish reach');
+     if (required !== null && p.lowerBound < required) block('ADVERSE_EVIDENCE', `the defensible lower bound is ${pct(p.lowerBound)}, under the required ${pct(required)} (a finding about this exact plan, not the goal)`, [financial.revisionForecast?.inputsKey ? `forecast:${financial.revisionForecast.inputsKey}` : `forecast:${p.basis}`]);
+-    if (p.basis !== 'TARGET_MET') {
++    // Goal-level attainment is an actual ledger reading, not a forecast of this
++    // proposed execution schedule. Preserve that reading in the goal; it does
++    // not establish a new executable plan or permission to repeat the sale.
++    if (p.basis === 'TARGET_MET') {
++      block('MISSING_EVIDENCE', 'the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision');
++    } else {
+       const bound = financial.revisionForecast;
+       if (!bound || bound.revisionDigest !== r.digest || bound.contractDigest !== r.contractDigest || bound.scope !== 'WHOLE_PLAN') {
+         block('MISSING_EVIDENCE', 'the financial forecast did not evaluate this exact revision and contract as a whole plan; matching opening IDs alone is insufficient');
+       }
+       const accepted = new Set(financial.acceptedIds ?? []);
+-      const same = accepted.size > 0 && accepted.size === own.size && [...own].every((id) => accepted.has(id));
++      const same = accepted.size > 0 && accepted.size === (financial.acceptedIds ?? []).length && accepted.size === own.size && [...own].every((id) => accepted.has(id));
+       if (!same) block('MISSING_EVIDENCE', `Brain accepted a different plan (${[...accepted].join(', ') || 'none'}), not this revision's openings (${[...own].join(', ') || 'none'})`);
+     }
+   }
+   // What the whole-plan evaluation could not represent or evidence is named, whatever its status (never silently dropped).
+-  if (input.targetCents !== null) for (const gap of forecastGrounds(financial)) blockers.push({ ...gap, detail: `the whole-plan forecast could not evaluate it: ${gap.detail}` });
++  if (input.targetCents !== null) {
++    // Both records are written by the native check. A legacy or inconsistent
++    // accepted summary must never erase a still-present detailed forecast gap.
++    const summaries = forecastGrounds(financial);
++    const seen = new Set(summaries.map(g => g.detail));
++    for (const g of forecastGrounds(check?.brain?.revisionEvaluation)) if (!seen.has(g.detail)) { summaries.push(g); seen.add(g.detail); }
++    for (const gap of summaries) blockers.push({ ...gap, detail: `the whole-plan forecast could not evaluate it: ${gap.detail}` });
++  }
+   return { qualifies: blockers.length === 0, required, probability: financial?.probability ?? null, reasons: blockers.map((b) => b.detail), blockers, outcome: blockerOutcome(blockers), commercialFailure: claimsCommercialFailure(blockers) };
+ }
+ 
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -4235,7 +4235,10 @@
+   if (target.achieved) {
+     // The ledger already holds the target: that is TARGET_MET, read from money received, not a forecast.
+     const met = judgeAcceptance({ achieved: true, chosen: null, portfolio: null, measuredChance: null, considered: [], objective });
+-    return { financial: { status: met.status, required: met.required, probability: met.probability ? { value: met.probability.value, lowerBound: met.probability.lowerBound, basis: met.probability.basis, sample: met.probability.sample } : null, acceptedIds: [], revisionForecast: null, gaps: [], applied: ['the ledger holds the target'] }, acceptance: met, portfolio: null };
++    // Keep the actual goal attainment in acceptance; a new revision has not
++    // been forecast and must not inherit the goal-level financial acceptance.
++    const gap = 'the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision';
++    return { financial: { status: 'CANDIDATE_ONLY', required: met.required, probability: null, acceptedIds: null, revisionForecast: null, gaps: [gap], grounds: [grounded('MISSING_EVIDENCE', gap)], applied: ['the ledger holds the target'] }, acceptance: met, portfolio: null };
+   }
+   const { forecastExecutionRevision } = await import('../planning/revisionForecast.ts');
+   const execution = await forecastExecutionRevision({ revision: input.revision, digest: input.revision.digest, contract: input.contract, required: bar });
+--- /dev/null
++++ b/tests/revisionFinalQualification.test.ts
+@@ -0,0 +1,49 @@
++import { describe, expect, it } from 'vitest';
++import { financialQualification, revisionDigest, type FinancialAcceptance, type PlanRevisionInput } from '../server/domain/sessionPlanning.ts';
++import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { fixture } from './fixtures/revisionForecast.ts';
++
++function verifiedDraft(changeRevision?: (r: PlanRevisionInput) => void) {
++  const f = fixture();
++  changeRevision?.(f.r);
++  const digest = revisionDigest(f.r);
++  const result = evaluateRevision({ revision: f.r, digest, contract: f.contract, model: f.model, required: null, worlds: 500 });
++  expect(result.financial.status).toBe('ACCEPTED');
++  return { revision: { ...f.r, digest }, check: { digest, problems: [], trace: { collectedInWindowCents: 1_000_000 }, brain: { completed: true, error: null, financial: result.financial, revisionEvaluation: { gaps: [] as string[] } } }, targetCents: 1_000_000, required: null };
++}
++
++describe('exact financial qualification does not borrow a goal result or discard defects', () => {
++  it('keeps a controlled genuinely exact forecast and owner threshold', () => {
++    const x = verifiedDraft();
++    expect(financialQualification(x).qualifies).toBe(true);
++    expect(financialQualification({ ...x, required: 0.8 }).qualifies).toBe(true);
++  });
++  it('does not treat the goal-level ledger result as a new financial plan even if the old result is labelled ACCEPTED', () => {
++    const x = verifiedDraft();
++    const goalLevel: FinancialAcceptance = { status: 'ACCEPTED', required: null, probability: { value: 1, lowerBound: 1, basis: 'TARGET_MET', sample: 1 }, acceptedIds: [], revisionForecast: null };
++    expect(financialQualification({ ...x, check: { ...x.check, brain: { ...x.check.brain, financial: goalLevel } } }).qualifies).toBe(false);
++  });
++  it.each([NaN, Infinity, 1_000_000.5])('does not accept invalid minor-unit cash total %s', (collectedInWindowCents) => {
++    const x = verifiedDraft();
++    expect(financialQualification({ ...x, check: { ...x.check, trace: { collectedInWindowCents } } }).qualifies).toBe(false);
++  });
++  it('requires a valid numeric target and one explicit chain row per selected opportunity', () => {
++    const x = verifiedDraft(r => { r.chain = []; });
++    expect(financialQualification(x).qualifies).toBe(false);
++    expect(financialQualification({ ...verifiedDraft(), targetCents: NaN }).qualifies).toBe(false);
++    const y = verifiedDraft(r => { r.chain = [...(r.chain ?? []), { opportunityId: 'o', missing: [] }]; });
++    expect(financialQualification(y).qualifies).toBe(false);
++  });
++  it('holds a repeated accepted identity, noninteger sample or detailed unresolved gap even with an accepted summary', () => {
++    const x = verifiedDraft();
++    x.check.brain.financial.acceptedIds = ['o','o'];
++    expect(financialQualification(x).qualifies).toBe(false);
++    const y = verifiedDraft();
++    y.check.brain.financial.probability!.sample = 100.5;
++    expect(financialQualification(y).qualifies).toBe(false);
++    const z = verifiedDraft();
++    z.check.brain.revisionEvaluation.gaps = ['controlled missing delivery scope'];
++    expect(financialQualification(z).reasons.join(' ')).toContain('controlled missing delivery scope');
++    expect(financialQualification(z).qualifies).toBe(false);
++  });
++});
