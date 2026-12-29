@@ -447,7 +447,10 @@ class Sources:
                 if rules is None:
                     rules = urllib.robotparser.RobotFileParser()
                     try:
-                        policy = self.fetch(f'https://{host}/robots.txt').decode('utf-8-sig', 'replace')
+                        # A partial native robots response cannot establish
+                        # permission: a disallow may have been omitted.
+                        policy_kwargs = {'require_complete': True} if self.fetch is web.fetch else {}
+                        policy = self.fetch(f'https://{host}/robots.txt', **policy_kwargs).decode('utf-8-sig', 'replace')
                         # Successful HTTP status alone is not a usable robots
                         # file. Recognize common HTML challenge/error pages.
                         if re.match(r'\s*<(?:!doctype\s+html\b|html\b|head\b|body\b)', policy, re.I):
@@ -485,7 +488,7 @@ class Sources:
                 if not entry[1]:
                     del self._robots_key_locks[host]
 
-    def read(self, item, parse):
+    def read(self, item, parse, *, require_complete=False):
         """The page's text, or a stated reason it could not be read. API answers carry their own text."""
         if item.get('text'):
             return item['text']
@@ -499,6 +502,8 @@ class Sources:
         kwargs = {'timeout': 45, 'source': True}
         if self.fetch is web.fetch:
             kwargs['redirect_allowed'] = self.allowed
+            if require_complete:
+                kwargs['require_complete'] = True
         text = parse(self.fetch(item['url'], **kwargs).decode('utf8', 'replace'))
         if len(text) < 400:
             raise ValueError('the page has no readable text')

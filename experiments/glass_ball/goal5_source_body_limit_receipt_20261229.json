@@ -1,0 +1,41 @@
+{
+  "protocol": "goal5_native_source_body_bounds_v1",
+  "parent": "26314ac2e3009666a7b1a4a7dff014e9895c712c",
+  "prior_checkpoint": "81ff34cacaa331215861f457fe179d4323b60f3d",
+  "issue_claim": 8200582616,
+  "files": {
+    "public_discovery.py": "a0d128026aabc9c343dd9e905f87d286dd154c41",
+    "market_sources.py": "bf8acd82dacc1306365c2f4060d036dd688ca322",
+    "execution_workbench_sources.py": "7bc9777a85682e18a2aa92f773ee11b53ea61c6c",
+    "test_execution_workbench_source_body_limit.py": "2b570d86f3f2a6dc2d1ba876cc66453a36ebd85b"
+  },
+  "patch_sha256": "4ca229661a8dae7551600d9f5add89f52e3da9df5637d6a6fb1f49886f7e35cb",
+  "exact_parent": {
+    "methods": 6,
+    "subtest_failures": 8,
+    "errors": 0
+  },
+  "final": {
+    "new_methods": 6,
+    "focused_pass": 31,
+    "reconstructed_unittest_pass": 352,
+    "independent_focused_pass": 31
+  },
+  "controlled_comparison": {
+    "partial_native_source_cases_accepted_parent": 6,
+    "partial_native_source_cases_rejected_final": 6,
+    "native_partial_policy_cases_page_read_parent": 2,
+    "native_partial_policy_cases_page_read_final": 0,
+    "valid_policy_retry_success": 2,
+    "override_interim_failures": 2,
+    "override_final_cases_pass": 3,
+    "legacy_prefix_and_exact_limit_controls_retained": true,
+    "per_held_source_unresolved_associations": 2,
+    "per_held_source_valid_sibling_pages": 1
+  },
+  "limits": [
+    "Controlled HTTP and parser fixtures, no real network or market evidence. Explicit observed incomplete transport only; absence of a length header cannot authenticate completeness.",
+    "Fresh built-in G5 read strict to original bound; legacy G1 page-prefix default and custom/prepared reader signatures/replay preserved and remain untrusted. Native robots checks exact transport before policy admission.",
+    "No authority, superiority, or real spend."
+  ]
+}

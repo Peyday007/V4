@@ -18,6 +18,8 @@ from execution_workbench import _fields, build
 from research_preflight import parse_page
 from market_sources import Sources,transport_error_text
 
+_NATIVE_SOURCE_READ = Sources.read
+
 CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE", "UNKNOWN"}
 _SINGLE_PENDING_SUMMARY = ("Single-wave unresolved exact reads/reviews; earlier support cannot "
                            "resolve later pending context. Original wave fingerprint: ")
@@ -125,7 +127,15 @@ def _collect_packet(request, packet, *, reader, capture_origin):
     urls = list(dict.fromkeys(u for j in packet["work_items"] for u in j["urls"]))
     def read(url):
         try:
-            body = reader.read({"kind": "web", "url": url}, parse_page)
+            item = {"kind": "web", "url": url}
+            # Native fresh reads can flag transport-level incompleteness.
+            # Historical prepared bodies and caller-supplied adapters retain
+            # their existing untrusted capture contract and signatures.
+            read_body = reader.read
+            native = (isinstance(reader, Sources) and
+                      getattr(read_body, "__func__", None) is _NATIVE_SOURCE_READ)
+            body = (read_body(item, parse_page, require_complete=True)
+                    if native else read_body(item, parse_page))
             if not isinstance(body, str) or not body.strip():
                 raise ValueError("empty source body")
             return {"url": url, "text": body, "text_sha256": _page_digest(body)}, None

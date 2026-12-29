@@ -60,12 +60,25 @@ class Redirect(HTTPRedirectHandler):
             raise
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
-def fetch(url,timeout=12,source=False,*,redirect_allowed=None):
+def fetch(url,timeout=12,source=False,*,redirect_allowed=None,require_complete=False):
     if not public_url(url,resolve=True):raise ValueError('public HTTPS URL required')
     with build_opener(Redirect(redirect_allowed=redirect_allowed)).open(Request(url,headers={'User-Agent':os.environ.get('GB2_USER_AGENT') or CLIENT,'Accept':'text/html,application/rss+xml,application/xml,application/json,text/plain'}),timeout=timeout) as r:
         if not public_url(r.geturl(),resolve=True):raise ValueError('nonpublic final URL')
         limit=(FILING_BYTES if urlsplit(url).hostname=='www.sec.gov' else SOURCE_BYTES) if source else MAX_BYTES
+        # Explicit complete-body readers cannot admit a capped prefix or a
+        # provider-returned HTTP partial representation as exact source text.
+        # Keep legacy source-prefix behavior for existing non-G5 callers.
+        if require_complete and getattr(r,'status',None)==206:
+            raise ValueError('SOURCE_BODY_PARTIAL_HTTP_RESPONSE')
         raw=r.read(limit+1)
+        if require_complete:
+            if len(raw)>limit:
+                raise ValueError('SOURCE_BODY_LIMIT_EXCEEDED')
+            length=getattr(r,'headers',{}).get('Content-Length')
+            if length is not None:
+                declared=str(length).strip()
+                if not re.fullmatch(r'[0-9]{1,20}',declared) or int(declared)!=len(raw):
+                    raise ValueError('SOURCE_BODY_LENGTH_MISMATCH')
     if source:return raw[:limit]
     if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')
     return raw
