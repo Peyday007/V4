@@ -1,0 +1,358 @@
+PASS fee excerpt actual Square literal conditional terms
+FAIL fee excerpt actual Square changed rate Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt actual Square changed fixed Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 330,
++   fixedCents: 0
++ }
+- null
+
+FAIL fee excerpt actual multiple rate source-cb0c6f202b1af125 Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 330,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt actual multiple rate alternative source-cb0c6f202b1af125 Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 600,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt actual multiple rate source-0f3723a7ace2fc6f Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 330,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt actual multiple rate alternative source-0f3723a7ace2fc6f Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 600,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt actual Eventbrite service fee Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 370,
++   fixedCents: 179
++ }
+- null
+
+FAIL fee excerpt actual Eventbrite mixed units Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 179
++ }
+- null
+
+FAIL fee excerpt actual Eventbrite unstated fixed Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 0
++ }
+- null
+
+FAIL fee excerpt actual Gumroad platform fee Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 1000,
++   fixedCents: 50
++ }
+- null
+
+PASS fee excerpt USD decimal
+PASS fee excerpt bps cents
+PASS fee excerpt explicit zero
+PASS fee excerpt explicit zero cents
+PASS fee excerpt GBP
+PASS fee excerpt CAD
+FAIL fee excerpt wrong currency Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt ambiguous dollars Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt currency suffix Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt no currency Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt unsupported fractional unit Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt unknown fixed Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 0
++ }
+- null
+
+FAIL fee excerpt unrelated excerpt Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt rounded rate Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt rounded money Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt negative Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt decimal comma Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 900,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt range Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt minimum Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt additional fee Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt monthly fixed Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt per ticket Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt service charge Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt wrong fixed role Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt negated Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt thousands suffix Expected values to be strictly deep-equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee currency correction invalidates both fingerprints even without opening price Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL fee excerpt correction invalidates both fingerprints Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+PASS loader preserves all explicitly attested execution inputs
+PASS loader rejects persisted valid but altered fee under same accepted claim
+PASS loader rejects old first-record fee against ambiguous claim
+PASS loader rejects structured capacity under unrelated source text
+PASS loader rejects altered success count before actual quant observation
+PASS loader rejects recommendation with current sourced claim before quant observation
+PASS loader rejects duplicate-key stored fee even if last value matches claim
+PASS loader permits canonical key reordering and retains accepted claim
+PASS claim-only contradiction changes review identity and retained fingerprint
+PASS withdrawn source still rejects previously exact record
+PASS loader rejects still accepted contested operational claim and changes both identities
+PASS loader rejects still accepted refuted operational claim and changes both identities
+PASS loader rejects still accepted unverified operational claim and changes both identities
+PASS loader rejects still accepted derived operational claim and changes both identities
+PASS loader rejects still accepted forecast operational claim and changes both identities
+PASS loader rejects still accepted missing derived status operational claim and changes both identities
+PASS loader accepts current exact quotation with supported status
+PASS source expires without any card or claim text change and changes both identities
+PASS loader holds unretrieved and changes both identities
+PASS loader holds missing passage and changes both identities
+PASS loader holds blank passage and changes both identities
+PASS loader holds missing fragment and changes both identities
+PASS loader holds missing geography and changes both identities
+PASS loader holds missing timeframe and changes both identities
+PASS loader holds missing population and changes both identities
+PASS loader holds missing definition and changes both identities
+PASS loader holds missing scope verdict and changes both identities
+PASS loader holds malformed scope verdict and changes both identities
+PASS loader holds fragment absent and changes both identities
+PASS loader holds fragment wrong id and changes both identities
+PASS loader holds fragment wrong project and changes both identities
+PASS loader holds fragment wrong orchestration and changes both identities
+PASS loader holds fragment missing timeframe and changes both identities
+PASS loader holds fragment changed geography and changes both identities
+PASS loader holds fragment changed unit and changes both identities
+PASS loader holds fragment wildcard and changes both identities
+PASS loader holds fragment basis substring only and changes both identities
+PASS loader holds fragment basis mismatched and changes both identities
+PASS loader holds scope mismatch and changes both identities
+PASS loader holds scope NA and changes both identities
+PASS loader holds missing basis and changes both identities
+PASS loader lineage refuses absent original need and invalidates both identities
+PASS loader lineage refuses need different opening and invalidates both identities
+PASS loader lineage refuses need different field and invalidates both identities
+PASS loader lineage refuses need wrong project and invalidates both identities
+PASS loader lineage refuses need withdrawn and invalidates both identities
+PASS loader lineage refuses need unallocated and invalidates both identities
+PASS loader lineage refuses missing candidate round and invalidates both identities
+PASS loader lineage refuses round names different candidate and invalidates both identities
+PASS loader lineage refuses round wrong orchestration and invalidates both identities
+PASS loader lineage refuses matching older mission another project and invalidates both identities
+PASS loader lineage refuses matching older mission another candidate and invalidates both identities
+PASS loader lineage refuses two attempts claim same orchestration and invalidates both identities
+PASS loader lineage refuses latest mission running and invalidates both identities
+PASS loader lineage refuses latest mission failed and invalidates both identities
+PASS loader lineage refuses latest mission other project and invalidates both identities
+PASS loader lineage refuses latest mission other candidate and invalidates both identities
+PASS loader lineage refuses latest mission lacks orchestration and invalidates both identities
+PASS loader lineage refuses candidate also used for another opening and invalidates both identities
+PASS loader lineage refuses candidate also used for a pathway of another field and invalidates both identities
+PASS loader detects copied already admitted record on another card
+PASS loader exact pathway receipt can bind null need
+{"pass":69,"fail":32}

@@ -1,0 +1,152 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -302,6 +302,62 @@
+   return record !== null && record === executionEvidenceValue(field, claimText);
+ }
+ 
++/** A literal, conservative witness for the two numbers used by the payment
++ * fee forecast. Claim JSON, a MATCH verdict and a nonempty quote alone do not
++ * establish either value. One explicit processing-rate/fixed-fee pair in the
++ * card currency is necessary, not sufficient for commercial applicability.
++ * Ambiguous prose is held for a narrower source question, not rejected as a market.
++ */
++export function executionRecordExcerptMatches(field: ExecutionEvidenceField, factValue: string,
++  excerpt: string | null | undefined, currency: string | null | undefined): boolean {
++  if (field !== 'paymentFees') return true; // other record-specific witnesses remain separate work
++  const canonical = canonicalExecutionRecord(field, factValue);
++  if (!canonical || !excerpt || !currency || excerpt.length > 12_000) return false;
++  const units: Record<string, string[]> = {
++    USD: ['$','US$','USD'], CAD: ['C$','CA$','CAD'], AUD: ['A$','AU$','AUD'],
++    NZD: ['NZ$','NZD'], EUR: ['€','EUR'], GBP: ['£','GBP'],
++  };
++  if (!Object.hasOwn(units, currency)) return false;
++  const quote = excerpt.trim();
++  // Count all rate expressions, including malformed/range-adjacent ones;
++  // do not select the cheapest pair out of alternative payment methods.
++  const rates = [...quote.matchAll(/\d+(?:\.\d+)?\s*(?:%|percent\b|basis points?\b|bps?\b)/gi)];
++  if (rates.length !== 1) return false;
++  const rate = '(\\d+(?:\\.\\d+)?)\\s*(%|percent|basis points?|bps?)';
++  const fixed = '(?:(US\\$|CA\\$|AU\\$|NZ\\$|C\\$|A\\$|USD|CAD|AUD|NZD|EUR|GBP|[$€£])\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*(¢|cents?)|(no fixed fee))';
++  const pair = rate + '\\s*(?:\\+|plus)\\s*' + fixed;
++  const role = '(?:payment\\s+)?processing\\s+(?:fee|rate)';
++  const unit = '(?:\\s+per\\s+(?:transaction|order|payment))?';
++  // Explicit role and bounded suffix are required. A nearby ticket/service/
++  // platform fee, a range, or a second charge is not this record.
++  const forms = [
++    new RegExp('(?:^|[.!?]\\s+)\\*?(?:the\\s+)?' + role + '\\s*(?::|(?:is|of)\\s+)?\\s*' + pair + unit + '(?=\\s*(?:[.!?](?:\\s|$)|$))', 'gi'),
++    new RegExp('(?:^|[.!?]\\s+)\\*?(?:the\\s+)?' + pair + '\\s+' + role + unit +
++      '(?:\\s+applies\\s+for\\s+new\\s+[\\w -]+\\s+customers)?(?=\\s*(?:[.!?](?:\\s|$)|$))', 'gi'),
++  ];
++  const matches = forms.flatMap((form) => [...quote.matchAll(form)]);
++  if (matches.length !== 1) return false;
++  const match = matches[0]!;
++  // Don't round a finer-grained rate or currency amount into a plausible number.
++  const scaled = (s: string, places: number): number | null => {
++    const [whole, fraction = ''] = s.split('.');
++    if (!whole || s.length > 24 || /[^0]/.test(fraction.slice(places))) return null;
++    const value = Number(whole + fraction.slice(0, places).padEnd(places, '0'));
++    return Number.isSafeInteger(value) ? value : null;
++  };
++  const [, rateValue, rateUnit, marker, money, centValue, , zero] = match;
++  if (!rateValue || !rateUnit) return false;
++  const basisPoints = scaled(rateValue, /^(%|percent)$/i.test(rateUnit) ? 2 : 0);
++  const fixedCents = zero ? 0 : marker && money && units[currency]!.includes(marker.toUpperCase())
++    ? scaled(money, 2) : centValue && currency === 'USD' ? scaled(centValue, 0) : null;
++  // Other isolated explicit amounts in the same excerpt require interpretation,
++  // even when a complete-looking pair occurs in one sentence.
++  const outside = quote.slice(0, match.index) + ' ' + quote.slice((match.index ?? 0) + match[0].length);
++  if (/[$€£¢]|\b(?:USD|CAD|AUD|NZD|EUR|GBP)\s*\d|\d\s*cents?\b/i.test(outside)) return false;
++  const record = JSON.parse(canonical) as { basisPoints: number; fixedCents: number };
++  return basisPoints !== null && fixedCents !== null && record.basisPoints === basisPoints && record.fixedCents === fixedCents;
++}
++
+ /** Existing component reconstruction, with a lower confidence envelope valid for any dependence. */
+ export function operationalEstimate(knowledge: CashKnowledge, target: InferenceTarget, scope?: ExecutionOutcomeScope) {
+   // Legacy callers with explicitly specified common deadlines retain that scope; never infer from missing horizons.
+@@ -403,8 +459,15 @@
+     orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
+   })));
+   const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
++  const feeQuoteWitnesses = executionFacts.filter((f) => f.field === 'paymentFees').map((f) => {
++    const currency = knowledge.opportunities.get(f.opportunityId)?.currency ?? null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches('paymentFees', f.value,
++      f.claimId ? profileById.get(f.claimId)?.evidence_excerpt : null, currency) };
++  }).sort((a, b) => a.id.localeCompare(b.id));
++  const feeByFact = new Map(feeQuoteWitnesses.map((w) => [w.id, w.matches]));
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+-    f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null)
++    f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null) &&
++    (f.field !== 'paymentFees' || feeByFact.get(f.id) === true)
+   ));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+@@ -463,7 +526,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), feeQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -512,6 +575,12 @@
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
+   })));
++  const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
++  const feeQuoteWitnesses = executionFacts.filter((f) => f.field === 'paymentFees').map((f) => {
++    const currency = currencyByOpening.get(f.opportunityId) ?? null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches('paymentFees', f.value,
++      f.claimId ? claimById.get(f.claimId)?.evidence_excerpt : null, currency) };
++  });
+   const now = Date.now();
+   // Do not include the raw clock: that would make every persisted check stale on the next
+   // read. Bind the exact expiry/future-date transition and thereafter the elapsed age day
+@@ -528,7 +597,7 @@
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, feeQuoteWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -82,7 +82,7 @@
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -603,6 +603,11 @@
+     if (!current || current.id !== input.claim.id || current.sourceUrl !== input.claim.sourceUrl ||
+         current.orchestrationId !== input.claim.orchestrationId || !executionClaimEligible(current, now) ||
+         !boundExecutionRecord(input.field, value, current.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    if (input.field === 'paymentFees') {
++      const opening = await getOpportunity(input.opportunity.id);
++      if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency ||
++          !executionRecordExcerptMatches(input.field, value, current.evidenceExcerpt, opening.currency)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    }
+     // The accepted verdict was about a specific declared research fragment.
+     // A detached/cross-project/changed fragment cannot authorize the card.
+     const fragment = current.fragmentId ? await getFragment(current.fragmentId) : null;
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -135,10 +135,11 @@
+     const fact = opportunity?.projectId === need.projectId ? await cardFact(need.opportunityId, executionField) : null;
+     const claim = fact?.kind === 'EVIDENCE' && fact.projectId === need.projectId && fact.opportunityId === need.opportunityId &&
+       fact.field === executionField && fact.claimId ? await getClaim(fact.claimId) : null;
+-    const { boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionAskWitnesses } = await import('../planning/revisionModel.ts');
++    const { boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses } = await import('../planning/revisionModel.ts');
+     const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
+     const structurallyBound = Boolean(fact && claim && claim.id === fact.claimId && executionClaimEligible(claim) &&
+-      executionFragmentAttested(claim, fragment, need.projectId) && boundExecutionRecord(executionField, fact.value, claim.claim));
++      executionFragmentAttested(claim, fragment, need.projectId) && boundExecutionRecord(executionField, fact.value, claim.claim) &&
++      executionRecordExcerptMatches(executionField, fact.value, claim.evidenceExcerpt, opportunity?.currency));
+     const [witness] = structurallyBound && fact && claim ? await executionAskWitnesses(need.projectId, [{
+       projectId: fact.projectId, opportunityId: fact.opportunityId, field: fact.field, needId: fact.needId,
+       orchestrationId: claim.orchestrationId,

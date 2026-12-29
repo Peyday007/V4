@@ -1,0 +1,907 @@
+PASS fee excerpt actual Square literal conditional terms
+FAIL fee excerpt actual Square changed rate Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual Square changed fixed Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual multiple rate source-cb0c6f202b1af125 Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual multiple rate alternative source-cb0c6f202b1af125 Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual multiple rate source-0f3723a7ace2fc6f Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual multiple rate alternative source-0f3723a7ace2fc6f Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual Eventbrite service fee Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual Eventbrite mixed units Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual Eventbrite unstated fixed Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt actual Gumroad platform fee Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS fee excerpt USD decimal
+PASS fee excerpt bps cents
+PASS fee excerpt explicit zero
+PASS fee excerpt explicit zero cents
+PASS fee excerpt GBP
+PASS fee excerpt CAD
+FAIL fee excerpt wrong currency Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt ambiguous dollars Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt currency suffix Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt no currency Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt unsupported fractional unit Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt unknown fixed Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt unrelated excerpt Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt rounded rate Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt rounded money Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt negative Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt decimal comma Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt range Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt minimum Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt additional fee Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt monthly fixed Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt per ticket Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt service charge Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt wrong fixed role Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt negated Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee excerpt thousands suffix Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL fee currency changes before writer transaction Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS deliveryCapacity aged exact scope refresh and idempotent same claim
+PASS deliveryCapacity expired refresh after boundary
+PASS deliveryCapacity invalidated refresh after boundary
+PASS deliveryCapacity holds current opposing
+PASS deliveryCapacity holds current identical different claim
+PASS deliveryCapacity holds current disputed
+PASS deliveryCapacity holds stale disputed
+PASS deliveryCapacity holds old rejected
+PASS deliveryCapacity holds old unverified
+PASS deliveryCapacity holds old absent
+PASS deliveryCapacity holds old malformed date
+PASS deliveryCapacity holds old unbound
+PASS deliveryCapacity holds old missing geography
+PASS deliveryCapacity holds different source
+PASS deliveryCapacity holds different population
+PASS deliveryCapacity holds different unit definition
+PASS deliveryCapacity holds different geography
+PASS deliveryCapacity holds different offer route
+PASS deliveryCapacity holds different method
+PASS deliveryCapacity holds different publisher
+PASS deliveryCapacity holds new before expiry
+PASS deliveryCapacity holds new at invalidation
+PASS deliveryCapacity holds old future invalidation
+PASS deliveryCapacity holds old malformed expiry
+PASS deliveryCapacity holds person
+PASS deliveryCapacity holds wrong project
+PASS deliveryCapacity current claim race missing
+PASS deliveryCapacity current claim race withdrawn
+PASS deliveryCapacity current claim race changed record
+PASS deliveryCapacity current claim race changed source
+PASS deliveryCapacity current claim race disputed
+PASS deliveryCapacity current claim race expired
+PASS deliveryCapacity refuses initial witness unretrieved
+PASS deliveryCapacity refuses fresh DB witness unretrieved
+PASS deliveryCapacity refuses initial witness missing passage
+PASS deliveryCapacity refuses fresh DB witness missing passage
+PASS deliveryCapacity refuses initial witness whitespace passage
+PASS deliveryCapacity refuses fresh DB witness whitespace passage
+PASS deliveryCapacity refuses initial witness no fragment
+PASS deliveryCapacity refuses fresh DB witness no fragment
+PASS deliveryCapacity refuses initial witness missing geography
+PASS deliveryCapacity refuses fresh DB witness missing geography
+PASS deliveryCapacity refuses initial witness missing timeframe
+PASS deliveryCapacity refuses fresh DB witness missing timeframe
+PASS deliveryCapacity refuses initial witness missing population
+PASS deliveryCapacity refuses fresh DB witness missing population
+PASS deliveryCapacity refuses initial witness missing definition
+PASS deliveryCapacity refuses fresh DB witness missing definition
+PASS deliveryCapacity refuses initial witness missing verdict
+PASS deliveryCapacity refuses fresh DB witness missing verdict
+PASS deliveryCapacity refuses initial witness not applicable verdict
+PASS deliveryCapacity refuses fresh DB witness not applicable verdict
+PASS deliveryCapacity refuses initial witness mismatch verdict
+PASS deliveryCapacity refuses fresh DB witness mismatch verdict
+PASS deliveryCapacity refuses initial witness missing basis
+PASS deliveryCapacity refuses fresh DB witness missing basis
+PASS deliveryCapacity refuses initial witness missing basis dimension
+PASS deliveryCapacity refuses fresh DB witness missing basis dimension
+PASS deliveryCapacity holds fragment absent
+PASS deliveryCapacity holds fragment wrong id
+PASS deliveryCapacity holds fragment wrong orchestration
+PASS deliveryCapacity holds fragment wrong project
+PASS deliveryCapacity holds fragment undeclared geography
+PASS deliveryCapacity holds fragment undeclared timeframe
+PASS deliveryCapacity holds fragment undeclared population
+PASS deliveryCapacity holds fragment undeclared definition
+PASS deliveryCapacity holds fragment changed geography
+PASS deliveryCapacity holds fragment changed timeframe
+PASS deliveryCapacity holds fragment changed buyer
+PASS deliveryCapacity holds fragment changed unit
+PASS deliveryCapacity holds fragment wildcard geography
+PASS deliveryCapacity scope substring inside other word not a basis
+PASS deliveryCapacity basis for different fragment cannot write
+PASS deliveryCapacity refuses original question absent original need
+PASS deliveryCapacity refuses original question need different opening
+PASS deliveryCapacity refuses original question need different field
+PASS deliveryCapacity refuses original question need wrong project
+PASS deliveryCapacity refuses original question need withdrawn
+PASS deliveryCapacity refuses original question need unallocated
+PASS deliveryCapacity refuses original question missing candidate round
+PASS deliveryCapacity refuses original question round names different candidate
+PASS deliveryCapacity refuses original question round wrong orchestration
+PASS deliveryCapacity refuses original question matching older mission another project
+PASS deliveryCapacity refuses original question matching older mission another candidate
+PASS deliveryCapacity refuses original question two attempts claim same orchestration
+PASS deliveryCapacity refuses original question latest mission running
+PASS deliveryCapacity refuses original question latest mission failed
+PASS deliveryCapacity refuses original question latest mission other project
+PASS deliveryCapacity refuses original question latest mission other candidate
+PASS deliveryCapacity refuses original question latest mission lacks orchestration
+PASS deliveryCapacity refuses original question candidate also used for another opening
+PASS deliveryCapacity refuses original question candidate also used for a pathway of another field
+PASS deliveryCapacity earlier accepted attempt stays usable after correct DONE redo
+PASS deliveryCapacity refuses pathway no bucket receipt
+PASS deliveryCapacity refuses pathway not brain ask
+PASS deliveryCapacity refuses pathway ambiguous pathway origins
+PASS deliveryCapacity unrelated pathway must not write
+PASS deliveryCapacity new first write exact current claim and one answer event
+PASS deliveryCapacity recommendation yields to current evidence
+PASS paymentFees aged exact scope refresh and idempotent same claim
+PASS paymentFees expired refresh after boundary
+PASS paymentFees invalidated refresh after boundary
+PASS paymentFees holds current opposing
+PASS paymentFees holds current identical different claim
+PASS paymentFees holds current disputed
+PASS paymentFees holds stale disputed
+PASS paymentFees holds old rejected
+PASS paymentFees holds old unverified
+PASS paymentFees holds old absent
+PASS paymentFees holds old malformed date
+PASS paymentFees holds old unbound
+PASS paymentFees holds old missing geography
+PASS paymentFees holds different source
+PASS paymentFees holds different population
+PASS paymentFees holds different unit definition
+PASS paymentFees holds different geography
+PASS paymentFees holds different offer route
+PASS paymentFees holds different method
+PASS paymentFees holds different publisher
+PASS paymentFees holds new before expiry
+PASS paymentFees holds new at invalidation
+PASS paymentFees holds old future invalidation
+PASS paymentFees holds old malformed expiry
+PASS paymentFees holds person
+PASS paymentFees holds wrong project
+PASS paymentFees current claim race missing
+PASS paymentFees current claim race withdrawn
+PASS paymentFees current claim race changed record
+PASS paymentFees current claim race changed source
+PASS paymentFees current claim race disputed
+PASS paymentFees current claim race expired
+PASS paymentFees refuses initial witness unretrieved
+PASS paymentFees refuses fresh DB witness unretrieved
+PASS paymentFees refuses initial witness missing passage
+PASS paymentFees refuses fresh DB witness missing passage
+PASS paymentFees refuses initial witness whitespace passage
+PASS paymentFees refuses fresh DB witness whitespace passage
+PASS paymentFees refuses initial witness no fragment
+PASS paymentFees refuses fresh DB witness no fragment
+PASS paymentFees refuses initial witness missing geography
+PASS paymentFees refuses fresh DB witness missing geography
+PASS paymentFees refuses initial witness missing timeframe
+PASS paymentFees refuses fresh DB witness missing timeframe
+PASS paymentFees refuses initial witness missing population
+PASS paymentFees refuses fresh DB witness missing population
+PASS paymentFees refuses initial witness missing definition
+PASS paymentFees refuses fresh DB witness missing definition
+PASS paymentFees refuses initial witness missing verdict
+PASS paymentFees refuses fresh DB witness missing verdict
+PASS paymentFees refuses initial witness not applicable verdict
+PASS paymentFees refuses fresh DB witness not applicable verdict
+PASS paymentFees refuses initial witness mismatch verdict
+PASS paymentFees refuses fresh DB witness mismatch verdict
+PASS paymentFees refuses initial witness missing basis
+PASS paymentFees refuses fresh DB witness missing basis
+PASS paymentFees refuses initial witness missing basis dimension
+PASS paymentFees refuses fresh DB witness missing basis dimension
+PASS paymentFees holds fragment absent
+PASS paymentFees holds fragment wrong id
+PASS paymentFees holds fragment wrong orchestration
+PASS paymentFees holds fragment wrong project
+PASS paymentFees holds fragment undeclared geography
+PASS paymentFees holds fragment undeclared timeframe
+PASS paymentFees holds fragment undeclared population
+PASS paymentFees holds fragment undeclared definition
+PASS paymentFees holds fragment changed geography
+PASS paymentFees holds fragment changed timeframe
+PASS paymentFees holds fragment changed buyer
+PASS paymentFees holds fragment changed unit
+PASS paymentFees holds fragment wildcard geography
+PASS paymentFees scope substring inside other word not a basis
+PASS paymentFees basis for different fragment cannot write
+PASS paymentFees refuses original question absent original need
+PASS paymentFees refuses original question need different opening
+PASS paymentFees refuses original question need different field
+PASS paymentFees refuses original question need wrong project
+PASS paymentFees refuses original question need withdrawn
+PASS paymentFees refuses original question need unallocated
+PASS paymentFees refuses original question missing candidate round
+PASS paymentFees refuses original question round names different candidate
+PASS paymentFees refuses original question round wrong orchestration
+PASS paymentFees refuses original question matching older mission another project
+PASS paymentFees refuses original question matching older mission another candidate
+PASS paymentFees refuses original question two attempts claim same orchestration
+PASS paymentFees refuses original question latest mission running
+PASS paymentFees refuses original question latest mission failed
+PASS paymentFees refuses original question latest mission other project
+PASS paymentFees refuses original question latest mission other candidate
+PASS paymentFees refuses original question latest mission lacks orchestration
+PASS paymentFees refuses original question candidate also used for another opening
+PASS paymentFees refuses original question candidate also used for a pathway of another field
+PASS paymentFees earlier accepted attempt stays usable after correct DONE redo
+PASS paymentFees refuses pathway no bucket receipt
+PASS paymentFees refuses pathway not brain ask
+PASS paymentFees refuses pathway ambiguous pathway origins
+PASS paymentFees unrelated pathway must not write
+PASS paymentFees new first write exact current claim and one answer event
+PASS paymentFees recommendation yields to current evidence
+PASS executionFixedCosts aged exact scope refresh and idempotent same claim
+PASS executionFixedCosts expired refresh after boundary
+PASS executionFixedCosts invalidated refresh after boundary
+PASS executionFixedCosts holds current opposing
+PASS executionFixedCosts holds current identical different claim
+PASS executionFixedCosts holds current disputed
+PASS executionFixedCosts holds stale disputed
+PASS executionFixedCosts holds old rejected
+PASS executionFixedCosts holds old unverified
+PASS executionFixedCosts holds old absent
+PASS executionFixedCosts holds old malformed date
+PASS executionFixedCosts holds old unbound
+PASS executionFixedCosts holds old missing geography
+PASS executionFixedCosts holds different source
+PASS executionFixedCosts holds different population
+PASS executionFixedCosts holds different unit definition
+PASS executionFixedCosts holds different geography
+PASS executionFixedCosts holds different offer route
+PASS executionFixedCosts holds different method
+PASS executionFixedCosts holds different publisher
+PASS executionFixedCosts holds new before expiry
+PASS executionFixedCosts holds new at invalidation
+PASS executionFixedCosts holds old future invalidation
+PASS executionFixedCosts holds old malformed expiry
+PASS executionFixedCosts holds person
+PASS executionFixedCosts holds wrong project
+PASS executionFixedCosts current claim race missing
+PASS executionFixedCosts current claim race withdrawn
+PASS executionFixedCosts current claim race changed record
+PASS executionFixedCosts current claim race changed source
+PASS executionFixedCosts current claim race disputed
+PASS executionFixedCosts current claim race expired
+PASS executionFixedCosts refuses initial witness unretrieved
+PASS executionFixedCosts refuses fresh DB witness unretrieved
+PASS executionFixedCosts refuses initial witness missing passage
+PASS executionFixedCosts refuses fresh DB witness missing passage
+PASS executionFixedCosts refuses initial witness whitespace passage
+PASS executionFixedCosts refuses fresh DB witness whitespace passage
+PASS executionFixedCosts refuses initial witness no fragment
+PASS executionFixedCosts refuses fresh DB witness no fragment
+PASS executionFixedCosts refuses initial witness missing geography
+PASS executionFixedCosts refuses fresh DB witness missing geography
+PASS executionFixedCosts refuses initial witness missing timeframe
+PASS executionFixedCosts refuses fresh DB witness missing timeframe
+PASS executionFixedCosts refuses initial witness missing population
+PASS executionFixedCosts refuses fresh DB witness missing population
+PASS executionFixedCosts refuses initial witness missing definition
+PASS executionFixedCosts refuses fresh DB witness missing definition
+PASS executionFixedCosts refuses initial witness missing verdict
+PASS executionFixedCosts refuses fresh DB witness missing verdict
+PASS executionFixedCosts refuses initial witness not applicable verdict
+PASS executionFixedCosts refuses fresh DB witness not applicable verdict
+PASS executionFixedCosts refuses initial witness mismatch verdict
+PASS executionFixedCosts refuses fresh DB witness mismatch verdict
+PASS executionFixedCosts refuses initial witness missing basis
+PASS executionFixedCosts refuses fresh DB witness missing basis
+PASS executionFixedCosts refuses initial witness missing basis dimension
+PASS executionFixedCosts refuses fresh DB witness missing basis dimension
+PASS executionFixedCosts holds fragment absent
+PASS executionFixedCosts holds fragment wrong id
+PASS executionFixedCosts holds fragment wrong orchestration
+PASS executionFixedCosts holds fragment wrong project
+PASS executionFixedCosts holds fragment undeclared geography
+PASS executionFixedCosts holds fragment undeclared timeframe
+PASS executionFixedCosts holds fragment undeclared population
+PASS executionFixedCosts holds fragment undeclared definition
+PASS executionFixedCosts holds fragment changed geography
+PASS executionFixedCosts holds fragment changed timeframe
+PASS executionFixedCosts holds fragment changed buyer
+PASS executionFixedCosts holds fragment changed unit
+PASS executionFixedCosts holds fragment wildcard geography
+PASS executionFixedCosts scope substring inside other word not a basis
+PASS executionFixedCosts basis for different fragment cannot write
+PASS executionFixedCosts refuses original question absent original need
+PASS executionFixedCosts refuses original question need different opening
+PASS executionFixedCosts refuses original question need different field
+PASS executionFixedCosts refuses original question need wrong project
+PASS executionFixedCosts refuses original question need withdrawn
+PASS executionFixedCosts refuses original question need unallocated
+PASS executionFixedCosts refuses original question missing candidate round
+PASS executionFixedCosts refuses original question round names different candidate
+PASS executionFixedCosts refuses original question round wrong orchestration
+PASS executionFixedCosts refuses original question matching older mission another project
+PASS executionFixedCosts refuses original question matching older mission another candidate
+PASS executionFixedCosts refuses original question two attempts claim same orchestration
+PASS executionFixedCosts refuses original question latest mission running
+PASS executionFixedCosts refuses original question latest mission failed
+PASS executionFixedCosts refuses original question latest mission other project
+PASS executionFixedCosts refuses original question latest mission other candidate
+PASS executionFixedCosts refuses original question latest mission lacks orchestration
+PASS executionFixedCosts refuses original question candidate also used for another opening
+PASS executionFixedCosts refuses original question candidate also used for a pathway of another field
+PASS executionFixedCosts earlier accepted attempt stays usable after correct DONE redo
+PASS executionFixedCosts refuses pathway no bucket receipt
+PASS executionFixedCosts refuses pathway not brain ask
+PASS executionFixedCosts refuses pathway ambiguous pathway origins
+PASS executionFixedCosts unrelated pathway must not write
+PASS executionFixedCosts new first write exact current claim and one answer event
+PASS executionFixedCosts recommendation yields to current evidence
+PASS executionSuccess aged exact scope refresh and idempotent same claim
+PASS executionSuccess expired refresh after boundary
+PASS executionSuccess invalidated refresh after boundary
+PASS executionSuccess holds current opposing
+PASS executionSuccess holds current identical different claim
+PASS executionSuccess holds current disputed
+PASS executionSuccess holds stale disputed
+PASS executionSuccess holds old rejected
+PASS executionSuccess holds old unverified
+PASS executionSuccess holds old absent
+PASS executionSuccess holds old malformed date
+PASS executionSuccess holds old unbound
+PASS executionSuccess holds old missing geography
+PASS executionSuccess holds different source
+PASS executionSuccess holds different population
+PASS executionSuccess holds different unit definition
+PASS executionSuccess holds different geography
+PASS executionSuccess holds different offer route
+PASS executionSuccess holds different method
+PASS executionSuccess holds different publisher
+PASS executionSuccess holds new before expiry
+PASS executionSuccess holds new at invalidation
+PASS executionSuccess holds old future invalidation
+PASS executionSuccess holds old malformed expiry
+PASS executionSuccess holds person
+PASS executionSuccess holds wrong project
+PASS executionSuccess current claim race missing
+PASS executionSuccess current claim race withdrawn
+PASS executionSuccess current claim race changed record
+PASS executionSuccess current claim race changed source
+PASS executionSuccess current claim race disputed
+PASS executionSuccess current claim race expired
+PASS executionSuccess refuses initial witness unretrieved
+PASS executionSuccess refuses fresh DB witness unretrieved
+PASS executionSuccess refuses initial witness missing passage
+PASS executionSuccess refuses fresh DB witness missing passage
+PASS executionSuccess refuses initial witness whitespace passage
+PASS executionSuccess refuses fresh DB witness whitespace passage
+PASS executionSuccess refuses initial witness no fragment
+PASS executionSuccess refuses fresh DB witness no fragment
+PASS executionSuccess refuses initial witness missing geography
+PASS executionSuccess refuses fresh DB witness missing geography
+PASS executionSuccess refuses initial witness missing timeframe
+PASS executionSuccess refuses fresh DB witness missing timeframe
+PASS executionSuccess refuses initial witness missing population
+PASS executionSuccess refuses fresh DB witness missing population
+PASS executionSuccess refuses initial witness missing definition
+PASS executionSuccess refuses fresh DB witness missing definition
+PASS executionSuccess refuses initial witness missing verdict
+PASS executionSuccess refuses fresh DB witness missing verdict
+PASS executionSuccess refuses initial witness not applicable verdict
+PASS executionSuccess refuses fresh DB witness not applicable verdict
+PASS executionSuccess refuses initial witness mismatch verdict
+PASS executionSuccess refuses fresh DB witness mismatch verdict
+PASS executionSuccess refuses initial witness missing basis
+PASS executionSuccess refuses fresh DB witness missing basis
+PASS executionSuccess refuses initial witness missing basis dimension
+PASS executionSuccess refuses fresh DB witness missing basis dimension
+PASS executionSuccess holds fragment absent
+PASS executionSuccess holds fragment wrong id
+PASS executionSuccess holds fragment wrong orchestration
+PASS executionSuccess holds fragment wrong project
+PASS executionSuccess holds fragment undeclared geography
+PASS executionSuccess holds fragment undeclared timeframe
+PASS executionSuccess holds fragment undeclared population
+PASS executionSuccess holds fragment undeclared definition
+PASS executionSuccess holds fragment changed geography
+PASS executionSuccess holds fragment changed timeframe
+PASS executionSuccess holds fragment changed buyer
+PASS executionSuccess holds fragment changed unit
+PASS executionSuccess holds fragment wildcard geography
+PASS executionSuccess scope substring inside other word not a basis
+PASS executionSuccess basis for different fragment cannot write
+PASS executionSuccess refuses original question absent original need
+PASS executionSuccess refuses original question need different opening
+PASS executionSuccess refuses original question need different field
+PASS executionSuccess refuses original question need wrong project
+PASS executionSuccess refuses original question need withdrawn
+PASS executionSuccess refuses original question need unallocated
+PASS executionSuccess refuses original question missing candidate round
+PASS executionSuccess refuses original question round names different candidate
+PASS executionSuccess refuses original question round wrong orchestration
+PASS executionSuccess refuses original question matching older mission another project
+PASS executionSuccess refuses original question matching older mission another candidate
+PASS executionSuccess refuses original question two attempts claim same orchestration
+PASS executionSuccess refuses original question latest mission running
+PASS executionSuccess refuses original question latest mission failed
+PASS executionSuccess refuses original question latest mission other project
+PASS executionSuccess refuses original question latest mission other candidate
+PASS executionSuccess refuses original question latest mission lacks orchestration
+PASS executionSuccess refuses original question candidate also used for another opening
+PASS executionSuccess refuses original question candidate also used for a pathway of another field
+PASS executionSuccess earlier accepted attempt stays usable after correct DONE redo
+PASS executionSuccess refuses pathway no bucket receipt
+PASS executionSuccess refuses pathway not brain ask
+PASS executionSuccess refuses pathway ambiguous pathway origins
+PASS executionSuccess unrelated pathway must not write
+PASS executionSuccess new first write exact current claim and one answer event
+PASS executionSuccess recommendation yields to current evidence
+PASS executionDelivery aged exact scope refresh and idempotent same claim
+PASS executionDelivery expired refresh after boundary
+PASS executionDelivery invalidated refresh after boundary
+PASS executionDelivery holds current opposing
+PASS executionDelivery holds current identical different claim
+PASS executionDelivery holds current disputed
+PASS executionDelivery holds stale disputed
+PASS executionDelivery holds old rejected
+PASS executionDelivery holds old unverified
+PASS executionDelivery holds old absent
+PASS executionDelivery holds old malformed date
+PASS executionDelivery holds old unbound
+PASS executionDelivery holds old missing geography
+PASS executionDelivery holds different source
+PASS executionDelivery holds different population
+PASS executionDelivery holds different unit definition
+PASS executionDelivery holds different geography
+PASS executionDelivery holds different offer route
+PASS executionDelivery holds different method
+PASS executionDelivery holds different publisher
+PASS executionDelivery holds new before expiry
+PASS executionDelivery holds new at invalidation
+PASS executionDelivery holds old future invalidation
+PASS executionDelivery holds old malformed expiry
+PASS executionDelivery holds person
+PASS executionDelivery holds wrong project
+PASS executionDelivery current claim race missing
+PASS executionDelivery current claim race withdrawn
+PASS executionDelivery current claim race changed record
+PASS executionDelivery current claim race changed source
+PASS executionDelivery current claim race disputed
+PASS executionDelivery current claim race expired
+PASS executionDelivery refuses initial witness unretrieved
+PASS executionDelivery refuses fresh DB witness unretrieved
+PASS executionDelivery refuses initial witness missing passage
+PASS executionDelivery refuses fresh DB witness missing passage
+PASS executionDelivery refuses initial witness whitespace passage
+PASS executionDelivery refuses fresh DB witness whitespace passage
+PASS executionDelivery refuses initial witness no fragment
+PASS executionDelivery refuses fresh DB witness no fragment
+PASS executionDelivery refuses initial witness missing geography
+PASS executionDelivery refuses fresh DB witness missing geography
+PASS executionDelivery refuses initial witness missing timeframe
+PASS executionDelivery refuses fresh DB witness missing timeframe
+PASS executionDelivery refuses initial witness missing population
+PASS executionDelivery refuses fresh DB witness missing population
+PASS executionDelivery refuses initial witness missing definition
+PASS executionDelivery refuses fresh DB witness missing definition
+PASS executionDelivery refuses initial witness missing verdict
+PASS executionDelivery refuses fresh DB witness missing verdict
+PASS executionDelivery refuses initial witness not applicable verdict
+PASS executionDelivery refuses fresh DB witness not applicable verdict
+PASS executionDelivery refuses initial witness mismatch verdict
+PASS executionDelivery refuses fresh DB witness mismatch verdict
+PASS executionDelivery refuses initial witness missing basis
+PASS executionDelivery refuses fresh DB witness missing basis
+PASS executionDelivery refuses initial witness missing basis dimension
+PASS executionDelivery refuses fresh DB witness missing basis dimension
+PASS executionDelivery holds fragment absent
+PASS executionDelivery holds fragment wrong id
+PASS executionDelivery holds fragment wrong orchestration
+PASS executionDelivery holds fragment wrong project
+PASS executionDelivery holds fragment undeclared geography
+PASS executionDelivery holds fragment undeclared timeframe
+PASS executionDelivery holds fragment undeclared population
+PASS executionDelivery holds fragment undeclared definition
+PASS executionDelivery holds fragment changed geography
+PASS executionDelivery holds fragment changed timeframe
+PASS executionDelivery holds fragment changed buyer
+PASS executionDelivery holds fragment changed unit
+PASS executionDelivery holds fragment wildcard geography
+PASS executionDelivery scope substring inside other word not a basis
+PASS executionDelivery basis for different fragment cannot write
+PASS executionDelivery refuses original question absent original need
+PASS executionDelivery refuses original question need different opening
+PASS executionDelivery refuses original question need different field
+PASS executionDelivery refuses original question need wrong project
+PASS executionDelivery refuses original question need withdrawn
+PASS executionDelivery refuses original question need unallocated
+PASS executionDelivery refuses original question missing candidate round
+PASS executionDelivery refuses original question round names different candidate
+PASS executionDelivery refuses original question round wrong orchestration
+PASS executionDelivery refuses original question matching older mission another project
+PASS executionDelivery refuses original question matching older mission another candidate
+PASS executionDelivery refuses original question two attempts claim same orchestration
+PASS executionDelivery refuses original question latest mission running
+PASS executionDelivery refuses original question latest mission failed
+PASS executionDelivery refuses original question latest mission other project
+PASS executionDelivery refuses original question latest mission other candidate
+PASS executionDelivery refuses original question latest mission lacks orchestration
+PASS executionDelivery refuses original question candidate also used for another opening
+PASS executionDelivery refuses original question candidate also used for a pathway of another field
+PASS executionDelivery earlier accepted attempt stays usable after correct DONE redo
+PASS executionDelivery refuses pathway no bucket receipt
+PASS executionDelivery refuses pathway not brain ask
+PASS executionDelivery refuses pathway ambiguous pathway origins
+PASS executionDelivery unrelated pathway must not write
+PASS executionDelivery new first write exact current claim and one answer event
+PASS executionDelivery recommendation yields to current evidence
+PASS executionPayment aged exact scope refresh and idempotent same claim
+PASS executionPayment expired refresh after boundary
+PASS executionPayment invalidated refresh after boundary
+PASS executionPayment holds current opposing
+PASS executionPayment holds current identical different claim
+PASS executionPayment holds current disputed
+PASS executionPayment holds stale disputed
+PASS executionPayment holds old rejected
+PASS executionPayment holds old unverified
+PASS executionPayment holds old absent
+PASS executionPayment holds old malformed date
+PASS executionPayment holds old unbound
+PASS executionPayment holds old missing geography
+PASS executionPayment holds different source
+PASS executionPayment holds different population
+PASS executionPayment holds different unit definition
+PASS executionPayment holds different geography
+PASS executionPayment holds different offer route
+PASS executionPayment holds different method
+PASS executionPayment holds different publisher
+PASS executionPayment holds new before expiry
+PASS executionPayment holds new at invalidation
+PASS executionPayment holds old future invalidation
+PASS executionPayment holds old malformed expiry
+PASS executionPayment holds person
+PASS executionPayment holds wrong project
+PASS executionPayment current claim race missing
+PASS executionPayment current claim race withdrawn
+PASS executionPayment current claim race changed record
+PASS executionPayment current claim race changed source
+PASS executionPayment current claim race disputed
+PASS executionPayment current claim race expired
+PASS executionPayment refuses initial witness unretrieved
+PASS executionPayment refuses fresh DB witness unretrieved
+PASS executionPayment refuses initial witness missing passage
+PASS executionPayment refuses fresh DB witness missing passage
+PASS executionPayment refuses initial witness whitespace passage
+PASS executionPayment refuses fresh DB witness whitespace passage
+PASS executionPayment refuses initial witness no fragment
+PASS executionPayment refuses fresh DB witness no fragment
+PASS executionPayment refuses initial witness missing geography
+PASS executionPayment refuses fresh DB witness missing geography
+PASS executionPayment refuses initial witness missing timeframe
+PASS executionPayment refuses fresh DB witness missing timeframe
+PASS executionPayment refuses initial witness missing population
+PASS executionPayment refuses fresh DB witness missing population
+PASS executionPayment refuses initial witness missing definition
+PASS executionPayment refuses fresh DB witness missing definition
+PASS executionPayment refuses initial witness missing verdict
+PASS executionPayment refuses fresh DB witness missing verdict
+PASS executionPayment refuses initial witness not applicable verdict
+PASS executionPayment refuses fresh DB witness not applicable verdict
+PASS executionPayment refuses initial witness mismatch verdict
+PASS executionPayment refuses fresh DB witness mismatch verdict
+PASS executionPayment refuses initial witness missing basis
+PASS executionPayment refuses fresh DB witness missing basis
+PASS executionPayment refuses initial witness missing basis dimension
+PASS executionPayment refuses fresh DB witness missing basis dimension
+PASS executionPayment holds fragment absent
+PASS executionPayment holds fragment wrong id
+PASS executionPayment holds fragment wrong orchestration
+PASS executionPayment holds fragment wrong project
+PASS executionPayment holds fragment undeclared geography
+PASS executionPayment holds fragment undeclared timeframe
+PASS executionPayment holds fragment undeclared population
+PASS executionPayment holds fragment undeclared definition
+PASS executionPayment holds fragment changed geography
+PASS executionPayment holds fragment changed timeframe
+PASS executionPayment holds fragment changed buyer
+PASS executionPayment holds fragment changed unit
+PASS executionPayment holds fragment wildcard geography
+PASS executionPayment scope substring inside other word not a basis
+PASS executionPayment basis for different fragment cannot write
+PASS executionPayment refuses original question absent original need
+PASS executionPayment refuses original question need different opening
+PASS executionPayment refuses original question need different field
+PASS executionPayment refuses original question need wrong project
+PASS executionPayment refuses original question need withdrawn
+PASS executionPayment refuses original question need unallocated
+PASS executionPayment refuses original question missing candidate round
+PASS executionPayment refuses original question round names different candidate
+PASS executionPayment refuses original question round wrong orchestration
+PASS executionPayment refuses original question matching older mission another project
+PASS executionPayment refuses original question matching older mission another candidate
+PASS executionPayment refuses original question two attempts claim same orchestration
+PASS executionPayment refuses original question latest mission running
+PASS executionPayment refuses original question latest mission failed
+PASS executionPayment refuses original question latest mission other project
+PASS executionPayment refuses original question latest mission other candidate
+PASS executionPayment refuses original question latest mission lacks orchestration
+PASS executionPayment refuses original question candidate also used for another opening
+PASS executionPayment refuses original question candidate also used for a pathway of another field
+PASS executionPayment earlier accepted attempt stays usable after correct DONE redo
+PASS executionPayment refuses pathway no bucket receipt
+PASS executionPayment refuses pathway not brain ask
+PASS executionPayment refuses pathway ambiguous pathway origins
+PASS executionPayment unrelated pathway must not write
+PASS executionPayment new first write exact current claim and one answer event
+PASS executionPayment recommendation yields to current evidence
+PASS executionRefund aged exact scope refresh and idempotent same claim
+PASS executionRefund expired refresh after boundary
+PASS executionRefund invalidated refresh after boundary
+PASS executionRefund holds current opposing
+PASS executionRefund holds current identical different claim
+PASS executionRefund holds current disputed
+PASS executionRefund holds stale disputed
+PASS executionRefund holds old rejected
+PASS executionRefund holds old unverified
+PASS executionRefund holds old absent
+PASS executionRefund holds old malformed date
+PASS executionRefund holds old unbound
+PASS executionRefund holds old missing geography
+PASS executionRefund holds different source
+PASS executionRefund holds different population
+PASS executionRefund holds different unit definition
+PASS executionRefund holds different geography
+PASS executionRefund holds different offer route
+PASS executionRefund holds different method
+PASS executionRefund holds different publisher
+PASS executionRefund holds new before expiry
+PASS executionRefund holds new at invalidation
+PASS executionRefund holds old future invalidation
+PASS executionRefund holds old malformed expiry
+PASS executionRefund holds person
+PASS executionRefund holds wrong project
+PASS executionRefund current claim race missing
+PASS executionRefund current claim race withdrawn
+PASS executionRefund current claim race changed record
+PASS executionRefund current claim race changed source
+PASS executionRefund current claim race disputed
+PASS executionRefund current claim race expired
+PASS executionRefund refuses initial witness unretrieved
+PASS executionRefund refuses fresh DB witness unretrieved
+PASS executionRefund refuses initial witness missing passage
+PASS executionRefund refuses fresh DB witness missing passage
+PASS executionRefund refuses initial witness whitespace passage
+PASS executionRefund refuses fresh DB witness whitespace passage
+PASS executionRefund refuses initial witness no fragment
+PASS executionRefund refuses fresh DB witness no fragment
+PASS executionRefund refuses initial witness missing geography
+PASS executionRefund refuses fresh DB witness missing geography
+PASS executionRefund refuses initial witness missing timeframe
+PASS executionRefund refuses fresh DB witness missing timeframe
+PASS executionRefund refuses initial witness missing population
+PASS executionRefund refuses fresh DB witness missing population
+PASS executionRefund refuses initial witness missing definition
+PASS executionRefund refuses fresh DB witness missing definition
+PASS executionRefund refuses initial witness missing verdict
+PASS executionRefund refuses fresh DB witness missing verdict
+PASS executionRefund refuses initial witness not applicable verdict
+PASS executionRefund refuses fresh DB witness not applicable verdict
+PASS executionRefund refuses initial witness mismatch verdict
+PASS executionRefund refuses fresh DB witness mismatch verdict
+PASS executionRefund refuses initial witness missing basis
+PASS executionRefund refuses fresh DB witness missing basis
+PASS executionRefund refuses initial witness missing basis dimension
+PASS executionRefund refuses fresh DB witness missing basis dimension
+PASS executionRefund holds fragment absent
+PASS executionRefund holds fragment wrong id
+PASS executionRefund holds fragment wrong orchestration
+PASS executionRefund holds fragment wrong project
+PASS executionRefund holds fragment undeclared geography
+PASS executionRefund holds fragment undeclared timeframe
+PASS executionRefund holds fragment undeclared population
+PASS executionRefund holds fragment undeclared definition
+PASS executionRefund holds fragment changed geography
+PASS executionRefund holds fragment changed timeframe
+PASS executionRefund holds fragment changed buyer
+PASS executionRefund holds fragment changed unit
+PASS executionRefund holds fragment wildcard geography
+PASS executionRefund scope substring inside other word not a basis
+PASS executionRefund basis for different fragment cannot write
+PASS executionRefund refuses original question absent original need
+PASS executionRefund refuses original question need different opening
+PASS executionRefund refuses original question need different field
+PASS executionRefund refuses original question need wrong project
+PASS executionRefund refuses original question need withdrawn
+PASS executionRefund refuses original question need unallocated
+PASS executionRefund refuses original question missing candidate round
+PASS executionRefund refuses original question round names different candidate
+PASS executionRefund refuses original question round wrong orchestration
+PASS executionRefund refuses original question matching older mission another project
+PASS executionRefund refuses original question matching older mission another candidate
+PASS executionRefund refuses original question two attempts claim same orchestration
+PASS executionRefund refuses original question latest mission running
+PASS executionRefund refuses original question latest mission failed
+PASS executionRefund refuses original question latest mission other project
+PASS executionRefund refuses original question latest mission other candidate
+PASS executionRefund refuses original question latest mission lacks orchestration
+PASS executionRefund refuses original question candidate also used for another opening
+PASS executionRefund refuses original question candidate also used for a pathway of another field
+PASS executionRefund earlier accepted attempt stays usable after correct DONE redo
+PASS executionRefund refuses pathway no bucket receipt
+PASS executionRefund refuses pathway not brain ask
+PASS executionRefund refuses pathway ambiguous pathway origins
+PASS executionRefund unrelated pathway must not write
+PASS executionRefund new first write exact current claim and one answer event
+PASS executionRefund recommendation yields to current evidence
+PASS exact row CAS refuses concurrent person
+PASS exact row CAS refuses concurrent new evidence
+PASS exact row CAS refuses concurrent deleted
+PASS exact row CAS refuses concurrent changed need
+PASS exact row CAS refuses concurrent changed value
+PASS first write authority race person
+PASS first write authority race different evidence
+PASS transaction rolls back refresh and both history rows on answer event failure
+PASS transaction rolls back first write on answer event failure
+PASS Postgres branch requests ordered exact prior/current row locks
+PASS finished pathway can refresh old record; old current record still skips
+PASS two pathway candidates with current incompatible records hold before first write
+PASS same-scope duplicate current pathway records are not a conflict or repeated write
+PASS actual assessed need refreshes and settles via research caller
+PASS actual assessed need conflict refuses both and never settles
+PASS legacy evidence repository replay preserves original value and authority
+PASS ordinary money writer unchanged
+PASS D9 actual source text fails current structured refresh on all fields
+PASS native REDO actual source text fails current structured refresh on all fields
+REAL_NEGATIVES {"D9_sha256":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","native_sha256":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","D9_text_rows":458,"native_display_rows":2,"fields":7,"negative_attempts":3220}
+{"pass":719,"fail":31}
