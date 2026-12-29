@@ -1,0 +1,115 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "real_distinct_web_queries": 2585,
+  "real_distinct_source_urls": 1297,
+  "direct_pair": [
+    {
+      "requests": {
+        "sitemap": 41,
+        "robots": 1,
+        "page": 2
+      },
+      "at_init": {
+        "sitemap": 41
+      },
+      "digest": "412bb05d890419e4215cc52ab736a189e05d054a7079b56fc1bf28a94cdde35d",
+      "wall": 0.054285,
+      "index_metrics": null
+    },
+    {
+      "requests": {
+        "robots": 1,
+        "page": 2
+      },
+      "at_init": {},
+      "digest": "412bb05d890419e4215cc52ab736a189e05d054a7079b56fc1bf28a94cdde35d",
+      "wall": 0.000202,
+      "index_metrics": {
+        "catalogue_available": false,
+        "build_attempts": 0,
+        "completed_build_sitemap_requests": 0,
+        "build_wall_seconds": 0.0,
+        "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+      }
+    }
+  ],
+  "ordinary_pairs": [
+    [
+      {
+        "requests": {
+          "sitemap": 41
+        },
+        "at_init": {
+          "sitemap": 41
+        },
+        "result_digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+        "hits": 8795,
+        "hit_queries": 1941,
+        "wall": 0.806591,
+        "index_metrics": null
+      },
+      {
+        "requests": {
+          "sitemap": 41
+        },
+        "at_init": {},
+        "result_digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+        "hits": 8795,
+        "hit_queries": 1941,
+        "wall": 0.645455,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.118951,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    [
+      {
+        "requests": {
+          "sitemap": 41
+        },
+        "at_init": {
+          "sitemap": 41
+        },
+        "result_digest": "8c16633ed425f656c442e7d7f79c34e9214259dc3b332372e6f4b4b30588ba90",
+        "hits": 8795,
+        "hit_queries": 1941,
+        "wall": 0.69259,
+        "index_metrics": null
+      },
+      {
+        "requests": {
+          "sitemap": 41
+        },
+        "at_init": {},
+        "result_digest": "8c16633ed425f656c442e7d7f79c34e9214259dc3b332372e6f4b4b30588ba90",
+        "hits": 8795,
+        "hit_queries": 1941,
+        "wall": 0.872091,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.119544,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ]
+  ]
+}
+{
+  "controls": {
+    "injected_identity": true,
+    "retry_builds": 2,
+    "metrics": {
+      "catalogue_available": true,
+      "build_attempts": 2,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.055177,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  }
+}

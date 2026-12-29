@@ -1,0 +1,72 @@
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -85,6 +85,7 @@
+ 
+     def __init__(self, fetch=web.fetch, sitemaps=SITEMAPS):
+         self.pages, self.errors, seen = [], [], set()
++        sitemaps = tuple(sitemaps)
+ 
+         def read(url):
+             try:
+@@ -102,6 +103,9 @@
+                         continue
+                     seen.add(url)
+                     self.pages.append((url, frozenset(words(path))))
++        # The bounded executor exhausted every configured sitemap request,
++        # including ordinary handled failures. This is transport telemetry only.
++        self.attempted_sitemaps = len(sitemaps)
+         self.count = {}
+         for _, terms in self.pages:
+             for w in terms:
+@@ -282,7 +286,14 @@
+     def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
+         self.reviewed = reviewed
+         self.fetch, self.post = fetch, post
+-        self.index = index if index is not None else Index(fetch)
++        # Native decisive direct/source-search and prepared-cache paths do
++        # not consult the generic price-guide index. Building it eagerly
++        # schedules the entire sitemap catalogue even for two exact URLs.
++        # Keep the same full index when ordinary web work (or an explicit
++        # consumer) needs it, once per session, without blocking other reads.
++        self._index, self._index_lock = index, threading.Lock()
++        self._index_builds, self._index_build_seconds = 0, 0.0
++        self._index_sitemap_requests = 0
+         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+         self.prepared_pages = {}
+         if isinstance(prepared, dict):
+@@ -294,6 +305,35 @@
+                 if isinstance(body,str) and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                     self.prepared_pages[(row.get('kind'),row.get('url'))]=body
+ 
++    @property
++    def index(self):
++        # One construction for concurrent independent ordinary queries.
++        # An injected index retains its exact identity. A construction
++        # exception is never cached as a successful empty catalogue.
++        # Fast path: the fully built reference is published once; do not
++        # serialize all subsequent independent queries behind its build lock.
++        if self._index is not None:
++            return self._index
++        with self._index_lock:
++            if self._index is None:
++                self._index_builds += 1
++                started = time.monotonic()
++                try:
++                    built = Index(self.fetch)
++                    self._index_sitemap_requests += built.attempted_sitemaps
++                    self._index = built
++                finally:
++                    self._index_build_seconds += time.monotonic()-started
++            return self._index
++
++    def index_snapshot_metrics(self):
++        with self._index_lock:
++            return {'catalogue_available':self._index is not None,
++                    'build_attempts':self._index_builds,
++                    'completed_build_sitemap_requests':self._index_sitemap_requests,
++                    'build_wall_seconds':round(self._index_build_seconds,6),
++                    'authority':'SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS'}
++
+     def prepared_page(self,item):
+         return self.prepared_pages.get((item.get('kind'),item.get('url')))
+ 
