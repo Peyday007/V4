@@ -1,0 +1,74 @@
+{
+  "authority": "observed native timing lower-bound only; not complete lease history, inference, market evidence or rental authorization",
+  "closed_lease_occupancy_union_ms": 8032822,
+  "expiry_to_ended_subset_ms": 2498867,
+  "first_observed_producer_to_packet_complete_ms": 46071341,
+  "model_inference_ms": null,
+  "observations": [
+    {
+      "attempt": "1",
+      "hash": "ff7e3f5f9ff35dffdfa204282aa8ea07997c09154cd3d6ff5494c299976cc16c",
+      "revision": "bb7708738e9efcd3f6709b49219ce9775d547813",
+      "run": "52469326292",
+      "sample": 1798527777256
+    },
+    {
+      "attempt": "1",
+      "hash": "f0f06b01b0eea8a4984266b30883a2f746e1c7d582880b330d710615d2bfbd8b",
+      "revision": "3da48ca8e7284d69939b25aa0f1bc2a155663dd7",
+      "run": "52476381108",
+      "sample": 1798530739665
+    },
+    {
+      "attempt": "1",
+      "hash": "62b1b5a2e55f4f2b8de73b33951550d8ec7ac6dc46d745e1cd41fff99ceee1b6",
+      "revision": "481e3e6197069105024ce41f5daedb232f9c3c71",
+      "run": "52493626411",
+      "sample": 1798537395614
+    },
+    {
+      "attempt": "1",
+      "hash": "e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8",
+      "revision": "56b95c53e2ce08a266beea23020175855351e2ff",
+      "run": "52505075278",
+      "sample": 1798541629826
+    }
+  ],
+  "observed_closed_producer_generations": 7,
+  "observed_closed_verifier_generations": 1,
+  "observed_combined_union_ms": 11458150,
+  "observed_producer_generation_outcomes": {
+    "EXPIRED": 3,
+    "FAILED": 2,
+    "RELEASED": 1,
+    "SUCCEEDED": 1
+  },
+  "observed_ready_to_claim_union_ms": 3425328,
+  "overlap_ms": 0,
+  "packet": "orc_9892ee1348ee401f8c0f",
+  "packet_complete_to_observation_ms": 3078160,
+  "paid_cost": null,
+  "producer_item_states": {
+    "FAILED": 5,
+    "SUCCEEDED": 1
+  },
+  "producer_items": 6,
+  "producer_span_basis": "first_item_to_last_observed_producer_end",
+  "producer_span_ms": 43320615,
+  "qualified_candidate_count": null,
+  "recovered_prior_closed_generations": 1,
+  "recovered_prior_occupancy_ms": 749093,
+  "status": "COMPLETE_WITH_GAPS",
+  "terminal_tail": {
+    "gap_to_complete_ms": 245842,
+    "phase_completion_offsets_ms": {
+      "ADVERSARIAL": 223061,
+      "JUDGE": 242425,
+      "PRIMARY": 129063,
+      "SYNTHESIS": 38229
+    },
+    "producer_end_to_gap_authorization_ms": 2504884
+  },
+  "unclassified_span_ms": 31862465,
+  "uncovered_generations_possible": true
+}
