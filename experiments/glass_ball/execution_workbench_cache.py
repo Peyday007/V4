@@ -10,7 +10,7 @@ from market_sources import Sources
 from execution_intelligence import _fingerprint, _time, _text, NOT_AUTHORIZED
 from execution_workbench_retention import _validate_history, _project_history, _expired_original_changes
 from execution_workbench import _fields, build
-from execution_workbench_sources import prepare, _collect_packet
+from execution_workbench_sources import prepare, _collect_packet, _NATIVE_SOURCE_READ
 
 
 def plan_reuse(request, directives, waves):
@@ -274,11 +274,14 @@ def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
             {k:item[k] for k in ("task_id","alternative","urls")} for item in work["work_items"]]):
         raise ValueError("request or directives changed after exact source plan")
     cache={h["page"]["url"]:h["page"]["text"] for h in plan["hits"]}
+    # A retained-body adapter must not accidentally hide the existing
+    # native transport's complete-response contract on fresh misses.
+    native=isinstance(reader,Sources) and getattr(getattr(reader,"read",None),"__func__",None) is _NATIVE_SOURCE_READ
     class CacheReader:
         def read(self,item,parse):
             if item["url"] in cache:return cache[item["url"]]
-            return reader.read(item,parse)
-    result=_collect_packet(request,work,reader=CacheReader(),capture_origin=capture_origin)
+            return reader.read(item,parse,require_complete=True) if native else reader.read(item,parse)
+    result=_collect_packet(request,work,reader=CacheReader() if cache else reader,capture_origin=capture_origin)
     if cache:
         result["capture_origin"]="REUSED_RETAINED_SOURCE"
         result["fresh_capture_origin"]=capture_origin

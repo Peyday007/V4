@@ -153,7 +153,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
 
 
 def _prepare_with_projection(retained,request,validated,directives,temporary_query_holds=(),temporary_conflict_holds=(),temporary_empty_holds=(),temporary_anchor_holds=(),temporary_lineage_holds=(),temporary_failed_search_holds=(),temporary_exclusion_holds=(),/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
+             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None,refresh_active_direct=False):
     # Positional-only invocation-local projection, never a public option.
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
@@ -190,6 +190,21 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
     excluded_recheck_links=frozenset(x for x in active_links if x[:2] in rechecked)
     if not isinstance(directives,list) or len(directives)>36:
         raise ValueError("bounded explicit direct leads required")
+    if refresh_active_direct:
+        # This private option is only used by the explicit history-bound
+        # entrypoint. Never convert ordinary direct leads into fresh reads.
+        if not merged or max_queries or max_fresh_reads is None or search_result is not None:
+            raise ValueError("active source refresh requires original history and explicit fresh-only budget")
+        packet=_prepare_from_work(current,directives,work)
+        links={(j["task_id"],j["alternative"],u) for j in packet["work_items"] for u in j["urls"]}
+        if not links<=active_links:
+            raise ValueError("refresh must select exact currently active reviewed source associations")
+        urls={u for _,_,u in links}
+        if (len(urls)>max_fresh_reads or len(urls)>max_unique_urls or
+                any(len(j["urls"])>max_urls_per_association for j in packet["work_items"])):
+            raise ValueError("explicit active refresh exceeds read budget; select a smaller batch")
+        body_index=({u:hit for u,hit in body_index[0].items() if u not in urls},body_index[1])
+        cached_urls=frozenset(body_index[0])
     unresolved=[]; known=[]
     defer_associations=[] if defer_associations is None else defer_associations
     if not isinstance(defer_associations,list) or len(defer_associations)>1024:
@@ -228,7 +243,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
             # unknowns. Preserve distinct pending/review links and do not
             # suppress anything when genuine conflict resolution is routed.
             _prepare_from_work(current,[d],work)
-            repeated=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) in active_links]
+            repeated=[] if refresh_active_direct else [u for u in d["urls"] if (d["task_id"],d["alternative"],u) in active_links]
             fresh=[u for u in d["urls"] if u not in repeated]
             if repeated:unresolved.append({"task_id":d["task_id"],"alternative":d["alternative"],
                             "urls":repeated,"reason":"EXACT_ACTIVE_ASSOCIATION_ALREADY_REVIEWED"})
@@ -368,6 +383,46 @@ def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
                max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _preview_prepared(p,validated)
+
+
+def _prepare_active_source_refresh(request,waves,directives,*,max_urls_per_association,max_unique_urls):
+    validated=_validate_history(waves)
+    # All exact directives must fit the caller's budget. An explicit early
+    # refresh is never an arbitrary new lead, automatic query or override of
+    # unresolved original-body adjudication.
+    p=_prepare_with_projection(None,request,validated,directives,max_queries=0,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=[],
+        lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=max_unique_urls,refresh_active_direct=True)
+    if p["picked"]!=directives:
+        raise ValueError("exact active refresh requires all selected links; resolve retained blockers first")
+    p["phase"]="EXPLICIT_ACTIVE_SOURCE_REFRESH"
+    preview=_preview_prepared(p,validated)
+    out=dict(protocol="goal5_explicit_active_source_refresh_v1",history_fingerprint=_fingerprint(validated[0]),
+        round_preview=preview,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit early refresh of exact active reviewed links only; supplied new bodies and times are untrusted and require independent review.")
+    return dict(out,manifest_fingerprint=_fingerprint(out)),p,validated
+
+
+def prepare_active_source_refresh(request,waves,directives,*,max_urls_per_association,max_unique_urls):
+    """Preview a caller-selected early fresh read without changing ordinary reuse."""
+    return _prepare_active_source_refresh(request,waves,directives,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls)[0]
+
+
+def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,max_urls_per_association,
+                                max_unique_urls,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Collect only bound fresh exact URLs using the existing review-round owner."""
+    manifest,p,validated=_prepare_active_source_refresh(request,waves,directives,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    if expected_fingerprint!=manifest["manifest_fingerprint"]:
+        raise ValueError("exact current active source refresh fingerprint required")
+    from execution_workbench_sources import Sources,_NATIVE_SOURCE_READ
+    if (isinstance(source_reader,Sources) and
+            getattr(getattr(source_reader,"read",None),"__func__",None) is _NATIVE_SOURCE_READ and
+            any(source_reader.prepared_page({"kind":"web","url":u}) is not None
+                for u in manifest["round_preview"]["fresh_source_urls"])):
+        raise ValueError("native prepared body cannot satisfy explicit fresh refresh; provide a fresh reader or exact imported snapshot")
+    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
 
 
 def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset()):

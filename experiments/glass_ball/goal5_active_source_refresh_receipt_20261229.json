@@ -1,0 +1,90 @@
+{
+  "protocol": "goal5_offline_regression_receipt_v1",
+  "parent": "1c2767dc40f0405da64a1760b339f4e08d14bf3c",
+  "claim": 8201810187,
+  "origin": "synthetic controlled early source revalidation and native reader interfaces; no network",
+  "parent_blobs": {
+    "execution_workbench_round.py": "ef1c86240f17028891e2bea1f2f06c906bcaf160",
+    "execution_workbench_cli.py": "e0062da72a393e29fe75bd2a4f87fc45361a2e2b",
+    "execution_workbench_cache.py": "98fc6bc2879dcb7c3a332161e245563a3b96da7a"
+  },
+  "files": {
+    "execution_workbench_round.py": "75a35b262fc4764f291224b8a0d8a6f7d2c296fc",
+    "execution_workbench_cli.py": "27fa75c1f318800e6043744d3a0560134c024c95",
+    "execution_workbench_cache.py": "d2f4c50e187995f83ed804008ce07807c1e00561",
+    "test_execution_workbench_active_source_refresh.py": "dbf46d6e519c274b597f1d4ef077deaf6b4baf31"
+  },
+  "sha256": {
+    "round": "0b93dd15d2a4e4cea1a14c1a988a4250aaec5480121ad91b349331124439f120",
+    "cli": "858d7abc0423b3c4ff126ade5dbed785d8a90eb5970c114412268ac07b6bba61",
+    "cache": "d18349e6981ef74062182f9ac6bc714e6e75508f89052a95748ea0be7735b88f",
+    "tests": "eda8fae8186cbff3459c543a23c6a26815b5ab700f60e20b9e0ee8dd767d7ebc"
+  },
+  "parent_tests": {
+    "total": 7,
+    "errors": 7
+  },
+  "intermediate_native_reproduction": "require_complete absent through wrapper; native prepared body incorrectly admitted",
+  "new_tests": {
+    "total": 7,
+    "pass": 7
+  },
+  "focused": {
+    "total": 50,
+    "pass": 50,
+    "independent": 50
+  },
+  "reconstructed": {
+    "total": 394,
+    "pass": 394
+  },
+  "observed": {
+    "ordinary_active_url_reads": 0,
+    "explicit_selected_active_url_reads": 1,
+    "shared_url_reads": 1,
+    "shared_review_associations": 2,
+    "unselected_reads": 0,
+    "native_partial_bodies_admitted": 0,
+    "prepared_native_read_admitted": 0
+  },
+  "heldout": {
+    "integrated_exact": 4,
+    "baseline_reads": 4,
+    "workbench_reads": 4,
+    "baseline_reviews": 9,
+    "workbench_reviews": 9,
+    "query_reuse_exact": 4,
+    "prior_query_calls": 13,
+    "current_query_calls": 11
+  },
+  "limitations": [
+    "Explicit early refresh bypasses G5 retained body reuse only. New original captured bytes and source timestamps are untrusted; independent review and source authentication still required.",
+    "No actual commercial evidence, genuine network research time or efficacy measured.",
+    "Explicit caller-bound stateless operation; no persistent action authorization or uniqueness claim beyond one invocation."
+  ],
+  "native": {
+    "run": 52626640217,
+    "job": 162854324359,
+    "artifact": 18189451353,
+    "packet": "orc_7d82d4a24e8143cbb710",
+    "observed": "2026-12-29T22:23:03Z",
+    "status": "RESEARCHING",
+    "claims": 0,
+    "accepted": 0,
+    "synth": 0,
+    "audits": 0,
+    "report_bytes": 0,
+    "failed_item": "wki_348ae637d7644018b6af",
+    "failed_attempt": 2,
+    "lease_generation": 7,
+    "new_queued_item": "wki_71f9204fe4b7469d9a3c",
+    "claimable": 1,
+    "extraction_empty_length_replies": 10,
+    "prior_extraction_thrown": 1,
+    "observed_completion_tokens": 4096,
+    "requested_max_tokens": 8000,
+    "handoff": 8201960633,
+    "qualification_verified": false,
+    "plan_verified": false
+  }
+}

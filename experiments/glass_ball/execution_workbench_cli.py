@@ -370,6 +370,21 @@ def dispatch(envelope):
     if op=="plan_round_continuation":
         _fields(envelope,("operation","request","waves","prior_round","options"))
         return plan_continuation(envelope["request"],envelope["waves"],envelope["prior_round"],**envelope["options"])
+    if op in ("prepare_active_source_refresh","active_source_refresh_snapshot"):
+        from execution_workbench_round import prepare_active_source_refresh,start_active_source_refresh
+        snapshot=op=="active_source_refresh_snapshot"
+        _fields(envelope,("operation","request","waves","directives","options")+
+                (("expected_fingerprint","source_snapshots") if snapshot else ()))
+        args=[envelope[k] for k in ("request","waves","directives")]
+        options=envelope["options"]
+        prepared=prepare_active_source_refresh(*args,**options)
+        if not snapshot:return prepared
+        sources=envelope["source_snapshots"]
+        if (not isinstance(sources,dict) or set(sources)!=set(prepared["round_preview"]["fresh_source_urls"])
+                or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
+            raise ValueError("exact active refresh snapshots required")
+        return start_active_source_refresh(*args,expected_fingerprint=envelope["expected_fingerprint"],
+            source_reader=SnapshotReader(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**options)
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])
