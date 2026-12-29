@@ -1,0 +1,39 @@
+{
+  "protocol": "goal5_offline_readonly_empty_fixture_replay_v1",
+  "parent": "409dd743a74c2506d0c99b517b0cb403a3e22732",
+  "prior_checkpoint": "9a073e04d09abea5fba344acb0166db2d5d534ec",
+  "issue_claim": 8198829653,
+  "source_blob": "3e30898051008fc3c072f86c21b67b18fa311882",
+  "test_blob": "f679586951f9207565038e3a7fbdf3b32b750a64",
+  "patch_sha256": "d706d426341ab00a44c51810ef82bcdeabfef84a98573832513ac2960d8558c7",
+  "exact_parent": {
+    "methods": 4,
+    "failures": 3,
+    "errors": 3
+  },
+  "final": {
+    "new_methods": 4,
+    "focused_pass": 34,
+    "reconstructed_unittest_pass": 311,
+    "exact_result_parity": 27,
+    "independent_focused_pass": 34,
+    "independent_exact_result_parity": 15
+  },
+  "controlled_empty_replay": {
+    "mechanisms": 3,
+    "effects": 3,
+    "observations": 9,
+    "writer_lock_claims_parent": 9,
+    "writer_lock_claims_final": 0,
+    "workless_metadata_updates_parent": 9,
+    "workless_metadata_updates_final": 0,
+    "actual_writer_reserved_lock_snapshots_parent": 0,
+    "actual_writer_reserved_lock_snapshots_final": 3,
+    "independent_nonempty_held_lock_refusals": 3
+  },
+  "limits": [
+    "read-only committed snapshots may still wait for an exclusive SQLite writer or recovery; no guaranteed wall-time savings",
+    "nonempty append and new initialization retain exclusive writer claim, exact validation and immutable history",
+    "offline synthetic fixtures only, no measured real business gain, real authority, external effect or spend"
+  ]
+}

@@ -110,14 +110,23 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
 
 
 def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,reducer,initial_result):
-    # mode=rw prevents SQLite silently recreating a lost state file.
-    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=30,
+    # Explicit empty replay is a consistent snapshot, not a writer. Preserve
+    # the exact empty batch while reading, and never create/reset missing state.
+    read_only=not initialize and not scenario["events"]
+    if read_only:
+        scenario={**scenario,"events":[]}
+    mode="ro" if read_only else "rw"
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode="+mode, uri=True, timeout=30,
                            isolation_level=None)
     try:
-        if initialize and conn.execute("PRAGMA journal_mode=DELETE").fetchone()!=("delete",):
-            raise ValueError("standalone fixture journal initialization requires DELETE journal mode")
-        conn.execute("PRAGMA synchronous=FULL")
-        conn.execute("BEGIN IMMEDIATE")
+        if read_only:
+            conn.execute("PRAGMA query_only=ON")
+            conn.execute("BEGIN")
+        else:
+            if initialize and conn.execute("PRAGMA journal_mode=DELETE").fetchone()!=("delete",):
+                raise ValueError("standalone fixture journal initialization requires DELETE journal mode")
+            conn.execute("PRAGMA synchronous=FULL")
+            conn.execute("BEGIN IMMEDIATE")
         objects = set(conn.execute("SELECT type,name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
         if initialize:
             if objects:
@@ -132,8 +141,8 @@ def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,r
             conn.execute("INSERT INTO fixture_meta VALUES (1,?,?,0,?)",
                          (state_protocol,p["blueprint_fingerprint"],_fingerprint([])))
         history = _load_fixture_history(conn,p,state_protocol)
-        # Replay all retained unique events and this batch while the write lock
-        # prevents a competing claim from observing stale history.
+        # Replay the exact retained snapshot. A nonempty writer holds the
+        # write lock so competing claims cannot observe stale history.
         if initialize:
             if history:
                 raise ValueError("new fixture journal must have empty history")
@@ -155,8 +164,9 @@ def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,r
         for i,event in enumerate(history[old_count:],old_count+1):
             conn.execute("INSERT INTO fixture_events VALUES (?,?,?)",(i,event["event_id"],_canonical(event)))
         digest = _fingerprint(history)
-        conn.execute("UPDATE fixture_meta SET event_count=?,history_digest=? WHERE singleton=1",
-                     (len(history),digest))
+        if not read_only:
+            conn.execute("UPDATE fixture_meta SET event_count=?,history_digest=? WHERE singleton=1",
+                         (len(history),digest))
         incoming_trace = trace[old_count:]
         receipt = {**result,"protocol": result_protocol,
             "scenario_fingerprint":_fingerprint(scenario), "trace":incoming_trace,
