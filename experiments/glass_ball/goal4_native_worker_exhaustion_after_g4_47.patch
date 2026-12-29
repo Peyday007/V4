@@ -1,0 +1,66 @@
+--- a/server/services/goals/reasoning/evaluatorPool.ts
++++ b/server/services/goals/reasoning/evaluatorPool.ts
+@@ -58,8 +58,9 @@
+  */
+ export const REPLACEMENTS_PER_WINDOW = 3;
+ export const REPLACEMENT_WINDOW_MS = 10 * 60_000;
+-/** The errors that mean the thread itself is unusable, not that one evaluation failed. */
+-const THREAD_FAULT = /timed out on its thread|its thread failed/;
++/** Only the pool may classify a transport failure; a worker's application error text is not authority. */
++class EvaluationThreadFault extends Error {}
++class NoEvaluationThread extends Error {}
+ /** A construction pass on a thread is abandoned and run inline (yielding) after this long. */
+ export const CONSTRUCTION_TIMEOUT_MS = 120_000;
+ 
+@@ -245,7 +246,7 @@
+       pending.delete(id);
+       clearTimeout(job.timer);
+       job.stats.threadFaults++;
+-      job.reject(new Error('its thread failed'));
++      job.reject(new EvaluationThreadFault('its thread failed'));
+     }
+     const at = idle.indexOf(worker);
+     if (at >= 0) idle.splice(at, 1);
+@@ -300,7 +301,7 @@
+     const worker = await take();
+     stats.queueWaitMs += performance.now() - queued;
+     if (closed) { stats.closed++; throw new Error(POOL_CLOSED); }
+-    if (!worker) { stats.noThread++; return fallback(new Error(NO_THREAD)); }
++    if (!worker) { stats.noThread++; return fallback(new NoEvaluationThread(NO_THREAD)); }
+     const dispatched = performance.now();
+     stats.dispatches++;
+     try {
+@@ -309,7 +310,7 @@
+         const timer = setTimeout(() => {
+           pending.delete(id);
+           stats.timeouts++;
+-          reject(new Error('timed out on its thread'));
++          reject(new EvaluationThreadFault('timed out on its thread'));
+         }, timeoutMs);
+         pending.set(id, { resolve, reject, timer, worker, stats });
+         try {
+@@ -326,7 +327,7 @@
+       if (closed) throw new Error(POOL_CLOSED);
+       // Only a thread that timed out or died is replaced; an evaluation that answered with an error leaves a
+       // healthy thread in the pool (review F6). A thread that died was retired, as failed, by its 'error' event.
+-      if (THREAD_FAULT.test((error as Error).message)) retire(worker, false);
++      if (error instanceof EvaluationThreadFault) retire(worker, false);
+       return fallback(error as Error);
+     } finally {
+       stats.serviceWallMs += performance.now() - dispatched;
+@@ -347,8 +348,13 @@
+           return await onThread<GoalPortfolio>({ kind: 'evaluate', input }, evaluationTimeoutMs, (error) => Promise.reject(error));
+         } catch (error) {
+           const message = (error as Error).message;
+-          if (message === NO_THREAD) return runInline('evaluate', () => inline.evaluate(input));
+-          if (!THREAD_FAULT.test(message)) throw error;
++          if (error instanceof NoEvaluationThread) {
++            // Only initial boot failure permits inline evaluation. Losing all threads after a ready
++            // worker has run (or after a dispatched fault) must not move heavy work onto the server loop.
++            if (attempt === 1 && timing.boot.ready === 0) return runInline('evaluate', () => inline.evaluate(input));
++            throw new Error(`evaluation abandoned: ${message}`);
++          }
++          if (!(error instanceof EvaluationThreadFault)) throw error;
+           if (attempt >= EVALUATION_ATTEMPTS) throw new Error(`evaluation abandoned after ${attempt} attempts on a thread: ${message}`);
+         }
+       }

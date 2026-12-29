@@ -1,0 +1,2076 @@
+{
+  "stage": "G4-48",
+  "actual_anchor": {
+    "workflow": 52388957523,
+    "attempt2_artifact": 18092588002,
+    "trace_sha256": "f8fe1d7e684c199b5e308519dbb522842297fdbf3844e806f6977e0f184e1849",
+    "completed": 28,
+    "total": 35,
+    "qualified": 0,
+    "observed_noncompletion": "27-minute SSH bound",
+    "limitation": "No worker exhaustion or error-message classification was observed in this historical trace; exact native source comment describes prior inline starvation. Controlled Node fault injection, no actual private model result inputs."
+  },
+  "native_base": "61a085f3b03a6b37ef6fc64da43c6654c7d24ecc",
+  "dependency": "G4-46 + G4-47, apply to latter proposed blob",
+  "base_blob": "950e9c6da4316ae0c21d82c3b2f41904e27638a9",
+  "proposed_blob": "86b097c2a98f7c922b0bcabf89f10b280e1bf829",
+  "replay": {
+    "red": {
+      "mode": "red",
+      "passed": 8,
+      "failed": [
+        "real failed worker with impossible replacement never retries its job inline; later jobs also fail closed",
+        "worker application timeout-shaped message does not trigger transport retries or replacement",
+        "worker application no-thread-shaped message is not an inline permission"
+      ],
+      "receipts": [
+        {
+          "name": "cold boot longer than evaluation timeout still runs exact job once after readiness",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 392.302178,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 391.5415260000001,
+                "serviceWallMs": 0.6336989999999787,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.011708999999996195,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "two queued jobs report separate queue wait and worker wall, no extra computation",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 169.60133700000006,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 2,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 420.0720600000002,
+                "serviceWallMs": 102.43546500000002,
+                "workerReports": 2,
+                "workerWorkWallMs": 101.0887130000001,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "boot failure is bounded separately from evaluation timeout and reuses replacement",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 2,
+              "ready": 1,
+              "timedOut": 1,
+              "failed": 1,
+              "closed": 0,
+              "readyWallMs": 135.4813630000001,
+              "failedWallMs": 251.41369699999996
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 388.0261740000001,
+                "serviceWallMs": 0.46160199999985707,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.010858999999982188,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "duplicate ready does not let two jobs occupy same worker",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 63.504544000000124,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 2,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 202.23691399999984,
+                "serviceWallMs": 86.57037400000013,
+                "workerReports": 2,
+                "workerWorkWallMs": 85.669668,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "close during boot rejects queued work, clears boot timers, no replacement/inline",
+          "counts": {
+            "spawned": 1,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 0,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 1,
+              "readyWallMs": 0,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 1,
+                "queueWaitMs": 30.703226000000086,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 1,
+                "queueWaitMs": 30.58792799999992,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "all stalled boot attempts exhaust bounded startup budget and use only existing inline fallback",
+          "counts": {
+            "spawned": 4,
+            "terminated": 4,
+            "inline": 1,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 4,
+              "ready": 0,
+              "timedOut": 4,
+              "failed": 4,
+              "closed": 0,
+              "readyWallMs": 0,
+              "failedWallMs": 480.61659099999974
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 1,
+                "closed": 0,
+                "queueWaitMs": 483.5511590000001,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 1,
+                "inlineWallMs": 0.03505899999981921
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "per-kind counters separate app error, thread timeout, clone rejection and successful work",
+          "counts": {
+            "spawned": 3,
+            "terminated": 2,
+            "inline": 0,
+            "timers": 1
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 3,
+              "ready": 2,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 167.9121009999999,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 5,
+                "dispatches": 5,
+                "completed": 1,
+                "timeouts": 2,
+                "threadFaults": 0,
+                "applicationErrors": 1,
+                "cloneErrors": 1,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 167.97970699999996,
+                "serviceWallMs": 284.3940669999997,
+                "workerReports": 2,
+                "workerWorkWallMs": 0.01703700000007302,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0.038267999999789026,
+                "serviceWallMs": 0.2201350000000275,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.008658999999624939,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "real failed worker with impossible replacement never retries its job inline; later jobs also fail closed",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 1,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 78.27886100000023,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 1,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 1,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 1,
+                "closed": 0,
+                "queueWaitMs": 78.03059300000041,
+                "serviceWallMs": 2.2609879999999976,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 1,
+                "inlineWallMs": 0.005988000000343163
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "worker application timeout-shaped message does not trigger transport retries or replacement",
+          "counts": {
+            "spawned": 3,
+            "terminated": 2,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 3,
+              "ready": 3,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 272.28957800000035,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 3,
+                "dispatches": 3,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 2,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 271.8565169999997,
+                "serviceWallMs": 3.1780989999997473,
+                "workerReports": 3,
+                "workerWorkWallMs": 0.026794999999765423,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "worker application no-thread-shaped message is not an inline permission",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 1,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 132.41436300000032,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 1,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 132.30793600000015,
+                "serviceWallMs": 0.8622840000002725,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.009398000000146567,
+                "inlineCalls": 1,
+                "inlineWallMs": 0.011324000000058732
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "genuine dispatched thread fault retries once on healthy replacement",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 2,
+              "ready": 2,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 172.59773500000028,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 1,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 172.237216,
+                "serviceWallMs": 4.292046999999911,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.011464000000160013,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 11,
+      "failed": [],
+      "receipts": [
+        {
+          "name": "cold boot longer than evaluation timeout still runs exact job once after readiness",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 544.321451,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 543.9854789999999,
+                "serviceWallMs": 0.9090079999999716,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.05382700000006935,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "two queued jobs report separate queue wait and worker wall, no extra computation",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 81.2316350000001,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 2,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 242.95638499999995,
+                "serviceWallMs": 101.64543200000026,
+                "workerReports": 2,
+                "workerWorkWallMs": 100.69777000000022,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "boot failure is bounded separately from evaluation timeout and reuses replacement",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 2,
+              "ready": 1,
+              "timedOut": 1,
+              "failed": 1,
+              "closed": 0,
+              "readyWallMs": 58.38647399999991,
+              "failedWallMs": 250.95107499999995
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 315.53806399999985,
+                "serviceWallMs": 0.8074030000000221,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.010816999999860855,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "duplicate ready does not let two jobs occupy same worker",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 143.96381199999996,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 2,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 365.28834500000016,
+                "serviceWallMs": 88.68818399999986,
+                "workerReports": 2,
+                "workerWorkWallMs": 86.73560399999997,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "close during boot rejects queued work, clears boot timers, no replacement/inline",
+          "counts": {
+            "spawned": 1,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 0,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 1,
+              "readyWallMs": 0,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 1,
+                "queueWaitMs": 30.395136999999977,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 1,
+                "queueWaitMs": 30.43965000000003,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "all stalled boot attempts exhaust bounded startup budget and use only existing inline fallback",
+          "counts": {
+            "spawned": 4,
+            "terminated": 4,
+            "inline": 1,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 4,
+              "ready": 0,
+              "timedOut": 4,
+              "failed": 4,
+              "closed": 0,
+              "readyWallMs": 0,
+              "failedWallMs": 489.42415400000027
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 1,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 1,
+                "closed": 0,
+                "queueWaitMs": 492.0225019999998,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 1,
+                "inlineWallMs": 0.0353530000002138
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "per-kind counters separate app error, thread timeout, clone rejection and successful work",
+          "counts": {
+            "spawned": 3,
+            "terminated": 2,
+            "inline": 0,
+            "timers": 1
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 3,
+              "ready": 2,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 205.6945310000001,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 5,
+                "dispatches": 5,
+                "completed": 1,
+                "timeouts": 2,
+                "threadFaults": 0,
+                "applicationErrors": 1,
+                "cloneErrors": 1,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 205.811553,
+                "serviceWallMs": 283.58532499999956,
+                "workerReports": 2,
+                "workerWorkWallMs": 0.015198999999483931,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 1,
+                "dispatches": 1,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0.025786000000152853,
+                "serviceWallMs": 0.15262600000005477,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.005458999999973457,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "real failed worker with impossible replacement never retries its job inline; later jobs also fail closed",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 124.24826199999961,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 3,
+                "dispatches": 1,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 1,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 2,
+                "closed": 0,
+                "queueWaitMs": 124.08826999999974,
+                "serviceWallMs": 3.557741999999962,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "worker application timeout-shaped message does not trigger transport retries or replacement",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 66.294805,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 1,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 66.05772300000035,
+                "serviceWallMs": 0.5724909999998999,
+                "workerReports": 2,
+                "workerWorkWallMs": 0.014746999999715626,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "worker application no-thread-shaped message is not an inline permission",
+          "counts": {
+            "spawned": 1,
+            "terminated": 0,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 1,
+              "ready": 1,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 225.3201780000004,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 1,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 225.2340909999998,
+                "serviceWallMs": 1.6348940000002585,
+                "workerReports": 2,
+                "workerWorkWallMs": 0.022833999999875232,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "genuine dispatched thread fault retries once on healthy replacement",
+          "counts": {
+            "spawned": 2,
+            "terminated": 1,
+            "inline": 0,
+            "timers": 0
+          },
+          "timing": {
+            "pool": 1,
+            "boot": {
+              "spawned": 2,
+              "ready": 2,
+              "timedOut": 0,
+              "failed": 0,
+              "closed": 0,
+              "readyWallMs": 127.46546100000023,
+              "failedWallMs": 0
+            },
+            "kinds": {
+              "evaluate": {
+                "attempts": 2,
+                "dispatches": 2,
+                "completed": 1,
+                "timeouts": 0,
+                "threadFaults": 1,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 127.14165599999978,
+                "serviceWallMs": 4.121991999999864,
+                "workerReports": 1,
+                "workerWorkWallMs": 0.013572999999723834,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "revision": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "sweep": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              },
+              "construct": {
+                "attempts": 0,
+                "dispatches": 0,
+                "completed": 0,
+                "timeouts": 0,
+                "threadFaults": 0,
+                "applicationErrors": 0,
+                "cloneErrors": 0,
+                "noThread": 0,
+                "closed": 0,
+                "queueWaitMs": 0,
+                "serviceWallMs": 0,
+                "workerReports": 0,
+                "workerWorkWallMs": 0,
+                "inlineCalls": 0,
+                "inlineWallMs": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "prior46": {
+      "mode": "green",
+      "passed": 6,
+      "failed": []
+    }
+  },
+  "validation": {
+    "patch_apply_reverse_and_byte_compare": true,
+    "full_file_syntax_and_transpile": true,
+    "full_native_typecheck_and_independent_review": false
+  },
+  "files": {
+    "goal4_native_worker_exhaustion_after_g4_47.patch": {
+      "sha256": "41e0beb0075b90b59630ce51ae42b4a614b235969be112018672f191ebf08a24",
+      "git_blob": "21518bdb91374ac9fb11229b3698b5cbacf96e62"
+    },
+    "replay.cjs": {
+      "sha256": "7ae15cc020214cd46c071aa6c457feaaf9ca388efcf68f2238d860a1a98fdec1",
+      "git_blob": "e514052ff7375f7ebedcca223aef69a1146a74d0"
+    },
+    "prior_replay.cjs": {
+      "sha256": "ed201ef3325f71fa94bbb1c3dcf82eb4db1cc623831e4bf6c5d4839317c83732",
+      "git_blob": "844737e4c4a5f68e43f115e2aed9d77a979c03e8"
+    },
+    "red.log": {
+      "sha256": "c9320704c0e964266e3bf2e23a412d5594577105504531ae4812a20ac59c1e5a",
+      "git_blob": "09e18f6e2624d0ae186371af53fd28e73d059b9f"
+    },
+    "green.log": {
+      "sha256": "3dc199dbbc3ab53a19a1354c58ec00acb0cf1d0a63b746168d1cc838e237591e",
+      "git_blob": "ca25f319d124909aa46d6eb139d4e3cbf375caa2"
+    },
+    "prior.log": {
+      "sha256": "c4c353e32f52eb837bfae399d192b0e351a5b2a957df37d36ebb1b032a4fc296",
+      "git_blob": "483d1ad1df9b6f9d20af838e9efbff567430797e"
+    }
+  },
+  "scope": "no production changes or costs; not proof of real throughput improvement; actual previously-ready depleted pool degrades rather than permitting heavy main-loop evaluation"
+}
