@@ -1,0 +1,53 @@
+{
+  "protocol": "goal5_offline_exact_key_search_singleflight_v1",
+  "parent": "f48cfe06d25bc54fd11ef598447d255c972875cd",
+  "prior_checkpoint": "aba63160afa12f73837d43ec65eb9361b588ae12",
+  "issue_claim": 8199330087,
+  "source_blob": "089449ceeceff57565e5774b4a8402a6149060b6",
+  "new_test_blob": "0db88d4f6faf45b04aa2ce8ff00b1cf9d9985419",
+  "existing_diagnostics_test_blob": "287848cae1206767b52e3535fb6d16ab5b5369dc",
+  "patch_sha256": "89595ef0924a90a93eb238d0917e2f698f437484d9bd607e8b9f578eb4d15f5d",
+  "exact_parent": {
+    "methods": 5,
+    "failures": 3,
+    "errors": 0
+  },
+  "final": {
+    "new_methods": 5,
+    "focused_pass": 46,
+    "reconstructed_unittest_pass": 324,
+    "independent_focused_pass": 36
+  },
+  "controls": {
+    "three_same_key_variants": {
+      "index_and_web_per_old": 2,
+      "index_and_web_per_new": 1,
+      "identical_acquisition_id": true
+    },
+    "sixteen_simultaneous": {
+      "parent_index_calls": 16,
+      "parent_web_calls": 16,
+      "parent_acquisition_ids": 16,
+      "new_index_calls": 1,
+      "new_web_calls": 1,
+      "new_acquisition_ids": 1,
+      "new_cache_replays": 15,
+      "remaining_key_locks": 0,
+      "independently_reproduced": true
+    }
+  },
+  "invariants": [
+    "different provider keys traverse concurrently",
+    "ordinary same-key clean or partial-usable results replay exact original acquisition",
+    "explicit refresh deliberately bypasses ordinary per-key queue and retains independent ID",
+    "late failed-empty response never replaces usable or successfully empty cached result",
+    "failed-empty diagnostic retry remains independently acquired; unexpected exception releases key",
+    "modified existing race regression to explicitly request the independent refresh rather than simultaneous ordinary duplicate; original late-failure cache invariant retained"
+  ],
+  "limits": [
+    "per existing Sources instance and exact provider/cache key; not distributed lock or cross-process cache",
+    "same-key ordinary work waits for current provider attempt; provider deadlines unchanged",
+    "failed-empty retries and explicit refresh can still make additional route invocations",
+    "controlled adapters only, no network, market or real elapsed/cash gain, no production change or spend"
+  ]
+}

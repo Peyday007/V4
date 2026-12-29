@@ -294,6 +294,9 @@ class Sources:
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self._search_diagnostics = {}
         self._search_acquisitions = {}
+        # Only active/queued exact search keys own a lock. Never hold the
+        # global cache lock while invoking a provider or waiting for a key.
+        self._search_key_locks = {}
         self.prepared_pages = {}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
@@ -353,6 +356,32 @@ class Sources:
     def _search(self, request, *, retry_failed_empty, force_refresh=False):
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
         key = (kind, phrase.lower())
+        # Deliberately requested refresh is its own invocation, even when
+        # an ordinary acquisition is pending. Retain the established guard
+        # against late failed-empty responses replacing usable cache entries.
+        if force_refresh:
+            return self._search_exact_key(kind, phrase, key,
+                retry_failed_empty=retry_failed_empty, force_refresh=True)
+        with self.lock:
+            entry = self._search_key_locks.get(key)
+            if entry is None:
+                entry = [threading.Lock(), 0]
+                self._search_key_locks[key] = entry
+            entry[1] += 1
+        try:
+            # Recheck the cache after the previous same-key invocation has
+            # completed. A concurrent clean/usable acquisition is reusable;
+            # failed-empty diagnostic retries remain available.
+            with entry[0]:
+                return self._search_exact_key(kind, phrase, key,
+                    retry_failed_empty=retry_failed_empty, force_refresh=force_refresh)
+        finally:
+            with self.lock:
+                entry[1] -= 1
+                if not entry[1]:
+                    del self._search_key_locks[key]
+
+    def _search_exact_key(self, kind, phrase, key, *, retry_failed_empty, force_refresh):
         provider_key = {"kind": kind, "phrase": key[1]}
         with self.lock:
             if not force_refresh and key in self.cache:
@@ -384,8 +413,8 @@ class Sources:
             markers.append('SEARCH_INDEX_INCOMPLETE')
         diagnostic = '; '.join(markers) or None
         with self.lock:
-            # A racing failed-empty response must not evict an already
-            # cached usable or successfully empty result. Return this exact
+            # A failed refresh/retry must not evict an already cached usable
+            # or successfully empty result. Return this exact
             # invocation's result and marker, not another query's diagnostics.
             if not (not rows and diagnostic and key in self.cache and
                     (self.cache[key] or self._search_cache_lineage(key,self.cache[key])[0] is None)):

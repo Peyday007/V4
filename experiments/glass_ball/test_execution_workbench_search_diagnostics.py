@@ -146,7 +146,7 @@ class SearchDiagnostics(unittest.TestCase):
         self.assertEqual(len(sitemap_calls), 1)
         self.assertEqual(len(web.calls), 2) # only the web route was refreshed
 
-    def test_racing_failed_empty_does_not_replace_usable_cache(self):
+    def test_explicit_refresh_racing_failed_empty_does_not_replace_usable_cache(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Event, Lock
         started, release, lock = Event(), Event(), Lock()
@@ -168,7 +168,12 @@ class SearchDiagnostics(unittest.TestCase):
             older = pool.submit(source.search_with_diagnostics, item)
             try:
                 self.assertTrue(started.wait(2))
-                self.assertEqual(pool.submit(source.search_with_diagnostics, item).result(2), ([HIT], None))
+                # An ordinary same-key second caller now waits/reuses;
+                # deliberately request an independent refresh to retain the
+                # original late-failed-empty cache replacement regression.
+                refreshed=pool.submit(source.refresh_search_with_acquisition, item).result(2)
+                self.assertEqual(refreshed[:2], ([HIT], None))
+                self.assertEqual(refreshed[2]["mode"],"ACQUIRED")
             finally:
                 release.set()
             rows, error = older.result(2)
