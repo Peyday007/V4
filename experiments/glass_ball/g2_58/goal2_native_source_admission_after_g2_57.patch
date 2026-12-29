@@ -1,0 +1,110 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -79,6 +79,14 @@
+   return { ...estimate, label: 'Conservative lower envelope of delivery, settlement and no-refund success', mean, sd: Math.sqrt(logits.reduce((s, x) => s + (x - mean) ** 2, 0) / logits.length), samples, p05: at(.05), p10: at(.1), p50: at(.5), p90: at(.9), p95: at(.95), trace: [...estimate.trace, 'Operational components use a Bonferroni/union lower envelope: p(component failure) is not multiplied, and independence is not assumed. Quantiles describe lower bounds, not an invented joint success distribution.'] };
+ }
+ 
++/** Admission-time source validity; historical comparables keep the quant engine's age weighting. */
++function sourceValidity(s: { sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null } | null | undefined, now: number, maxAgeDays?: number): boolean {
++  if (!s?.sourceUrl?.trim() || !s.sourceDate || s.invalidationMetAt) return false;
++  const observedAt = Date.parse(s.sourceDate);
++  if (!Number.isFinite(observedAt) || observedAt > now || (maxAgeDays !== undefined && now - observedAt > maxAgeDays * 86_400_000)) return false;
++  return s.validUntil === null || s.validUntil === undefined || (Number.isFinite(Date.parse(s.validUntil)) && Date.parse(s.validUntil) >= now);
++}
++
+ /** Only server-owned EVIDENCE rows with a source and current validity produce operational bounds. */
+ export async function loadRevisionModel(revision: PlanRevisionInput, contract: GoalContract): Promise<RevisionModel> {
+   const { getWorkstream } = await import('../../repos/register.ts');
+@@ -95,10 +103,9 @@
+   const knowledge = await loadCashKnowledge(target.projectId);
+   const profileClaims = await claimStates([...knowledge.sources.keys()]);
+   const acceptedProfiles = new Set(profileClaims.filter((x) => Number(x.accepted) === 1 && Number(x.sourced) === 1).map((x) => x.id));
+-  const validSource = (claimId: string | null) => {
+-    const s = claimId ? knowledge.sources.get(claimId) : null;
+-    return !!(claimId && acceptedProfiles.has(claimId) && s?.sourceUrl && s.sourceDate && Number.isFinite(Date.parse(s.sourceDate)) && Date.parse(s.sourceDate) <= Date.now() && Date.now() - Date.parse(s.sourceDate) <= 365 * 86_400_000 && !s.invalidationMetAt && (!s.validUntil || (Number.isFinite(Date.parse(s.validUntil)) && Date.parse(s.validUntil) >= Date.now())));
+-  };
++  const now = Date.now();
++  const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
++    !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
+   const operationalKnowledge = { ...knowledge, facts: knowledge.facts.filter((f) => !['executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'].includes(f.field) || validSource(f.claimId)), estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+   const [measured, rates] = await Promise.all([instantlyCapacity().catch(() => null), instantlyMeasuredRates().catch(() => null)]);
+@@ -121,8 +128,17 @@
+     let one = [...model.considered, ...(model.estimates ?? [])].find((x) => x.opportunity.id === id);
+     if (!one) { gap(grounded('SOFTWARE_LIMITATION', `${id}: the server could not compose this opening`)); return []; }
+     for (const field of ['price', 'capital', 'hours', 'daysToCash', 'directCost', 'volume', 'respond', 'close'] as const) {
+-      const claims = [one[field].source, ...(one[field].inferred?.sources ?? [])].filter((s) => s?.kind === 'CLAIM');
+-      if (claims.some((s) => !acceptedProfiles.has(s!.ref))) gap(grounded('MISSING_EVIDENCE', `${id}: ${field} rests on a withdrawn or unverified source claim`));
++      const input = one[field];
++      const sources = [input.source, ...(input.inferred?.sources ?? [])];
++      // For a direct current quotation use the existing structural three-year ceiling;
++      // older inferred observations may still inform an estimate under the quant engine's
++      // own recency policy, but never if undated, future, expired or explicitly invalidated.
++      const invalidClaim = sources.some((s) => s?.kind === 'CLAIM' &&
++        (!acceptedProfiles.has(s.ref) || !sourceValidity(knowledge.sources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
++      // EVIDENCE card rows must resolve to a research claim (cashCardFacts contract).
++      // A CARD_FACT source can be an assumption, but cannot itself establish verified numbers.
++      const unlinkedEvidence = input.provenance === 'EVIDENCE' && sources.some((s) => s?.kind === 'CARD_FACT');
++      if (invalidClaim || unlinkedEvidence) gap(grounded('MISSING_EVIDENCE', `${id}: ${field} rests on a withdrawn, unverified, unlinked or no longer current source claim`));
+     }
+     if (judged && interval && (authority === 'TRANSFERABLE' || authority === 'COMPARABLE')) one = withMeasuredReply(one, { ...judged, ...interval }, authority === 'TRANSFERABLE' ? 'BINDS' : 'FLOOR_OF_RANGE');
+     const l = revision.execution?.legs.find((x) => x.opportunityId === id);
+@@ -140,7 +156,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -150,7 +166,8 @@
+   const facts = (await cardFactsForProject(projectId)).filter((f) => f.kind === 'EVIDENCE').sort((a, b) => a.id.localeCompare(b.id));
+   const sources = await claimSources(facts.flatMap((f) => f.claimId ? [f.claimId] : []));
+   const claims = await claimStates([...sources.keys()]);
+-  return digestOf({ facts, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, !!(s.sourceDate && Number.isFinite(Date.parse(s.sourceDate)) && Date.parse(s.sourceDate) <= Date.now() && Date.now() - Date.parse(s.sourceDate) <= 365 * 86_400_000 && !s.invalidationMetAt && (!s.validUntil || Date.parse(s.validUntil) >= Date.now()))]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  const now = Date.now();
++  return digestOf({ facts, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number }[]> {
+--- a/tests/revisionModel.test.ts
++++ b/tests/revisionModel.test.ts
+@@ -79,6 +79,37 @@
+     const invalid = await loadRevisionModel(f.r, f.contract);
+     expect(invalid.gaps.join(' ')).toMatch(/price rests on a withdrawn/);
+   });
++  it.each([
++    ['future observation', { sourceDate: new Date(Date.now() + 2 * 86_400_000).toISOString() }],
++    ['invalid date', { sourceDate: 'not-a-date' }],
++    ['missing date', { sourceDate: '' }],
++    ['missing URL', { sourceUrl: '' }],
++    ['expired source', { validUntil: new Date(Date.now() - 86_400_000).toISOString() }],
++    ['invalidated source', { invalidationMetAt: new Date(Date.now() - 86_400_000).toISOString() }],
++    ['malformed expiry', { validUntil: 'not-a-date' }],
++    ['stale direct source', { sourceDate: new Date(Date.now() - 1100 * 86_400_000).toISOString() }],
++  ] as const)('holds a numeric input with %s even when the claim is accepted and sourced', async (_label, change) => {
++    const { f, sources, accepted } = await prepare();
++    const model = f.model.legs[0]!.model;
++    model.price.source = { kind: 'CLAIM', ref: 'price-input' };
++    sources.set('price-input', { sourceUrl: 'https://fixture.example/price', sourcePublisher: 'fixture publisher', sourceDate: new Date().toISOString(), ...change });
++    accepted.push({ id: 'price-input', accepted: 1, sourced: 1 });
++    const read = await loadRevisionModel(f.r, f.contract);
++    expect(read.gaps.join(' ')).toMatch(/price rests on a withdrawn/);
++  });
++
++  it('holds unlinked evidence card input but retains a current sourced quotation', async () => {
++    const { f, sources, accepted } = await prepare();
++    const model = f.model.legs[0]!.model;
++    model.price.source = { kind: 'CARD_FACT', ref: 'unlinked-card' };
++    model.price.provenance = 'EVIDENCE';
++    expect((await loadRevisionModel(f.r, f.contract)).gaps.join(' ')).toMatch(/price rests on a withdrawn/);
++    model.price.source = { kind: 'CLAIM', ref: 'current-quote' };
++    sources.set('current-quote', { sourceUrl: 'https://fixture.example/price', sourcePublisher: 'fixture publisher', sourceDate: new Date().toISOString() });
++    accepted.push({ id: 'current-quote', accepted: 1, sourced: 1 });
++    expect((await loadRevisionModel(f.r, f.contract)).gaps).toEqual([]);
++  });
++
+   it('rebuilds missing joint evidence from sourced delivery, payment and refund components without assuming independence', async () => {
+     const { f, facts, sources, accepted } = await prepare();
+     facts.splice(facts.findIndex((x) => x.field === 'executionSuccess'), 1);

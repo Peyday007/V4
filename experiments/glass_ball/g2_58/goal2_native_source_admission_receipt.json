@@ -1,0 +1,337 @@
+{
+  "workstream": "G2-58",
+  "parent": "eac350e26ea4f99fc6f408f93dd9188709681c86",
+  "canonical_native": "61a085f3b03a6b37ef6fc64da43c6654c7d24ecc",
+  "canonical_revisionModel_blob": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+  "historical_controlled_defect_sha256": "2e5aa132af1060b38ac8ceb60e659ac73abf15454525e525bfeb17fbcf377533",
+  "source": {
+    "server/services/planning/revisionModel.ts": {
+      "base": {
+        "sha256": "a76b64a23e50ec8d299c17833d6c36735065ae17c68d64aa2bdc005ccb84d502",
+        "git_blob": "ed21244b1ee122766c43516f1f15b559436306a4",
+        "bytes": 14479
+      },
+      "proposed": {
+        "sha256": "94eb14e2f1631bbb21f28d18262a00c4e3d4f51d3ba25abd2b15d444d0fd835d",
+        "git_blob": "1866ac0ce64387110cee3ecf8f50e638f588f2c8",
+        "bytes": 15778
+      }
+    },
+    "tests/revisionModel.test.ts": {
+      "base": {
+        "sha256": "32a3da3344b254d2e0223bf7f190ceedec4ec1d447640e789f548230b89d9393",
+        "git_blob": "eb99f13143167efcd3ed739f394a93794e575b3c",
+        "bytes": 8141
+      },
+      "proposed": {
+        "sha256": "e18885528cca2cd7e53e0eb1a5feb018ea97e1313ba87eb53509374b683c7088",
+        "git_blob": "e7dc7f7c59474c5be2cab89a7c2dc11afd681a00",
+        "bytes": 10166
+      }
+    }
+  },
+  "files": {
+    "goal2_native_source_admission_after_g2_57.patch": {
+      "sha256": "1576512f4fc29fd17f760317176d74a141e0dbeb1e32172d3808c7347edd2f98",
+      "git_blob": "0e1e0f95863b40bedbf1b8e044288cd08d3ebbb3",
+      "bytes": 10710
+    },
+    "replay.cjs": {
+      "sha256": "19c843d37a5b0a85104d58069aee382d37c10ac20a75f58e8f809cf6c773fa2f",
+      "git_blob": "dd3073465cb3ee666918eb9e7fedce1dfbbb2937",
+      "bytes": 5634
+    },
+    "commercial_slice.cjs": {
+      "sha256": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+      "git_blob": "9ce14190ce89371056dbad0870b65fb589165332",
+      "bytes": 5190
+    },
+    "fingerprint_replay.cjs": {
+      "sha256": "6ce06593946b48d82732edda97144f02da0f833efeda69dbde5b06c101cc1d48",
+      "git_blob": "3476a22471cb0f8ff981c2a66469b14af44efd1f",
+      "bytes": 2403
+    }
+  },
+  "receipts": {
+    "red": {
+      "mode": "red",
+      "passed": 6,
+      "failed": [
+        "future dated direct price (historical UM-4 defect class)",
+        "expired vendor cost",
+        "invalidated acquisition inference",
+        "malformed claim date",
+        "missing claim date",
+        "missing claim URL",
+        "invalid expiry",
+        "unlinked evidence card",
+        "long-horizon direct price older than existing structural three-year bar"
+      ],
+      "receipts": [
+        {
+          "name": "current accepted direct claim",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "future dated direct price (historical UM-4 defect class)",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "expired vendor cost",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "invalidated acquisition inference",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "malformed claim date",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "missing claim date",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "missing claim URL",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "invalid expiry",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "unverified claim",
+          "gaps": [
+            "o: price rests on a withdrawn or unverified source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unsourced claim",
+          "gaps": [
+            "o: price rests on a withdrawn or unverified source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim record",
+          "gaps": [
+            "o: price rests on a withdrawn or unverified source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unlinked evidence card",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "person proposal not misclassified as evidence",
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "long-horizon direct price older than existing structural three-year bar",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "historical inferred input preserves quantitative recency policy",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 15,
+      "failed": [],
+      "receipts": [
+        {
+          "name": "current accepted direct claim",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "future dated direct price (historical UM-4 defect class)",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "expired vendor cost",
+          "gaps": [
+            "o: directCost rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "invalidated acquisition inference",
+          "gaps": [
+            "o: respond rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "malformed claim date",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim date",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim URL",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "invalid expiry",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unverified claim",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unsourced claim",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim record",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unlinked evidence card",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "person proposal not misclassified as evidence",
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "long-horizon direct price older than existing structural three-year bar",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "historical inferred input preserves quantitative recency policy",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        }
+      ]
+    },
+    "fingerprint-red": {
+      "mode": "red",
+      "passed": 3,
+      "failed": [
+        "direct three-year age transition invalidates current fingerprint"
+      ]
+    },
+    "fingerprint-green": {
+      "mode": "green",
+      "passed": 4,
+      "failed": []
+    }
+  },
+  "checks": {
+    "patch_apply_reverse_byte_compare": "passed",
+    "syntax_transpile": "passed",
+    "native_vitest": "supplied not run",
+    "full_native_typecheck_db_integration": "not run",
+    "independent_review": "not performed"
+  },
+  "limitations": "Controlled loadRevisionModel read adapters + exact native evaluateRevision closure, not real private claim/revision or market receipts. Real terminal status evidence already checkpointed G2-57 remains unchanged; no new qualification. Scope is admission of referenced claims and unlinked EVIDENCE card input for eight economic fields, not all arrangement provenance. Historical inferred evidence retains quant recency policy. Goal 3 owns adaptation/approval invalidation; this updates existing evidence fingerprint rather than adding a path. No spend/production changes."
+}
