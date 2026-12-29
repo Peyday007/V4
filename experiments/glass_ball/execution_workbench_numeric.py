@@ -52,8 +52,17 @@ def _connector(c):
 
 def _boundary_reason(text,start,end):
     prefix,tail=text[:start],text[end:]
-    left=re.sub(_HORIZONTAL+r"+$","",prefix)
-    right=re.sub(r"^"+_HORIZONTAL+r"+","",tail)
+    # Only trim an actual boundary run. Searching the entire prefix with
+    # a suffix-anchored whitespace regex restarted at every internal space
+    # and became quadratic on long retained bodies.
+    # Python's original $ also matched immediately before a terminal LF.
+    # Preserve that exact behavior without scanning internal runs.
+    end_trim=len(prefix)-int(prefix.endswith("\n"))
+    l=end_trim
+    while l and prefix[l-1].isspace() and prefix[l-1] not in "\r\n":l-=1
+    r=0
+    while r<len(tail) and tail[r].isspace() and tail[r] not in "\r\n":r+=1
+    left,right=prefix[:l]+prefix[end_trim:],tail[r:]
     immediate=prefix[-1:]
     before=left[-1:]
     trailing=tail[:1]
@@ -78,19 +87,37 @@ def _boundary_reason(text,start,end):
     return None
 
 
+class _NumericBodyIndex:
+    def __init__(self,pages):
+        self.pages=pages
+        self.scans={}
+
+
 def _source_bodies(validated):
     # Only invocation-local, fully replayed original collection receipts;
     # no caller-supplied trust token, reread or mutable review projection.
-    return {(p["url"],p["text_sha256"]):p["text"]
-            for w,*_ in validated[1] for p in w["collection"]["pages"]}
+    return _NumericBodyIndex({(p["url"],p["text_sha256"]):p["text"]
+            for w,*_ in validated[1] for p in w["collection"]["pages"]})
 
 
 def _scan_literal_amounts(note,basis,source_bodies):
+    key=(note["url"],note["text_sha256"],note["quote"],
+         basis["unit"],basis["currency"],basis["denominator"],basis["period"])
+    cached=source_bodies.scans.get(key)
+    if cached is not None:return cached
+    result=_scan_uncached(note,basis,source_bodies)
+    # Bounded invocation-local cache only; never reuse a result across
+    # caller requests, body versions, quote strings or exact measurement bases.
+    if len(source_bodies.scans)<4096:source_bodies.scans[key]=result
+    return result
+
+
+def _scan_uncached(note,basis,source_bodies):
     unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
     suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
     pattern = r"(" + _AMOUNT.pattern + r") " + suffix
     quote=note["quote"];values=[];ambiguous=[]
-    body=source_bodies.get((note["url"],note["text_sha256"]))
+    body=source_bodies.pages.get((note["url"],note["text_sha256"]))
     if body is None:raise ValueError("missing exact original source body for numeric binding")
     matches=list(re.finditer(pattern,quote))
     if not matches:return values,ambiguous

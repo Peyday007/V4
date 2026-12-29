@@ -1,0 +1,50 @@
+{
+  "claim": 8197729350,
+  "controlled_benchmark": {
+    "method": "5 alternating-order paired perf_counter_ns measurements per size; median elapsed ms for one lexical boundary scan, exact parent compiled in same process; synthetic internal whitespace; not wall-clock research savings",
+    "semantic_equivalence_controls": 1500,
+    "timings": [
+      {
+        "fixed_median_ms": 0.010345,
+        "internal_spaces": 1000,
+        "parent_median_ms": 5.335483
+      },
+      {
+        "fixed_median_ms": 0.021883,
+        "internal_spaces": 3000,
+        "parent_median_ms": 47.600436
+      },
+      {
+        "fixed_median_ms": 0.051508,
+        "internal_spaces": 10000,
+        "parent_median_ms": 531.004918
+      }
+    ]
+  },
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 45,
+    "independent_related_passed": 45,
+    "new_methods": 3,
+    "reconstructed_passed": 276
+  },
+  "fixture_only": true,
+  "independent": {
+    "cache_identity_separation_passed": true,
+    "exact_boundary_equivalence_controls": 1560,
+    "single_10000_internal_space_parent_ms": 529.502,
+    "single_fixed_ms": 0.28
+  },
+  "limits": [
+    "Synthetic pathological-text benchmark and deterministic call count only, no measured real source research savings or real commercial improvement",
+    "Full repository suite not run"
+  ],
+  "parent": "c433b68b7c8f88d8b0da1b10fe4e9de9c9426598",
+  "patch_sha256": "ef14707d866a18228f9c786abfff17de466b890efc86f63a7778106dce209458",
+  "protocol": "goal5_numeric_scan_cost_v1",
+  "verified": [
+    "actual linear boundary trimming preserves original terminal-LF regex semantics",
+    "invocation-local cache keyed exact URL/hash/quote/basis, max 4096; no cross-request reuse",
+    "two distinct exact quote/basis scans per controlled extraction; repeat invocation performs own two scans"
+  ]
+}
