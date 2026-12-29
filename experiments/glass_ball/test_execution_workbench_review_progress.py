@@ -37,6 +37,15 @@ def progress(req,ds,c,results,**opts):
 
 
 class ReviewProgressTests(unittest.TestCase):
+    def test_directed_priority_benchmark_matches_competent_checklist(self):
+        from execution_workbench_window_priority_benchmark import evaluate
+        b=evaluate()
+        self.assertEqual(b["exact_checklist_parity"],4)
+        self.assertEqual(b["totals"]["priority"],b["totals"]["competent_checklist"])
+        self.assertEqual(b["totals"]["ordered"]["finished_blocking_window_scopes"],1)
+        self.assertEqual(b["totals"]["priority"]["finished_blocking_window_scopes"],3)
+        self.assertFalse(b["actual_superiority_proven"])
+
     def test_partial_recovery_keeps_exact_other_association_in_same_window(self):
         req,ds,c,ws = collection()
         rid,other = ws[0]["review_ids"]
@@ -55,6 +64,87 @@ class ReviewProgressTests(unittest.TestCase):
         self.assertFalse(p["execution_authorized"])
         p2=progress(req,ds,c,[first,record(ws[0],other)],max_next_windows=1)
         self.assertEqual(p2["next_windows"][0]["window_id"],ws[1]["window_id"])
+
+    def test_priority_shortest_current_scope_selects_blocking_shared_window_first(self):
+        from collections import Counter
+        C="https://three.example/terms"
+        D="https://four.example/terms"
+        for mechanism,buyer,offer in [("Fixture equipment","Operators","Rental"),
+                ("Fixture reconciliation","Teams","Reporting"),("Fixture license","Studios","License")]:
+            with self.subTest(mechanism=mechanism):
+                req=request(mechanism,buyer,offer)
+                req["supplemental"]=[dict(key=k,lever="buyer",priority=p,depends_on=[],
+                    question="Exact "+k,evidence_needed="Scoped fixture terms",
+                    alternatives=[],decision="Check "+k) for k,p in
+                    (("later","LATER"),("long","BLOCKING"),("short","BLOCKING"),("shared","MATERIAL"))]
+                tasks={t.get("key",t["lever"]):t["task_id"] for t in run(req)["next_tasks"]}
+                ds=[dict(task_id=tasks[k],alternative=None,urls=urls) for k,urls in
+                    (("later",[A]),("long",[C,D]),("short",[B]),("shared",[B]))]
+                c=collect(req,ds,reader=Reader({A:"a"*300,C:"c"*200,D:None,B:"b"*32}))
+                ordered=progress(req,ds,c,[],max_next_windows=1)
+                p=progress(req,ds,c,[],max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE")
+                self.assertEqual(ordered["next_windows"][0]["url"],A)
+                self.assertEqual(p["next_windows"][0]["url"],B)
+                self.assertEqual(len(p["next_windows"][0]["pending_review_ids"]),2)
+                self.assertEqual(p["metrics"],ordered["metrics"])
+                self.assertEqual(p["missing_reads"],ordered["missing_reads"])
+                self.assertEqual(p["unassigned_pending_tasks"],ordered["unassigned_pending_tasks"])
+                self.assertEqual(p["unreviewed"],ordered["unreviewed"])
+                self.assertFalse(p["execution_authorized"])
+                expected=dispatch(dict(operation="reconcile_review_windows",request=req,directives=ds,
+                    collection=c,expected_fingerprint=c["collection_fingerprint"],results=[],
+                    **OPTIONS,max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE"))
+                self.assertEqual(expected,p)
+                w=p["next_windows"][0]
+                rs=[record(w,rid) for rid in w["pending_review_ids"]]
+                after=progress(req,ds,c,rs,max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE")
+                self.assertEqual(after["next_windows"][0]["url"],C)
+                self.assertEqual(after["metrics"]["unseen_associations"],p["metrics"]["unseen_associations"]-2)
+                self.assertEqual(Counter(x["route"] for x in after["associations"])["READY_FOR_SCOPE_SYNTHESIS"],2)
+                # Existing explicitly ordered and omitted defaults stay identical.
+                self.assertEqual(ordered,progress(req,ds,c,[],max_next_windows=1,next_policy="ORDERED"))
+                with self.assertRaises(ValueError):
+                    progress(req,ds,c,[],next_policy="UNDECLARED")
+
+    def test_priority_counts_distinct_task_windows_not_each_url_or_alternative(self):
+        C="https://three.example/terms"
+        req=request("Fixture batch handoff","Operators","Handoff")
+        req["supplemental"]=[dict(key=k,lever="buyer",priority="BLOCKING",depends_on=[],
+            question="Verify "+k,evidence_needed="Original fixture",alternatives=["X","Y"] if k=="many" else [],
+            decision="Check "+k) for k in ("many","short")]
+        tasks={t.get("key",t["lever"]):t["task_id"] for t in run(req)["next_tasks"]}
+        ds=[dict(task_id=tasks["short"],alternative=None,urls=[B]),
+            dict(task_id=tasks["many"],alternative="X",urls=[A,C]),
+            dict(task_id=tasks["many"],alternative="Y",urls=[A,C])]
+        c=collect(req,ds,reader=Reader({A:"a"*64,C:"c"*112,B:"b"*64}))
+        prior=progress(req,ds,c,[],max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE")
+        self.assertEqual(prior["next_windows"][0]["url"],B)
+        ws=plan_review_windows(req,ds,c,expected_fingerprint=c["collection_fingerprint"],
+                              **OPTIONS,start_window=0,max_windows=128)["windows"]
+        rs=[record(w,i) for w in ws if w["url"]==C for i in w["review_ids"]]
+        # Now both tasks have one distinct unseen window, but the first can
+        # address two separately scoped alternative reviews simultaneously.
+        next_=progress(req,ds,c,rs,max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE")
+        self.assertEqual(next_["next_windows"][0]["url"],A)
+        self.assertEqual(len(next_["next_windows"][0]["pending_review_ids"]),2)
+        self.assertEqual(next_["metrics"]["unseen_associations"],3)
+        self.assertEqual(next_["observations"],[])
+
+    def test_priority_respects_inherited_current_prerequisites(self):
+        req=request("Fixture constrained installation","Operators","Installation")
+        req["priority_policy"]="INHERIT_BLOCKING_PREREQUISITES"
+        req["supplemental"]=[dict(key="must",lever="offer",priority="BLOCKING",depends_on=["permissions"],
+            question="Verify dependent condition",evidence_needed="Original fixture",alternatives=[],decision="Check")]
+        tasks={t["lever"]:t for t in run(req)["next_tasks"]}
+        self.assertEqual(tasks["permissions"]["priority"],"BLOCKING")
+        ds=[dict(task_id=tasks[k]["task_id"],alternative=None,urls=[url])
+            for k,url in (("buyer",A),("permissions",B))]
+        c=collect(req,ds,reader=Reader({A:"a"*32,B:"b"*112}))
+        self.assertEqual(progress(req,ds,c,[],max_next_windows=1)["next_windows"][0]["url"],A)
+        p=progress(req,ds,c,[],max_next_windows=1,next_policy="PRIORITY_SHORTEST_SCOPE")
+        self.assertEqual(p["next_windows"][0]["url"],B)
+        self.assertEqual(p["metrics"]["recorded_associations"],0)
+        self.assertFalse(p["source_context_authenticated"])
 
     def test_overlap_duplicate_exact_coordinates_and_distinct_contradiction(self):
         req,ds,c,ws=collection()

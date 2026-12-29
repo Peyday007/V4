@@ -1,0 +1,241 @@
+{
+  "parent": "81453290b27d38bd0185288a167dd0a978f4394d",
+  "checkpoint_parent": "a4377c52a7e66e848a5bf1bcba2a229d8e308eee",
+  "claim": 8203019043,
+  "scope": "G5 isolated priority/shortest distinct-window selection only",
+  "mechanism": "Explicit optional PRIORITY_SHORTEST_SCOPE uses existing declared/inherited task priority, minimum remaining distinct window count for any task served, ties by number of such tasks then exact associations then ascending original window index. Existing ORDERED result identical. Every selected row retains all pending scoped review IDs. No text slicing other than selected windows. Progress fingerprint binds policy; original round completion, CLI and selected V3 archive recovery replay it, gateway unchanged.",
+  "verification": {
+    "parent_red_methods": 2,
+    "parent_red_errors": 4,
+    "new_methods": 5,
+    "reconstructed_tests": 428,
+    "independent_focused_tests": 69,
+    "independent_exact_parent_default_ordered_equality": true,
+    "independent_authority_and_replay_checks": true,
+    "compile": true
+  },
+  "measurement": {
+    "protocol": "goal5_directed_synthetic_window_priority_evaluation_v1",
+    "results": [
+      {
+        "case": "equipment-check",
+        "purpose": "Long low-urgency page versus short shared blocking scope",
+        "budget": 1,
+        "ordered": {
+          "indexes": [
+            0
+          ],
+          "labels": [
+            "a"
+          ],
+          "covered_blocking_windows": 0,
+          "finished_blocking_window_scopes": 0,
+          "finished_all_window_scopes": 0,
+          "unseen_associations_after": 6
+        },
+        "priority": {
+          "indexes": [
+            5
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 2,
+          "unseen_associations_after": 5
+        },
+        "competent_checklist": {
+          "indexes": [
+            5
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 2,
+          "unseen_associations_after": 5
+        },
+        "exact_checklist_parity": true,
+        "controlled_source_calls": 2,
+        "recorded_association_cells": 0
+      },
+      {
+        "case": "batch-reconciliation",
+        "purpose": "One multi-source blocker versus another shorter blocker",
+        "budget": 2,
+        "ordered": {
+          "indexes": [
+            0,
+            1
+          ],
+          "labels": [
+            "a",
+            "a"
+          ],
+          "covered_blocking_windows": 2,
+          "finished_blocking_window_scopes": 0,
+          "finished_all_window_scopes": 0,
+          "unseen_associations_after": 6
+        },
+        "priority": {
+          "indexes": [
+            4,
+            5
+          ],
+          "labels": [
+            "c",
+            "c"
+          ],
+          "covered_blocking_windows": 2,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 8
+        },
+        "competent_checklist": {
+          "indexes": [
+            4,
+            5
+          ],
+          "labels": [
+            "c",
+            "c"
+          ],
+          "covered_blocking_windows": 2,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 8
+        },
+        "exact_checklist_parity": true,
+        "controlled_source_calls": 3,
+        "recorded_association_cells": 0
+      },
+      {
+        "case": "licensed-access",
+        "purpose": "Inherited blocker outranks faster unrelated material task",
+        "budget": 1,
+        "ordered": {
+          "indexes": [
+            0
+          ],
+          "labels": [
+            "a"
+          ],
+          "covered_blocking_windows": 0,
+          "finished_blocking_window_scopes": 0,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 3
+        },
+        "priority": {
+          "indexes": [
+            1
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 0,
+          "finished_all_window_scopes": 0,
+          "unseen_associations_after": 3
+        },
+        "competent_checklist": {
+          "indexes": [
+            1
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 0,
+          "finished_all_window_scopes": 0,
+          "unseen_associations_after": 3
+        },
+        "exact_checklist_parity": true,
+        "controlled_source_calls": 2,
+        "recorded_association_cells": 0
+      },
+      {
+        "case": "returnable-container",
+        "purpose": "Resume without duplicate reviews; shared alternatives win tie",
+        "budget": 1,
+        "ordered": {
+          "indexes": [
+            0
+          ],
+          "labels": [
+            "a"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 2
+        },
+        "priority": {
+          "indexes": [
+            1
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 1
+        },
+        "competent_checklist": {
+          "indexes": [
+            1
+          ],
+          "labels": [
+            "b"
+          ],
+          "covered_blocking_windows": 1,
+          "finished_blocking_window_scopes": 1,
+          "finished_all_window_scopes": 1,
+          "unseen_associations_after": 1
+        },
+        "exact_checklist_parity": true,
+        "controlled_source_calls": 3,
+        "recorded_association_cells": 4
+      }
+    ],
+    "exact_checklist_parity": 4,
+    "totals": {
+      "ordered": {
+        "covered_blocking_windows": 3,
+        "finished_blocking_window_scopes": 1,
+        "finished_all_window_scopes": 2
+      },
+      "priority": {
+        "covered_blocking_windows": 5,
+        "finished_blocking_window_scopes": 3,
+        "finished_all_window_scopes": 4
+      },
+      "competent_checklist": {
+        "covered_blocking_windows": 5,
+        "finished_blocking_window_scopes": 3,
+        "finished_all_window_scopes": 4
+      }
+    },
+    "limitations": "Coverage of scheduled window cells if caller reviews them, not actual reviewed evidence, completed decisions, human time, research speed or real commercial superiority.",
+    "actual_superiority_proven": false,
+    "execution_authorized": false
+  },
+  "patch_sha256": "921a9b37510da5e511466d7b76642a8c69819b8e335a4afd5415290b919b102b",
+  "modified_blobs": {
+    "execution_workbench_sources.py": "caabe8f100bf7a5330122578cc00775758565c13",
+    "execution_workbench_round.py": "e39e4e9e1a173053cfcf3bf4da2fbcd54a61afbc",
+    "execution_workbench_archive.py": "db35e3368e10e0e9ae7e5ad44fcb45ad05de8351",
+    "execution_workbench_cli.py": "4100d8a70222febc92b81464710da8a1220bf908",
+    "test_execution_workbench_review_progress.py": "fbe30a698bc02b143ce9b9112ca4534f59262e81",
+    "test_execution_workbench_window_archive.py": "59d7acbf7401f2f29bb24babe467a9c0b1a22afb",
+    "execution_workbench_window_priority_benchmark.py": "39a3456cb8ac50c43b3ba3e58256e9c090c39092"
+  },
+  "limitations": [
+    "Directed synthetic fixtures, not independent held-out real research. Competent indexed checklist equals new policy, not surpassed.",
+    "Measures selected window coverage IF caller reviews them, not completed semantic review or decision admission. Unknown/missing/contrary context still retained.",
+    "No observed human minutes, real source research, cash, execution, or independent commercial improvement.",
+    "Allocation ranks explicit priorities, not inferred expected commercial value, predicted model tokens or judgment time; lower priorities remain queued and may wait."
+  ]
+}

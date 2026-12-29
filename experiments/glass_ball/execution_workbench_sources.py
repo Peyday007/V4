@@ -345,7 +345,7 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
 
 
 def reconcile_review_windows(request, directives, collection, *, expected_fingerprint,
-                             max_chars, overlap_chars, results, max_next_windows):
+                             max_chars, overlap_chars, results, max_next_windows, next_policy="ORDERED"):
     """Reconcile caller-declared window work; never admit evidence or a finding.
 
     Exact progress is per window AND scoped review receipt. Explicit context
@@ -357,7 +357,8 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
     if (type(max_chars) is not int or not 32 <= max_chars <= 65536
             or type(overlap_chars) is not int or not 0 <= overlap_chars <= max_chars//2
             or type(max_next_windows) is not int or not 1 <= max_next_windows <= 128
-            or not isinstance(results,list) or len(results)>8192):
+            or not isinstance(results,list) or len(results)>8192
+            or next_policy not in ("ORDERED","PRIORITY_SHORTEST_SCOPE")):
         raise ValueError("bounded exact window progress parameters required")
     routed = review(request,directives,collection,[],expected_fingerprint=expected_fingerprint)
     stride, layout, total = _review_window_layout(collection,routed,max_chars,overlap_chars)
@@ -431,18 +432,40 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
                       "CONTRARY_CONTEXT_CHALLENGE" if row["contrary_observations"] else
                       "READY_FOR_SCOPE_SYNTHESIS")
     pending=[]
-    for first,count,page,ids in layout:
-        for index in range(first,first+count):
-            remaining=[rid for rid in ids if rid not in recorded.get(index,())]
-            if remaining:
-                window=_review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
-                pending.append(dict(**window,pending_review_ids=remaining))
-            if len(pending)>=max_next_windows:
-                break
-        if len(pending)>=max_next_windows:
-            break
-    # The scan visits only recorded windows plus a bounded next page, even
-    # when a long original page would generate many more windows.
+    if next_policy=="PRIORITY_SHORTEST_SCOPE":
+        # Rank only declared/inherited task urgency and the distinct unseen
+        # windows needed by a current task in this exact collection. No
+        # estimate of relevance, judgment time, or decision completeness.
+        priorities={"BLOCKING":0,"MATERIAL":1,"LATER":2}
+        tier={t["task_id"]:priorities[t.get("priority","MATERIAL")] for t in build(request)["tasks"]}
+        task_by_review={r["review_id"]:r["task_id"] for r in routed["unreviewed"]}
+        scopes={};candidates=[]
+        for first,count,page,ids in layout:
+            for index in range(first,first+count):
+                remaining=[rid for rid in ids if rid not in recorded.get(index,())]
+                if not remaining:continue
+                task_ids={task_by_review[rid] for rid in remaining}
+                for tid in task_ids:scopes.setdefault(tid,set()).add(index)
+                candidates.append((first,page,ids,index,remaining,task_ids))
+        def priority(row):
+            tasks=row[-1]
+            best=min((tier[t],len(scopes[t])) for t in tasks)
+            return (*best,-sum((tier[t],len(scopes[t]))==best for t in tasks),
+                    -sum((tier[task_by_review[rid]],len(scopes[task_by_review[rid]]))==best
+                         for rid in row[4]),row[3])
+        for first,page,ids,index,remaining,_ in sorted(candidates,key=priority)[:max_next_windows]:
+            window=_review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
+            pending.append(dict(**window,pending_review_ids=remaining))
+    else:
+        # Legacy ordered mode visits only recorded windows plus bounded next page.
+        for first,count,page,ids in layout:
+            for index in range(first,first+count):
+                remaining=[rid for rid in ids if rid not in recorded.get(index,())]
+                if remaining:
+                    window=_review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
+                    pending.append(dict(**window,pending_review_ids=remaining))
+                if len(pending)>=max_next_windows:break
+            if len(pending)>=max_next_windows:break
     unique=[]
     for oid in sorted(observations):
         entry=observations[oid]
@@ -466,6 +489,8 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
                 limitation="Caller-declared progress only; no verified source/semantic completion. "
                            "Retain normalized exact results; resolve context holds and contrary observations "
                            "and use existing whole-source review/lineage gates before provisional context.")
+    if next_policy!="ORDERED":
+        result["next_policy"]=next_policy
     return dict(result,progress_fingerprint=_fingerprint(result))
 
 

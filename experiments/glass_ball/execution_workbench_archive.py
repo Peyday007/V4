@@ -232,7 +232,7 @@ def _archive_completion_base(archive,round_,expected_fingerprint):
 
 def complete_window_review_and_archive(archive,round_,results,selections,*,expected_fingerprint,
                                        expected_round_fingerprint,expected_progress_fingerprint,
-                                       max_chars,overlap_chars,max_next_windows,recheck_by=None):
+                                       max_chars,overlap_chars,max_next_windows,recheck_by=None,next_policy="ORDERED"):
     """Atomically return ordinary wave, original round and exact auxiliary receipt.
 
     The caller persists the immutable V3 snapshot. No file write, semantic
@@ -243,7 +243,7 @@ def complete_window_review_and_archive(archive,round_,results,selections,*,expec
     result=complete_window_review_round(round_,results,selections,
         expected_round_fingerprint=expected_round_fingerprint,
         expected_progress_fingerprint=expected_progress_fingerprint,max_chars=max_chars,
-        overlap_chars=overlap_chars,max_next_windows=max_next_windows,recheck_by=recheck_by)
+        overlap_chars=overlap_chars,max_next_windows=max_next_windows,recheck_by=recheck_by,next_policy=next_policy)
     updated=_with_window_receipts(pack(result["waves"],rounds=[*originals,round_]),
         [*_window_receipts(archive),result["window_review_receipt"]])
     return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}
@@ -274,7 +274,7 @@ def recover_window_review_receipts(archive,receipt_fingerprints,*,expected_finge
                      else p["results"],receipt["selections"],expected_round_fingerprint=r["round_fingerprint"],
                      expected_progress_fingerprint=p["progress_fingerprint"],max_chars=p["max_chars"],
                      overlap_chars=p["overlap_chars"],max_next_windows=p["max_next_windows"],
-                     recheck_by=receipt["recheck_by"])
+                     recheck_by=receipt["recheck_by"],next_policy=p.get("next_policy","ORDERED"))
         except (KeyError,TypeError) as exc:
             raise ValueError("invalid exact window review replay input") from exc
         if (done["window_review_receipt"]!=receipt

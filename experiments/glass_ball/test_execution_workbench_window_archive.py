@@ -70,6 +70,27 @@ class WindowArchiveTests(unittest.TestCase):
         self.assertEqual(recover(archived,[rid]),[receipt])
         self.assertEqual((a,r),before)
 
+    def test_priority_policy_is_bound_to_exact_completion_and_selected_archive_replay(self):
+        from execution_workbench_sources import reconcile_review_windows
+        r,t,ws=fixture();a=pack([]);results=records_for(r)
+        c=r["collection"]
+        p=reconcile_review_windows(r["active_request"],r["directives"],c,
+                  expected_fingerprint=c["collection_fingerprint"],results=results,
+                  **WINDOWS,max_next_windows=128,next_policy="PRIORITY_SHORTEST_SCOPE")
+        with self.assertRaises(ValueError):
+            archive_complete(a,r,results,expected_progress_fingerprint=p["progress_fingerprint"])
+        out=archive_complete(a,r,results,expected_progress_fingerprint=p["progress_fingerprint"],
+                             next_policy="PRIORITY_SHORTEST_SCOPE")
+        archived=out["archive"];receipt=out["completion"]["window_review_receipt"]
+        self.assertEqual(receipt["progress"],p)
+        self.assertEqual(recover(archived,[receipt["receipt_fingerprint"]]),[receipt])
+        cli=dispatch(dict(operation="complete_window_review_and_archive",archive=a,round=r,
+            results=results,selections=receipt["selections"],expected_fingerprint=a["archive_fingerprint"],
+            expected_round_fingerprint=r["round_fingerprint"],expected_progress_fingerprint=p["progress_fingerprint"],
+            **WINDOWS,max_next_windows=128,recheck_by=CUTOFF,next_policy="PRIORITY_SHORTEST_SCOPE"))
+        self.assertEqual(cli,out)
+        self.assertEqual(out["completion"]["waves"],archive_complete(a,r,results)["completion"]["waves"])
+
     def test_ordinary_append_and_completion_preserve_existing_receipt(self):
         r,t,ws=fixture();done=archive_complete(pack([]),r);a=done["archive"]
         receipt=done["completion"]["window_review_receipt"];rid=receipt["receipt_fingerprint"]
