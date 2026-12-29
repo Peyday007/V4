@@ -1,0 +1,20 @@
+{
+  "checks": 498,
+  "passed": 498,
+  "scopePairs": 231,
+  "exactRepeats": 231,
+  "actualExcerpts": 79,
+  "groups": [
+    {
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "rows": 19,
+      "models": 12
+    },
+    {
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "rows": 14,
+      "models": 11
+    }
+  ],
+  "failures": []
+}
