@@ -312,8 +312,9 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
                 row["acquisition"]={**lineage,"result_fingerprint":_search_body_fingerprint(row)}
             results.append(row)
         except (ValueError,OSError,TypeError,KeyError,HTTPException) as exc:
+            diagnostic=transport_error_text(exc,180)
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
-                            "overflow_count":0,"error":transport_error_text(exc,180)})
+                            "overflow_count":0,"error":diagnostic if diagnostic.strip() else type(exc).__name__})
     result={"protocol":"goal5_untrusted_search_leads_v1","query_plan_fingerprint":query_plan["query_plan_fingerprint"],
             "queries":results,"captured_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             "capture_origin":capture_origin,"search_freshness_authenticated":False,"source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
@@ -332,7 +333,9 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
             search_result.get("search_fingerprint")!=_fingerprint({k:v for k,v in search_result.items() if k!="search_fingerprint"})
             or search_result.get("protocol")!="goal5_untrusted_search_leads_v1"
             or search_result.get("query_plan_fingerprint")!=query_plan["query_plan_fingerprint"]
-            or search_result.get("execution_authorized") is not False):
+            or any(search_result.get(k) is not False for k in
+                   ("execution_authorized","search_freshness_authenticated","source_context_authenticated"))
+            or search_result.get("authority") != NOT_AUTHORIZED):
         raise ValueError("exact untrusted search receipt required")
     _time(search_result["captured_at"])
     if search_result.get("capture_origin") not in ("CALLER_SUPPLIED_SEARCH_READER","IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
@@ -344,8 +347,17 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
         raise ValueError("incomplete query receipts")
     candidates=[];rejected=[]
     for q,row in zip(query_plan["queries"],search_result["queries"]):
-        if row["query_id"]!=q["query_id"] or row["phrase"]!=q["phrase"] or not isinstance(row["hits"],list) or len(row["hits"])>64:
+        _fields(row,("query_id","phrase","hits","invalid_row_count","overflow_count","error")+
+                (("acquisition",) if isinstance(row,dict) and "acquisition" in row else ()))
+        if row["query_id"]!=q["query_id"] or row["phrase"]!=q["phrase"] or not isinstance(row["hits"],list):
             raise ValueError("search receipt query mismatch")
+        invalid,overflow,error=row["invalid_row_count"],row["overflow_count"],row["error"]
+        # The producer accounts for every one of the first 64 returned rows.
+        # An overflow is possible only after the bounded prefix is full.
+        if (type(invalid) is not int or type(overflow) is not int or invalid<0 or overflow<0
+                or len(row["hits"])+invalid>64 or overflow and len(row["hits"])+invalid!=64
+                or error is not None and (not isinstance(error,str) or len(error)>180)):
+            raise ValueError("inconsistent bounded search receipt accounting")
         if "acquisition" in row:
             meta=_acquisition_metadata(row["acquisition"],q,bound=True)
             if meta["result_fingerprint"]!=_search_body_fingerprint(row):
@@ -353,6 +365,8 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
         safe=[]
         for hit in row["hits"]:
             _fields(hit,("url","kind","title","snippet"))
+            if any(not isinstance(hit[k],str) or len(hit[k])>4000 for k in ("url","kind","title","snippet")):
+                raise ValueError("invalid bounded search lead fields")
             try:
                 if hit["kind"] not in ("web","guide"):raise ValueError("not public page lead")
                 url=_public_urls([hit["url"]])[0]

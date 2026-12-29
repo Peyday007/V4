@@ -1,0 +1,32 @@
+{
+  "claim": 8197030838,
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 44,
+    "independent_related_tests_passed": 49,
+    "new_methods": 6,
+    "reconstructed_tests_passed": 136
+  },
+  "fixture_only": true,
+  "limits": [
+    "Structural consistency only; claimed overflow beyond prefix, route acquisitions and provider results not independently authenticated",
+    "No full repo suite/live research/real commercial gain"
+  ],
+  "parent": "c87ab5f9fbd3d071706b77a141ae839da64a3748",
+  "parent_red": {
+    "errors": 1,
+    "failures": 16,
+    "methods": 6
+  },
+  "patch_sha256": "87d955176c84794e5fb31115bca7177d1f4d6ee1bc2da90031a8cde259e7f53b",
+  "protocol": "goal5_search_receipt_accounting_v1",
+  "verified": {
+    "explicit_bound_failed_refresh_calls": 1,
+    "failed_refresh_preserves_unresolved": true,
+    "invalid_counts_and_hit_fields_rejected": true,
+    "legacy_empty_error_replay": true,
+    "new_silent_error_distinct_from_clean_empty": true,
+    "tagged_rehash_cannot_bypass_structure": true,
+    "valid_prefix_63_hits_1_invalid_1_overflow": true
+  }
+}
