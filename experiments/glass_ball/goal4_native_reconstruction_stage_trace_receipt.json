@@ -1,0 +1,45 @@
+{
+  "scope": "G4-54 exact native orchestration diagnostic, no inference/models/production/external effects",
+  "parent": "3af147b5a14fa1286bf2ff2446be8f5b4db9451a",
+  "native_canonical": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "source_blobs": {
+    "canonical_reconstruction": "5bc0f7d64f825d51bbdc9b60e40d5a32c12bdb3e",
+    "reconstruction_after_g4_42_g4_44": "46aa8a1612667ae3aaaa708e48c782c086d5532a",
+    "proposed_reconstruction": "1797d21de1207589f595599cc5b7f1afffdaec3e",
+    "canonical_plan": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+    "proposed_plan": "ae3799671e1a171129864b79f1e50b1baf05b632",
+    "canonical_goalScenario": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+    "historical_reduced_fixture": "00f844bb2191cd5635ea1110a629a5dffbfc3111"
+  },
+  "historical_actual": {
+    "run": 52426729851,
+    "job": 162175996530,
+    "artifact": 18106698125,
+    "goals_txt_sha256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "rows": 11,
+    "reconstruction_wall_ms": 587554,
+    "four_slowest_wall_ms": 429587,
+    "independent_qualified": 0,
+    "fine_phases_present": 0
+  },
+  "red_exit": 1,
+  "green_exit": 0,
+  "paired_cases": 7,
+  "trace_disabled_parity": true,
+  "trace_sink_error_parity": true,
+  "outer_scope_count": 4,
+  "outer_scope_cache_hits": 1,
+  "outer_core_calls": 3,
+  "outer_trace_lines": 24,
+  "actual_full_native_typecheck": false,
+  "commercial_quality_or_live_speed_proven": false,
+  "method": "Exact functions extracted from source, actual reduced 42692716368 fixture, controlled evaluator/operator/exploration/challenge boundary; exact outer function and actual native planTrace with controlled outer dependencies. Native helper and directions modules reused from G4-53 tree. Not full native evaluator or market replay. No added spend. See green log for exact controls and metrics.",
+  "command": "node goal4_native_reconstruction_stage_trace_replay.mjs BEFORE_TREE AFTER_TREE G4_53_NATIVE_FIXTURE_TREE EXACT_GOAL_SCENARIO.ts ACTUAL_GOALS_TXT green (red with BEFORE twice)",
+  "changed_files_syntax": "Node24 stripTypeScriptTypes transform and node --check both files, zero syntax diagnostics; forward and reverse git apply --check pass; independent native typecheck/full integration required",
+  "sha256": {
+    "goal4_native_reconstruction_stage_trace_after_g4_44.patch": "f8a83cfb9803453f2751ed823e7cd8f1168ae6e234592c8225b4f42034b86a41",
+    "goal4_native_reconstruction_stage_trace_replay.mjs": "39fe8d1a5c81789958673b1631cc5a4c480b50d1a3caa673b36c92d22eb42e49",
+    "red.log": "325f4a89aa617949b02ce49f5fb9a6cd54f7782db47883ae75dc730bda7feed4",
+    "green.log": "72ef9da1ab03eccd279115a6b0acccc8e489f01a4aaf9f23b376239f390687db"
+  }
+}

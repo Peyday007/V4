@@ -1,0 +1,300 @@
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index 196e4ba..ae37996 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -4252,6 +4252,7 @@ async function forecastRevisionUnscoped(input: Parameters<typeof forecastRevisio
+ /** How long a goal's exploration is reused while its inputs are unchanged (§101); after it, the library and the model get another turn. */
+ export const EXPLORATION_HELD_MS = 6 * 60 * 60_000;
+ const explored = new Map<string, { key: string; at: number; reconstruction: Reconstruction }>();
++let reconstructionTraceSequence = 0;
+ 
+ /** How often a goal's plan read asks the model to invent new ways of reasoning (§101). */
+ export const INVENT_EVERY_MS = 15 * 60_000;
+@@ -4295,6 +4296,12 @@ export async function reconstructionFor(
+   if (!model.portfolio || !model.portfolioInput || model.portfolioInput.openings.length === 0) return null;
+   const degraded = context.degraded ?? [];
+   const reconstruct = context.reconstruct ?? reconstructPlan;
++  // Correlate concurrent reads without exposing candidate content or changing
++  // the cached reconstruction/result. No trace allocation on ordinary reads.
++  const traceSink = process.env['BRAIN_PLAN_TRACE']
++    ? planTrace(`reconstruction:${(context.goalId ?? 'unbound').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100)}:${++reconstructionTraceSequence}`)
++    : undefined;
++  const trace = traceSink ? (label: string) => { try { traceSink(label); } catch { /* diagnostics are non-blocking */ } } : undefined;
+   const { openings, ...portfolio } = model.portfolioInput;
+   const heldLegs = context.held && context.held.length > 0 ? [...context.held] : null;
+   const executable = context.executable ? [...context.executable].sort() : null;
+@@ -4303,18 +4310,24 @@ export async function reconstructionFor(
+   const committee = context.committee ? committeeScorerOf(context.committee, model.portfolio) : null;
+   const inputsKey = sha256(JSON.stringify({ openings, portfolio, required, ...(heldLegs ? { held: [...heldLegs].sort() } : {}), ...(executable ? { executable } : {}), ...(committee ? { committee: committee.key } : {}) }));
+   const held = context.goalId ? explored.get(context.goalId) : undefined;
+-  if (held && held.key === inputsKey && Date.now() - held.at < EXPLORATION_HELD_MS) return held.reconstruction;
++  if (held && held.key === inputsKey && Date.now() - held.at < EXPLORATION_HELD_MS) {
++    trace?.('phase=inputs status=CACHE_HIT');
++    return held.reconstruction;
++  }
++  trace?.('phase=inputs status=CACHE_MISS');
+   const evaluator = sharedEvaluator();
+   try {
+     const library = await (context.library ?? loadLibrary)().catch((error: unknown) => {
+       degraded.push(`reasoning library: ${errorText(error)} (explored without the methods that worked before)`);
+       return [];
+     });
++    trace?.('phase=library');
+     // What each stance has yielded across goals allocates the seed budget (lens S, S-10); without it every stance is even.
+     const stancePrior = await (context.stancePrior ?? loadStancePrior)().catch((error: unknown) => {
+       degraded.push(`reasoning stance record: ${errorText(error)} (seeds allocated evenly across stances)`);
+       return {};
+     });
++    trace?.('phase=stance_prior');
+     const due = inventDue(context.goalId);
+     const design =
+       // Construction's rows are read only when a model will actually be asked: a read with no lane pays nothing for it.
+@@ -4324,7 +4337,9 @@ export async function reconstructionFor(
+             return null;
+           })
+         : null;
++    trace?.(`phase=designer status=${design ? 'AVAILABLE' : 'NOT_USED'}`);
+     const r = await reconstruct({
++      ...(trace ? { trace } : {}),
+       openings,
+       portfolio,
+       baseline: model.portfolio,
+@@ -4337,6 +4352,7 @@ export async function reconstructionFor(
+       // When it is asked, it may also invent designs for new buyers, composed by construction (S-11).
+       explore: { library, stancePrior, ...(due ? { invent: (brief) => inventDirections(brief), ...(design ? { design } : {}) } : {}) },
+     });
++    trace?.('phase=core_return status=COMPLETE');
+     if (context.goalId) {
+       for (const [id, one] of explored) if (Date.now() - one.at >= EXPLORATION_HELD_MS) explored.delete(id);
+       explored.set(context.goalId, { key: inputsKey, at: Date.now(), reconstruction: r });
+@@ -4347,12 +4363,15 @@ export async function reconstructionFor(
+         degraded.push(`reasoning record: ${errorText(error)} (this exploration is not in the library)`);
+       });
+     }
++    trace?.('phase=record');
+     return r;
+   } catch (error) {
++    trace?.('phase=outer_failure status=FAILED');
+     degraded.push(`reconstruction: ${errorText(error)} (the plan is read without a reconstruction)`);
+     return null;
+   } finally {
+     await evaluator.close();
++    trace?.('phase=pool_close');
+   }
+ }
+ 
+diff --git a/server/services/goals/reconstruction.ts b/server/services/goals/reconstruction.ts
+index 46aa8a1..1797d21 100644
+--- a/server/services/goals/reconstruction.ts
++++ b/server/services/goals/reconstruction.ts
+@@ -273,6 +273,8 @@ export interface ReconstructionInput {
+   worlds?: number;
+   /** Where evaluations run (§101): a pool of threads, or inline when omitted. */
+   evaluator?: Evaluator;
++  /** Optional existing Goals observer trace. Never passed into a worker job or retained in a result. */
++  trace?: (label: string) => void;
+   /** The selection of record's legs (`resolveSelection`): what the variable sweep reads as the plan held. */
+   held?: readonly string[] | null;
+   /** The legs whose every pathway link is supported: the only ones a sweep strategy may sell from and still be supported. */
+@@ -409,6 +411,24 @@ function variantMemoKey(state: StrategyState, worlds: number, forceMeasured: boo
+ }
+ 
+ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluator): Promise<Reconstruction> {
++  // Stage wall comes from the existing planTrace clock. Await totals below
++  // overlap when exploration dispatches concurrent jobs: they are aggregate
++  // parent-side waits (queue + worker/inline + transport), never CPU or wall.
++  const sink = input.trace;
++  // Diagnostics must never change commercial output or fail a plan read.
++  const trace = sink ? (label: string) => { try { sink(label); } catch { /* observer failure is not plan failure */ } } : undefined;
++  const counters = () => ({ probes: 0, cacheHits: 0, uncachedKeys: 0, budgetRefused: 0, engineCalls: 0, engineDone: 0, engineFailed: 0, engineAwaitMs: 0, keyMs: 0, committeeCalls: 0, committeeMs: 0 });
++  let stats = trace ? counters() : undefined;
++  let stage = 'prepare';
++  const endStage = (next: string, extra = '') => {
++    if (trace && stats) {
++      const fields = Object.entries(stats).map(([k, v]) => `${k}=${Math.round(v)}`).join(' ');
++      trace(`phase=${stage} ${fields}${extra ? ' ' + extra : ''}`);
++      stats = counters();
++    }
++    stage = next;
++  };
++  try {
+   // Arrangements the compose's screen cut ride with the plan's inputs; only an INCLUDE move reads them, never the engine (S-6).
+   /*
+    * The project's knowledge is read only by the causal reading, and every evaluation here is `causal: false`
+@@ -470,14 +490,25 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     return out;
+   };
+   const evaluate = async (state: StrategyState, w = worlds, forceMeasured = false, tag = ''): Promise<VariantReading> => {
++    // Capture this stage before the await: exploration can have multiple
++    // evaluations in flight, and they all belong to their originating phase.
++    const observed = stats;
++    const keyStarted = observed ? performance.now() : 0;
++    if (observed) observed.probes++;
+     const key = (state.changes.map((c) => `${c.dimension}:${c.label}`).sort().join(' + ') || 'as planned') + tag;
+     const cacheKey = variantMemoKey(state, w, forceMeasured, tag, headroomReach);
+     const cached = cacheKey === null ? undefined : seen.get(cacheKey);
++    if (observed) {
++      observed.keyMs += performance.now() - keyStarted;
++      if (cacheKey === null) observed.uncachedKeys++;
++      if (cached) observed.cacheHits++;
++    }
+     if (cached) return cached;
+     const allowed = budgetsAllowed(limits);
+     const fits = state.committed <= allowed.ceiling + 1e-9;
+     let reading: VariantReading;
+     if (!fits) {
++      if (observed) observed.budgetRefused++;
+       reading = { key, changes: state.changes, reach: 0, settledP10: 0, settledP50: 0, settledP90: 0, basis: 'COVERAGE', committed: state.committed, feasible: false, why: `commits ${money(state.committed)}, more than the ${money(allowed.ceiling)} the goal allows in all`, members: [], memberIds: [], worlds: w, implausible: [] };
+     } else {
+       evaluations++;
+@@ -485,7 +516,11 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+       const gates = gatesOf(state, limits, input.baseline);
+       const before = state.committed - state.changes.filter((c) => c.afterProof).reduce((n, c) => n + c.cost, 0);
+       // On the pool's threads when one is open (§101), inline otherwise; inline yields first (§63).
+-      const p = await evaluator.evaluate({
++      const engineStarted = observed ? performance.now() : 0;
++      if (observed) observed.engineCalls++;
++      let p: GoalPortfolio;
++      try {
++        p = await evaluator.evaluate({
+         ...limits,
+         openings: state.openings,
+         ...(state.contactsPerDay ? { contactsPerDay: state.contactsPerDay } : {}),
+@@ -498,7 +533,14 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+         reconstructionProbe: true,
+         ...(state.committed < 0 ? { capitalCeiling: (limits.capitalCeiling ?? 0) * 2, perWeek: (limits.perWeek ?? 0) * 2, beforeProof: (limits.beforeProof ?? 0) * 2, committed: null } : {}),
+         worlds: w,
+-      });
++        });
++        if (observed) observed.engineDone++;
++      } catch (error) {
++        if (observed) observed.engineFailed++;
++        throw error;
++      } finally {
++        if (observed) observed.engineAwaitMs += performance.now() - engineStarted;
++      }
+       const b = p.best;
+       reading = {
+         key,
+@@ -521,8 +563,14 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+       // The committee reads the variant the plan would be (untagged): a challenge, a floor or a bare rebuild is not one.
+       if (input.defectsOf && reading.feasible && tag === '' && committeeReviews < COMMITTEE_REVIEWS_PER_PASS) {
+         committeeReviews++;
+-        const d = input.defectsOf(reading);
+-        if (d) reading.defects = d;
++        const committeeStarted = observed ? performance.now() : 0;
++        if (observed) observed.committeeCalls++;
++        try {
++          const d = input.defectsOf(reading);
++          if (d) reading.defects = d;
++        } finally {
++          if (observed) observed.committeeMs += performance.now() - committeeStarted;
++        }
+       }
+     }
+     // Retain uncached warnings, but never allow a later lookup to reuse them.
+@@ -530,8 +578,10 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     return reading;
+   };
+ 
++  endStage('baseline', `movable=${input.openings.length} held=${held.length} worlds=${worlds}`);
+   const base: StrategyState = { openings: input.openings, committed: 0, changes: [] };
+   const baseline = await evaluate(base);
++  endStage('diagnose');
+ 
+   // 1. Diagnose: one factor at a time to its favourable end.
+   const outreachOpenings = input.openings.filter(sellsThroughOutreach);
+@@ -584,12 +634,14 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+   headroomReach = headroom.reach;
+   const structural = headroom.reach < input.required;
+ 
++  endStage('operators');
+   // 3. Construct: generic operators over the plan's own openings and the cost evidence.
+   const operators = buildOperators({ input, levers, base });
+   // A repair for every opening the plan as held fails critically on: leave it out and let the engine rebuild around the rest.
+   operators.push(...repairOperators(baseline, input.openings));
+   const allowed = budgetsAllowed(limits);
+ 
++  endStage('greedy', `operators=${operators.length}`);
+   // 4. Evaluate singles, then combine across dimensions while it improves materially.
+   const rounds: Reconstruction['rounds'] = [];
+   // Material: two points of reach, or a median at least 10% higher by at least 10% of what is still to raise ($0 → $50 is not material, Q-9).
+@@ -647,6 +699,7 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     path.push(current);
+     used = new Set(current.changes.map((c) => c.dimension));
+   }
++  endStage('sweep', `rounds=${rounds.length}`);
+   // 4b. Explore from many directions (§101): the greedy path is one line of reasoning among many.
+   let exploration: Exploration | null = null;
+   // The exploration reports its own evaluations; `evaluations` stays §99's own.
+@@ -658,6 +711,7 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     let sweep: VariableSweep | null = null;
+     // A plan is only past exploring when it reaches its requirement as a probability on no assumed move (§95); 99% coverage on assumptions is not.
+     const defensible = currentReading.reach >= input.required && currentReading.basis === 'PROBABILITY' && !currentReading.changes.some((c) => c.basis === 'ASSUMPTION');
++    let sweepStatus = 'SKIPPED_DEFENSIBLE';
+     if (!defensible) {
+       try {
+         // On a pool thread, never the server's loop: a request that waits on many queries must not queue behind the sweep's slices.
+@@ -673,10 +727,13 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+           ...(input.explore?.sweepMs !== undefined ? { maxMs: input.explore.sweepMs } : {}),
+           ...(input.explore?.maxVariations !== undefined ? { maxVariations: input.explore.maxVariations } : {}),
+         });
++        sweepStatus = 'RETURNED';
+       } catch (error) {
++        sweepStatus = 'FAILED';
+         console.warn(`variable sweep failed: ${String((error as Error)?.message ?? error)}`);
+       }
+     }
++    endStage('exploration', `status=${sweepStatus}${sweep ? ` variations=${sweep.variations} conditionReads=${sweep.conditionReads} stopped=${sweep.stopped}` : ''}`);
+     exploration = await exploreDirections({
+       base,
+       greedy: current,
+@@ -702,6 +759,10 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     }
+     evaluations = ownEvaluations;
+     if (exploration.winner) currentReading = await evaluate(current);
++    endStage('final', 'status=COMPLETE');
++  } else {
++    endStage('exploration', 'status=SKIPPED_DISABLED');
++    endStage('final', 'status=SKIPPED_DISABLED');
+   }
+   // The strongest plan, read again at the plan's own number of worlds. A plan the critic flags there is not concluded with:
+   // the strongest plausible one on the path that led to it is, down to the plan as held (C-4).
+@@ -717,6 +778,7 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     current = base;
+     best = baseline;
+   }
++  endStage('robustness');
+   // Robustness: the strongest plan if the new campaign does no better than the old record — rebuilt with every
+   // assumed move taken away, then read on the measured record (Q-5).
+   const bare = applyProgram(base, programOf(current, operators), { operators, operatorsFor, remaining: limits.remaining, reserve }, true).state;
+@@ -741,6 +803,7 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     }
+   }
+ 
++  endStage('conclude');
+   // 2. Challenge the plan's own assumptions, with what the loop found.
+   const lift = (f: Factor) => diagnosis.find((d) => d.factor === f);
+   const triedDim = (d: Dimension) => firstTried.filter((r) => r.changes.some((c) => c.dimension === d));
+@@ -837,7 +900,7 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+       : `Reconstruction (§99): ${binding ? `${binding.factor.toLowerCase().replace('_', ' ')} is what binds this goal` : 'no single factor binds'}${structural ? ', and the openings held cannot reach the target even at their best' : ''}. ` +
+         `Look in any industry, including ones not searched before, for buyers who already ask for something that can be delivered within ${Math.max(1, daysLeft - 5)} days for ${money(ticket)} or more, ` +
+         `reachable without cold email — a request posted, a marketplace category with open demand, a partner who already sells to them — with one dated example each, and what the buyer pays and when.`;
+-  return {
++  const result: Reconstruction = {
+     required: input.required,
+     baseline,
+     diagnosis,
+@@ -863,6 +926,12 @@ async function reconstructPlanOn(input: ReconstructionInput, evaluator: Evaluato
+     flags: flagged(seen.values(), exploration),
+     ...(input.defectsOf ? { committeeReviews } : {}),
+   };
++  endStage('done', 'status=COMPLETE');
++  return result;
++  } catch (error) {
++    endStage('failed', 'status=FAILED');
++    throw error;
++  }
+ }
+ 
+ /**
