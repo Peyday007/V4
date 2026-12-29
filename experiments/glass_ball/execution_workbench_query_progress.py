@@ -151,7 +151,37 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
             if (t,a) not in uncertain]
 
 
-def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_candidates=False):
+def _latest_ready_rechecks(work,anchors,prior_rounds,excluded):
+    """Exact latest independently requested READY-query capture per association.
+
+    Ordinary pending history and old successful rechecks do not spend a new
+    explicit recheck. A later exact successful/empty result supersedes the
+    failed capture; ties retain every receipt, never invent an ordering.
+    The original rounds have already passed structural replay.
+    """
+    tasks={t["task_id"]:t for t in work["review_queue"]}
+    latest={}
+    for r in prior_rounds:
+        qp,sr=r["query_plan"],r["search_result"]
+        if qp is None or sr is None:continue
+        originally_ready={t["task_id"] for t in qp["workbench"]["review_queue"]}
+        requested={(a["task_id"],a["alternative"]) for a in qp.get("recheck_associations",[])
+                   if a["task_id"] in originally_ready}
+        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        for query in qp["queries"]:
+            for a in query["associations"]:
+                key=(a["task_id"],a["alternative"])
+                if (key not in requested or key in excluded or key[0] not in tasks
+                        or key[1] not in (tasks[key[0]]["alternatives"] or [None])
+                        or bound.get(key)!=anchors.get(key)
+                        or not _current_query_match(query,work,tasks,key,bound.get(key))):continue
+                at=_time(sr["captured_at"])
+                if key not in latest or latest[key][0]<at:latest[key]=(at,set())
+                if latest[key][0]==at:latest[key][1].add(r["round_fingerprint"])
+    return {key:ids for key,(_,ids) in latest.items()}
+
+
+def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_candidates=False,ready_latest=None):
     """After an initial no-lead failure and one retry, route untouched work.
 
     Count observed route invocations, not new timestamps on cached results.
@@ -165,6 +195,7 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
     evidence or permanent deferral.
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
+    ready_latest=ready_latest or {}
     tasks={t["task_id"]:t for t in work["tasks"]}
     attempts=defaultdict(dict);uncertain=set()
     lineage_bodies={};conflicting_ids=set()
@@ -192,7 +223,10 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
                             and type(overflow) is int and overflow>=0)
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
-                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
+                if key in ready_latest:
+                    if r["round_fingerprint"] not in ready_latest[key]:continue
+                elif key not in pending:continue
+                if key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
                 ledger=allocations.get((qid,*key))
                 # _prior_leads has independently replayed the rejection list
                 # and every allocation, including already-reviewed safe links.
@@ -223,6 +257,16 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
         rows=list(groups.values())
         if (t,a) in uncertain or not any(r["outcomes"]!=["CLEAN_EMPTY"] for r in rows):continue
         tagged=[r for r in rows if "acquisition_modes" in r]
+        if (t,a) in ready_latest:
+            # This is deliberately not an automatic retry budget. An explicit
+            # READY recheck was requested already; only another caller-bound
+            # refresh can reopen it, including a transport failure with no ID.
+            if any(r["acquisition_id"] in conflicting_ids for r in tagged):continue
+            if any(r["outcomes"]==["CLEAN_EMPTY"] for r in rows):continue
+            holds.append(dict(task_id=t,alternative=a,attempts=rows,
+                observed_route_invocations=sum("ACQUIRED" in r["acquisition_modes"] for r in tagged),
+                hold_reason="EXPLICIT_READY_RECHECK_RETRY_REQUIRED"))
+            continue
         if not tagged:
             if len(rows)>=2:holds.append(dict(task_id=t,alternative=a,attempts=rows))
             continue
@@ -490,11 +534,23 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         excluded|={(x["task_id"],x["alternative"]) for x in exclusion_holds}
         empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous|missing_keys)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
+        failed_excluded=excluded|ambiguous|missing_keys|{(x["task_id"],x["alternative"]) for x in empty_holds}
+        # Reviewed-ready query checks are opt-in. Keep a failed explicit
+        # check visible, but never add READY scope to an ordinary new search.
+        ready_excluded=set(explicit)|ambiguous|missing_keys|{(x["task_id"],x["alternative"])
+            for x in temporary+conflict_holds+exclusion_holds+empty_holds}
+        ready_latest=_latest_ready_rechecks(work,anchors,prior_rounds,ready_excluded)
         prior_failed_searches=_spent_failed_searches(
-            work,anchors,prior_rounds,excluded|ambiguous|missing_keys|{(x["task_id"],x["alternative"]) for x in empty_holds},
-            include_refresh_candidates=retry_failed_searches)
+            work,anchors,prior_rounds,failed_excluded-set(ready_latest),
+            include_refresh_candidates=retry_failed_searches,ready_latest=ready_latest)
+        ready_failures=[x for x in prior_failed_searches if x.get("hold_reason")=="EXPLICIT_READY_RECHECK_RETRY_REQUIRED"]
+        retry_ready={(x["task_id"],x["alternative"]) for x in ready_failures} if retry_failed_searches else set()
+        if retry_ready:
+            options["recheck_associations"]=[dict(task_id=t,alternative=a) for t,a in sorted(retry_ready,key=lambda k:(k[0],str(k[1])))]
+            options["anchors"] += [a for k,a in anchors.items() if k in retry_ready and a not in options["anchors"]]
         failed_searches=[] if retry_failed_searches else prior_failed_searches
-        failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches]
+        failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches
+                             if x not in ready_failures]
         prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,exclusion_holds,**options)
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
@@ -527,7 +583,9 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
                 action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
         if failed_searches:
             result["temporary_failed_search_query_holds"]=failed_searches
-            if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
+            if (action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" or
+                    (ready_failures and action=="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH"
+                     and not preview["search_phrases"])):
                 action="RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY";prepared=None
         result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or excluded_queries else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])

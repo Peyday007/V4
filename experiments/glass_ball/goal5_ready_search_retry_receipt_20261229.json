@@ -1,0 +1,65 @@
+{
+  "protocol": "goal5_offline_regression_receipt_v1",
+  "parent": "fef602e52ff9bafcbc14d47cfb7e3aab2ff1deba",
+  "claim": 8201537400,
+  "origin": "synthetic exact reviewed-ready explicit query recheck",
+  "parent_source_blob": "af8d7dc1473d397df38b21cc888acf942cdb74e3",
+  "files": {
+    "execution_workbench_query_progress.py": "c1c239a71f74d23e77abff8fa051f6a0f184f37c",
+    "test_execution_workbench_ready_search_retry.py": "c866910dd8e3b834bb45b12a057202d9342e53e9"
+  },
+  "sha256": {
+    "query_progress": "c1a548ed774e8d99a1ca15c3906d17f097132e7385853a2cd9e053c46976406d",
+    "tests": "274c57e4df0bb4b04f4ce7d7a0b9a888443759d1d9500ceaccdf1c0d4b1dcebf"
+  },
+  "parent_tests": {
+    "total": 6,
+    "failed": 1,
+    "errors": 2
+  },
+  "new_tests": {
+    "total": 6,
+    "pass": 6
+  },
+  "focused": {
+    "total": 34,
+    "pass": 34,
+    "independent": 34
+  },
+  "reconstructed": {
+    "total": 387,
+    "pass": 387
+  },
+  "observed": {
+    "original_queries": 3,
+    "parent_requested_refresh_queries": 0,
+    "corrected_requested_refresh_queries": 1,
+    "corrected_new_safe_read": 1,
+    "prior_reviewed_url_reads": 0,
+    "ordinary_repeat_of_ready_failure": 0,
+    "other_ready_associations_reopened": 0,
+    "post_success_refresh": 0
+  },
+  "limitations": [
+    "Controlled fixture and structurally replayed timestamp/lineage only; neither source freshness, commercial relevance nor real-world gain authenticated.",
+    "Latest capture controls only exact originally READY rechecks; prior pending failures, clean empty receipts, explicit deferrals and unselected alternatives remain distinct.",
+    "No commercial action or new external research."
+  ],
+  "native": {
+    "supervisor_issue": 2024,
+    "standing_run": 52624849583,
+    "job": 162848254683,
+    "artifact": 18188528148,
+    "serving_revision": "01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c",
+    "slot_live": 1,
+    "slot_cap": 1,
+    "eligible": false,
+    "mission": "rms_6d83ff47a97b45fb9ad7",
+    "packet_state": "RESEARCHING",
+    "last_packet_update": "2026-12-29T20:06:57.993Z",
+    "observed_at": "2026-12-29T22:12:13Z",
+    "handoff_comment": 8201649151,
+    "qualification_verified": false,
+    "plan_verified": false
+  }
+}
