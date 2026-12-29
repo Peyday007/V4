@@ -1,0 +1,58 @@
+PASS current distinct reviewer bound to exact complete check
+FAIL missing authenticated check binding cannot publish qualifying plan Expected values to be strictly equal:
+
+true !== false
+
+FAIL stale check ID with identical author revision cannot publish Expected values to be strictly equal:
+
+true !== false
+
+FAIL review timestamp before current check cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+FAIL pending evaluation cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+FAIL incomplete brain check cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+PASS author alias is still self-review
+FAIL wrong recorded author cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+PASS instruction-refused PASS cannot qualify
+FAIL stale PASS cannot erase previous dissent from same reviewer Expected values to be strictly equal:
+
+true !== false
+
+FAIL unavailable cannot erase previous dissent from same reviewer Expected values to be strictly equal:
+
+true !== false
+
+PASS valid current distinct PASS resolves that same reviewer objection
+PASS legacy conditional experiment is not forced into qualification
+FAIL review submitted against stale saved check is refused rather than restamped Missing expected rejection.
+FAIL current review submission stores exact caller-read check binding Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'wse_check_current'
+
+FAIL check changes while completion policies are awaiting: no qualifying final Expected values to be strictly equal:
+
+true !== false
+
+PASS prior final with unchanged current check remains current
+FAIL new check invalidates previously qualifying final even at same revision digest Expected values to be strictly equal:
+
+true !== false
+
+FAIL inconsistent event actor cannot certify a final Expected values to be strictly equal:
+
+true !== false
+
+{"pass":6,"fail":13}

@@ -1,0 +1,76 @@
+{
+  "session": "2026-12-29T03:04Z",
+  "parent": "77af1a6ca83eb5b8583ba8d1b80ddc89fe05ac66",
+  "canonicalV5": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "status": "REPAIR_VERIFIED_SOURCE_LEVEL_NATIVE_INTEGRATION_AND_REVIEW_OPEN",
+  "failure_register": [
+    {
+      "id": "G2-60",
+      "causal_defect": "financialQualification is conditional arithmetic; native finalization and replay formerly accepted a revision-digest PASS even if evidence check was replaced, reviewer had not read it, or stale/unavailable answer displaced dissent.",
+      "failing_case": "actual canonical native source; controlled previous qualification fixture and 13 failing adversarial cases in red.log; no claim that actual production payment was misapproved",
+      "regression": "exact same revision and different saved check; absent/stale/early/refused/incomplete PASS; actor mismatch, aliases, dissent, async completion check race; current exact distinct reviewer passes; legacy nonqualifying experiment remains diagnostic",
+      "result": "19/19 controlled extracted-source regression PASS after 6/19 before; supplied database-backed native test not executed",
+      "next": "supervisor integrate exact patch including Goal 3 shared-file conflict review, native tests/typecheck/authenticated actual reviewer test; then generic readiness adoption/evidence gate"
+    },
+    {
+      "id": "G2-60-ACTUAL",
+      "causal_defect": "end-to-end qualification absent; run stopped on SSH deadline before full suite and historical settlement capture",
+      "failing_case": "V5 Goals 52426729851 job 162175996530 failure, artifact 18106698125; 11 integrity OK completed all CANDIDATE_ONLY; best displayed reach 99.1%, others 95.8%, 91.8%; no qualifying or settlement-positive receipts",
+      "regression": "actual receipts read; prior GB2 0-qualified real negative control reused exact unchanged ledger",
+      "result": "terminal run failed after SSH did not end within 27m; historical settlement step skipped; no assertion that remaining goals failed individually",
+      "next": "supervisor owns controlled read-only historical observation and completion, not duplicate dispatch"
+    }
+  ],
+  "source_files": {
+    "server/domain/planReady.ts": [
+      "d4c18fe82621e381d95f32d9a129a8441b16ed41",
+      "56ef35cc9b91b43b5fbde0589e639bda3c19c8c9"
+    ],
+    "server/mcp/planningTools.ts": [
+      "cf06f81688f2d0e8c8253884fb30606fcbea5ff7",
+      "c67780dd3259008c5c2463767c7272c2f049293e"
+    ],
+    "server/services/planning/sessionPlanning.ts": [
+      "1b5fa042b85cd60324be0eb87667b4704caa89a6",
+      "11d5bb2c5cf90f9c0b700d7ff4fb40743ec77b81"
+    ],
+    "tests/sessionPlanningPath.test.ts": [
+      "66f6cb757e9117f9336d8a033d63aa626910a67a",
+      "fee1793adac59044af8f93406ad69837eb828fa0"
+    ]
+  },
+  "files": {
+    "goal2_native_review_check_binding.patch": "8178b33418143af6689442c98f13c810c5a5e36813ca9ef9e4ba80a130fe3b52",
+    "replay.cjs": "a60d2f1c0b999bdb451d7a303c1d570b99c72987b56dade1db01af7dc4cf85d2",
+    "red.log": "052ee1fb6d138495eb2f435fb448f82bc9e83e8988c3f777f86bdb213701aec0",
+    "green.log": "bf5ed84b37d9c7ad67163ba56c7612c017aa725aaf2b8c4a0081c0be66278251"
+  },
+  "reproduction": "Apply native patch to exact V5 sources. With existing local TypeScript: node replay.cjs <unpatched-root> -> exit 1, 6 pass/13 fail; node replay.cjs <patched-root> -> exit 0, 19 pass/0 fail. Extracts actual native source functions at AST boundaries, mocks IO/upstream financialQualification with labelled controlled values. Forward and reverse git apply --check, native TS transpile syntax all 4 files passed. Native test added to real sessionPlanningPath forecast fixture; no full native DB integration/typecheck or independent reviewer executed.",
+  "prior_ledger": {
+    "run": "51836815409",
+    "artifact": "17868948686",
+    "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "candidates": 140,
+    "investigated": 110,
+    "qualified": 0
+  },
+  "actual_goals": {
+    "run": "52426729851",
+    "job": "162175996530",
+    "artifact": "18106698125",
+    "zip_sha256": "9fb3816353ee6291ef51527d9bc20ff6f5e84f2978eda6dcbeb32190cbd2d831",
+    "goals_txt_sha256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "completed_integrity_ok_candidate_only": 11,
+    "completed_qualifying": 0,
+    "historical_settlement": "SKIPPED",
+    "status": "failed"
+  },
+  "limitations": [
+    "No actual qualified GB2 packet, payment/settlement or authenticated independent review proof",
+    "Native patch handoff only, not deployed; Goal 3 also modifies sessionPlanning.ts at 548abbdc29e0db707f773e65e8f3af92bb6aace2, supervisor must resolve overlap through normal review",
+    "Generic PlanReading/planReady sessionReviewFor consumer can still reuse unrelated readiness/adoption; scoped validation next",
+    "Nonatomic finalization re-read narrows race; append and external consumption still need native atomic/consumer verification",
+    "No new spend, no production or other workstream writes"
+  ]
+}

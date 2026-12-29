@@ -1,0 +1,20 @@
+PASS current distinct reviewer bound to exact complete check
+PASS missing authenticated check binding cannot publish qualifying plan
+PASS stale check ID with identical author revision cannot publish
+PASS review timestamp before current check cannot qualify
+PASS pending evaluation cannot qualify
+PASS incomplete brain check cannot qualify
+PASS author alias is still self-review
+PASS wrong recorded author cannot qualify
+PASS instruction-refused PASS cannot qualify
+PASS stale PASS cannot erase previous dissent from same reviewer
+PASS unavailable cannot erase previous dissent from same reviewer
+PASS valid current distinct PASS resolves that same reviewer objection
+PASS legacy conditional experiment is not forced into qualification
+PASS review submitted against stale saved check is refused rather than restamped
+PASS current review submission stores exact caller-read check binding
+PASS check changes while completion policies are awaiting: no qualifying final
+PASS prior final with unchanged current check remains current
+PASS new check invalidates previously qualifying final even at same revision digest
+PASS inconsistent event actor cannot certify a final
+{"pass":19,"fail":0}
