@@ -1,0 +1,231 @@
+PASS capacity/cost excerpt deliveryCapacity exact capacity and explicit no ongoing cost
+PASS capacity/cost excerpt deliveryCapacity zero same-day duration
+PASS capacity/cost excerpt deliveryCapacity explicit client recurring cost
+PASS capacity/cost excerpt deliveryCapacity explicit owner recurring cost
+PASS capacity/cost excerpt deliveryCapacity minutes exact conversion
+PASS capacity/cost excerpt deliveryCapacity weeks exact conversion
+PASS capacity/cost excerpt deliveryCapacity different order count
+PASS capacity/cost excerpt deliveryCapacity different days
+PASS capacity/cost excerpt deliveryCapacity different owner hours
+PASS capacity/cost excerpt deliveryCapacity different recurrence
+PASS capacity/cost excerpt deliveryCapacity wrong obligation payer
+PASS capacity/cost excerpt deliveryCapacity unknown future obligation
+PASS capacity/cost excerpt deliveryCapacity different units
+PASS capacity/cost excerpt deliveryCapacity wrong hour basis
+PASS capacity/cost excerpt deliveryCapacity not exact minute conversion
+PASS capacity/cost excerpt deliveryCapacity no payer with positive ongoing cost
+PASS capacity/cost excerpt deliveryCapacity wrong recurring currency
+PASS capacity/cost excerpt deliveryCapacity additional recurring charge
+PASS capacity/cost excerpt deliveryCapacity example capacity
+PASS capacity/cost excerpt deliveryCapacity capacity conflicting source
+PASS capacity/cost excerpt deliveryCapacity guaranteed order not capacity
+PASS capacity/cost excerpt executionFixedCosts exact fixed cost
+PASS capacity/cost excerpt executionFixedCosts currency EUR
+PASS capacity/cost excerpt executionFixedCosts weeks equivalent
+PASS capacity/cost excerpt executionFixedCosts explicit zero
+PASS capacity/cost excerpt executionFixedCosts cent decimal equivalents
+PASS capacity/cost excerpt executionFixedCosts changed cost
+PASS capacity/cost excerpt executionFixedCosts changed max contacts
+PASS capacity/cost excerpt executionFixedCosts changed horizon
+PASS capacity/cost excerpt executionFixedCosts wrong currency
+PASS capacity/cost excerpt executionFixedCosts foreign ambiguous dollars
+PASS capacity/cost excerpt executionFixedCosts subcent rounding
+PASS capacity/cost excerpt executionFixedCosts minimum rather than total
+PASS capacity/cost excerpt executionFixedCosts per-contact not total
+PASS capacity/cost excerpt executionFixedCosts volume not contacts
+PASS capacity/cost excerpt executionFixedCosts no bounded duration
+PASS capacity/cost excerpt executionFixedCosts unknown setup costs
+PASS capacity/cost excerpt executionFixedCosts competing packages
+PASS capacity/cost excerpt executionFixedCosts illustrative package
+PASS capacity/cost excerpt deliveryCapacity actual D9 source-88d03788005cd0db
+PASS capacity/cost excerpt deliveryCapacity actual D9 source-921d2f201c4e6ee5
+PASS capacity/cost excerpt deliveryCapacity actual D9 source-2a5396ac3371863f
+PASS capacity/cost excerpt deliveryCapacity actual D9 source-6d7208b9a3f304d4
+PASS capacity/cost excerpt deliveryCapacity actual D9 source-30c498932179ef58
+PASS capacity/cost excerpt executionFixedCosts actual D9 source-18fddfe943c0ae01
+PASS capacity/cost excerpt executionFixedCosts actual D9 source-88d03788005cd0db
+PASS capacity/cost excerpt executionFixedCosts actual D9 source-f11aa6ad3f5823a0
+PASS capacity/cost excerpt executionFixedCosts actual D9 source-6d7208b9a3f304d4
+PASS capacity/cost excerpt executionFixedCosts actual D9 source-f85ccb9a92dedde4
+PASS fixed costs currency correction invalidates both identities
+PASS outcome excerpt executionSuccess explicit measured count
+PASS outcome excerpt executionSuccess equivalent count order
+PASS outcome excerpt executionSuccess out of equivalent
+PASS outcome excerpt executionSuccess altered numerator
+PASS outcome excerpt executionSuccess altered denominator
+PASS outcome excerpt executionSuccess nonorder denominator
+PASS outcome excerpt executionSuccess future forecast
+PASS outcome excerpt executionSuccess hypothetical example
+PASS outcome excerpt executionSuccess conditional
+PASS outcome excerpt executionSuccess wrong cohort with multiple counts
+PASS outcome excerpt executionSuccess rate not measured count
+PASS outcome excerpt executionSuccess no evidence of measurement
+PASS outcome excerpt executionSuccess zero count
+PASS outcome excerpt executionSuccess altered completion horizon
+PASS outcome excerpt executionSuccess equivalent weeks
+PASS outcome excerpt executionSuccess altered refund horizon
+PASS outcome excerpt executionSuccess policy not observed
+PASS outcome excerpt executionDelivery explicit measured count
+PASS outcome excerpt executionDelivery equivalent count order
+PASS outcome excerpt executionDelivery out of equivalent
+PASS outcome excerpt executionDelivery altered numerator
+PASS outcome excerpt executionDelivery altered denominator
+PASS outcome excerpt executionDelivery nonorder denominator
+PASS outcome excerpt executionDelivery future forecast
+PASS outcome excerpt executionDelivery hypothetical example
+PASS outcome excerpt executionDelivery conditional
+PASS outcome excerpt executionDelivery wrong cohort with multiple counts
+PASS outcome excerpt executionDelivery rate not measured count
+PASS outcome excerpt executionDelivery no evidence of measurement
+PASS outcome excerpt executionDelivery zero count
+PASS outcome excerpt executionDelivery altered completion horizon
+PASS outcome excerpt executionDelivery equivalent weeks
+PASS outcome excerpt executionPayment explicit measured count
+PASS outcome excerpt executionPayment equivalent count order
+PASS outcome excerpt executionPayment out of equivalent
+PASS outcome excerpt executionPayment altered numerator
+PASS outcome excerpt executionPayment altered denominator
+PASS outcome excerpt executionPayment nonorder denominator
+PASS outcome excerpt executionPayment future forecast
+PASS outcome excerpt executionPayment hypothetical example
+PASS outcome excerpt executionPayment conditional
+PASS outcome excerpt executionPayment wrong cohort with multiple counts
+PASS outcome excerpt executionPayment rate not measured count
+PASS outcome excerpt executionPayment no evidence of measurement
+PASS outcome excerpt executionPayment zero count
+PASS outcome excerpt executionPayment altered completion horizon
+PASS outcome excerpt executionPayment equivalent weeks
+PASS outcome excerpt executionRefund explicit measured count
+PASS outcome excerpt executionRefund equivalent count order
+PASS outcome excerpt executionRefund out of equivalent
+PASS outcome excerpt executionRefund altered numerator
+PASS outcome excerpt executionRefund altered denominator
+PASS outcome excerpt executionRefund nonorder denominator
+PASS outcome excerpt executionRefund future forecast
+PASS outcome excerpt executionRefund hypothetical example
+PASS outcome excerpt executionRefund conditional
+PASS outcome excerpt executionRefund wrong cohort with multiple counts
+PASS outcome excerpt executionRefund rate not measured count
+PASS outcome excerpt executionRefund no evidence of measurement
+PASS outcome excerpt executionRefund zero count
+PASS outcome excerpt executionRefund altered refund horizon
+PASS outcome excerpt executionRefund policy not observed
+PASS outcome excerpt executionSuccess joint conflated components
+PASS outcome excerpt executionSuccess joint lacks acceptance
+PASS outcome excerpt executionDelivery delivery not acceptance
+PASS outcome excerpt executionPayment generic order status is not money settlement
+PASS outcome excerpt executionSuccess generic order status is not joint money settlement
+PASS outcome excerpt executionPayment invoice is not settlement
+PASS outcome excerpt executionRefund no refund request not no refund
+PASS outcome excerpt executionDelivery actual D9 source-2a5396ac3371863f
+PASS outcome excerpt executionDelivery actual D9 source-fdf412fe7f37263f
+PASS outcome excerpt executionPayment actual D9 source-24874b59a110e4a1
+PASS outcome excerpt executionPayment actual D9 source-dee0eabdf0250891
+PASS outcome excerpt executionRefund actual D9 source-c66278f601f91e12
+PASS outcome excerpt executionRefund actual D9 source-89cde24938eb9df4
+PASS outcome excerpt executionRefund actual D9 source-ce077b8dbbd82bbd
+PASS outcome excerpt executionSuccess actual D9 source-fdf412fe7f37263f
+PASS outcome excerpt executionSuccess actual D9 source-92ece8fd98f30639
+PASS outcome quote correction invalidates both identities before quant admission
+PASS fee excerpt actual Square literal conditional terms
+PASS fee excerpt actual Square changed rate
+PASS fee excerpt actual Square changed fixed
+PASS fee excerpt actual multiple rate source-cb0c6f202b1af125
+PASS fee excerpt actual multiple rate alternative source-cb0c6f202b1af125
+PASS fee excerpt actual multiple rate source-0f3723a7ace2fc6f
+PASS fee excerpt actual multiple rate alternative source-0f3723a7ace2fc6f
+PASS fee excerpt actual Eventbrite service fee
+PASS fee excerpt actual Eventbrite mixed units
+PASS fee excerpt actual Eventbrite unstated fixed
+PASS fee excerpt actual Gumroad platform fee
+PASS fee excerpt USD decimal
+PASS fee excerpt bps cents
+PASS fee excerpt explicit zero
+PASS fee excerpt explicit zero cents
+PASS fee excerpt GBP
+PASS fee excerpt CAD
+PASS fee excerpt wrong currency
+PASS fee excerpt ambiguous dollars
+PASS fee excerpt currency suffix
+PASS fee excerpt no currency
+PASS fee excerpt unsupported fractional unit
+PASS fee excerpt unknown fixed
+PASS fee excerpt unrelated excerpt
+PASS fee excerpt rounded rate
+PASS fee excerpt rounded money
+PASS fee excerpt negative
+PASS fee excerpt decimal comma
+PASS fee excerpt range
+PASS fee excerpt minimum
+PASS fee excerpt additional fee
+PASS fee excerpt monthly fixed
+PASS fee excerpt per ticket
+PASS fee excerpt service charge
+PASS fee excerpt wrong fixed role
+PASS fee excerpt negated
+PASS fee excerpt thousands suffix
+PASS fee currency correction invalidates both fingerprints even without opening price
+PASS fee excerpt correction invalidates both fingerprints
+PASS loader preserves all explicitly attested execution inputs
+PASS loader rejects persisted valid but altered fee under same accepted claim
+PASS loader rejects old first-record fee against ambiguous claim
+PASS loader rejects structured capacity under unrelated source text
+PASS loader rejects altered success count before actual quant observation
+PASS loader rejects recommendation with current sourced claim before quant observation
+PASS loader rejects duplicate-key stored fee even if last value matches claim
+PASS loader permits canonical key reordering and retains accepted claim
+PASS claim-only contradiction changes review identity and retained fingerprint
+PASS withdrawn source still rejects previously exact record
+PASS loader rejects still accepted contested operational claim and changes both identities
+PASS loader rejects still accepted refuted operational claim and changes both identities
+PASS loader rejects still accepted unverified operational claim and changes both identities
+PASS loader rejects still accepted derived operational claim and changes both identities
+PASS loader rejects still accepted forecast operational claim and changes both identities
+PASS loader rejects still accepted missing derived status operational claim and changes both identities
+PASS loader accepts current exact quotation with supported status
+PASS source expires without any card or claim text change and changes both identities
+PASS loader holds unretrieved and changes both identities
+PASS loader holds missing passage and changes both identities
+PASS loader holds blank passage and changes both identities
+PASS loader holds missing fragment and changes both identities
+PASS loader holds missing geography and changes both identities
+PASS loader holds missing timeframe and changes both identities
+PASS loader holds missing population and changes both identities
+PASS loader holds missing definition and changes both identities
+PASS loader holds missing scope verdict and changes both identities
+PASS loader holds malformed scope verdict and changes both identities
+PASS loader holds fragment absent and changes both identities
+PASS loader holds fragment wrong id and changes both identities
+PASS loader holds fragment wrong project and changes both identities
+PASS loader holds fragment wrong orchestration and changes both identities
+PASS loader holds fragment missing timeframe and changes both identities
+PASS loader holds fragment changed geography and changes both identities
+PASS loader holds fragment changed unit and changes both identities
+PASS loader holds fragment wildcard and changes both identities
+PASS loader holds fragment basis substring only and changes both identities
+PASS loader holds fragment basis mismatched and changes both identities
+PASS loader holds scope mismatch and changes both identities
+PASS loader holds scope NA and changes both identities
+PASS loader holds missing basis and changes both identities
+PASS loader lineage refuses absent original need and invalidates both identities
+PASS loader lineage refuses need different opening and invalidates both identities
+PASS loader lineage refuses need different field and invalidates both identities
+PASS loader lineage refuses need wrong project and invalidates both identities
+PASS loader lineage refuses need withdrawn and invalidates both identities
+PASS loader lineage refuses need unallocated and invalidates both identities
+PASS loader lineage refuses missing candidate round and invalidates both identities
+PASS loader lineage refuses round names different candidate and invalidates both identities
+PASS loader lineage refuses round wrong orchestration and invalidates both identities
+PASS loader lineage refuses matching older mission another project and invalidates both identities
+PASS loader lineage refuses matching older mission another candidate and invalidates both identities
+PASS loader lineage refuses two attempts claim same orchestration and invalidates both identities
+PASS loader lineage refuses latest mission running and invalidates both identities
+PASS loader lineage refuses latest mission failed and invalidates both identities
+PASS loader lineage refuses latest mission other project and invalidates both identities
+PASS loader lineage refuses latest mission other candidate and invalidates both identities
+PASS loader lineage refuses latest mission lacks orchestration and invalidates both identities
+PASS loader lineage refuses candidate also used for another opening and invalidates both identities
+PASS loader lineage refuses candidate also used for a pathway of another field and invalidates both identities
+PASS loader detects copied already admitted record on another card
+PASS loader exact pathway receipt can bind null need
+{"pass":230,"fail":0}

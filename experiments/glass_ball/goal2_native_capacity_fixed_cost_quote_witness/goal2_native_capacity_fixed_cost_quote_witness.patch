@@ -1,0 +1,117 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -302,16 +302,15 @@
+   return record !== null && record === executionEvidenceValue(field, claimText);
+ }
+ 
+-/** Literal, conservative witnesses for payment-fee pairs and measured
+- * order outcome counts. Claim JSON, a MATCH verdict and a nonempty quote alone do not
+- * establish either value. One explicit processing-rate/fixed-fee pair in the
+- * card currency is necessary, not sufficient for commercial applicability.
++/** Literal, conservative witnesses for bounded execution cost, capacity,
++ * payment-fee pairs and measured order outcome counts. Claim JSON, a MATCH verdict and a nonempty quote alone do not
++ * establish the quantities. Explicit role, units, currency and horizon are
++ * necessary, not sufficient for commercial applicability.
+  * Ambiguous prose is held for a narrower source question, not rejected as a market.
+  */
+ export function executionRecordExcerptMatches(field: ExecutionEvidenceField, factValue: string,
+   excerpt: string | null | undefined, currency: string | null | undefined): boolean {
+-  if (field === 'deliveryCapacity' || field === 'executionFixedCosts') return true; // separate record-specific witnesses
+-  if (field !== 'paymentFees') {
++  if (field !== 'paymentFees' && field !== 'deliveryCapacity' && field !== 'executionFixedCosts') {
+     const canonical = canonicalExecutionRecord(field, factValue);
+     if (!canonical || !excerpt || excerpt.length > 12_000) return false;
+     const record = JSON.parse(canonical) as { successes: number; trials: number; withinDays?: number; refundDays?: number };
+@@ -348,7 +347,49 @@
+     NZD: ['NZ$','NZD'], EUR: ['€','EUR'], GBP: ['£','GBP'],
+   };
+   if (!Object.hasOwn(units, currency)) return false;
++  // Don't round a finer-grained rate or currency amount into a plausible number.
++  const scaled = (s: string, places: number): number | null => {
++    const [whole, fraction = ''] = s.split('.');
++    if (!whole || s.length > 24 || /[^0]/.test(fraction.slice(places))) return null;
++    const value = Number(whole + fraction.slice(0, places).padEnd(places, '0'));
++    return Number.isSafeInteger(value) ? value : null;
++  };
+   const quote = excerpt.trim();
++  if (field === 'deliveryCapacity' || field === 'executionFixedCosts') {
++    // The whole bounded offer must support the cost/volume/window or
++    // capacity/owner effort/continuing payer together. A price list, a
++    // minimum order or a marketing audience size is not capacity.
++    const amount = '(US\\$|CA\\$|AU\\$|NZ\\$|C\\$|A\\$|USD|CAD|AUD|NZD|EUR|GBP|[$€£])\\s*(\\d+(?:\\.\\d+)?)';
++    const duration = '(\\d+)\\s+(days?|weeks?)';
++    const days = (n: string, u: string) => {
++      const value = Number(n) * (u.toLowerCase().startsWith('week') ? 7 : 1);
++      return integer(value) ? value : null;
++    };
++    const cents = (marker: string | undefined, raw: string | undefined) =>
++      marker && raw && units[currency]!.includes(marker.toUpperCase()) ? scaled(raw, 2) : null;
++    if (field === 'executionFixedCosts') {
++      const m = new RegExp('^total fixed execution cost:\\s*' + amount + '\\s+for up to\\s+(\\d+)\\s+contacts within\\s+' + duration + '\\.?$', 'i').exec(quote);
++      if (!m) return false;
++      const [, marker, raw, contacts, window, unit] = m;
++      const r = JSON.parse(canonical) as { costCents: number; maxContacts: number; windowDays: number };
++      return cents(marker, raw) === r.costCents && Number(contacts) === r.maxContacts &&
++        days(window!, unit!) === r.windowDays;
++    }
++    const m = new RegExp('^delivery capacity:\\s*(\\d+)\\s+orders within\\s+' + duration +
++      ';\\s*owner work\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?) per order;\\s*(?:(no recurring cost after window)|recurring cost after window\\s+' +
++      amount + '\\s+paid by (owner|client))\\.?$', 'i').exec(quote);
++    if (!m) return false;
++    const [, orders, window, unit, effort, effortUnit, none, marker, money, payer] = m;
++    const r = JSON.parse(canonical) as { orders: number; withinDays: number; ownerHoursPerOrder: number; recurringCostAfterWindowCents: number; recurringPayer: string };
++    const measured = scaled(effort!, effortUnit!.toLowerCase().startsWith('minute') ? 0 : 6);
++    // Exact finite conversion only. A recurring decimal fraction of an hour
++    // cannot silently become a precise planning value.
++    const hours = measured === null ? null : effortUnit!.toLowerCase().startsWith('minute')
++      ? measured % 3 === 0 ? measured / 60 : null : measured / 1_000_000;
++    return Number(orders) === r.orders && days(window!, unit!) === r.withinDays &&
++      hours === r.ownerHoursPerOrder && (none ? 0 : cents(marker, money)) === r.recurringCostAfterWindowCents &&
++      (none ? 'NONE' : payer?.toUpperCase()) === r.recurringPayer;
++  }
+   // Count all rate expressions, including malformed/range-adjacent ones;
+   // do not select the cheapest pair out of alternative payment methods.
+   const rates = [...quote.matchAll(/\d+(?:\.\d+)?\s*(?:%|percent\b|basis points?\b|bps?\b)/gi)];
+@@ -368,13 +409,6 @@
+   const matches = forms.flatMap((form) => [...quote.matchAll(form)]);
+   if (matches.length !== 1) return false;
+   const match = matches[0]!;
+-  // Don't round a finer-grained rate or currency amount into a plausible number.
+-  const scaled = (s: string, places: number): number | null => {
+-    const [whole, fraction = ''] = s.split('.');
+-    if (!whole || s.length > 24 || /[^0]/.test(fraction.slice(places))) return null;
+-    const value = Number(whole + fraction.slice(0, places).padEnd(places, '0'));
+-    return Number.isSafeInteger(value) ? value : null;
+-  };
+   const [, rateValue, rateUnit, marker, money, centValue, , zero] = match;
+   if (!rateValue || !rateUnit) return false;
+   const basisPoints = scaled(rateValue, /^(%|percent)$/i.test(rateUnit) ? 2 : 0);
+@@ -490,7 +524,7 @@
+   })));
+   const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+-    const currency = f.field === 'paymentFees' ? knowledge.opportunities.get(f.opportunityId)?.currency ?? null : null;
++    const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? knowledge.opportunities.get(f.opportunityId)?.currency ?? null : null;
+     return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
+       f.claimId ? profileById.get(f.claimId)?.evidence_excerpt : null, currency) };
+   }).sort((a, b) => a.id.localeCompare(b.id));
+@@ -607,7 +641,7 @@
+   })));
+   const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+-    const currency = f.field === 'paymentFees' ? currencyByOpening.get(f.opportunityId) ?? null : null;
++    const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? currencyByOpening.get(f.opportunityId) ?? null : null;
+     return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
+       f.claimId ? claimById.get(f.claimId)?.evidence_excerpt : null, currency) };
+   });
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -603,7 +603,7 @@
+     if (!current || current.id !== input.claim.id || current.sourceUrl !== input.claim.sourceUrl ||
+         current.orchestrationId !== input.claim.orchestrationId || !executionClaimEligible(current, now) ||
+         !boundExecutionRecord(input.field, value, current.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+-    if (input.field === 'paymentFees') {
++    if (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(input.field)) {
+       const opening = await getOpportunity(input.opportunity.id);
+       if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency ||
+           !executionRecordExcerptMatches(input.field, value, current.evidenceExcerpt, opening.currency)) return 'EXECUTION_SOURCE_NOT_CURRENT';
