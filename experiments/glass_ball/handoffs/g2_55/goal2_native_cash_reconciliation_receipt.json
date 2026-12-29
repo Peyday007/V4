@@ -1,0 +1,906 @@
+{
+  "gate": "G2-55",
+  "parent": "fa31ee2d094ff823c310e9c35cf9612cd2a94eff",
+  "native_canonical": "61a085f3b03a6b37ef6fc64da43c6654c7d24ecc",
+  "deploy": {
+    "run": 52407601253,
+    "fly_job": 162125967159,
+    "fly_deploy": "success",
+    "restart_proof_step": "success",
+    "serving_marker": "not separately fetched"
+  },
+  "goal1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "gb2": {
+    "run": 51836815409,
+    "artifact": 17868948686,
+    "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "candidates": 140,
+    "investigated": 110,
+    "dossiers": 433,
+    "qualified": 0
+  },
+  "goals": {
+    "latest_run": 52412839684,
+    "status": "in_progress",
+    "artifact_at_observation": [],
+    "previous_terminal_run": 52388957523,
+    "completed_distinct": 28,
+    "candidate_only": 28,
+    "unread": 7,
+    "market_outcome": false
+  },
+  "audit": {
+    "blob": "c03b4d06a9f5c95681a79c25307bea2b281f465a",
+    "sha256": "7cfe97f50ce85c3bdfcd1bc135e1a203a89b20ea62551f1a83ce4681a2969ccf",
+    "quote": "Outreach and payment costs are omitted.",
+    "classification": "Actual Nov23 rejected plan audit documented expense omission. Controlled replay reproduces declared costs omitted from exact cash schedule, not an actual market transaction or evidence previous structural checkpoint certified a real plan."
+  },
+  "native_blobs": {
+    "structural_g2_54": "f7257d6d2b55a0a59dc24b438c7f6fd4924d07d5",
+    "structural_proposed": "605a0bad4d1a4246a1e9e70c1577cba29f7bc909",
+    "forecast_g2_54": "97015ca6530f5e95c87a2698b412a15a7563031d",
+    "forecast_proposed": "a3f7c65dca9ae95d59acc1ea96370449f65b5eed"
+  },
+  "reproduce": "Project exact cumulative native G2-54 source and dependencies; run node replay.cjs base red and node replay.cjs proposed green, NODE_PATH includes installed TypeScript, G2_AUDIT_PATH points to pinned audit. Exact existing pure TS call closure, no replacement arithmetic. Prior replays in original directories against updated proposed root.",
+  "results": {
+    "red": {
+      "mode": "red",
+      "passed": 3,
+      "failed": [
+        "actual Nov23 outreach cost omitted from cash (controlled variant)",
+        "actual Nov23 payment fee omitted from cash (controlled variant)",
+        "delivery expense disappears despite declared reserve",
+        "unlinked cash expense accepted independently",
+        "wrong linked step expense",
+        "duplicate expense below total cap is still inconsistent",
+        "one cent omitted from declared expense",
+        "expense one day after the goal window",
+        "delivery expense postponed beyond delivery without terms",
+        "processor fee postponed beyond bank without terms",
+        "extra REACH step after allocated contact window"
+      ],
+      "receipts": [
+        {
+          "n": "baseline positive",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "actual Nov23 outreach cost omitted from cash (controlled variant)",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "actual Nov23 payment fee omitted from cash (controlled variant)",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 300 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId collect)",
+              "at": "collect",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "delivery expense disappears despite declared reserve",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 200 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId deliver)",
+              "at": "deliver",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "unlinked cash expense accepted independently",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "CASH_UNLINKED",
+              "detail": "outflow \"contact setup\" (SPEND 100) names no step whose cost or obligation it pays (set its stepId)",
+              "at": "day 1",
+              "basis": "MISSING_EVIDENCE"
+            },
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "wrong linked step expense",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "CASH_UNLINKED",
+              "detail": "outflow \"contact setup\" names step absent, which the plan does not have",
+              "at": "day 1",
+              "basis": "MISSING_EVIDENCE"
+            },
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "duplicate expense below total cap is still inconsistent",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but its linked outflows total 200: counted twice",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "one cent omitted from declared expense",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but its linked outflows total 99.99: part of it is omitted",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "expense one day after the goal window",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "delivery expense postponed beyond delivery without terms",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "processor fee postponed beyond bank without terms",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "extra REACH step after allocated contact window",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "split genuine expense reconciles exactly",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "valid extra reach at contact window boundary",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 14,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "baseline positive",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "actual Nov23 outreach cost omitted from cash (controlled variant)",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)"
+          ],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "actual Nov23 payment fee omitted from cash (controlled variant)",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the step costs 300 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId collect)"
+          ],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 300 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId collect)",
+              "at": "collect",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "delivery expense disappears despite declared reserve",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the step costs 200 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId deliver)"
+          ],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 200 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId deliver)",
+              "at": "deliver",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "unlinked cash expense accepted independently",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "outflow \"contact setup\" (SPEND 100) names no step whose cost or obligation it pays (set its stepId)",
+            "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)"
+          ],
+          "structural": [
+            {
+              "code": "CASH_UNLINKED",
+              "detail": "outflow \"contact setup\" (SPEND 100) names no step whose cost or obligation it pays (set its stepId)",
+              "at": "day 1",
+              "basis": "MISSING_EVIDENCE"
+            },
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "wrong linked step expense",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "outflow \"contact setup\" names step absent, which the plan does not have",
+            "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)"
+          ],
+          "structural": [
+            {
+              "code": "CASH_UNLINKED",
+              "detail": "outflow \"contact setup\" names step absent, which the plan does not have",
+              "at": "day 1",
+              "basis": "MISSING_EVIDENCE"
+            },
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId reach)",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "duplicate expense below total cap is still inconsistent",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the step costs 100 but its linked outflows total 200: counted twice"
+          ],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but its linked outflows total 200: counted twice",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "one cent omitted from declared expense",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "the step costs 100 but its linked outflows total 99.99: part of it is omitted"
+          ],
+          "structural": [
+            {
+              "code": "STEP_COST_UNRECONCILED",
+              "detail": "the step costs 100 but its linked outflows total 99.99: part of it is omitted",
+              "at": "reach",
+              "basis": "MISSING_EVIDENCE"
+            }
+          ]
+        },
+        {
+          "n": "expense one day after the goal window",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "expense delivery occurs after the remaining goal window; do not omit a future obligation",
+            "expense delivery is deferred beyond its work or bank day; this fixed adapter lacks the supplier or processor payment terms to establish that credit"
+          ],
+          "structural": []
+        },
+        {
+          "n": "delivery expense postponed beyond delivery without terms",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "expense delivery is deferred beyond its work or bank day; this fixed adapter lacks the supplier or processor payment terms to establish that credit"
+          ],
+          "structural": []
+        },
+        {
+          "n": "processor fee postponed beyond bank without terms",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "expense fees is deferred beyond its work or bank day; this fixed adapter lacks the supplier or processor payment terms to establish that credit"
+          ],
+          "structural": []
+        },
+        {
+          "n": "extra REACH step after allocated contact window",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: execution does not match the actual reach, delivery, collection or offered-price steps"
+          ],
+          "structural": []
+        },
+        {
+          "n": "split genuine expense reconciles exactly",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        },
+        {
+          "n": "valid extra reach at contact window boundary",
+          "status": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": [],
+          "structural": []
+        }
+      ]
+    },
+    "prior54": {
+      "mode": "green",
+      "passed": 16,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "positive controlled exact prepaid schedule",
+          "status": "ACCEPTED",
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "actual Nov23 arrears versus proposed prepay contradiction (controlled terms variant)",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states payment after delivery (\"in arrears\"))"
+          ]
+        },
+        {
+          "n": "no stated terms do not establish any advance collection",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states no payment terms)"
+          ]
+        },
+        {
+          "n": "unquantified deposit does not establish full prepayment",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states payment before delivery (\"deposit\"))"
+          ]
+        },
+        {
+          "n": "partial deposit does not establish full prepayment",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 500000 cents; \"Bookkeeping cleanup for dental practices\" states payment before delivery (\"deposit\"))"
+          ]
+        },
+        {
+          "n": "explicit absence of prepayment is not prepaid",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states no payment terms)"
+          ]
+        },
+        {
+          "n": "optional advance is not guaranteed",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states no payment terms)"
+          ]
+        },
+        {
+          "n": "invalid upfront percentage cannot default to full",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 1000000 cents (supported advance at most 0 cents; \"Bookkeeping cleanup for dental practices\" states payment before delivery (\"upfront\"))"
+          ]
+        },
+        {
+          "n": "linked collection on day 10 cannot receive its money on day 8",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: link each planned receipt to its dated collection step and reconcile safe order count, price and explicit bank date"
+          ]
+        },
+        {
+          "n": "missing explicit bank day even when receipt date equals planned bank day",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: link each planned receipt to its dated collection step and reconcile safe order count, price and explicit bank date"
+          ]
+        },
+        {
+          "n": "after-delivery receipt with net 14 terms cannot assume five-day bank settlement",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms state net 14; the planned bank day assumes earlier settlement than the stated post-delivery due-date convention. Establish earlier settlement for this buyer and offer"
+          ]
+        },
+        {
+          "n": "after-delivery receipt on delivery terms, explicit later bank day",
+          "status": "ACCEPTED",
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "after-delivery unknown prepayment terms never receives ahead of delivery",
+          "status": "ACCEPTED",
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "explicit 50 percent advance and balance on delivery, lump bank schedule",
+          "status": "ACCEPTED",
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ],
+          "gaps": []
+        },
+        {
+          "n": "one cent beyond the stated 50 percent advance must not finance the plan",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: payment terms do not support the scheduled prepayment of 500001 cents (supported advance at most 500000 cents; \"Bookkeeping cleanup for dental practices\" states payment before delivery (\"deposit\"))"
+          ]
+        },
+        {
+          "n": "competitive award cannot masquerade as repeatable direct orders",
+          "status": "CANDIDATE_ONLY",
+          "acceptedIds": null,
+          "gaps": [
+            "o: a competitive award requires an explicit award and settlement adapter; it cannot be modelled as repeatable direct orders (a model-support limit of Brain's adapter, not evidence that the business fails)"
+          ]
+        }
+      ]
+    },
+    "prior53": {
+      "mode": "green",
+      "passed": 13,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "controlled two-leg positive distinct allocated owner hours",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "same five owner hours claimed twice across two distinct legs",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o2: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unallocated shared setup cannot count as every leg order handling",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time",
+            "o2: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "owner work after delivery cannot establish prior order fulfillment",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "o: only 0 owner hours are uniquely allocated by delivery; the schedule requires 5 hours for its maximum orders. Allocate dated owner work to this leg without reusing another leg's or shared setup time"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "zero owner hours contract from actual Nov23 audit cannot support owner handling",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours over the window: 10 exceed the goal allowance of 0",
+            "owner hours in week 2: 10 exceed the goal's weekly limit of 0"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "shared setup counts once toward weekly cap, not silently excluded",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours in week 2: 12 exceed the goal's weekly limit of 11"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unknown owner duration cannot count as zero",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "each owner step needs finite non-negative owner hours and a dated step in the goal window"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "unknown owner availability cannot establish an exact financial forecast",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner availability is unknown; a financial forecast cannot certify a schedule requiring positive owner hours without a goal allowance"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "total partial-week allowance still binds even where each week fits",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "owner hours over the window: 45 exceed the goal allowance of 42.857142857142854"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "a duplicated owner step ID cannot manufacture unique allocation",
+          "status": "CANDIDATE_ONLY",
+          "gaps": [
+            "the execution schedule has duplicate step identities"
+          ],
+          "acceptedIds": null
+        },
+        {
+          "n": "valid zero-hour separate legs",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        },
+        {
+          "n": "valid single-leg no owner required",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.9500135153937808,
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "n": "valid leg allocation with weekly cap exactly met",
+          "status": "ACCEPTED",
+          "gaps": [],
+          "lowerBound": 0.8757403722736536,
+          "acceptedIds": [
+            "o",
+            "o2"
+          ]
+        }
+      ]
+    },
+    "prior52": {
+      "mode": "green",
+      "passed": 17,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "impossible positive ratio: more paid orders than tested contacts",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 8008000 cents for 1001 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "fractional customer count",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "pilot denominator cannot exceed planned reach",
+          "problems": [
+            "validation.threshold requires whole positive counts: paid orders <= tested contacts <= total distinct contact reach, including the pilot",
+            "even the affirmative plan has only 40000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 200000 cents for 25 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "authored reach 5000 cannot cover actual member contact cap 1000",
+          "problems": [
+            "validation.threshold reach must equal the selected member\u2019s scheduled distinct contact reach (including its pilot), not a larger authored extrapolation"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing member order target cannot make check vacuous",
+          "problems": [
+            "state the selected member\u2019s whole positive order count needed for the target: a missing count cannot make the conversion test pass",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "two selected different offers cannot share one scalar conversion ratio",
+          "problems": [
+            "a scalar conversion test must bind one opening and its contact population; multiple openings need separate per-opening thresholds and target allocations",
+            "before releasing spending beyond the pre-proof cap, bind the paid-order threshold and exact minor-unit offer price to a dated bank schedule"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "actual November payout 14 days after sale: test day 7 cannot release scaled spend against first sale on day 3",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "only four of five threshold purchases covered by planned cash before proof",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "known refund reduces pilot cash below the threshold",
+          "problems": [
+            "even the affirmative plan has only 32000 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "invalid fractional proof day",
+          "problems": [
+            "the proof day must be a whole non-negative day inside the goal window"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "missing explicit bank date cannot release higher spend",
+          "problems": [
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 7, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        },
+        {
+          "n": "conversion test without observation cutoff",
+          "problems": [
+            "a paid-conversion test needs a scheduled proof day; a threshold with no observation cutoff cannot release spending"
+          ],
+          "trace": 60000
+        },
+        {
+          "n": "exact schedule has fewer tested contacts by proof than authored pilot",
+          "problems": [
+            "the exact execution schedule cannot supply the tested contacts by proof day or the stated total reach, offer price and required orders inside the window",
+            "even the affirmative plan has only 0 cents of scheduled bank-settled receipts net of refunds by proof day 4, below 40000 cents for 5 paid orders; do not release higher spending on an invoice or an unobserved test"
+          ],
+          "trace": 10000
+        }
+      ]
+    },
+    "prior51": {
+      "mode": "green",
+      "passed": 10,
+      "failed": [],
+      "receipts": [
+        {
+          "n": "historical audit payout 14 days (controlled fixture) against five-day bank schedule",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 0
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "insufficient contacts cannot establish ten orders",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "bank": {
+            "p10": 0,
+            "p50": 0,
+            "p90": 1
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        },
+        {
+          "n": "no credible completed-order success lower bound",
+          "status": "CANDIDATE_ONLY",
+          "prob": {
+            "value": 0,
+            "lowerBound": 0,
+            "basis": "EVIDENCED_PORTFOLIO",
+            "sample": 1501
+          },
+          "raw": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "bank": {
+            "p10": 10,
+            "p50": 10,
+            "p90": 10
+          },
+          "gaps": [
+            "the conservative exact-schedule forecast establishes no positive whole-plan lower bound: establish timely bank-eligible sales and scoped delivered, accepted, settled and unrefunded completion; this is not proof the market is impossible"
+          ]
+        }
+      ]
+    }
+  },
+  "checks": {
+    "patch_apply_reverse_byte_compare": "PASS",
+    "changed_TS_transpile_syntax": 3,
+    "native_vitest": "supplied not run",
+    "full_typecheck": "not run",
+    "db_integration": "not run",
+    "independent_review": "not run",
+    "deployed": false,
+    "spend": 0
+  },
+  "limitations": "Fixed execution adapter conservatively holds deferred supplier/processor outflows until an explicit evidenced credit/payment-terms adapter can model them. This is a conditional proposal/forecast, not proof of actual accepted, delivered, bank-settled, unrefunded orders; no authorization change, commercial HOLD remains.",
+  "files": {
+    "patch_sha256": "6f5cb03f41400ea0642396bc16ad43341277da1279edda7c0f687b14a128f93a",
+    "replay_sha256": "ca778367ae2eea123db6c5cf7034ea4c3f21db7e23d17c80d1246c47de848257",
+    "closure_sha256": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71"
+  }
+}

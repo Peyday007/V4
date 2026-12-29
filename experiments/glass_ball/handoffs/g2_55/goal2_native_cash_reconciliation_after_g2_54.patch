@@ -1,0 +1,151 @@
+diff --git a/server/domain/sessionPlanning.ts b/server/domain/sessionPlanning.ts
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -1106,6 +1106,27 @@
+   { need: ['COLLECT'], label: 'collecting payment (COLLECT)' },
+ ];
+ 
++/** Reconcile every cost and obligation to the cash ledger, shared by structure and exact forecast. */
++export function stepCashReconciliationProblems(r: Pick<PlanRevisionInput, 'steps' | 'cash'>): CheckProblem[] {
++  const p: CheckProblem[] = [];
++  const add = (code: CheckCode, detail: string, at: string | null = null) => p.push(checkProblem(code, detail, at));
++  const stepIds = new Set(r.steps.map((s) => s.id));
++  const linked = new Map<string, number>();
++  for (const e of r.cash) {
++    if (e.kind === 'RECEIPT' || e.kind === 'REFUND' || e.kind === 'FUNDING') continue;
++    if (!e.stepId) { add('CASH_UNLINKED', `outflow "${e.label}" (${e.kind} ${e.amountCents / 100}) names no step whose cost or obligation it pays (set its stepId)`, `day ${e.day}`); continue; }
++    if (!stepIds.has(e.stepId)) { add('CASH_UNLINKED', `outflow "${e.label}" names step ${e.stepId}, which the plan does not have`, `day ${e.day}`); continue; }
++    linked.set(e.stepId, (linked.get(e.stepId) ?? 0) + (e.kind === 'RELEASE' ? -e.amountCents : e.amountCents));
++  }
++  for (const s of r.steps) {
++    const paid = linked.get(s.id) ?? 0;
++    if (s.costCents === null) continue;
++    if (s.costCents > 0 && paid === 0) add('STEP_COST_UNRECONCILED', `the step costs ${s.costCents / 100} but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId ${s.id})`, s.id);
++    else if (paid !== s.costCents) add('STEP_COST_UNRECONCILED', `the step costs ${s.costCents / 100} but its linked outflows total ${paid / 100}${paid > s.costCents ? ': counted twice' : ': part of it is omitted'}`, s.id);
++  }
++  return p;
++}
++
+ /** Every problem with a revision against its contract. An empty list is a revision that passes Brain's checks. */
+ export function checkRevision(contract: GoalContract, r: PlanRevisionInput, brain: BrainFacts | null, today: string): CheckProblem[] {
+   const p: CheckProblem[] = [];
+@@ -1417,20 +1438,7 @@
+   // outflows linked to it, every outflow linked to a step. An omitted expense, an unlinked
+   // commitment and a cost counted twice are each refused, so the caps below read the whole cost.
+   if (r.stance !== 'NO_PLAN' || r.steps.length) {
+-    const stepIds = new Set(r.steps.map((s) => s.id));
+-    const linked = new Map<string, number>();
+-    for (const e of r.cash) {
+-      if (e.kind === 'RECEIPT' || e.kind === 'REFUND' || e.kind === 'FUNDING') continue;
+-      if (!e.stepId) { add('CASH_UNLINKED', `outflow "${e.label}" (${e.kind} ${e.amountCents / 100}) names no step whose cost or obligation it pays (set its stepId)`, `day ${e.day}`); continue; }
+-      if (!stepIds.has(e.stepId)) { add('CASH_UNLINKED', `outflow "${e.label}" names step ${e.stepId}, which the plan does not have`, `day ${e.day}`); continue; }
+-      linked.set(e.stepId, (linked.get(e.stepId) ?? 0) + (e.kind === 'RELEASE' ? -e.amountCents : e.amountCents));
+-    }
+-    for (const s of r.steps) {
+-      const paid = linked.get(s.id) ?? 0;
+-      if (s.costCents === null) continue;
+-      if (s.costCents > 0 && paid === 0) add('STEP_COST_UNRECONCILED', `the step costs ${s.costCents / 100} but no cash entry pays or commits it: the expense is omitted from the ledger (a cash outflow with stepId ${s.id})`, s.id);
+-      else if (paid !== s.costCents) add('STEP_COST_UNRECONCILED', `the step costs ${s.costCents / 100} but its linked outflows total ${paid / 100}${paid > s.costCents ? ': counted twice' : ': part of it is omitted'}`, s.id);
+-    }
++    p.push(...stepCashReconciliationProblems(r));
+     const stepCost = r.steps.reduce((sum, s) => sum + (s.costCents ?? 0), 0);
+     if (t.totalSpendCapCents !== null && stepCost > t.totalSpendCapCents) add('TOTAL_SPEND_OVER', `the steps cost ${stepCost / 100} in all, over the ${t.totalSpendCapCents / 100} total-spend cap, whatever the cash sequence states`);
+     if (t.exposureCapCents !== null && t.exposureCapCents === 0 && stepCost > 0 && !r.cash.some((e) => e.kind === 'RECEIPT')) add('EXPOSURE_OVER', `the steps cost ${stepCost / 100} with no receipt to fund them under a zero exposure cap`);
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, cashEntryProblem, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, cashEntryProblem, stepCashReconciliationProblems, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -185,6 +185,21 @@
+   // so disjoint assignment remains possible even if populations overlap completely.
+   if (legs.length > 1 && model.legs.some((x) => x.model.prospects == null || x.model.prospects < totalContacts)) gap('MISSING_EVIDENCE', 'multiple legs need an evidenced disjoint contact allocation or pools each large enough for the entire scheduled allocation');
+   if (r.cash.some((c) => cashEntryProblem(c))) { gap('MISSING_EVIDENCE', 'the submitted cash schedule contains invalid minor units or calendar dates'); return refuse(); }
++  // The exact forecast may be called separately from the structural check; it
++  // must read precisely the same costs as the dated ledger before pricing risk.
++  if (r.steps.some(s => typeof s.costCents !== 'number' || !integer(s.costCents)) ||
++      !integer(sum(r.steps.map(s => s.costCents ?? Number.NaN)))) gap('MISSING_EVIDENCE', 'each execution step and the total cost need safe non-negative integer minor units');
++  for (const p of stepCashReconciliationProblems(r)) gap(p.basis, p.detail);
++  const deadline = Math.min(t.windowDays!, model.daysAvailable ?? t.windowDays!);
++  if (r.steps.some(s => typeof s.day !== 'number' || !integer(s.day) || s.day > deadline)) gap('MISSING_EVIDENCE', 'each execution step needs a dated position inside the remaining goal window');
++  for (const c of r.cash.filter(c => c.kind === 'SPEND' || c.kind === 'FEE')) {
++    if (c.day > deadline) gap('OWNER_CONSTRAINT', `expense ${c.label} occurs after the remaining goal window; do not omit a future obligation`);
++    const step = r.steps.find(s => s.id === c.stepId);
++    if (!step || !c.amountCents) continue; // linkage and exact amounts checked above
++    const leg = legs.find(l => l.stepIds.includes(step.id));
++    const lastSupportedPayDay = c.kind === 'FEE' && step.kind === 'COLLECT' && leg ? leg.settlesDay : step.day;
++    if (lastSupportedPayDay != null && c.day > lastSupportedPayDay) gap('MISSING_EVIDENCE', `expense ${c.label} is deferred beyond its work or bank day; this fixed adapter lacks the supplier or processor payment terms to establish that credit`);
++  }
+   const trace = cashTrace(r, t);
+   if (trace.minCashCents < 0) gap('OWNER_CONSTRAINT', 'the submitted cash schedule has an interim shortfall before dated funds are available');
+   if (r.cash.some((c) => c.kind === 'FUNDING')) gap('MISSING_EVIDENCE', 'an authored owner float is not verified available starting cash; this fixed-execution adapter cannot establish its funding source');
+@@ -233,7 +248,7 @@
+     const reaches = steps.filter((s) => s.kind === 'REACH');
+     const delivers = steps.filter((s) => s.kind === 'DELIVER');
+     const collects = steps.filter((s) => s.kind === 'COLLECT');
+-    if (!reaches.length || !delivers.length || !collects.length || Math.min(...reaches.map((s) => s.day ?? -1)) !== l.startDay || delivers.some((s) => s.day !== l.deliveryDay) || steps.filter((s) => s.kind === 'SELL' || s.kind === 'OFFER').some((s) => s.priceCents !== l.priceCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: execution does not match the actual reach, delivery, collection or offered-price steps`);
++    if (!reaches.length || !delivers.length || !collects.length || Math.min(...reaches.map((s) => s.day ?? -1)) !== l.startDay || reaches.some(s => s.day == null || s.day < l.startDay || s.day > l.lastContactDay) || delivers.some((s) => s.day !== l.deliveryDay) || steps.filter((s) => s.kind === 'SELL' || s.kind === 'OFFER').some((s) => s.priceCents !== l.priceCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: execution does not match the actual reach, delivery, collection or offered-price steps`);
+     if (collects.some((s) => s.day == null || s.day < l.lastContactDay || s.day > l.settlesDay)) gap('MISSING_EVIDENCE', `${l.opportunityId}: collection step dates contradict the execution schedule`);
+     const receipts = r.cash.filter((c) => c.kind === 'RECEIPT' && collects.some((s) => s.id === c.stepId));
+     const grossCents = l.maxOrders * l.priceCents;
+diff --git a/tests/revisionCashReconciliation.test.ts b/tests/revisionCashReconciliation.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/revisionCashReconciliation.test.ts
+@@ -0,0 +1,50 @@
++import { describe, expect, it } from 'vitest';
++import { checkRevision, contractDigest, revisionDigest } from '../server/domain/sessionPlanning.ts';
++import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { fixture } from './fixtures/revisionForecast.ts';
++
++type F = ReturnType<typeof fixture>;
++function expense(f: F, id: string) { return f.r.cash.find(c => c.stepId === id && (c.kind === 'SPEND' || c.kind === 'FEE'))!; }
++function evaluate(f: F) {
++  f.contract.digest = contractDigest(f.contract); f.r.contractDigest = f.contract.digest;
++  return evaluateRevision({revision:f.r,digest:revisionDigest(f.r),contract:f.contract,model:f.model,required:null,worlds:500});
++}
++function reject(f: F, match: RegExp) {
++  const e = evaluate(f);
++  expect(e.financial.status).toBe('CANDIDATE_ONLY');
++  expect(e.financial.acceptedIds).toBeNull();
++  expect(e.gaps.join(' ')).toMatch(match);
++  return e;
++}
++function reach(f: F, day: number) {
++  f.r.steps.push({id:'extra-reach',kind:'REACH',label:'additional contacts',performer:'BRAIN',day,costCents:0,dependsOn:'reach',evidence:[]});
++  f.r.execution!.legs[0]!.stepIds.push('extra-reach');
++}
++describe('exact direct forecast uses the same cash reconciliation as structural check', () => {
++  it('rejects omitted contact, payment and delivery expenses without accepting ids', () => {
++    for(const id of ['reach','collect','deliver']) {
++      const f=fixture(); const c=expense(f,id);f.r.cash=f.r.cash.filter(x=>x!==c);
++      const e=reject(f,/outflow|omitted|cost/i);
++      const p=checkRevision(f.contract,f.r,null,'2026-11-29').find(p=>p.code==='STEP_COST_UNRECONCILED'&&p.at===id)!;
++      expect(e.gaps).toContain(p.detail);
++    }
++  });
++  it('rejects unlinked, wrongly linked, duplicate and partial expenses even below caps', () => {
++    const a=fixture();delete expense(a,'reach').stepId;reject(a,/outflow/);
++    const b=fixture();expense(b,'reach').stepId='absent';reject(b,/outflow/);
++    const c=fixture();c.r.cash.push({...expense(c,'reach')});reject(c,/counted twice/);
++    const d=fixture();expense(d,'reach').amountCents--;reject(d,/omitted/);
++  });
++  it('rejects unfunded assumptions about deferring obligations or paying outside the plan window', () => {
++    const a=fixture();expense(a,'deliver').day=31;reject(a,/goal window/);
++    const b=fixture();expense(b,'deliver').day=25;reject(b,/deferred/);
++    const c=fixture();expense(c,'collect').day=25;reject(c,/deferred/);
++  });
++  it('keeps exact valid ledgers, split cash and last day of contact schedule', () => {
++    expect(evaluate(fixture()).financial.status).toBe('ACCEPTED');
++    const a=fixture(),c=expense(a,'reach');c.amountCents=5000;a.r.cash.push({...c,label:'second expense'});
++    expect(evaluate(a).financial.status).toBe('ACCEPTED');
++    const b=fixture();reach(b,10);expect(evaluate(b).financial.status).toBe('ACCEPTED');
++    const d=fixture();reach(d,11);reject(d,/reach|contact/i);
++  });
++});
