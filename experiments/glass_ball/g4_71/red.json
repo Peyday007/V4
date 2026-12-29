@@ -1,0 +1,183 @@
+{
+  "actualRows": 22,
+  "actualCalls": 59,
+  "actualLengthEmpties": 29,
+  "passing": 1,
+  "total": 35,
+  "results": [
+    {
+      "name": "all 22 actual legacy traces retain exact output and unknown new fields",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 0",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 1",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 2",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 3",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 4",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 5",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 6",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 7",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 8",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 9",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 10",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 11",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 12",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 13",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 14",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 15",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 16",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 17",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 18",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 19",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 20",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 21",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 22",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 23",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 24",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 25",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 26",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 27",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "historical empty observation controlled transport 28",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "non-strict format rejection counts both HTTP requests, one answer",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\nundefined !== 2\n"
+    },
+    {
+      "name": "strict format rejection is one failed request and no invented tokens",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\n0 !== 1\n"
+    },
+    {
+      "name": "413 and timeout preserve failure and count one physical attempt",
+      "pass": false,
+      "reason": "Expected values to be strictly equal:\n\n0 !== 1\n"
+    },
+    {
+      "name": "conflicting concrete model observations remain two opaque hashes; aliases and raw strings not emitted",
+      "pass": false,
+      "reason": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- [\n-   '07377dc8918076e224554a9ca6d8dd694448a13b0cccc0cd175bba0fa349159e',\n-   '6105676fcdb6652e372a69c294697656437b54573792420181e771f004f6a002'\n- ]\n"
+    },
+    {
+      "name": "worker and report preserve valid provenance and strip invalid/secret fields",
+      "pass": false,
+      "reason": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    completionTokens: 4096,\n-   estimatedPromptTokens: 6400,\n-   fitWindowTokens: 8000,\n    maxTokens: 8000,\n-   openAiElapsedMs: 74,\n-   openAiHttpRequests: 2,\n-   promptTokens: 123,\n-   reasoningTokens: 4090,\n-   reportedModelHashes: [\n-     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+diff --git a/scripts/standing-completion-summary.ts b/scripts/standing-completion-summary.ts
+index c8717726e45e622cf7f8d25e16134c5a97f5cc02..11042d7cb00b36a53f10e8a66a110b89c29b6e87 100644
+--- a/scripts/standing-completion-summary.ts
++++ b/scripts/standing-completion-summary.ts
+@@ -17,6 +17,10 @@ export function standingCompletionSummary(value: unknown): unknown {
+     const safe: Record<string, unknown> = {
+       phase: call.phase, askAttempt: call.askAttempt, result: call.result, itemCallOrdinal: lastOrdinal,
+     };
++    for (const key of ['elapsedMs', 'inputCharacters', 'sourceCount'] as const) {
++      const n = call[key];
++      if (integer(n) && n >= 0 && (key !== 'sourceCount' || n <= 6)) safe[key] = n;
++    }
+     const meta = obj(call.metadata);
+     if (meta && integer(meta.maxTokens) && meta.maxTokens > 0) {
+       const metadata: Record<string, unknown> = { maxTokens: meta.maxTokens };
+@@ -26,6 +30,15 @@ export function standingCompletionSummary(value: unknown): unknown {
+       if (meta.wireResponseFormat === 'plain' || meta.wireResponseFormat === 'json_object') {
+         metadata.wireResponseFormat = meta.wireResponseFormat;
+       }
++      for (const key of ['promptTokens', 'reasoningTokens', 'requestedMaxTokens', 'estimatedPromptTokens', 'fitWindowTokens', 'openAiHttpRequests', 'openAiElapsedMs'] as const) {
++        const n = meta[key];
++        if (integer(n) && n >= 0 && (key !== 'openAiHttpRequests' || (n >= 1 && n <= 2)) &&
++            (key !== 'reasoningTokens' || !integer(metadata.completionTokens) || n <= metadata.completionTokens)) metadata[key] = n;
++      }
++      if (Array.isArray(meta.reportedModelHashes) && meta.reportedModelHashes.length >= 1 && meta.reportedModelHashes.length <= 2 &&
++          meta.reportedModelHashes.every((v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v))) {
++        metadata.reportedModelHashes = [...new Set(meta.reportedModelHashes)].sort();
++      }
+       safe.metadata = metadata;
+     }
+     calls.push(safe);
+diff --git a/server/services/cheap/lane.ts b/server/services/cheap/lane.ts
+index 096c7e44622f1a3b6af6f2d782f69ac2dce98a0c..0e27ff6b5ee12199257d4ce0318be0a3d95f6bc8 100644
+--- a/server/services/cheap/lane.ts
++++ b/server/services/cheap/lane.ts
+@@ -307,6 +307,14 @@ export interface CompletionMetadata {
+   maxTokens: number;
+   finishReason?: 'stop' | 'length' | 'content_filter' | 'tool_calls' | 'function_call';
+   completionTokens?: number;
++  promptTokens?: number;
++  reasoningTokens?: number;
++  requestedMaxTokens?: number;
++  estimatedPromptTokens?: number;
++  fitWindowTokens?: number;
++  openAiHttpRequests?: number;
++  openAiElapsedMs?: number;
++  reportedModelHashes?: string[];
+   wireResponseFormat?: 'plain' | 'json_object';
+ }
+ 
+@@ -368,62 +376,88 @@ function windowTokens(): number {
+ /** The plain OpenAI-compatible call to OmniRoute (or anything like it). */
+ const openAiCompleter: Completer = async (config, model, system, prompt, options) => {
+   const started = Date.now();
+-  const maxTokens = fitMaxTokens(system, prompt, options?.maxTokens ?? 2000, windowTokens());
+-  const request = (json: boolean) => fetch(`${config.url}/chat/completions`, {
+-    method: 'POST',
+-    headers: {
+-      'content-type': 'application/json',
+-      ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
+-    },
+-    body: JSON.stringify({
+-      model,
+-      temperature: 0,
+-      // Reasoning models (gpt-oss) spend tokens thinking before they answer;
+-      // a small budget left them with no answer at all. Low effort, more room.
+-      max_tokens: maxTokens,
+-      reasoning_effort: 'low',
+-      ...(json ? { response_format: { type: 'json_object' } } : {}),
+-      messages: [
+-        { role: 'system', content: system },
+-        { role: 'user', content: prompt },
+-      ],
+-    }),
+-    signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
+-  });
+-  let requestsJson = !!options?.json;
+-  let response = await request(requestsJson);
+-  // Not every model behind an OpenAI-compatible router takes `response_format`; one that refuses it is asked plainly.
+-  if (options?.json && !options.strictJson && (response.status === 400 || response.status === 422)) {
+-    await response.body?.cancel().catch(() => undefined);
+-    requestsJson = false;
+-    response = await request(requestsJson);
+-  }
+-  if (!response.ok) throw new Error(`cheap lane HTTP ${response.status}`);
+-  const body = (await response.json()) as {
+-    model?: unknown;
+-    choices?: { message?: { content?: string }; finish_reason?: unknown }[];
+-    usage?: { completion_tokens?: unknown };
++  const requestedMaxTokens = options?.maxTokens ?? 2000;
++  const fitWindowTokens = windowTokens();
++  const estimatedPromptTokens = Math.ceil((system.length + prompt.length) / 3) + 64;
++  const maxTokens = fitMaxTokens(system, prompt, requestedMaxTokens, fitWindowTokens);
++  let openAiHttpRequests = 0;
++  const request = (json: boolean) => {
++    openAiHttpRequests += 1;
++    return fetch(`${config.url}/chat/completions`, {
++      method: 'POST',
++      headers: {
++        'content-type': 'application/json',
++        ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
++      },
++      body: JSON.stringify({
++        model,
++        temperature: 0,
++        // Reasoning models (gpt-oss) spend tokens thinking before they answer;
++        // a small budget left them with no answer at all. Low effort, more room.
++        max_tokens: maxTokens,
++        reasoning_effort: 'low',
++        ...(json ? { response_format: { type: 'json_object' } } : {}),
++        messages: [
++          { role: 'system', content: system },
++          { role: 'user', content: prompt },
++        ],
++      }),
++      signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
++    });
+   };
+-  options?.onServed?.(model);
+-  if (options?.onReportedModels) {
+-    const header = concreteReportedModel(response.headers.get('x-omniroute-model'));
+-    // The response body can echo the route alias. Keep distinct observations so an overlap is never hidden by a conflict.
+-    const bodyModel = body.model === model ? undefined : concreteReportedModel(body.model);
+-    const reported = [...new Set([header, bodyModel].filter((name) => name !== undefined))];
+-    if (reported.length) options.onReportedModels(reported);
+-  }
+-  if (options?.onCompletionMetadata) {
+-    const finishReason = body.choices?.[0]?.finish_reason;
+-    const completionTokens = body.usage?.completion_tokens;
+-    const metadata: CompletionMetadata = { maxTokens, wireResponseFormat: requestsJson ? 'json_object' : 'plain' };
+-    if (finishReason === 'stop' || finishReason === 'length' || finishReason === 'content_filter' ||
+-        finishReason === 'tool_calls' || finishReason === 'function_call') metadata.finishReason = finishReason;
+-    if (typeof completionTokens === 'number' && Number.isSafeInteger(completionTokens) && completionTokens >= 0) {
+-      metadata.completionTokens = completionTokens;
++  let requestsJson = !!options?.json;
++  const metadata: CompletionMetadata = { maxTokens, requestedMaxTokens, estimatedPromptTokens, fitWindowTokens };
++  try {
++    let response = await request(requestsJson);
++    // Not every model behind an OpenAI-compatible router takes `response_format`; one that refuses it is asked plainly.
++    if (options?.json && !options.strictJson && (response.status === 400 || response.status === 422)) {
++      await response.body?.cancel().catch(() => undefined);
++      requestsJson = false;
++      response = await request(requestsJson);
++    }
++    if (!response.ok) throw new Error(`cheap lane HTTP ${response.status}`);
++    const body = (await response.json()) as {
++      model?: unknown;
++      choices?: { message?: { content?: string }; finish_reason?: unknown }[];
++      usage?: { completion_tokens?: unknown; prompt_tokens?: unknown; completion_tokens_details?: { reasoning_tokens?: unknown } };
++    };
++    options?.onServed?.(model);
++    if (options?.onReportedModels || options?.onCompletionMetadata) {
++      const header = concreteReportedModel(response.headers.get('x-omniroute-model'));
++      // The response body can echo the route alias. Keep distinct observations so an overlap is never hidden by a conflict.
++      const bodyModel = body.model === model ? undefined : concreteReportedModel(body.model);
++      const reported = [...new Set([header, bodyModel].filter((name) => name !== undefined))];
++      if (reported.length) {
++        options?.onReportedModels?.(reported);
++        if (options?.onCompletionMetadata) metadata.reportedModelHashes = reported.map((one) => createHash('sha256').update(one).digest('hex')).sort();
++      }
++    }
++    if (options?.onCompletionMetadata) {
++      const finishReason = body.choices?.[0]?.finish_reason;
++      const completionTokens = body.usage?.completion_tokens;
++      if (finishReason === 'stop' || finishReason === 'length' || finishReason === 'content_filter' ||
++          finishReason === 'tool_calls' || finishReason === 'function_call') metadata.finishReason = finishReason;
++      if (typeof completionTokens === 'number' && Number.isSafeInteger(completionTokens) && completionTokens >= 0) {
++        metadata.completionTokens = completionTokens;
++      }
++      const promptTokens = body.usage?.prompt_tokens;
++      const reasoningTokens = body.usage?.completion_tokens_details?.reasoning_tokens;
++      if (typeof promptTokens === 'number' && Number.isSafeInteger(promptTokens) && promptTokens >= 0) metadata.promptTokens = promptTokens;
++      if (typeof reasoningTokens === 'number' && Number.isSafeInteger(reasoningTokens) && reasoningTokens >= 0 &&
++          (metadata.completionTokens === undefined || reasoningTokens <= metadata.completionTokens)) metadata.reasoningTokens = reasoningTokens;
++    }
++    return body.choices?.[0]?.message?.content ?? '';
++  } finally {
++    // Even rejected or timed-out requests crossed the adapter boundary. This is
++    // the local OpenAI HTTP count, not hidden router/provider calls or GPU work.
++    // Do not manufacture usage or a reported model on a failed response.
++    if (options?.onCompletionMetadata) {
++      metadata.openAiHttpRequests = openAiHttpRequests;
++      metadata.openAiElapsedMs = Math.max(0, Date.now() - started);
++      metadata.wireResponseFormat = requestsJson ? 'json_object' : 'plain';
++      try { options.onCompletionMetadata(metadata); } catch { /* observation cannot change answer */ }
+     }
+-    options.onCompletionMetadata(metadata);
+   }
+-  return body.choices?.[0]?.message?.content ?? '';
+ };
+ 
+ interface ResultRow {
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index e838c9b6c04147bd9ce927cbad54ebb94d06b7d7..80b6fae89d469a04adee02760f6f7919928e5e03 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1037,6 +1037,9 @@ type StandingCompletionAttempt = {
+   phase: StandingResearchPhase;
+   askAttempt: number;
+   result: 'empty' | 'nonempty' | 'thrown';
++  elapsedMs?: number;
++  inputCharacters?: number;
++  sourceCount?: number;
+   metadata?: CompletionMetadata;
+ };
+ const MAX_STANDING_COMPLETION_TRACE = 12;
+@@ -1053,12 +1056,23 @@ function boundedCompletionMetadata(value: CompletionMetadata): CompletionMetadat
+   if (typeof value.completionTokens === 'number' && Number.isSafeInteger(value.completionTokens) && value.completionTokens >= 0) {
+     result.completionTokens = value.completionTokens;
+   }
++  for (const key of ['promptTokens', 'reasoningTokens', 'requestedMaxTokens', 'estimatedPromptTokens', 'fitWindowTokens', 'openAiHttpRequests', 'openAiElapsedMs'] as const) {
++    const n = value[key];
++    if (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 &&
++        (key !== 'openAiHttpRequests' || (n >= 1 && n <= 2)) &&
++        (key !== 'reasoningTokens' || result.completionTokens === undefined || n <= result.completionTokens)) result[key] = n;
++  }
++  if (Array.isArray(value.reportedModelHashes) && value.reportedModelHashes.length >= 1 && value.reportedModelHashes.length <= 2 &&
++      value.reportedModelHashes.every((v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v))) {
++    result.reportedModelHashes = [...new Set(value.reportedModelHashes)].sort();
++  }
+   return result;
+ }
+ 
+ interface AskOptions {
+   json?: boolean;
+   standingResearchPhase?: StandingResearchPhase;
++  standingSourceCount?: number;
+   onStandingAttempt?: (attempt: StandingCompletionAttempt) => void;
+   shape?: { miss: (parsed: Record<string, unknown>) => string | null; repair: (why: string) => string };
+ }
+@@ -1080,10 +1094,14 @@ export async function ask(
+     const record = phase && options.onStandingAttempt;
+     let metadata: CompletionMetadata | undefined;
+     let callbacks = 0;
++    const started = record ? Date.now() : 0;
++    const inputCharacters = SYSTEM.length + asked.length;
+     const observe = (result: StandingCompletionAttempt['result']) => {
+       if (record && phase) {
+         try {
+-          record({ phase, askAttempt: attempt + 1, result, ...(metadata ? { metadata } : {}) });
++          record({ phase, askAttempt: attempt + 1, result, elapsedMs: Math.max(0, Date.now() - started), inputCharacters,
++          ...(options.standingSourceCount !== undefined ? { sourceCount: options.standingSourceCount } : {}),
++          ...(metadata ? { metadata } : {}) });
+         } catch {
+           // Telemetry must not change the answer, retry, or authority decision.
+         }
+@@ -2271,7 +2289,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     JSON.stringify(lanes.map((l) => l.id)) +
+     '; state geography/timeframe limits inside the claim. Include no claim the sources do not support. ' +
+     `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(claimSchema)}`;
+-  const answer = await askFor(ctx, prompt, standing ? standingAskOptions(ctx, 'standing claims extraction') : undefined);
++  const answer = await askFor(ctx, prompt, standing ? { ...standingAskOptions(ctx, 'standing claims extraction'), standingSourceCount: numbered.length } : undefined);
+   const laneIds = new Set(lanes.map((l) => l.id));
+   const onlyLane = laneIds.size === 1 ? [...laneIds][0]! : null;
+   /*

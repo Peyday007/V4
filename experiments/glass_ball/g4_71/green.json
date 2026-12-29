@@ -1,0 +1,149 @@
+{
+  "actualRows": 22,
+  "actualCalls": 59,
+  "actualLengthEmpties": 29,
+  "passing": 35,
+  "total": 35,
+  "results": [
+    {
+      "name": "all 22 actual legacy traces retain exact output and unknown new fields",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 0",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 1",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 2",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 3",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 4",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 5",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 6",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 7",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 8",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 9",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 10",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 11",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 12",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 13",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 14",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 15",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 16",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 17",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 18",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 19",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 20",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 21",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 22",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 23",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 24",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 25",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 26",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 27",
+      "pass": true
+    },
+    {
+      "name": "historical empty observation controlled transport 28",
+      "pass": true
+    },
+    {
+      "name": "non-strict format rejection counts both HTTP requests, one answer",
+      "pass": true
+    },
+    {
+      "name": "strict format rejection is one failed request and no invented tokens",
+      "pass": true
+    },
+    {
+      "name": "413 and timeout preserve failure and count one physical attempt",
+      "pass": true
+    },
+    {
+      "name": "conflicting concrete model observations remain two opaque hashes; aliases and raw strings not emitted",
+      "pass": true
+    },
+    {
+      "name": "worker and report preserve valid provenance and strip invalid/secret fields",
+      "pass": true
+    }
+  ]
+}
