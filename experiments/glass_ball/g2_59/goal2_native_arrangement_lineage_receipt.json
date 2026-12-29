@@ -1,0 +1,611 @@
+{
+  "id": "G2-59",
+  "status": "offline native patch, not deployed or independently reviewed",
+  "canonical_V5": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "V4_parent": "866904f017aaf730832deda229d1c005da6a7dd4",
+  "source_blobs": {
+    "server/services/cash/goalScenario.ts": {
+      "base": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+      "proposed": "ea1cea43d3220df4eb74b12533ea1f759cb11898"
+    },
+    "server/services/planning/revisionModel.ts": {
+      "base": "1866ac0ce64387110cee3ecf8f50e638f588f2c8",
+      "proposed": "5610d8d89fdd37a6bc0dc8f5621839f3236584a7"
+    },
+    "tests/revisionModel.test.ts": {
+      "base": "e7dc7f7c59474c5be2cab89a7c2dc11afd681a00",
+      "proposed": "9294363c34ebbf498406271c3a1463335ff13f96"
+    }
+  },
+  "reference_construct": "d1819a496629be7ee575ea090e9b593435b18ea3",
+  "real_receipts": {
+    "latest_complete_GB2": {
+      "run": 51836815409,
+      "artifact": 17868948686,
+      "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "candidates": 140,
+      "investigated": 110,
+      "qualified": 0
+    },
+    "latest_complete_goals": {
+      "run": 52412839684,
+      "job": 162128907312,
+      "artifact": 18102125908,
+      "zip_sha256": "1fa3f7cbb633ac8624feba89451dc86a86a48086be567982e2ead55e08fd7a05",
+      "goals_sha256": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+      "completed_unique": 12,
+      "candidate_only": 12,
+      "qualified": 0,
+      "terminal": "SSH timeout, incomplete read; no actual private arrangement leaf rows captured"
+    },
+    "automatic_new_goals": {
+      "run": 52426729851,
+      "job": 162175996530,
+      "status": "in_progress, no artifacts at last check; no duplicate dispatch"
+    }
+  },
+  "failure_register": [
+    {
+      "id": "G2-59a",
+      "cause": "native arrangement value/direct cost/close export retains concrete claim IDs only as truncated note and aggregate OTHER; commission drops its own lineage; exact model does not validate graph-only missing claim refs",
+      "real_failure": "last actual Goals incomplete and candidate-only; cannot attribute any actual commercial rejection or approval to this cause; controlled source-level regression expired close study returned ACCEPTED with fixture other inputs; corrected CANDIDATE_ONLY",
+      "regression": "actual native producers and exact load/evaluate closure; 16 paired tests; all red fail lineage contract, 13 invalid fail closed and 3 valid controls; current close claim still ACCEPTED in fixture only, current price/commission remain conditional",
+      "result": "16/16 green; all unresolved or expired sources held; G2-58 15/15 retained"
+    },
+    {
+      "id": "G2-59b",
+      "cause": "existing project-wide revision evidence fingerprint ignores graph facts and opening-price claim roots",
+      "real_failure": "controlled exact fingerprint unchanged after graph-only claim expiry, withdrawal, opening claim invalidation, changed or demoted graph fact and changed opening price",
+      "regression": "5/11 red -> 11/11 green; existing card expiry and age transitions, no change, irrelevant assumed fact controls retained",
+      "next": "supervisor native protected integration/review and verify consumer freshness; Goal 3 owns invalidation"
+    }
+  ],
+  "replay": {
+    "command": "NODE_PATH=<typescript modules> G2_ACTUAL_GOALS=<exact artifact goals.txt> node replay.cjs EXACT_NATIVE_ROOT red|green; node fingerprint_replay.cjs EXACT_NATIVE_ROOT red|green; G2_DEFECT_PATH=<previous exact controlled defectInjection.ts> node prior58_replay.cjs EXACT_PROPOSED_ROOT green",
+    "red": {
+      "mode": "red",
+      "passed": 0,
+      "failed": [
+        "valid reconstructed price outside card graph",
+        "withdrawn reconstructed cost",
+        "expired close study",
+        "missing source claim",
+        "future source",
+        "non-claim construction fact",
+        "unverified opportunity price",
+        "aftercare signal not settled receipt",
+        "empty lineage",
+        "legacy collapsed OTHER no usable lineage",
+        "mixed current price and unverified commission",
+        "missing price lineage must not be masked by current commission",
+        "missing take lineage must not be masked by current price",
+        "both current commission sources",
+        "multiple claims incl seventh not skipped",
+        "valid close claim"
+      ],
+      "rows": [
+        {
+          "name": "valid reconstructed price outside card graph",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "withdrawn reconstructed cost",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "expired close study",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "arr_abc"
+          ]
+        },
+        {
+          "name": "missing source claim",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "future source",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "non-claim construction fact",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unverified opportunity price",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "aftercare signal not settled receipt",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "empty lineage",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "legacy collapsed OTHER no usable lineage",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "mixed current price and unverified commission",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing price lineage must not be masked by current commission",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing take lineage must not be masked by current price",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "both current commission sources",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "multiple claims incl seventh not skipped",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "valid close claim",
+          "refs": [],
+          "requested": [],
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "arr_abc"
+          ]
+        }
+      ]
+    },
+    "green": {
+      "mode": "green",
+      "passed": 16,
+      "failed": [],
+      "rows": [
+        {
+          "name": "valid reconstructed price outside card graph",
+          "refs": [
+            "CLAIM:price"
+          ],
+          "requested": [
+            "price"
+          ],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "withdrawn reconstructed cost",
+          "refs": [
+            "CLAIM:cost"
+          ],
+          "requested": [
+            "cost"
+          ],
+          "gaps": [
+            "arr_abc: directCost rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "expired close study",
+          "refs": [
+            "CLAIM:close"
+          ],
+          "requested": [
+            "close"
+          ],
+          "gaps": [
+            "arr_abc: close rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing source claim",
+          "refs": [
+            "CLAIM:absent"
+          ],
+          "requested": [
+            "absent"
+          ],
+          "gaps": [
+            "arr_abc: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "future source",
+          "refs": [
+            "CLAIM:price"
+          ],
+          "requested": [
+            "price"
+          ],
+          "gaps": [
+            "arr_abc: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "non-claim construction fact",
+          "refs": [
+            "OTHER:fact:private"
+          ],
+          "requested": [],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unverified opportunity price",
+          "refs": [
+            "OTHER:opp:private"
+          ],
+          "requested": [],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "aftercare signal not settled receipt",
+          "refs": [
+            "OTHER:cash_event:private"
+          ],
+          "requested": [],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "empty lineage",
+          "refs": [
+            "OTHER:arrangement-lineage-missing"
+          ],
+          "requested": [],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "legacy collapsed OTHER no usable lineage",
+          "refs": [],
+          "requested": [],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "mixed current price and unverified commission",
+          "refs": [
+            "CLAIM:price",
+            "CLAIM:take"
+          ],
+          "requested": [
+            "price",
+            "take"
+          ],
+          "gaps": [
+            "arr_abc: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing price lineage must not be masked by current commission",
+          "refs": [
+            "OTHER:arrangement-lineage-missing",
+            "CLAIM:take"
+          ],
+          "requested": [
+            "take"
+          ],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing take lineage must not be masked by current price",
+          "refs": [
+            "CLAIM:price",
+            "OTHER:arrangement-lineage-missing"
+          ],
+          "requested": [
+            "price"
+          ],
+          "gaps": [
+            "arr_abc: price arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "both current commission sources",
+          "refs": [
+            "CLAIM:price",
+            "CLAIM:take"
+          ],
+          "requested": [
+            "price",
+            "take"
+          ],
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "multiple claims incl seventh not skipped",
+          "refs": [
+            "CLAIM:price",
+            "CLAIM:cost",
+            "CLAIM:close",
+            "CLAIM:take",
+            "CLAIM:fifth",
+            "CLAIM:sixth",
+            "CLAIM:seventh"
+          ],
+          "requested": [
+            "price",
+            "cost",
+            "close",
+            "take",
+            "fifth",
+            "sixth",
+            "seventh"
+          ],
+          "gaps": [
+            "arr_abc: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "valid close claim",
+          "refs": [
+            "CLAIM:close"
+          ],
+          "requested": [
+            "close"
+          ],
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "arr_abc"
+          ]
+        }
+      ]
+    },
+    "fingerprint_red": {
+      "mode": "red",
+      "passed": 5,
+      "failed": [
+        "graph-only source expiry changes fingerprint",
+        "graph claim withdrawal changes fingerprint",
+        "opening claim invalidation changes fingerprint",
+        "changed graph observation bounds changes fingerprint",
+        "removed or demoted graph observation changes fingerprint",
+        "changed opening price changes fingerprint"
+      ]
+    },
+    "fingerprint_green": {
+      "mode": "green",
+      "passed": 11,
+      "failed": []
+    },
+    "prior58_green": {
+      "mode": "green",
+      "passed": 15,
+      "failed": [],
+      "receipts": [
+        {
+          "name": "current accepted direct claim",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        },
+        {
+          "name": "future dated direct price (historical UM-4 defect class)",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "expired vendor cost",
+          "gaps": [
+            "o: directCost rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "invalidated acquisition inference",
+          "gaps": [
+            "o: respond rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "malformed claim date",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim date",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim URL",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "invalid expiry",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unverified claim",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unsourced claim",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "missing claim record",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "unlinked evidence card",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "person proposal not misclassified as evidence",
+          "gaps": [],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "long-horizon direct price older than existing structural three-year bar",
+          "gaps": [
+            "o: price rests on a withdrawn, unverified, unlinked or no longer current source claim"
+          ],
+          "forecast": "CANDIDATE_ONLY",
+          "acceptedIds": null
+        },
+        {
+          "name": "historical inferred input preserves quantitative recency policy",
+          "gaps": [],
+          "forecast": "ACCEPTED",
+          "acceptedIds": [
+            "o"
+          ]
+        }
+      ]
+    },
+    "limitations": "controlled mock register, source and goal model storage and operational profile; actual producer functions with controlled enumeration/transfer; exact native financial closure. Not a real commercial qualification, not actual transaction receipts. Aggregate unresolved non-claim rows remain research signals, pending evidence-safe receipt adapter. Project-wide fingerprint conservative breadth; no actual query cost, full native typecheck, DB or authenticated review yet. TS syntax/transpile and forward/reverse byte checks passed. No new spend."
+  },
+  "file_sha256": {
+    "goal2_native_arrangement_lineage_after_g2_58.patch": "962c453fffe565ff625e045932c4d7caa56dac247eb803645a8a6a32d5d4ea3d",
+    "replay.cjs": "d8acd2c66bd303a6c05b48cc403bcd13b343f1a7cb65aeb5c28fa44c0940cd0b",
+    "commercial_slice.cjs": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+    "fingerprint_replay.cjs": "af2358a12a38c6a5aa5c757a33c276cb279313fcb2a3c4c88c8c82ed0db354b8",
+    "prior58_replay.cjs": "c3f18e1c341da3867f21c4581d3e9151b999ede8618135f4f45640d65d7478c5",
+    "red.log": "01e69d742af37c19d42359bab9a7a18b11a94abfbcb912dee28a5a07e2cc9ce1",
+    "green.log": "2535915678f17d6a57a68da7a504b074219d70c01570ec3e40132129c187ff78",
+    "fingerprint-red.log": "b589a7eceab51f5031d89ddc199b42cc50830129021e678d3368cd3c6d6f30fb",
+    "fingerprint-green.log": "df486ed7139d35f7fc36e81a3a03a8dbad9bebd0f10a48f781490246562e3c89",
+    "prior58-green.log": "ab2ecb3e7120f9d2d0adc95835d462bd45ad9cb25d07763f6b8348f659fa3802"
+  }
+}

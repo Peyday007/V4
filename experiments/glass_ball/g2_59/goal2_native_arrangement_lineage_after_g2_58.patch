@@ -1,0 +1,195 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -529,6 +529,14 @@
+   } as unknown as InferenceTarget;
+ }
+ 
++/** An arrangement's note is for a reader, never a substitute for its complete machine-readable lineage. */
++function arrangementLineageRefs(lineage: readonly string[] | undefined): SourceRef[] {
++  if (!lineage?.length) return [{ kind: 'OTHER', ref: 'arrangement-lineage-missing' }];
++  return [...new Set(lineage)].map((ref): SourceRef => typeof ref === 'string' && ref.startsWith('claim:') && ref.slice(6).trim().length > 0 && ref.slice(6) === ref.slice(6).trim()
++    ? { kind: 'CLAIM', ref: ref.slice(6) }
++    : { kind: 'OTHER', ref: typeof ref === 'string' && ref ? ref : 'arrangement-lineage-missing' });
++}
++
+ /**
+  * A constructed arrangement as a model candidate, from its reconstructed value
+  * alone — or null when nothing reconstructs its value, or its known worst case
+@@ -575,7 +583,7 @@
+       source: ref,
+       note: `evidenced (${one.value.tier}, ${one.value.observations} obs. of these buyers${from}): p10 ${p10} p50 ${p50} p90 ${p90}`,
+       distribution: { kind: 'EMPIRICAL', values },
+-      inferred: { tier: one.value.tier as EvidenceTier, justified: true, p10, p50, p90, observations: one.value.observations, ...sample },
++      inferred: { tier: one.value.tier as EvidenceTier, justified: true, p10, p50, p90, observations: one.value.observations, ...sample, sources: arrangementLineageRefs(one.value.sources) },
+     };
+     return arrangementOpening(one, input, evidenced, evidenced.high!, transfer);
+   }
+@@ -868,6 +876,7 @@
+         ...price.inferred,
+         tier: reading.basis === 'ASSUMPTION' ? ('ASSUMED' as EvidenceTier) : price.inferred.tier,
+         justified: price.inferred.justified && evidenced,
++        ...(evidenced ? { sources: [...(price.inferred.sources?.length ? price.inferred.sources : [price.source ?? { kind: 'OTHER' as const, ref: 'arrangement-lineage-missing' }]), ...arrangementLineageRefs(c?.sources)] } : {}),
+         p10: q(0.1, price.inferred.p10 * reading.low),
+         p50: q(0.5, price.inferred.p50 * reading.p50),
+         p90: q(0.9, price.inferred.p90 * reading.high),
+@@ -1214,7 +1223,7 @@
+       source,
+       note: `evidenced ${stated}`,
+       distribution: { kind: 'EMPIRICAL', values },
+-      inferred: { tier: 'DIRECT', justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
++      inferred: { tier: 'DIRECT', justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample, sources: arrangementLineageRefs(c.sources) },
+     };
+   }
+   const low = Math.max(0, c.p10);
+@@ -1321,7 +1330,7 @@
+       source: ref,
+       note: stated,
+       distribution: { kind: 'EMPIRICAL', values },
+-      inferred: { tier: c.tier as EvidenceTier, justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
++      inferred: { tier: c.tier as EvidenceTier, justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample, sources: arrangementLineageRefs(c.sources) },
+     };
+   }
+   const low = Math.max(0.0001, Math.min(1, c.p10));
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -2,6 +2,7 @@
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget } from '../quant/knowledge.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
++import type { ModelInput } from '../cash/goalScenario.ts';
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ 
+ /** The execution evidence fields the revision forecast reads as structured JSON card facts (and raises questions for). */
+@@ -87,6 +88,11 @@
+   return s.validUntil === null || s.validUntil === undefined || (Number.isFinite(Date.parse(s.validUntil)) && Date.parse(s.validUntil) >= now);
+ }
+ 
++/** Exact arrangement inputs must name their leaf claims, not just the arrangement's aggregate identifier. */
++function arrangementAggregate(input: ModelInput): boolean {
++  return input.source?.kind === 'OTHER' && input.source.ref.startsWith('arrangement:');
++}
++
+ /** Only server-owned EVIDENCE rows with a source and current validity produce operational bounds. */
+ export async function loadRevisionModel(revision: PlanRevisionInput, contract: GoalContract): Promise<RevisionModel> {
+   const { getWorkstream } = await import('../../repos/register.ts');
+@@ -101,7 +107,19 @@
+   const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date()) : [];
+   const model = await composeGoalModel({ goal, target, arrangements, onlyOpportunityIds: ids, evaluatePortfolio: false });
+   const knowledge = await loadCashKnowledge(target.projectId);
+-  const profileClaims = await claimStates([...knowledge.sources.keys()]);
++  const numericFields = ['price', 'capital', 'hours', 'daysToCash', 'directCost', 'volume', 'respond', 'close'] as const;
++  // Construction draws from project graph facts and openings as well as card rows.
++  // Fetch only missing claims actually referenced by the selected reconstruction, in the existing batched reader.
++  const composed = [...model.considered, ...(model.estimates ?? [])];
++  const arrangementClaimIds = [...new Set(composed.filter((o) => ids.includes(o.opportunity.id)).flatMap((o) =>
++    numericFields.flatMap((field) => arrangementAggregate(o[field]) ? (o[field].inferred?.sources ?? []).filter((s) => s.kind === 'CLAIM').map((s) => s.ref) : [])))];
++  const evidenceSources = new Map(knowledge.sources);
++  const missingClaims = arrangementClaimIds.filter((id) => !evidenceSources.has(id));
++  if (missingClaims.length) {
++    const { claimSources } = await import('../../repos/research.ts');
++    for (const [id, source] of await claimSources(missingClaims)) evidenceSources.set(id, source);
++  }
++  const profileClaims = await claimStates([...evidenceSources.keys()]);
+   const acceptedProfiles = new Set(profileClaims.filter((x) => Number(x.accepted) === 1 && Number(x.sourced) === 1).map((x) => x.id));
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+@@ -125,20 +143,27 @@
+     try { const v = JSON.parse(f.value); return valid(v) ? v as T : null; } catch { return null; }
+   };
+   const legs = ids.flatMap((id): RevisionModelLeg[] => {
+-    let one = [...model.considered, ...(model.estimates ?? [])].find((x) => x.opportunity.id === id);
++    let one = composed.find((x) => x.opportunity.id === id);
+     if (!one) { gap(grounded('SOFTWARE_LIMITATION', `${id}: the server could not compose this opening`)); return []; }
+-    for (const field of ['price', 'capital', 'hours', 'daysToCash', 'directCost', 'volume', 'respond', 'close'] as const) {
++    for (const field of numericFields) {
+       const input = one[field];
+       const sources = [input.source, ...(input.inferred?.sources ?? [])];
+       // For a direct current quotation use the existing structural three-year ceiling;
+       // older inferred observations may still inform an estimate under the quant engine's
+       // own recency policy, but never if undated, future, expired or explicitly invalidated.
+       const invalidClaim = sources.some((s) => s?.kind === 'CLAIM' &&
+-        (!acceptedProfiles.has(s.ref) || !sourceValidity(knowledge.sources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
++        (!acceptedProfiles.has(s.ref) || !sourceValidity(evidenceSources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
+       // EVIDENCE card rows must resolve to a research claim (cashCardFacts contract).
+       // A CARD_FACT source can be an assumption, but cannot itself establish verified numbers.
+       const unlinkedEvidence = input.provenance === 'EVIDENCE' && sources.some((s) => s?.kind === 'CARD_FACT');
+       if (invalidClaim || unlinkedEvidence) gap(grounded('MISSING_EVIDENCE', `${id}: ${field} rests on a withdrawn, unverified, unlinked or no longer current source claim`));
++      // A graph fact, opening price or aftercare event without a claim is a retained
++      // research signal, not an authenticated buyer/settlement receipt. Never promote
++      // an empty/truncated or mixed unresolved aggregate into exact plan evidence.
++      if (input.provenance === 'EVIDENCE' && arrangementAggregate(input) &&
++          (!input.inferred?.sources?.length || input.inferred.sources.some((s) => s.kind !== 'CLAIM'))) {
++        gap(grounded('MISSING_EVIDENCE', `${id}: ${field} arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt`));
++      }
+     }
+     if (judged && interval && (authority === 'TRANSFERABLE' || authority === 'COMPARABLE')) one = withMeasuredReply(one, { ...judged, ...interval }, authority === 'TRANSFERABLE' ? 'BINDS' : 'FLOOR_OF_RANGE');
+     const l = revision.execution?.legs.find((x) => x.opportunityId === id);
+@@ -156,18 +181,28 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+ export async function revisionEvidenceFingerprint(projectId: string): Promise<string> {
+   const { cardFactsForProject } = await import('../../repos/cashCardFacts.ts');
+   const { claimSources } = await import('../../repos/research.ts');
+-  const facts = (await cardFactsForProject(projectId)).filter((f) => f.kind === 'EVIDENCE').sort((a, b) => a.id.localeCompare(b.id));
+-  const sources = await claimSources(facts.flatMap((f) => f.claimId ? [f.claimId] : []));
++  const { listProjectConstructionFacts } = await import('../../repos/construction.ts');
++  const { listOpportunities } = await import('../../repos/cashPortfolio.ts');
++  const [cardRows, graphRows, openingRows] = await Promise.all([cardFactsForProject(projectId), listProjectConstructionFacts(projectId), listOpportunities({ projectId })]);
++  const facts = cardRows.filter((f) => f.kind === 'EVIDENCE').sort((a, b) => a.id.localeCompare(b.id));
++  // Same graph/opening roots used by constructionObservations/heldEvidence.
++  // A graph-only claim or changed measured row must also expire an exact-plan fingerprint.
++  const graphFacts = graphRows.filter((f) => f.status === 'OBSERVED' || f.status === 'VERIFIED').sort((a, b) => a.id.localeCompare(b.id));
++  const openingPrices = openingRows.filter((o) => o.sourceClaimId && o.priceCents !== null && o.priceCents > 0)
++    .map((o) => ({ id: o.id, claimId: o.sourceClaimId, payer: o.payer, priceCents: o.priceCents, currency: o.currency })).sort((a, b) => a.id.localeCompare(b.id));
++  const sources = await claimSources([...facts.flatMap((f) => f.claimId ? [f.claimId] : []),
++    ...graphFacts.flatMap((f) => f.sourceClaimId ? [f.sourceClaimId] : []),
++    ...openingPrices.flatMap((o) => o.claimId ? [o.claimId] : [])]);
+   const claims = await claimStates([...sources.keys()]);
+   const now = Date.now();
+-  return digestOf({ facts, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ facts, graphFacts, openingPrices, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number }[]> {
+diff --git a/tests/revisionModel.test.ts b/tests/revisionModel.test.ts
+--- a/tests/revisionModel.test.ts
++++ b/tests/revisionModel.test.ts
+@@ -110,6 +110,30 @@
+     expect((await loadRevisionModel(f.r, f.contract)).gaps).toEqual([]);
+   });
+ 
++  it('checks every arrangement leaf, including a graph-only claim absent from the card', async () => {
++    const { f, accepted } = await prepare();
++    const close = f.model.legs[0]!.model.close;
++    close.source = { kind: 'OTHER', ref: 'arrangement:fixture' };
++    close.provenance = 'EVIDENCE';
++    close.inferred = { tier: 'DIRECT', justified: true, p10: 0.49, p50: 0.5, p90: 0.51, observations: 3,
++      sources: [{ kind: 'CLAIM', ref: 'graph-close' }] };
++    const repo = await import('../server/repos/research.ts');
++    const current = { sourceUrl: 'https://fixture.example/graph-close', sourcePublisher: 'fixture publisher', sourceDate: new Date().toISOString() };
++    const fetch = vi.spyOn(repo, 'claimSources').mockResolvedValue(new Map([['graph-close', current]]));
++    accepted.push({ id: 'graph-close', accepted: 1, sourced: 1 });
++    const before = await loadRevisionModel(f.r, f.contract);
++    expect(fetch).toHaveBeenCalledWith(['graph-close']);
++    expect(before.gaps).toEqual([]);
++    fetch.mockResolvedValue(new Map([['graph-close', { ...current, validUntil: new Date(Date.now() - 86_400_000).toISOString() }]]));
++    const after = await loadRevisionModel(f.r, f.contract);
++    expect(after.identity).not.toBe(before.identity);
++    expect(after.gaps.join(' ')).toMatch(/close rests on a withdrawn/);
++    close.inferred.sources = [{ kind: 'OTHER', ref: 'cash_event:unverified' }];
++    expect((await loadRevisionModel(f.r, f.contract)).gaps.join(' ')).toMatch(/unresolved observation lineage/);
++    delete close.inferred.sources;
++    expect((await loadRevisionModel(f.r, f.contract)).gaps.join(' ')).toMatch(/unresolved observation lineage/);
++  });
++
+   it('rebuilds missing joint evidence from sourced delivery, payment and refund components without assuming independence', async () => {
+     const { f, facts, sources, accepted } = await prepare();
+     facts.splice(facts.findIndex((x) => x.field === 'executionSuccess'), 1);
