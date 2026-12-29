@@ -1,0 +1,30 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "excerpt_sha256": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+  "source_blob": "f8504b2f79627db86b07d28bedb8e618c43f21b7",
+  "market_blob": "6ebaedbc1a3c24f4c623d610dc0927b07da9c3f6",
+  "counts": {
+    "questions": 133,
+    "returnedRows": 159,
+    "normalGroupedReads": 83,
+    "normalRowsReachingReader": 159,
+    "inlineCases": 76,
+    "distinctSelectedReachReader": 76,
+    "uniqueUrlTelemetry": 76,
+    "fallbackCases": 76,
+    "fallbackDistinctFive": 76,
+    "fallbackWithinSix": 76,
+    "ordinaryURLDedup": 76,
+    "fullBudgetNoFallback": 76
+  },
+  "historical": {
+    "recordedSameUrlPairs": 17,
+    "distinctHashes": 34,
+    "exactHistoricalBodyMatches": 21,
+    "fullyRehydratedHistoricalPairs": 9,
+    "exactPairsBothReachReader": 9,
+    "exactPairsConsolidatedWithoutLoss": 9
+  },
+  "controlled_fetches": 1,
+  "authority": "ACTUAL_RECORDED_INPUTS_AND_RETAINED_SOURCE_PROJECTION; CONTROLLED_READ_OUTCOMES_AND_VARIANTS"
+}

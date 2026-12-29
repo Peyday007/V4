@@ -1,0 +1,109 @@
+{
+  "historical_questions": 85,
+  "historic_usable_lead_occurrences": 289,
+  "healthy_before": {
+    "searches": 85,
+    "reads": 74,
+    "readable_questions": 85,
+    "bindings": 85,
+    "candidates": 58,
+    "errors": 0,
+    "recovery_reads": null,
+    "recovery_statuses": {}
+  },
+  "healthy_after": {
+    "searches": 85,
+    "reads": 74,
+    "readable_questions": 85,
+    "bindings": 85,
+    "candidates": 58,
+    "errors": 0,
+    "recovery_reads": 0,
+    "recovery_statuses": {}
+  },
+  "failed_before": {
+    "searches": 85,
+    "reads": 74,
+    "readable_questions": 0,
+    "bindings": 0,
+    "candidates": 0,
+    "errors": 74,
+    "recovery_reads": null,
+    "recovery_statuses": {}
+  },
+  "failed_after": {
+    "searches": 85,
+    "reads": 145,
+    "readable_questions": 85,
+    "bindings": 85,
+    "candidates": 58,
+    "errors": 74,
+    "recovery_reads": 71,
+    "recovery_statuses": {
+      "RECOVERY_READABLE": 85
+    }
+  },
+  "recoverable_questions": 85,
+  "shared_reserve": {
+    "searches": 2,
+    "reads": 2,
+    "readable_questions": 2,
+    "bindings": 2,
+    "candidates": 2,
+    "errors": 1,
+    "recovery_reads": 1,
+    "recovery_statuses": {
+      "RECOVERY_READABLE": 2
+    }
+  },
+  "readable_reuse": {
+    "searches": 2,
+    "reads": 2,
+    "readable_questions": 2,
+    "bindings": 2,
+    "candidates": 2,
+    "errors": 1,
+    "recovery_reads": 0,
+    "recovery_statuses": {
+      "REUSE_READABLE_BODY": 1
+    }
+  },
+  "wage_control": {
+    "searches": 1,
+    "reads": 2,
+    "readable_questions": 1,
+    "bindings": 1,
+    "candidates": 1,
+    "errors": 1,
+    "recovery_reads": 1,
+    "recovery_statuses": {
+      "RECOVERY_READABLE": 1
+    }
+  },
+  "real_native_no_spare_control": "PRIOR_EXACT_PROOF_RETAINED_NOT_REPLAYED",
+  "failed_reserve": {
+    "searches": 1,
+    "reads": 2,
+    "readable_questions": 0,
+    "bindings": 0,
+    "candidates": 0,
+    "errors": 2,
+    "recovery_reads": 1,
+    "recovery_statuses": {
+      "RECOVERY_FAILED": 1
+    }
+  },
+  "direct_focus_control": {
+    "searches": 1,
+    "reads": 2,
+    "readable_questions": 1,
+    "bindings": 1,
+    "candidates": 1,
+    "errors": 1,
+    "recovery_reads": 1,
+    "recovery_statuses": {
+      "RECOVERY_READABLE": 1
+    }
+  },
+  "authority": "CONTROLLED TRANSPORT; NO HISTORICAL SEARCH-RESPONSE RECONSTRUCTION OR QUALIFICATION"
+}

@@ -1,0 +1,46 @@
+{
+  "required_G1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "owner_parent": "9aafe01902d72612539164d0ccfeae5d204aaf54",
+  "original_patch_order": [
+    "G4-62",
+    "G4-63",
+    "G4-66",
+    "G4-67",
+    "G4-64",
+    "G4-68"
+  ],
+  "source_files": {
+    "experiments/glass_ball/gpu_session.py": {
+      "base_blob": "8ae9eb48169e2bedcf286882619a8f14eac384b8",
+      "post_blob": "f4474458ef7efa8ead4fd8cae5298c2a8377d4a1",
+      "post_sha256": "0d2cabb4a8d1153dcb66a6807903ec340ca0d04aeb7c86921ed7c2a7eda39efc"
+    },
+    "experiments/glass_ball/investigation.py": {
+      "base_blob": "feea29fa9504e6998e8e78430554617ad76832f7",
+      "post_blob": "f8504b2f79627db86b07d28bedb8e618c43f21b7",
+      "post_sha256": "21b9b1bfe885d6fe9a8fc119890e23cd75f7e0360041c3538f6f559cb7ea3e5f"
+    },
+    "experiments/glass_ball/market_sources.py": {
+      "base_blob": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+      "post_blob": "6ebaedbc1a3c24f4c623d610dc0927b07da9c3f6",
+      "post_sha256": "5ce5b2158d9e48896032c48f93c281a8d1cded599d86fd44b12b68f58ff591b5"
+    },
+    "experiments/glass_ball/research_preflight.py": {
+      "base_blob": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+      "post_blob": "8a7526af951d960ba3092c6bacd8f0461ec71b94",
+      "post_sha256": "917cee6600a4442f322e2374b977899ea2bb08cbdefc3f0cd9f0e3adeff8813e"
+    }
+  },
+  "patch_sha256": "604c31c4cd916dc01b9a57ec2994f2d58eb697b41b1daea1e596dfe0520b34e5",
+  "receipt_sha256": {
+    "62-green.json": "39ac59380fc68d216ef673ce9a81b4b595d3b439415ee93602357634d582b660",
+    "63-green.json": "ca9dd261a2fa6b5d94881a4e8a8ac667846ac8946a6415bcd61a0399eff4b155",
+    "64-green.json": "ebfe23c8e0228f062128fcbab7ad521f99d79b4a9ff04b05618a4c879424aa48",
+    "66-green.json": "01045431e0f674b49c611a097ff612a8c65a50900793bc688712776b3b18abfd",
+    "67-green.json": "015290aaf5b982f4ba76e2a9732fbe1e43ee3d46006fb11c0f760b906550783d",
+    "68-green.json": "d43bbdf0f51ea321a7a4bb4b95809c5189cd54de545acfc5758745e8ec2ac4ea",
+    "68-surface.json": "866c23c97f1ea68776e11220a0d691c819cc45f264a9cf80861e2f6f0bf0ce67"
+  },
+  "validation": "exact four-source forward/reverse parity, py_compile, six affected focused replay runners and receipt-surface test; G4-64 old native no-spare receipt retained not re-run; all real-ledger projections have controlled retrieval/model inputs, no actual historical time/cost saving or qualification",
+  "native_observation": "52536576949/162543274498 failed GOALS_HISTORY, full Goals skipped. Supervisor #2071 owns repair, #2072 actual independent regression request. Cheap lane 52535874549 active; no duplicate dispatch."
+}
