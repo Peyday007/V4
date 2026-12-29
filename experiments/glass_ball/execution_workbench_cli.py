@@ -264,8 +264,12 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
     if op == "compare_cohort":
-        _fields(envelope, ("operation", "packet", "experiment", "design", "records", "observed_through"))
-        return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"], observed_through=envelope["observed_through"])
+        keys=("operation", "packet", "experiment", "design", "records", "observed_through")
+        if "include_paired_diagnostics" in envelope:keys+=("include_paired_diagnostics",)
+        _fields(envelope,keys)
+        return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"],
+                              observed_through=envelope["observed_through"],
+                              include_paired_diagnostics=envelope.get("include_paired_diagnostics",False))
     if op=="plan_retained_reviews":
         _fields(envelope,("operation","request","waves","max_batches"))
         return plan_retained_reviews(envelope["request"],envelope["waves"],max_batches=envelope["max_batches"])

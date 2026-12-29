@@ -1,0 +1,64 @@
+{
+  "protocol": "goal5_paired_cash_diagnostics_offline_receipt_v1",
+  "parent": "ecfb14931b071c19dca281dd657082444f36c76d",
+  "claim": 8203498809,
+  "scope": "Opt-in descriptive diagnostics for existing matched cohort comparator; synthetic tests only",
+  "files": {
+    "execution_workbench_cohort.py": {
+      "git_blob": "6f740dc2677cca4e561ae820a01b274c0b93955e",
+      "sha256": "33e4f3e1b7f0c112620cf078d31b97552929cf4e7db7b9a3a8f350bbd66a68a9"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "080a46feaf4ca952b6afb7707810c3fa971b6cdc",
+      "sha256": "77c7451deeed0590ab9f30aaedbf5f9ff61557409905334c2cbb50cfcd766c63"
+    },
+    "test_execution_workbench_cohort.py": {
+      "git_blob": "a22709e1e4b00c574ab036a6bdc1f60a7aeff0ca",
+      "sha256": "07dc98301f117766a14e01be37eb79f947ae456c18f4a0540f03279c34ac174d"
+    }
+  },
+  "root_validation": {
+    "exact_parent_blob_check": 3,
+    "red_new_methods": 3,
+    "red_errors": 3,
+    "focused_tests": 10,
+    "reconstructed_full_tests": 435,
+    "parent_object_parity_design_versions": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "compile": "PASS"
+  },
+  "independent_review": {
+    "focused_tests": 23,
+    "manual_three_pair_distributions": 5,
+    "integer_microcurrency_baseline": "all pair deltas, totals, omission extrema and ties, thresholds matched",
+    "default_parent_parity": true,
+    "status": "PASS"
+  },
+  "synthetic_controls": {
+    "same_aggregate_adjusted_delta": "25",
+    "spread": {
+      "positive_pairs": 2,
+      "negative_pairs": 0,
+      "all_leave_one_out_meet_effect": true
+    },
+    "concentrated": {
+      "positive_pairs": 1,
+      "negative_pairs": 1,
+      "minimum_omission_difference": "-5",
+      "all_leave_one_out_meet_effect": false
+    },
+    "other_cases": [
+      "single negative pair; no omission",
+      "mixed four pairs with fractional cash and tied extremes",
+      "zero, all positive ties, threshold boundaries and large values"
+    ]
+  },
+  "limits": [
+    "No source reads, outreach or money operations.",
+    "No statistical significance, assignment or receipt authentication, minimum sample proof, or real commercial improvement.",
+    "No change to original full-population comparison, declared effect/guardrails, or authority. Competent manual paired analyses can produce equivalent figures."
+  ]
+}

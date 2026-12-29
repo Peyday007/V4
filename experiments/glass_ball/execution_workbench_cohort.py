@@ -146,13 +146,69 @@ def _validate_record(row, gross_conversion, initial_refs):
     return m,paid,ids
 
 
-def compare(packet, experiment, cohort, records, *, observed_through):
+def _paired_cash_diagnostics(cohort,comparison,units):
+    """Descriptive sensitivity of exact declared matched pairs, never inference.
+
+    Called only after the existing complete eligible-population comparator has
+    accepted every unit, unique receipt scope, and common cutoff. The omission
+    calculation does not drop any record from the actual cohort comparison.
+    """
+    grouped=defaultdict(dict)
+    for row in cohort["assignments"]:
+        grouped[row["match_id"]][row["arm"]]=units[row["unit_id"]]
+    pairs=[];deltas=[];cleared_deltas=[]
+    for mid,matched in sorted(grouped.items()):
+        c,v=matched["control"],matched["variant"]
+        delta=Decimal(v["obligation_adjusted_net_cash"])-Decimal(c["obligation_adjusted_net_cash"])
+        cleared=Decimal(v["cleared_net_cash"])-Decimal(c["cleared_net_cash"])
+        deltas.append(delta);cleared_deltas.append(cleared)
+        pairs.append(dict(match_id=mid,control=c,variant=v,cleared_cash_delta=format(cleared,"f"),
+                          obligation_adjusted_delta=format(delta,"f")))
+    n=len(deltas);total=sum(deltas,Decimal(0));cleared_total=sum(cleared_deltas,Decimal(0))
+    if (n!=comparison["difference_variant_minus_control"]["denominator"]
+            or total!=Decimal(comparison["difference_variant_minus_control"]["numerator"])
+            or cleared_total!=Decimal(comparison["arms"]["variant"]["cleared_net_cash"])
+                             -Decimal(comparison["arms"]["control"]["cleared_net_cash"])):
+        raise ValueError("paired arithmetic inconsistent with complete population totals")
+    effect=Decimal(cohort["minimum_effect"]);ordered=sorted(deltas)
+    median=_ratio(ordered[n//2],1) if n%2 else _ratio(ordered[n//2-1]+ordered[n//2],2)
+    omission=None
+    if n>1:
+        remaining=n-1;threshold=effect*remaining
+        minimum=total-ordered[-1];maximum=total-ordered[0]
+        omission=dict(remaining_pair_count=remaining,minimum_difference=_ratio(minimum,remaining),
+                      maximum_difference=_ratio(maximum,remaining),
+                      minimum_omission_match_ids=[p["match_id"] for p,d in zip(pairs,deltas) if d==ordered[-1]],
+                      maximum_omission_match_ids=[p["match_id"] for p,d in zip(pairs,deltas) if d==ordered[0]],
+                      omissions_meeting_declared_effect=sum(total-d>=threshold for d in deltas),
+                      all_remaining_meet_declared_effect=minimum>=threshold)
+    result=dict(protocol="goal5_untrusted_paired_cash_diagnostics_v1",
+        design_fingerprint=comparison["design_fingerprint"],records_fingerprint=comparison["records_fingerprint"],
+        currency=comparison["currency"],pair_count=n,pairs=pairs,
+        total_obligation_adjusted_delta=format(total,"f"),total_cleared_cash_delta=format(cleared_total,"f"),
+        obligation_adjusted_mean_difference=_ratio(total,n),median_pair_difference=median,
+        minimum_pair_difference=format(ordered[0],"f"),maximum_pair_difference=format(ordered[-1],"f"),
+        declared_minimum_effect=cohort["minimum_effect"],positive_pairs=sum(d>0 for d in deltas),
+        negative_pairs=sum(d<0 for d in deltas),zero_pairs=sum(d==0 for d in deltas),
+        pairs_meeting_declared_effect=sum(d>=effect for d in deltas),leave_one_pair_out=omission,
+        actual_receipts_authenticated=False,assignment_authenticated=False,statistical_superiority_proven=False,
+        best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitations="Descriptive arithmetic for supplied declared matches; not causal inference, a significance test, "
+                    "sample adequacy, or a new decision gate. Leave-one-pair-out applies ONLY to diagnostic "
+                    "adjusted net cash, never changes the full eligible population or other guardrails, and does "
+                    "not establish robustness, independence, or permission. No pair can be omitted from actual comparison.")
+    return dict(result,diagnostics_fingerprint=_fingerprint(result))
+
+
+def compare(packet, experiment, cohort, records, *, observed_through, include_paired_diagnostics=False):
     validate_design(packet,experiment,cohort)
+    if type(include_paired_diagnostics) is not bool:
+        raise ValueError("explicit boolean paired diagnostics option required")
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
     gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
     initial_refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
-    projected=[]
+    projected=[];paired_units={}
     extras={a:{"paid_costs":Decimal(0),"unpaid_cost_commitments":Decimal(0),"outstanding_refund_obligations":Decimal(0),
                "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,"delivery_pending_count":0,
                "customer_met_count":0,"customer_not_met_count":0,"customer_unknown_count":0,
@@ -175,6 +231,14 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                               "refunds":row["paid_refunds"],
                               "incurred_costs":str(m["paid_costs"]+m["unpaid_cost_commitments"]),
                               "human_minutes":row["human_minutes"],"receipt_ids":ids})
+            if include_paired_diagnostics:
+                cash=m["settled_receipts"]-m["paid_refunds"]-m["paid_costs"]
+                adjusted=cash-m["unpaid_cost_commitments"]-m["outstanding_refund_obligations"]
+                unit=_ids([row["unit_id"]])[0]
+                paired_units[unit]=dict(unit_id=unit,row_fingerprint=_fingerprint(row),
+                    **{k:format(x,"f") for k,x in m.items()},
+                    customer_payments=format(paid,"f") if gross_conversion else None,
+                    cleared_net_cash=format(cash,"f"),obligation_adjusted_net_cash=format(adjusted,"f"))
             t=extras[arm]
             if gross_conversion:
                 t["customer_payments"]+=paid
@@ -230,7 +294,7 @@ def compare(packet, experiment, cohort, records, *, observed_through):
         guards_met=full_guards and all(g["status"]=="CONDITIONAL_WITHIN_TOLERANCE" for g in guardrail_comparisons)
         cash_met=difference>=effect
         sample_met=n>=cohort["minimum_units_per_arm"]
-        return {"protocol":"goal5_matched_cohort_comparison_v3" if gross_conversion else "goal5_matched_cohort_comparison_v2",
+        result={"protocol":"goal5_matched_cohort_comparison_v3" if gross_conversion else "goal5_matched_cohort_comparison_v2",
                 "conversion_basis":"GROSS_CUSTOMER_PAYMENT" if gross_conversion else "SETTLED_RECEIPT_PROXY",
                 "design_fingerprint":cohort["design_fingerprint"],
                 "records_fingerprint":_fingerprint(records),"currency":cohort["currency"],"arms":arms,
@@ -245,3 +309,6 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                 "actual_receipts_authenticated":False,"assignment_authenticated":False,
                 "best_proven":False,"commercial_failure_attributed":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
                 "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Practical-effect arithmetic requires cash, sample, both-arm compliance and all predeclared guardrails. Only v3 predeclares separate gross-paid conversion; older designs use settled receipts as a conversion proxy, not real paid conversion. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
+        if include_paired_diagnostics:
+            result["paired_diagnostics"]=_paired_cash_diagnostics(cohort,result,paired_units)
+        return result
