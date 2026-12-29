@@ -1,0 +1,163 @@
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -9,6 +9,7 @@
+ import { assess, evaluateCombination, MIN_EVIDENCE_SAMPLE, type PortfolioProblem } from '../quant/portfolio.ts';
+ import { reviewPlan, type CommitteeInput, type CommitteeReading } from '../goals/committee.ts';
+ import { pathwayOf } from '../goals/pathways.ts';
++import { modelledTiming } from '../cash/paymentTiming.ts';
+ 
+ export interface ExecutionCapacity {
+   orders: number;
+@@ -207,6 +208,7 @@
+     const before = gaps.length;
+     const legSources = [...b.sources];
+     if (one.prospects != null && l.contactsPerDay * (l.lastContactDay - l.startDay + 1) > one.prospects) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the distinct-contact schedule exceeds the evidenced reachable buyer pool of ${one.prospects}`, [`${l.opportunityId}:prospects`]);
++    if (one.competitiveAward) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: a competitive award requires an explicit award and settlement adapter; it cannot be modelled as repeatable direct orders`);
+     if (!one.repeatable || one.agreedValue > 0 || one.channel || (one as PlannedOpening).deposit || one.fundedByBuyer) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: one-off, deposit, purchased-channel and restructured funding shapes need their own explicit adapter`);
+     for (const field of ['price', 'daysToCash', 'respond', 'close', 'directCost', 'volume', 'capital', 'hours'] as const) {
+       const e = inputEvidence(one[field], field);
+@@ -234,7 +236,22 @@
+     if (!reaches.length || !delivers.length || !collects.length || Math.min(...reaches.map((s) => s.day ?? -1)) !== l.startDay || delivers.some((s) => s.day !== l.deliveryDay) || steps.filter((s) => s.kind === 'SELL' || s.kind === 'OFFER').some((s) => s.priceCents !== l.priceCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: execution does not match the actual reach, delivery, collection or offered-price steps`);
+     if (collects.some((s) => s.day == null || s.day < l.lastContactDay || s.day > l.settlesDay)) gap('MISSING_EVIDENCE', `${l.opportunityId}: collection step dates contradict the execution schedule`);
+     const receipts = r.cash.filter((c) => c.kind === 'RECEIPT' && collects.some((s) => s.id === c.stepId));
+-    if (!receipts.length || sum(receipts.map((c) => c.amountCents)) !== l.maxOrders * l.priceCents || receipts.some((c) => (c.settlesDay ?? c.day) !== l.settlesDay)) gap('MISSING_EVIDENCE', `${l.opportunityId}: link the actual planned receipts to its collection step and reconcile order count, price and bank date`);
++    const grossCents = l.maxOrders * l.priceCents;
++    if (!integer(grossCents, 1) || !receipts.length || sum(receipts.map((c) => c.amountCents)) !== grossCents || receipts.some((c) => c.settlesDay !== l.settlesDay || c.day < (collects.find(s => s.id === c.stepId)?.day ?? Infinity))) gap('MISSING_EVIDENCE', `${l.opportunityId}: link each planned receipt to its dated collection step and reconcile safe order count, price and explicit bank date`);
++    // The authored collection schedule must not replace the server's buyer terms.
++    // A deposit is only the stated share, not the entire sale. Bank dates and
++    // the separately scoped delivered/accepted/settled/unrefunded evidence still
++    // govern qualification; this check is not evidence of actual payment.
++    const timing = modelledTiming(one);
++    const earlyCents = sum(receipts.filter(c => c.day < l.deliveryDay).map(c => c.amountCents));
++    if (earlyCents > 0) {
++      const share = timing.timing === 'PREPAID' ? timing.share : null;
++      const allowed = share != null && Number.isFinite(share) && share > 0 && share <= 1 && integer(grossCents, 1)
++        ? Math.floor(grossCents * share) : 0;
++      if (earlyCents > allowed) gap(timing.timing === 'ARREARS' || allowed > 0 ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: payment terms do not support the scheduled prepayment of ${earlyCents} cents (supported advance at most ${allowed} cents; ${timing.basis})`, [`${l.opportunityId}:paymentTerms`]);
++    }
++    const netDays = [...(one.opportunity.paymentTerms ?? '').matchAll(/\bnet\s*(\d{1,3})\b/gi)].map(m => Number(m[1]));
++    if (netDays.length && l.settlesDay < l.deliveryDay + Math.max(...netDays)) gap('MISSING_EVIDENCE', `${l.opportunityId}: payment terms state net ${Math.max(...netDays)}; the planned bank day assumes earlier settlement than the stated post-delivery due-date convention. Establish earlier settlement for this buyer and offer`, [`${l.opportunityId}:paymentTerms`]);
+     if (!capacity) gap('MISSING_EVIDENCE', `${l.opportunityId}: deliveryCapacity evidence does not establish this throughput inside the scheduled delivery window`);
+     else if (capacity.orders < l.maxOrders || capacity.withinDays > l.deliveryDay - l.lastContactDay) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: deliveryCapacity evidence does not establish this throughput inside the scheduled delivery window (it shows ${capacity.orders} orders in ${capacity.withinDays} days)`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (capacity && capacity.recurringPayer === 'OWNER' && capacity.recurringCostAfterWindowCents > 0) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: ongoing owner obligations require an explicit recurring-cost adapter`);
+diff --git a/server/services/cash/paymentTiming.ts b/server/services/cash/paymentTiming.ts
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -54,7 +54,7 @@
+ 
+ /** A stated share of the price paid before delivery: "50% deposit", "a deposit of 30%", "25% up front", "40% paid before delivery". */
+ const SHARE_BEFORE_DELIVERY =
+-  /(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up-?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up-?front payments?)\s+(?:of\s+)?(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)/i;
++  /\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up-?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up-?front payments?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/i;
+ 
+ /**
+  * How much of the price a stated text says arrives before delivery: a stated
+@@ -67,7 +67,7 @@
+   const m = SHARE_BEFORE_DELIVERY.exec(text);
+   if (m) {
+     const pct = Number(m[1] ?? m[2]);
+-    if (Number.isFinite(pct) && pct > 0 && pct <= 100) return pct / 100;
++    return Number.isFinite(pct) && pct > 0 && pct <= 100 ? pct / 100 : null;
+   }
+   // The whole price: full prepayment stated, and no deposit, retainer or balance after delivery beside it.
+   if (PREPAID_TERMS.test(text) && !PART_ONLY.test(text) && !AFTER_DELIVERY_TERMS.test(text)) return 1;
+@@ -78,6 +78,11 @@
+ const PART_ONLY = /\b(deposits?|retainers?|balance)\b/i;
+ 
+ const UNKNOWN_READING: PaymentTimingReading = { timing: 'UNKNOWN', basis: 'no payment terms are stated' };
++
++// Explicit negation or an optional/conditional advance cannot fund a mandatory
++// cash schedule. Leave ambiguous mixed advance statements unestablished.
++const NON_BINDING_ADVANCE = /\b(?:no|without|not(?:\s+requiring)?)\s+(?:a\s+|any\s+|mandatory\s+|required\s+|full\s+)?(?:pre-?payment|pre-?paid|up-?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\b|\b(?:pre-?payment|up-?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\s+(?:(?:is|are)\s+)?(?:optional|not required|not guaranteed|may be waived|waived)\b/i;
++
+ 
+ /**
+  * What one stated text says about when the buyer pays. `award` lets a text
+@@ -93,6 +98,7 @@
+   // A text naming an award is paid on the award's completion whatever else it says. Otherwise any money stated
+   // before delivery — in full, or a deposit with the balance on delivery — shows these buyers pay ahead of the work.
+   if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded[0]}"): paid after it is won and the work delivered` };
++  if (before && NON_BINDING_ADVANCE.test(t)) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
+   if (before) return { timing: 'PREPAID', basis: `${basis} states payment before delivery ("${before[0]}")`, share: statedPrepaidShare(t) };
+   if (after) return { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}")` };
+   return UNKNOWN_READING;
+diff --git a/tests/revisionPaymentTerms.test.ts b/tests/revisionPaymentTerms.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/revisionPaymentTerms.test.ts
+@@ -0,0 +1,74 @@
++import { describe, expect, it } from 'vitest';
++import { contractDigest, revisionDigest } from '../server/domain/sessionPlanning.ts';
++import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { fixture } from './fixtures/revisionForecast.ts';
++
++type F = ReturnType<typeof fixture>;
++const one = (f: F) => f.model.legs[0]!.model;
++const leg = (f: F) => f.r.execution!.legs[0]!;
++const receipt = (f: F) => f.r.cash.find(c => c.kind === 'RECEIPT')!;
++function evaluate(f: F) {
++  f.contract.digest = contractDigest(f.contract);
++  f.r.contractDigest = f.contract.digest;
++  return evaluateRevision({revision: f.r, digest: revisionDigest(f.r), contract: f.contract, model: f.model, required: null, worlds: 500});
++}
++function reject(f: F, match: RegExp) {
++  const e = evaluate(f);
++  expect(e.financial.status).toBe('CANDIDATE_ONLY');
++  expect(e.financial.acceptedIds).toBeNull();
++  expect(e.gaps.join(' ')).toMatch(match);
++}
++function after(t: string | null) {
++  const f = fixture(), r = f.r;
++  one(f).opportunity.paymentTerms = t;
++  leg(f).settlesDay = 25;
++  const collect = r.steps.find(s => s.id === 'collect')!;
++  collect.day = 20; collect.dependsOn = 'deliver';
++  r.steps.find(s => s.id === 'deliver')!.dependsOn = 'reach';
++  receipt(f).day = 20; receipt(f).settlesDay = 25;
++  r.cash.find(s => s.kind === 'FEE')!.day = 25;
++  r.proofDay = 25;
++  f.contract.terms.preProofSpendCapCents = 100000;
++  f.model.legs[0]!.operationalScope!.paymentWithinDays = 15;
++  return f;
++}
++function split(early: number) {
++  const f = fixture(), r = f.r;
++  one(f).opportunity.paymentTerms = '50% deposit, balance on delivery';
++  leg(f).settlesDay = 25;
++  r.proofDay = 25; f.contract.terms.preProofSpendCapCents = 100000;
++  f.model.legs[0]!.operationalScope!.paymentWithinDays = 15;
++  receipt(f).amountCents = early; receipt(f).settlesDay = 25;
++  r.steps.push({id:'balance',kind:'COLLECT',label:'collect balance on delivery',performer:'BRAIN',day:20,costCents:0,dependsOn:'deliver',evidence:[]});
++  leg(f).stepIds.push('balance');
++  r.cash.push({day:20,kind:'RECEIPT',amountCents:1000000-early,settlesDay:25,label:'balance bank',stepId:'balance'});
++  r.cash.find(c => c.kind === 'FEE')!.day = 25;
++  return f;
++}
++describe('revision forecast binds dated collection and bank cash to buyer terms', () => {
++  it('does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment', () => {
++    for (const terms of ['in arrears', null, 'deposit required', '50% deposit, balance on delivery', 'no prepayment required', 'prepayment optional', '150% upfront']) {
++      const f = fixture(); one(f).opportunity.paymentTerms = terms;
++      reject(f, /payment terms|prepayment/);
++    }
++    expect(evaluate(fixture()).financial.status).toBe('ACCEPTED');
++  });
++  it('requires receipt timing to be linked to the specific collection step and bank day', () => {
++    const f = fixture(); receipt(f).day = 8;
++    reject(f, /collection step/);
++    const g = fixture(); receipt(g).day = 15; delete receipt(g).settlesDay;
++    reject(g, /bank date/);
++  });
++  it('does not presume bank settlement before the stated net terms', () => {
++    reject(after('net 14'), /net 14/);
++    for (const terms of ['on delivery', null]) expect(evaluate(after(terms)).financial.status).toBe('ACCEPTED');
++  });
++  it('permits exactly the stated advance fraction with a dated balance; rejects a cent more', () => {
++    expect(evaluate(split(500000)).financial.status).toBe('ACCEPTED');
++    reject(split(500001), /prepayment/);
++  });
++  it('does not model competitive awards as repeatable direct orders', () => {
++    const f = fixture(); one(f).competitiveAward = true;
++    reject(f, /competitive award/);
++  });
++});
