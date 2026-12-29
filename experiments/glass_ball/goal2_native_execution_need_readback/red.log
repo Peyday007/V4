@@ -1,0 +1,768 @@
+FAIL deliveryCapacity current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL deliveryCapacity refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS deliveryCapacity may be withdrawn without claiming it was met
+FAIL paymentFees current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL paymentFees refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS paymentFees may be withdrawn without claiming it was met
+FAIL executionFixedCosts current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL executionFixedCosts refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS executionFixedCosts may be withdrawn without claiming it was met
+FAIL executionSuccess current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL executionSuccess refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS executionSuccess may be withdrawn without claiming it was met
+FAIL executionDelivery current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL executionDelivery refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS executionDelivery may be withdrawn without claiming it was met
+FAIL executionPayment current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL executionPayment refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS executionPayment may be withdrawn without claiming it was met
+FAIL executionRefund current source exact record can settle Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL executionRefund refuses no fact despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses person decision despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses recommendation despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses no claim despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses no claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses detached claim id despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses wrong opportunity project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses wrong fact field despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses wrong fact project despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses wrong fact opportunity despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses changed canonical record despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses claim prose only despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses expired despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses invalidated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses old despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses future despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses undated despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses withdrawn despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses derived despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses contested despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses unverified despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses unsourced despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses unsupported person closure Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses unsupported manual substitute as exact evidence Expected values to be strictly equal:
+
+true !== false
+
+PASS executionRefund may be withdrawn without claiming it was met
+FAIL actual research caller cannot mark applied when exact closure fails after write Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_NEED_NOT_CURRENT'
+
+PASS actual research caller retains successful read-back
+PASS generic capability substitute remains labelled
+PASS generic card field continues to settle
+FAIL D9 actual text cannot close any execution condition even when wrapped as accepted card record Expected values to be strictly equal:
+
+true !== false
+
+FAIL native REDO actual text cannot close any execution condition even when wrapped as accepted card record Expected values to be strictly equal:
+
+true !== false
+
+REAL_NEGATIVES {"D9_sha256":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","native_sha256":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","D9_text_rows":458,"native_display_rows":2,"fields":7}
+{"pass":10,"fail":185}

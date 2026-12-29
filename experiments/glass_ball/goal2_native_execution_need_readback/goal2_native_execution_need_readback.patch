@@ -1,0 +1,123 @@
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -43,6 +43,8 @@
+ import { getOperation } from '../../repos/idempotency.ts';
+ import { actionsFor } from '../../repos/cashActions.ts';
+ import type { CashNeed } from '../../domain/types.ts';
++import type { ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { getClaim } from '../../repos/research.ts';
+ 
+ export interface NeedVerification {
+   /** Whether the condition this need named actually holds now. */
+@@ -91,6 +93,15 @@
+   return estimateQuestionKey(opportunityId, m[2]!, m[1]!) === requestKey ? m[2]! : null;
+ }
+ 
++/** Identify only the exact forecast execution-question keys. */
++export async function executionQuestionField(need: Pick<CashNeed, 'opportunityId' | 'requestKey'>): Promise<ExecutionEvidenceField | null> {
++  const id = need.opportunityId;
++  if (!id || !need.requestKey?.startsWith(`question:${id}:`)) return null;
++  // revisionModel -> quant knowledge -> needs/conditions: load only at read time.
++  const { EXECUTION_EVIDENCE_FIELDS } = await import('../planning/revisionModel.ts');
++  return EXECUTION_EVIDENCE_FIELDS.find((field) => questionKey(id, field) === need.requestKey) ?? null;
++}
++
+ /**
+  * Does this need's completion condition actually hold?
+  *
+@@ -114,6 +125,24 @@
+     };
+   }
+ 
++  // A forecast asks these seven exact fields outside the generic engine card.
++  // Check the original current claim, not the mere presence of a card row or
++  // a caller's assertion. This settles the evidence question only: schedule
++  // fit, independent qualification and actual plan acceptance remain separate.
++  const executionField = await executionQuestionField(need);
++  if (executionField && need.opportunityId) {
++    const opportunity = await getOpportunity(need.opportunityId);
++    const fact = opportunity?.projectId === need.projectId ? await cardFact(need.opportunityId, executionField) : null;
++    const claim = fact?.kind === 'EVIDENCE' && fact.projectId === need.projectId && fact.opportunityId === need.opportunityId &&
++      fact.field === executionField && fact.claimId ? await getClaim(fact.claimId) : null;
++    const { boundExecutionRecord, executionClaimEligible } = await import('../planning/revisionModel.ts');
++    const holds = Boolean(fact && claim && claim.id === fact.claimId && executionClaimEligible(claim) &&
++      boundExecutionRecord(executionField, fact.value, claim.claim));
++    return { holds, reading: holds
++      ? `The ${executionField} has a current source-bound execution record; schedule fit is a separate forecast check.`
++      : `The ${executionField} lacks a current source-bound execution record for this card.` };
++  }
++
+   if (need.requestKey.startsWith('question:') && need.opportunityId) {
+     // The field may already hold a broader fact; only research that establishes this exact quantity settles it.
+     if (estimateQuestionField(need.opportunityId, need.requestKey)) return null;
+--- a/server/services/cash/needs.ts
++++ b/server/services/cash/needs.ts
+@@ -31,7 +31,7 @@
+   settleNeed,
+ } from '../../repos/cashPortfolio.ts';
+ import { recordCashEvent } from '../../repos/cashMode.ts';
+-import { readNeedCondition } from './conditions.ts';
++import { executionQuestionField, readNeedCondition } from './conditions.ts';
+ import { parseBlockerKey } from '../../domain/types.ts';
+ import type { BlockerKey, BlockerKind, CashNeed, CashOpportunityState } from '../../domain/types.ts';
+ import type { Outcome } from './opportunities.ts';
+@@ -239,7 +239,13 @@
+   let verifiedBy: CashNeed['verifiedBy'] = null;
+   if (input.to === 'RESOLVED') {
+     const substitute = input.substitute?.trim() || null;
+-    if (input.verifiedBy === 'BRAIN_READ_THE_ROW') {
++    if (await executionQuestionField(need)) {
++      // A person may withdraw a question that is no longer relevant; neither
++      // a substitute nor a prior read is current sourced execution evidence.
++      const reading = await readNeedCondition(need);
++      if (!reading?.holds) return refuse(`This is not settled yet: ${reading?.reading ?? 'execution evidence could not be checked.'}`);
++      verifiedBy = 'BRAIN_READ_THE_ROW';
++    } else if (input.verifiedBy === 'BRAIN_READ_THE_ROW') {
+       verifiedBy = 'BRAIN_READ_THE_ROW';
+     } else {
+       const reading = await readNeedCondition(need);
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -505,13 +505,14 @@
+ }): Promise<true | EvidenceRefusal> {
+   const written = await writeEvidenceAnswerOrWhy({ opportunity: input.opportunity, field: input.field, claim: input.claim, needId: input.need.id });
+   if (written !== true) return written;
+-  await closeNeed({
++  const closed = await closeNeed({
+     needId: input.need.id,
+     to: 'RESOLVED',
+     resolution: `Established by research: ${clamp(input.claim.claim, 200)}`,
+     actorUserId: BRAIN,
+     verifiedBy: 'BRAIN_READ_THE_ROW',
+   });
++  if ((EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(input.field) && !closed.ok) return 'EXECUTION_NEED_NOT_CURRENT';
+   return true;
+ }
+ 
+@@ -539,13 +540,14 @@
+  * establishing the field — a stated, legitimate reason. NO_DESTINATION is a field research can be asked about that no
+  * writer takes: accepted evidence for it is a broken handoff, not a research outcome.
+  */
+-export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
++export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'EXECUTION_NEED_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
+ 
+ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> = Object.freeze({
+   NO_DESTINATION: 'the field has no column or engine field that takes an answer',
+   COMPARABLE_UNDATED: 'comparable demand is evidence only with the date its source prints, and the claim has none',
+   NO_EXECUTION_RECORD: 'the claim states no complete execution record',
+   EXECUTION_SOURCE_NOT_CURRENT: 'the execution record is not backed by a current, dated, sourced, undisputed accepted fact or quotation',
++  EXECUTION_NEED_NOT_CURRENT: 'the record was written but the exact evidence need did not pass its current read-back check',
+   OUTRANKED: "an answer that outranks research (a person's, or earlier evidence) already holds the field",
+   MONEY_WITHOUT_FIGURE: 'the claim states no figure in the opening’s currency',
+   SIGNAL_UNDATED: 'a buying signal is evidence only with the date its source prints, and the claim has none',
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -143,7 +143,7 @@
+ }
+ 
+ /** A stored record is not independent of its original, still-current claim. */
+-function boundExecutionRecord(field: ExecutionEvidenceField, factValue: string, claimText: string | null | undefined): boolean {
++export function boundExecutionRecord(field: ExecutionEvidenceField, factValue: string, claimText: string | null | undefined): boolean {
+   if (typeof claimText !== 'string') return false;
+   const record = canonicalExecutionRecord(field, factValue);
+   return record !== null && record === executionEvidenceValue(field, claimText);
