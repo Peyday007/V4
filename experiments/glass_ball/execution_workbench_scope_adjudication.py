@@ -27,7 +27,7 @@ def _prepare_scope_adjudication(request,validated,task_id,criteria,mappings,asse
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=retained)
     if not isinstance(assessments,list) or len(assessments)>MAX_SCOPE_RECORDS:
         raise ValueError("bounded explicit per-review scope assessments required")
-    by_assessment=defaultdict(list)
+    by_assessment=defaultdict(list);seen_assessments=set()
     for a in assessments:
         _fields(a,("assessment_id","scope_match","reason"))
         aid=_text(a["assessment_id"])
@@ -36,7 +36,11 @@ def _prepare_scope_adjudication(request,validated,task_id,criteria,mappings,asse
         if not isinstance(a["scope_match"],str) or a["scope_match"] not in SCOPE_MATCH:
             raise ValueError("explicit supported scope disposition required")
         _text(a["reason"])
-        if a not in by_assessment[aid]:by_assessment[aid].append(a)
+        # Exact raw identity preserves whitespace, distinct reasons and
+        # conflicting dispositions without scanning the preceding group.
+        identity=(a["assessment_id"],a["scope_match"],a["reason"])
+        if identity not in seen_assessments:
+            seen_assessments.add(identity);by_assessment[aid].append(a)
     parent_candidate_reviews,by_candidate=_parent_candidate_reviews(parent_candidate_reviews)
     competing=({} if numeric_measures is None else
         _competing_parent_candidates(decision,_measure_definitions(decision,numeric_measures),by_candidate,_source_bodies(validated)))

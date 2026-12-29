@@ -1,0 +1,74 @@
+{
+  "parent": "2df2a8ca4db615e46afcf4b76716e8796b1910be",
+  "claim": 8198417344,
+  "checkpoint_parent": "96086ee344cdfd8427b62938dd6a4bb1b4313b6e",
+  "timestamp_utc": "2026-12-29T20:12:33Z",
+  "scope": "isolated TOOL exact raw parent candidate and scope assessment history dedup",
+  "mechanism": "Use bounded invocation-local sets of the three already validated raw fields to avoid repeated list membership. Keep original caller history, original reasons/ID whitespace, first-seen group order and conflicting dispositions; retain caps and original validation.",
+  "exact_parent_red": {
+    "methods": 4,
+    "failures": 2,
+    "old_per_group_dict_comparisons_at_1000": 499500,
+    "new": 0
+  },
+  "verification": {
+    "new_methods": 4,
+    "focused": 34,
+    "reconstructed": 299,
+    "independent_focused": 65,
+    "independent_worksheet_parity": 20,
+    "independent_parent_algorithm_parity": 60,
+    "independent_controlled_records": 20000,
+    "root_exact_parent_parity": 203,
+    "compile": true,
+    "diff_check": true
+  },
+  "measurement": {
+    "repeats": 3,
+    "alternating": true,
+    "record_counts": [
+      1000,
+      4000,
+      8192
+    ],
+    "scope_elapsed_ms": [
+      [
+        28.196229,
+        6.543715
+      ],
+      [
+        348.739628,
+        19.907252
+      ],
+      [
+        1468.762003,
+        39.807824
+      ]
+    ],
+    "parent_elapsed_ms": [
+      [
+        21.926057,
+        2.473449
+      ],
+      [
+        336.9791,
+        10.260296
+      ],
+      [
+        1375.139539,
+        21.254984
+      ]
+    ]
+  },
+  "patch_sha256": "af72209a227b00266bd361a4fcc07cf5d128608b01d0cab1b4a12538cfdc6f77",
+  "modified_blobs": {
+    "execution_workbench_decisions.py": "e78c3cec7b22b1cc1ff5d80a3eefdfb3c92929a6",
+    "execution_workbench_scope_adjudication.py": "5620fa0abbcd66126461bbd3f23d1080b1a750e6",
+    "test_execution_workbench_review_dedup_cost.py": "4eabbb23d4cf03be37fc64c55980d0d2af971ff7"
+  },
+  "limitations": [
+    "Synthetic large same-group history CPU work/time only, not measured live research time or commercial gains",
+    "bounded extra identity-set memory, no source reads, no changed evidence authority",
+    "No full repo suite, external actions or new spend"
+  ]
+}

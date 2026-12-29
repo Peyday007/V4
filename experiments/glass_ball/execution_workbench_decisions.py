@@ -26,7 +26,7 @@ def _parent_candidate_reviews(reviews):
     reviews=[] if reviews is None else reviews
     if not isinstance(reviews,list) or len(reviews)>MAX_PARENT_CANDIDATE_REVIEWS:
         raise ValueError("bounded explicit parent candidate reviews required")
-    by_candidate={}
+    by_candidate={};seen=set()
     for a in reviews:
         _fields(a,("candidate_id","disposition","reason"))
         aid=_text(a["candidate_id"])
@@ -35,8 +35,11 @@ def _parent_candidate_reviews(reviews):
         if a["disposition"] not in ("NOT_RELEVANT","MAP_FOR_REVIEW","UNRESOLVED"):
             raise ValueError("explicit parent candidate review disposition required")
         _text(a["reason"])
-        group=by_candidate.setdefault(aid,[])
-        if a not in group:group.append(a)
+        # Deduplicate exact raw records, not normalized scope or reason.
+        # Preserve the first-seen order in each group and all caller history.
+        identity=(a["candidate_id"],a["disposition"],a["reason"])
+        if identity not in seen:
+            seen.add(identity);by_candidate.setdefault(aid,[]).append(a)
     return reviews,by_candidate
 
 
