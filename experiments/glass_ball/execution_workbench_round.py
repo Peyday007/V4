@@ -853,7 +853,7 @@ def _validate_collected_round(round_):
 
 def complete_window_review_round(round_,results,selections,*,expected_round_fingerprint,
                                  expected_progress_fingerprint,max_chars,overlap_chars,
-                                 max_next_windows,recheck_by=None,next_policy="ORDERED"):
+                                 max_next_windows,recheck_by=None,next_policy="ORDERED",context_resolutions=None):
     """Complete through the existing original-wave gate using explicit window evidence.
 
     The caller must retain the returned window receipt alongside the original
@@ -868,7 +868,8 @@ def complete_window_review_round(round_,results,selections,*,expected_round_fing
     c=round_["collection"]
     progress=reconcile_review_windows(round_["active_request"],round_["directives"],c,
         expected_fingerprint=c["collection_fingerprint"],max_chars=max_chars,
-        overlap_chars=overlap_chars,results=results,max_next_windows=max_next_windows,next_policy=next_policy)
+        overlap_chars=overlap_chars,results=results,max_next_windows=max_next_windows,next_policy=next_policy,
+        context_resolutions=context_resolutions)
     if progress["progress_fingerprint"]!=expected_progress_fingerprint:
         raise ValueError("changed exact window review progress")
     by_id={r["review_id"]:r for r in progress["associations"]}

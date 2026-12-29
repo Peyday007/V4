@@ -146,6 +146,80 @@ class ReviewProgressTests(unittest.TestCase):
         self.assertEqual(p["metrics"]["recorded_associations"],0)
         self.assertFalse(p["source_context_authenticated"])
 
+    def test_context_resolution_keeps_original_hold_and_requires_new_same_scope_context(self):
+        from execution_intelligence import _fingerprint
+        req,ds,c,ws=collection();rid,other=ws[0]["review_ids"]
+        held=record(ws[0],rid,"NEEDS_CONTEXT",[obs(50,58,"PARTIAL")])
+        support=record(ws[2],rid,"OBSERVED",[obs(100,108)])
+        foreign=record(ws[2],other,"OBSERVED",[obs(100,108)])
+        rs=[held,record(ws[1],rid),support,foreign]
+        p=progress(req,ds,c,rs)
+        self.assertEqual(p["metrics"]["context_hold_associations"],1)
+        def oid(r):
+            return next(o["observation_id"] for o in p["observations"]
+                        if o["review_id"]==r and o["classification"]=="SUPPORTS_CONTEXT")
+        resolve=dict(window_index=ws[0]["index"],window_id=ws[0]["window_id"],review_id=rid,
+                     expected_result_fingerprint=_fingerprint(held),context_observation_ids=[oid(rid)],
+                     reason="Caller explicitly compared distinct later source context")
+        q=progress(req,ds,c,rs,context_resolutions=[resolve])
+        self.assertEqual(q["results"],p["results"])
+        self.assertEqual(q["observations"],p["observations"])
+        self.assertEqual(q["context_holds"],[])
+        self.assertEqual(q["resolved_context_holds"][0]["original_hold"],p["context_holds"][0])
+        self.assertEqual(q["resolved_context_holds"][0]["resolution"],resolve)
+        self.assertEqual(q["metrics"]["context_hold_associations"],0)
+        self.assertEqual(q["metrics"]["resolved_context_hold_associations"],1)
+        self.assertEqual(q["next_windows"],p["next_windows"])
+        self.assertFalse(q["independent_review_authenticated"])
+        self.assertEqual(q,dispatch(dict(operation="reconcile_review_windows",request=req,directives=ds,
+            collection=c,expected_fingerprint=c["collection_fingerprint"],results=rs,
+            **OPTIONS,max_next_windows=128,context_resolutions=[resolve])))
+        for invalid in ([dict(resolve,context_observation_ids=[oid(other)])],
+                        [dict(resolve,expected_result_fingerprint="0"*64)],
+                        [dict(resolve,window_id=ws[1]["window_id"])],
+                        [dict(resolve,context_observation_ids=[])],[resolve,resolve]):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                progress(req,ds,c,rs,context_resolutions=invalid)
+        # Merely reinterpreting an overlapping quote supplies no new context.
+        overlap=record(ws[1],rid,"OBSERVED",[obs(50,58)])
+        prior=progress(req,ds,c,[held,overlap])
+        overlap_id=next(o["observation_id"] for o in prior["observations"] if o["classification"]=="SUPPORTS_CONTEXT")
+        with self.assertRaises(ValueError):
+            progress(req,ds,c,[held,overlap],context_resolutions=[dict(resolve,context_observation_ids=[overlap_id])])
+        # Still-held context cannot bootstrap another resolution.
+        with self.assertRaises(ValueError):
+            progress(req,ds,c,[held,dict(support,disposition="NEEDS_CONTEXT")],context_resolutions=[resolve])
+
+    def test_one_exact_new_observation_can_explicitly_resolve_two_holds_but_not_other_associations(self):
+        from execution_intelligence import _fingerprint
+        for mechanism,buyer,offer in (("Fixture rental","Operators","Rent"),("Fixture license","Studios","License"),
+                ("Fixture reporting","Teams","Reporting")):
+            req=request(mechanism,buyer,offer)
+            tasks={t["lever"]:t["task_id"] for t in run(req)["next_tasks"]}
+            ds=[dict(task_id=tasks[k],alternative=None,urls=[A]) for k in ("buyer","permissions")]
+            req,ds,c,ws=collection(req,ds);rid,other=ws[0]["review_ids"]
+            first=record(ws[0],rid,"NEEDS_CONTEXT")
+            second=record(ws[1],rid,"OBSERVED",[obs(50,58,"UNKNOWN")])
+            other_hold=record(ws[0],other,"NEEDS_CONTEXT")
+            tail=record(ws[2],rid,"OBSERVED",[obs(124,132)])
+            rs=[first,second,other_hold,tail]
+            p=progress(req,ds,c,rs)
+            oid=next(o["observation_id"] for o in p["observations"] if o["classification"]=="SUPPORTS_CONTEXT")
+            resolutions=[dict(window_index=w["index"],window_id=w["window_id"],review_id=rid,
+                expected_result_fingerprint=_fingerprint(r),context_observation_ids=[oid],
+                reason="Explicit original additional context") for w,r in ((ws[0],first),(ws[1],second))]
+            q=progress(req,ds,c,rs,context_resolutions=resolutions,next_policy="PRIORITY_SHORTEST_SCOPE")
+            self.assertEqual(q,progress(req,ds,c,list(reversed(rs)),context_resolutions=list(reversed(resolutions)),
+                                        next_policy="PRIORITY_SHORTEST_SCOPE"))
+            self.assertEqual(q["metrics"]["context_hold_associations"],1)
+            self.assertEqual(q["metrics"]["resolved_context_hold_associations"],2)
+            self.assertEqual(q["context_holds"][0]["review_id"],other)
+            self.assertEqual(q["results"],p["results"])
+            self.assertEqual(q["observations"],p["observations"])
+            self.assertEqual(next(x["route"] for x in q["associations"] if x["review_id"]==rid),"READY_FOR_SCOPE_SYNTHESIS")
+            self.assertEqual(q["metrics"]["unseen_associations"],p["metrics"]["unseen_associations"])
+            self.assertFalse(q["execution_authorized"])
+
     def test_overlap_duplicate_exact_coordinates_and_distinct_contradiction(self):
         req,ds,c,ws=collection()
         rid,other=ws[0]["review_ids"]

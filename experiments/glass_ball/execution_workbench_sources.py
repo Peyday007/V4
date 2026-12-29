@@ -345,7 +345,8 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
 
 
 def reconcile_review_windows(request, directives, collection, *, expected_fingerprint,
-                             max_chars, overlap_chars, results, max_next_windows, next_policy="ORDERED"):
+                             max_chars, overlap_chars, results, max_next_windows, next_policy="ORDERED",
+                             context_resolutions=None):
     """Reconcile caller-declared window work; never admit evidence or a finding.
 
     Exact progress is per window AND scoped review receipt. Explicit context
@@ -358,7 +359,9 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
             or type(overlap_chars) is not int or not 0 <= overlap_chars <= max_chars//2
             or type(max_next_windows) is not int or not 1 <= max_next_windows <= 128
             or not isinstance(results,list) or len(results)>8192
-            or next_policy not in ("ORDERED","PRIORITY_SHORTEST_SCOPE")):
+            or next_policy not in ("ORDERED","PRIORITY_SHORTEST_SCOPE")
+            or context_resolutions is not None and (not isinstance(context_resolutions,list)
+                or len(context_resolutions)>8192)):
         raise ValueError("bounded exact window progress parameters required")
     routed = review(request,directives,collection,[],expected_fingerprint=expected_fingerprint)
     stride, layout, total = _review_window_layout(collection,routed,max_chars,overlap_chars)
@@ -425,6 +428,36 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
             associations[rid]["context_hold_windows"]+=1
             holds.append(dict(window_index=index,window_id=window["window_id"],review_id=rid,
                               reason=record["reason"],disposition=record["disposition"]))
+    resolved={}
+    if context_resolutions:
+        # This is explicit caller-declared resolution, not automatic semantic
+        # inference. All original results and adverse observations survive.
+        # Only OTHER originally non-held windows can supply genuinely new
+        # original-source context for the same exact review association.
+        original_holds={(h["window_index"],h["review_id"]):h for h in holds}
+        for resolution in context_resolutions:
+            _fields(resolution,("window_index","window_id","review_id","expected_result_fingerprint",
+                                "context_observation_ids","reason"))
+            index=resolution["window_index"];rid=_text(resolution["review_id"])
+            _text(resolution["reason"])
+            key=index,rid;refs=resolution["context_observation_ids"]
+            if (type(index) is not int or rid!=resolution["review_id"] or key not in original_holds
+                    or key in resolved or resolution["window_id"]!=original_holds[key]["window_id"]
+                    or resolution["expected_result_fingerprint"]!=_fingerprint(seen_results[key])
+                    or not isinstance(refs,list) or not 1<=len(refs)<=16
+                    or any(not isinstance(oid,str) for oid in refs) or len(set(refs))!=len(refs)):
+                raise ValueError("exact original context hold and distinct observation references required")
+            first,count,page,_=next(l for l in layout if l[0]<=index<l[0]+l[1])
+            start=(index-first)*stride;end=min(start+max_chars,len(page["text"]))
+            for oid in refs:
+                o=observations.get(oid)
+                if (o is None or o["review_id"]!=rid or o["classification"] in ("PARTIAL","UNKNOWN")
+                        or not (o["start"]<start or o["end"]>end)
+                        or not any(i!=index and (i,rid) not in original_holds for i in o["windows"])):
+                    raise ValueError("resolution requires distinct non-held original context for the same review")
+            resolved[key]=dict(original_hold=deepcopy(original_holds[key]),resolution=deepcopy(resolution))
+            associations[rid]["context_hold_windows"]-=1
+        holds=[h for h in holds if (h["window_index"],h["review_id"]) not in resolved]
     for row in associations.values():
         row["unseen_windows"]=row["total_windows"]-row["recorded_windows"]
         row["route"]=("REVIEW_UNSEEN_WINDOWS" if row["unseen_windows"] else
@@ -489,6 +522,10 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
                 limitation="Caller-declared progress only; no verified source/semantic completion. "
                            "Retain normalized exact results; resolve context holds and contrary observations "
                            "and use existing whole-source review/lineage gates before provisional context.")
+    if resolved:
+        result["context_resolutions"]=[resolved[key]["resolution"] for key in sorted(resolved)]
+        result["resolved_context_holds"]=[resolved[key] for key in sorted(resolved)]
+        result["metrics"]["resolved_context_hold_associations"]=len(resolved)
     if next_policy!="ORDERED":
         result["next_policy"]=next_policy
     return dict(result,progress_fingerprint=_fingerprint(result))

@@ -91,6 +91,47 @@ class WindowArchiveTests(unittest.TestCase):
         self.assertEqual(cli,out)
         self.assertEqual(out["completion"]["waves"],archive_complete(a,r,results)["completion"]["waves"])
 
+    def test_resolved_hold_replays_exact_original_context_and_cannot_erase_contrary(self):
+        from execution_workbench_sources import reconcile_review_windows
+        r,t,ws=fixture();a=pack([]);c=r["collection"];rid=ws[0]["review_ids"][0]
+        first=record(ws[0],rid,"NEEDS_CONTEXT",[obs(50,58,"PARTIAL")])
+        tail=record(ws[2],rid,"OBSERVED",[obs(100,108)])
+        results=[first,record(ws[1],rid),tail]
+        kwargs=dict(expected_fingerprint=c["collection_fingerprint"],**WINDOWS,max_next_windows=128)
+        def reconcile(rs,resolutions=None):
+            return reconcile_review_windows(r["active_request"],r["directives"],c,results=rs,
+                                            context_resolutions=resolutions,**kwargs)
+        p=reconcile(results)
+        oid=next(o["observation_id"] for o in p["observations"] if o["classification"]=="SUPPORTS_CONTEXT")
+        resolution=dict(window_index=ws[0]["index"],window_id=ws[0]["window_id"],review_id=rid,
+            expected_result_fingerprint=_fingerprint(first),context_observation_ids=[oid],
+            reason="Explicit distinct later context resolution")
+        q=reconcile(results,[resolution])
+        opts=dict(expected_fingerprint=a["archive_fingerprint"],expected_round_fingerprint=r["round_fingerprint"],
+            expected_progress_fingerprint=q["progress_fingerprint"],**WINDOWS,max_next_windows=128,recheck_by=CUTOFF)
+        from execution_workbench_archive import complete_window_review_and_archive
+        chosen=[dict(review_id=rid,observation_id=oid)]
+        with self.assertRaises(ValueError):
+            complete_window_review_and_archive(a,r,results,chosen,**opts)
+        done=complete_window_review_and_archive(a,r,results,chosen,context_resolutions=[resolution],**opts)
+        receipt=done["completion"]["window_review_receipt"]
+        self.assertEqual(receipt["progress"]["resolved_context_holds"][0]["resolution"],resolution)
+        self.assertEqual(recover(done["archive"],[receipt["receipt_fingerprint"]]),[receipt])
+        self.assertEqual(next(f["status"] for f in done["completion"]["findings"] if f["task_id"]==t["task_id"]),"CONTEXT_READY")
+        cli=dispatch(dict(operation="complete_window_review_and_archive",archive=a,round=r,results=results,
+            selections=chosen,context_resolutions=[resolution],**opts))
+        self.assertEqual(cli,done)
+        # Prior known adverse observation must survive even after a hold resolves.
+        adverse=record(ws[0],rid,"NEEDS_CONTEXT",[obs(50,58,"CONTRADICTS")])
+        adverse_results=[adverse,*results[1:]]
+        adverse_resolution=dict(resolution,expected_result_fingerprint=_fingerprint(adverse))
+        adverse_progress=reconcile(adverse_results,[adverse_resolution])
+        self.assertEqual(adverse_progress["associations"][0]["contrary_observations"],1)
+        with self.assertRaisesRegex(ValueError,"contrary"):
+            complete_window_review_and_archive(a,r,adverse_results,chosen,
+                context_resolutions=[adverse_resolution],
+                **dict(opts,expected_progress_fingerprint=adverse_progress["progress_fingerprint"]))
+
     def test_ordinary_append_and_completion_preserve_existing_receipt(self):
         r,t,ws=fixture();done=archive_complete(pack([]),r);a=done["archive"]
         receipt=done["completion"]["window_review_receipt"];rid=receipt["receipt_fingerprint"]

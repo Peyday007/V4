@@ -118,6 +118,7 @@ def dispatch(envelope):
         from execution_workbench_sources import reconcile_review_windows
         options = ("expected_fingerprint","max_chars","overlap_chars","results","max_next_windows")
         if "next_policy" in envelope:options+=("next_policy",)
+        if "context_resolutions" in envelope:options+=("context_resolutions",)
         _fields(envelope, ("operation","request","directives","collection") + options)
         return reconcile_review_windows(*(envelope[k] for k in ("request","directives","collection")),
                                         **{k:envelope[k] for k in options})
@@ -490,6 +491,7 @@ def dispatch(envelope):
         options=("expected_fingerprint","expected_round_fingerprint","expected_progress_fingerprint",
                  "max_chars","overlap_chars","max_next_windows","recheck_by")
         if "next_policy" in envelope:options+=("next_policy",)
+        if "context_resolutions" in envelope:options+=("context_resolutions",)
         _fields(envelope,("operation","archive","round","results","selections")+options)
         return complete_window_review_and_archive(envelope["archive"],envelope["round"],envelope["results"],
                                                   envelope["selections"],**{k:envelope[k] for k in options})
@@ -505,6 +507,7 @@ def dispatch(envelope):
         options=("expected_round_fingerprint","expected_progress_fingerprint","max_chars",
                  "overlap_chars","max_next_windows","recheck_by")
         if "next_policy" in envelope:options+=("next_policy",)
+        if "context_resolutions" in envelope:options+=("context_resolutions",)
         _fields(envelope,("operation","round","results","selections")+options)
         return complete_window_review_round(envelope["round"],envelope["results"],envelope["selections"],
                                             **{k:envelope[k] for k in options})

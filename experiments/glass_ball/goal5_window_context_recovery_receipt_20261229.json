@@ -1,0 +1,44 @@
+{
+  "parent": "cd3b427cdfd4977acdafbd80f153b666619c6cc7",
+  "checkpoint_parent": "7aa5876cd51163796c4bb6b4c3a6fda0ac50d135",
+  "claim": 8203192524,
+  "scope": "isolated G5 TOOL explicit caller-declared bounded context hold recovery",
+  "mechanism": "Optional context_resolutions bind original held window, exact scoped review, exact original result fingerprint, reason and distinct same-association original observations extending outside held window from other originally non-held windows. No inference and no resolution by alternative scope, overlapping quote alone, partial/unknown, stale, duplicate or mutually held context. Keep all original raw dispositions/observations including contrary, and original hold in explicit resolution audit. Existing default/empty output identical. Active holds decrease only for explicit caller resolution, existing whole-source/lineage/contrary/final selection gates unchanged. Exact resolution journal bound into progress fingerprint and read-only selected V3 archive replay.",
+  "verification": {
+    "parent_red_methods": 2,
+    "parent_red_errors": 2,
+    "new_methods": 3,
+    "reconstructed_tests": 431,
+    "independent_focused_tests": 72,
+    "independent_exact_parent_default_empty_resolutions": true,
+    "independent_mutation_isolation": true,
+    "compile": true
+  },
+  "measurement": {
+    "directed_synthetic_mechanism_labels": 3,
+    "original_held_associations": 9,
+    "explicitly_resolved": 6,
+    "unrelated_held_associations_retained": 3,
+    "original_dispositions_retained": 12,
+    "original_observations_retained": 6,
+    "additional_source_reads": 0,
+    "legacy_supported_completion_with_preserved_active_hold": false,
+    "new_explicit_context_resolution_completion": true,
+    "contrary_completion_gate_preserved": true,
+    "competent_manual_audit_can_retain_same_context": true
+  },
+  "patch_sha256": "ad98ac15b908a23c2e0c0cde1fea3083d1d031631bb6ea674c251b0b9eb9f999",
+  "modified_blobs": {
+    "execution_workbench_sources.py": "0124365cbef056239cffe2092b4c3fd818a2f491",
+    "execution_workbench_round.py": "5fceefc540b6999f66805f19622515ee8f3efed2",
+    "execution_workbench_archive.py": "beb713695fbb9bca81f164e269abc2ef4b828154",
+    "execution_workbench_cli.py": "7bce5abfbd4045cdf44fbde1645e9159cfa1cbb5",
+    "test_execution_workbench_review_progress.py": "924025be781d98ec34c1fd43e7f9d236129dff5b",
+    "test_execution_workbench_window_archive.py": "0358235f09b0023f8518d33de51be017a356ff6a"
+  },
+  "limitations": [
+    "Caller declaration only: exact additional material not proof that semantic uncertainty is genuinely resolved; independent review still mandatory.",
+    "Original adverse and partial/unknown observations remain visible. If no genuinely separate nonheld source context exists, hold stays active and needs additional source or human judgment.",
+    "No demonstrated human minutes or real commercial superiority, no new opportunity or external actions/spend. Directed synthetic tests, not a real or independently held-out trial."
+  ]
+}
