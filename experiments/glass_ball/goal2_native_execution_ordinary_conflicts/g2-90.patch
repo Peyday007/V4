@@ -1,0 +1,45 @@
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index ca83e2177b0f99e5b60a35baf63e3c73263202ed..1ffcf4b9ee5df97d52366cf1deaa30a4aa230092 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -738,10 +738,10 @@ async function writeExecutionEvidenceAnswer(input: {
+       opportunityId: input.opportunity.id, field: input.field, needId: input.needId, orchestrationId: current.orchestrationId, fragmentId: current.fragmentId }]);
+     if (!witness) return 'EXECUTION_SOURCE_NOT_CURRENT';
+ 
+-    const hasScoped = (await listNeeds({ projectId: input.opportunity.projectId })).some(n =>
+-      n.opportunityId === input.opportunity.id && executionNeedIdentity(input.opportunity.id, n.requestKey)?.field === input.field &&
+-      executionNeedIdentity(input.opportunity.id, n.requestKey)?.goalId);
+-    if ((hasScoped || witness.forecast) && (!existing || existing.claimId === current.id) &&
++    // Every execution record is exposed to contradictions across ordinary
++    // needs, paths, historical candidates and forecast-generated siblings.
++    // A legacy/source-only witness is not an exception to conflict checks.
++    if ((!existing || existing.kind !== 'EVIDENCE' || existing.claimId === current.id) &&
+         (existing?.kind === 'EVIDENCE'
+           ? await executionReadConflicts(input.opportunity.projectId, input.opportunity.id, input.field, current, now)
+           : await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, null, current, now))) return 'OUTRANKED';
+@@ -762,7 +762,7 @@ async function writeExecutionEvidenceAnswer(input: {
+       if (!temporal && (!historical || !jointlyNamed.length || historical.origin.candidateId === witness.candidateId ||
+           historical.origin.sourceMissionId === witness.sourceMissionId ||
+           await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, old.id, current, now))) return 'OUTRANKED';
+-      if ((hasScoped || witness.forecast) && temporal && await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, old.id, current, now)) return 'OUTRANKED';
++      if (temporal && await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, old.id, current, now)) return 'OUTRANKED';
+       if (!(await replaceEvidenceFactIfStill({ previous: existing, value, claimId: current.id, needId: input.needId }))) return 'OUTRANKED';
+       await recordCashEvent({
+         projectId: input.opportunity.projectId, opportunityId: input.opportunity.id, kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: BRAIN,
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index ce65dc6cd4615091c1d816fe146898bf4a89ba50..1301f3226d70cced5a48c278b0dc1f49fb7b246c 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -515,9 +515,9 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+       const authority = need
+         ? await (await import('../cash/needs.ts')).executionForecastEvidenceAuthority(need, r.field) : {};
+       if (!authority) return null;
+-      if (mode === 'READ_CURRENT' && (authority.forecast || needs.some(n => n.opportunityId === r.opportunityId &&
+-          executionNeedIdentity(r.opportunityId, n.requestKey)?.field === r.field &&
+-          executionNeedIdentity(r.opportunityId, n.requestKey)?.goalId))) {
++      // A later ordinary need or pathway can contradict a previously accepted
++      // record just as a forecast-generated sibling can.
++      if (mode === 'READ_CURRENT') {
+         const { getClaim } = await import('../../repos/research.ts');
+         const incoming = r.claimId ? await getClaim(r.claimId) : null;
+         if (!incoming || incoming.orchestrationId !== r.orchestrationId || incoming.fragmentId !== r.fragmentId) return null;
