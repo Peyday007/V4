@@ -1,0 +1,49 @@
+{
+  "parent": "71c80c923825b608376bc5c4ec7d0e21353a953e",
+  "checkpoint_parent": "1c2faba179643ce6ca02470c000ab2dc6959737e",
+  "claim": 8203340432,
+  "scope": "isolated G5 G3 owner source compatibility only",
+  "production_revision": "0c902a05d1070aa0a0303f077faac36d2cbff28d",
+  "production_branch": "production",
+  "source_blob_evidence": {
+    "server/repos/cashLedger.ts": "36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",
+    "server/repos/cashActions.ts": "f0fea21b9991bf72aff188afb40c9c326f581b49",
+    "server/repos/cashJourney.ts": "da25caf3c28411138619257bfedc644d1203893e",
+    "server/repos/cashInvoices.ts": "81d8e68ba4ff2a2f7c80f50cc55ee0708673b783",
+    "server/repos/cashFulfillment.ts": "9dedd549230443e894baa569b801f89ada33d438",
+    "server/repos/cashAuthority.ts": "14a44bc5ab4503177776a1df87d7b2c0757458e3"
+  },
+  "verified_owner_source": "GitHub exact production branch comparison identical; fresh exact source fetches and root recomputed Git blob SHA1 match 6/6; independent cross-check across current production and prior hosted/canonical revisions matched 18/18 exact file blobs and bytes. totalsByKind takes optional since only, no asOf.",
+  "scope_change": "Add one specifically inspected revision to existing exact deployed-contract mapping (name is historical grouping, not proof this revision is serving). No dynamic trust of caller asserted commits. Distinct revision-bound request IDs; old default and old pins preserved.",
+  "verification": {
+    "parent_red_methods": 4,
+    "parent_red_errors": 4,
+    "expanded_existing_methods": 4,
+    "reconstructed_tests": 431,
+    "focused_tests": 19,
+    "independent_focused_tests": 19,
+    "actual_reader_files_matching": 6,
+    "independent_cross_revision_file_matches": 18,
+    "compile": true
+  },
+  "measurement": {
+    "current_exact_revision_accepted_before": false,
+    "current_exact_revision_accepted_after": true,
+    "source_request_count": 13,
+    "dependent_event_request_count": 1,
+    "pairwise_disjoint_request_ids_three_revisions": true,
+    "unknown_unit_preserved": true,
+    "unsupported_historical_asof_rejected": true,
+    "foreign_revision_exports_rejected": true
+  },
+  "patch_sha256": "4b67835a7349737dde8520b9656e397b738fb0a12a8f1e7789f0b7f947cf39f7",
+  "modified_blobs": {
+    "execution_workbench_g3.py": "2981e2ff030f8a7881535a8266f8ae5ebfb83d25",
+    "test_execution_workbench_g3_deployed.py": "b71cf346b2ce4dbb98678d83d273061335e798f9"
+  },
+  "limitations": [
+    "Source code compatibility only; current canonical deploy still pending at inspection, no serving proof or private receipts/access.",
+    "No authenticated experiment outcomes, full actual cohort, commercial qualification or independent plan.",
+    "Future unknown revisions still require source verification before adding exact pin; deliberately do not accept untrusted revision aliases."
+  ]
+}

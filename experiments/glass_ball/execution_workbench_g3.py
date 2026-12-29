@@ -17,12 +17,14 @@ from execution_workbench_cohort import validate_design
 G3_REVISION="a004158d7d89fe751d052f36431b9e87d49eb1b7"
 G3_CURRENT_REVISION="ffc8ded8945512af6bf9a142a9d4a3363d160edf"
 G3_CURRENT_LEDGER_BLOB="5f1af0fef7ab3faed80de97c0dd622ecf37e1fbf"
-# Exact source pins of the witnessed hosted release and its canonical successor.
-# They have the same reader contracts, but neither has the proposal's asOf
-# aggregate. Keep their identities separate even when their reader blobs match.
+# Exact source pins of the witnessed hosted release and inspected production
+# successors. The latest production revision is inspected source only; this
+# does not establish serving/deployment or owner authorization. All share the
+# same reader blobs and lack the proposal's asOf aggregate. Keep identities separate.
 G3_HOSTED_REVISION="166055c10a7cc00b0dd85d27bd006e26f7eb5d4a"
 G3_CANONICAL_REVISION="01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c"
-G3_DEPLOYED_CONTRACT_REVISIONS=(G3_HOSTED_REVISION,G3_CANONICAL_REVISION)
+G3_PRODUCTION_2075_REVISION="0c902a05d1070aa0a0303f077faac36d2cbff28d"
+G3_DEPLOYED_CONTRACT_REVISIONS=(G3_HOSTED_REVISION,G3_CANONICAL_REVISION,G3_PRODUCTION_2075_REVISION)
 G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION,*G3_DEPLOYED_CONTRACT_REVISIONS)
 G3_DEPLOYED_BLOB_OVERRIDES={
     "entriesOfKinds":"36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",

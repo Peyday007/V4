@@ -8,8 +8,9 @@ from execution_workbench_g3 import (
 )
 from execution_intelligence import _fingerprint
 
-# Both exact V5 revisions were inspected independently, with identical reader blobs.
-REVISIONS = ("166055c10a7cc00b0dd85d27bd006e26f7eb5d4a", "01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c")
+# All exact V5 revisions use inspected identical reader blobs.
+REVISIONS = ("166055c10a7cc00b0dd85d27bd006e26f7eb5d4a", "01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c",
+             "0c902a05d1070aa0a0303f077faac36d2cbff28d")
 BLOBS = {
     "entriesOfKinds": "36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",
     "actionsFor": "f0fea21b9991bf72aff188afb40c9c326f581b49",
@@ -50,7 +51,8 @@ class DeployedG3Tests(unittest.TestCase):
                 ev=review["dependent_event_requests"][0]
                 self.assertEqual((ev["revision"],ev["blob"],ev["args"]),(rev,BLOBS["fulfillmentEvents"],["ful"]))
                 self.assertFalse(review["best_proven"])
-        self.assertFalse(identities[0]&identities[1])
+        for i,ids in enumerate(identities):
+            for other in identities[i+1:]:self.assertFalse(ids&other)
         self.assertRaises(ValueError,prepare_g3_cohort_review,p,e,d,dict(g3,source_revision="not-inspected"))
 
     def test_only_inspected_asof_contract_may_request_historical_totals(self):
@@ -103,7 +105,7 @@ class DeployedG3Tests(unittest.TestCase):
                 actual=review_g3_money_exports(p,e,d,scope,[ex],a)
                 self.assertEqual(actual["row_reviews"][0]["flags"],[])
                 self.assertFalse(actual["actual_receipts_authenticated"])
-                for key,value in (("source_blob",legacy["blob"]),("source_revision",REVISIONS[1-REVISIONS.index(rev)])):
+                for key,value in [("source_blob",legacy["blob"]),*(("source_revision",other) for other in REVISIONS if other!=rev)]:
                     bad=dict(ex,**{key:value});bad.pop("export_fingerprint")
                     bad["export_fingerprint"]=_fingerprint(bad)
                     with self.assertRaises(ValueError):review_g3_money_exports(p,e,d,scope,[bad],a)
