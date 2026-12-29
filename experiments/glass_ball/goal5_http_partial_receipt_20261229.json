@@ -1,0 +1,59 @@
+{
+  "protocol": "goal5_offline_http_partial_receipt_v1",
+  "parent": "813ff14a9978a13efbfde52aa1b1892f0858b855",
+  "claim": 8196608608,
+  "fixture_only": true,
+  "baseline": {
+    "red": "5 tests with 6 errors: three page mechanisms, custom query, G1 provider, static index",
+    "robots_remote_disconnect": "actual controlled unintended page fetch (second red test) because HTTPException also OSError"
+  },
+  "repaired": {
+    "three_page_mechanisms": {
+      "unique_reader_calls_each": 2,
+      "complete_sibling_pages_each": 1,
+      "missing_associations_each": 2,
+      "partial_remote_payload_admitted": false
+    },
+    "custom_search": {
+      "query_calls": 2,
+      "valid_sibling": 1,
+      "failed_query": 1
+    },
+    "g1_provider": {
+      "route_callbacks": 2,
+      "valid_sibling_hits": 1,
+      "failed_routes": 1
+    },
+    "static_sitemap": {
+      "sitemap_callbacks": 3,
+      "retained_valid": 1,
+      "failed_http_and_truncated_gzip": 2
+    },
+    "robots": {
+      "incomplete_protocol_blocks_page": true,
+      "ordinary_existing_policy_unchanged": true,
+      "programmer_assertion_propagates": true
+    },
+    "error_classes_sanitized": true
+  },
+  "tests": {
+    "focused_related": 35,
+    "reconstructed_execution_regression": 120,
+    "compile": true,
+    "diff_check": true
+  },
+  "independent_review": "35/35 focused+related and seven separate controlled robots cases; reviewer found RemoteDisconnected multiple inheritance guard omission, corrected and independently verified. No network, no remaining material regression.",
+  "patch_sha256": "a765986ea64e60a39baf8da56a333b33bdfd789fd5c182dc1c82698ec75b15bb",
+  "code_blobs": {
+    "market_sources.py": "293ee3724d50cb33d6819293710af1e24ebb4c47",
+    "execution_workbench_sources.py": "0f19b9e2d812cbaee9c20a142a31a4aa97bcd661",
+    "execution_workbench_queries.py": "fe7a6c7e1388293def0b7500529c7a078eb35690",
+    "test_execution_workbench_http_partial.py": "f7c09c2f11896b4f15bd6ff6ec0e8f49668a893d"
+  },
+  "limitations": [
+    "Only standard-library HTTPException and static sitemap gzip EOFError, not arbitrary adapter/programming faults. Existing generic robots OSError/ValueError fallback unchanged; 404/410 behavior unchanged.",
+    "Controlled source reader/parser, no real web or source freshness validation, full G1 suite not executed, no commercial gains."
+  ],
+  "real_improvement": "NOT_PROVEN",
+  "execution_authorized": false
+}

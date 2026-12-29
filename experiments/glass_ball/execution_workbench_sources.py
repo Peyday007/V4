@@ -9,13 +9,14 @@ separate decision/alternative questions and all missing context remain visible.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
+from http.client import HTTPException
 import re
 
 from execution_dry_run import _public_urls
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text, _time
 from execution_workbench import _fields, build
 from research_preflight import parse_page
-from market_sources import Sources
+from market_sources import Sources,transport_error_text
 
 CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE", "UNKNOWN"}
 _SINGLE_PENDING_SUMMARY = ("Single-wave unresolved exact reads/reviews; earlier support cannot "
@@ -128,8 +129,8 @@ def _collect_packet(request, packet, *, reader, capture_origin):
             if not isinstance(body, str) or not body.strip():
                 raise ValueError("empty source body")
             return {"url": url, "text": body, "text_sha256": _page_digest(body)}, None
-        except (OSError, ValueError, TypeError, KeyError) as exc:
-            return None, {"url": url, "error": str(exc)[:180]}
+        except (OSError, ValueError, TypeError, KeyError, HTTPException) as exc:
+            return None, {"url": url, "error": transport_error_text(exc,180)}
     with ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(read, urls))
     pages = [page for page, _ in results if page is not None]

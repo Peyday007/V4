@@ -15,6 +15,7 @@ Everything returned is an untrusted lead until its page is read. A site whose ro
 import gzip
 import hashlib
 import html
+from http.client import HTTPException
 import json
 import math
 import re
@@ -80,6 +81,12 @@ FILLER = {'hoa', 'board', 'homeowner', 'landlord', 'property', 'manager', 'manag
 def words(text):
     return [w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w for w in re.findall(r'[a-z0-9]{2,}', str(text).lower())]
 
+def transport_error_text(exc, limit):
+    # HTTP parser exceptions can include arbitrary partial remote bytes or
+    # status text. Preserve the failure class, not that untrusted payload.
+    return (f'HTTP_TRANSPORT_FAILURE: {type(exc).__name__}' if isinstance(exc, HTTPException)
+            else str(exc))[:limit]
+
 
 class Index:
     """The publishers' own lists of their pages, read once a session and matched on the words of each address."""
@@ -92,8 +99,8 @@ class Index:
                 raw = fetch(url, timeout=60, source=True)
                 raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
                 return re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
-            except (OSError, ValueError) as exc:
-                self.errors.append({'sitemap': url, 'error': str(exc)[:160]})
+            except (OSError, ValueError, HTTPException, EOFError) as exc:
+                self.errors.append({'sitemap': url, 'error': transport_error_text(exc,160)})
                 return []
         with ThreadPoolExecutor(6) as pool:
             for urls in pool.map(read, sitemaps):
@@ -362,10 +369,10 @@ class Sources:
         for job in jobs:
             try:
                 rows += job()
-            except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+            except (OSError, ValueError, KeyError, TypeError, ET.ParseError, HTTPException) as exc:
                 failed += 1
                 with self.lock:
-                    self.errors.append({'kind': kind, 'phrase': phrase, 'error': str(exc)[:200]})
+                    self.errors.append({'kind': kind, 'phrase': phrase, 'error': transport_error_text(exc,200)})
         markers = []
         if failed:
             markers.append(f'SEARCH_PROVIDER_FAILURE: {failed}/{len(jobs)} routes failed')
@@ -398,6 +405,10 @@ class Sources:
                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
             except web.HTTPError as exc:
                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
+            except HTTPException:
+                # RemoteDisconnected is also an OSError. An incomplete HTTP
+                # authorization response is not an empty robots policy.
+                raise
             except (OSError, ValueError):
                 rules.parse([])
             with self.lock:

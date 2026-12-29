@@ -8,7 +8,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
 from math import comb
-from market_sources import Sources
+from http.client import HTTPException
+from market_sources import Sources,transport_error_text
 
 from execution_dry_run import _public_urls
 from execution_intelligence import _fingerprint, _text, _time, NOT_AUTHORIZED
@@ -310,9 +311,9 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
             if lineage is not None:
                 row["acquisition"]={**lineage,"result_fingerprint":_search_body_fingerprint(row)}
             results.append(row)
-        except (ValueError,OSError,TypeError,KeyError) as exc:
+        except (ValueError,OSError,TypeError,KeyError,HTTPException) as exc:
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
-                            "overflow_count":0,"error":str(exc)[:180]})
+                            "overflow_count":0,"error":transport_error_text(exc,180)})
     result={"protocol":"goal5_untrusted_search_leads_v1","query_plan_fingerprint":query_plan["query_plan_fingerprint"],
             "queries":results,"captured_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             "capture_origin":capture_origin,"search_freshness_authenticated":False,"source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
