@@ -1,0 +1,53 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "queries": 36,
+  "baseline": {
+    "receipts": {
+      "MISSING": 36
+    },
+    "hits": 130,
+    "prepared": 32,
+    "screened": 15,
+    "search_attempts": 36,
+    "sitemap_requests": 41,
+    "recovered_hits": 130,
+    "next_session_receipts": {
+      "UNKNOWN": 32,
+      "COMPLETE": 4
+    },
+    "next_public_attempts": 4,
+    "next_index_builds": 1
+  },
+  "fixed": {
+    "receipts": {
+      "INCOMPLETE": 36
+    },
+    "hits": 130,
+    "prepared": 32,
+    "screened": 15,
+    "search_attempts": 36,
+    "sitemap_requests": 41,
+    "recovered_hits": 134,
+    "next_session_receipts": {
+      "COMPLETE": 36
+    },
+    "next_public_attempts": 0,
+    "next_index_builds": 1
+  },
+  "healthy": {
+    "receipts": {
+      "COMPLETE": 36
+    },
+    "hits": 133,
+    "prepared": 32,
+    "screened": 15,
+    "search_attempts": 36,
+    "sitemap_requests": 41,
+    "recovered_hits": 133,
+    "next_session_receipts": {
+      "COMPLETE": 36
+    },
+    "next_public_attempts": 0,
+    "next_index_builds": 0
+  }
+}

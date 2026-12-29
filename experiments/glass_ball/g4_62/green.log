@@ -1,0 +1,107 @@
+{
+  "ledger": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "official_excerpt": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+  "raw_d9_wage_requests": 133,
+  "paired": [
+    {
+      "before": {
+        "questions": 9,
+        "provider_fetches": 9,
+        "hits": 17,
+        "pages": 1,
+        "wanted_bindings": 17,
+        "actual_bindings": 9,
+        "exact_bindings": 1,
+        "wrong_bindings": 8,
+        "screened_candidates": 0,
+        "prepared_candidates": 9,
+        "index_builds": 0
+      },
+      "after": {
+        "questions": 9,
+        "provider_fetches": 1,
+        "hits": 17,
+        "pages": 17,
+        "wanted_bindings": 17,
+        "actual_bindings": 17,
+        "exact_bindings": 17,
+        "wrong_bindings": 0,
+        "screened_candidates": 4,
+        "prepared_candidates": 9,
+        "index_builds": 0,
+        "rehydrated_nonempty": 9,
+        "bare_wage_cache": false,
+        "metric": {
+          "fetches": 1,
+          "snapshot_hits": 8,
+          "coalesced_waits": 0,
+          "unusable_bodies": 0,
+          "failed_fetches": 0,
+          "transport_seconds": 3.596996975829825e-06,
+          "coalesced_wait_seconds": 0.0,
+          "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+        }
+      }
+    },
+    {
+      "before": {
+        "questions": 120,
+        "provider_fetches": 120,
+        "hits": 137,
+        "pages": 1,
+        "wanted_bindings": 159,
+        "actual_bindings": 83,
+        "exact_bindings": 2,
+        "wrong_bindings": 81,
+        "screened_candidates": 1,
+        "prepared_candidates": 56,
+        "index_builds": 0
+      },
+      "after": {
+        "questions": 120,
+        "provider_fetches": 1,
+        "hits": 137,
+        "pages": 38,
+        "wanted_bindings": 159,
+        "actual_bindings": 159,
+        "exact_bindings": 159,
+        "wrong_bindings": 0,
+        "screened_candidates": 6,
+        "prepared_candidates": 56,
+        "index_builds": 0,
+        "rehydrated_nonempty": 72,
+        "bare_wage_cache": false,
+        "metric": {
+          "fetches": 1,
+          "snapshot_hits": 119,
+          "coalesced_waits": 0,
+          "unusable_bodies": 0,
+          "failed_fetches": 0,
+          "transport_seconds": 3.6620003811549395e-06,
+          "coalesced_wait_seconds": 0.0,
+          "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+        }
+      }
+    }
+  ],
+  "transient_before": [
+    1,
+    0
+  ],
+  "transient_after": [
+    2,
+    2
+  ],
+  "closeout_metric": {
+    "fetches": 1,
+    "snapshot_hits": 0,
+    "coalesced_waits": 0,
+    "unusable_bodies": 0,
+    "failed_fetches": 0,
+    "transport_seconds": 1.3110002328176051e-06,
+    "coalesced_wait_seconds": 0.0,
+    "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+  },
+  "prior_closeout_files_equal": true,
+  "authority": "CONTROLLED_RETRIEVAL_OF_RETAINED_OFFICIAL_EXCERPT_NOT_HISTORIC_OUTCOME"
+}
