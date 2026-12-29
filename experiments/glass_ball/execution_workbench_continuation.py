@@ -25,6 +25,7 @@ def _prior_leads(round_):
     work=build(prior)
     if work!=round_["workbench"]:raise ValueError("original round task mismatch")
     tasks={t["task_id"]:t for t in work["tasks"]};rows={};explicit=set()
+    recheck_candidates=defaultdict(set)
     def add(row,urls,source):
         key=(row["task_id"],row["alternative"])
         if key[0] not in tasks or key[1] not in (tasks[key[0]]["alternatives"] or [None]):
@@ -66,6 +67,9 @@ def _prior_leads(round_):
                     or row["remaining_urls"]!=[u for u in available if u not in urls]):
                 raise ValueError("original search lead allocation mismatch")
             if urls:selected.append(dict(task_id=assoc["task_id"],alternative=assoc["alternative"],urls=urls))
+            # Only exact novel links from an explicitly reopened query qualify;
+            # retain already-reviewed hits in the original lead ledger unchanged.
+            if key in rechecked:recheck_candidates[key].update(available)
             add(assoc,c["safe"],dict(kind="RETAINED_SEARCH_LEAD",query_id=row["query_id"],search_fingerprint=sr["search_fingerprint"]))
         # The original provider allocation is immutable, even when the
         # collection deferred a selected URL for exact retained review.
@@ -105,7 +109,7 @@ def _prior_leads(round_):
             lead=d["directive"]
             add(lead,lead["urls"],dict(kind="ORIGINAL_DEFERRED_DIRECT_LEAD"))
             if reason=="EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED":explicit.add((lead["task_id"],lead["alternative"]))
-    return prior,rows,explicit
+    return prior,rows,explicit,recheck_candidates
 
 
 def _continuation_inputs(waves,prior_round,*,multi,keep_archive=False):
@@ -153,7 +157,7 @@ def _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_fa
 
 
 def _checked_origin(request,records,prior_round):
-    prior,rows,explicit=_prior_leads(prior_round)
+    prior,rows,explicit,rechecks=_prior_leads(prior_round)
     old=prior_round["prior_waves"]
     if records[:len(old)]!=old:raise ValueError("original round history not preserved")
     if prior_round["collection"] is not None:
@@ -165,13 +169,18 @@ def _checked_origin(request,records,prior_round):
     if (build(request)["scope_fingerprint"]!=build(prior)["scope_fingerprint"]
             or request["origin"]!=prior["origin"] or _time(request["as_of"])<_time(prior["as_of"])):
         raise ValueError("continuation requires current original opportunity scope")
-    return rows,explicit
+    # The original prefix and as_of distinguish a new exact review from
+    # earlier support or a duplicate/reordered historical wave.
+    groups=[(key,frozenset(urls),len(old),_time(prior["as_of"]),
+             _time(prior_round["search_result"]["captured_at"]))
+            for key,urls in rechecks.items() if urls]
+    return rows,explicit,groups
 
 
 def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,max_unique_urls,
                        retry_failed=False,resume_associations=None,max_fresh_reads=None):
     _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
-    rows,explicit=_checked_origin(request,validated[0],prior_round)
+    rows,explicit,rechecks=_checked_origin(request,validated[0],prior_round)
     resume_associations=[] if resume_associations is None else resume_associations
     if not isinstance(resume_associations,list) or len(resume_associations)>1024:
         raise ValueError("bounded explicit resumption required")
@@ -181,7 +190,7 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
         key=(a["task_id"],a["alternative"])
         if key not in explicit or key in resume:raise ValueError("resume must match unique original explicit deferral")
         resume.add(key)
-    return _plan_merged_leads(request,validated,rows,explicit-resume,
+    return _plan_merged_leads(request,validated,rows,explicit-resume,rechecks=rechecks,
         receipt_fields=dict(protocol="goal5_exact_prior_lead_continuation_v1",
             prior_round_fingerprint=prior_round["round_fingerprint"],prior_unresolved=prior_round["unresolved"]),
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
@@ -207,9 +216,10 @@ def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_assoc
     _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
     if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
         raise ValueError("one to sixteen explicit original rounds required")
-    rows={};origin_ids=[];unresolved=[];deferrals=[]
+    rows={};origin_ids=[];unresolved=[];deferrals=[];rechecks=[]
     for r in prior_rounds:
-        original,explicit=_checked_origin(request,validated[0],r)
+        original,explicit,groups=_checked_origin(request,validated[0],r)
+        rechecks.extend(groups)
         fid=r["round_fingerprint"]
         if fid in origin_ids:raise ValueError("unique original rounds required")
         origin_ids.append(fid)
@@ -230,20 +240,47 @@ def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_assoc
     held={(t,a) for fid,t,a in allowed-resumed}
     origin_deferrals=[dict(origin_round_fingerprint=fid,task_id=t,alternative=a,resumed=(fid,t,a) in resumed)
                      for fid,t,a in deferrals]
-    return _plan_merged_leads(request,validated,rows,held,
+    return _plan_merged_leads(request,validated,rows,held,rechecks=rechecks,
         receipt_fields=dict(protocol="goal5_exact_multi_prior_lead_continuation_v1",
             prior_round_fingerprints=origin_ids,prior_unresolved_by_origin=unresolved,origin_deferrals=origin_deferrals),
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         retry_failed=retry_failed,max_fresh_reads=max_fresh_reads)
 
 
-def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per_association,max_unique_urls,
+def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,max_urls_per_association,max_unique_urls,
                        retry_failed,max_fresh_reads):
     records=validated[0]
     merged=_project_history(request,validated) if records else None
     current=merged["next_request"] if merged else request
     work=merged["workbench"] if merged else build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
+    ready={t["task_id"]:t for t in work["review_queue"]}
+    tasks={**pending,**ready}
     covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
+    # Keep explicit recheck intent only for its exact originally returned
+    # novel links. A substantive post-origin support review completes that
+    # original scope; do not keep collecting READY alternatives indefinitely.
+    # Earlier search/capture metadata or duplicate waves, other scopes and
+    # future context cannot close the requested recheck. Supplied reviews remain unauthenticated context.
+    opened_rechecks=set();completed_rechecks=set()
+    if rechecks and merged:
+        states={h["wave_fingerprint"]:h["status"] for h in merged["history"]}
+        positions={}
+        for i,w in enumerate(records):positions.setdefault(id(w),i)
+        supports=defaultdict(list)
+        for w,wid,receipt,_,at,captured in validated[1]:
+            if states[wid] not in ("ACTIVE","EXPIRED"):continue
+            for item in receipt["reviewed"]:
+                if item["classification"]=="SUPPORTS_CONTEXT":
+                    supports[(item["task_id"],item["alternative"],item["url"])].append((positions[id(w)],at,captured))
+        for key,urls,prefix,as_of,search_at in rechecks:
+            links={(*key,url) for url in urls}
+            done=any(i>=prefix and at>=as_of and captured>=search_at
+                     for link in links for i,at,captured in supports[link])
+            (completed_rechecks if done else opened_rechecks).update(links)
+    elif rechecks:
+        opened_rechecks={(*key,url) for key,urls,_,_,_ in rechecks for url in urls}
+    recheck_links=opened_rechecks|completed_rechecks
+    ready_recheck_keys={k[:2] for k in recheck_links if k[0] in ready}
     active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set();pending_observations=defaultdict(list)
     if merged:
         for row in merged["unresolved"]:
@@ -266,9 +303,12 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
         fresh_links={(d["task_id"],d["alternative"],d["url"]) for d in retained_plan["fresh_rechecks"]}
     leads=[];eligible=defaultdict(list)
     for (tid,alt,url),sources in rows.items():
-        k=(tid,alt,url);key=k[:2];t=pending.get(tid)
+        k=(tid,alt,url);key=k[:2]
         observations=pending_observations[k]
         fresh_required=k in fresh_links or any("text_sha256" not in x for x in observations)
+        t=pending.get(tid)
+        if t is None and (k in opened_rechecks or (fresh_required and k in recheck_links)):
+            t=ready.get(tid)
         if key in held:status="EXPLICIT_DEFERRAL_RETAINED"
         # A later original may satisfy the retry without a read; leave its
         # fresh-only competing barriers on the same worksheet, then replan.
@@ -280,8 +320,9 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
         elif observations:status="BODY_CAPTURED_REVIEW_REQUIRED"
         elif active_bodies[k]-reviewed[k]:status="BODY_CAPTURED_REVIEW_REQUIRED"
         elif reviewed[k]:status="BODY_ALREADY_REVIEWED"
+        elif k in completed_rechecks and k not in opened_rechecks and tid in ready:status="ACTIVE_CONTEXT_PRESENT"
         elif t is None or alt not in (t["alternatives"] or [None]):status="CURRENT_TASK_DEFERRED_OR_CHANGED"
-        elif key in covered:status="ACTIVE_CONTEXT_PRESENT"
+        elif key in covered and k not in opened_rechecks:status="ACTIVE_CONTEXT_PRESENT"
         elif k in missing and not retry_failed:status="FAILED_READ_EXPLICIT_RETRY_REQUIRED"
         else:
             status="CONTINUATION_BUDGET_DEFERRED";eligible[key].append(url)
@@ -303,7 +344,7 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
         for row in leads:
             if row["status"]!="CONTINUATION_BUDGET_DEFERRED":continue
             key=(row["task_id"],row["alternative"]);url=row["url"]
-            rank=tiers.index(pending[key[0]].get("priority","MATERIAL"))
+            rank=tiers.index(tasks[key[0]].get("priority","MATERIAL"))
             if (rank>best_retained_tier or
                     (key in ready_retained and not row.get("pending_observations") and (*key,url) not in missing)):
                 eligible[key].remove(url)
@@ -311,7 +352,7 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
     keys=[k for k,urls in eligible.items() if urls]
     cached=frozenset(_retained_body_index(validated,merged)[0]) if merged and max_fresh_reads is not None else frozenset()
     picked,metrics,optimization=_allocate_priority_coverage([eligible[k] for k in keys],
-        [tiers.index(pending[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
+        [tiers.index(tasks[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
         bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads)
     directives=[dict(task_id=k[0],alternative=k[1],urls=urls) for k,urls in zip(keys,picked) if urls]
     if directives:prepare(current,directives)
@@ -319,7 +360,7 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
     for row in leads:
         if (row["task_id"],row["alternative"],row["url"]) in admitted:row["status"]="SELECTED_FOR_NEXT_REVIEW_WAVE"
     deferred=[dict(task_id=t,alternative=a) for t,a in sorted(held,key=lambda k:(k[0],str(k[1])))
-              if t in pending and a in (pending[t]["alternatives"] or [None])]
+              if (t in pending and a in (pending[t]["alternatives"] or [None])) or (t,a) in ready_recheck_keys]
     options=dict(max_queries=0,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
                  anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE",defer_associations=deferred)
     if max_fresh_reads is not None:options["max_fresh_reads"]=max_fresh_reads

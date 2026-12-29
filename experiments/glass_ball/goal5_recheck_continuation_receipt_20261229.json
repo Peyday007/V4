@@ -1,0 +1,43 @@
+{
+  "protocol": "goal5_exact_recheck_continuation_v1",
+  "parent": "5da350ca393ff1dced9f7b9582906ef6e45c20f6",
+  "prior_checkpoint": "6c0a3cb5eee7ab7adf0a88e973b7e84f761a64e8",
+  "issue_claim": 8201259222,
+  "parent_file": "27500a137bcbbf5f443a9faed0db4ccb72d69bc8",
+  "files": {
+    "execution_workbench_continuation.py": "91645ec3ee58746717e3c62ae5499b7cc9495e1a",
+    "test_execution_workbench_recheck_continuation.py": "5fb99486590d6641f2dc3fa9ebfc352781cc78ac"
+  },
+  "patch_sha256": "36f9f84c119d08d2c4c2b2067f76fea85a143b801a6ac7616aca0c875c34fcdd",
+  "parent_red": {
+    "methods": 7,
+    "failures": 6,
+    "errors": 1
+  },
+  "final": {
+    "new_methods": 7,
+    "focused_pass": 28,
+    "reconstructed_unittest_pass": 381,
+    "independent_focused_pass": 28
+  },
+  "controlled": {
+    "zero_budget_explicit_ready_recheck_novel_leads_routed_parent": 0,
+    "final": 1,
+    "old_link_repeated": 0,
+    "new_read": 1,
+    "search_calls_continuation": 0,
+    "post_support_extra_read": 0,
+    "unrelated_ready_alternatives_reopened": 0,
+    "explicit_deferral_and_retry_held": true,
+    "second_origin_independently_open": true,
+    "duplicate_expired_and_neutral_controls_pass": true,
+    "late_import_interim_reproduction": 1,
+    "late_import_final_fixed": 1,
+    "prior_round_history_unchanged": true
+  },
+  "limits": [
+    "Controlled synthetic caller-provided sources; no actual search, commercial evidence, independent authentication or authority. Existing receipt capture/as_of metadata supplies internal ordering, not authenticated time or market knowledge.",
+    "Substantive current ready recheck closes one original explicit scope after exact new SUPPORTS_CONTEXT review; preserve incomplete, neutral, failed, unreviewed and unrelated associations; later explicit origins and actual changed/pending tasks remain independent.",
+    "No native V5 changes, duplicate action or spend."
+  ]
+}
