@@ -1,0 +1,218 @@
+diff --git a/server/domain/sessionPlanning.ts b/server/domain/sessionPlanning.ts
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -673,6 +673,12 @@
+   return digestOf(content);
+ }
+ 
++/** The digest minted on submitted content, also when a persisted/wrapped revision is read. */
++export function revisionPayloadDigest(r: PlanRevisionInput & Partial<Pick<PlanRevision, 'digest' | 'revisionId' | 'author' | 'createdAt'>>): string {
++  const { digest: _digest, revisionId: _id, author: _author, createdAt: _created, ...content } = r;
++  return revisionDigest(content);
++}
++
+ // -------------------------------------------------------------------------------------- checks
+ 
+ export type CheckCode =
+@@ -1127,13 +1133,55 @@
+   return p;
+ }
+ 
++/** The exact immutable contract/revision binding, before either a check or a forecast. */
++export function revisionBindingProblems(r: PlanRevisionInput & Partial<Pick<PlanRevision, 'digest' | 'revisionId' | 'author' | 'createdAt'>>, contract: GoalContract, suppliedDigest?: string): CheckProblem[] {
++  const p: CheckProblem[] = [];
++  if (r.truncated) p.push(checkProblem('INCOMPLETE_OUTPUT', 'the submission arrived truncated; nothing in it is checked or certified'));
++  if (r.goalId !== contract.goalId) p.push(checkProblem('STALE_CONTRACT', 'the revision and contract belong to different goals'));
++  if (contract.digest !== contractDigest(contract)) p.push(checkProblem('STALE_CONTRACT', 'the contract digest does not match its exact current objective and terms'));
++  if (r.contractDigest !== contract.digest) p.push(checkProblem('STALE_CONTRACT', `the revision was built on contract ${r.contractDigest}; the current contract is ${contract.digest} (v${contract.version}). Rebuild it on the current objective.`));
++  if (suppliedDigest !== undefined && (revisionPayloadDigest(r) !== suppliedDigest || (r.digest !== undefined && r.digest !== suppliedDigest))) p.push(checkProblem('BASIS_CHANGED_DURING_CHECK', 'the supplied digest does not match this exact revision payload'));
++  return p;
++}
++
++/** Calendar and prerequisite problems shared by the structural and fixed financial checks. */
++export function scheduleDependencyProblems(r: Pick<PlanRevisionInput, 'stance' | 'steps' | 'cash' | 'proofDay'>, windowDays: number | null): CheckProblem[] {
++  const p: CheckProblem[] = [];
++  if (r.stance === 'NO_PLAN') return p;
++  const add = (code: CheckCode, detail: string, at: string | null = null) => p.push(checkProblem(code, detail, at));
++  if (r.proofDay !== null && (!Number.isSafeInteger(r.proofDay) || r.proofDay < 0 || (windowDays !== null && r.proofDay > windowDays))) add('SCHEDULE_CONFLICT', 'the proof day must be a whole non-negative day inside the goal window');
++  for (const s of r.steps) if (['ORDER', 'DELIVER', 'COLLECT'].includes(s.kind) && !s.dependsOn) add('STEP_FIELD_ABSENT', 'an order, delivery or collection step must name what it follows', s.id);
++  const byId = new Map(r.steps.map((s) => [s.id, s]));
++  for (const s of r.steps) {
++    if (!s.dependsOn) continue;
++    const dep = byId.get(s.dependsOn);
++    if (!dep) { add('SCHEDULE_CONFLICT', `step ${s.id} follows ${s.dependsOn}, which the plan does not have`, s.id); continue; }
++    if (dep.day !== null && s.day !== null && s.day < dep.day) add('SCHEDULE_CONFLICT', `step ${s.id} runs on day ${s.day}, before step ${dep.id} it follows (day ${dep.day})`, s.id);
++    const seen = new Set<string>([s.id]);
++    for (let at: PlanStepInput | undefined = dep; at; at = at.dependsOn ? byId.get(at.dependsOn) : undefined) {
++      if (at.dependsOn === s.id) { add('SCHEDULE_CONFLICT', `step ${s.id} depends on itself through ${[...seen].slice(1).concat(at.id).join(' → ')}`, s.id); break; }
++      if (seen.has(at.id)) break;
++      seen.add(at.id);
++    }
++  }
++  const collects = r.steps.filter((s) => s.kind === 'COLLECT' && s.day !== null).map((s) => s.day!);
++  const firstCollect = collects.length ? Math.min(...collects) : null;
++  for (const e of r.cash) if (e.kind === 'RECEIPT' && firstCollect !== null && e.day < firstCollect) add('SCHEDULE_CONFLICT', `"${e.label}" is received on day ${e.day}, before any step collects payment (the first collection step, COLLECT, runs on day ${firstCollect})`, `day ${e.day}`);
++  if (r.proofDay !== null) {
++    const proofDay = r.proofDay;
++    const tests = r.steps.filter((s) => s.kind === 'TEST' && s.day !== null).map((s) => s.day!);
++    const produces = tests.length ? Math.max(...tests) : firstCollect;
++    if (produces !== null && proofDay < produces) add('SCHEDULE_CONFLICT', `proof is evaluated on day ${proofDay}, before the ${tests.length ? 'test' : 'first collection'} that produces it runs (day ${produces}): spending after day ${proofDay} would be released on a result nobody has seen`, `day ${proofDay}`);
++  }
++  return p;
++}
++
+ /** Every problem with a revision against its contract. An empty list is a revision that passes Brain's checks. */
+ export function checkRevision(contract: GoalContract, r: PlanRevisionInput, brain: BrainFacts | null, today: string): CheckProblem[] {
+   const p: CheckProblem[] = [];
+   const add = (code: CheckCode, detail: string, at: string | null = null, basis?: BlockerBasis) => p.push(checkProblem(code, detail, at, basis));
+   const t = contract.terms;
+-  if (r.truncated) add('INCOMPLETE_OUTPUT', 'the submission arrived truncated; nothing in it is checked or certified', null);
+-  if (r.contractDigest !== contract.digest) add('STALE_CONTRACT', `the revision was built on contract ${r.contractDigest}; the current contract is ${contract.digest} (v${contract.version}). Rebuild it on the current objective.`);
++  p.push(...revisionBindingProblems(r, contract));
+   if (brain && !brain.completed) add('BRAIN_CHECK_FAILED', `Brain's planner did not complete (${brain.error ?? 'no result'}); the revision cannot be certified on a missing calculation`);
+   for (const v of brain?.integrity ?? []) add('BRAIN_CHECK_FAILED', `Brain plan integrity ${v.rule}: ${v.detail}`);
+ 
+@@ -1353,7 +1401,6 @@
+     for (const s of r.steps) {
+       if (s.performer === null) add('STEP_FIELD_ABSENT', 'nobody performs this step', s.id);
+       if (s.day === null) add('STEP_FIELD_ABSENT', 'the step has no day', s.id);
+-      if (['ORDER', 'DELIVER', 'COLLECT'].includes(s.kind) && !s.dependsOn) add('STEP_FIELD_ABSENT', 'an order, delivery or collection step must name what it follows', s.id);
+       if (s.evidence.length === 0) add('STEP_FIELD_ABSENT', 'the step names no evidence or quantity it rests on', s.id);
+       if (s.costCents === null && r.stance === 'EXECUTABLE') add('UNKNOWN_IN_EXECUTABLE', 'the step cost is unknown; a plan resting on an unknown cost is CONDITIONAL, not EXECUTABLE', s.id);
+       if (s.costCents !== null && (!Number.isFinite(s.costCents) || s.costCents < 0)) add('STEP_FIELD_ABSENT', 'the step cost must be a non-negative number or null (unknown)', s.id);
+@@ -1518,9 +1565,6 @@
+     add('PRE_PROOF_SPEND_OVER', `spending and commitments before proof (day ${r.proofDay}) reach ${trace.preProofCents / 100}, over the ${t.preProofSpendCapCents / 100} pre-proof cap${trace.preProofDeferredCents ? ` (including delayed obligations incurred by steps before proof; their later payment is not a new cost when it converts a valid reservation)` : ''}`);
+   }
+   if (t.preProofSpendCapCents !== null && r.proofDay === null && r.stance !== 'NO_PLAN') add('PRE_PROOF_SPEND_OVER', 'the contract has a pre-proof cap but the plan states no proof day, so nothing separates pre-proof spending');
+-  if (r.stance !== 'NO_PLAN' && r.proofDay !== null && (!Number.isSafeInteger(r.proofDay) || r.proofDay < 0 || (t.windowDays !== null && r.proofDay > t.windowDays))) {
+-    add('SCHEDULE_CONFLICT', 'the proof day must be a whole non-negative day inside the goal window');
+-  }
+   // A conditional paid-conversion gate is only a hypothesis. If the plan
+   // releases more than the before-proof cap on it, even its affirmative
+   // schedule must contain enough dated bank receipts net of known refunds to
+@@ -1561,28 +1605,7 @@
+    * that produces it, spending after proof with nothing that stops it, and more deliveries sold than the performer can make.
+    */
+   if (r.stance !== 'NO_PLAN') {
+-    const byId = new Map(r.steps.map((s) => [s.id, s]));
+-    for (const s of r.steps) {
+-      if (!s.dependsOn) continue;
+-      const dep = byId.get(s.dependsOn);
+-      if (!dep) { add('SCHEDULE_CONFLICT', `step ${s.id} follows ${s.dependsOn}, which the plan does not have`, s.id); continue; }
+-      if (dep.day !== null && s.day !== null && s.day < dep.day) add('SCHEDULE_CONFLICT', `step ${s.id} runs on day ${s.day}, before step ${dep.id} it follows (day ${dep.day})`, s.id);
+-      const seen = new Set<string>([s.id]);
+-      for (let at: PlanStepInput | undefined = dep; at; at = at.dependsOn ? byId.get(at.dependsOn) : undefined) {
+-        if (at.dependsOn === s.id) { add('SCHEDULE_CONFLICT', `step ${s.id} depends on itself through ${[...seen].slice(1).concat(at.id).join(' → ')}`, s.id); break; }
+-        if (seen.has(at.id)) break;
+-        seen.add(at.id);
+-      }
+-    }
+-    const collects = r.steps.filter((s) => s.kind === 'COLLECT' && s.day !== null).map((s) => s.day!);
+-    const firstCollect = collects.length ? Math.min(...collects) : null;
+-    for (const e of r.cash) if (e.kind === 'RECEIPT' && firstCollect !== null && e.day < firstCollect) add('SCHEDULE_CONFLICT', `"${e.label}" is received on day ${e.day}, before any step collects payment (the first COLLECT runs on day ${firstCollect})`, `day ${e.day}`);
+-    if (r.proofDay !== null) {
+-      const proofDay = r.proofDay;
+-      const tests = r.steps.filter((s) => s.kind === 'TEST' && s.day !== null).map((s) => s.day!);
+-      const produces = tests.length ? Math.max(...tests) : firstCollect;
+-      if (produces !== null && proofDay < produces) add('SCHEDULE_CONFLICT', `proof is evaluated on day ${proofDay}, before the ${tests.length ? 'test' : 'first collection'} that produces it runs (day ${produces}): spending after day ${proofDay} would be released on a result nobody has seen`, `day ${proofDay}`);
+-    }
++    p.push(...scheduleDependencyProblems(r, t.windowDays));
+     // An obligation the plan never releases (an annual contract, a non-returnable buy) is irreversible: it is entered only
+     // under a stop rule that says what halts the plan if proof fails.
+     if (trace.committedOpenCents > 0 && !(r.validation?.stop ?? []).some((x) => x.trim())) add('COMMITMENT_WITHOUT_STOP', `the plan leaves ${trace.committedOpenCents / 100} of commitments open, and no stop rule says what halts the plan if proof fails: state it in validation.stop`, null);
+@@ -1858,6 +1881,7 @@
+   const required = requiredProbabilityOf(input.required, financial?.required);
+   const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
+   for (const one of [input.required, financial?.required]) if (one != null && (!Number.isFinite(one) || one < 0 || one > 1)) block('SOFTWARE_LIMITATION', 'the required probability is invalid');
++  if (r.truncated || revisionPayloadDigest(r) !== r.digest) block('MISSING_EVIDENCE', 'the persisted revision is truncated or its exact content digest no longer matches the check binding');
+   if (!check || check.digest !== r.digest) block('MISSING_EVIDENCE', 'no check of this exact revision');
+   else {
+     if (check.problems.length > 0) {
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, cashEntryProblem, stepCashReconciliationProblems, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, cashEntryProblem, stepCashReconciliationProblems, revisionBindingProblems, scheduleDependencyProblems, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -118,6 +118,9 @@
+   const t = contract.terms;
+   const legs = r.execution?.legs ?? [];
+   const refuse = (): RevisionEvaluation => ({ financial: { status: 'CANDIDATE_ONLY', required: input.required, probability: null, acceptedIds: null }, gaps, grounds, modelIdentity: model.identity, legs: results, unestablished });
++  const binding = revisionBindingProblems(r, contract, input.digest);
++  for (const p of binding) gap(p.basis, p.detail);
++  if (binding.length) return refuse();
+   if (r.stance !== 'EXECUTABLE') { gap('MISSING_EVIDENCE', 'a conditional test or finding is not an executable financial forecast'); return refuse(); }
+   if (r.validation?.decides?.length) { gap('MISSING_EVIDENCE', 'a future test still decides whether this plan can proceed'); return refuse(); }
+   if (!legs.length) { gap('MISSING_EVIDENCE', 'execution.legs is missing: supply the actual contacting schedule, order cap, price, target allocation, delivery and bank dates'); return refuse(); }
+@@ -191,6 +194,7 @@
+       !integer(sum(r.steps.map(s => s.costCents ?? Number.NaN)))) gap('MISSING_EVIDENCE', 'each execution step and the total cost need safe non-negative integer minor units');
+   for (const p of stepCashReconciliationProblems(r)) gap(p.basis, p.detail);
+   const deadline = Math.min(t.windowDays!, model.daysAvailable ?? t.windowDays!);
++  for (const p of scheduleDependencyProblems(r, deadline)) gap(p.basis, p.detail);
+   if (r.steps.some(s => typeof s.day !== 'number' || !integer(s.day) || s.day > deadline)) gap('MISSING_EVIDENCE', 'each execution step needs a dated position inside the remaining goal window');
+   for (const c of r.cash.filter(c => c.kind === 'SPEND' || c.kind === 'FEE')) {
+     if (c.day > deadline) gap('OWNER_CONSTRAINT', `expense ${c.label} occurs after the remaining goal window; do not omit a future obligation`);
+@@ -370,7 +374,7 @@
+ }
+ 
+ export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
+-  if (!input.revision.execution?.legs.length || input.revision.stance !== 'EXECUTABLE') return evaluateRevision({ ...input, model: { legs: [], contactsPerDay: null, gaps: [], identity: 'no-execution-model' } });
++  if (revisionBindingProblems(input.revision, input.contract, input.digest).length || !input.revision.execution?.legs.length || input.revision.stance !== 'EXECUTABLE') return evaluateRevision({ ...input, model: { legs: [], contactsPerDay: null, gaps: [], identity: 'no-execution-model' } });
+   const { loadRevisionModel } = await import('./revisionModel.ts');
+   const job = { ...input, model: await loadRevisionModel(input.revision, input.contract) };
+   const { sharedEvaluator, inlineEvaluator } = await import('../goals/reasoning/evaluatorPool.ts');
+diff --git a/tests/revisionBinding.test.ts b/tests/revisionBinding.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/revisionBinding.test.ts
+@@ -0,0 +1,44 @@
++import { describe, expect, it } from 'vitest';
++import { contractDigest, financialQualification, revisionDigest, type PlanRevision } from '../server/domain/sessionPlanning.ts';
++import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { fixture } from './fixtures/revisionForecast.ts';
++
++type F = ReturnType<typeof fixture>;
++function evaluate(f: F, digest = revisionDigest(f.r), r: F['r'] & Partial<PlanRevision> = f.r) {
++  return evaluateRevision({revision:r,digest,contract:f.contract,model:f.model,required:null,worlds:500});
++}
++function reject(e: ReturnType<typeof evaluate>, reason: RegExp) {
++  expect(e.financial.status).toBe('CANDIDATE_ONLY');
++  expect(e.financial.acceptedIds).toBeNull();
++  expect(e.gaps.join(' ')).toMatch(reason);
++}
++describe('exact immutable revision binding and dependency calendar', () => {
++  it('accepts exact raw and native wrapped content, but not a changed or contradictory digest', () => {
++    const f=fixture(), digest=revisionDigest(f.r);
++    expect(evaluate(f).financial.status).toBe('ACCEPTED');
++    expect(evaluate(f,digest,{...f.r,digest}).financial.status).toBe('ACCEPTED');
++    reject(evaluate(f,digest,{...f.r,digest:'old'}),/digest/);
++    f.r.strategy.why='changed after approval';reject(evaluate(f,digest),/digest/);
++  });
++  it('does not certify stale/mismatched contracts, cross-goal scope or truncation', () => {
++    const a=fixture();a.contract.terms.totalSpendCapCents=110000;reject(evaluate(a),/contract/);
++    a.contract.digest=contractDigest(a.contract);reject(evaluate(a),/contract/);
++    const b=fixture();b.r.goalId='other';reject(evaluate(b),/goal/);
++    const c=fixture();c.r.truncated=true;reject(evaluate(c),/truncated/);
++  });
++  it('reuses the historical ID-1 and UC-4 sequence guards and refuses dangling and circular dependencies', () => {
++    const a=fixture();a.r.steps.find(s=>s.id==='reach')!.dependsOn='collect';reject(evaluate(a),/before|depends|follows/);
++    const b=fixture();b.r.steps.find(s=>s.id==='collect')!.dependsOn='absent';reject(evaluate(b),/step/);
++    const c=fixture();c.r.steps.push({id:'loop',kind:'OTHER',label:'loop',performer:'BRAIN',day:1,costCents:0,dependsOn:'reach',evidence:[]});
++    c.r.steps.find(s=>s.id==='reach')!.dependsOn='loop';c.r.execution!.legs[0]!.stepIds.push('loop');reject(evaluate(c),/depends/);
++    const d=fixture();d.r.steps.find(s=>s.id==='collect')!.dependsOn=null;reject(evaluate(d),/follows/);
++    const e=fixture();e.r.proofDay=8;reject(evaluate(e),/proof/);
++    const g=fixture();g.r.proofDay=15.5;reject(evaluate(g),/proof/);
++  });
++  it('rejects stale persisted content even where old check and financial ids agree', () => {
++    const f=fixture(),digest=revisionDigest(f.r),e=evaluate(f,digest);
++    const read=()=>financialQualification({revision:{...f.r,digest},check:{digest,problems:[],trace:{collectedInWindowCents:1000000},brain:{completed:true,error:null,financial:e.financial}},targetCents:1000000,required:null});
++    expect(read().qualifies).toBe(true);f.r.strategy.why='changed after check';
++    const q=read();expect(q.qualifies).toBe(false);expect(q.reasons.join(' ')).toMatch(/digest/);
++  });
++});
