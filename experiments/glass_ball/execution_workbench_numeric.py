@@ -45,6 +45,41 @@ _HORIZONTAL = r"[^\S\r\n]"
 _NUMERIC_CONNECTORS = "/\\⁄∕×÷*+−-–—‒‐‑‧·"
 _GROUP_MARKS = ".,'’ʼ٬٫，．"
 
+# The scalar basis schema has no declared bound/estimate relation. Direct
+# lexical qualifiers must therefore remain unresolved rather than turn an
+# advertised ceiling, floor or estimate into an exact arithmetic input.
+_QUALIFIER_PREFIXES=(
+    "up to","at most","at least","starting at","starting from","starts at","starts from",
+    "as low as","as high as","as much as","as little as","no more than","no less than",
+    "not more than","not less than","not to exceed","not exceeding","less than","more than",
+    "greater than","fewer than","less than or equal to","greater than or equal to",
+    "under","over","between","from",
+    "maximum","maximum of","minimum","minimum of","max","max.","min","min.",
+    "approximately","approx.","approx","about","around","roughly","circa","nearly",
+    "est.","est","estimated","estimate","estimated at","estimated cost","estimated price","estimate of","projected","projected at",
+    "expected","expected at","indicative","indicative at","typical","average","on average",
+)
+_QUALIFIER_SUFFIXES=(
+    "maximum","minimum","max","max.","min","min.","estimate","estimated","approximate","approximately",
+    "approx.","approx","typical","on average","or more","or less","and up","and above",
+    "and below","or higher","or lower","at most","at least",
+)
+
+
+def _qualifiers(phrases):
+    return "(?:"+"|".join((_HORIZONTAL+"+").join(re.escape(w) for w in phrase.split(" "))
+                          for phrase in phrases)+")"
+
+
+# Match a reversed prefix at its actual boundary, rather than searching
+# every character of a potentially long original body. The initial optional
+# LF preserves the previous suffix-anchor behavior before terminal newline.
+_QUALIFIED_PREFIX_REVERSED=re.compile(r"^\n?(?:[:=]"+_HORIZONTAL+r"*)?(?:[\])])?"+
+                    _qualifiers([phrase[::-1] for phrase in _QUALIFIER_PREFIXES])+r"(?!\w)",re.IGNORECASE)
+_QUALIFIED_SUFFIX=re.compile(r"^(?:,"+_HORIZONTAL+r"*)?(?:[\[(]"+_HORIZONTAL+r"*)?"+
+                            _qualifiers(_QUALIFIER_SUFFIXES)+r"(?!\w)",re.IGNORECASE)
+
+
 
 def _connector(c):
     return c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sc","Sm")
@@ -84,6 +119,8 @@ def _boundary_reason(text,start,end):
             re.match(_HORIZONTAL+r"*\d",right[1:])))
     if leading_bad:return "AMBIGUOUS_LEADING_NUMERIC_CONTEXT"
     if trailing_bad:return "AMBIGUOUS_TRAILING_BASIS_CONTEXT"
+    if _QUALIFIED_PREFIX_REVERSED.match(left[::-1]) or _QUALIFIED_SUFFIX.match(right):
+        return "AMBIGUOUS_QUALIFIED_NUMERIC_CONTEXT"
     return None
 
 

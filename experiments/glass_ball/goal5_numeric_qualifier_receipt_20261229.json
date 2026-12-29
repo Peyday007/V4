@@ -1,0 +1,36 @@
+{
+  "claim": 8197879308,
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 51,
+    "independent_related_passed": 51,
+    "new_methods": 6,
+    "reconstructed_passed": 282
+  },
+  "fixture_only": true,
+  "independent": {
+    "long_10000_prefix_single_observations_ms_range": [
+      0.047,
+      0.1
+    ],
+    "reversed_prefix_forward_equivalence_controls": 224640
+  },
+  "limits": [
+    "Bounded lexical cue patterns only; not a semantic parser or bound arithmetic. Even a legitimate stated maximum or average is held unless an explicitly exact compatible term is available; future relation-aware measurement is separate.",
+    "No full repository suite, actual commercial improvement, live source or new opportunity."
+  ],
+  "parent": "eb6a9d8ef444651a39938c4ba609e0d7ebf4a39b",
+  "parent_red": {
+    "errors": 0,
+    "failures": 41,
+    "methods": 6
+  },
+  "patch_sha256": "03f0c0cc3a811b56c011cada994bffebeb6c1cf09841898ddeee43478182012d",
+  "protocol": "goal5_numeric_qualifier_hold_v1",
+  "verified": [
+    "direct common ceiling/floor, approximate, estimate and inclusive inequality qualifier cues held rather than exact scalar",
+    "common direct punctuation and cropped original body guarded; ordinary exact label and separate prose retained",
+    "same-value unmapped qualifier context remains candidate; qualified amount cannot defer another decisive constraint",
+    "anchored reverse prefix avoids new whole-body regex search overhead"
+  ]
+}
