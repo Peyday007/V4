@@ -1,0 +1,41 @@
+{
+  "protocol": "goal5_offline_atomic_fixture_init_review_v1",
+  "parent": "4ccc987a71d32d0cf849e9eebd38a452cec3ac8d",
+  "prior_checkpoint": "15483232e7b02fd6ca4a92d5c26452e4ae931ac7",
+  "issue_claim": 8198610002,
+  "source_blob": "035d83bf9d65d9e552193591b196df9590f21b02",
+  "test_blob": "92cd2186ecb0be1b70193a7618fc951837200606",
+  "patch_sha256": "afec8941bbd84c9146c2517fa88986d41ac922baaad9cf635a7853d65fb35431",
+  "baseline": {
+    "methods": 8,
+    "failures": 14,
+    "errors": 0
+  },
+  "final": {
+    "new_methods": 8,
+    "focused_pass": 30,
+    "reconstructed_unittest_pass": 307,
+    "exact_parent_receipts": 27,
+    "independent_final_focused_pass": 30,
+    "independent_initial_parity_mechanisms": 3
+  },
+  "controlled_evidence": [
+    "six injected prepublication connect/transaction failures across three distinct mechanisms permit corrected same-path initialization",
+    "actual process exit before commit permits same-path retry; reviewer actual process exit after link preserves authoritative journal and refuses reinit",
+    "two simultaneous initializers reach link; exactly one wins, no replacement",
+    "link failure cleanly retries; directory sync and cleanup failure after publication explicitly request final readback; combined failure preserves primary; outer handled exception not mutated",
+    "0600, no stage after successful run, existing/dangling symlinks reject, exact replay adds no duplicate attempts"
+  ],
+  "limitations": [
+    "offline local synthetic fixture journal only; not real-world commercial outcomes or action authorization",
+    "requires local filesystem with atomic no-clobber hardlinks and directory sync",
+    "abandoned private stage after crash is not authoritative; directory fsync failure after publication requires exact final readback, not reset",
+    "process-crash tests do not establish power-loss durability"
+  ],
+  "authorization": {
+    "real_effects": 0,
+    "spend": 0,
+    "case_discovery": false,
+    "production_changes": false
+  }
+}

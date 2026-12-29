@@ -3,14 +3,18 @@
 One dedicated, explicitly initialized SQLite file per exact blueprint. No
 provider transport, real identities, actual action grants, or real settlement.
 Journal replay is bounded; switching, deleting, or corrupting the file is not
-a recovery protocol. Checksums detect inconsistent local state, not a malicious
-writer with access to both history and metadata. No commercial authority.
+a recovery protocol. Initialization requires a local filesystem supporting
+atomic no-clobber hard links and directory sync. An abandoned private staging
+file after a process crash is not an authoritative journal. Checksums detect
+inconsistent local state, not a malicious writer with access to both history
+and metadata. No commercial authority.
 """
 import json
 from copy import deepcopy
 import os
 from pathlib import Path
 import sqlite3
+import tempfile
 
 from execution_dry_run import _rehearse, prepare_dry_run
 from execution_evidence import _exact_fields
@@ -47,23 +51,71 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
     path = Path(path)
     if path.is_symlink():
         raise ValueError("dedicated fixture journal cannot be a symlink")
-    initial_result = None
-    if initialize:
-        # The first batch has no retained history. Reject invalid nested
-        # events before claiming the new path, so the same exact journal can
-        # be initialized after correcting the input. Snapshot the input used
-        # for both pure validation and persistence; do not replay it twice.
-        scenario = deepcopy(scenario)
-        initial_result = reducer(p, scenario, max_events=2*LIMIT)
-        # Never reset existing history, even when invalid or from another case.
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    if not initialize:
+        if not path.is_file():
+            raise FileNotFoundError("existing fixture journal required; no silent initialization")
+        return _write_fixture(path,p,scenario,initialize=False,state_protocol=state_protocol,
+            result_protocol=result_protocol,reducer=reducer,initial_result=None)
+
+    # Validate before creating any file; snapshot exact input just once.
+    scenario=deepcopy(scenario)
+    initial_result=reducer(p,scenario,max_events=2*LIMIT)
+    if path.exists():
+        raise FileExistsError("existing fixture journal cannot be initialized again")
+    # Build a complete standalone SQLite journal privately in the same
+    # directory. Opening the final path before commit can strand an empty
+    # file on I/O failure/crash, and makes concurrent reads observe partial
+    # initialization. A hard-link publishes only a fully committed, closed DB
+    # and atomically refuses every preexisting destination (including races).
+    # Never replace/unlink the authoritative destination; after publication
+    # an uncertain directory-sync result must be reconciled by reading it.
+    dirfd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+    staged=None
+    published=False
+    primary=None
+    try:
+        fd,name=tempfile.mkstemp(prefix=".goal5-fixture-init-",dir=path.parent)
+        staged=Path(name)
         os.close(fd)
-    elif not path.is_file():
-        raise FileNotFoundError("existing fixture journal required; no silent initialization")
+        receipt=_write_fixture(staged,p,scenario,initialize=True,state_protocol=state_protocol,
+            result_protocol=result_protocol,reducer=reducer,initial_result=initial_result)
+        os.link(staged,path)
+        published=True
+        try:
+            os.fsync(dirfd)
+        except OSError as exc:
+            raise OSError("fixture journal publication may have occurred; inspect exact final journal, never reset") from exc
+        return receipt
+    except BaseException as exc:
+        primary=exc
+        raise
+    finally:
+        # Cleanup must not turn a successful publication into an unexplained
+        # retry signal, or mask the original initialization/sync failure.
+        cleanup_errors=[]
+        try:
+            if staged is not None:staged.unlink(missing_ok=True)
+        except OSError as exc:
+            cleanup_errors.append(exc)
+        try:
+            os.close(dirfd)
+        except OSError as exc:
+            cleanup_errors.append(exc)
+        if cleanup_errors:
+            detail="fixture journal published; inspect exact final journal, never reset" if published else "private fixture staging cleanup failed"
+            if primary is None:
+                raise OSError(detail) from cleanup_errors[0]
+            if hasattr(primary,"add_note"):
+                primary.add_note(detail)
+
+
+def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,reducer,initial_result):
     # mode=rw prevents SQLite silently recreating a lost state file.
     conn = sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=30,
                            isolation_level=None)
     try:
+        if initialize and conn.execute("PRAGMA journal_mode=DELETE").fetchone()!=("delete",):
+            raise ValueError("standalone fixture journal initialization requires DELETE journal mode")
         conn.execute("PRAGMA synchronous=FULL")
         conn.execute("BEGIN IMMEDIATE")
         objects = set(conn.execute("SELECT type,name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
