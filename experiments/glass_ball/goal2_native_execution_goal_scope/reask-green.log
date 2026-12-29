@@ -1,0 +1,251 @@
+PASS deliveryCapacity dependent old offer changed terminal replacement once
+PASS deliveryCapacity dependent changed payer terminal replacement once
+PASS deliveryCapacity dependent legacy without scope terminal replacement once
+PASS deliveryCapacity dependent missing candidate terminal replacement once
+PASS deliveryCapacity dependent stale live RUNNING neither reused nor duplicated
+PASS deliveryCapacity dependent stale queued without mission neither reused nor duplicated
+PASS deliveryCapacity dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS deliveryCapacity dependent stale foreign project neither reused nor duplicated
+PASS deliveryCapacity dependent stale foreign mission neither reused nor duplicated
+PASS deliveryCapacity dependent goal held gates remain
+PASS deliveryCapacity dependent own dive gates remain
+PASS deliveryCapacity dependent opening disqualified gates remain
+PASS deliveryCapacity dependent unanswerable gates remain
+PASS deliveryCapacity dependent closed race cannot repoint or leave active orphan
+PASS deliveryCapacity dependent failed audit receipt rolls back candidate and pointer
+PASS deliveryCapacity acquire old offer changed terminal replacement once
+PASS deliveryCapacity acquire changed payer terminal replacement once
+PASS deliveryCapacity acquire legacy without scope terminal replacement once
+PASS deliveryCapacity acquire missing candidate terminal replacement once
+PASS deliveryCapacity acquire stale live RUNNING neither reused nor duplicated
+PASS deliveryCapacity acquire stale queued without mission neither reused nor duplicated
+PASS deliveryCapacity acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS deliveryCapacity acquire stale foreign project neither reused nor duplicated
+PASS deliveryCapacity acquire stale foreign mission neither reused nor duplicated
+PASS deliveryCapacity acquire goal held gates remain
+PASS deliveryCapacity acquire own dive gates remain
+PASS deliveryCapacity acquire opening disqualified gates remain
+PASS deliveryCapacity acquire unanswerable gates remain
+PASS deliveryCapacity acquire closed race cannot repoint or leave active orphan
+PASS deliveryCapacity acquire failed audit receipt rolls back candidate and pointer
+PASS paymentFees dependent old offer changed terminal replacement once
+PASS paymentFees dependent changed payer terminal replacement once
+PASS paymentFees dependent legacy without scope terminal replacement once
+PASS paymentFees dependent missing candidate terminal replacement once
+PASS paymentFees dependent stale live RUNNING neither reused nor duplicated
+PASS paymentFees dependent stale queued without mission neither reused nor duplicated
+PASS paymentFees dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS paymentFees dependent stale foreign project neither reused nor duplicated
+PASS paymentFees dependent stale foreign mission neither reused nor duplicated
+PASS paymentFees dependent goal held gates remain
+PASS paymentFees dependent own dive gates remain
+PASS paymentFees dependent opening disqualified gates remain
+PASS paymentFees dependent unanswerable gates remain
+PASS paymentFees dependent closed race cannot repoint or leave active orphan
+PASS paymentFees dependent failed audit receipt rolls back candidate and pointer
+PASS paymentFees acquire old offer changed terminal replacement once
+PASS paymentFees acquire changed payer terminal replacement once
+PASS paymentFees acquire legacy without scope terminal replacement once
+PASS paymentFees acquire missing candidate terminal replacement once
+PASS paymentFees acquire stale live RUNNING neither reused nor duplicated
+PASS paymentFees acquire stale queued without mission neither reused nor duplicated
+PASS paymentFees acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS paymentFees acquire stale foreign project neither reused nor duplicated
+PASS paymentFees acquire stale foreign mission neither reused nor duplicated
+PASS paymentFees acquire goal held gates remain
+PASS paymentFees acquire own dive gates remain
+PASS paymentFees acquire opening disqualified gates remain
+PASS paymentFees acquire unanswerable gates remain
+PASS paymentFees acquire closed race cannot repoint or leave active orphan
+PASS paymentFees acquire failed audit receipt rolls back candidate and pointer
+PASS executionFixedCosts dependent old offer changed terminal replacement once
+PASS executionFixedCosts dependent changed payer terminal replacement once
+PASS executionFixedCosts dependent legacy without scope terminal replacement once
+PASS executionFixedCosts dependent missing candidate terminal replacement once
+PASS executionFixedCosts dependent stale live RUNNING neither reused nor duplicated
+PASS executionFixedCosts dependent stale queued without mission neither reused nor duplicated
+PASS executionFixedCosts dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionFixedCosts dependent stale foreign project neither reused nor duplicated
+PASS executionFixedCosts dependent stale foreign mission neither reused nor duplicated
+PASS executionFixedCosts dependent goal held gates remain
+PASS executionFixedCosts dependent own dive gates remain
+PASS executionFixedCosts dependent opening disqualified gates remain
+PASS executionFixedCosts dependent unanswerable gates remain
+PASS executionFixedCosts dependent closed race cannot repoint or leave active orphan
+PASS executionFixedCosts dependent failed audit receipt rolls back candidate and pointer
+PASS executionFixedCosts acquire old offer changed terminal replacement once
+PASS executionFixedCosts acquire changed payer terminal replacement once
+PASS executionFixedCosts acquire legacy without scope terminal replacement once
+PASS executionFixedCosts acquire missing candidate terminal replacement once
+PASS executionFixedCosts acquire stale live RUNNING neither reused nor duplicated
+PASS executionFixedCosts acquire stale queued without mission neither reused nor duplicated
+PASS executionFixedCosts acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionFixedCosts acquire stale foreign project neither reused nor duplicated
+PASS executionFixedCosts acquire stale foreign mission neither reused nor duplicated
+PASS executionFixedCosts acquire goal held gates remain
+PASS executionFixedCosts acquire own dive gates remain
+PASS executionFixedCosts acquire opening disqualified gates remain
+PASS executionFixedCosts acquire unanswerable gates remain
+PASS executionFixedCosts acquire closed race cannot repoint or leave active orphan
+PASS executionFixedCosts acquire failed audit receipt rolls back candidate and pointer
+PASS executionSuccess dependent old offer changed terminal replacement once
+PASS executionSuccess dependent changed payer terminal replacement once
+PASS executionSuccess dependent legacy without scope terminal replacement once
+PASS executionSuccess dependent missing candidate terminal replacement once
+PASS executionSuccess dependent stale live RUNNING neither reused nor duplicated
+PASS executionSuccess dependent stale queued without mission neither reused nor duplicated
+PASS executionSuccess dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionSuccess dependent stale foreign project neither reused nor duplicated
+PASS executionSuccess dependent stale foreign mission neither reused nor duplicated
+PASS executionSuccess dependent goal held gates remain
+PASS executionSuccess dependent own dive gates remain
+PASS executionSuccess dependent opening disqualified gates remain
+PASS executionSuccess dependent unanswerable gates remain
+PASS executionSuccess dependent closed race cannot repoint or leave active orphan
+PASS executionSuccess dependent failed audit receipt rolls back candidate and pointer
+PASS executionSuccess acquire old offer changed terminal replacement once
+PASS executionSuccess acquire changed payer terminal replacement once
+PASS executionSuccess acquire legacy without scope terminal replacement once
+PASS executionSuccess acquire missing candidate terminal replacement once
+PASS executionSuccess acquire stale live RUNNING neither reused nor duplicated
+PASS executionSuccess acquire stale queued without mission neither reused nor duplicated
+PASS executionSuccess acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionSuccess acquire stale foreign project neither reused nor duplicated
+PASS executionSuccess acquire stale foreign mission neither reused nor duplicated
+PASS executionSuccess acquire goal held gates remain
+PASS executionSuccess acquire own dive gates remain
+PASS executionSuccess acquire opening disqualified gates remain
+PASS executionSuccess acquire unanswerable gates remain
+PASS executionSuccess acquire closed race cannot repoint or leave active orphan
+PASS executionSuccess acquire failed audit receipt rolls back candidate and pointer
+PASS executionDelivery dependent old offer changed terminal replacement once
+PASS executionDelivery dependent changed payer terminal replacement once
+PASS executionDelivery dependent legacy without scope terminal replacement once
+PASS executionDelivery dependent missing candidate terminal replacement once
+PASS executionDelivery dependent stale live RUNNING neither reused nor duplicated
+PASS executionDelivery dependent stale queued without mission neither reused nor duplicated
+PASS executionDelivery dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionDelivery dependent stale foreign project neither reused nor duplicated
+PASS executionDelivery dependent stale foreign mission neither reused nor duplicated
+PASS executionDelivery dependent goal held gates remain
+PASS executionDelivery dependent own dive gates remain
+PASS executionDelivery dependent opening disqualified gates remain
+PASS executionDelivery dependent unanswerable gates remain
+PASS executionDelivery dependent closed race cannot repoint or leave active orphan
+PASS executionDelivery dependent failed audit receipt rolls back candidate and pointer
+PASS executionDelivery acquire old offer changed terminal replacement once
+PASS executionDelivery acquire changed payer terminal replacement once
+PASS executionDelivery acquire legacy without scope terminal replacement once
+PASS executionDelivery acquire missing candidate terminal replacement once
+PASS executionDelivery acquire stale live RUNNING neither reused nor duplicated
+PASS executionDelivery acquire stale queued without mission neither reused nor duplicated
+PASS executionDelivery acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionDelivery acquire stale foreign project neither reused nor duplicated
+PASS executionDelivery acquire stale foreign mission neither reused nor duplicated
+PASS executionDelivery acquire goal held gates remain
+PASS executionDelivery acquire own dive gates remain
+PASS executionDelivery acquire opening disqualified gates remain
+PASS executionDelivery acquire unanswerable gates remain
+PASS executionDelivery acquire closed race cannot repoint or leave active orphan
+PASS executionDelivery acquire failed audit receipt rolls back candidate and pointer
+PASS executionPayment dependent old offer changed terminal replacement once
+PASS executionPayment dependent changed payer terminal replacement once
+PASS executionPayment dependent legacy without scope terminal replacement once
+PASS executionPayment dependent missing candidate terminal replacement once
+PASS executionPayment dependent stale live RUNNING neither reused nor duplicated
+PASS executionPayment dependent stale queued without mission neither reused nor duplicated
+PASS executionPayment dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionPayment dependent stale foreign project neither reused nor duplicated
+PASS executionPayment dependent stale foreign mission neither reused nor duplicated
+PASS executionPayment dependent goal held gates remain
+PASS executionPayment dependent own dive gates remain
+PASS executionPayment dependent opening disqualified gates remain
+PASS executionPayment dependent unanswerable gates remain
+PASS executionPayment dependent closed race cannot repoint or leave active orphan
+PASS executionPayment dependent failed audit receipt rolls back candidate and pointer
+PASS executionPayment acquire old offer changed terminal replacement once
+PASS executionPayment acquire changed payer terminal replacement once
+PASS executionPayment acquire legacy without scope terminal replacement once
+PASS executionPayment acquire missing candidate terminal replacement once
+PASS executionPayment acquire stale live RUNNING neither reused nor duplicated
+PASS executionPayment acquire stale queued without mission neither reused nor duplicated
+PASS executionPayment acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionPayment acquire stale foreign project neither reused nor duplicated
+PASS executionPayment acquire stale foreign mission neither reused nor duplicated
+PASS executionPayment acquire goal held gates remain
+PASS executionPayment acquire own dive gates remain
+PASS executionPayment acquire opening disqualified gates remain
+PASS executionPayment acquire unanswerable gates remain
+PASS executionPayment acquire closed race cannot repoint or leave active orphan
+PASS executionPayment acquire failed audit receipt rolls back candidate and pointer
+PASS executionRefund dependent old offer changed terminal replacement once
+PASS executionRefund dependent changed payer terminal replacement once
+PASS executionRefund dependent legacy without scope terminal replacement once
+PASS executionRefund dependent missing candidate terminal replacement once
+PASS executionRefund dependent stale live RUNNING neither reused nor duplicated
+PASS executionRefund dependent stale queued without mission neither reused nor duplicated
+PASS executionRefund dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionRefund dependent stale foreign project neither reused nor duplicated
+PASS executionRefund dependent stale foreign mission neither reused nor duplicated
+PASS executionRefund dependent goal held gates remain
+PASS executionRefund dependent own dive gates remain
+PASS executionRefund dependent opening disqualified gates remain
+PASS executionRefund dependent unanswerable gates remain
+PASS executionRefund dependent closed race cannot repoint or leave active orphan
+PASS executionRefund dependent failed audit receipt rolls back candidate and pointer
+PASS executionRefund acquire old offer changed terminal replacement once
+PASS executionRefund acquire changed payer terminal replacement once
+PASS executionRefund acquire legacy without scope terminal replacement once
+PASS executionRefund acquire missing candidate terminal replacement once
+PASS executionRefund acquire stale live RUNNING neither reused nor duplicated
+PASS executionRefund acquire stale queued without mission neither reused nor duplicated
+PASS executionRefund acquire stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionRefund acquire stale foreign project neither reused nor duplicated
+PASS executionRefund acquire stale foreign mission neither reused nor duplicated
+PASS executionRefund acquire goal held gates remain
+PASS executionRefund acquire own dive gates remain
+PASS executionRefund acquire opening disqualified gates remain
+PASS executionRefund acquire unanswerable gates remain
+PASS executionRefund acquire closed race cannot repoint or leave active orphan
+PASS executionRefund acquire failed audit receipt rolls back candidate and pointer
+PASS current scoped live acquisition reuses only its original candidate
+PASS ordinary live nonexecution acquisition remains reusable
+PASS actual new allocation CAS refuses closed needs
+PASS acquire scoped active sibling
+PASS acquire scoped earlier active mission
+PASS acquire scoped historical active mission
+PASS acquire scoped unknown sibling
+PASS acquire scoped foreign sibling
+PASS acquire scoped foreign mission
+PASS acquire scoped parked sibling
+PASS acquire scoped same terminal requirement
+PASS acquire scoped distinct terminal requirement
+PASS acquire generic active sibling
+PASS acquire generic earlier active mission
+PASS acquire generic historical active mission
+PASS acquire generic unknown sibling
+PASS acquire generic foreign sibling
+PASS acquire generic foreign mission
+PASS acquire generic parked sibling
+PASS acquire generic same terminal requirement
+PASS acquire generic distinct terminal requirement
+PASS dependent scoped active sibling
+PASS dependent scoped earlier active mission
+PASS dependent scoped historical active mission
+PASS dependent scoped unknown sibling
+PASS dependent scoped foreign sibling
+PASS dependent scoped foreign mission
+PASS dependent scoped parked sibling
+PASS dependent scoped same terminal requirement
+PASS dependent scoped distinct terminal requirement
+PASS dependent generic active sibling
+PASS dependent generic earlier active mission
+PASS dependent generic historical active mission
+PASS dependent generic unknown sibling
+PASS dependent generic foreign sibling
+PASS dependent generic foreign mission
+PASS dependent generic parked sibling
+PASS dependent generic same terminal requirement
+PASS dependent generic distinct terminal requirement
+ACTUAL_INPUT_HASHES_REUSED (G2-81 numeric negatives, no real historical reask row) d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295 e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8
+{"pass":249,"fail":0}

@@ -1,0 +1,38 @@
+PASS exact original through compiler placement and prompt deliveryCapacity
+PASS exact original through compiler placement and prompt paymentFees
+PASS exact original through compiler placement and prompt executionFixedCosts
+PASS exact original through compiler placement and prompt executionSuccess
+PASS exact original through compiler placement and prompt executionDelivery
+PASS exact original through compiler placement and prompt executionPayment
+PASS exact original through compiler placement and prompt executionRefund
+PASS same bounded prefix distinct tail -> distinct spec
+PASS refuse no explicit dimensions
+PASS refuse dimensions disagree with need
+PASS refuse missing end
+PASS refuse duplicate scope
+PASS refuse trailing scope text
+PASS refuse bad JSON
+PASS refuse over cap
+PASS refuse unknown dimension
+PASS conflicting person question
+PASS foreign project
+PASS conflicting subject geography
+PASS immutable question never auto-split
+PASS direct split refusal prior to rows
+PASS repair refuses rewrite when only narrowing remains
+PASS ordinary repair keeps existing narrowing
+PASS ordinary question still splits
+PASS actual historical native title ordinary compiler control
+PASS exact source fragment witness
+PASS source witness refuses missing
+PASS source witness refuses rewrite
+PASS source witness refuses clipped
+PASS source witness refuses wrong project
+PASS source witness refuses wrong orchestration
+PASS source witness refuses wrong fragment id
+PASS source witness refuses wrong geography
+PASS source witness refuses wrong timeframe
+PASS source witness refuses wrong population
+PASS source witness refuses wrong definitions
+PASS missing fragment id
+{ pass: 37, fail: 0 }

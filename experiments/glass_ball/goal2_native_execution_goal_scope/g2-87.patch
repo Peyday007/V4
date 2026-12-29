@@ -1,0 +1,537 @@
+diff --git a/server/domain/executionAskTransport.ts b/server/domain/executionAskTransport.ts
+index 08de8b4..fc1dcbb 100644
+--- a/server/domain/executionAskTransport.ts
++++ b/server/domain/executionAskTransport.ts
+@@ -12,6 +12,27 @@ const DIMENSIONS_END = '\nEnd execution research dimensions v1.';
+ export const EXECUTION_DIMENSIONS = ['geography', 'timeframe', 'population', 'definitions'] as const;
+ type Dimensions = Record<(typeof EXECUTION_DIMENSIONS)[number], string>;
+ export const EXECUTION_EVIDENCE_FIELDS = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
++/** Existing generic keys remain readable. New forecast occurrences have an
++ * exact goal identity, not a lossy quantity slug or a guessed legacy owner. */
++export function executionNeedKey(opportunityId: string, field: string, goalId: string): string {
++  return `question:${opportunityId}:goal=${encodeURIComponent(goalId)}:${field}`;
++}
++export function executionNeedIdentity(opportunityId: string, requestKey: string | null | undefined):
++  { field: (typeof EXECUTION_EVIDENCE_FIELDS)[number]; goalId: string | null } | null {
++  for (const field of EXECUTION_EVIDENCE_FIELDS) {
++    if (requestKey === `question:${opportunityId}:${field}`) return { field, goalId: null };
++    const prefix = `question:${opportunityId}:goal=`, end = `:${field}`;
++    if (!requestKey?.startsWith(prefix) || !requestKey.endsWith(end)) continue;
++    try {
++      const goalId = decodeURIComponent(requestKey.slice(prefix.length, -end.length));
++      if (goalId && executionNeedKey(opportunityId, field, goalId) === requestKey) return { field, goalId };
++    } catch { return null; }
++  }
++  return null;
++}
++export function executionNeedReserved(requestKey: string | null | undefined): boolean {
++  return /^question:[^:]+:goal=/.test(requestKey ?? '');
++}
+ const unknown = /^(?:unknown|null|unresolved|not known|unspecified|unstated|not stated|not applicable|none|n\/?a|any|all|tbd|the market this question names)$/i;
+ 
+ export function mentionsExecutionAsk(question: string): boolean {
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 38321a9..7fe533a 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -84,6 +84,7 @@ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
++import { executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+ import { formatMoney, readMoneyFigures } from './figures.ts';
+@@ -491,9 +492,8 @@ function fieldOf(need: CashNeed, opportunity: CashOpportunity): string | null {
+     if (questionKey(opportunity.id, key) === need.requestKey) return key;
+   }
+   // The exact-plan forecast's own questions (revisionForecast.ts): without these an answered one never reached the card.
+-  for (const key of EXECUTION_EVIDENCE_FIELDS) {
+-    if (questionKey(opportunity.id, key) === need.requestKey) return key;
+-  }
++  const execution = executionNeedIdentity(opportunity.id, need.requestKey);
++  if (execution) return execution.field;
+   // A plan revision's own estimate, asked of the field its answer lands on (`estimateQuestionKey`).
+   const estimated = need.requestKey ? estimateQuestionField(opportunity.id, need.requestKey) : null;
+   if (estimated && (evidenceCard(opportunity).fields.some((one) => one.key === estimated) || (NEED_RESEARCHABLE_ENGINE_FIELDS as readonly string[]).includes(estimated))) return estimated;
+@@ -610,22 +610,22 @@ async function mayRefreshExecutionFact(existing: CashCardFact, field: ExecutionE
+  * completed answer from either need or pathway. Only the exact proved old
+  * historical claim is excluded; unknown/missing scope siblings remain in the
+  * conflict set. No new research is triggered. */
+-async function scopeReplacementConflicts(projectId: string, opportunityId: string, field: ExecutionEvidenceField,
+-  oldClaimId: string, incoming: ResearchClaim, now: number): Promise<boolean> {
++export async function scopeReplacementConflicts(projectId: string, opportunityId: string, field: ExecutionEvidenceField,
++  oldClaimId: string | null, incoming: ResearchClaim, now: number): Promise<boolean> {
+   const [needs, events, rescopes] = await Promise.all([listNeeds({ projectId }),
+     cashEventsOfKindInProject(projectId, PATHWAY_ROUND_ASKED),
+     cashEventsOfKindInProject(projectId, 'CASH_EXECUTION_ASK_RESCOPED')]);
+-  const key = questionKey(opportunityId, field);
++  const sameField = (key: string | null | undefined) => executionNeedIdentity(opportunityId, key)?.field === field;
+   const ids = [...new Set([
+     ...needs.filter((n) => n.projectId === projectId && n.opportunityId === opportunityId &&
+-      n.requestKey === key && ['OPEN', 'RESOLVED'].includes(n.state)).map((n) => n.candidateId),
++      sameField(n.requestKey)).map((n) => n.candidateId),
+     ...events.filter((e) => e.projectId === projectId && e.opportunityId === opportunityId &&
+       e.detail?.field === field).map((e) => e.detail.candidateId),
+     // A previously superseded ask may match the opening again (A -> B -> A).
+     // Keep all same-field historical candidates in the conflict set; only
+     // the specifically proved obsolete record can be excluded.
+     ...rescopes.filter((e) => e.projectId === projectId && e.opportunityId === opportunityId &&
+-      e.detail?.requestKey === key).flatMap((e) => [e.detail.previousCandidateId, e.detail.candidateId]),
++      sameField(typeof e.detail?.requestKey === 'string' ? e.detail.requestKey : null)).flatMap((e) => [e.detail.previousCandidateId, e.detail.candidateId]),
+   ].filter((id): id is string => typeof id === 'string' && id.length > 0))];
+   const missions = await missionsForRounds(ids);
+   const rounds = [...new Set(ids.flatMap((id) => {
+@@ -681,6 +681,11 @@ async function writeExecutionEvidenceAnswer(input: {
+       opportunityId: input.opportunity.id, field: input.field, needId: input.needId, orchestrationId: current.orchestrationId, fragmentId: current.fragmentId }]);
+     if (!witness) return 'EXECUTION_SOURCE_NOT_CURRENT';
+ 
++    const hasScoped = (await listNeeds({ projectId: input.opportunity.projectId })).some(n =>
++      n.opportunityId === input.opportunity.id && executionNeedIdentity(input.opportunity.id, n.requestKey)?.field === input.field &&
++      executionNeedIdentity(input.opportunity.id, n.requestKey)?.goalId);
++    if (hasScoped && (!existing || existing.claimId === current.id) &&
++        await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, null, current, now)) return 'OUTRANKED';
+     if (existing?.kind === 'EVIDENCE' && existing.claimId === current.id) {
+       // A prior write may have succeeded but its need settlement failed. Let
+       // the same current record settle now, without another card/event write.
+@@ -698,6 +703,7 @@ async function writeExecutionEvidenceAnswer(input: {
+       if (!temporal && (!historical || !jointlyNamed.length || historical.origin.candidateId === witness.candidateId ||
+           historical.origin.sourceMissionId === witness.sourceMissionId ||
+           await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, old.id, current, now))) return 'OUTRANKED';
++      if (hasScoped && temporal && await scopeReplacementConflicts(input.opportunity.projectId, input.opportunity.id, input.field, old.id, current, now)) return 'OUTRANKED';
+       if (!(await replaceEvidenceFactIfStill({ previous: existing, value, claimId: current.id, needId: input.needId }))) return 'OUTRANKED';
+       await recordCashEvent({
+         projectId: input.opportunity.projectId, opportunityId: input.opportunity.id, kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: BRAIN,
+diff --git a/server/services/cash/conditions.ts b/server/services/cash/conditions.ts
+index 9d91534..2dd697b 100644
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -44,6 +44,7 @@ import { getOperation } from '../../repos/idempotency.ts';
+ import { actionsFor } from '../../repos/cashActions.ts';
+ import type { CashNeed } from '../../domain/types.ts';
+ import type { ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { executionNeedIdentity, executionNeedReserved } from '../../domain/executionAskTransport.ts';
+ import { getClaim, getFragment } from '../../repos/research.ts';
+ 
+ export interface NeedVerification {
+@@ -96,10 +97,7 @@ export function estimateQuestionField(opportunityId: string, requestKey: string)
+ /** Identify only the exact forecast execution-question keys. */
+ export async function executionQuestionField(need: Pick<CashNeed, 'opportunityId' | 'requestKey'>): Promise<ExecutionEvidenceField | null> {
+   const id = need.opportunityId;
+-  if (!id || !need.requestKey?.startsWith(`question:${id}:`)) return null;
+-  // revisionModel -> quant knowledge -> needs/conditions: load only at read time.
+-  const { EXECUTION_EVIDENCE_FIELDS } = await import('../planning/revisionModel.ts');
+-  return EXECUTION_EVIDENCE_FIELDS.find((field) => questionKey(id, field) === need.requestKey) ?? null;
++  return id ? executionNeedIdentity(id, need.requestKey)?.field ?? null : null;
+ }
+ 
+ /**
+@@ -142,14 +140,24 @@ export async function readNeedCondition(need: CashNeed): Promise<NeedVerificatio
+       executionRecordExcerptMatches(executionField, fact.value, claim.evidenceExcerpt, opportunity?.currency));
+     const [witness] = structurallyBound && fact && claim ? await executionAskWitnesses(need.projectId, [{
+       projectId: fact.projectId, opportunityId: fact.opportunityId, field: fact.field, needId: fact.needId,
+-      orchestrationId: claim.orchestrationId, fragmentId: claim.fragmentId,
+-    }]) : [null];
+-    const holds = structurallyBound && Boolean(witness);
++      orchestrationId: claim.orchestrationId, fragmentId: claim.fragmentId, claimId: claim.id,
++    }], 'READ_CURRENT') : [null];
++    const identity = executionNeedIdentity(need.opportunityId, need.requestKey);
++    // A shared-card answer is not a goal-specific settlement unless the
++    // target's independently checked current requirement is identical.
++    const binding = identity?.goalId || witness?.forecast
++      ? await (await import('./needs.ts')).executionForecastNeedBinding(need, executionField) : null;
++    const matchesRequirement = !identity?.goalId && !witness?.forecast ||
++      !!binding && !!witness?.forecast && binding.quantity === witness.forecast.quantity &&
++      binding.origin === witness.forecast.origin;
++    const holds = structurallyBound && Boolean(witness) && matchesRequirement;
+     return { holds, reading: holds
+       ? `The ${executionField} has a current source-bound execution record; schedule fit is a separate forecast check.`
+       : `The ${executionField} lacks a current source-bound execution record for this card.` };
+   }
+ 
++  if (executionNeedReserved(need.requestKey)) return { holds: false, reading: 'The goal-scoped execution question key is malformed.' };
++
+   if (need.requestKey.startsWith('question:') && need.opportunityId) {
+     // The field may already hold a broader fact; only research that establishes this exact quantity settles it.
+     if (estimateQuestionField(need.opportunityId, need.requestKey)) return null;
+diff --git a/server/services/cash/needs.ts b/server/services/cash/needs.ts
+index 4ab2eb2..8df6ba2 100644
+--- a/server/services/cash/needs.ts
++++ b/server/services/cash/needs.ts
+@@ -32,7 +32,7 @@ import {
+ } from '../../repos/cashPortfolio.ts';
+ import { recordCashEvent, cashEventsOfKind } from '../../repos/cashMode.ts';
+ import { getDb } from '../../db/database.ts';
+-import { explicitDimensions, EXECUTION_EVIDENCE_FIELDS } from '../../domain/executionAskTransport.ts';
++import { explicitDimensions, EXECUTION_EVIDENCE_FIELDS, executionNeedKey, executionNeedIdentity, executionNeedReserved } from '../../domain/executionAskTransport.ts';
+ import { executionQuestionField, readNeedCondition } from './conditions.ts';
+ import { parseBlockerKey } from '../../domain/types.ts';
+ import type { BlockerKey, BlockerKind, CashNeed, CashOpportunityState } from '../../domain/types.ts';
+@@ -131,6 +131,11 @@ export async function raiseNeed(input: {
+   }
+ 
+   const key = input.requestKey?.trim() || null;
++  if (executionNeedReserved(key)) {
++    const identity = input.opportunityId ? executionNeedIdentity(input.opportunityId, key) : null;
++    if (!identity?.goalId || input.actorRef !== 'brain:revision-forecast' || forecastStamp(input.executionForecast)?.goalId !== identity.goalId)
++      return refuse('A goal-scoped execution question requires its exact forecaster provenance.');
++  }
+   let occurrence = 1;
+   if (key) {
+     const outstanding = await openNeedForKey(input.projectId, key);
+@@ -257,13 +262,25 @@ async function forecastNeedReceipt(need: CashNeed) {
+ /** The allocation boundary may reuse an unchanged quantity across revisions
+  * of its own goal, but cannot start obsolete research or trust unbound
+  * forecaster receipts. Person-authored explicit scopes remain separate. */
++export type ExecutionForecastBinding = { goalId: string; quantity: string; origin: string; receiptId: string };
++export async function executionForecastNeedBinding(need: CashNeed, field: string): Promise<ExecutionForecastBinding | null> {
++  const identity = need.opportunityId ? executionNeedIdentity(need.opportunityId, need.requestKey) : null;
++  const receipt = await forecastNeedReceipt(need);
++  const stamp = forecastStamp(receipt?.detail.executionForecast), origin = forecastOrigin(need.nextStep);
++  if (!identity || identity.field !== field || !receipt?.id || receipt.actorRef !== 'brain:revision-forecast' ||
++      !stamp?.quantity || !origin || !need.nextStep.includes(stamp.quantity) ||
++      (identity.goalId !== null && receipt.detail.needId !== need.id) ||
++      (identity.goalId !== null && identity.goalId !== stamp.goalId) ||
++      !(await currentForecastRequirement(stamp, need.projectId, need.opportunityId!, field, false))) return null;
++  return { goalId: stamp.goalId, quantity: stamp.quantity, origin, receiptId: receipt.id };
++}
+ export async function executionForecastNeedCurrent(need: CashNeed, field: string): Promise<boolean> {
++  const identity = need.opportunityId ? executionNeedIdentity(need.opportunityId, need.requestKey) : null;
++  if (!identity || identity.field !== field) return false;
+   const receipt = await forecastNeedReceipt(need);
+   if (!receipt) return false;
+-  if (receipt.actorRef !== 'brain:revision-forecast') return receipt.detail.executionForecast == null;
+-  const stamp = forecastStamp(receipt.detail.executionForecast);
+-  return !!stamp && !!stamp.quantity && need.nextStep.includes(stamp.quantity) && !!forecastOrigin(need.nextStep) &&
+-    !!need.opportunityId && currentForecastRequirement(stamp, need.projectId, need.opportunityId, field, false);
++  if (receipt.actorRef !== 'brain:revision-forecast') return identity.goalId === null && receipt.detail.executionForecast == null;
++  return !!(await executionForecastNeedBinding(need, field));
+ }
+ 
+ /** Preserve prior occurrences and mission links. Only a uniquely proven,
+@@ -277,7 +294,7 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+       (stamp.quantity !== null && !input.nextStep.includes(stamp.quantity)))
+     return refuse('The exact persisted goal revision and requested quantity are required for forecast research.');
+   const { executionResearchQuestionCurrent } = await import('../planning/revisionModel.ts');
+-  const opportunityId = input.opportunityId, requestKey = input.requestKey;
++  const opportunityId = input.opportunityId, genericKey = input.requestKey;
+   const origin = forecastOrigin(input.nextStep);
+   const current = () => currentForecastRequirement(stamp, input.projectId, opportunityId, field, true);
+   const db = getDb();
+@@ -295,7 +312,23 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+       return refuse('The originating execution research scope is no longer current; retain the gap and reassess.');
+     if (!origin && explicitDimensions(input.nextStep))
+       return refuse('The forecaster cannot raise explicit dimensions without the current originating source.');
+-    const old = await openNeedForKey(input.projectId, requestKey);
++    // Prefer an existing goal-owned key. A uniquely stamped same-goal
++    // generic occurrence can continue its historical lifecycle; other or
++    // unbound generic rows remain untouched and cannot consume this goal's key.
++    const scopedKey = executionNeedKey(opportunityId, field, stamp.goalId);
++    const scoped = await openNeedForKey(input.projectId, scopedKey);
++    const generic = await openNeedForKey(input.projectId, genericKey);
++    const genericReceipt = generic ? await forecastNeedReceipt(generic) : null;
++    if (generic && (!genericReceipt || genericReceipt.actorRef !== input.actorRef || generic.blocksState !== null ||
++        generic.blockerKey !== null || generic.projectId !== input.projectId || generic.opportunityId !== opportunityId ||
++        generic.blockedAction !== input.blockedAction))
++      return refuse('An ambiguous or separately owned generic occurrence must be resolved without guessing its goal.');
++    const sameGoal = genericReceipt?.actorRef === input.actorRef &&
++      forecastStamp(genericReceipt.detail.executionForecast)?.goalId === stamp.goalId;
++    if (scoped && sameGoal) return refuse('Two open occurrences claim this goal; preserve both and resolve the lineage.');
++    const requestKey = sameGoal ? genericKey : scopedKey;
++    const request = { ...input, requestKey };
++    const old = scoped ?? (sameGoal ? generic : null);
+     if (old && (old.opportunityId !== opportunityId || old.projectId !== input.projectId ||
+         old.blockedAction !== input.blockedAction || old.blocksState !== null || old.blockerKey !== null))
+       return refuse('An incompatible open need already owns this research key; do not replace it.');
+@@ -327,7 +360,7 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+       const did = await settleNeed({ id: old.id, to: 'WITHDRAWN', resolution, actorUserId: 'BRAIN',
+         executionScope: { projectId: input.projectId, opportunityId, requestKey, nextStep: old.nextStep, candidateId: previousCandidate } });
+       if (!did) return refuse('The previous need is allocated to potentially active work or changed concurrently; no replacement was created.');
+-      const result = await raiseNeed(input);
++      const result = await raiseNeed(request);
+       const replacementReceipt = result.ok ? await forecastNeedReceipt(result.value) : null;
+       const replacementStamp = forecastStamp(replacementReceipt?.detail.executionForecast);
+       if (!result.ok || result.value.id === old.id || result.value.nextStep !== input.nextStep.trim() ||
+@@ -340,7 +373,7 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+           replacementOccurrence: result.value.occurrence, replacementForecast: stamp, verifiedBy: null } });
+       return result;
+     }
+-    const result = await raiseNeed(input);
++    const result = await raiseNeed(request);
+     if (!result.ok) return result;
+     const raised = await forecastNeedReceipt(result.value);
+     const bound = forecastStamp(raised?.detail.executionForecast);
+@@ -398,7 +431,7 @@ export async function closeNeed(input: {
+   let verifiedBy: CashNeed['verifiedBy'] = null;
+   if (input.to === 'RESOLVED') {
+     const substitute = input.substitute?.trim() || null;
+-    if (await executionQuestionField(need)) {
++    if ((await executionQuestionField(need)) || executionNeedReserved(need.requestKey)) {
+       // A person may withdraw a question that is no longer relevant; neither
+       // a substitute nor a prior read is current sourced execution evidence.
+       const reading = await readNeedCondition(need);
+diff --git a/server/services/cash/operate.ts b/server/services/cash/operate.ts
+index e4606e6..9081997 100644
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -91,7 +91,7 @@ import { evidenceCard } from './card.ts';
+ import { cashEngineCard, NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { CAPTURE_INPUTS, cashTier } from './tier.ts';
+ import { questionKey } from './conditions.ts';
+-import { executionAskTransport } from '../../domain/executionAskTransport.ts';
++import { executionAskTransport, executionNeedIdentity, executionNeedReserved } from '../../domain/executionAskTransport.ts';
+ import { EXECUTION_EVIDENCE_FIELDS, executionAskScopeMatches, scopeExecutionAsk, executionResearchQuestionCurrent } from '../planning/revisionModel.ts';
+ import { closeNeed, raiseNeed } from './needs.ts';
+ import { readOperatePermission } from '../sources/acquisition.ts';
+@@ -132,7 +132,7 @@ import {
+   continuationGate,
+ } from './perform.ts';
+ import type { ExternalOutcome } from '../effects/external.ts';
+-import { cashNow, getCashMode, recordCashEvent } from '../../repos/cashMode.ts';
++import { cashNow, getCashMode, recordCashEvent, cashEventsOfKindInProject } from '../../repos/cashMode.ts';
+ import { getDb } from '../../db/database.ts';
+ import { decideOpenings, type DecideOpeningsPass } from './decisions.ts';
+ import { closesWithin, closingInstant, describeNotWorthResearching, notWorthResearching } from './worthResearching.ts';
+@@ -1361,13 +1361,13 @@ export function dependentQuestion(
+ 
+ /** Capture the exact commercial opening and original need when this question is first asked. */
+ function scopedDependentQuestion(opportunity: CashOpportunity, need: CashNeed, ask = need.nextStep): string {
+-  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey) ?? null;
++  const field = executionNeedIdentity(opportunity.id, need.requestKey)?.field ?? null;
+   return scopeExecutionAsk(dependentQuestion(opportunity, { nextStep: ask }), opportunity, field, need);
+ }
+ 
+ async function executionNeedQuestionReady(opportunity: CashOpportunity, need: CashNeed): Promise<boolean> {
+-  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey);
+-  if (!field) return true;
++  const field = executionNeedIdentity(opportunity.id, need.requestKey)?.field;
++  if (!field) return !executionNeedReserved(need.requestKey);
+   if (opportunity.projectId !== need.projectId || opportunity.id !== need.opportunityId) return false;
+   const { executionForecastNeedCurrent } = await import('./needs.ts');
+   return (await executionResearchQuestionCurrent(opportunity, field, need.nextStep, cashNow().getTime())) &&
+@@ -1384,7 +1384,7 @@ type ExecutionNeedScopeWork = 'OTHER' | 'CURRENT' | 'WAITING' | 'REPLACE';
+  * a worker; never retire a live mission or change the standing grant here.
+  */
+ async function executionNeedScopeWork(opportunity: CashOpportunity, need: CashNeed): Promise<ExecutionNeedScopeWork> {
+-  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey);
++  const field = executionNeedIdentity(opportunity.id, need.requestKey)?.field;
+   if (!field || !need.candidateId) return 'OTHER';
+   if (opportunity.projectId !== need.projectId || opportunity.id !== need.opportunityId) return 'WAITING';
+   const candidate = await getCandidate(need.candidateId);
+@@ -1400,18 +1400,71 @@ async function executionNeedScopeWork(opportunity: CashOpportunity, need: CashNe
+ /** Keep the old immutable statement and its mission link identifiable on the
+  * need history. The same CAS/transaction owns both the pointer and receipt. */
+ async function repointExecutionNeed(need: CashNeed, previous: string, create: () => ReturnType<typeof createCandidate>) {
+-  return getDb().transaction(async () => {
+-    const candidate = await create();
+-    const pointed = await replaceNeedCandidate(need.id, previous, candidate.id);
+-    if (!pointed) {
+-      await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
+-      return { candidate, pointed };
++  const candidate = await create();
++  const pointed = await replaceNeedCandidate(need.id, previous, candidate.id);
++  if (!pointed) {
++    await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
++    return { candidate, pointed };
++  }
++  await recordCashEvent({
++    projectId: need.projectId, opportunityId: need.opportunityId, kind: 'CASH_EXECUTION_ASK_RESCOPED', actorRef: BRAIN,
++    summary: 'A finished or terminal execution question did not bind the current opening; a new scoped question was captured.',
++    detail: { needId: need.id, requestKey: need.requestKey, previousCandidateId: previous, candidateId: candidate.id },
++  });
++  return { candidate, pointed };
++}
++
++/** Both launch entrances serialize this shared-field check with forecast
++ * creation and answer writing. Separate goal requests do not mean separate
++ * active allocations. An unknown job or an older nonterminal attempt holds
++ * the new allocation; independently evidenced, distinct terminal work may
++ * proceed. No sibling is cancelled, transferred or marked answered. */
++async function captureExecutionNeed(opportunity: CashOpportunity, need: CashNeed, previous: string | null,
++    rescope: boolean, statement: string, create: () => ReturnType<typeof createCandidate>): Promise<{candidate: Awaited<ReturnType<typeof createCandidate>>; pointed: boolean} | null> {
++  const field = executionNeedIdentity(opportunity.id, need.requestKey)?.field;
++  if (!field) return null;
++  const db = getDb();
++  return db.transaction(async () => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++      [opportunity.id, need.projectId]);
++    const current = await getNeed(need.id), opening = await getOpportunity(opportunity.id);
++    if (!current || !opening || current.state !== 'OPEN' || current.projectId !== need.projectId ||
++        current.opportunityId !== need.opportunityId || current.requestKey !== need.requestKey ||
++        current.candidateId !== need.candidateId || current.nextStep !== need.nextStep ||
++        !(await executionNeedQuestionReady(opening, current)) || !executionAskScopeMatches(statement, opening, field, current)) return null;
++    const siblings = (await listNeeds({ projectId: need.projectId })).filter(n => n.id !== need.id &&
++      n.opportunityId === opportunity.id && executionNeedIdentity(opportunity.id, n.requestKey)?.field === field);
++    const scoped = executionNeedIdentity(opportunity.id, need.requestKey)?.goalId || siblings.some(n =>
++      executionNeedIdentity(opportunity.id, n.requestKey)?.goalId);
++    if (scoped && siblings.length) {
++      const siblingIds = new Set(siblings.map(n => n.id));
++      const historical = (await cashEventsOfKindInProject(need.projectId, 'CASH_EXECUTION_ASK_RESCOPED')).filter(e =>
++        e.projectId === need.projectId && e.opportunityId === opportunity.id && typeof e.detail.needId === 'string' &&
++        siblingIds.has(e.detail.needId));
++      const ids = [...new Set([...siblings.map(n => n.candidateId),
++        ...historical.flatMap(e => [e.detail.previousCandidateId, e.detail.candidateId])].filter((id): id is string =>
++        typeof id === 'string' && id.length > 0))];
++      if (ids.length) {
++        const { missionsForCandidates } = await import('../../repos/russellMissions.ts');
++        const missions = await missionsForCandidates(ids);
++        for (const id of ids) {
++          const candidate = await getCandidate(id);
++          if (!candidate || candidate.projectId !== need.projectId || !['DONE', 'REJECTED'].includes(candidate.state) ||
++              (missions.get(id) ?? []).some(m => m.projectId !== need.projectId || m.candidateId !== id ||
++                !['DONE', 'FAILED', 'CANCELLED'].includes(m.state))) return null;
++        }
++        const { executionForecastNeedBinding } = await import('./needs.ts');
++        const target = await executionForecastNeedBinding(current, field);
++        if (target) for (const sibling of siblings.filter(n => n.candidateId)) {
++          const binding = await executionForecastNeedBinding(sibling, field);
++          if (binding && binding.quantity === target.quantity && binding.origin === target.origin) return null;
++        }
++      }
+     }
+-    await recordCashEvent({
+-      projectId: need.projectId, opportunityId: need.opportunityId, kind: 'CASH_EXECUTION_ASK_RESCOPED', actorRef: BRAIN,
+-      summary: 'A finished or terminal execution question did not bind the current opening; a new scoped question was captured.',
+-      detail: { needId: need.id, requestKey: need.requestKey, previousCandidateId: previous, candidateId: candidate.id },
+-    });
++    if (previous && rescope) return repointExecutionNeed(current, previous, create);
++    const candidate = await create();
++    const pointed = previous ? await replaceNeedCandidate(need.id, previous, candidate.id) : await setNeedCandidate(need.id, candidate.id);
++    if (!pointed) await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
+     return { candidate, pointed };
+   });
+ }
+@@ -1511,9 +1564,9 @@ export async function startDependentWork(projectId: string): Promise<DependentWo
+       title: need.blockedAction,
+       statement,
+     });
+-    if (previous && scopeWork === 'REPLACE') {
+-      const result = await repointExecutionNeed(need, previous, create);
+-      if (result.pointed) out.push({ needId: need.id, candidateId: result.candidate.id });
++    if (executionNeedIdentity(opportunity.id, need.requestKey)) {
++      const result = await captureExecutionNeed(opportunity, need, previous, scopeWork === 'REPLACE', statement, create);
++      if (result?.pointed) out.push({ needId: need.id, candidateId: result.candidate.id });
+       continue;
+     }
+     const candidate = await create();
+@@ -1652,9 +1705,10 @@ export async function startNeedWork(need: CashNeed, route: AcquiringRoute): Prom
+     title: need.blockedAction.slice(0, 200),
+     statement,
+   });
+-  if (need.candidateId && scopeWork === 'REPLACE') {
+-    const result = await repointExecutionNeed(need, need.candidateId, create);
+-    if (result.pointed) return { kind: 'ALLOCATED', needId: need.id, candidateId: result.candidate.id, reused: false };
++  if (opportunity && executionNeedIdentity(opportunity.id, need.requestKey)) {
++    const result = await captureExecutionNeed(opportunity, need, need.candidateId, scopeWork === 'REPLACE', statement, create);
++    if (result?.pointed) return { kind: 'ALLOCATED', needId: need.id, candidateId: result.candidate.id, reused: false };
++    if (!result) return { kind: 'REFUSED', needId: need.id, reason: 'the exact execution need changed or same-field research is already allocated or unresolved' };
+   } else {
+     const candidate = await create();
+     const pointed = need.candidateId
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 84ea452..0c95a2d 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,4 +1,4 @@
+-import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment, executionAskTransport, executionDimensionsDeclaration, explicitDimensions } from '../../domain/executionAskTransport.ts';
++import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment, executionAskTransport, executionDimensionsDeclaration, explicitDimensions, executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import type { CashOpportunity, CashNeed, CashEvent } from '../../domain/types.ts';
+ import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+@@ -401,9 +401,9 @@ function historicalNeedCandidates(need: CashNeed, events: readonly CashEvent[]):
+   return chain.length - 1 === edges.length ? chain : [];
+ }
+ 
+-type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null; fragmentId: string | null };
+-type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; fragmentId: string; questionDigest: string; eventIds: string[]; historicalScope?: HistoricalExecutionScope };
+-export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[], mode: 'CURRENT' | 'DIFFERENT_OPENING' = 'CURRENT'): Promise<(ExecutionAskWitness | null)[]> {
++type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null; fragmentId: string | null; claimId?: string | null };
++type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; fragmentId: string; questionDigest: string; eventIds: string[]; historicalScope?: HistoricalExecutionScope; forecast?: import('../cash/needs.ts').ExecutionForecastBinding };
++export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[], mode: 'CURRENT' | 'READ_CURRENT' | 'DIFFERENT_OPENING' = 'CURRENT'): Promise<(ExecutionAskWitness | null)[]> {
+   const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) && Boolean(r.fragmentId) &&
+     (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(r.field));
+   if (!valid.some(Boolean)) return refs.map(() => null);
+@@ -454,15 +454,15 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+   }
+   const candidates = refs.map((r, at): { candidateId: string; eventIds: string[]; repointedAt?: string | null }[] => {
+     if (!valid[at]) return [];
+-    const key = JSON.stringify([r.opportunityId, questionKey(r.opportunityId, r.field)]);
++    const n = r.needId !== null ? byNeed.get(r.needId) : null;
++    const key = JSON.stringify([r.opportunityId, r.needId !== null ? n?.requestKey : questionKey(r.opportunityId, r.field)]);
+     const onlyThisQuestion = (id: string) => targets.get(id)?.size === 1 && targets.get(id)?.has(key);
+     if (r.needId !== null) {
+-      const n = byNeed.get(r.needId);
+-      if (!n || n.projectId !== projectId || n.opportunityId !== r.opportunityId || n.requestKey !== questionKey(r.opportunityId, r.field) ||
++      if (!n || n.projectId !== projectId || n.opportunityId !== r.opportunityId || executionNeedIdentity(r.opportunityId, n.requestKey)?.field !== r.field ||
+           !n.candidateId || !['OPEN', 'RESOLVED'].includes(n.state) || !onlyThisQuestion(n.candidateId)) return [];
+       const chain = historicalNeedCandidates(n, rescopes);
+       if (!chain.length || chain.some((one) => !onlyThisQuestion(one.candidateId))) return [];
+-      return mode === 'CURRENT' ? chain.slice(0, 1) : chain;
++      return mode !== 'DIFFERENT_OPENING' ? chain.slice(0, 1) : chain;
+     }
+     return [...(pathway.get(key) ?? new Map<string, string[]>())].filter(([id]) => onlyThisQuestion(id))
+       .map(([candidateId, eventIds]) => ({ candidateId, eventIds: [...new Set(eventIds)].sort() }));
+@@ -505,10 +505,30 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+     if (!fragment || fragment.id !== r.fragmentId || fragment.orchestrationId !== r.orchestrationId ||
+         fragment.projectId !== projectId || !executionQuestionMatchesFragment(original.statement, fragment)) return null;
+     const bound = { ...match, questionDigest: executionQuestionDigest(original.statement) };
+-    if (mode === 'CURRENT') {
++    if (mode !== 'DIFFERENT_OPENING') {
+       if (!executionAskScopeMatches(original.statement, opening, r.field, need ?? null)) return null;
+       const originalQuestion = need?.nextStep ?? original.statement.slice(0, original.statement.indexOf(EXECUTION_ASK_SCOPE_MARKER));
+       if (!(await executionResearchQuestionCurrent(opening, r.field as ExecutionEvidenceField, originalQuestion))) return null;
++      if (mode === 'READ_CURRENT' && needs.some(n => n.opportunityId === r.opportunityId &&
++          executionNeedIdentity(r.opportunityId, n.requestKey)?.field === r.field &&
++          executionNeedIdentity(r.opportunityId, n.requestKey)?.goalId)) {
++        // A later independently captured conflicting result must invalidate
++        // the read/fingerprint even before another writer tries the card.
++        const { getClaim } = await import('../../repos/research.ts');
++        const incoming = r.claimId ? await getClaim(r.claimId) : null;
++        if (!incoming || incoming.orchestrationId !== r.orchestrationId || incoming.fragmentId !== r.fragmentId) return null;
++        const { scopeReplacementConflicts } = await import('../cash/answers.ts');
++        if (await scopeReplacementConflicts(projectId, r.opportunityId, r.field as ExecutionEvidenceField, null, incoming, Date.now())) return null;
++      }
++      // Scope-keyed forecasts cannot supply a plan through another goal's
++      // receipt, stale requested quantity, or forged key. Legacy generic
++      // source witnesses retain their existing source-only path.
++      if (need && executionNeedIdentity(r.opportunityId, need.requestKey)?.goalId) {
++        const { executionForecastNeedBinding } = await import('../cash/needs.ts');
++        const forecast = await executionForecastNeedBinding(need, r.field);
++        if (!forecast) return null;
++        return { ...bound, forecast };
++      }
+       return bound;
+     }
+     const previous = differentExecutionAskScope(original.statement, opening, r.field, r.needId);
+@@ -769,9 +789,18 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const executionWitnesses = await executionAskWitnesses(target.projectId, executionFacts.map((f) => ({
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
+-    fragmentId: f.claimId ? profileById.get(f.claimId)?.fragment_id ?? null : null,
++    fragmentId: f.claimId ? profileById.get(f.claimId)?.fragment_id ?? null : null, claimId: f.claimId,
++  })), 'READ_CURRENT');
++  const witnessByFact = new Map(await Promise.all(executionFacts.map(async (f, i) => {
++    const witness = executionWitnesses[i];
++    const legs = revision.execution?.legs.filter(l => l.opportunityId === f.opportunityId) ?? [];
++    // A goal-specific request may supply another objective only when the
++    // actual source and the exact independently recomputed requirement agree.
++    if (!witness?.forecast) return [f, witness] as const;
++    const { executionRequestedQuantity } = await import('./revisionForecast.ts');
++    return [f, legs.length !== 1 ||
++      executionRequestedQuantity(f.field, legs[0]!, contract.terms) !== witness.forecast.quantity ? null : witness] as const;
+   })));
+-  const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+     const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? knowledge.opportunities.get(f.opportunityId)?.currency ?? null : null;
+     return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
+@@ -887,8 +916,8 @@ export async function revisionEvidenceFingerprint(projectId: string): Promise<st
+   const executionWitnesses = await executionAskWitnesses(projectId, executionFacts.map((f) => ({
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
+-    fragmentId: f.claimId ? claimById.get(f.claimId)?.fragment_id ?? null : null,
+-  })));
++    fragmentId: f.claimId ? claimById.get(f.claimId)?.fragment_id ?? null : null, claimId: f.claimId,
++  })), 'READ_CURRENT');
+   const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+     const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? currencyByOpening.get(f.opportunityId) ?? null : null;
