@@ -1,0 +1,151 @@
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -901,8 +901,11 @@
+   // How many candidates the parts support, against how many are composed, and why each composed one was: the cut is reported, never silent (K-2).
+   const selection = selectCandidates(job);
+   trace?.('construction candidates selected');
++  // Compute the exact selected candidate digests once; the library and evaluator
++  // consume this same plan, rather than enumerating and hashing it again.
++  const selectedPlan = compositionPlan(job, selection);
+   // The stored designs this pass reuses, and only those: never the whole library (`reuseFor`).
+-  job.reuse = await reuseFor(job, selection, reusable);
++  job.reuse = await reuseFor(selectedPlan, reusable);
+   trace?.('construction reusable designs read');
+   const { considered } = selection;
+   /*
+@@ -917,7 +920,7 @@
+    * start. Either way it is the one `composeConstruction`.
+    */
+   let ranked: ConstructedArrangement[];
+-  const plan = compositionPlan(job, selection);
++  const plan = attachCompositionReuse(selectedPlan, job.reuse);
+   trace?.('construction composition plan prepared');
+   if (plan.filter((one) => !one.stored).length + MAX_REVERSE <= INLINE_COMPOSITIONS) {
+     trace?.('construction composing inline');
+@@ -928,7 +931,7 @@
+     const { sharedEvaluator } = await import('../goals/reasoning/evaluatorPool.ts');
+     const evaluator = sharedEvaluator();
+     try {
+-      ranked = evaluator.construct ? await evaluator.construct(job) : await composeConstruction(job, YIELD_EVERY_MS, plan);
++      ranked = evaluator.construct ? await evaluator.construct(job, plan) : await composeConstruction(job, YIELD_EVERY_MS, plan);
+     } finally {
+       await evaluator.close();
+     }
+@@ -1525,9 +1528,9 @@
+  * outside the plan is never looked up — so the job carries at most the
+  * pass's own few hundred designs.
+  */
+-async function reuseFor(job: ConstructionJob, selection: CandidateSelection, reusable: ReadonlyMap<string, string>): Promise<NonNullable<ConstructionJob['reuse']>> {
++async function reuseFor(plan: readonly CompositionStep[], reusable: ReadonlyMap<string, string>): Promise<NonNullable<ConstructionJob['reuse']>> {
+   const wanted = new Map<string, string>();
+-  for (const step of compositionPlan({ ...job, reuse: [] }, selection)) {
++  for (const step of plan) {
+     const pathId = reusable.get(step.under);
+     if (pathId !== undefined) wanted.set(pathId, step.under);
+   }
+@@ -2349,7 +2352,6 @@
+ /** The candidates a pass composes, each with its composition digest and what the library already composed under it. Pure. */
+ export function compositionPlan(job: ConstructionJob, selection: CandidateSelection = selectCandidates(job)): CompositionStep[] {
+   const { priced, tiedUp, input, limits, targets, exclusions, now } = job;
+-  const reuse = new Map(job.reuse ?? []);
+   // Everything a composition reads besides its own parts, once per pass. Fact observations only when
+   // there are any, so a digest stored before they existed is still the same composition's.
+   const facts = job.facts && (job.facts.unitCost.length > 0 || job.facts.volume.length > 0 || (job.facts.conversion?.length ?? 0) > 0 || (job.facts.buyers?.length ?? 0) > 0 || (job.facts.runCost?.length ?? 0) > 0 || (job.facts.commission?.length ?? 0) > 0) ? job.facts : undefined;
+@@ -2358,8 +2360,16 @@
+   const contractLimits = job.contractLimits && job.contractLimits.length > 0 ? job.contractLimits : undefined;
+   // `composition` names the composer's own version: a stored arrangement composed by an earlier one is recomposed, not reused.
+   const context = digestOf({ composition: COMPOSITION_VERSION, day: now.toISOString().slice(0, 10), currency: input.currency, daysLeft: input.daysLeft, limits, targets, exclusions, priced, tiedUp, ...(facts ? { facts } : {}), ...(leverEvidence ? { leverEvidence } : {}), ...(contractLimits ? { contractLimits } : {}) });
+-  return selection.selected.map((one) => {
+-    const under = digestOf([context, designKey(one.design), one.transfer?.id ?? '-', one.sector ?? '-', one.demand, one.need, one.supply, one.related.map((o) => o.id)]);
++  const selected = selection.selected.map((one) => ({
++    one, under: digestOf([context, designKey(one.design), one.transfer?.id ?? '-', one.sector ?? '-', one.demand, one.need, one.supply, one.related.map((o) => o.id)]), stored: undefined,
++  }));
++  return job.reuse?.length ? attachCompositionReuse(selected, job.reuse) : selected;
++}
++
++/** Attach only the same validated reusable rows; the selected order and digests stay unchanged. */
++export function attachCompositionReuse(plan: readonly CompositionStep[], reuseRows: NonNullable<ConstructionJob['reuse']>): CompositionStep[] {
++  const reuse = new Map(reuseRows);
++  return plan.map(({ one, under }) => {
+     const stored = reuse.get(under);
+     /*
+      * A stored arrangement that was traced carries what its trace added — its
+--- a/server/services/goals/reasoning/evaluatorPool.ts
++++ b/server/services/goals/reasoning/evaluatorPool.ts
+@@ -41,7 +41,7 @@
+ import type { evaluateRevision, RevisionEvaluation } from '../../planning/revisionForecast.ts';
+ import { evaluateGoalPortfolio, type GoalPortfolio } from '../portfolio.ts';
+ import type { SweepJob } from '../reconstruction.ts';
+-import type { ConstructedArrangement, ConstructionJob } from '../../cash/construct.ts';
++import type { ConstructedArrangement, ConstructionJob, CompositionStep } from '../../cash/construct.ts';
+ import { DEFAULT_SWEEP_MS, type VariableSweep } from './variables.ts';
+ 
+ export const MAX_THREADS = 4;
+@@ -79,7 +79,7 @@
+    * on a thread like the engine it feeds (§109). Optional so an evaluator
+    * written elsewhere need not supply it; a caller without it composes inline.
+    */
+-  construct?(job: ConstructionJob): Promise<ConstructedArrangement[]>;
++  construct?(job: ConstructionJob, plan?: CompositionStep[]): Promise<ConstructedArrangement[]>;
+   /** Bounded cumulative worker timing; queue/service sums are concurrent wall envelopes, never elapsed CPU. */
+   timings?(): EvaluatorTiming;
+   close(): Promise<void>;
+@@ -128,9 +128,9 @@
+       const { sweepFor } = await import('../reconstruction.ts');
+       return sweepFor(job);
+     },
+-    async construct(job) {
++    async construct(job, plan) {
+       const { composeConstruction, YIELD_EVERY_MS } = await import('../../cash/construct.ts');
+-      return composeConstruction(job, YIELD_EVERY_MS);
++      return composeConstruction(job, YIELD_EVERY_MS, plan);
+     },
+     async close() {},
+   };
+@@ -363,7 +363,7 @@
+     // A sweep is never run inline: it holds a loop for up to a minute. A failed one is no sweep, and the plan reads without it.
+     sweep: (job) => onThread<VariableSweep>({ kind: 'sweep', job }, (job.maxMs ?? DEFAULT_SWEEP_MS) + 120_000, (error) => Promise.reject(new Error(`variable sweep abandoned: ${error.message}`))),
+     // A failed construction is composed inline, handing the loop back every 25 ms (§109): its result is the plan's arrangements.
+-    construct: (job) => onThread<ConstructedArrangement[]>({ kind: 'construct', job }, CONSTRUCTION_TIMEOUT_MS, () => runInline('construct', () => inline.construct!(job))),
++    construct: (job, plan) => onThread<ConstructedArrangement[]>({ kind: 'construct', job, plan }, CONSTRUCTION_TIMEOUT_MS, () => runInline('construct', () => inline.construct!(job, plan))),
+     async close() {
+       if (closed) return;
+       closed = true;
+@@ -407,7 +407,7 @@
+     evaluate: (input) => s.evaluator.evaluate(input),
+     revision: (job) => s.evaluator.revision ? s.evaluator.revision(job) : inlineEvaluator().revision!(job),
+     sweep: (job) => s.evaluator.sweep(job),
+-    construct: (job) => (s.evaluator.construct ? s.evaluator.construct(job) : inlineEvaluator().construct!(job)),
++    construct: (job, plan) => (s.evaluator.construct ? s.evaluator.construct(job, plan) : inlineEvaluator().construct!(job, plan)),
+     async close() {
+       if (released) return;
+       released = true;
+--- a/server/services/goals/reasoning/evaluatorWorker.ts
++++ b/server/services/goals/reasoning/evaluatorWorker.ts
+@@ -7,7 +7,7 @@
+ import { parentPort } from 'node:worker_threads';
+ import { evaluateGoalPortfolio } from '../portfolio.ts';
+ import { sweepFor, type SweepJob } from '../reconstruction.ts';
+-import type { ConstructionJob } from '../../cash/construct.ts';
++import type { ConstructionJob, CompositionStep } from '../../cash/construct.ts';
+ 
+ try {
+   setPriority(19);
+@@ -15,7 +15,7 @@
+   /* not permitted here; the evaluation still runs */
+ }
+ 
+-parentPort!.on('message', async (message: { id: number; kind?: 'evaluate' | 'sweep' | 'construct' | 'revision'; input?: Parameters<typeof evaluateGoalPortfolio>[0]; job?: SweepJob | ConstructionJob | Parameters<typeof import('../../planning/revisionForecast.ts')['evaluateRevision']>[0] }) => {
++parentPort!.on('message', async (message: { id: number; kind?: 'evaluate' | 'sweep' | 'construct' | 'revision'; input?: Parameters<typeof evaluateGoalPortfolio>[0]; plan?: CompositionStep[]; job?: SweepJob | ConstructionJob | Parameters<typeof import('../../planning/revisionForecast.ts')['evaluateRevision']>[0] }) => {
+   const started = performance.now();
+   try {
+     // The variable sweep (§102) and the construction pass (§109) run here, off the server's loop; an evaluation is the one engine.
+@@ -25,7 +25,7 @@
+       message.kind === 'sweep'
+         ? await sweepFor(message.job as SweepJob)
+         : message.kind === 'construct'
+-          ? await (await import('../../cash/construct.ts')).composeConstruction(message.job as ConstructionJob)
++          ? await (await import('../../cash/construct.ts')).composeConstruction(message.job as ConstructionJob, null, message.plan)
+           : evaluateGoalPortfolio(message.input!);
+     parentPort!.postMessage({ id: message.id, ok: true, result, workMs: performance.now() - started });
+   } catch (error) {

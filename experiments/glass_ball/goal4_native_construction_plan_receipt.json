@@ -1,0 +1,779 @@
+{
+  "id": "G4-49",
+  "status": "proposed offline patch; not integrated, not independent verification",
+  "source": {
+    "V5_canonical": "9514c5433397e82e96a8607e069bb579b64711e3",
+    "last_observed_served": "61a085f3b03a6b37ef6fc64da43c6654c7d24ecc",
+    "base_blobs": {
+      "construct.ts": "d1819a496629be7ee575ea090e9b593435b18ea3",
+      "evaluatorPool.ts_after_G4_48": "86b097c2a98f7c922b0bcabf89f10b280e1bf829",
+      "evaluatorWorker.ts_after_G4_47": "02ad6b1874e85d00567ae83e4faa040b3d5a9d8a",
+      "properties.ts": "05da5acff639b9e1181a9548cf209772f75b98f0"
+    },
+    "proposed_blobs": {
+      "server/services/cash/construct.ts": "0b81d0803ab9c758a53355138bfc7877ef7557d0",
+      "server/services/goals/reasoning/evaluatorPool.ts": "37ddeae0303dded37163e03920ab4df151e3a190",
+      "server/services/goals/reasoning/evaluatorWorker.ts": "dfcbf792eb85412a5ae39dab9e87faf1bbfa6a6e"
+    }
+  },
+  "actual_trace": {
+    "run": 52412839684,
+    "job": 162128907312,
+    "artifact": 18102125908,
+    "zip_sha256": "1fa3f7cbb633ac8624feba89451dc86a86a48086be567982e2ead55e08fd7a05",
+    "goals_sha256": "50e5759664abf9afcc83a756eaebcf6bfecceccc737472a879fcebd2b3db1d95",
+    "complete_distinct_goals": 12,
+    "candidate_only": 12,
+    "construction_stages": 13,
+    "unfinished_goal": "wst_6ab1335417764e8c9286",
+    "qualification": 0,
+    "terminal": "SSH timeout at about 27 min",
+    "stage_wall_seconds_summed_nested_not_additive": {
+      "construction": 488.404,
+      "reconstruction": 400.716,
+      "composition": 171.998,
+      "construction_evaluator_envelope": 136.624,
+      "library": 123.161,
+      "input": 55.366,
+      "remembered": 52.3,
+      "evidence": 42.487,
+      "graph": 38.899,
+      "parts": 16.029,
+      "lever_constraints": 7.074,
+      "local": 5.697,
+      "selection": 2.758,
+      "reusable_reads": 0.071,
+      "composition_preparation": 0.049
+    }
+  },
+  "latest_verified_GB2": {
+    "run": 51836815409,
+    "artifact": 17868948686,
+    "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "candidates": 140,
+    "investigated": 110,
+    "qualified": 0
+  },
+  "failure_register": [
+    {
+      "id": "G4-49a",
+      "cause": "parent selection and digest plan rebuilt to find reusable rows, attach rows, and repeat in worker",
+      "real_case": "13 actual construction counts of 404; no captured per-candidate data or timing attribution to repeated planning",
+      "regression": "exact AST helpers and parent/shared/worker transport with controlled selected entries and reuse/stale/trace/missing examples projected at actual counts; inline/no reuse and omitted-plan controls",
+      "result": "15 red performance gates -> 15 green; 13 of 13 per-goal output hashes identical across red, green and G2-38 combined; legacy omitted-plan works",
+      "next": "supervisor full native typecheck, review, protected integration; measure incremental actual queue/service and serialization with trace-enabled observer"
+    }
+  ],
+  "replay": {
+    "command": "NODE_PATH=<typescript modules> node goal4_native_construction_plan_replay.cjs EXACT_SOURCE_ROOT EXACT_PROPERTIES_TS EXACT_GOALS_TXT red|green",
+    "red": {
+      "mode": "red",
+      "cohorts": [
+        {
+          "goalId": "wst_03df3e1850144a31a90c",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "0291636086d0fe8bd9410a7fe40c7ba6960f3d07e86f737fd53837efdf68d882"
+        },
+        {
+          "goalId": "wst_0517ecbaecaa49a08b56",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "7f6ece68ab0f26c64724fa7458d87b652c25c4c53650ed4237dad175f16a051e"
+        },
+        {
+          "goalId": "wst_09d802f4ca6048e593f7",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "98e61b7c4c14ff174a774dc9b3af6be99133308f96c364358263410a835bc0bf"
+        },
+        {
+          "goalId": "wst_0aa5f7288ee9433f8012",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "ab4ff7e5a9e3d30f7767d48b6495c16b3de125e1be0bcb29b6dddfeafd9a651a"
+        },
+        {
+          "goalId": "wst_1005483f082b46a6ad65",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "0b563afed84fa29b8688154832c7b6c468b13aa5ee31af7949bb94961995ed8c"
+        },
+        {
+          "goalId": "wst_2376b6a802a440538f0b",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "0cc9ec1ec80962b7848538177d7401ad431c46f46c6452479455bf2aabd10944"
+        },
+        {
+          "goalId": "wst_24d10f739866438190f3",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "f28174431ac1b2489d2c42ba5372919e88e2aca728f65284ba27072f1eef0586"
+        },
+        {
+          "goalId": "wst_293f0dd2faa04f738b12",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "a2c6ae914fd3c50abc1189a8c6655f9221bd36eb0272e57520967bffbb9c1a12"
+        },
+        {
+          "goalId": "wst_2e937999ee3e4a83a7bb",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "9478a3ceb61f20586b7d46a2ceab0ebb14cee71f37d252624fa7b7e6f95678cd"
+        },
+        {
+          "goalId": "wst_3fc9b650355b42faa0bf",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "b06358747cfd9b598d7a4ec77bc45ecafcf6907e92c576b2a42f76729748f3a4"
+        },
+        {
+          "goalId": "wst_513dd142051c4ee0a955",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "657288f2a72bf02a1404588bbe9e00b1e1f027a3add2c68b2972f4fa6bf8b451"
+        },
+        {
+          "goalId": "wst_5e3a85b8ae854e2a9cc4",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "8f87ea0d241e609474ac7e1bbf1140b4f84a246f041110edfb560bcf7ec71915"
+        },
+        {
+          "goalId": "wst_6ab1335417764e8c9286",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 2,
+            "digests": 802
+          },
+          "thread": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "outputSha": "6306409340da5cf63576a3bba9e486ce19221ff566e20132dc02a44927c02acf"
+        }
+      ],
+      "failures": [
+        "wst_03df3e1850144a31a90c",
+        "wst_0517ecbaecaa49a08b56",
+        "wst_09d802f4ca6048e593f7",
+        "wst_0aa5f7288ee9433f8012",
+        "wst_1005483f082b46a6ad65",
+        "wst_2376b6a802a440538f0b",
+        "wst_24d10f739866438190f3",
+        "wst_293f0dd2faa04f738b12",
+        "wst_2e937999ee3e4a83a7bb",
+        "wst_3fc9b650355b42faa0bf",
+        "wst_513dd142051c4ee0a955",
+        "wst_5e3a85b8ae854e2a9cc4",
+        "wst_6ab1335417764e8c9286",
+        "inline",
+        "none"
+      ],
+      "totals": {
+        "selections": 26,
+        "plans": 39,
+        "digests": 15639
+      },
+      "inline": {
+        "local": {
+          "selections": 1,
+          "plans": 2,
+          "digests": 802
+        },
+        "thread": null
+      },
+      "none": {
+        "local": {
+          "selections": 1,
+          "plans": 2,
+          "digests": 802
+        },
+        "thread": {
+          "selections": 1,
+          "plans": 1,
+          "digests": 401
+        }
+      },
+      "legacyDirect": true,
+      "wallMs": 467.1169980000001
+    },
+    "green": {
+      "mode": "green",
+      "cohorts": [
+        {
+          "goalId": "wst_03df3e1850144a31a90c",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0291636086d0fe8bd9410a7fe40c7ba6960f3d07e86f737fd53837efdf68d882"
+        },
+        {
+          "goalId": "wst_0517ecbaecaa49a08b56",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "7f6ece68ab0f26c64724fa7458d87b652c25c4c53650ed4237dad175f16a051e"
+        },
+        {
+          "goalId": "wst_09d802f4ca6048e593f7",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "98e61b7c4c14ff174a774dc9b3af6be99133308f96c364358263410a835bc0bf"
+        },
+        {
+          "goalId": "wst_0aa5f7288ee9433f8012",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "ab4ff7e5a9e3d30f7767d48b6495c16b3de125e1be0bcb29b6dddfeafd9a651a"
+        },
+        {
+          "goalId": "wst_1005483f082b46a6ad65",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0b563afed84fa29b8688154832c7b6c468b13aa5ee31af7949bb94961995ed8c"
+        },
+        {
+          "goalId": "wst_2376b6a802a440538f0b",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0cc9ec1ec80962b7848538177d7401ad431c46f46c6452479455bf2aabd10944"
+        },
+        {
+          "goalId": "wst_24d10f739866438190f3",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "f28174431ac1b2489d2c42ba5372919e88e2aca728f65284ba27072f1eef0586"
+        },
+        {
+          "goalId": "wst_293f0dd2faa04f738b12",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "a2c6ae914fd3c50abc1189a8c6655f9221bd36eb0272e57520967bffbb9c1a12"
+        },
+        {
+          "goalId": "wst_2e937999ee3e4a83a7bb",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "9478a3ceb61f20586b7d46a2ceab0ebb14cee71f37d252624fa7b7e6f95678cd"
+        },
+        {
+          "goalId": "wst_3fc9b650355b42faa0bf",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "b06358747cfd9b598d7a4ec77bc45ecafcf6907e92c576b2a42f76729748f3a4"
+        },
+        {
+          "goalId": "wst_513dd142051c4ee0a955",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "657288f2a72bf02a1404588bbe9e00b1e1f027a3add2c68b2972f4fa6bf8b451"
+        },
+        {
+          "goalId": "wst_5e3a85b8ae854e2a9cc4",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "8f87ea0d241e609474ac7e1bbf1140b4f84a246f041110edfb560bcf7ec71915"
+        },
+        {
+          "goalId": "wst_6ab1335417764e8c9286",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "6306409340da5cf63576a3bba9e486ce19221ff566e20132dc02a44927c02acf"
+        }
+      ],
+      "failures": [],
+      "totals": {
+        "selections": 13,
+        "plans": 13,
+        "digests": 5213
+      },
+      "inline": {
+        "local": {
+          "selections": 1,
+          "plans": 1,
+          "digests": 401
+        },
+        "thread": null
+      },
+      "none": {
+        "local": {
+          "selections": 1,
+          "plans": 1,
+          "digests": 401
+        },
+        "thread": {
+          "selections": 0,
+          "plans": 0,
+          "digests": 0
+        }
+      },
+      "legacyDirect": true,
+      "wallMs": 345.15361300000006
+    },
+    "combined_with_G2_38": {
+      "mode": "green",
+      "cohorts": [
+        {
+          "goalId": "wst_03df3e1850144a31a90c",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0291636086d0fe8bd9410a7fe40c7ba6960f3d07e86f737fd53837efdf68d882"
+        },
+        {
+          "goalId": "wst_0517ecbaecaa49a08b56",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "7f6ece68ab0f26c64724fa7458d87b652c25c4c53650ed4237dad175f16a051e"
+        },
+        {
+          "goalId": "wst_09d802f4ca6048e593f7",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "98e61b7c4c14ff174a774dc9b3af6be99133308f96c364358263410a835bc0bf"
+        },
+        {
+          "goalId": "wst_0aa5f7288ee9433f8012",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "ab4ff7e5a9e3d30f7767d48b6495c16b3de125e1be0bcb29b6dddfeafd9a651a"
+        },
+        {
+          "goalId": "wst_1005483f082b46a6ad65",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0b563afed84fa29b8688154832c7b6c468b13aa5ee31af7949bb94961995ed8c"
+        },
+        {
+          "goalId": "wst_2376b6a802a440538f0b",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "0cc9ec1ec80962b7848538177d7401ad431c46f46c6452479455bf2aabd10944"
+        },
+        {
+          "goalId": "wst_24d10f739866438190f3",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "f28174431ac1b2489d2c42ba5372919e88e2aca728f65284ba27072f1eef0586"
+        },
+        {
+          "goalId": "wst_293f0dd2faa04f738b12",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "a2c6ae914fd3c50abc1189a8c6655f9221bd36eb0272e57520967bffbb9c1a12"
+        },
+        {
+          "goalId": "wst_2e937999ee3e4a83a7bb",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "9478a3ceb61f20586b7d46a2ceab0ebb14cee71f37d252624fa7b7e6f95678cd"
+        },
+        {
+          "goalId": "wst_3fc9b650355b42faa0bf",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "b06358747cfd9b598d7a4ec77bc45ecafcf6907e92c576b2a42f76729748f3a4"
+        },
+        {
+          "goalId": "wst_513dd142051c4ee0a955",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "657288f2a72bf02a1404588bbe9e00b1e1f027a3add2c68b2972f4fa6bf8b451"
+        },
+        {
+          "goalId": "wst_5e3a85b8ae854e2a9cc4",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "8f87ea0d241e609474ac7e1bbf1140b4f84a246f041110edfb560bcf7ec71915"
+        },
+        {
+          "goalId": "wst_6ab1335417764e8c9286",
+          "observedComposed": 404,
+          "local": {
+            "selections": 1,
+            "plans": 1,
+            "digests": 401
+          },
+          "thread": {
+            "selections": 0,
+            "plans": 0,
+            "digests": 0
+          },
+          "outputSha": "6306409340da5cf63576a3bba9e486ce19221ff566e20132dc02a44927c02acf"
+        }
+      ],
+      "failures": [],
+      "totals": {
+        "selections": 13,
+        "plans": 13,
+        "digests": 5213
+      },
+      "inline": {
+        "local": {
+          "selections": 1,
+          "plans": 1,
+          "digests": 401
+        },
+        "thread": null
+      },
+      "none": {
+        "local": {
+          "selections": 1,
+          "plans": 1,
+          "digests": 401
+        },
+        "thread": {
+          "selections": 0,
+          "plans": 0,
+          "digests": 0
+        }
+      },
+      "legacyDirect": true,
+      "wallMs": 489.4862330000001
+    },
+    "limits": "Exact native AST slices and real worker message transport; controlled enumeration, database/reuse and economic composer, actual counts not actual candidate decisions. Local timing not deployed savings. Transport payload may grow. No inference, spend, production change or qualification. Syntax/transpile and forward/reverse byte compare passed; full native typecheck and independent review not run."
+  },
+  "sha256": {
+    "goal4_native_construction_plan_after_g4_48.patch": "5e0027fa86933a9dc4125f362c73d776e8d6dd929232189c9a82e5a3da46f7a9",
+    "replay.cjs": "88a4efa4ed92d75d0575793fb832845a66c94deed8834851a059fd706ad8f82f",
+    "red.log": "b5a3c6eb13e15430abb10abdd4ff7e72d65022c57b1ff6377532d657c103cfe5",
+    "green.log": "bff649addfe3459ed2eed2e8713cd0f1890d51d6b8950c423cdd2d282a59ae61",
+    "combined-green.log": "a91f183ff5de6505d17b0422d9e44634f754789b20f71f69b9077f156cdb737e"
+  }
+}
