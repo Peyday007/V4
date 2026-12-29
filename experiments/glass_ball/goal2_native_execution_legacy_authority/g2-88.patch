@@ -1,0 +1,150 @@
+diff --git a/server/services/cash/conditions.ts b/server/services/cash/conditions.ts
+index 2dd697ba94c97e7cac06fff57f56a1a6e63b83bf..ab68f83ac06daea18a7636f65067d1d6cc0bccc2 100644
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -142,14 +142,15 @@ export async function readNeedCondition(need: CashNeed): Promise<NeedVerificatio
+       projectId: fact.projectId, opportunityId: fact.opportunityId, field: fact.field, needId: fact.needId,
+       orchestrationId: claim.orchestrationId, fragmentId: claim.fragmentId, claimId: claim.id,
+     }], 'READ_CURRENT') : [null];
+-    const identity = executionNeedIdentity(need.opportunityId, need.requestKey);
+-    // A shared-card answer is not a goal-specific settlement unless the
+-    // target's independently checked current requirement is identical.
+-    const binding = identity?.goalId || witness?.forecast
+-      ? await (await import('./needs.ts')).executionForecastNeedBinding(need, executionField) : null;
+-    const matchesRequirement = !identity?.goalId && !witness?.forecast ||
+-      !!binding && !!witness?.forecast && binding.quantity === witness.forecast.quantity &&
+-      binding.origin === witness.forecast.origin;
++    // Both the fact's originating ask and the target need carry their
++    // own authority. A stamped generic target can no more settle from
++    // source-only evidence than a goal-keyed target can.
++    const authority = witness
++      ? await (await import('./needs.ts')).executionForecastEvidenceAuthority(need, executionField) : null;
++    const binding = authority?.forecast;
++    const matchesRequirement = Boolean(authority && ((!binding && !witness?.forecast) ||
++      (!!binding && !!witness?.forecast && binding.quantity === witness.forecast.quantity &&
++        binding.origin === witness.forecast.origin)));
+     const holds = structurallyBound && Boolean(witness) && matchesRequirement;
+     return { holds, reading: holds
+       ? `The ${executionField} has a current source-bound execution record; schedule fit is a separate forecast check.`
+diff --git a/server/services/cash/needs.ts b/server/services/cash/needs.ts
+index 8df6ba2b40f5cd8325c17c78c52bd31c67c886d0..ee943bce36473d1c12642ee4409884d1b0917885 100644
+--- a/server/services/cash/needs.ts
++++ b/server/services/cash/needs.ts
+@@ -224,7 +224,12 @@ async function currentForecastRequirement(stamp: ExecutionForecastStamp, project
+       named.goalId !== stamp.goalId || named.stance !== 'EXECUTABLE' || !named.strategy.opportunityIds.includes(opportunityId) || !contract || contract.goalId !== stamp.goalId || !revision ||
+       revision.goalId !== stamp.goalId || revision.contractDigest !== contract.digest || revision.stance !== 'EXECUTABLE' ||
+       !revision.strategy.opportunityIds.includes(opportunityId)) return false;
+-  if (exactRevision && (revision.revisionId !== stamp.revisionId || contract.digest !== stamp.contractDigest)) return false;
++  // The current contract is the only contract whose exact terms are loaded
++  // here. Do not relabel an old revision with today's requirement or guess
++  // its historical terms after a contract change.
++  if (contract.digest !== stamp.contractDigest || (exactRevision && revision.revisionId !== stamp.revisionId)) return false;
++  const namedLegs = named.execution?.legs.filter(l => l.opportunityId === opportunityId) ?? [];
++  if ((namedLegs.length === 1 ? executionRequestedQuantity(field, namedLegs[0]!, contract.terms) : null) !== stamp.quantity) return false;
+   const legs = revision.execution?.legs.filter(l => l.opportunityId === opportunityId) ?? [];
+   return (legs.length === 1 ? executionRequestedQuantity(field, legs[0]!, contract.terms) : null) === stamp.quantity;
+ }
+@@ -249,14 +254,22 @@ function forecastOrigin(question: string): string | null {
+ 
+ /** A unique exact receipt owns the old occurrence. The legacy timestamp
+  * fallback proves the producer, but cannot prove a goal/revision. */
+-async function forecastNeedReceipt(need: CashNeed) {
+-  if (!need.opportunityId) return null;
++async function forecastNeedReceipts(need: CashNeed) {
++  if (!need.opportunityId) return [];
+   const created = Date.parse(need.createdAt);
+-  const receipts = (await cashEventsOfKind(need.opportunityId, 'CASH_NEED_RAISED')).filter(e => e.projectId === need.projectId &&
+-    e.detail.nextStep === need.nextStep && e.detail.completionCondition === need.completionCondition &&
+-    (e.detail.needId === need.id || (e.detail.needId == null && Number.isFinite(created) &&
++  return (await cashEventsOfKind(need.opportunityId, 'CASH_NEED_RAISED')).filter(e =>
++    e.projectId === need.projectId && e.opportunityId === need.opportunityId && e.kind === 'CASH_NEED_RAISED' &&
++    (e.detail.needId === need.id || (e.detail.needId == null && e.detail.nextStep === need.nextStep &&
++      e.detail.completionCondition === need.completionCondition && Number.isFinite(created) &&
+       Date.parse(e.createdAt) >= created && Date.parse(e.createdAt) - created <= 60_000)));
+-  return receipts.length === 1 ? receipts[0]! : null;
++}
++
++async function forecastNeedReceipt(need: CashNeed) {
++  const receipts = await forecastNeedReceipts(need);
++  // An ID-bound conflicting receipt is ambiguity, not something to discard
++  // before choosing the matching version of the question.
++  const only = receipts.length === 1 ? receipts[0]! : null;
++  return only && only.detail.nextStep === need.nextStep && only.detail.completionCondition === need.completionCondition ? only : null;
+ }
+ 
+ /** The allocation boundary may reuse an unchanged quantity across revisions
+@@ -269,11 +282,29 @@ export async function executionForecastNeedBinding(need: CashNeed, field: string
+   const stamp = forecastStamp(receipt?.detail.executionForecast), origin = forecastOrigin(need.nextStep);
+   if (!identity || identity.field !== field || !receipt?.id || receipt.actorRef !== 'brain:revision-forecast' ||
+       !stamp?.quantity || !origin || !need.nextStep.includes(stamp.quantity) ||
+-      (identity.goalId !== null && receipt.detail.needId !== need.id) ||
++      receipt.detail.needId !== need.id ||
+       (identity.goalId !== null && identity.goalId !== stamp.goalId) ||
+       !(await currentForecastRequirement(stamp, need.projectId, need.opportunityId!, field, false))) return null;
+   return { goalId: stamp.goalId, quantity: stamp.quantity, origin, receiptId: receipt.id };
+ }
++/** Generic keys predate the goal-specific key format. A persisted forecaster
++ * receipt is still an objective-specific requirement, not general market
++ * evidence. Never silently fall back after stale, ambiguous or missing
++ * generated provenance. Unstamped ordinary legacy source asks can only
++ * retain their existing independently verified source-only witness. */
++export async function executionForecastEvidenceAuthority(need: CashNeed, field: string): Promise<{ forecast?: ExecutionForecastBinding } | null> {
++  const identity = need.opportunityId ? executionNeedIdentity(need.opportunityId, need.requestKey) : null;
++  if (!identity || identity.field !== field) return null;
++  const receipts = await forecastNeedReceipts(need);
++  const generated = identity.goalId !== null || need.nextStep.includes('Execution scope origin v1:') ||
++    receipts.some(e => e.actorRef === 'brain:revision-forecast' || e.detail.executionForecast != null);
++  if (generated) {
++    const forecast = await executionForecastNeedBinding(need, field);
++    return forecast ? { forecast } : null;
++  }
++  if (receipts.length > 1 || (receipts.length === 1 && !(await forecastNeedReceipt(need)))) return null;
++  return {};
++}
+ export async function executionForecastNeedCurrent(need: CashNeed, field: string): Promise<boolean> {
+   const identity = need.opportunityId ? executionNeedIdentity(need.opportunityId, need.requestKey) : null;
+   if (!identity || identity.field !== field) return false;
+@@ -323,6 +354,8 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+         generic.blockerKey !== null || generic.projectId !== input.projectId || generic.opportunityId !== opportunityId ||
+         generic.blockedAction !== input.blockedAction))
+       return refuse('An ambiguous or separately owned generic occurrence must be resolved without guessing its goal.');
++    if (generic && genericReceipt?.detail.executionForecast != null && genericReceipt.detail.needId !== generic.id)
++      return refuse('A stamped legacy receipt without the exact need id cannot establish goal ownership.');
+     const sameGoal = genericReceipt?.actorRef === input.actorRef &&
+       forecastStamp(genericReceipt.detail.executionForecast)?.goalId === stamp.goalId;
+     if (scoped && sameGoal) return refuse('Two open occurrences claim this goal; preserve both and resolve the lineage.');
+@@ -346,6 +379,7 @@ export async function raiseExecutionForecastNeed(input: Parameters<typeof raiseN
+         return refuse('The prior need lacks a matching persisted originating revision; preserve it without granting lineage.');
+     }
+     if (old && previous && previous.quantity === stamp.quantity && forecastOrigin(old.nextStep) === origin &&
++        await currentForecastRequirement(previous, input.projectId, opportunityId, field, false) &&
+         (!origin || await executionResearchQuestionCurrent(opening, field, old.nextStep)))
+       return { ok: true, value: old, message: 'The same goal and exact research requirement is already open.' };
+     if (old && !origin)
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 0c95a2dc34b1978b6e2f3b3a7a01b799feef9a95..98fa3e1fa6802ed3648b5ba338362e7e14ca238f 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -520,14 +520,14 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+         const { scopeReplacementConflicts } = await import('../cash/answers.ts');
+         if (await scopeReplacementConflicts(projectId, r.opportunityId, r.field as ExecutionEvidenceField, null, incoming, Date.now())) return null;
+       }
+-      // Scope-keyed forecasts cannot supply a plan through another goal's
+-      // receipt, stale requested quantity, or forged key. Legacy generic
+-      // source witnesses retain their existing source-only path.
+-      if (need && executionNeedIdentity(r.opportunityId, need.requestKey)?.goalId) {
+-        const { executionForecastNeedBinding } = await import('../cash/needs.ts');
+-        const forecast = await executionForecastNeedBinding(need, r.field);
+-        if (!forecast) return null;
+-        return { ...bound, forecast };
++      // A stamped generic need and a goal-keyed need both carry the
++      // quantity of the originating objective. Missing or stale generated
++      // provenance is not a source-only escape hatch.
++      if (need) {
++        const { executionForecastEvidenceAuthority } = await import('../cash/needs.ts');
++        const authority = await executionForecastEvidenceAuthority(need, r.field);
++        if (!authority) return null;
++        return { ...bound, ...authority };
+       }
+       return bound;
+     }

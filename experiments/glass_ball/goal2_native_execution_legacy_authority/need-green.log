@@ -1,0 +1,51 @@
+PASS same-goal changed quantity supersedes original scoped need atomically
+PASS same quantity but changed current originating claim supersedes original scope
+PASS same unchanged requirement across ordinary revisions and prose is idempotent
+PASS bound unscoped clarification gets newly scoped same quantity
+PASS terminal allocated bound clarification receives new occurrence, preserves candidate
+PASS terminal allocated old scoped quantity receives new occurrence
+PASS terminal rejected candidate with no mission is replaceable
+PASS hold unrecorded prior revision
+PASS hold person-owned
+PASS hold active mission
+PASS hold active earlier mission
+PASS hold candidate runnable
+PASS hold parked candidate
+PASS hold missing candidate
+PASS hold foreign candidate
+PASS hold foreign mission
+PASS hold ambiguity
+PASS hold blocked action
+PASS hold owner blocker
+PASS hold allocated race
+PASS hold contradictory/revoked source
+PASS hold wrong project
+PASS hold archived goal
+PASS hold cancelled goal
+PASS hold paused goal
+PASS hold bad revision digest
+PASS preserve another goal and stage own distinct exact occurrence
+PASS preserve unbound legacy and stage own distinct exact occurrence
+PASS preserve legacy allocated unbound and stage own distinct exact occurrence
+PASS malformed reserved scope key cannot be raised
+PASS scoped key cannot borrow different goal provenance
+PASS new scoped request changes quantity using same goal key, retains old evidence history
+PASS old async revision cannot replace current need
+PASS contract revision stale
+PASS new source absent cannot replace old scoped request
+PASS exact quantity forged in metadata cannot raise
+PASS new current occurrence persists exact goal/revision/quantity provenance
+PASS newer same quantity remains launchable, changed quantity fails before launch
+PASS unbound legacy generated receipt cannot launch as current goal
+PASS new revision changes during atomic replacement => rollback
+PASS failed lineage receipt rolls back withdrawal and replacement
+PASS same exact stamped generic receipt resolves forecast authority, no key inference
+PASS a stale stamped generic receipt does not authorize source-only fallback
+PASS timestamp-only legacy stamped provenance does not establish original need identity
+PASS unbound generated legacy never inferred as forecast authority
+PASS ambiguous exact receipt with altered question cannot hide a second stamp
+PASS nonforecaster ordinary exact source request remains source-only
+PASS missing generated-origin receipt is held, not legacy source-only
+PASS stamp cannot name older revision while embedding newer revision quantity
+PASS stamped generic receipt cannot claim unchanged quantity after unverifiable contract replacement
+{"pass":50,"fail":0}
