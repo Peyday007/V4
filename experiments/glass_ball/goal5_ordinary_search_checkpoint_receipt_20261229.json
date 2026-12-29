@@ -1,0 +1,43 @@
+{
+  "protocol": "goal5_offline_ordinary_search_checkpoint_receipt_v1",
+  "parent": "458cf20dc831509f6af33b6aa75eab9f78ddb84a",
+  "claim": 8196475991,
+  "fixture_only": true,
+  "baseline": {
+    "reproduction": "actual controlled ordinary start invoked 1 index/1 web; missing page reader produced plain ValueError without capture",
+    "three_mechanism_red_subtests": "missing .capture; separate test import corrected"
+  },
+  "repaired": {
+    "mechanisms": [
+      "device",
+      "service",
+      "license"
+    ],
+    "total_index_calls_each": 1,
+    "total_web_calls_each": 1,
+    "resume_additional_search_callbacks_each": 0,
+    "exact_search_and_preview_checkpoint": true,
+    "shared_exception_class": true,
+    "direct_only_original_error_unchanged": true,
+    "cross_scope_receipt_rejected": true
+  },
+  "tests": {
+    "focused": 24,
+    "reconstructed_execution_regression": 114,
+    "compile": true,
+    "diff_check": true
+  },
+  "independent_review": "24/24 focused plus independent shared class identity, checkpoint hash, changed scope refusal, no duplicate search and direct-only original error; no material regression",
+  "patch_sha256": "15ce84cd23c53070d7b652f0378f6f8c99ac906c7bdb7d4d02dee247172b34b6",
+  "code_blobs": {
+    "execution_workbench_round.py": "6634dfe5c735dd2e4f77f2bbd6aa3cb86b7b41ee",
+    "execution_workbench_query_progress.py": "78699bd7fdf87992c914eb82a51b1527d0a0d13b",
+    "test_execution_workbench_search_checkpoint.py": "b9625042dd68369d5c0f4af092ad56c4b327b321"
+  },
+  "limitations": [
+    "Only completed search + missing fresh page reader; errors for direct-only collection or other prerequisites retain existing behavior.",
+    "Untrusted local receipts, no actual provider freshness, review authorization or commercial proof. Reconstructed tests not full repo suite."
+  ],
+  "execution_authorized": false,
+  "real_improvement": "NOT_PROVEN"
+}

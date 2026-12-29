@@ -9,7 +9,7 @@ No readers, inferred evidence, or execution authority.
 from collections import defaultdict
 from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
-from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
+from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
 from execution_workbench_queries import _check,search
 from execution_workbench import _fields
@@ -602,13 +602,6 @@ def capture_query_progress_search(request,waves,prior_rounds,**options):
     supply it to start_query_progress rather than running the search again.
     """
     return _bound_search_checkpoint(*_capture_bound_query_search(request,waves,prior_rounds,**options))
-
-
-class SearchReceiptPending(ValueError):
-    """A completed search whose original receipt can resume page collection."""
-    def __init__(self,capture):
-        super().__init__("explicit fresh source reader required; preserve captured search receipt")
-        self.capture=capture
 
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,

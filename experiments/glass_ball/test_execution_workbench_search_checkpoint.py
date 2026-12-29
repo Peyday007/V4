@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import execution_workbench_query_progress as progress
 from execution_workbench_cli import dispatch
+from execution_workbench_round import start
 from test_execution_workbench import request
 from test_execution_workbench_search_acquisition import REJECTED,OPTS,rounds
 from test_execution_workbench_search_diagnostics import Script,source_for,HIT
@@ -12,6 +13,31 @@ from test_execution_workbench_sources import Reader
 
 
 class SearchCheckpoint(unittest.TestCase):
+    def test_ordinary_round_missing_page_reader_preserves_exact_capture(self):
+        for mechanism in ("Fixture ordinary device","Fixture ordinary service","Fixture ordinary license"):
+            with self.subTest(mechanism=mechanism):
+                req=request(mechanism,"Fixture buyer","Fixture offer")
+                index,web=Script([[HIT]]),Script([[]])
+                reader=RefreshReader(source_for(index))
+                with patch("market_sources.web_search",web):
+                    with self.assertRaises(ValueError) as caught:
+                        start(req,[],[],anchors=[],search_reader=reader,**OPTS)
+                    checkpoint=caught.exception.capture
+                    self.assertEqual(checkpoint["round_preview"]["fresh_source_urls"],[HIT["url"]])
+                    result=start(req,[],[],anchors=[],search_result=checkpoint["search_result"],
+                        source_reader=Reader({HIT["url"]:"Fixture controlled body."}),**OPTS)
+                self.assertEqual((len(index.calls),len(web.calls)),(1,1))
+                self.assertEqual(result["search_result"],checkpoint["search_result"])
+                self.assertFalse(checkpoint["execution_authorized"])
+
+    def test_direct_only_missing_reader_is_not_mislabeled_captured_search(self):
+        from test_execution_workbench_sources import inputs
+        req,directives=inputs()
+        with self.assertRaises(ValueError) as caught:
+            start(req,[],directives,anchors=[],**{**OPTS,"max_queries":0,"max_unique_urls":3})
+        self.assertEqual(str(caught.exception),"explicit source reader required")
+        self.assertFalse(hasattr(caught.exception,"capture"))
+
     def test_bound_capture_can_resume_with_no_second_search(self):
         for name in ("Fixture equipment checkpoint","Fixture data checkpoint","Fixture licensing checkpoint"):
             with self.subTest(name=name):

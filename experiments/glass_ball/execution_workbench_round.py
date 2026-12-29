@@ -20,6 +20,12 @@ from execution_workbench_queries import (_plan_from_work, _query_associations, _
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage}
 
+class SearchReceiptPending(ValueError):
+    """A completed search whose original receipt can resume page collection."""
+    def __init__(self,capture):
+        super().__init__("explicit fresh source reader required; preserve captured search receipt")
+        self.capture=capture
+
 
 def _exact_local_conflict(task, active, now):
     """Recognize only adverse findings attributable to active exact reviews.
@@ -445,6 +451,13 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
         if search_reader is None:raise ValueError("explicit scoped search reader required")
         result=search(p["current"],query_plan,reader=search_reader,capture_origin=search_capture_origin)
         _attach_result(p,result,max_urls_per_association,max_unique_urls)
+    if source_reader is None and p["picked"] and p["search_result"] is not None:
+        preview=_preview_prepared(p,validated)
+        if preview["fresh_source_urls"]:
+            captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
+                query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=preview,
+                source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+            raise SearchReceiptPending(dict(captured,checkpoint_fingerprint=_fingerprint(captured)))
     return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
 
 
