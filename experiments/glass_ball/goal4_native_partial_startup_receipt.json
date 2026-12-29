@@ -1,0 +1,25 @@
+{
+  "id": "G4-52",
+  "parent": "070c6edb9d13238ea6e87df95bca65e37e9b1fb4",
+  "base": "605c288c308517e81041ba03b297116eb00ff6da",
+  "proposed": "84589af248d93b0804cf78b15ae0eb113b740696",
+  "failure_register": [
+    {
+      "cause": "initial synchronous Worker constructor exception retired all existing booting ready-capable workers and returned raw inline, also skipped remaining configured slots",
+      "real_case": "real Node transport with controlled constructor failure; newest actual 52426729851 no worker-failure instrumentation; do not attribute timeout to this defect",
+      "regression": "first/middle failure and one healthy worker, exact construction payload; all-sync failure still inline but tracks boot.spawnFailed, worker and inline counters; explicit zero-thread baseline control",
+      "result": "20/24 red, 24/24 green; before 1/1/2 inline for three partial cases, after zero; before already started worker terminated, after zero termination; all fail recorded two attempts/two inline calls vs prior silently stopped after first, explicit zero unchanged",
+      "status": "proposed native source verified focused controls",
+      "next": "supervisor protected review, native typecheck and integration; further measured reconstruction stage attribution"
+    }
+  ],
+  "output_files": {
+    "goal4_native_partial_startup_after_g4_51.patch": "c70bcd6ea4db6d8a70210b9635ab7f72d62a936831e31de1ce881c0269bb3b40",
+    "goal4_native_partial_startup_replay.cjs": "818b67a0973dedfa978ff707190009513b88f0d7d821b1d0e603a27b5b41f35b",
+    "goal4_native_partial_startup_red.log": "f0a524f07a2ae1f9e29e6dc37abd08d95110cace81e202341c26a339a7a396b4",
+    "goal4_native_partial_startup_green.log": "c6abc924edc47113fa6ef41e13f56d4b99a086a20133be9534779fc350d0ac7c"
+  },
+  "actual_goals_receipt": "goal4_52426729851_actual_stage_receipt.json (unchanged, zero qualification)",
+  "command": "NODE_PATH=<typescript modules> node goal4_native_partial_startup_replay.cjs EXACT_G4_51_POOL.ts ACTUAL_GOALS_TXT red; repeat on proposed green",
+  "scope": "Real Node Worker transport with controlled body and constructor fault. Full native syntax/transpile, forward/reverse patch --check passed, not native integration/full type/DB or independent review. Bounded by configured thread count; asynchronous replacement unchanged, no repeat paid call. No actual new runtime speed or qualification asserted."
+}

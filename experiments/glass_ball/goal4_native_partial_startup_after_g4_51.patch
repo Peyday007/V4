@@ -1,0 +1,66 @@
+--- a/server/services/goals/reasoning/evaluatorPool.ts
++++ b/server/services/goals/reasoning/evaluatorPool.ts
+@@ -146,13 +146,13 @@
+ type KindTiming = { attempts: number; dispatches: number; completed: number; timeouts: number; threadFaults: number; applicationErrors: number; cloneErrors: number; noThread: number; closed: number; queueWaitMs: number; serviceWallMs: number; workerReports: number; workerWorkWallMs: number; inlineCalls: number; inlineWallMs: number };
+ export interface EvaluatorTiming {
+   pool: number;
+-  boot: { spawned: number; ready: number; timedOut: number; failed: number; closed: number; readyWallMs: number; failedWallMs: number };
++  boot: { spawned: number; spawnFailed: number; ready: number; timedOut: number; failed: number; closed: number; readyWallMs: number; failedWallMs: number };
+   kinds: Record<TimingKind, KindTiming>;
+ }
+ let nextTimingPoolId = 1;
+ function newEvaluatorTiming(): EvaluatorTiming {
+   const kind = (): KindTiming => ({ attempts:0, dispatches:0, completed:0, timeouts:0, threadFaults:0, applicationErrors:0, cloneErrors:0, noThread:0, closed:0, queueWaitMs:0, serviceWallMs:0, workerReports:0, workerWorkWallMs:0, inlineCalls:0, inlineWallMs:0 });
+-  return {pool:nextTimingPoolId++,boot:{spawned:0,ready:0,timedOut:0,failed:0,closed:0,readyWallMs:0,failedWallMs:0},kinds:{evaluate:kind(),revision:kind(),sweep:kind(),construct:kind()}};
++  return {pool:nextTimingPoolId++,boot:{spawned:0,spawnFailed:0,ready:0,timedOut:0,failed:0,closed:0,readyWallMs:0,failedWallMs:0},kinds:{evaluate:kind(),revision:kind(),sweep:kind(),construct:kind()}};
+ }
+ function timingSnapshot(t: EvaluatorTiming): EvaluatorTiming {
+   return {pool:t.pool,boot:{...t.boot},kinds:{evaluate:{...t.kinds.evaluate},revision:{...t.kinds.revision},sweep:{...t.kinds.sweep},construct:{...t.kinds.construct}}};
+@@ -185,7 +185,13 @@
+   const dead = new Set<Worker>();
+   const replaced: number[] = [];
+   const spawn = (): Worker => {
+-    const worker = new Worker(new URL('./evaluator-boot.mjs', import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: 384 } });
++    let worker: Worker;
++    try {
++      worker = new Worker(new URL('./evaluator-boot.mjs', import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: 384 } });
++    } catch (error) {
++      timing.boot.spawnFailed++;
++      throw error;
++    }
+     timing.boot.spawned++;
+     const started = performance.now();
+     const timer = setTimeout(() => {
+@@ -274,14 +280,24 @@
+       if (workers.length === 0) for (const wake of waiting.splice(0)) wake();
+     }
+   };
+-  try {
+-    for (let i = 0; i < threads; i++) spawn();
+-  } catch {
+-    closed = true; // Termination on failed startup must not respawn the pool.
+-    for (const b of booting.values()) clearTimeout(b.timer);
+-    booting.clear();
+-    for (const w of workers) void w.terminate();
+-    return inline;
++  // A synchronous constructor failure consumes that configured startup slot,
++  // not the other slots. A worker already starting may still become ready.
++  // Do not terminate viable workers or shift their work onto the main loop.
++  for (let i = 0; i < threads; i++) {
++    try { spawn(); } catch { /* bounded by configured threads */ }
++  }
++  if (workers.length === 0) {
++    closed = true;
++    // Preserve the old all-synchronous-startup-failed inline policy; expose
++    // the failed launches and work so fallback is not invisible to the trace.
++    return {
++      ...inline,
++      timings: () => timingSnapshot(timing),
++      evaluate: (input) => runInline('evaluate', () => inline.evaluate(input)),
++      revision: (job) => runInline('revision', () => inline.revision!(job)),
++      sweep: (job) => runInline('sweep', () => inline.sweep(job)),
++      construct: (job, plan) => runInline('construct', () => inline.construct!(job, plan)),
++    };
+   }
+   const take = async (): Promise<Worker | null> => {
+     while (idle.length === 0) {
