@@ -1,0 +1,186 @@
+{
+  "goal": "G4-53",
+  "native_source_revision": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "base_source_blob": "ed6d7d8a5f6069f3fdbdee89968ac84576d93c53",
+  "proposed_source_blob": "d0ceaa6bf45a61961eca034eb1f9ad9225dd1cd9",
+  "fixture_source_blobs": {
+    "tests/fixtures/goal10k.ts": "00f844bb2191cd5635ea1110a629a5dffbfc3111",
+    "tests/fixtures/goalManyOpenings.ts": "a4541da3d1afebfce3cbbefba3501e1b158b1040",
+    "server/services/goals/reasoning/directions.ts": "5a3d53511a98a5fe9c33767f0c412c9efe3f5b9d",
+    "server/services/goals/reasoning/rank.ts": "f223046944fcb93d91f0ccaef9c9ae881cbf7b74",
+    "server/services/cash/properties.ts": "05da5acff639b9e1181a9548cf209772f75b98f0",
+    "server/services/goals/fulfilment.ts": "4303e93bbb7f1437b04dad6140a87e45142a8aa4",
+    "server/domain/construction.ts": "3302805ca525cbbe29904d82f14ea04c8cd1c1fb",
+    "server/domain/scenario.ts": "e3055f10881d8de40d0440707ddd9616625eb22d"
+  },
+  "latest_actual_stage_receipt": {
+    "run": 52426729851,
+    "job": 162175996530,
+    "artifact": 18106698125,
+    "goals_txt_sha256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "completed": 11,
+    "qualified": 0,
+    "reconstruction_total_s": 587.554,
+    "four_slowest_s": 429.587
+  },
+  "replay": {
+    "actual_case": "Repository's reduced historical production 10K goal 42692716368, 8 opening ranges; no native operators in that reduced replay. Other three cases are explicitly controlled; no actual latest private arrays available.",
+    "fixed_clock": true,
+    "max_variations_supplied": 12000,
+    "red_exit": 1,
+    "green_exit": 0,
+    "red": [
+      {
+        "name": "actual-reduced-10k-42692716368",
+        "openings": 8,
+        "variations": 12144,
+        "conditionReads": 12125,
+        "stop": "VARIATIONS",
+        "baseSorts": 25790,
+        "proposedSorts": 25790,
+        "baseRowsSorted": 53704,
+        "proposedRowsSorted": 53704,
+        "baseMs": 223.6,
+        "proposedMs": 145.6,
+        "resultSha256": "b813203fc44bf2bda6b97419c5d3a8f3624f9634a58cc5169c28ec6f2bd48e08"
+      },
+      {
+        "name": "controlled-revised-inputs",
+        "openings": 8,
+        "variations": 12040,
+        "conditionReads": 11937,
+        "stop": "VARIATIONS",
+        "baseSorts": 25225,
+        "proposedSorts": 25225,
+        "baseRowsSorted": 29885,
+        "proposedRowsSorted": 29885,
+        "baseMs": 100.2,
+        "proposedMs": 105.9,
+        "resultSha256": "e2e4e512bfae02a22cb92f689ffd09dc4258a980fc1b585584533183a4e50e5e"
+      },
+      {
+        "name": "generated-140-openings",
+        "openings": 140,
+        "variations": 13558,
+        "conditionReads": 13550,
+        "stop": "VARIATIONS",
+        "baseSorts": 26032,
+        "proposedSorts": 26032,
+        "baseRowsSorted": 1225088,
+        "proposedRowsSorted": 1225088,
+        "baseMs": 450.9,
+        "proposedMs": 471,
+        "resultSha256": "de133fe829a90eb9d88ba8ab2b8f3d97f8ade5a33ec94f911f57415766a94294"
+      },
+      {
+        "name": "controlled-operator-changes",
+        "openings": 8,
+        "variations": 12040,
+        "conditionReads": 11840,
+        "stop": "VARIATIONS",
+        "baseSorts": 25678,
+        "proposedSorts": 25678,
+        "baseRowsSorted": 199186,
+        "proposedRowsSorted": 199186,
+        "baseMs": 134.8,
+        "proposedMs": 144.6,
+        "resultSha256": "9ba644bc720641eac41afdc3a6bcfd2ea30862d5eca260d9585efcb02dcc407a"
+      },
+      {
+        "publicMutationAndCeilingControls": 3,
+        "pairedFullOutputs": 4,
+        "sortReductionFailedCases": 4,
+        "totalSortsAvoided": 0
+      }
+    ],
+    "green": [
+      {
+        "name": "actual-reduced-10k-42692716368",
+        "openings": 8,
+        "variations": 12144,
+        "conditionReads": 12125,
+        "stop": "VARIATIONS",
+        "baseSorts": 25790,
+        "proposedSorts": 846,
+        "baseRowsSorted": 53704,
+        "proposedRowsSorted": 2710,
+        "baseMs": 266.9,
+        "proposedMs": 190.5,
+        "resultSha256": "b813203fc44bf2bda6b97419c5d3a8f3624f9634a58cc5169c28ec6f2bd48e08"
+      },
+      {
+        "name": "controlled-revised-inputs",
+        "openings": 8,
+        "variations": 12040,
+        "conditionReads": 11937,
+        "stop": "VARIATIONS",
+        "baseSorts": 25225,
+        "proposedSorts": 702,
+        "baseRowsSorted": 29885,
+        "proposedRowsSorted": 2842,
+        "baseMs": 148.9,
+        "proposedMs": 154.3,
+        "resultSha256": "e2e4e512bfae02a22cb92f689ffd09dc4258a980fc1b585584533183a4e50e5e"
+      },
+      {
+        "name": "generated-140-openings",
+        "openings": 140,
+        "variations": 13558,
+        "conditionReads": 13550,
+        "stop": "VARIATIONS",
+        "baseSorts": 26032,
+        "proposedSorts": 229,
+        "baseRowsSorted": 1225088,
+        "proposedRowsSorted": 8688,
+        "baseMs": 607.2,
+        "proposedMs": 359.2,
+        "resultSha256": "de133fe829a90eb9d88ba8ab2b8f3d97f8ade5a33ec94f911f57415766a94294"
+      },
+      {
+        "name": "controlled-operator-changes",
+        "openings": 8,
+        "variations": 12040,
+        "conditionReads": 11840,
+        "stop": "VARIATIONS",
+        "baseSorts": 25678,
+        "proposedSorts": 1055,
+        "baseRowsSorted": 199186,
+        "proposedRowsSorted": 4949,
+        "baseMs": 170.9,
+        "proposedMs": 143.8,
+        "resultSha256": "9ba644bc720641eac41afdc3a6bcfd2ea30862d5eca260d9585efcb02dcc407a"
+      },
+      {
+        "publicMutationAndCeilingControls": 3,
+        "pairedFullOutputs": 4,
+        "sortReductionFailedCases": 0,
+        "totalSortsAvoided": 99893
+      }
+    ],
+    "all_four_full_results_deep_equal": true,
+    "native_public_mutation_and_ceiling_parity": 3,
+    "scope": "Existing sort reused only for sweep-owned immutable compiled array identities; public fastReading uncached, adjustments and economics unchanged."
+  },
+  "totals": {
+    "baseline_sorts": 102725,
+    "proposed_sorts": 2832,
+    "baseline_rows_sorted": 1507863,
+    "proposed_rows_sorted": 19189
+  },
+  "unresolved": [
+    "Existing native mandatory condition tail can exceed supplied maxVariations, visible in both sides; unchanged, needs existing repeatability/cap owner reconciliation.",
+    "Controlled timing with instrumented comparator and fixed logical clock not production elapsed time or observed GPU savings.",
+    "Native full integration/type check, independent review and authorized qualifying live proof remain pending."
+  ],
+  "verification": {
+    "node": "24.24.0",
+    "git_apply_forward_reverse": "pass",
+    "typescript_syntax_transpile": "0 diagnostics"
+  },
+  "sha256": {
+    "goal4_native_sweep_order_handoff.patch": "5c75b6c4effc616f3b4bc6c4951f29e69638386120b515f37ceb4f83ec5e038b",
+    "goal4_native_sweep_order_replay.mjs": "6b8bd20d0ffff85b77aefe48678efc43194b2856c531e04c4ff616b79ebde5fa",
+    "red.log": "fda725732734d3db86ba1412e0062c1a555ed1e7b660790e61a176163b4adeae",
+    "green.log": "887574c71d081956ba3911e98db0576463989ee662f00317711c70182d6e0dcc"
+  }
+}

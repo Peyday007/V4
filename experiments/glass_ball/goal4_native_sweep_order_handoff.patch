@@ -1,0 +1,118 @@
+diff --git a/server/services/goals/reasoning/variables.ts b/server/services/goals/reasoning/variables.ts
+index ed6d7d8..d0ceaa6 100644
+--- a/server/services/goals/reasoning/variables.ts
++++ b/server/services/goals/reasoning/variables.ts
+@@ -462,6 +462,11 @@ export interface Adjust {
+   only?: string;
+ }
+ 
++// The allocation order is a function of the compiled rows, not of the challenge or condition being read.
++function readingOrder(rows: Compiled[]): number[] {
++  return rows.map((r, i) => i).sort((a, b) => rows[b]!.vpi - rows[a]!.vpi || (rows[a]!.id < rows[b]!.id ? -1 : 1));
++}
++
+ /**
+  * The closed-form reading of one compiled plan: expected settled cash, its
+  * spread, the share of worlds that reach the remaining amount, and what binds.
+@@ -471,6 +476,11 @@ export interface Adjust {
+  * the weakest openings per dollar tied up.
+  */
+ export function fastReading(rows: Compiled[], L: Limits, committed: number, adj: Adjust = {}): FastReading {
++  // External callers can mutate their rows between reads; never retain their order.
++  return fastReadingWithOrder(rows, L, committed, adj, readingOrder);
++}
++
++function fastReadingWithOrder(rows: Compiled[], L: Limits, committed: number, adj: Adjust, orderFor: (rows: Compiled[]) => readonly number[]): FastReading {
+   if (committed > L.ceiling + 1e-9) return { feasible: false, mean: 0, p10: 0, p50: 0, p90: 0, reach: 0, committed, binding: 'CAPITAL' };
+   const days = L.daysLeft * (adj.days ?? 1);
+   const k = (id: string, f: number | undefined) => (f === undefined || (adj.only && adj.only !== id && !id.startsWith(`${adj.only}~`)) ? 1 : f);
+@@ -485,7 +495,7 @@ export function fastReading(rows: Compiled[], L: Limits, committed: number, adj:
+   let capitalBound = false;
+   let timeBound = false;
+   // Highest value per contact first; agreed and one-off money does not compete for contacts.
+-  const order = rows.map((r, i) => i).sort((a, b) => rows[b]!.vpi - rows[a]!.vpi || (rows[a]!.id < rows[b]!.id ? -1 : 1));
++  const order = orderFor(rows);
+   // One market, however many ways it is reached: what an opening sells comes out of what its clones can (Q-6).
+   const marketLeft = new Map<string, number>();
+   let ceilingSpend = 0;
+@@ -868,6 +878,20 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+     timeCut = true;
+     return true;
+   };
++  // A sweep owns its compiled row arrays. Transforms create a new array and never mutate an old one;
++  // condition, challenge and speed reads on that exact array keep its allocation order.
++  // Weak keys let transient combinations be collected; no reuse across sweeps or external callers.
++  const orderCache = new WeakMap<Compiled[], readonly number[]>();
++  const orderFor = (rows: Compiled[]): readonly number[] => {
++    let order = orderCache.get(rows);
++    if (!order) {
++      order = readingOrder(rows);
++      orderCache.set(rows, order);
++    }
++    return order;
++  };
++  const readCompiled = (rows: Compiled[], L: Limits, committed: number, adj: Adjust = {}) =>
++    fastReadingWithOrder(rows, L, committed, adj, orderFor);
+   const challengeAdj: Adjust = { respond: 0.5, close: 0.5 };
+   const labelOf = (levels: number[]) => variables.map((v, i) => (levels[i] ? v.levels[levels[i]!]!.label : '')).filter(Boolean).join(' + ') || 'as held';
+   const assumptionsOf = (levels: number[]) => variables.flatMap((v, i) => (levels[i] && v.levels[levels[i]!]!.assumed ? [v.levels[levels[i]!]!.label] : []));
+@@ -879,8 +903,8 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+   const evalLevels = (levels: number[], approach: string): (Strategy & { sigHash: number }) | null => {
+     const f = finish(levels);
+     if (!f) return null;
+-    const reading = fastReading(f.rows, f.L, f.committed);
+-    const challenged = fastReading(f.rows, f.L, f.committed, challengeAdj);
++    const reading = readCompiled(f.rows, f.L, f.committed);
++    const challenged = readCompiled(f.rows, f.L, f.committed, challengeAdj);
+     const n = assumedCount(levels);
+     return { approach, levels: [...levels], conditions: {}, reading, challenged, score: fastScore(reading, challenged, n, ctx.remaining), supported: n === 0 && sellsFromExecutable(f.rows), assumptions: [], label: '', sigHash: hash(f.sig) };
+   };
+@@ -892,7 +916,7 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+   let poolFloor = -Infinity;
+   const speedOf = (s: Strategy): number => {
+     const f = finish(s.levels);
+-    return f ? fastReading(f.rows, f.L, f.committed, { days: 0.5 }).mean / ctx.remaining : 0;
++    return f ? readCompiled(f.rows, f.L, f.committed, { days: 0.5 }).mean / ctx.remaining : 0;
+   };
+   const objective: Record<(typeof APPROACHES)[number], (s: Strategy) => number> = {
+     FORWARD: (s) => (s.supported && s.reading.committed <= beforeProof + 1e-9 ? s.score : -1),
+@@ -952,7 +976,7 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+     const f = finish(zero);
+     if (!f) return null;
+     const rows = f.rows.filter((r) => r.kind === 'AGREED' || heldIds.has(r.id.split('~')[0]!));
+-    return rows.length > 0 ? fastReading(rows, f.L, f.committed) : null;
++    return rows.length > 0 ? readCompiled(rows, f.L, f.committed) : null;
+   })();
+   // §99's plan in the variable space: each of its changes matched to the level that makes it.
+   const greedyLevels = variables.map((v) => {
+@@ -1139,8 +1163,8 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+       }
+       conditionReads++;
+       variations++;
+-      const reading = fastReading(f.rows, f.L, f.committed, adj);
+-      const challenged = fastReading(f.rows, f.L, f.committed, { ...adj, respond: (adj.respond ?? 1) * 0.5, close: (adj.close ?? 1) * 0.5 });
++      const reading = readCompiled(f.rows, f.L, f.committed, adj);
++      const challenged = readCompiled(f.rows, f.L, f.committed, { ...adj, respond: (adj.respond ?? 1) * 0.5, close: (adj.close ?? 1) * 0.5 });
+       const st: Strategy = { ...s, approach: 'CONDITIONS', conditions: moved, reading, challenged, score: fastScore(reading, challenged, assumedCount(s.levels) + Object.keys(moved).length, ctx.remaining), supported: false, assumptions: [], label: '' };
+       if (s.supported && mathBetter(st, bestMathematical)) bestMathematical = st;
+       await breathe();
+@@ -1198,7 +1222,7 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+       const at = (m: number) => {
+         conditionReads++;
+         variations++;
+-        return fastReading(af.rows, af.L, af.committed, adjFor(c, inverse(c) ? 1 / m : m)).reach;
++        return readCompiled(af.rows, af.L, af.committed, adjFor(c, inverse(c) ? 1 / m : m)).reach;
+       };
+       let needed: number | null = null;
+       if (at(1) >= ctx.required) needed = 1;
+@@ -1222,8 +1246,8 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+       const x = o[c.field as keyof ModelledOpportunity] as ModelInput;
+       const m = mid(x) ?? 0;
+       if (m <= 0) continue;
+-      const lowR = fastReading(af.rows, af.L, af.committed, { ...adjFor(c, lo(x) / m) });
+-      const highR = fastReading(af.rows, af.L, af.committed, { ...adjFor(c, hi(x) / m) });
++      const lowR = readCompiled(af.rows, af.L, af.committed, { ...adjFor(c, lo(x) / m) });
++      const highR = readCompiled(af.rows, af.L, af.committed, { ...adjFor(c, hi(x) / m) });
+       conditionReads += 2;
+       variations += 2;
+       sensitive.push({ condition: c.key, swing: Math.abs(highR.mean - lowR.mean) });
