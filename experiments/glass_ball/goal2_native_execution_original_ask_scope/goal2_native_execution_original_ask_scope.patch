@@ -1,0 +1,160 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,3 +1,4 @@
++import type { CashOpportunity, CashNeed } from '../../domain/types.ts';
+ import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget } from '../quant/knowledge.ts';
+@@ -201,13 +202,45 @@
+  * requestKey/candidate, or the pathway asked event. A discovery round for a
+  * different opening or field is not portable execution evidence.
+  */
++// Scope is the actual opening and requested quantity at creation, not a
++// claim's own assertion of MATCH. Include only observed fields; null remains
++// unknown. Normal activity/status changes do not invalidate a commercial ask.
++const EXECUTION_ASK_SCOPE_FIELDS = ['id', 'projectId', 'title', 'mechanism', 'industry', 'industryNodeId',
++  'source', 'sourceClaimId', 'fragmentId', 'opportunitySignal', 'payer', 'reachableChannel', 'buyingSignal',
++  'signalObservedAt', 'offerScope', 'acceptanceCondition', 'priceCents', 'currency', 'paymentTerms',
++  'fulfillmentOwner', 'deliveryMethod', 'requiredInputs', 'deadline', 'peakFundingCents', 'humanHours',
++  'expiresAt', 'dependsOnId', 'duplicateOfId', 'requiredCapabilities', 'executionAsset', 'assetRevision'] as const;
++const EXECUTION_ASK_SCOPE_MARKER = '\nExecution ask scope v1: ';
++const EXECUTION_ASK_SCOPE_END = '\nEnd execution ask scope v1.';
++type ExecutionAskNeed = Pick<CashNeed, 'id' | 'nextStep'>;
++function executionAskScopeSuffix(opening: CashOpportunity, field: string, need: ExecutionAskNeed | null): string {
++  return EXECUTION_ASK_SCOPE_MARKER + JSON.stringify({
++    opening: Object.fromEntries(EXECUTION_ASK_SCOPE_FIELDS.map((key) => [key, opening[key] ?? null])),
++    field, need: need ? { id: need.id, nextStep: need.nextStep } : null,
++  }) + EXECUTION_ASK_SCOPE_END;
++}
++export function scopeExecutionAsk(question: string, opening: CashOpportunity, field: string | null,
++  need: ExecutionAskNeed | null): string {
++  return field && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field)
++    ? question + executionAskScopeSuffix(opening, field, need) : question;
++}
++export function executionAskScopeMatches(statement: string, opening: CashOpportunity, field: string,
++  need: ExecutionAskNeed | null): boolean {
++  // The captured candidate statement is immutable. Legacy candidates were
++  // never asked with this binding; do not retrofit or bless them.
++  return typeof statement === 'string' && statement.split(EXECUTION_ASK_SCOPE_MARKER).length === 2 &&
++    statement.split(EXECUTION_ASK_SCOPE_END).length === 2 &&
++    statement.includes(executionAskScopeSuffix(opening, field, need));
++}
++
+ type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null };
+ type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; eventIds: string[] };
+ export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[]): Promise<(ExecutionAskWitness | null)[]> {
+   const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) &&
+     (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(r.field));
+   if (!valid.some(Boolean)) return refs.map(() => null);
+-  const { listNeeds } = await import('../../repos/cashPortfolio.ts');
++  const { listNeeds, getOpportunity } = await import('../../repos/cashPortfolio.ts');
++  const { getCandidates } = await import('../../repos/russellCandidates.ts');
+   const { cashEventsOfKindInProject } = await import('../../repos/cashMode.ts');
+   const { missionsForCandidates } = await import('../../repos/russellMissions.ts');
+   const { questionKey } = await import('../cash/conditions.ts');
+@@ -250,7 +283,14 @@
+     return [...(pathway.get(key) ?? new Map<string, string[]>())].filter(([id]) => onlyThisQuestion(id))
+       .map(([candidateId, eventIds]) => ({ candidateId, eventIds: [...new Set(eventIds)].sort() }));
+   });
+-  const missions = await missionsForCandidates([...new Set(candidates.flatMap((rows) => rows.map((one) => one.candidateId)))]);
++  const candidateIds = [...new Set(candidates.flatMap((rows) => rows.map((one) => one.candidateId)))];
++  if (!candidateIds.length) return refs.map(() => null);
++  const openingIds = [...new Set(refs.filter((_, i) => candidates[i]!.length).map((r) => r.opportunityId))];
++  const [missions, captured, openings] = await Promise.all([
++    missionsForCandidates(candidateIds), getCandidates(candidateIds),
++    Promise.all(openingIds.map(async (id) => [id, await getOpportunity(id)] as const)),
++  ]);
++  const byOpening = new Map(openings);
+   return refs.map((r, at) => {
+     const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): ExecutionAskWitness[] => {
+       // Same latest-attempt rule as roundMissions, but keep the exact
+@@ -266,7 +306,16 @@
+     });
+     // An orchestration must lead to one actual question/round, not a
+     // favourable choice between ambiguous pathway bindings.
+-    return matches.length === 1 ? matches[0]! : null;
++    if (matches.length !== 1) return null;
++    const match = matches[0]!;
++    const opening = byOpening.get(r.opportunityId);
++    const original = captured.get(match.candidateId);
++    const need = r.needId === null ? null : byNeed.get(r.needId);
++    if (!opening || opening.id !== r.opportunityId || opening.projectId !== projectId ||
++          !original || original.id !== match.candidateId || original.projectId !== projectId ||
++          (r.needId !== null && !need) ||
++          !executionAskScopeMatches(original.statement, opening, r.field, need ?? null)) return null;
++    return match;
+   });
+ }
+ 
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -91,6 +91,7 @@
+ import { cashEngineCard, NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { CAPTURE_INPUTS, cashTier } from './tier.ts';
+ import { questionKey } from './conditions.ts';
++import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk } from '../planning/revisionModel.ts';
+ import { closeNeed, raiseNeed } from './needs.ts';
+ import { readOperatePermission } from '../sources/acquisition.ts';
+ import { positionNeedKey, seekCompliantPositions, type PositionPass } from './regulatedPositions.ts';
+@@ -1356,6 +1357,12 @@
+   ).trim();
+ }
+ 
++/** Capture the exact commercial opening and original need when this question is first asked. */
++function scopedDependentQuestion(opportunity: CashOpportunity, need: CashNeed, ask = need.nextStep): string {
++  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey) ?? null;
++  return scopeExecutionAsk(dependentQuestion(opportunity, { nextStep: ask }), opportunity, field, need);
++}
++
+ /** The request-key prefix `requestMarketHistory` raises its needs under. */
+ export const MARKET_HISTORY_KEY = 'market-history:';
+ 
+@@ -1442,7 +1449,7 @@
+       projectId,
+       visibility: 'SHARED',
+       title: need.blockedAction,
+-      statement: dependentQuestion(opportunity, need),
++      statement: scopedDependentQuestion(opportunity, need),
+     });
+     const pointed = previous
+       ? await replaceNeedCandidate(need.id, previous, candidate.id)
+@@ -1567,7 +1574,7 @@
+     projectId: need.projectId,
+     visibility: 'SHARED',
+     title: need.blockedAction.slice(0, 200),
+-    statement: opportunity ? dependentQuestion(opportunity, { nextStep: ask }) : ask,
++    statement: opportunity ? scopedDependentQuestion(opportunity, need, ask) : ask,
+   });
+   const pointed = need.candidateId
+     ? await replaceNeedCandidate(need.id, need.candidateId, candidate.id)
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -41,7 +41,8 @@
+ import { newId } from '../../repos/util.ts';
+ import { getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, supersedeLink, workstreamEventsOfKind } from '../../repos/register.ts';
+ import { goalRoutePrefix, isRouteOpening, ROUTE_RANK_FIELD, routeRankOf } from '../../domain/routeOrigin.ts';
+-import { liveOpeningsWithRecordPrefix, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
++import { getOpportunity, liveOpeningsWithRecordPrefix, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
++import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk } from '../planning/revisionModel.ts';
+ import { cardFact } from '../../repos/cashCardFacts.ts';
+ import { readCapabilities } from '../cash/capabilities.ts';
+ import { recordPathwayAsk } from '../cash/answers.ts';
+@@ -7157,12 +7158,17 @@
+       opened.push(key);
+       continue;
+     }
+-    const question =
++    let question =
+       `Brain constructed a transaction from evidence it already holds: ${move.construct}. ${move.ask} ` +
+       (move.mustHit ? `For it to matter to the goal: ${move.mustHit}. ` : '') +
+       `${exclusionSentence(exclusions)} ` +
+       OPENING_SENTENCE +
+       'Where no source shows buyers pay for this, say so plainly — that refutes the construction and is a useful answer.';
++    if (typeof move.field === 'string' && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(move.field)) {
++      const opening = await getOpportunity(pathway.opportunityId);
++      if (!opening || opening.projectId !== t.projectId) continue;
++      question = scopeExecutionAsk(question, opening, move.field, null);
++    }
+     const round = await openConstructedRound({
+       goal,
+       projectId: t.projectId,

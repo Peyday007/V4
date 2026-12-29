@@ -1,0 +1,24 @@
+PASS deliveryCapacity dependent producer binds original need and the actual opening
+PASS deliveryCapacity acquisition route retains original need even when asks are reframed
+PASS deliveryCapacity actual constructed-round framing retains scope and accepts no legacy question
+PASS paymentFees dependent producer binds original need and the actual opening
+PASS paymentFees acquisition route retains original need even when asks are reframed
+PASS paymentFees actual constructed-round framing retains scope and accepts no legacy question
+PASS executionFixedCosts dependent producer binds original need and the actual opening
+PASS executionFixedCosts acquisition route retains original need even when asks are reframed
+PASS executionFixedCosts actual constructed-round framing retains scope and accepts no legacy question
+PASS executionSuccess dependent producer binds original need and the actual opening
+PASS executionSuccess acquisition route retains original need even when asks are reframed
+PASS executionSuccess actual constructed-round framing retains scope and accepts no legacy question
+PASS executionDelivery dependent producer binds original need and the actual opening
+PASS executionDelivery acquisition route retains original need even when asks are reframed
+PASS executionDelivery actual constructed-round framing retains scope and accepts no legacy question
+PASS executionPayment dependent producer binds original need and the actual opening
+PASS executionPayment acquisition route retains original need even when asks are reframed
+PASS executionPayment actual constructed-round framing retains scope and accepts no legacy question
+PASS executionRefund dependent producer binds original need and the actual opening
+PASS executionRefund acquisition route retains original need even when asks are reframed
+PASS executionRefund actual constructed-round framing retains scope and accepts no legacy question
+PASS normal question behavior unchanged
+PASS the two real need launch callers and the pathway launch use scoped producer
+{"checks":23}
