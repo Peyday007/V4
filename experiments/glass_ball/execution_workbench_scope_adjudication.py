@@ -13,13 +13,18 @@ from execution_workbench import _fields
 from execution_workbench_decisions import (_challenge,criterion_task,SCOPE_MATCH,
     _parent_candidate_id,_parent_candidate_reviews,_parent_candidate_state)
 from execution_workbench_numeric import _measure_definitions,_competing_parent_candidates,_source_bodies
-from execution_workbench_retention import _validate_history
+from execution_workbench_retention import _validate_history,_project_history
 
 MAX_SCOPE_RECORDS=16384
 
 def prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments,*,parent_candidate_reviews=None,numeric_measures=None):
-    validated=_validate_history(waves)
-    decision=_challenge(request,validated,task_id,criteria,mappings)
+    return _prepare_scope_adjudication(request,_validate_history(waves),task_id,criteria,mappings,assessments,
+        parent_candidate_reviews=parent_candidate_reviews,numeric_measures=numeric_measures)
+
+
+def _prepare_scope_adjudication(request,validated,task_id,criteria,mappings,assessments,*,retained=None,
+                                parent_candidate_reviews=None,numeric_measures=None):
+    decision=_challenge(request,validated,task_id,criteria,mappings,retained=retained)
     if not isinstance(assessments,list) or len(assessments)>MAX_SCOPE_RECORDS:
         raise ValueError("bounded explicit per-review scope assessments required")
     by_assessment=defaultdict(list)
@@ -219,11 +224,24 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
     Read/search budgets are explicit. Call start_scope_research_round with
     the exact preparation fingerprint to dispatch through the existing round.
     """
+    return _prepare_scope_research_round(request,_validate_history(waves),task_id,criteria,mappings,assessments,
+        directives=directives,anchors=anchors,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,max_fresh_reads=max_fresh_reads,max_batches=max_batches,cell_ids=cell_ids,
+        parent_candidate_reviews=parent_candidate_reviews,numeric_measures=numeric_measures)
+
+
+def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,*,
+                                  directives,anchors,max_queries,max_urls_per_association,
+                                  max_unique_urls,max_fresh_reads=None,max_batches=4,
+                                  cell_ids=None,parent_candidate_reviews=None,numeric_measures=None):
+    # This snapshot is validated from original caller receipts once in each
+    # public invocation. Reuse only exact internal projections, never an
+    # external validation token or a projection for a changed request.
     from execution_workbench import build
-    from execution_workbench_retention import merge_context
-    from execution_workbench_decisions import prepare_pending_decision_recovery
-    from execution_workbench_round import preview
-    worksheet=prepare_scope_adjudication(request,waves,task_id,criteria,mappings,assessments,
+    from execution_workbench_decisions import _pending_recovery_from_challenge
+    from execution_workbench_round import _prepare,_preview_prepared
+    merged=_project_history(request,validated) if validated[0] else None
+    worksheet=_prepare_scope_adjudication(request,validated,task_id,criteria,mappings,assessments,retained=merged,
                                parent_candidate_reviews=parent_candidate_reviews,numeric_measures=numeric_measures)
     by_id={a["cell_id"]:a for a in worksheet["next_actions"]}
     if cell_ids is None:
@@ -241,7 +259,7 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
         raise ValueError("explicit bounded research budgets required")
     retrieval=[by_id[c] for c in selected if by_id[c]["work_type"]=="EXACT_MATCHED_CONTEXT_RESEARCH"]
     recovery_ids=[c for c in selected if by_id[c]["work_type"]=="RETAINED_SOURCE_RECOVERY"]
-    recovery=prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,
+    recovery=_pending_recovery_from_challenge(request,validated,merged,worksheet["decision_challenge"],
                      cell_ids=recovery_ids,max_batches=max_batches) if recovery_ids else None
     specs=list(request.get("supplemental",[]));by_key={s["key"]:s for s in specs}
     linked=[];held=[]
@@ -258,7 +276,7 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
             specs.append(spec);by_key[key]=spec
         linked.append(row)
     expanded={**request,"supplemental":specs}
-    retained=merge_context(expanded,waves) if waves else None
+    retained=(merged if expanded==request else _project_history(expanded,validated)) if validated[0] else None
     current=retained["next_request"] if retained else expanded
     work=retained["workbench"] if retained else build(current)
     keyed={t["key"]:t for t in work["tasks"] if t.get("key")}
@@ -302,7 +320,7 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
                  lead_policy="BOUNDED_PRIORITY_COVERAGE",query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
                  max_fresh_reads=max_fresh_reads)
     if rechecks:options["recheck_associations"]=rechecks
-    planned=preview(current,waves,directives,**options) if allowed else None
+    planned=_preview_prepared(_prepare(current,validated,directives,**options),validated) if allowed else None
     out=dict(protocol="goal5_exact_scope_research_round_v1",scope_worksheet=worksheet,
              selected_cell_ids=selected,request=current,criterion_links=links,
              held_retrieval_cells=held,other_associations_retained=deferrals,
@@ -313,12 +331,13 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
 
 def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
                                expected_fingerprint,search_reader=None,source_reader=None,**options):
-    from execution_workbench_round import start
-    p=prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessments,**options)
+    from execution_workbench_round import _start
+    validated=_validate_history(waves)
+    p=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,**options)
     if p["scope_research_fingerprint"]!=expected_fingerprint:
         raise ValueError("scope research preparation changed; review exact current work first")
     if p["round_preview"] is None:
         return dict(preparation=p,round=None,next_action=("REVIEW_EXACT_RETAINED_SOURCE_RECOVERY" if p["retained_source_recovery"] else "REVIEW_OR_SUPPLY_SCOPE"),execution_authorized=False)
-    r=start(p["request"],waves,p["directives"],**p["round_options"],
+    r=_start(p["request"],validated,p["directives"],**p["round_options"],
             search_reader=search_reader,source_reader=source_reader)
     return dict(preparation=p,round=r,execution_authorized=False)

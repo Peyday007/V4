@@ -1,0 +1,76 @@
+{
+  "parent": "ec7172df91f4d57c052a7bf902bc62e13138b7ec",
+  "claim": 8198246149,
+  "checkpoint_parent": "61811aee9c46a02380ff3a9511228cbd52a73554",
+  "timestamp_utc": "2026-12-29T20:07:38Z",
+  "scope": "isolated TOOL scope round invocation-local retained history reuse",
+  "mechanism": "Validate exact original wave receipts once per public prepare/start; reuse same original projection and challenge for pending recovery; reproject separately if request changed; reuse snapshot only for private round preview/start. Start still constructs separate actual round preparation, not externally supplied token.",
+  "exact_parent_red": {
+    "methods": 7,
+    "failures": 17,
+    "errors": 1
+  },
+  "verification": {
+    "new_methods": 7,
+    "focused": 19,
+    "reconstructed": 295,
+    "independent_scope_tests_before_two_followup_tests": 17,
+    "independent_exact_parent_parity": 16,
+    "root_exact_parent_parity": 30,
+    "query_and_direct_controlled_readers": true,
+    "compile": true,
+    "diff_check": true
+  },
+  "measurement": {
+    "fixture_mechanisms": 4,
+    "counts_each": {
+      "review": [
+        4,
+        2
+      ],
+      "pending_recovery": [
+        9,
+        3
+      ],
+      "retrieval_preview": [
+        6,
+        2
+      ],
+      "direct_start": [
+        8,
+        2
+      ],
+      "no_waves": [
+        0,
+        0
+      ]
+    },
+    "paired_alternating_repeats_per_mechanism": 7,
+    "median_cpu_elapsed_ms": {
+      "review": [
+        3.712975,
+        2.303489
+      ],
+      "recovery": [
+        7.246434,
+        3.417374
+      ],
+      "retrieval": [
+        6.075689,
+        4.352415
+      ]
+    },
+    "no_extra_transport_calls": true
+  },
+  "compatibility_change": "Valid empty packed archive now normalizes to no-wave list instead of prior redundant explicit merge rejection. Invalid or changed archive still rejected.",
+  "patch_sha256": "e734ebd205c3169f1041923359fc7d6559f39ff9e713b5d02b547cc8a5dafd19",
+  "modified_blobs": {
+    "execution_workbench_scope_adjudication.py": "b48564713badcdf21325f1ab0a278282c95856a7",
+    "test_execution_workbench_scope_replay_cost.py": "e105ebf11d6f10d1aae4287eefb620350fd58a49"
+  },
+  "limitations": [
+    "Offline controlled fixture repeated deterministic validation and elapsed CPU-path measurement, not real research time or commercial superiority",
+    "No new opportunity, actual evidence, full repo suite or external action/spend",
+    "Existing round fingerprint/authorization and independent adjudication unchanged"
+  ]
+}
