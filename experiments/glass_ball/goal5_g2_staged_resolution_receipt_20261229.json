@@ -1,0 +1,49 @@
+{
+  "protocol": "goal5_offline_current_g2_staged_resolution_v1",
+  "parent": "e2862924baa0ad4f46efc8e72d39e9b8909f3727",
+  "prior_checkpoint": "1681d3502dfca6ac6c35d795200345f454500a32",
+  "issue_claim": 8200390420,
+  "owner_commit": "c36a680f864322910fa619e958b3feab2963e900",
+  "owner_plan_integration_blob": "5c8f23dc6d788275db7b04bcab0054a6cb9cf6f8",
+  "prior_resolution_blob": "731b9d2f0ab79d14d46582a74688890dde3e97b5",
+  "files": {
+    "execution_workbench_gb1_resolution.py": "17f7b5bb30c6ce390901772ea1021187540aec51",
+    "test_execution_workbench_gb1_staged_resolution.py": "1aa84776f8527466d51cb4d606a190b6a3b8c459",
+    "goal5_generate_g2_staged_resolution_fixture.py": "e8fd36807790b0a0c2e46d52a445a5f0283ed0a7",
+    "goal5_g2_staged_resolution_fixture_20261229.json.xz": "8757f36ca68e7e5bdbca39b0a693777435fa36c2"
+  },
+  "source_diff_sha256": "cda0f0ca2abd940ebbf9eff4a03ce4aa3083d83c37bb513984c278400a3d626a",
+  "fixture_xz_sha256": "29b193ce7afe4b6c306f816d81aa0995ceedf2f59c23948a47dc5f3f698848cd",
+  "fixture_decompressed_sha256": "9ee0f342ee7980781475cb6a6a59840b533de8f8d49a44562c725f906e7fdebe",
+  "exact_parent": {
+    "methods": 3,
+    "failures": 0,
+    "errors": 4,
+    "staged_routes_accepted": 0,
+    "all_routes_accepted": 3
+  },
+  "final": {
+    "new_methods": 3,
+    "focused_pass": 21,
+    "reconstructed_unittest_pass": 346,
+    "independent_focused_pass": 27,
+    "staged_routes_accepted": 3,
+    "all_routes_accepted": 6,
+    "gb1_adapter_focused_pass": 44
+  },
+  "controlled_comparison": {
+    "total_checks_preserved": 242,
+    "staged_checks_preserved": 126,
+    "staged_pass_original_addresses": 42,
+    "staged_pass_missing_original_addresses": 42,
+    "staged_contradiction_original_addresses": 1,
+    "source_pins": 43,
+    "independent_fixture_reproduced_byte_exact": true,
+    "resolved_or_authorized_checks": 0
+  },
+  "limits": [
+    "Owner-generated synthetic review shapes and fixture identity only; no real receipts, review identity, commercial evidence, actual plan or proof of business gain.",
+    "Current scalar staged owner hold only; historical fixture protocols retained; G2 owns economic validation and actual protected review.",
+    "No real authorization or external effect; V4 isolated branch only."
+  ]
+}

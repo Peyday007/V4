@@ -192,7 +192,15 @@ def _validate(w,res,origin):
         complete=p["declared_inputs_complete"] is True
         _require(isinstance(missing,list) and all(isinstance(x,str) and x for x in missing)
                  and complete==(not missing),"invalid supplied declaration state")
-        purpose="WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY" if complete else "DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS"
+        # Current G2 distinguishes complete declarations from eligibility for
+        # final fit. A pilot whose target depends on post-proof reconstruction
+        # is diagnostic only even if every declared input is present.
+        operating=r["review_dossier"]["objective_plan_audit"].get("conditional_operating_plan",{}) if current else {}
+        staged=(complete and operating.get("status")=="HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+                and operating.get("modeled_outcome",{}).get("no_proof_release_meets_target") is False)
+        purpose=("DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED" if staged else
+                 "WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY" if complete else "DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS")
+        complete=complete and not staged
     else:
         missing,complete,purpose=None,False,"SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY"
     _require(_same([w[k] for k in _BINDINGS],[purpose,missing,complete]),"protected declaration binding mismatch")
@@ -234,6 +242,7 @@ def _validate(w,res,origin):
     status=("HOLD_CONTRADICTION_REVISE_OR_STOP" if counts["CONTRADICTED"] else
             "HOLD_MISSING_DECLARED_PLAN_INPUTS" if missing else
             "HOLD_DECISIVE_EVIDENCE_REQUIRED" if counts["UNRESOLVED"] else
+            "HOLD_STAGED_PROOF_AND_RECONSTRUCTION" if purpose=="DIAGNOSTIC_POST_PROOF_RECONSTRUCTION_REQUIRED" else
             "HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF")
     decision=res["claimed_decision"]
     _require(res["status"]==status and decision in ("PASS","NEEDS_EVIDENCE","REJECT") and
