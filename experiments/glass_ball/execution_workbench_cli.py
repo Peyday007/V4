@@ -26,6 +26,7 @@ from execution_workbench_gb1_held_payer import prepare_held_payer
 from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prepare_whole_alternative_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_allocation import prepare as prepare_matched_allocation, reveal as reveal_matched_allocation
+from execution_workbench_exposure import review as review_matched_exposure
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
@@ -273,6 +274,10 @@ def dispatch(envelope):
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
+    if op == "review_matched_exposure":
+        _fields(envelope,("operation","packet","experiment","design","records","observed_through"))
+        return review_matched_exposure(envelope["packet"],envelope["experiment"],envelope["design"],
+                                       envelope["records"],observed_through=envelope["observed_through"])
     if op == "compare_cohort":
         keys=("operation", "packet", "experiment", "design", "records", "observed_through")
         if "include_paired_diagnostics" in envelope:keys+=("include_paired_diagnostics",)

@@ -1,0 +1,48 @@
+{
+  "protocol": "goal5_matched_exposure_offline_receipt_v1",
+  "parent": "634c2d3e27fa0bdd058bc5bcdb15153cb394e7d6",
+  "claim": 8203915339,
+  "scope": "Offline supplied treatment exposure review on exact existing matched design, immutable eligible denominator",
+  "files": {
+    "execution_workbench_exposure.py": {
+      "git_blob": "331af0e1119572300c79682526936449bf9d0a46",
+      "sha256": "2227e5cb9c4f8d0bcbc317b942e7594f3e4d91fcf09dab26224bed18902abdc8"
+    },
+    "test_execution_workbench_exposure.py": {
+      "git_blob": "c193ac9dfb03493707c138b7db935113a1a3bb0f",
+      "sha256": "429b3392d0a65e6b2eb050675c15658d1aa9e4c7f6d4533aa97ed98e3a30a606"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "a6f55d18d268cea30c6e80077a75eb2d8724d412",
+      "sha256": "29c226e6e08616e8340e2867899c47935be081f9190d2ee6101d9405009198f6"
+    }
+  },
+  "root_validation": {
+    "parent_cli_blob_match": true,
+    "parent_red_methods": 3,
+    "parent_red_errors": 3,
+    "focused_tests": 4,
+    "reconstructed_full_tests": 444,
+    "compile": "PASS",
+    "synthetic_complete_eligibility_denominator": 4,
+    "controls": [
+      "crossover both and opposite only, missing",
+      "attempt-only, partial known cross-arm, unknown confirmed arm, complete-declared no exposure",
+      "inclusive exact start/end and before/after retained, all missing denominator",
+      "clean context still unverified, invalid identity/time/receipt rejected"
+    ]
+  },
+  "independent_review": {
+    "focused_tests": 32,
+    "manual_history_controls": 2,
+    "manual_unit_classifications": 8,
+    "exact_per_unit_task_fingerprints": true,
+    "caller_mutation": false,
+    "status": "PASS"
+  },
+  "limits": [
+    "No actual exposure, independent receipt/assignment verification, causal inference, statistical superiority, authority, real action or real-world measured gain.",
+    "Caller provided histories and timestamps; confirmed means supplied event label. Attempts/unknown/missing never prove exposure or absence; complete asserted empty in-window history is conditional only.",
+    "No eligible unit removed or assigned arm modified, existing full outcome comparator unchanged."
+  ]
+}
