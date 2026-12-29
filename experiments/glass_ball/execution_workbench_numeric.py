@@ -7,6 +7,7 @@ cleared cash, comparability, commercial superiority or execution authority.
 """
 from decimal import Decimal, localcontext
 import re
+import unicodedata
 
 from execution_intelligence import _text, _ids, _fingerprint, NOT_AUTHORIZED
 from execution_workbench import _fields
@@ -36,19 +37,62 @@ def _amount(value):
     return Decimal(value)
 
 
-def _contains(note, value, basis):
-    # Reject substring matches inside a different signed amount or unit.
+# Exact scalar matching must not turn the tail of a range, grouping,
+# unsupported sign, or compound unit into a standalone quoted amount.
+# This is lexical ambiguity detection only; no range/FX/unit conversion.
+_HORIZONTAL = r"[^\S\r\n]"
+_NUMERIC_CONNECTORS = "/\\⁄∕×÷*+−-–—‒‐‑‧·"
+_GROUP_MARKS = ".,'’ʼ٬٫，．"
+
+
+def _connector(c):
+    return c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sc","Sm")
+
+
+def _scan_literal_amounts(note,basis):
     unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
-    literal = " ".join((value, unit, basis["denominator"], basis["period"]))
-    return bool(re.search(r"(?<![\w.,+−\-$€£])" + re.escape(literal) + r"(?![\w-]|[.,][0-9])",
-                          note["quote"]))
+    suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
+    # Deliberately find possible *fragments* first to preserve ambiguous
+    # same-basis context, rather than silently losing it via lookarounds.
+    pattern = r"(" + _AMOUNT.pattern + r") " + suffix
+    quote=note["quote"];values=[];ambiguous=[]
+    for m in re.finditer(pattern,quote):
+        prefix,tail=quote[:m.start()],quote[m.end():]
+        left=re.sub(_HORIZONTAL+r"+$","",prefix)
+        right=re.sub(r"^"+_HORIZONTAL+r"+","",tail)
+        immediate=prefix[-1:]
+        before=left[-1:]
+        trailing=tail[:1]
+        after=right[:1]
+        label_equals=before=="=" and re.search(r"[A-Za-z]"+_HORIZONTAL+r"*=$",left)
+        leading_bad=bool(
+            (immediate and (re.fullmatch(r"\w",immediate) or immediate in _GROUP_MARKS or (_connector(immediate) and not label_equals)))
+            or (before and (before.isdigit() or (_connector(before) and not label_equals) or
+                (before in _GROUP_MARKS and len(left)>1 and left[-2].isdigit())))
+            or re.search(r"\d"+_HORIZONTAL+r"+(?:(?:up"+_HORIZONTAL+r"+)?(?:to|through|or|and)(?:"+_HORIZONTAL+r"+(?:about|around|approximately|roughly))?)$",left,re.IGNORECASE)
+            or (immediate==":" and len(prefix)>1 and prefix[-2].isdigit()))
+        trailing_bad=bool(
+            (trailing and (re.fullmatch(r"\w",trailing) or _connector(trailing)))
+            or re.match(r"[.,][0-9]",tail)
+            or (after and after in "/\\⁄∕")
+            or (after and unicodedata.category(after)=="Pd")
+            or re.match(r"(?:per|or|and|to|through)"+_HORIZONTAL+r"+[^\W\d_]",right,re.IGNORECASE)
+            or (after and _connector(after) and
+                re.match(_HORIZONTAL+r"*\d",right[1:])))
+        if leading_bad or trailing_bad:
+            ambiguous.append(dict(fragment=m.group(1),start=m.start(),end=m.end(),
+                reason="AMBIGUOUS_LEADING_NUMERIC_CONTEXT" if leading_bad else "AMBIGUOUS_TRAILING_BASIS_CONTEXT"))
+        else:
+            values.append(m.group(1))
+    return values,ambiguous
+
+
+def _contains(note, value, basis):
+    return value in _scan_literal_amounts(note,basis)[0]
 
 
 def _literal_amounts(note, basis):
-    unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
-    suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
-    pattern = r"(?<![\w.,+−\-$€£])(" + _AMOUNT.pattern + r") " + suffix + r"(?![\w-]|[.,][0-9])"
-    return [m.group(1) for m in re.finditer(pattern, note["quote"])]
+    return _scan_literal_amounts(note,basis)[0]
 
 
 def _quoted_amounts(note,basis):
@@ -100,8 +144,9 @@ def _competing_parent_candidates(packet,defined,by_candidate):
         mapped=set(cell["review_ids"])
         for digest,note in sorted(parent.get(cell["alternative"],{}).items()):
             if note["review_id"] in mapped:continue
-            literals=list(dict.fromkeys(_literal_amounts(note,basis)))
-            if not {_amount(v) for v in literals}-quoted:continue
+            values,ambiguous=_scan_literal_amounts(note,basis)
+            literals=list(dict.fromkeys(values))
+            if not ({_amount(v) for v in literals}-quoted or ambiguous):continue
             count+=1
             if count>MAX_PARENT_CANDIDATE_REVIEWS:
                 raise ValueError("bounded competing parent numeric candidates required")
@@ -110,6 +155,7 @@ def _competing_parent_candidates(packet,defined,by_candidate):
             result.setdefault(cell["cell_id"],[]).append(dict(candidate_id=aid,
                 review_id=note["review_id"],note_fingerprint=digest,note=note,
                 literal_values=literals,basis=basis,disposition_status=_parent_candidate_state(reviews),
+                **({"ambiguous_literal_fragments":ambiguous} if ambiguous else {}),
                 reviews=list(reviews),admitted_as_support=False,
                 action="CHECK_RELEVANCE_AND_EXPLICIT_CRITERION_MAPPING_OR_RECORD_NON_RELEVANCE"))
     return result
@@ -195,7 +241,11 @@ def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
                                  for n in cell["evidence"]):
                 reasons.append("MISSING_ACTIVE_NUMERIC_CONTEXT")
             values = {_amount(o["value"]) for o in active}
-            quoted = {v for n in cell["evidence"] for v in _quoted_amounts(n, measure["basis"])}
+            scans=[(n["review_id"],*_scan_literal_amounts(n,measure["basis"])) for n in cell["evidence"]]
+            quoted = {_amount(v) for _,literals,_ in scans for v in literals}
+            ambiguous=[dict(review_id=rid,**part) for rid,_,parts in scans for part in parts]
+            if ambiguous:
+                reasons.append("AMBIGUOUS_NUMERIC_LITERAL")
             if len(values | quoted) > 1:
                 reasons.append("CONFLICTING_VALUES")
             candidates=competing.get(cell["cell_id"],[])
@@ -216,6 +266,8 @@ def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
             rows.append({"alternative": alternative, "cell_id": cell["cell_id"], "observations": obs,
                          "local_quote_value_for_triage": local_value, "local_reasons": local_reasons,
                          "reasons": reasons, "value": format(next(iter(values)), "f") if len(values) == 1 and not reasons else None})
+            if ambiguous:
+                rows[-1]["ambiguous_literal_fragments"]=ambiguous
             if candidates:
                 rows[-1]["competing_parent_candidates"]=candidates
             if local_value is not None and separate[alternative]:
@@ -261,9 +313,10 @@ def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=Non
         if key not in defined:
             continue
         basis=defined[key]["basis"]
-        candidates=[];seen=set();missing=[]
+        candidates=[];seen=set();missing=[];ambiguous=[]
         for note in cell["evidence"]:
-            values=_literal_amounts(note,basis)
+            values,parts=_scan_literal_amounts(note,basis)
+            ambiguous.extend(dict(review_id=note["review_id"],**part) for part in parts)
             if not values:
                 missing.append(note["review_id"])
             for value in values:
@@ -279,7 +332,9 @@ def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=Non
             context_status=cell["status"],literal_candidates=candidates,
             missing_literal_review_ids=sorted(set(missing)),inactive_review_ids=cell["inactive_review_ids"],
             pending_source_context=cell.get("pending_source_context",[]),
-            status=("HELD_CONTEXT" if not ready else "MISSING_LITERAL_CONTEXT" if not candidates or missing
+            **({"ambiguous_literal_fragments":ambiguous} if ambiguous else {}),
+            status=("HELD_CONTEXT" if not ready else "AMBIGUOUS_LITERAL_CONTEXT" if ambiguous
+                    else "MISSING_LITERAL_CONTEXT" if not candidates or missing
                     else "LITERAL_CANDIDATES_FOR_CONDITIONAL_ARITHMETIC")))
     count=len(observations)
     # Never silently select a prefix of competing candidate values to meet

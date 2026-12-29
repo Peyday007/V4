@@ -90,7 +90,7 @@ def _prioritize(packet,policy):
         nondeferrable=cell["criterion"]["key"] in protected
         unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
         contradiction=(unmapped or bool(cell.get("unmapped_parent_counterevidence_ids")) or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
-                       or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE","UNMAPPED_COMPETING_NUMERIC_CONTEXT"}))
+                       or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE","UNMAPPED_COMPETING_NUMERIC_CONTEXT","AMBIGUOUS_NUMERIC_LITERAL"}))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
         if decision["blocked_by"]:
@@ -109,7 +109,7 @@ def _prioritize(packet,policy):
             route="REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
-        elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or "BASIS_MISMATCH" in reasons or "CONFLICTING_VALUES" in reasons:
+        elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or bool(set(reasons)&{"BASIS_MISMATCH","CONFLICTING_VALUES","AMBIGUOUS_NUMERIC_LITERAL"}):
             route="RESOLVE_DECISIVE_EVIDENCE" if tests else "REVIEW_UNSPECIFIED_CONTEXT"
         elif local and local.get("local_quote_value_for_triage") is None and "MISSING_ACTIVE_NUMERIC_CONTEXT" in reasons:
             route="EXTRACT_DECISIVE_NUMERIC_CONTEXT" if tests else "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT"
@@ -124,6 +124,8 @@ def _prioritize(packet,policy):
                       "nondeferrable":nondeferrable,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
+        if local.get("ambiguous_literal_fragments"):
+            queue[-1]["ambiguous_literal_fragments"]=local["ambiguous_literal_fragments"]
         if local.get("competing_parent_candidates"):
             queue[-1]["competing_parent_candidates"]=local["competing_parent_candidates"]
         if cell.get("unmapped_parent_counterevidence_ids"):

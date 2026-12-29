@@ -1,0 +1,30 @@
+{
+  "claim": 8197308989,
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 26,
+    "independent_related_passed_before_final_two_narrow_controls": 21,
+    "new_methods": 7,
+    "reconstructed_passed": 257
+  },
+  "fixture_only": true,
+  "limits": [
+    "Bounded lexical patterns only, no semantic interpretations or normalization; other language, context and qualifiers require independent review",
+    "No full repository suite, real commercial evidence, or commercial gain"
+  ],
+  "parent": "b33f09051a8931f2fcfa5861dc580c6a2e38d434",
+  "parent_red": {
+    "errors": 0,
+    "failures": 28,
+    "methods": 7
+  },
+  "patch_sha256": "6b26ca165315a5cf9281b822befb5b2e050ff81a326322b842e86a496ac85714",
+  "protocol": "goal5_lexical_numeric_binding_v1",
+  "verified": [
+    "range, grouped, unsupported sign and compound basis fragments not admitted as exact scalar",
+    "mixed exact and ambiguous fragments preserved and held",
+    "competing unmapped parent fragment remains relevance candidate",
+    "ambiguity cannot defer decisive checks",
+    "exact conflicting scalars retained and label equality controls"
+  ]
+}
