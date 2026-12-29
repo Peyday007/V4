@@ -1,0 +1,147 @@
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -77,6 +77,18 @@
+  */
+ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; model: RevisionModel; required: number | null; worlds?: number }): RevisionEvaluation {
+   const { revision: r, contract, model } = input;
++  const worlds = input.worlds ?? 2_000;
++  const now = new Date();
++  // The producer identity is useful provenance, but does not cover every
++  // evaluated input (e.g. fixed costs, capacity, permission and sample data).
++  // Bind the complete typed evaluation input, including the clock-dependent
++  // expiry classification actually read by pathwayOf, not a changing timestamp.
++  const modelIdentity = digestOf({
++    schema: 'exact-revision-forecast-v2', revisionModel: model,
++    revision: r, revisionDigest: input.digest, contract: { goalId: contract.goalId, words: contract.words, terms: contract.terms, digest: contract.digest },
++    required: input.required, worlds,
++    expired: model.legs.map(({ model: one }) => !!one.opportunity.expiresAt && Date.parse(one.opportunity.expiresAt) < now.getTime()),
++  });
+   const grounds: GroundedGap[] = (model.grounds && model.grounds.length === model.gaps.length ? model.grounds : model.gaps.map((g) => grounded('MISSING_EVIDENCE', g))).map((g) => ({ ...g }));
+   // One list, two views: `gaps` is the text every existing reader takes, `grounds` the same entries with their basis.
+   const gaps: string[] = grounds.map((g) => g.detail);
+@@ -85,7 +97,7 @@
+   const unestablished: { opportunityId: string; field: string }[] = [];
+   const t = contract.terms;
+   const legs = r.execution?.legs ?? [];
+-  const refuse = (): RevisionEvaluation => ({ financial: { status: 'CANDIDATE_ONLY', required: input.required, probability: null, acceptedIds: null }, gaps, grounds, modelIdentity: model.identity, legs: results, unestablished });
++  const refuse = (): RevisionEvaluation => ({ financial: { status: 'CANDIDATE_ONLY', required: input.required, probability: null, acceptedIds: null }, gaps, grounds, modelIdentity, legs: results, unestablished });
+   if (r.stance !== 'EXECUTABLE') { gap('MISSING_EVIDENCE', 'a conditional test or finding is not an executable financial forecast'); return refuse(); }
+   if (r.validation?.decides?.length) { gap('MISSING_EVIDENCE', 'a future test still decides whether this plan can proceed'); return refuse(); }
+   if (!legs.length) { gap('MISSING_EVIDENCE', 'execution.legs is missing: supply the actual contacting schedule, order cap, price, target allocation, delivery and bank dates'); return refuse(); }
+@@ -132,7 +144,6 @@
+   const preBankVariable = sum(legs.map((l) => sum(r.cash.filter((c) => ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay && r.steps.some((s) => s.id === c.stepId && l.stepIds.includes(s.id) && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents))));
+   if (fixedCents + preBankVariable > (t.preProofSpendCapCents ?? Infinity) || fixedCents + preBankVariable > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the combined before-bank reserves exceed pre-proof spending or exposure');
+   if (gaps.length) return refuse();
+-  const worlds = input.worlds ?? 2_000;
+   // Bonferroni allocation of the existing 5% parameter-tail standard, with no
+   // independent-leg or independent-operational-risk assumption.
+   const tail = 0.05 / (2 * legs.length);
+@@ -218,13 +229,13 @@
+   const accepted = meetsRequirement(lowerBound, input.required);
+   // The engine's own calculation on the cited evidence: a finding about this exact schedule, never about the goal.
+   if (!accepted) gap('ADVERSE_EVIDENCE', `the conservative whole-plan lower bound of this exact schedule is ${(lowerBound * 100).toFixed(1)}%, below ${((input.required ?? 0) * 100).toFixed(1)}% (a finding about this plan's inputs, not that the goal cannot be reached)`, results.flatMap((x) => x.sources));
+-  const financial: FinancialAcceptance = { status: accepted ? 'ACCEPTED' : 'CANDIDATE_ONLY', required: input.required, probability: { value: lowerBound, lowerBound, basis: 'EVIDENCED_PORTFOLIO', sample: Math.min(...results.map((x) => x.sample)) }, acceptedIds: accepted ? [...selected] : null, revisionForecast: { revisionDigest: input.digest, contractDigest: contract.digest, scope: 'WHOLE_PLAN', engine: { worlds, basis: 'PROBABILITY', reach: lowerBound, members: [...selected] } } };
++  const financial: FinancialAcceptance = { status: accepted ? 'ACCEPTED' : 'CANDIDATE_ONLY', required: input.required, probability: { value: lowerBound, lowerBound, basis: 'EVIDENCED_PORTFOLIO', sample: Math.min(...results.map((x) => x.sample)) }, acceptedIds: accepted ? [...selected] : null, revisionForecast: { revisionDigest: input.digest, contractDigest: contract.digest, scope: 'WHOLE_PLAN', inputsKey: modelIdentity, engine: { worlds, basis: 'PROBABILITY', reach: lowerBound, members: [...selected] } } };
+   const committeeInput: CommitteeInput = {
+-    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
++    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: modelIdentity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
+       legs: legs.map((l) => {
+         const one = model.legs.find((x) => x.model.opportunity.id === l.opportunityId)!.model;
+         const bounded = { ...one, volume: { ...one.volume, value: Math.min(l.maxOrders, one.volume.value ?? l.maxOrders), low: Math.min(l.maxOrders, one.volume.low ?? l.maxOrders), high: Math.min(l.maxOrders, one.volume.high ?? l.maxOrders), note: `${one.volume.note}; bounded by the actual order cap` }, daysToCash: { ...one.daysToCash, value: l.settlesDay, low: l.settlesDay, high: l.settlesDay, note: `${one.daysToCash.note}; scheduled bank date, delay risk evaluated separately` } };
+-        const path = pathwayOf(bounded, null, { remaining: l.targetCents / 100, daysLeft: t.windowDays!, currency: t.currency, perArrangement: t.preProofSpendCapCents === null ? null : t.preProofSpendCapCents / 100, outreachPerDay: l.contactsPerDay, permissionsMissing: model.permissionsMissing ?? ['authority not read'], now: new Date() });
++        const path = pathwayOf(bounded, null, { remaining: l.targetCents / 100, daysLeft: t.windowDays!, currency: t.currency, perArrangement: t.preProofSpendCapCents === null ? null : t.preProofSpendCapCents / 100, outreachPerDay: l.contactsPerDay, permissionsMissing: model.permissionsMissing ?? ['authority not read'], now });
+         const fee = model.legs.find((b) => b.model.opportunity.id === l.opportunityId)!.fees!;
+         const perOrder = costs(l, false) / (100 * l.maxOrders) + (l.priceCents * fee.basisPoints / 10_000 + fee.fixedCents) / 100;
+         path.acquisitionCost = { value: perOrder, low: perOrder, high: perOrder, status: 'PROVEN', basis: 'derived from the actual fixed-cost reserve, order cap and sourced paymentFees; original sources accompany the execution table' };
+@@ -235,7 +246,7 @@
+   const committee = reviewPlan(committeeInput);
+   if (committee.blocks) { financial.status = 'CANDIDATE_ONLY'; financial.acceptedIds = null; gap(committee.blockerBasis ?? 'MISSING_EVIDENCE', `exact-plan committee: ${committee.blocker ?? committee.verdict}`, committee.blockerEvidence ?? []); }
+   return {
+-    financial, committee, committeeInput, gaps, grounds, modelIdentity: digestOf({ revisionModel: model.identity, revision: r, required: input.required }), legs: results, unestablished,
++    financial, committee, committeeInput, gaps, grounds, modelIdentity, legs: results, unestablished,
+   };
+ }
+ 
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -1666,7 +1666,7 @@
+  */
+ export function financialQualification(input: {
+   revision: PlanRevisionInput & { digest: string };
+-  check: { digest: string; problems: readonly unknown[]; trace: Pick<CashTrace, 'collectedInWindowCents'> | null; brain: { completed: boolean; error: string | null; financial?: FinancialAcceptance | null; revisionEvaluation?: { gaps: readonly string[]; grounds?: readonly GroundedGap[] } } | null } | null;
++  check: { digest: string; problems: readonly unknown[]; trace: Pick<CashTrace, 'collectedInWindowCents'> | null; brain: { completed: boolean; error: string | null; financial?: FinancialAcceptance | null; revisionEvaluation?: { gaps: readonly string[]; grounds?: readonly GroundedGap[]; modelIdentity?: string; financial?: FinancialAcceptance | null } } | null } | null;
+   /** Null for a starter plan (no numerical target): the plan is judged on its evidence and execution, never on reach. */
+   targetCents: number | null;
+   /** The highest owner-stated requirement (`requiredProbabilityFor`), or null for none; the forecast's own is read too. */
+@@ -1736,6 +1736,26 @@
+       if (!bound || bound.revisionDigest !== r.digest || bound.contractDigest !== r.contractDigest || bound.scope !== 'WHOLE_PLAN') {
+         block('MISSING_EVIDENCE', 'the financial forecast did not evaluate this exact revision and contract as a whole plan; matching opening IDs alone is insufficient');
+       }
++      // The outer financial summary and the detailed native evaluator record
++      // are persisted together. Legacy, mixed or partial records must be
++      // re-evaluated; a syntactically valid key alone does not prove execution.
++      const detail = check?.brain?.revisionEvaluation;
++      const evaluated = detail?.financial;
++      const key = bound?.inputsKey;
++      const proofSummary = (f: FinancialAcceptance) => canonical({
++        status: f.status, required: f.required, probability: f.probability,
++        acceptedIds: f.acceptedIds, revisionForecast: f.revisionForecast,
++      });
++      if (typeof key !== 'string' || !/^[a-f0-9]{24}$/.test(key) || detail?.modelIdentity !== key ||
++          !evaluated || evaluated.revisionForecast?.inputsKey !== key || proofSummary(evaluated) !== proofSummary(financial)) {
++        block('MISSING_EVIDENCE', 'the financial summary and detailed exact-input evaluation are missing or inconsistent; re-evaluate this revision against current evidence');
++      }
++      const engine = bound?.engine;
++      if (!engine || !Number.isSafeInteger(engine.worlds) || engine.worlds < 1 || engine.basis !== 'PROBABILITY' ||
++          engine.reach !== p.lowerBound || !Array.isArray(engine.members) ||
++          canonical(engine.members) !== canonical(financial.acceptedIds)) {
++        block('MISSING_EVIDENCE', 'the whole-plan engine receipt does not reconcile with its probability and accepted openings');
++      }
+       const accepted = new Set(financial.acceptedIds ?? []);
+       const same = accepted.size > 0 && accepted.size === (financial.acceptedIds ?? []).length && accepted.size === own.size && [...own].every((id) => accepted.has(id));
+       if (!same) block('MISSING_EVIDENCE', `Brain accepted a different plan (${[...accepted].join(', ') || 'none'}), not this revision's openings (${[...own].join(', ') || 'none'})`);
+--- a/tests/revisionFinalQualification.test.ts
++++ b/tests/revisionFinalQualification.test.ts
+@@ -9,7 +9,7 @@
+   const digest = revisionDigest(f.r);
+   const result = evaluateRevision({ revision: f.r, digest, contract: f.contract, model: f.model, required: null, worlds: 500 });
+   expect(result.financial.status).toBe('ACCEPTED');
+-  return { revision: { ...f.r, digest }, check: { digest, problems: [], trace: { collectedInWindowCents: 1_000_000 }, brain: { completed: true, error: null, financial: result.financial, revisionEvaluation: { gaps: [] as string[] } } }, targetCents: 1_000_000, required: null };
++  return { revision: { ...f.r, digest }, check: { digest, problems: [], trace: { collectedInWindowCents: 1_000_000 }, brain: { completed: true, error: null, financial: structuredClone(result.financial), revisionEvaluation: result } }, targetCents: 1_000_000, required: null };
+ }
+ 
+ describe('exact financial qualification does not borrow a goal result or discard defects', () => {
+@@ -47,3 +47,33 @@
+     expect(financialQualification(z).qualifies).toBe(false);
+   });
+ });
++
++describe('whole-plan evaluation proof is bound to exact inputs', () => {
++  it('retains a matching proof but refuses legacy and mixed records', () => {
++    const x = verifiedDraft();
++    expect(financialQualification(x).qualifies).toBe(true);
++    const legacy = structuredClone(x);
++    delete legacy.check.brain.financial.revisionForecast!.inputsKey;
++    expect(financialQualification(legacy).qualifies).toBe(false);
++    const mixed = structuredClone(x);
++    mixed.check.brain.revisionEvaluation.financial.probability!.sample += 1;
++    expect(financialQualification(mixed).qualifies).toBe(false);
++    const wrongEngine = structuredClone(x);
++    wrongEngine.check.brain.financial.revisionForecast!.engine!.worlds = 0;
++    wrongEngine.check.brain.revisionEvaluation.financial.revisionForecast!.engine!.worlds = 0;
++    expect(financialQualification(wrongEngine).qualifies).toBe(false);
++  });
++  it('fingerprints fixed costs and world budget even under the same producer identity', () => {
++    const f = fixture();
++    const args = { revision: f.r, digest: revisionDigest(f.r), contract: f.contract, model: f.model, required: null, worlds: 500 };
++    const baseline = evaluateRevision(args);
++    const changed = structuredClone(f.model);
++    changed.legs[0]!.fixedCosts!.costCents -= 1;
++    const cost = evaluateRevision({ ...args, model: changed });
++    const worlds = evaluateRevision({ ...args, worlds: 501 });
++    expect(baseline.financial.revisionForecast?.inputsKey).toBe(baseline.modelIdentity);
++    expect(baseline.committeeInput?.evidence.forecastEvidenceIdentity).toBe(baseline.modelIdentity);
++    expect(cost.modelIdentity).not.toBe(baseline.modelIdentity);
++    expect(worlds.modelIdentity).not.toBe(baseline.modelIdentity);
++  });
++});

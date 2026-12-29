@@ -1,0 +1,129 @@
+D9 SHA verified; actual same URL / $30 advertised minimum, distinct findings: ff97ea14f73, faa51b7cbc7 (0 qualification; IDs only mapped into controlled fixture)
+Controlled positive ACCEPTED {
+  value: 0.9500135153937808,
+  lowerBound: 0.9500135153937808,
+  basis: 'EVIDENCED_PORTFOLIO',
+  sample: 1501
+} c87a40dc611642b085f73617
+PASS positive native fixture accepted
+PASS same input stable
+PASS canonical object order stable
+PASS same-value witness selection does not change arithmetic
+FAIL exact fingerprint changes: selected observation substitution -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+FAIL exact fingerprint changes: source-bound fixed cost -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+PASS exact fingerprint changes: contact quota
+PASS exact fingerprint changes: remaining deadline
+FAIL exact fingerprint changes: authority change -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+FAIL exact fingerprint changes: operational distribution sample -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+FAIL exact fingerprint changes: world count -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+PASS exact fingerprint changes: fixed-cost source ceiling
+PASS exact fingerprint changes: required likelihood
+FAIL time-dependent expiry crossing changes identity with same raw model -- Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+PASS same expiry state stable across times
+FAIL refused forecasts have distinct full identities -- Expected "actual" to be strictly unequal to:
+
+'fixture-evidence'
+FAIL committee binds exact evaluated model -- Expected values to be strictly equal:
++ actual - expected
+
++ 'fixture-evidence'
+- 'c87a40dc611642b085f73617'
+
+FAIL inner financial binding carries exact key -- Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'c87a40dc611642b085f73617'
+
+FAIL same value different witness changes committee identity -- Expected "actual" to be strictly unequal to:
+
+'fixture-evidence'
+PASS exact full positive proof accepted
+PASS starter plan still no financial proof required
+FAIL outer key missing -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL outer key different but syntactically valid -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL detail modelIdentity missing -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL detail key missing -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL detail key different -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL detail financial missing -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL outer accepted while detail refused -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL outer probability differs from detailed probability -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL outer sample differs from detailed probability -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL inner accepted IDs differ -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL inner contract differs -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL inner engine reach differs -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL coordinated missing engine is not exact evidence -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL coordinated inconsistent engine reach is not exact evidence -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL coordinated zero worlds are not exact evidence -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL coordinated wrong engine members are not exact evidence -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL old outer proof paired with new same-value witness evaluation -- Expected values to be strictly equal:
+
+true !== false
+
+FAIL whole detail absent -- Expected values to be strictly equal:
+
+true !== false
+
+PASS detailed gap still blocks even matching key
+PASS same arithmetic new intact proof accepted
+RESULT 13/41
