@@ -1,0 +1,114 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -302,15 +302,45 @@
+   return record !== null && record === executionEvidenceValue(field, claimText);
+ }
+ 
+-/** A literal, conservative witness for the two numbers used by the payment
+- * fee forecast. Claim JSON, a MATCH verdict and a nonempty quote alone do not
++/** Literal, conservative witnesses for payment-fee pairs and measured
++ * order outcome counts. Claim JSON, a MATCH verdict and a nonempty quote alone do not
+  * establish either value. One explicit processing-rate/fixed-fee pair in the
+  * card currency is necessary, not sufficient for commercial applicability.
+  * Ambiguous prose is held for a narrower source question, not rejected as a market.
+  */
+ export function executionRecordExcerptMatches(field: ExecutionEvidenceField, factValue: string,
+   excerpt: string | null | undefined, currency: string | null | undefined): boolean {
+-  if (field !== 'paymentFees') return true; // other record-specific witnesses remain separate work
++  if (field === 'deliveryCapacity' || field === 'executionFixedCosts') return true; // separate record-specific witnesses
++  if (field !== 'paymentFees') {
++    const canonical = canonicalExecutionRecord(field, factValue);
++    if (!canonical || !excerpt || excerpt.length > 12_000) return false;
++    const record = JSON.parse(canonical) as { successes: number; trials: number; withinDays?: number; refundDays?: number };
++    // A rate, policy, forecast, isolated component or unsized marketing
++    // percentage is not an observed order-level count. Require one coherent
++    // past-tense observation of numerator + denominator + event + horizon.
++    // Keep the whole excerpt bounded: don't join different cohorts or
++    // cherry-pick a favourable line from conflicting observations.
++    const count = '(?:(\\d+)\\s+(?:of|out of)\\s+(\\d+)\\s+orders|of\\s+(\\d+)\\s+orders,\\s*(\\d+))';
++    const duration = '(\\d+)\\s+(days?|weeks?)';
++    const event = {
++      executionSuccess: 'were delivered and accepted and had funds settled, all within ' + duration + ', and had no refunds through ' + duration,
++      executionDelivery: 'were delivered and accepted within ' + duration,
++      executionPayment: 'had funds settled within ' + duration,
++      executionRefund: 'had no refunds through ' + duration,
++    }[field];
++    const match = new RegExp('^(?:observed:\\s*)?' + count + '\\s+' + event + '\\.?$', 'i').exec(excerpt.trim());
++    if (!match) return false;
++    const [, first, total, reversedTotal, reversedFirst, amount, unit, refundAmount, refundUnit] = match;
++    const successes = Number(first ?? reversedFirst), trials = Number(total ?? reversedTotal);
++    if (successes !== record.successes || trials !== record.trials) return false;
++    const days = (n: string | undefined, u: string | undefined) => {
++      const value = Number(n) * (u?.toLowerCase().startsWith('week') ? 7 : 1);
++      return integer(value, 1) ? value : null;
++    };
++    if (field === 'executionRefund') return days(amount, unit) === record.refundDays;
++    return days(amount, unit) === record.withinDays &&
++      (field !== 'executionSuccess' || days(refundAmount, refundUnit) === record.refundDays);
++  }
+   const canonical = canonicalExecutionRecord(field, factValue);
+   if (!canonical || !excerpt || !currency || excerpt.length > 12_000) return false;
+   const units: Record<string, string[]> = {
+@@ -459,15 +489,15 @@
+     orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
+   })));
+   const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
+-  const feeQuoteWitnesses = executionFacts.filter((f) => f.field === 'paymentFees').map((f) => {
+-    const currency = knowledge.opportunities.get(f.opportunityId)?.currency ?? null;
+-    return { id: f.id, currency, matches: executionRecordExcerptMatches('paymentFees', f.value,
++  const recordQuoteWitnesses = executionFacts.map((f) => {
++    const currency = f.field === 'paymentFees' ? knowledge.opportunities.get(f.opportunityId)?.currency ?? null : null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
+       f.claimId ? profileById.get(f.claimId)?.evidence_excerpt : null, currency) };
+   }).sort((a, b) => a.id.localeCompare(b.id));
+-  const feeByFact = new Map(feeQuoteWitnesses.map((w) => [w.id, w.matches]));
++  const recordWitnessByFact = new Map(recordQuoteWitnesses.map((w) => [w.id, w.matches]));
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+     f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null) &&
+-    (f.field !== 'paymentFees' || feeByFact.get(f.id) === true)
++    recordWitnessByFact.get(f.id) === true
+   ));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+@@ -526,7 +556,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), feeQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -576,9 +606,9 @@
+     orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
+   })));
+   const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
+-  const feeQuoteWitnesses = executionFacts.filter((f) => f.field === 'paymentFees').map((f) => {
+-    const currency = currencyByOpening.get(f.opportunityId) ?? null;
+-    return { id: f.id, currency, matches: executionRecordExcerptMatches('paymentFees', f.value,
++  const recordQuoteWitnesses = executionFacts.map((f) => {
++    const currency = f.field === 'paymentFees' ? currencyByOpening.get(f.opportunityId) ?? null : null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
+       f.claimId ? claimById.get(f.claimId)?.evidence_excerpt : null, currency) };
+   });
+   const now = Date.now();
+@@ -597,7 +627,7 @@
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, feeQuoteWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -607,6 +607,8 @@
+       const opening = await getOpportunity(input.opportunity.id);
+       if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency ||
+           !executionRecordExcerptMatches(input.field, value, current.evidenceExcerpt, opening.currency)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    } else if (!executionRecordExcerptMatches(input.field, value, current.evidenceExcerpt, null)) {
++      return 'EXECUTION_SOURCE_NOT_CURRENT';
+     }
+     // The accepted verdict was about a specific declared research fragment.
+     // A detached/cross-project/changed fragment cannot authorize the card.

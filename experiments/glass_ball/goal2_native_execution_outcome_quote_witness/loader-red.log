@@ -1,0 +1,393 @@
+PASS outcome excerpt executionSuccess explicit measured count
+PASS outcome excerpt executionSuccess equivalent count order
+PASS outcome excerpt executionSuccess out of equivalent
+FAIL outcome excerpt executionSuccess altered numerator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess altered denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess nonorder denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess future forecast Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess hypothetical example Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess conditional Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess wrong cohort with multiple counts Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess rate not measured count Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess no evidence of measurement Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionSuccess zero count
+FAIL outcome excerpt executionSuccess altered completion horizon Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionSuccess equivalent weeks
+FAIL outcome excerpt executionSuccess altered refund horizon Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess policy not observed Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionDelivery explicit measured count
+PASS outcome excerpt executionDelivery equivalent count order
+PASS outcome excerpt executionDelivery out of equivalent
+FAIL outcome excerpt executionDelivery altered numerator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery altered denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery nonorder denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery future forecast Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery hypothetical example Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery conditional Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery wrong cohort with multiple counts Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery rate not measured count Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery no evidence of measurement Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionDelivery zero count
+FAIL outcome excerpt executionDelivery altered completion horizon Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionDelivery equivalent weeks
+PASS outcome excerpt executionPayment explicit measured count
+PASS outcome excerpt executionPayment equivalent count order
+PASS outcome excerpt executionPayment out of equivalent
+FAIL outcome excerpt executionPayment altered numerator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment altered denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment nonorder denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment future forecast Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment hypothetical example Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment conditional Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment wrong cohort with multiple counts Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment rate not measured count Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment no evidence of measurement Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionPayment zero count
+FAIL outcome excerpt executionPayment altered completion horizon Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionPayment equivalent weeks
+PASS outcome excerpt executionRefund explicit measured count
+PASS outcome excerpt executionRefund equivalent count order
+PASS outcome excerpt executionRefund out of equivalent
+FAIL outcome excerpt executionRefund altered numerator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund altered denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund nonorder denominator Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund future forecast Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund hypothetical example Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund conditional Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund wrong cohort with multiple counts Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund rate not measured count Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund no evidence of measurement Expected values to be strictly equal:
+
+true !== false
+
+PASS outcome excerpt executionRefund zero count
+FAIL outcome excerpt executionRefund altered refund horizon Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund policy not observed Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess joint conflated components Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess joint lacks acceptance Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery delivery not acceptance Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment generic order status is not money settlement Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess generic order status is not joint money settlement Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment invoice is not settlement Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund no refund request not no refund Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery actual D9 source-2a5396ac3371863f Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionDelivery actual D9 source-fdf412fe7f37263f Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment actual D9 source-24874b59a110e4a1 Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionPayment actual D9 source-dee0eabdf0250891 Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund actual D9 source-c66278f601f91e12 Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund actual D9 source-89cde24938eb9df4 Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionRefund actual D9 source-ce077b8dbbd82bbd Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess actual D9 source-fdf412fe7f37263f Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome excerpt executionSuccess actual D9 source-92ece8fd98f30639 Expected values to be strictly equal:
+
+true !== false
+
+FAIL outcome quote correction invalidates both identities before quant admission Expected values to be strictly equal:
++ actual - expected
+
++ {
++   contested: false,
++   distributionJustified: true,
++   sources: [
++     {
++       kind: 'CLAIM',
++       note: undefined,
++       ref: 'executionSuccess'
++     }
++   ],
++   used: [
++     {
++       id: 'fact:executionSuccess',
++       lineage: [
++         'url:controlled.invalid/executionSuccess'
++       ],
++       measures: 'executionSuccess on "Controlled opening"',
++       observedAt: '2026-12-28T16:04:43.018Z',
++       source: {
++         kind: 'CLAIM',
++         note: undefined,
++         ref: 'executionSuccess'
++       },
++       value: {
++         kind: 'COUNT',
++         successes: 99,
++         trials: 100
++       }
++     }
++   ]
++ }
+- null
+
+PASS fee excerpt actual Square literal conditional terms
+PASS fee excerpt actual Square changed rate
+PASS fee excerpt actual Square changed fixed
+PASS fee excerpt actual multiple rate source-cb0c6f202b1af125
+PASS fee excerpt actual multiple rate alternative source-cb0c6f202b1af125
+PASS fee excerpt actual multiple rate source-0f3723a7ace2fc6f
+PASS fee excerpt actual multiple rate alternative source-0f3723a7ace2fc6f
+PASS fee excerpt actual Eventbrite service fee
+PASS fee excerpt actual Eventbrite mixed units
+PASS fee excerpt actual Eventbrite unstated fixed
+PASS fee excerpt actual Gumroad platform fee
+PASS fee excerpt USD decimal
+PASS fee excerpt bps cents
+PASS fee excerpt explicit zero
+PASS fee excerpt explicit zero cents
+PASS fee excerpt GBP
+PASS fee excerpt CAD
+PASS fee excerpt wrong currency
+PASS fee excerpt ambiguous dollars
+PASS fee excerpt currency suffix
+PASS fee excerpt no currency
+PASS fee excerpt unsupported fractional unit
+PASS fee excerpt unknown fixed
+PASS fee excerpt unrelated excerpt
+PASS fee excerpt rounded rate
+PASS fee excerpt rounded money
+PASS fee excerpt negative
+PASS fee excerpt decimal comma
+PASS fee excerpt range
+PASS fee excerpt minimum
+PASS fee excerpt additional fee
+PASS fee excerpt monthly fixed
+PASS fee excerpt per ticket
+PASS fee excerpt service charge
+PASS fee excerpt wrong fixed role
+PASS fee excerpt negated
+PASS fee excerpt thousands suffix
+PASS fee currency correction invalidates both fingerprints even without opening price
+PASS fee excerpt correction invalidates both fingerprints
+PASS loader preserves all explicitly attested execution inputs
+PASS loader rejects persisted valid but altered fee under same accepted claim
+PASS loader rejects old first-record fee against ambiguous claim
+PASS loader rejects structured capacity under unrelated source text
+PASS loader rejects altered success count before actual quant observation
+PASS loader rejects recommendation with current sourced claim before quant observation
+PASS loader rejects duplicate-key stored fee even if last value matches claim
+PASS loader permits canonical key reordering and retains accepted claim
+PASS claim-only contradiction changes review identity and retained fingerprint
+PASS withdrawn source still rejects previously exact record
+PASS loader rejects still accepted contested operational claim and changes both identities
+PASS loader rejects still accepted refuted operational claim and changes both identities
+PASS loader rejects still accepted unverified operational claim and changes both identities
+PASS loader rejects still accepted derived operational claim and changes both identities
+PASS loader rejects still accepted forecast operational claim and changes both identities
+PASS loader rejects still accepted missing derived status operational claim and changes both identities
+PASS loader accepts current exact quotation with supported status
+PASS source expires without any card or claim text change and changes both identities
+PASS loader holds unretrieved and changes both identities
+PASS loader holds missing passage and changes both identities
+PASS loader holds blank passage and changes both identities
+PASS loader holds missing fragment and changes both identities
+PASS loader holds missing geography and changes both identities
+PASS loader holds missing timeframe and changes both identities
+PASS loader holds missing population and changes both identities
+PASS loader holds missing definition and changes both identities
+PASS loader holds missing scope verdict and changes both identities
+PASS loader holds malformed scope verdict and changes both identities
+PASS loader holds fragment absent and changes both identities
+PASS loader holds fragment wrong id and changes both identities
+PASS loader holds fragment wrong project and changes both identities
+PASS loader holds fragment wrong orchestration and changes both identities
+PASS loader holds fragment missing timeframe and changes both identities
+PASS loader holds fragment changed geography and changes both identities
+PASS loader holds fragment changed unit and changes both identities
+PASS loader holds fragment wildcard and changes both identities
+PASS loader holds fragment basis substring only and changes both identities
+PASS loader holds fragment basis mismatched and changes both identities
+PASS loader holds scope mismatch and changes both identities
+PASS loader holds scope NA and changes both identities
+PASS loader holds missing basis and changes both identities
+PASS loader lineage refuses absent original need and invalidates both identities
+PASS loader lineage refuses need different opening and invalidates both identities
+PASS loader lineage refuses need different field and invalidates both identities
+PASS loader lineage refuses need wrong project and invalidates both identities
+PASS loader lineage refuses need withdrawn and invalidates both identities
+PASS loader lineage refuses need unallocated and invalidates both identities
+PASS loader lineage refuses missing candidate round and invalidates both identities
+PASS loader lineage refuses round names different candidate and invalidates both identities
+PASS loader lineage refuses round wrong orchestration and invalidates both identities
+PASS loader lineage refuses matching older mission another project and invalidates both identities
+PASS loader lineage refuses matching older mission another candidate and invalidates both identities
+PASS loader lineage refuses two attempts claim same orchestration and invalidates both identities
+PASS loader lineage refuses latest mission running and invalidates both identities
+PASS loader lineage refuses latest mission failed and invalidates both identities
+PASS loader lineage refuses latest mission other project and invalidates both identities
+PASS loader lineage refuses latest mission other candidate and invalidates both identities
+PASS loader lineage refuses latest mission lacks orchestration and invalidates both identities
+PASS loader lineage refuses candidate also used for another opening and invalidates both identities
+PASS loader lineage refuses candidate also used for a pathway of another field and invalidates both identities
+PASS loader detects copied already admitted record on another card
+PASS loader exact pathway receipt can bind null need
+{"pass":120,"fail":60}
