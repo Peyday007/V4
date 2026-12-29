@@ -1,0 +1,84 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -3899,6 +3899,60 @@
+ async function failedHereBefore(workItemId: string, model: string): Promise<boolean> {
+   return failedBy.get(workItemId)?.has(model) ?? false;
+ }
++/**
++ * Only the exact immediately previous completed lease can establish this retry
++ * preference. A refunded lease is not a permanent route failure. Limit the
++ * event read to the indexed outcome window and refuse ambiguous/missing traces.
++ * Standing research has no transport fallback; the selected route is the one
++ * asked. Do not infer an empty answer from an expired lease or a text reason.
++ */
++async function previousStandingOutputLimit(item: WorkItemRow, preferred: string, alternate: string): Promise<boolean> {
++  if (preferred !== 'groq/openai/gpt-oss-120b' || item.state !== 'QUEUED' ||
++      !Number.isSafeInteger(item.lease_generation) || item.lease_generation < 1) return false;
++  try {
++    const lease = await getDb().get<{ worker_id: string; ended_at: string; outcome: string }>(
++      `SELECT worker_id, ended_at, outcome FROM work_leases
++        WHERE work_item_id = ? AND project_id = ? AND lease_generation = ?
++          AND outcome IN ('RELEASED', 'FAILED') AND ended_at IS NOT NULL`,
++      [item.id, item.project_id, item.lease_generation],
++    );
++    if (!lease?.worker_id) return false;
++    const end = Date.parse(lease.ended_at);
++    const now = Date.now();
++    if (!Number.isFinite(end) || end > now || new Date(end).toISOString() !== lease.ended_at) return false;
++    const events = await getDb().all<{ measures: string }>(
++      `SELECT measures FROM bin_events
++        WHERE event_type = 'FREE_LANE_ITEM' AND at >= ? AND at <= ?
++          AND project_id = ? AND work_item_id = ? AND worker_id = ?
++          AND workload_class = 'RESEARCH_FRAGMENT' AND evidence_class = 'MEASURED'
++          AND outcome = ?
++        LIMIT 2`,
++      [lease.ended_at, new Date(Math.min(now, end + 120_000)).toISOString(),
++        item.project_id, item.id, lease.worker_id,
++        lease.outcome === 'RELEASED' ? 'RELEASED_TRANSIENT' : 'FAILED_RETRYABLE'],
++    );
++    if (events.length !== 1) return false;
++    const { standingProducerRoute: route, standingCompletion: trace } = JSON.parse(events[0]!.measures);
++    if (route?.leaseGeneration !== item.lease_generation || route.preferred !== preferred ||
++        route.selected !== preferred || route.alternate !== alternate ||
++        !Array.isArray(trace?.calls) || trace.total !== trace.calls.length ||
++        trace.total < 2 || trace.total > MAX_STANDING_COMPLETION_TRACE ||
++        !trace.calls.every((call: StandingCompletionAttempt & { itemCallOrdinal: number }, i: number) =>
++          call?.itemCallOrdinal === i + 1)) return false;
++    const calls = trace.calls as StandingCompletionAttempt[];
++    const extraction = calls.slice(-2);
++    if (!calls.slice(0, -2).every((call) => call.phase === 'standing source discovery')) return false;
++    return extraction.every((call, i) => call.phase === 'standing claims extraction' &&
++      call.askAttempt === i + 1 && call.result === 'empty' &&
++      call.metadata?.maxTokens === 8000 && call.metadata.completionTokens === 4096 &&
++      call.metadata.finishReason === 'length' &&
++      call.metadata.wireResponseFormat === (i === 0 ? 'plain' : 'json_object'));
++  } catch {
++    // Advisory history unavailable: retain the native bounded queue policy.
++    return false;
++  }
++}
++
+ /** Tests: forget which models failed which items. */
+ export function resetFailedBy(): void {
+   failedBy.clear();
+@@ -4314,7 +4368,8 @@
+         const preferredFailure = preferredLineageEmpty ? 'PREFERRED_PREVIOUS_LINEAGE_EMPTY'
+           : otherHold(preferredRoute) ? 'PREFERRED_COOLING'
+           : routeCooled.has(cooldownKey(preferredRoute, item.id)) ? 'PREFERRED_PROVIDER_FAILURE_MEMORY'
+-          : await failedHereBefore(item.id, preferredRoute) ? 'PREFERRED_PREVIOUS_ITEM_FAILURE' : null;
++          : await failedHereBefore(item.id, preferredRoute) ? 'PREFERRED_PREVIOUS_ITEM_FAILURE'
++          : await previousStandingOutputLimit(item, preferredRoute, standingVerifyRoute) ? 'PREFERRED_PREVIOUS_LEASE_EMPTY' : null;
+         if (!preferredFailure) reason = 'PREFERRED_NO_ITEM_FAILURE';
+         else if (alternateLineageEmpty) reason = 'ALTERNATE_PREVIOUS_LINEAGE_EMPTY';
+         else if (await failedHereBefore(item.id, standingVerifyRoute)) reason = 'ALTERNATE_PREVIOUS_ITEM_FAILURE';
+--- a/scripts/standing-completion-summary.ts
++++ b/scripts/standing-completion-summary.ts
+@@ -40,7 +40,7 @@
+  WHERE e.bin_id=? AND e.project_id=? AND w.orchestration_id=?
+    AND e.event_type='FREE_LANE_ITEM' AND w.work_type='RESEARCH_FRAGMENT'
+  ORDER BY e.at DESC, e.id DESC LIMIT ?`;
+-const routeReasons = new Set(['NO_INDEPENDENT_ROUTE','PREFERRED_CHECKER_ROUTE_HELD','PREFERRED_CHECKER_UNFIT','ALTERNATE_PRODUCER_UNFIT','ALTERNATE_HELD_OR_COOLING','ALTERNATE_PROVIDER_FAILURE_MEMORY','PREFERRED_COOLING','PREFERRED_PROVIDER_FAILURE_MEMORY','PREFERRED_PREVIOUS_ITEM_FAILURE','PREFERRED_NO_ITEM_FAILURE','ALTERNATE_PREVIOUS_ITEM_FAILURE','PREFERRED_PREVIOUS_LINEAGE_EMPTY','ALTERNATE_PREVIOUS_LINEAGE_EMPTY']);
++const routeReasons = new Set(['NO_INDEPENDENT_ROUTE','PREFERRED_CHECKER_ROUTE_HELD','PREFERRED_CHECKER_UNFIT','ALTERNATE_PRODUCER_UNFIT','ALTERNATE_HELD_OR_COOLING','ALTERNATE_PROVIDER_FAILURE_MEMORY','PREFERRED_COOLING','PREFERRED_PROVIDER_FAILURE_MEMORY','PREFERRED_PREVIOUS_ITEM_FAILURE','PREFERRED_NO_ITEM_FAILURE','ALTERNATE_PREVIOUS_ITEM_FAILURE','PREFERRED_PREVIOUS_LINEAGE_EMPTY','ALTERNATE_PREVIOUS_LINEAGE_EMPTY','PREFERRED_PREVIOUS_LEASE_EMPTY']);
+ // PostgreSQL work_leases.lease_generation is int4; validate before binding malformed metadata.
+ const validLeaseGeneration = (v: unknown): v is number =>
+   typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 2_147_483_647;

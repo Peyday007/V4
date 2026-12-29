@@ -1,0 +1,383 @@
+{
+  "source": "composed/server/services/freeLane/worker.ts",
+  "observations": 52572060123,
+  "checks": 140,
+  "failures": [],
+  "pairs": [
+    {
+      "id": "wki_25379ddcf54446d1b1a5/5",
+      "prior": 4,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 531168
+    },
+    {
+      "id": "wki_25379ddcf54446d1b1a5/4",
+      "prior": 3,
+      "previousMetadata": true,
+      "priorOutcome": "FAILED",
+      "recordedReason": "ALTERNATE_HELD_OR_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_HELD_OR_COOLING"
+      },
+      "expectedReason": "ALTERNATE_HELD_OR_COOLING",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 218075
+    },
+    {
+      "id": "wki_25379ddcf54446d1b1a5/3",
+      "prior": 2,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "ALTERNATE_HELD_OR_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_HELD_OR_COOLING"
+      },
+      "expectedReason": "ALTERNATE_HELD_OR_COOLING",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 673329
+    },
+    {
+      "id": "wki_25379ddcf54446d1b1a5/2",
+      "prior": 1,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 711859
+    },
+    {
+      "id": "wki_25379ddcf54446d1b1a5/1",
+      "prior": null,
+      "previousMetadata": false,
+      "priorOutcome": null,
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE"
+      },
+      "expectedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 438420
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/6",
+      "prior": 5,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE"
+      },
+      "expectedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 2,
+      "observedLeaseMs": 560495
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/5",
+      "prior": 4,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 588987
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/4",
+      "prior": 3,
+      "previousMetadata": true,
+      "priorOutcome": "FAILED",
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_PREVIOUS_LEASE_EMPTY"
+      },
+      "expectedReason": "PREFERRED_PREVIOUS_LEASE_EMPTY",
+      "expectedRoute": "auto/best-coding",
+      "reads": 2,
+      "observedLeaseMs": 348388
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/3",
+      "prior": 2,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "ALTERNATE_HELD_OR_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_HELD_OR_COOLING"
+      },
+      "expectedReason": "ALTERNATE_HELD_OR_COOLING",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 472329
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/2",
+      "prior": 1,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 224974
+    },
+    {
+      "id": "wki_96ac1d29c38948cf815f/1",
+      "prior": null,
+      "previousMetadata": false,
+      "priorOutcome": null,
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE"
+      },
+      "expectedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 224592
+    },
+    {
+      "id": "wki_c9c2ad818c3b410dae00/4",
+      "prior": 3,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 368287
+    },
+    {
+      "id": "wki_c9c2ad818c3b410dae00/3",
+      "prior": 2,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "ALTERNATE_PROVIDER_FAILURE_MEMORY",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_PROVIDER_FAILURE_MEMORY"
+      },
+      "expectedReason": "ALTERNATE_PROVIDER_FAILURE_MEMORY",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 557065
+    },
+    {
+      "id": "wki_c9c2ad818c3b410dae00/2",
+      "prior": 1,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_COOLING",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING"
+      },
+      "expectedReason": "PREFERRED_COOLING",
+      "expectedRoute": "auto/best-coding",
+      "reads": 0,
+      "observedLeaseMs": 65142
+    },
+    {
+      "id": "wki_c9c2ad818c3b410dae00/1",
+      "prior": null,
+      "previousMetadata": false,
+      "priorOutcome": null,
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE"
+      },
+      "expectedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 676927
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/8",
+      "prior": 7,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_PREVIOUS_LEASE_EMPTY"
+      },
+      "expectedReason": "PREFERRED_PREVIOUS_LEASE_EMPTY",
+      "expectedRoute": "auto/best-coding",
+      "reads": 2,
+      "observedLeaseMs": 389416
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/7",
+      "prior": 6,
+      "previousMetadata": false,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE"
+      },
+      "expectedReason": "PREFERRED_NO_ITEM_FAILURE",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 2,
+      "observedLeaseMs": 289279
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/5",
+      "prior": 4,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_CHECKER_UNFIT",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT"
+      },
+      "expectedReason": "PREFERRED_CHECKER_UNFIT",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 737405
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/4",
+      "prior": 3,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_CHECKER_UNFIT",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT"
+      },
+      "expectedReason": "PREFERRED_CHECKER_UNFIT",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 354082
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/3",
+      "prior": 2,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_CHECKER_UNFIT",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT"
+      },
+      "expectedReason": "PREFERRED_CHECKER_UNFIT",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 294275
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/2",
+      "prior": 1,
+      "previousMetadata": true,
+      "priorOutcome": "RELEASED",
+      "recordedReason": "PREFERRED_CHECKER_UNFIT",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT"
+      },
+      "expectedReason": "PREFERRED_CHECKER_UNFIT",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 514875
+    },
+    {
+      "id": "wki_5664cd2cdd8840519868/1",
+      "prior": null,
+      "previousMetadata": false,
+      "priorOutcome": null,
+      "recordedReason": "PREFERRED_CHECKER_UNFIT",
+      "actual": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT"
+      },
+      "expectedReason": "PREFERRED_CHECKER_UNFIT",
+      "expectedRoute": "groq/openai/gpt-oss-120b",
+      "reads": 0,
+      "observedLeaseMs": 779513
+    }
+  ],
+  "observedLeaseMsForChangedPairs": 737804
+}
