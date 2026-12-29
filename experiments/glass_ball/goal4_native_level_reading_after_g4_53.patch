@@ -1,0 +1,45 @@
+diff --git a/server/services/goals/reasoning/variables.ts b/server/services/goals/reasoning/variables.ts
+index d0ceaa6..0d04ab3 100644
+--- a/server/services/goals/reasoning/variables.ts
++++ b/server/services/goals/reasoning/variables.ts
+@@ -900,13 +900,34 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+   const executable = ctx.executable ? new Set(ctx.executable) : null;
+   /** Every leg a plan sells from (agreed money and refused rows aside) is executable, or no executable set was given. */
+   const sellsFromExecutable = (rows: readonly Compiled[]) => !executable || rows.every((r) => r.kind === 'AGREED' || r.refused || executable.has(r.id.split('~')[0]!));
++  // Screen, factorial, and local directions revisit exact level vectors.
++  // Keep only a bounded sweep-local numeric reading cache: never share a
++  // Strategy object (its approach and identity participate in selection).
++  // The full vector, not the mixed-radix number or lossy signature, is the key.
++  type LevelReading = Pick<Strategy, 'reading' | 'challenged' | 'score' | 'supported'> & { sigHash: number };
++  const levelReadings = new Map<string, LevelReading | null>();
++  const LEVEL_READING_LIMIT = 4096;
+   const evalLevels = (levels: number[], approach: string): (Strategy & { sigHash: number }) | null => {
+-    const f = finish(levels);
+-    if (!f) return null;
+-    const reading = readCompiled(f.rows, f.L, f.committed);
+-    const challenged = readCompiled(f.rows, f.L, f.committed, challengeAdj);
+-    const n = assumedCount(levels);
+-    return { approach, levels: [...levels], conditions: {}, reading, challenged, score: fastScore(reading, challenged, n, ctx.remaining), supported: n === 0 && sellsFromExecutable(f.rows), assumptions: [], label: '', sigHash: hash(f.sig) };
++    const key = levels.join(',');
++    let result = levelReadings.get(key);
++    if (result === undefined) {
++      const f = finish(levels);
++      if (!f) result = null;
++      else {
++        const reading = readCompiled(f.rows, f.L, f.committed);
++        const challenged = readCompiled(f.rows, f.L, f.committed, challengeAdj);
++        const n = assumedCount(levels);
++        result = { reading, challenged, score: fastScore(reading, challenged, n, ctx.remaining), supported: n === 0 && sellsFromExecutable(f.rows), sigHash: hash(f.sig) };
++      }
++      // Reuse only while the underlying operator state itself was retained;
++      // a beyond-cap state should continue to be recomputed as before.
++      if (stateCache.has(opVars.map(({ i }) => levels[i]).join(','))) {
++        if (levelReadings.size >= LEVEL_READING_LIMIT) levelReadings.delete(levelReadings.keys().next().value!);
++        levelReadings.set(key, result);
++      }
++    }
++    if (!result) return null;
++    return { approach, levels: [...levels], conditions: {}, reading: { ...result.reading }, challenged: { ...result.challenged }, score: result.score, supported: result.supported, assumptions: [], label: '', sigHash: result.sigHash };
+   };
+   const materialize = (s: Strategy): Strategy => ({ ...s, label: s.label || labelOf(s.levels), assumptions: s.assumptions.length ? s.assumptions : assumptionsOf(s.levels) });
+ 

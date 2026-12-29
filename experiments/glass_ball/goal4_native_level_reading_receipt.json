@@ -1,0 +1,48 @@
+{
+  "scope": "G4-55 no-cost paired exact native deterministic sweep replay; no new actual commercial outcomes",
+  "parent": "c03311946f8284822bfe2f0350d0a718f5397a25",
+  "V5_canonical": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "base_after_G4_53": "d0ceaa6bf45a61961eca034eb1f9ad9225dd1cd9",
+  "proposed_native_blob": "0d04ab3a04165cef21d1010bfdb62d5087aa6950",
+  "historical_fixture_blob": "00f844bb2191cd5635ea1110a629a5dffbfc3111",
+  "source_actual_historical_run": 42692716368,
+  "source_fixture_limitations": "historical reduced ranges and limits, no native operators on actual-derived case; controlled operators and generated controls separate",
+  "actual_reduced_finish_calls": [
+    1017,
+    133
+  ],
+  "actual_reduced_sort_calls": [
+    846,
+    135
+  ],
+  "paired_finish_calls": [
+    3527,
+    684
+  ],
+  "paired_sort_calls": [
+    2832,
+    925
+  ],
+  "paired_full_output_parity": 4,
+  "controlled_small_cache_evictions": 2741,
+  "controlled_small_cache_limit": 7,
+  "controlled_small_cache_full_output_parity": 4,
+  "red_exit": 1,
+  "green_exit": 0,
+  "small_exit": 0,
+  "prior_cap_defect_preserved": true,
+  "actual_improvements_to_live_wall_not_proven": true,
+  "syntax_and_apply_checks": "pass, full native typecheck/integration and independent review pending",
+  "commands": [
+    "node goal4_native_level_reading_replay.mjs BEFORE_TREE BEFORE_TREE red",
+    "node goal4_native_level_reading_replay.mjs BEFORE_TREE AFTER_TREE green",
+    "node goal4_native_level_reading_replay.mjs BEFORE_TREE AFTER_TREE small"
+  ],
+  "sha256": {
+    "goal4_native_level_reading_after_g4_53.patch": "ce30481d3f38cfecc150a3fc878e24fe0fc96e91dee92336992199f90d872a3e",
+    "goal4_native_level_reading_replay.mjs": "169419588d73922edd8fbdb1fd81792d417cb77dd056ba4dbc89b8b9fed9a8b1",
+    "red.log": "20fc24d21152467fd5b22df3a01bd5b0ee890669802ead0c321faa94f252bdcc",
+    "green.log": "c8d68565126122520c2e27b9736f0329fbbfa7935cc2fa758155092451793e42",
+    "small.log": "3cd53f5daf42321d46031bb9a61a7b2889b8a2ae6bc50b59f02b29709724a0f4"
+  }
+}
