@@ -1,0 +1,1351 @@
+PASS deliveryCapacity aged exact scope refresh and idempotent same claim
+PASS deliveryCapacity expired refresh after boundary
+PASS deliveryCapacity invalidated refresh after boundary
+PASS deliveryCapacity holds current opposing
+PASS deliveryCapacity holds current identical different claim
+PASS deliveryCapacity holds current disputed
+PASS deliveryCapacity holds stale disputed
+PASS deliveryCapacity holds old rejected
+PASS deliveryCapacity holds old unverified
+PASS deliveryCapacity holds old absent
+PASS deliveryCapacity holds old malformed date
+PASS deliveryCapacity holds old unbound
+PASS deliveryCapacity holds old missing geography
+PASS deliveryCapacity holds different source
+PASS deliveryCapacity holds different population
+PASS deliveryCapacity holds different unit definition
+PASS deliveryCapacity holds different geography
+PASS deliveryCapacity holds different offer route
+PASS deliveryCapacity holds different method
+PASS deliveryCapacity holds different publisher
+PASS deliveryCapacity holds new before expiry
+PASS deliveryCapacity holds new at invalidation
+PASS deliveryCapacity holds old future invalidation
+PASS deliveryCapacity holds old malformed expiry
+PASS deliveryCapacity holds person
+PASS deliveryCapacity holds wrong project
+PASS deliveryCapacity current claim race missing
+PASS deliveryCapacity current claim race withdrawn
+PASS deliveryCapacity current claim race changed record
+PASS deliveryCapacity current claim race changed source
+PASS deliveryCapacity current claim race disputed
+PASS deliveryCapacity current claim race expired
+FAIL deliveryCapacity refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL deliveryCapacity refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS deliveryCapacity new first write exact current claim and one answer event
+PASS deliveryCapacity recommendation yields to current evidence
+PASS paymentFees aged exact scope refresh and idempotent same claim
+PASS paymentFees expired refresh after boundary
+PASS paymentFees invalidated refresh after boundary
+PASS paymentFees holds current opposing
+PASS paymentFees holds current identical different claim
+PASS paymentFees holds current disputed
+PASS paymentFees holds stale disputed
+PASS paymentFees holds old rejected
+PASS paymentFees holds old unverified
+PASS paymentFees holds old absent
+PASS paymentFees holds old malformed date
+PASS paymentFees holds old unbound
+PASS paymentFees holds old missing geography
+PASS paymentFees holds different source
+PASS paymentFees holds different population
+PASS paymentFees holds different unit definition
+PASS paymentFees holds different geography
+PASS paymentFees holds different offer route
+PASS paymentFees holds different method
+PASS paymentFees holds different publisher
+PASS paymentFees holds new before expiry
+PASS paymentFees holds new at invalidation
+PASS paymentFees holds old future invalidation
+PASS paymentFees holds old malformed expiry
+PASS paymentFees holds person
+PASS paymentFees holds wrong project
+PASS paymentFees current claim race missing
+PASS paymentFees current claim race withdrawn
+PASS paymentFees current claim race changed record
+PASS paymentFees current claim race changed source
+PASS paymentFees current claim race disputed
+PASS paymentFees current claim race expired
+FAIL paymentFees refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL paymentFees refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS paymentFees new first write exact current claim and one answer event
+PASS paymentFees recommendation yields to current evidence
+PASS executionFixedCosts aged exact scope refresh and idempotent same claim
+PASS executionFixedCosts expired refresh after boundary
+PASS executionFixedCosts invalidated refresh after boundary
+PASS executionFixedCosts holds current opposing
+PASS executionFixedCosts holds current identical different claim
+PASS executionFixedCosts holds current disputed
+PASS executionFixedCosts holds stale disputed
+PASS executionFixedCosts holds old rejected
+PASS executionFixedCosts holds old unverified
+PASS executionFixedCosts holds old absent
+PASS executionFixedCosts holds old malformed date
+PASS executionFixedCosts holds old unbound
+PASS executionFixedCosts holds old missing geography
+PASS executionFixedCosts holds different source
+PASS executionFixedCosts holds different population
+PASS executionFixedCosts holds different unit definition
+PASS executionFixedCosts holds different geography
+PASS executionFixedCosts holds different offer route
+PASS executionFixedCosts holds different method
+PASS executionFixedCosts holds different publisher
+PASS executionFixedCosts holds new before expiry
+PASS executionFixedCosts holds new at invalidation
+PASS executionFixedCosts holds old future invalidation
+PASS executionFixedCosts holds old malformed expiry
+PASS executionFixedCosts holds person
+PASS executionFixedCosts holds wrong project
+PASS executionFixedCosts current claim race missing
+PASS executionFixedCosts current claim race withdrawn
+PASS executionFixedCosts current claim race changed record
+PASS executionFixedCosts current claim race changed source
+PASS executionFixedCosts current claim race disputed
+PASS executionFixedCosts current claim race expired
+FAIL executionFixedCosts refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionFixedCosts refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS executionFixedCosts new first write exact current claim and one answer event
+PASS executionFixedCosts recommendation yields to current evidence
+PASS executionSuccess aged exact scope refresh and idempotent same claim
+PASS executionSuccess expired refresh after boundary
+PASS executionSuccess invalidated refresh after boundary
+PASS executionSuccess holds current opposing
+PASS executionSuccess holds current identical different claim
+PASS executionSuccess holds current disputed
+PASS executionSuccess holds stale disputed
+PASS executionSuccess holds old rejected
+PASS executionSuccess holds old unverified
+PASS executionSuccess holds old absent
+PASS executionSuccess holds old malformed date
+PASS executionSuccess holds old unbound
+PASS executionSuccess holds old missing geography
+PASS executionSuccess holds different source
+PASS executionSuccess holds different population
+PASS executionSuccess holds different unit definition
+PASS executionSuccess holds different geography
+PASS executionSuccess holds different offer route
+PASS executionSuccess holds different method
+PASS executionSuccess holds different publisher
+PASS executionSuccess holds new before expiry
+PASS executionSuccess holds new at invalidation
+PASS executionSuccess holds old future invalidation
+PASS executionSuccess holds old malformed expiry
+PASS executionSuccess holds person
+PASS executionSuccess holds wrong project
+PASS executionSuccess current claim race missing
+PASS executionSuccess current claim race withdrawn
+PASS executionSuccess current claim race changed record
+PASS executionSuccess current claim race changed source
+PASS executionSuccess current claim race disputed
+PASS executionSuccess current claim race expired
+FAIL executionSuccess refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionSuccess refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS executionSuccess new first write exact current claim and one answer event
+PASS executionSuccess recommendation yields to current evidence
+PASS executionDelivery aged exact scope refresh and idempotent same claim
+PASS executionDelivery expired refresh after boundary
+PASS executionDelivery invalidated refresh after boundary
+PASS executionDelivery holds current opposing
+PASS executionDelivery holds current identical different claim
+PASS executionDelivery holds current disputed
+PASS executionDelivery holds stale disputed
+PASS executionDelivery holds old rejected
+PASS executionDelivery holds old unverified
+PASS executionDelivery holds old absent
+PASS executionDelivery holds old malformed date
+PASS executionDelivery holds old unbound
+PASS executionDelivery holds old missing geography
+PASS executionDelivery holds different source
+PASS executionDelivery holds different population
+PASS executionDelivery holds different unit definition
+PASS executionDelivery holds different geography
+PASS executionDelivery holds different offer route
+PASS executionDelivery holds different method
+PASS executionDelivery holds different publisher
+PASS executionDelivery holds new before expiry
+PASS executionDelivery holds new at invalidation
+PASS executionDelivery holds old future invalidation
+PASS executionDelivery holds old malformed expiry
+PASS executionDelivery holds person
+PASS executionDelivery holds wrong project
+PASS executionDelivery current claim race missing
+PASS executionDelivery current claim race withdrawn
+PASS executionDelivery current claim race changed record
+PASS executionDelivery current claim race changed source
+PASS executionDelivery current claim race disputed
+PASS executionDelivery current claim race expired
+FAIL executionDelivery refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionDelivery refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS executionDelivery new first write exact current claim and one answer event
+PASS executionDelivery recommendation yields to current evidence
+PASS executionPayment aged exact scope refresh and idempotent same claim
+PASS executionPayment expired refresh after boundary
+PASS executionPayment invalidated refresh after boundary
+PASS executionPayment holds current opposing
+PASS executionPayment holds current identical different claim
+PASS executionPayment holds current disputed
+PASS executionPayment holds stale disputed
+PASS executionPayment holds old rejected
+PASS executionPayment holds old unverified
+PASS executionPayment holds old absent
+PASS executionPayment holds old malformed date
+PASS executionPayment holds old unbound
+PASS executionPayment holds old missing geography
+PASS executionPayment holds different source
+PASS executionPayment holds different population
+PASS executionPayment holds different unit definition
+PASS executionPayment holds different geography
+PASS executionPayment holds different offer route
+PASS executionPayment holds different method
+PASS executionPayment holds different publisher
+PASS executionPayment holds new before expiry
+PASS executionPayment holds new at invalidation
+PASS executionPayment holds old future invalidation
+PASS executionPayment holds old malformed expiry
+PASS executionPayment holds person
+PASS executionPayment holds wrong project
+PASS executionPayment current claim race missing
+PASS executionPayment current claim race withdrawn
+PASS executionPayment current claim race changed record
+PASS executionPayment current claim race changed source
+PASS executionPayment current claim race disputed
+PASS executionPayment current claim race expired
+FAIL executionPayment refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionPayment refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS executionPayment new first write exact current claim and one answer event
+PASS executionPayment recommendation yields to current evidence
+PASS executionRefund aged exact scope refresh and idempotent same claim
+PASS executionRefund expired refresh after boundary
+PASS executionRefund invalidated refresh after boundary
+PASS executionRefund holds current opposing
+PASS executionRefund holds current identical different claim
+PASS executionRefund holds current disputed
+PASS executionRefund holds stale disputed
+PASS executionRefund holds old rejected
+PASS executionRefund holds old unverified
+PASS executionRefund holds old absent
+PASS executionRefund holds old malformed date
+PASS executionRefund holds old unbound
+PASS executionRefund holds old missing geography
+PASS executionRefund holds different source
+PASS executionRefund holds different population
+PASS executionRefund holds different unit definition
+PASS executionRefund holds different geography
+PASS executionRefund holds different offer route
+PASS executionRefund holds different method
+PASS executionRefund holds different publisher
+PASS executionRefund holds new before expiry
+PASS executionRefund holds new at invalidation
+PASS executionRefund holds old future invalidation
+PASS executionRefund holds old malformed expiry
+PASS executionRefund holds person
+PASS executionRefund holds wrong project
+PASS executionRefund current claim race missing
+PASS executionRefund current claim race withdrawn
+PASS executionRefund current claim race changed record
+PASS executionRefund current claim race changed source
+PASS executionRefund current claim race disputed
+PASS executionRefund current claim race expired
+FAIL executionRefund refuses initial witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness unretrieved Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness whitespace passage Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness no fragment Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing geography Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing timeframe Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing population Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing definition Expected values to be strictly equal:
++ actual - expected
+
++ 'OUTRANKED'
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness not applicable verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness mismatch verdict Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing basis Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses initial witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+FAIL executionRefund refuses fresh DB witness missing basis dimension Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'EXECUTION_SOURCE_NOT_CURRENT'
+
+PASS executionRefund new first write exact current claim and one answer event
+PASS executionRefund recommendation yields to current evidence
+PASS exact row CAS refuses concurrent person
+PASS exact row CAS refuses concurrent new evidence
+PASS exact row CAS refuses concurrent deleted
+PASS exact row CAS refuses concurrent changed need
+PASS exact row CAS refuses concurrent changed value
+PASS first write authority race person
+PASS first write authority race different evidence
+PASS transaction rolls back refresh and both history rows on answer event failure
+PASS transaction rolls back first write on answer event failure
+PASS Postgres branch requests ordered exact prior/current row locks
+PASS finished pathway can refresh old record; old current record still skips
+PASS two pathway candidates with current incompatible records hold before first write
+PASS same-scope duplicate current pathway records are not a conflict or repeated write
+PASS actual assessed need refreshes and settles via research caller
+PASS actual assessed need conflict refuses both and never settles
+PASS legacy evidence repository replay preserves original value and authority
+PASS ordinary money writer unchanged
+PASS D9 actual source text fails current structured refresh on all fields
+PASS native REDO actual source text fails current structured refresh on all fields
+REAL_NEGATIVES {"D9_sha256":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","native_sha256":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","D9_text_rows":458,"native_display_rows":2,"fields":7,"negative_attempts":3220}
+{"pass":257,"fail":182}

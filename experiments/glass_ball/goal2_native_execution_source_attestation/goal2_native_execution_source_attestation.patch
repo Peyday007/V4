@@ -1,0 +1,95 @@
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 091ca8a..7c9db32 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -110,6 +110,9 @@ export function executionEvidenceValue(field: ExecutionEvidenceField, text: stri
+ type ExecutionClaimStatus = {
+   accepted: boolean; sourced: boolean; derived: boolean; claimType: string; validationState: string; contradictionState: string;
+   sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null;
++  retrievalState?: string | null; evidenceExcerpt?: string | null; fragmentId?: string | null;
++  geography?: string | null; timeframe?: string | null; population?: string | null; definition?: string | null;
++  scopeMatch?: unknown;
+ };
+ 
+ const EXECUTION_SOURCE_MAX_AGE_DAYS = 365;
+@@ -142,8 +145,27 @@ export function executionObsoleteAfter(claim: ExecutionClaimStatus, now = Date.n
+   return Math.max(observed, expiry !== null && expiry < now ? expiry : observed, invalidated ?? observed);
+ }
+ 
++/** An accepted claim is not automatically scoped execution evidence. Keep the
++ * retrieval witness, claim labels and verifier's per-dimension verdict/basis
++ * together. Unspecified/NA is not proof of applicability for an execution input.
++ * This verifies retained admission metadata, not that a particular offer fits
++ * the scope, nor that the source independently proves every extracted number.
++ */
++function executionSourceAttested(claim: ExecutionClaimStatus): boolean {
++  const nonempty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
++  if (claim.retrievalState !== 'RETRIEVED' || !nonempty(claim.evidenceExcerpt) || !nonempty(claim.fragmentId)) return false;
++  const scope = claim.scopeMatch;
++  if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return false;
++  const verdict = scope as Record<string, unknown>;
++  if (!verdict.basis || typeof verdict.basis !== 'object' || Array.isArray(verdict.basis)) return false;
++  const basis = verdict.basis as Record<string, unknown>;
++  return ([['geography', claim.geography], ['timeframe', claim.timeframe],
++    ['population', claim.population], ['definitions', claim.definition]] as const)
++    .every(([key, label]) => nonempty(label) && verdict[key] === 'MATCH' && nonempty(basis[key]));
++}
++
+ export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
+-  return currentExecutionClaim(claim, now) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
++  return currentExecutionClaim(claim, now) && executionSourceAttested(claim) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
+ }
+ 
+ /** One card field cannot choose between incompatible descriptions of its exact execution quantity.
+@@ -255,6 +277,11 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const executionProfiles = new Map(profileClaims.filter((x) => executionClaimEligible({
+     ...knowledge.sources.get(x.id), accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
+     derived: x.derived != null && Number(x.derived) === 0 ? false : true, claimType: x.claim_type, validationState: x.validation_state, contradictionState: x.contradiction_state,
++    // Match the research repo's legacy retrieval mapping; old accepted rows
++    // still need a retained excerpt and explicit scope verdict/basis.
++    retrievalState: x.retrieval_state ?? 'RETRIEVED', evidenceExcerpt: x.evidence_excerpt,
++    fragmentId: x.fragment_id, geography: x.geography, timeframe: x.timeframe,
++    population: x.population, definition: x.definition, scopeMatch: parseExecutionScope(x.scope_match),
+   }, now)).map((x) => [x.id, x.claim]));
+   const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+@@ -379,7 +406,16 @@ export async function revisionEvidenceFingerprint(projectId: string): Promise<st
+   return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+-type ClaimStateRow = { id: string; accepted: number; sourced: number; claim: string; derived: number; claim_type: string; validation_state: string; contradiction_state: string };
++function parseExecutionScope(raw: unknown): unknown {
++  if (typeof raw !== 'string') return raw;
++  try { return JSON.parse(raw); } catch { return null; }
++}
++
++type ClaimStateRow = { id: string; accepted: number; sourced: number; claim: string; derived: number; claim_type: string; validation_state: string; contradiction_state: string;
++  retrieval_state: string | null; evidence_excerpt: string | null; fragment_id: string | null;
++  geography: string | null; timeframe: string | null; population: string | null; definition: string | null;
++  scope_match: string | null;
++};
+ 
+ async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+   const { getDb } = await import('../../db/database.ts');
+@@ -387,7 +423,7 @@ async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+   const rows: ClaimStateRow[] = [];
+   for (let at = 0; at < unique.length; at += 200) {
+     const batch = unique.slice(at, at + 200);
+-    rows.push(...await getDb().all<ClaimStateRow>(`SELECT id, accepted, sourced, claim, derived, claim_type, validation_state, contradiction_state FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
++    rows.push(...await getDb().all<ClaimStateRow>(`SELECT id, accepted, sourced, claim, derived, claim_type, validation_state, contradiction_state, retrieval_state, evidence_excerpt, fragment_id, geography, timeframe, population, definition, scope_match FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
+   return rows;
+ }
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 10b59eb..239c1fc 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -549,7 +549,7 @@ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> =
+   NO_DESTINATION: 'the field has no column or engine field that takes an answer',
+   COMPARABLE_UNDATED: 'comparable demand is evidence only with the date its source prints, and the claim has none',
+   NO_EXECUTION_RECORD: 'the claim states no complete execution record',
+-  EXECUTION_SOURCE_NOT_CURRENT: 'the execution record is not backed by a current, dated, sourced, undisputed accepted fact or quotation',
++  EXECUTION_SOURCE_NOT_CURRENT: 'the execution record lacks a current, dated, undisputed, retrieved fact or quotation with a retained passage and explicit matched scope verdict and basis',
+   EXECUTION_NEED_NOT_CURRENT: 'the record was written but the exact evidence need did not pass its current read-back check',
+   OUTRANKED: "an answer that outranks research (a person's, or earlier evidence) already holds the field",
+   MONEY_WITHOUT_FIGURE: 'the claim states no figure in the opening’s currency',

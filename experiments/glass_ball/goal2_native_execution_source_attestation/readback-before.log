@@ -1,0 +1,421 @@
+PASS deliveryCapacity current source exact record can settle
+PASS deliveryCapacity refuses no fact despite stated verification
+PASS deliveryCapacity refuses person decision despite stated verification
+PASS deliveryCapacity refuses recommendation despite stated verification
+PASS deliveryCapacity refuses no claim despite stated verification
+PASS deliveryCapacity refuses no claim id despite stated verification
+PASS deliveryCapacity refuses detached claim id despite stated verification
+PASS deliveryCapacity refuses missing opportunity despite stated verification
+PASS deliveryCapacity refuses wrong opportunity project despite stated verification
+PASS deliveryCapacity refuses wrong fact field despite stated verification
+PASS deliveryCapacity refuses wrong fact project despite stated verification
+PASS deliveryCapacity refuses wrong fact opportunity despite stated verification
+PASS deliveryCapacity refuses changed canonical record despite stated verification
+PASS deliveryCapacity refuses claim prose only despite stated verification
+PASS deliveryCapacity refuses expired despite stated verification
+PASS deliveryCapacity refuses invalidated despite stated verification
+PASS deliveryCapacity refuses old despite stated verification
+PASS deliveryCapacity refuses future despite stated verification
+PASS deliveryCapacity refuses undated despite stated verification
+PASS deliveryCapacity refuses withdrawn despite stated verification
+PASS deliveryCapacity refuses derived despite stated verification
+FAIL deliveryCapacity refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS deliveryCapacity refuses contested despite stated verification
+PASS deliveryCapacity refuses unverified despite stated verification
+PASS deliveryCapacity refuses unsourced despite stated verification
+PASS deliveryCapacity refuses unsupported person closure
+PASS deliveryCapacity refuses unsupported manual substitute as exact evidence
+PASS deliveryCapacity may be withdrawn without claiming it was met
+PASS paymentFees current source exact record can settle
+PASS paymentFees refuses no fact despite stated verification
+PASS paymentFees refuses person decision despite stated verification
+PASS paymentFees refuses recommendation despite stated verification
+PASS paymentFees refuses no claim despite stated verification
+PASS paymentFees refuses no claim id despite stated verification
+PASS paymentFees refuses detached claim id despite stated verification
+PASS paymentFees refuses missing opportunity despite stated verification
+PASS paymentFees refuses wrong opportunity project despite stated verification
+PASS paymentFees refuses wrong fact field despite stated verification
+PASS paymentFees refuses wrong fact project despite stated verification
+PASS paymentFees refuses wrong fact opportunity despite stated verification
+PASS paymentFees refuses changed canonical record despite stated verification
+PASS paymentFees refuses claim prose only despite stated verification
+PASS paymentFees refuses expired despite stated verification
+PASS paymentFees refuses invalidated despite stated verification
+PASS paymentFees refuses old despite stated verification
+PASS paymentFees refuses future despite stated verification
+PASS paymentFees refuses undated despite stated verification
+PASS paymentFees refuses withdrawn despite stated verification
+PASS paymentFees refuses derived despite stated verification
+FAIL paymentFees refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS paymentFees refuses contested despite stated verification
+PASS paymentFees refuses unverified despite stated verification
+PASS paymentFees refuses unsourced despite stated verification
+PASS paymentFees refuses unsupported person closure
+PASS paymentFees refuses unsupported manual substitute as exact evidence
+PASS paymentFees may be withdrawn without claiming it was met
+PASS executionFixedCosts current source exact record can settle
+PASS executionFixedCosts refuses no fact despite stated verification
+PASS executionFixedCosts refuses person decision despite stated verification
+PASS executionFixedCosts refuses recommendation despite stated verification
+PASS executionFixedCosts refuses no claim despite stated verification
+PASS executionFixedCosts refuses no claim id despite stated verification
+PASS executionFixedCosts refuses detached claim id despite stated verification
+PASS executionFixedCosts refuses missing opportunity despite stated verification
+PASS executionFixedCosts refuses wrong opportunity project despite stated verification
+PASS executionFixedCosts refuses wrong fact field despite stated verification
+PASS executionFixedCosts refuses wrong fact project despite stated verification
+PASS executionFixedCosts refuses wrong fact opportunity despite stated verification
+PASS executionFixedCosts refuses changed canonical record despite stated verification
+PASS executionFixedCosts refuses claim prose only despite stated verification
+PASS executionFixedCosts refuses expired despite stated verification
+PASS executionFixedCosts refuses invalidated despite stated verification
+PASS executionFixedCosts refuses old despite stated verification
+PASS executionFixedCosts refuses future despite stated verification
+PASS executionFixedCosts refuses undated despite stated verification
+PASS executionFixedCosts refuses withdrawn despite stated verification
+PASS executionFixedCosts refuses derived despite stated verification
+FAIL executionFixedCosts refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS executionFixedCosts refuses contested despite stated verification
+PASS executionFixedCosts refuses unverified despite stated verification
+PASS executionFixedCosts refuses unsourced despite stated verification
+PASS executionFixedCosts refuses unsupported person closure
+PASS executionFixedCosts refuses unsupported manual substitute as exact evidence
+PASS executionFixedCosts may be withdrawn without claiming it was met
+PASS executionSuccess current source exact record can settle
+PASS executionSuccess refuses no fact despite stated verification
+PASS executionSuccess refuses person decision despite stated verification
+PASS executionSuccess refuses recommendation despite stated verification
+PASS executionSuccess refuses no claim despite stated verification
+PASS executionSuccess refuses no claim id despite stated verification
+PASS executionSuccess refuses detached claim id despite stated verification
+PASS executionSuccess refuses missing opportunity despite stated verification
+PASS executionSuccess refuses wrong opportunity project despite stated verification
+PASS executionSuccess refuses wrong fact field despite stated verification
+PASS executionSuccess refuses wrong fact project despite stated verification
+PASS executionSuccess refuses wrong fact opportunity despite stated verification
+PASS executionSuccess refuses changed canonical record despite stated verification
+PASS executionSuccess refuses claim prose only despite stated verification
+PASS executionSuccess refuses expired despite stated verification
+PASS executionSuccess refuses invalidated despite stated verification
+PASS executionSuccess refuses old despite stated verification
+PASS executionSuccess refuses future despite stated verification
+PASS executionSuccess refuses undated despite stated verification
+PASS executionSuccess refuses withdrawn despite stated verification
+PASS executionSuccess refuses derived despite stated verification
+FAIL executionSuccess refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS executionSuccess refuses contested despite stated verification
+PASS executionSuccess refuses unverified despite stated verification
+PASS executionSuccess refuses unsourced despite stated verification
+PASS executionSuccess refuses unsupported person closure
+PASS executionSuccess refuses unsupported manual substitute as exact evidence
+PASS executionSuccess may be withdrawn without claiming it was met
+PASS executionDelivery current source exact record can settle
+PASS executionDelivery refuses no fact despite stated verification
+PASS executionDelivery refuses person decision despite stated verification
+PASS executionDelivery refuses recommendation despite stated verification
+PASS executionDelivery refuses no claim despite stated verification
+PASS executionDelivery refuses no claim id despite stated verification
+PASS executionDelivery refuses detached claim id despite stated verification
+PASS executionDelivery refuses missing opportunity despite stated verification
+PASS executionDelivery refuses wrong opportunity project despite stated verification
+PASS executionDelivery refuses wrong fact field despite stated verification
+PASS executionDelivery refuses wrong fact project despite stated verification
+PASS executionDelivery refuses wrong fact opportunity despite stated verification
+PASS executionDelivery refuses changed canonical record despite stated verification
+PASS executionDelivery refuses claim prose only despite stated verification
+PASS executionDelivery refuses expired despite stated verification
+PASS executionDelivery refuses invalidated despite stated verification
+PASS executionDelivery refuses old despite stated verification
+PASS executionDelivery refuses future despite stated verification
+PASS executionDelivery refuses undated despite stated verification
+PASS executionDelivery refuses withdrawn despite stated verification
+PASS executionDelivery refuses derived despite stated verification
+FAIL executionDelivery refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS executionDelivery refuses contested despite stated verification
+PASS executionDelivery refuses unverified despite stated verification
+PASS executionDelivery refuses unsourced despite stated verification
+PASS executionDelivery refuses unsupported person closure
+PASS executionDelivery refuses unsupported manual substitute as exact evidence
+PASS executionDelivery may be withdrawn without claiming it was met
+PASS executionPayment current source exact record can settle
+PASS executionPayment refuses no fact despite stated verification
+PASS executionPayment refuses person decision despite stated verification
+PASS executionPayment refuses recommendation despite stated verification
+PASS executionPayment refuses no claim despite stated verification
+PASS executionPayment refuses no claim id despite stated verification
+PASS executionPayment refuses detached claim id despite stated verification
+PASS executionPayment refuses missing opportunity despite stated verification
+PASS executionPayment refuses wrong opportunity project despite stated verification
+PASS executionPayment refuses wrong fact field despite stated verification
+PASS executionPayment refuses wrong fact project despite stated verification
+PASS executionPayment refuses wrong fact opportunity despite stated verification
+PASS executionPayment refuses changed canonical record despite stated verification
+PASS executionPayment refuses claim prose only despite stated verification
+PASS executionPayment refuses expired despite stated verification
+PASS executionPayment refuses invalidated despite stated verification
+PASS executionPayment refuses old despite stated verification
+PASS executionPayment refuses future despite stated verification
+PASS executionPayment refuses undated despite stated verification
+PASS executionPayment refuses withdrawn despite stated verification
+PASS executionPayment refuses derived despite stated verification
+FAIL executionPayment refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS executionPayment refuses contested despite stated verification
+PASS executionPayment refuses unverified despite stated verification
+PASS executionPayment refuses unsourced despite stated verification
+PASS executionPayment refuses unsupported person closure
+PASS executionPayment refuses unsupported manual substitute as exact evidence
+PASS executionPayment may be withdrawn without claiming it was met
+PASS executionRefund current source exact record can settle
+PASS executionRefund refuses no fact despite stated verification
+PASS executionRefund refuses person decision despite stated verification
+PASS executionRefund refuses recommendation despite stated verification
+PASS executionRefund refuses no claim despite stated verification
+PASS executionRefund refuses no claim id despite stated verification
+PASS executionRefund refuses detached claim id despite stated verification
+PASS executionRefund refuses missing opportunity despite stated verification
+PASS executionRefund refuses wrong opportunity project despite stated verification
+PASS executionRefund refuses wrong fact field despite stated verification
+PASS executionRefund refuses wrong fact project despite stated verification
+PASS executionRefund refuses wrong fact opportunity despite stated verification
+PASS executionRefund refuses changed canonical record despite stated verification
+PASS executionRefund refuses claim prose only despite stated verification
+PASS executionRefund refuses expired despite stated verification
+PASS executionRefund refuses invalidated despite stated verification
+PASS executionRefund refuses old despite stated verification
+PASS executionRefund refuses future despite stated verification
+PASS executionRefund refuses undated despite stated verification
+PASS executionRefund refuses withdrawn despite stated verification
+PASS executionRefund refuses derived despite stated verification
+FAIL executionRefund refuses unretrieved despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing passage despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing fragment despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing timeframe despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing verdict despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses scope mismatch despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses unscoped despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund refuses missing scope basis despite stated verification Expected values to be strictly equal:
+
+true !== false
+
+PASS executionRefund refuses contested despite stated verification
+PASS executionRefund refuses unverified despite stated verification
+PASS executionRefund refuses unsourced despite stated verification
+PASS executionRefund refuses unsupported person closure
+PASS executionRefund refuses unsupported manual substitute as exact evidence
+PASS executionRefund may be withdrawn without claiming it was met
+PASS actual research caller cannot mark applied when exact closure fails after write
+PASS actual research caller retains successful read-back
+PASS generic capability substitute remains labelled
+PASS generic card field continues to settle
+PASS D9 actual text cannot close any execution condition even when wrapped as accepted card record
+PASS native REDO actual text cannot close any execution condition even when wrapped as accepted card record
+REAL_NEGATIVES {"D9_sha256":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","native_sha256":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","D9_text_rows":458,"native_display_rows":2,"fields":7}
+{"pass":195,"fail":56}
