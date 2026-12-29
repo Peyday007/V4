@@ -1,0 +1,189 @@
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -91,7 +91,7 @@
+ import { cashEngineCard, NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { CAPTURE_INPUTS, cashTier } from './tier.ts';
+ import { questionKey } from './conditions.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, executionAskScopeMatches, scopeExecutionAsk } from '../planning/revisionModel.ts';
+ import { closeNeed, raiseNeed } from './needs.ts';
+ import { readOperatePermission } from '../sources/acquisition.ts';
+ import { positionNeedKey, seekCompliantPositions, type PositionPass } from './regulatedPositions.ts';
+@@ -131,7 +131,8 @@
+   continuationGate,
+ } from './perform.ts';
+ import type { ExternalOutcome } from '../effects/external.ts';
+-import { cashNow, getCashMode } from '../../repos/cashMode.ts';
++import { cashNow, getCashMode, recordCashEvent } from '../../repos/cashMode.ts';
++import { getDb } from '../../db/database.ts';
+ import { decideOpenings, type DecideOpeningsPass } from './decisions.ts';
+ import { closesWithin, closingInstant, describeNotWorthResearching, notWorthResearching } from './worthResearching.ts';
+ import { orderFieldsByCost } from './infoValue.ts';
+@@ -1363,6 +1364,46 @@
+   return scopeExecutionAsk(dependentQuestion(opportunity, { nextStep: ask }), opportunity, field, need);
+ }
+ 
++type ExecutionNeedScopeWork = 'OTHER' | 'CURRENT' | 'WAITING' | 'REPLACE';
++
++/**
++ * A stale exact-scope question is not a live answer to the current opening.
++ * Never start its replacement while the previous candidate might still hold
++ * a worker; never retire a live mission or change the standing grant here.
++ */
++async function executionNeedScopeWork(opportunity: CashOpportunity, need: CashNeed): Promise<ExecutionNeedScopeWork> {
++  const field = EXECUTION_EVIDENCE_FIELDS.find((f) => questionKey(opportunity.id, f) === need.requestKey);
++  if (!field || !need.candidateId) return 'OTHER';
++  if (opportunity.projectId !== need.projectId || opportunity.id !== need.opportunityId) return 'WAITING';
++  const candidate = await getCandidate(need.candidateId);
++  if (candidate && candidate.projectId !== need.projectId) return 'WAITING';
++  if (candidate && executionAskScopeMatches(candidate.statement, opportunity, field, need)) return 'CURRENT';
++  const mission = await latestMissionForCandidate(need.candidateId);
++  if (mission && (mission.projectId !== need.projectId || mission.candidateId !== need.candidateId ||
++      !['DONE', 'FAILED', 'CANCELLED'].includes(mission.state))) return 'WAITING';
++  if (candidate && !['DONE', 'REJECTED', 'PARKED', 'MERGED'].includes(candidate.state)) return 'WAITING';
++  return 'REPLACE';
++}
++
++/** Keep the old immutable statement and its mission link identifiable on the
++ * need history. The same CAS/transaction owns both the pointer and receipt. */
++async function repointExecutionNeed(need: CashNeed, previous: string, create: () => ReturnType<typeof createCandidate>) {
++  return getDb().transaction(async () => {
++    const candidate = await create();
++    const pointed = await replaceNeedCandidate(need.id, previous, candidate.id);
++    if (!pointed) {
++      await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
++      return { candidate, pointed };
++    }
++    await recordCashEvent({
++      projectId: need.projectId, opportunityId: need.opportunityId, kind: 'CASH_EXECUTION_ASK_RESCOPED', actorRef: BRAIN,
++      summary: 'A finished or terminal execution question did not bind the current opening; a new scoped question was captured.',
++      detail: { needId: need.id, requestKey: need.requestKey, previousCandidateId: previous, candidateId: candidate.id },
++    });
++    return { candidate, pointed };
++  });
++}
++
+ /** The request-key prefix `requestMarketHistory` raises its needs under. */
+ export const MARKET_HISTORY_KEY = 'market-history:';
+ 
+@@ -1415,10 +1456,13 @@
+      * no opening and its research then failed — once, because the replacement
+      * carries the new shape and never matches this again.
+      */
+-    const previous = need.candidateId ? await askedWithoutTheOpening(need.candidateId) : null;
+-    if (need.candidateId && !previous) continue;
+     const opportunity = await getOpportunity(need.opportunityId);
+     if (!opportunity) continue;
++    const scopeWork = await executionNeedScopeWork(opportunity, need);
++    if (scopeWork === 'WAITING') continue;
++    const previous = scopeWork === 'REPLACE' ? need.candidateId :
++      need.candidateId ? await askedWithoutTheOpening(need.candidateId) : null;
++    if (need.candidateId && !previous) continue;
+     /*
+      * The same two refusals the raising pass applies, at the launch.
+      *
+@@ -1445,16 +1489,25 @@
+       // record the refusal where the question is chosen and where it is launched.
+       if (byGoal) continue;
+     }
+-    const candidate = await createCandidate({
++    const create = () => createCandidate({
+       projectId,
+       visibility: 'SHARED',
+       title: need.blockedAction,
+       statement: scopedDependentQuestion(opportunity, need),
+     });
++    if (previous && scopeWork === 'REPLACE') {
++      const result = await repointExecutionNeed(need, previous, create);
++      if (result.pointed) out.push({ needId: need.id, candidateId: result.candidate.id });
++      continue;
++    }
++    const candidate = await create();
+     const pointed = previous
+       ? await replaceNeedCandidate(need.id, previous, candidate.id)
+       : await setNeedCandidate(need.id, candidate.id);
+-    if (!pointed) continue;
++    if (!pointed) {
++      await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
++      continue;
++    }
+     out.push({ needId: need.id, candidateId: candidate.id });
+   }
+   return out;
+@@ -1528,11 +1581,14 @@
+  */
+ export async function startNeedWork(need: CashNeed, route: AcquiringRoute): Promise<NeedWork> {
+   if (need.state !== 'OPEN') return { kind: 'REFUSED', needId: need.id, reason: `the need is ${need.state}` };
+-  if (need.candidateId && (await ideaAlive(need.candidateId))) {
+-    return { kind: 'ALLOCATED', needId: need.id, candidateId: need.candidateId, reused: true };
+-  }
+   const opportunity = need.opportunityId ? await getOpportunity(need.opportunityId) : null;
+   if (need.opportunityId && !opportunity) return { kind: 'REFUSED', needId: need.id, reason: 'its opening no longer exists' };
++  const scopeWork = opportunity ? await executionNeedScopeWork(opportunity, need) : 'OTHER';
++  if (scopeWork === 'WAITING') return { kind: 'REFUSED', needId: need.id,
++    reason: 'the previous execution question has stale or unknown scope and may still be active; not a current allocation' };
++  if (need.candidateId && scopeWork !== 'REPLACE' && (await ideaAlive(need.candidateId))) {
++    return { kind: 'ALLOCATED', needId: need.id, candidateId: need.candidateId, reused: true };
++  }
+   if (opportunity) {
+     if (diveOwnsItsQuestions(opportunity)) return { kind: 'DIVE', needId: need.id, opportunityId: opportunity.id };
+     const notWorth = await notWorthResearching(opportunity, { now: cashNow() });
+@@ -1570,21 +1626,29 @@
+     return { kind: 'REFUSED', needId: need.id, reason: `${reason}; withdrawn` };
+   }
+   const ask = acquisitionAsk(asked ? { ...need, ...asked } : need, route);
+-  const candidate = await createCandidate({
++  const create = () => createCandidate({
+     projectId: need.projectId,
+     visibility: 'SHARED',
+     title: need.blockedAction.slice(0, 200),
+     statement: opportunity ? scopedDependentQuestion(opportunity, need, ask) : ask,
+   });
+-  const pointed = need.candidateId
+-    ? await replaceNeedCandidate(need.id, need.candidateId, candidate.id)
+-    : await setNeedCandidate(need.id, candidate.id);
+-  if (pointed) return { kind: 'ALLOCATED', needId: need.id, candidateId: candidate.id, reused: false };
+-  // Another pass pinned an idea first: use that one and retire this copy.
+-  await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
++  if (need.candidateId && scopeWork === 'REPLACE') {
++    const result = await repointExecutionNeed(need, need.candidateId, create);
++    if (result.pointed) return { kind: 'ALLOCATED', needId: need.id, candidateId: result.candidate.id, reused: false };
++  } else {
++    const candidate = await create();
++    const pointed = need.candidateId
++      ? await replaceNeedCandidate(need.id, need.candidateId, candidate.id)
++      : await setNeedCandidate(need.id, candidate.id);
++    if (pointed) return { kind: 'ALLOCATED', needId: need.id, candidateId: candidate.id, reused: false };
++    // Another pass pinned an idea first: use that one and retire this copy.
++    await transitionCandidate({ candidateId: candidate.id, from: 'CAPTURED', to: 'REJECTED' });
++  }
+   const now = await getNeed(need.id);
+-  if (now?.candidateId && (await ideaAlive(now.candidateId))) {
+-    return { kind: 'ALLOCATED', needId: need.id, candidateId: now.candidateId, reused: true };
++  if (now?.state === 'OPEN' && now.candidateId && (await ideaAlive(now.candidateId))) {
++    const currentOpening = now.opportunityId ? await getOpportunity(now.opportunityId) : null;
++    const state = currentOpening ? await executionNeedScopeWork(currentOpening, now) : now.opportunityId ? 'WAITING' : 'OTHER';
++    if (state === 'CURRENT' || state === 'OTHER') return { kind: 'ALLOCATED', needId: need.id, candidateId: now.candidateId, reused: true };
+   }
+   return { kind: 'REFUSED', needId: need.id, reason: 'the need changed while its work was being started' };
+ }
+--- a/server/repos/cashPortfolio.ts
++++ b/server/repos/cashPortfolio.ts
+@@ -964,7 +964,7 @@
+  */
+ export async function setNeedCandidate(id: string, candidateId: string): Promise<boolean> {
+   const result = await getDb().run(
+-    'UPDATE cash_needs SET candidate_id = ?, updated_at = ? WHERE id = ? AND candidate_id IS NULL',
++    `UPDATE cash_needs SET candidate_id = ?, updated_at = ? WHERE id = ? AND candidate_id IS NULL AND state = 'OPEN'`,
+     [candidateId, portfolioNow(), id],
+   );
+   return result.changes === 1;
+@@ -979,7 +979,7 @@
+  */
+ export async function replaceNeedCandidate(id: string, from: string, to: string): Promise<boolean> {
+   const result = await getDb().run(
+-    'UPDATE cash_needs SET candidate_id = ?, updated_at = ? WHERE id = ? AND candidate_id = ?',
++    `UPDATE cash_needs SET candidate_id = ?, updated_at = ? WHERE id = ? AND candidate_id = ? AND state = 'OPEN'`,
+     [to, portfolioNow(), id, from],
+   );
+   return result.changes === 1;

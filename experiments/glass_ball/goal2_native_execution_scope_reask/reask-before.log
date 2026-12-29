@@ -1,0 +1,533 @@
+FAIL deliveryCapacity dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL deliveryCapacity dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL deliveryCapacity dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL deliveryCapacity dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS deliveryCapacity dependent stale live RUNNING neither reused nor duplicated
+PASS deliveryCapacity dependent stale queued without mission neither reused nor duplicated
+PASS deliveryCapacity dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS deliveryCapacity dependent stale foreign project neither reused nor duplicated
+PASS deliveryCapacity dependent stale foreign mission neither reused nor duplicated
+PASS deliveryCapacity dependent goal held gates remain
+PASS deliveryCapacity dependent own dive gates remain
+PASS deliveryCapacity dependent opening disqualified gates remain
+PASS deliveryCapacity dependent unanswerable gates remain
+FAIL deliveryCapacity dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL deliveryCapacity dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL deliveryCapacity acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL deliveryCapacity acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL deliveryCapacity acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL deliveryCapacity acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL deliveryCapacity acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS deliveryCapacity acquire goal held gates remain
+PASS deliveryCapacity acquire own dive gates remain
+PASS deliveryCapacity acquire opening disqualified gates remain
+PASS deliveryCapacity acquire unanswerable gates remain
+FAIL deliveryCapacity acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL deliveryCapacity acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL paymentFees dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL paymentFees dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL paymentFees dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL paymentFees dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS paymentFees dependent stale live RUNNING neither reused nor duplicated
+PASS paymentFees dependent stale queued without mission neither reused nor duplicated
+PASS paymentFees dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS paymentFees dependent stale foreign project neither reused nor duplicated
+PASS paymentFees dependent stale foreign mission neither reused nor duplicated
+PASS paymentFees dependent goal held gates remain
+PASS paymentFees dependent own dive gates remain
+PASS paymentFees dependent opening disqualified gates remain
+PASS paymentFees dependent unanswerable gates remain
+FAIL paymentFees dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL paymentFees dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL paymentFees acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL paymentFees acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL paymentFees acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL paymentFees acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL paymentFees acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS paymentFees acquire goal held gates remain
+PASS paymentFees acquire own dive gates remain
+PASS paymentFees acquire opening disqualified gates remain
+PASS paymentFees acquire unanswerable gates remain
+FAIL paymentFees acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL paymentFees acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionFixedCosts dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionFixedCosts dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionFixedCosts dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionFixedCosts dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS executionFixedCosts dependent stale live RUNNING neither reused nor duplicated
+PASS executionFixedCosts dependent stale queued without mission neither reused nor duplicated
+PASS executionFixedCosts dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionFixedCosts dependent stale foreign project neither reused nor duplicated
+PASS executionFixedCosts dependent stale foreign mission neither reused nor duplicated
+PASS executionFixedCosts dependent goal held gates remain
+PASS executionFixedCosts dependent own dive gates remain
+PASS executionFixedCosts dependent opening disqualified gates remain
+PASS executionFixedCosts dependent unanswerable gates remain
+FAIL executionFixedCosts dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL executionFixedCosts dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionFixedCosts acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionFixedCosts acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionFixedCosts acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionFixedCosts acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionFixedCosts acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS executionFixedCosts acquire goal held gates remain
+PASS executionFixedCosts acquire own dive gates remain
+PASS executionFixedCosts acquire opening disqualified gates remain
+PASS executionFixedCosts acquire unanswerable gates remain
+FAIL executionFixedCosts acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionFixedCosts acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionSuccess dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionSuccess dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionSuccess dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionSuccess dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS executionSuccess dependent stale live RUNNING neither reused nor duplicated
+PASS executionSuccess dependent stale queued without mission neither reused nor duplicated
+PASS executionSuccess dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionSuccess dependent stale foreign project neither reused nor duplicated
+PASS executionSuccess dependent stale foreign mission neither reused nor duplicated
+PASS executionSuccess dependent goal held gates remain
+PASS executionSuccess dependent own dive gates remain
+PASS executionSuccess dependent opening disqualified gates remain
+PASS executionSuccess dependent unanswerable gates remain
+FAIL executionSuccess dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL executionSuccess dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionSuccess acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionSuccess acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionSuccess acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionSuccess acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionSuccess acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS executionSuccess acquire goal held gates remain
+PASS executionSuccess acquire own dive gates remain
+PASS executionSuccess acquire opening disqualified gates remain
+PASS executionSuccess acquire unanswerable gates remain
+FAIL executionSuccess acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionSuccess acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionDelivery dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionDelivery dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionDelivery dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionDelivery dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS executionDelivery dependent stale live RUNNING neither reused nor duplicated
+PASS executionDelivery dependent stale queued without mission neither reused nor duplicated
+PASS executionDelivery dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionDelivery dependent stale foreign project neither reused nor duplicated
+PASS executionDelivery dependent stale foreign mission neither reused nor duplicated
+PASS executionDelivery dependent goal held gates remain
+PASS executionDelivery dependent own dive gates remain
+PASS executionDelivery dependent opening disqualified gates remain
+PASS executionDelivery dependent unanswerable gates remain
+FAIL executionDelivery dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL executionDelivery dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionDelivery acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionDelivery acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionDelivery acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionDelivery acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionDelivery acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS executionDelivery acquire goal held gates remain
+PASS executionDelivery acquire own dive gates remain
+PASS executionDelivery acquire opening disqualified gates remain
+PASS executionDelivery acquire unanswerable gates remain
+FAIL executionDelivery acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionDelivery acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionPayment dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionPayment dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionPayment dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionPayment dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS executionPayment dependent stale live RUNNING neither reused nor duplicated
+PASS executionPayment dependent stale queued without mission neither reused nor duplicated
+PASS executionPayment dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionPayment dependent stale foreign project neither reused nor duplicated
+PASS executionPayment dependent stale foreign mission neither reused nor duplicated
+PASS executionPayment dependent goal held gates remain
+PASS executionPayment dependent own dive gates remain
+PASS executionPayment dependent opening disqualified gates remain
+PASS executionPayment dependent unanswerable gates remain
+FAIL executionPayment dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL executionPayment dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionPayment acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionPayment acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionPayment acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionPayment acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionPayment acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS executionPayment acquire goal held gates remain
+PASS executionPayment acquire own dive gates remain
+PASS executionPayment acquire opening disqualified gates remain
+PASS executionPayment acquire unanswerable gates remain
+FAIL executionPayment acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionPayment acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionRefund dependent old offer changed terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionRefund dependent changed payer terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionRefund dependent legacy without scope terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+FAIL executionRefund dependent missing candidate terminal replacement once Expected values to be strictly equal:
+
+false !== true
+
+PASS executionRefund dependent stale live RUNNING neither reused nor duplicated
+PASS executionRefund dependent stale queued without mission neither reused nor duplicated
+PASS executionRefund dependent stale terminal attempt candidate still runnable neither reused nor duplicated
+PASS executionRefund dependent stale foreign project neither reused nor duplicated
+PASS executionRefund dependent stale foreign mission neither reused nor duplicated
+PASS executionRefund dependent goal held gates remain
+PASS executionRefund dependent own dive gates remain
+PASS executionRefund dependent opening disqualified gates remain
+PASS executionRefund dependent unanswerable gates remain
+FAIL executionRefund dependent closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+'OPEN' !== 'RESOLVED'
+
+FAIL executionRefund dependent failed audit receipt rolls back candidate and pointer Missing expected rejection.
+FAIL executionRefund acquire old offer changed terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionRefund acquire changed payer terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionRefund acquire legacy without scope terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionRefund acquire missing candidate terminal replacement once Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL executionRefund acquire stale live RUNNING neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund acquire stale queued without mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund acquire stale terminal attempt candidate still runnable neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund acquire stale foreign project neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund acquire stale foreign mission neither reused nor duplicated Expected values to be strictly equal:
+
+true !== false
+
+PASS executionRefund acquire goal held gates remain
+PASS executionRefund acquire own dive gates remain
+PASS executionRefund acquire opening disqualified gates remain
+PASS executionRefund acquire unanswerable gates remain
+FAIL executionRefund acquire closed race cannot repoint or leave active orphan Expected values to be strictly equal:
+
+true !== false
+
+FAIL executionRefund acquire failed audit receipt rolls back candidate and pointer Missing expected rejection.
+PASS current scoped live acquisition reuses only its original candidate
+PASS ordinary live nonexecution acquisition remains reusable
+FAIL actual new allocation CAS refuses closed needs Expected values to be strictly equal:
+
+true !== false
+
+ACTUAL_INPUT_HASHES_REUSED (G2-81 numeric negatives, no real historical reask row) d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295 e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8
+{"pass":93,"fail":120}
