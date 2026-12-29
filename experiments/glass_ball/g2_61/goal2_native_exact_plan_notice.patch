@@ -372,7 +372,7 @@ index 11d5bb2..5a4a1fb 100644
     * Publication is a point in the work, never its end (owner's brief, 2026-11-29): neither a published experiment nor a
     * qualifying plan completes the goal's search here. What is still useful is queued, and the result says what it is.
 diff --git a/tests/planReady.test.ts b/tests/planReady.test.ts
-index d4d374d..05acfce 100644
+index d4d374d..20973d1 100644
 --- a/tests/planReady.test.ts
 +++ b/tests/planReady.test.ts
 @@ -4,7 +4,6 @@
@@ -532,7 +532,7 @@ index d4d374d..05acfce 100644
 -    const { notices } = (await tool('brain_owner_notices', { project_id: projectId }, worker(['project:read']))) as { notices: { noticeId: string }[] };
 +  it('preserves access controls and delivery of unrelated notices', async () => {
 +    const { recordOwnerNotice } = await import('../server/services/ownerNotices.ts');
-+    await recordOwnerNotice({ kind: 'IMPROVEMENT', projectId, noticeId: 'improvement', subject: 'test', text: 'test' });
++    await recordOwnerNotice({ kind: 'IMPROVEMENT', projectId, noticeId: 'owner-improvement.controlled', subject: 'test', text: 'test' });
 +    const reader = worker(['project:read', 'checkpoints:write']);
 +    const { notices } = (await tool('brain_owner_notices', { project_id: projectId }, reader)) as { notices: { noticeId: string; kind: string }[] };
 +    expect(notices).toHaveLength(1);
@@ -553,9 +553,9 @@ index d4d374d..05acfce 100644
 -    const events = await getDb().all<{ kind: string }>(`SELECT kind FROM workstream_events WHERE workstream_id = ?`, [goalId]);
 -    expect(events.map((e) => e.kind)).toEqual(['OWNER_NOTIFIED_PLAN_READY']);
 -    expect(operatorBrief({ nowIso: '2026-11-13T00:00:00Z', runId: 'opr_x' })).toContain('execution and improvement continue afterwards');
-+    await expect(tool('brain_owner_notice_delivered', { project_id: projectId, notice_id: 'improvement', where: 'x' }, worker(['project:read']))).rejects.toThrow();
++    await expect(tool('brain_owner_notice_delivered', { project_id: projectId, notice_id: 'owner-improvement.controlled', where: 'x' }, worker(['project:read']))).rejects.toThrow();
 +    expect((await tool('brain_list_projects', {}, worker(['queue:read'])))['ownerNotices']).toEqual([]);
-+    const delivered = await tool('brain_owner_notice_delivered', { project_id: projectId, notice_id: 'improvement', where: 'test' }, reader);
++    const delivered = await tool('brain_owner_notice_delivered', { project_id: projectId, notice_id: 'owner-improvement.controlled', where: 'test' }, reader);
 +    expect(delivered['deliveredAt']).toBeTruthy();
 +    expect(await tool('brain_owner_notices', { project_id: projectId }, reader)).toEqual({ notices: [] });
    });

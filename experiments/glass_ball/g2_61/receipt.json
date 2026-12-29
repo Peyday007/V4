@@ -12,7 +12,7 @@
     "tests/planReady.test.ts": "d4d374d29be0e4124ef6671c21fce1bba093dac7"
   },
   "sha256": {
-    "goal2_native_exact_plan_notice.patch": "c520424317009ea589eee1a7a305050574326b4235c71ecde32b1f72b099fb28",
+    "goal2_native_exact_plan_notice.patch": "ede6fcf54a7f9f140ddb5ffa381c2e6e756cccfd62b5b78c9208fb08b82e87b6",
     "replay.cjs": "8d9e5d0bf727e7de55db6dc2f3c9f1d0f89fcc44eaed3c6798d9cfc2d3525b9e",
     "red.log": "e7ab72e7bf3818c203f58fb6f7198e943c0b0557e9ecd42ba2d848b44ff6b8d4",
     "green.log": "a3dea49ee361d28ce52750e40625ba6690f4f1efe8cabf37999499e19d5faf3b"
@@ -53,5 +53,6 @@
     "No actual authenticated reviewer, native DB positive path, full typecheck or production install",
     "Polling revalidates before offer, no claim atomic delivery after read; delayed offers and bounded queue need separate review if actual history shows starvation",
     "Generic ADOPT_PLAN does not have an authenticated exact-revision crosswalk and remains diagnostic deliberately; only existing session final positive path is eligible"
-  ]
+  ],
+  "nativeFixtureCorrection": "Native test uses the actual owner-improvement.<id> MCP notice format. Patch forward/reverse checked again; no runtime change."
 }
