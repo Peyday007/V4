@@ -1,0 +1,21 @@
+Direct apply/reverse/reapply byte-for-byte parity: PASS
+ server/domain/executionAskTransport.ts       |  108 +++
+ server/domain/sessionPlanning.ts             |   54 +-
+ server/repos/cashCardFacts.ts                |   41 +
+ server/repos/cashPortfolio.ts                |   19 -
+ server/services/cash/answers.ts              |  329 +++++++++-
+ server/services/cash/conditions.ts           |   45 +
+ server/services/cash/needs.ts                |  238 +++++++
+ server/services/cash/operate.ts              |  183 +++++
+ server/services/goals/plan.ts                |   69 ++
+ server/services/planning/revisionForecast.ts |   49 +
+ server/services/planning/revisionModel.ts    |  894 +++++++++++++++++++++++++-
+ server/services/planning/sessionPlanning.ts  |    2 
+ server/services/research/orchestrator.ts     |    3 
+ server/services/research/repair.ts           |    6 
+ server/services/research/splitting.ts        |    9 
+ server/services/russell/compiler.ts          |   37 +
+ 16 files changed, 1967 insertions(+), 119 deletions(-)
+a169748a3acd11e641b7c8e260627cc2b32605f69430851e7a22a85b64465195  g2-91-direct.patch
+ec7bed9d46476d6b152379449e277d28d8fcf19d933f96e1ab346dc22f1aa2a7  current-report.txt
+53036bf15ebb4bec1ddd3190b36a3a77c8027326a5313369f2e5c3eb91f15e0d  current.zip
