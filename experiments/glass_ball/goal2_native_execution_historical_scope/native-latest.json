@@ -1,0 +1,13 @@
+{
+  "run": 52572060123,
+  "job": 162666471959,
+  "artifact": 18166880692,
+  "artifactSha256": "58f9011b51dc7b7f4c76a562e5c7a711a6b7a13ddcc9111c85f995da88e92ebc",
+  "status": "NEEDS_HUMAN",
+  "sample": "2026-12-29T17:13:06.760Z",
+  "requiredLane": "demand_signal",
+  "globalStored": 2,
+  "globalAccepted": 0,
+  "claimDisplayLine": "      claim     clm_28f98eb046344d55925a deliverability signal — · The 'Residential Real Estate Rule' applies to 'reporting persons,' defined as certain persons engaged within the United States as a business",
+  "limitation": "Recorded report display fragment; not a full source excerpt nor an authenticated qualified claim."
+}
