@@ -1,0 +1,320 @@
+diff --git a/server/services/cash/construct.ts b/server/services/cash/construct.ts
+index d1819a4..afe3b5a 100644
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -64,6 +64,7 @@ import type { Estimate, Observation } from '../../domain/quant.ts';
+ import { repeatBusinessObservations } from './deliverables/realization.ts';
+ import { brainProduces } from '../goals/pathways.ts';
+ import { readMoneyFigures } from './figures.ts';
++import { constructionClaimFactIssue } from '../industry/claimFactEvidence.ts';
+ import { combineTimings, openingTiming, timingOfText, type PaymentTimingReading } from './paymentTiming.ts';
+ 
+ import {
+@@ -1099,15 +1100,18 @@ export async function constructionObservations(
+   const byId = new Map(all.map((one) => [one.id, one]));
+   const usd = input.currency.toUpperCase() === 'USD';
+   const windowMonths = Math.max(1, input.daysLeft) / 30;
+-  // The source claims of the price facts, read once: whether each states its figure per participant (F4).
+-  const priceClaims = new Map(
+-    (await claimsByIds([...new Set(facts.filter((one) => FACT_PRICE_KEYS.includes(one.key) && one.sourceClaimId).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]),
++  // Batch the current source claims for every numeric lever, not merely price
++  // wording. A retained fact's old OBSERVED status is not a current claim gate.
++  const factClaims = new Map(
++    (await claimsByIds([...new Set(facts.flatMap((one) => one.sourceClaimId ? [one.sourceClaimId] : []))])).map((one) => [one.id, one]),
+   );
+   for (const fact of facts) {
+     const node = byId.get(nodeOf(fact)!);
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+     if (!allowed(root.name)) continue;
++    const claim = fact.sourceClaimId ? factClaims.get(fact.sourceClaimId) : undefined;
++    if (constructionClaimFactIssue(fact, claim, node.name)) continue;
+     const kind = FACT_PRICE_KEYS.includes(fact.key)
+       ? 'priced'
+       : FACT_COST_KEYS.includes(fact.key)
+@@ -1134,11 +1138,11 @@ export async function constructionObservations(
+     // A share above the whole is no share (the filer refuses one; a person's attestation is held to the same).
+     if ((kind === 'conversion' || kind === 'commission') && high > 1) continue;
+     // A rate per word or per hour is not what one purchase costs: read beside a plan's price it would widen one range across units.
+-    if (kind === 'priced' && statesMeasuredRate(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high)) continue;
++    if (kind === 'priced' && statesMeasuredRate(claim?.claim, low, high)) continue;
+     // A reward, grant, rebate or wage is not what anyone pays for a deliverable (audit 2026-11-23: GitHub's $10,000 bug-bounty reward was read as the price GitHub pays).
+-    if (kind === 'priced' && isNonPurchasePayment(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures)) continue;
++    if (kind === 'priced' && isNonPurchasePayment(claim?.claim ?? fact.measures)) continue;
+     // A fee the selling side pays, or a supplier's own input cost, runs the other way: it is never what this population pays (Task E, 2026-11-24).
+-    if (kind === 'priced' && wrongWayPrice(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures, node.name)) continue;
++    if (kind === 'priced' && wrongWayPrice(claim?.claim ?? fact.measures, node.name)) continue;
+     // What the figure is a price of, in its source's words: what these buyers are shown paying for (`paidForParts`).
+     if (kind === 'priced' && fact.measures?.trim()) out.paysFor.push({ payer: node.name, name: fact.measures, claimId: fact.sourceClaimId ?? null, ref: `fact:${fact.id}` });
+     out[kind].push({
+@@ -1150,7 +1154,7 @@ export async function constructionObservations(
+       observedAt: fact.observedAt ?? null,
+       validUntil: fact.validUntil ?? null,
+       measures: `${fact.key}${kind === 'volume' ? ` over ${Math.round(windowMonths * 10) / 10} month(s)` : ''}: ${fact.measures.slice(0, 120)}`,
+-      ...(kind === 'priced' && statesParticipantShare(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
++      ...(kind === 'priced' && statesParticipantShare(claim?.claim, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
+     });
+   }
+   return out;
+@@ -1182,7 +1186,7 @@ export async function brainComparablePrices(
+   const facts = (await listOtherProjectsClaimFacts(input.projectId, FACT_PRICE_KEYS)).filter((one) => FACT_EVIDENCE_STATUSES.includes(one.status) && one.segment?.startsWith('map_') && one.projectId);
+   if (facts.length === 0) return [];
+   const eligible = await eligibleClaimIds(facts.map((one) => one.sourceClaimId!));
+-  const claimText = new Map((await claimsByIds([...new Set(facts.filter((one) => eligible.has(one.sourceClaimId!)).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]));
++  const factClaims = new Map((await claimsByIds([...new Set(facts.filter((one) => eligible.has(one.sourceClaimId!)).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one]));
+   const out: { value: number; industry: string | null; payer: string; brain: true }[] = [];
+   const nodesOf = new Map<string, Map<string, IndustryNode>>();
+   for (const fact of facts) {
+@@ -1196,11 +1200,13 @@ export async function brainComparablePrices(
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+     if (!allowed(root.name)) continue;
++    const claim = factClaims.get(fact.sourceClaimId!);
++    if (constructionClaimFactIssue(fact, claim, node.name)) continue;
+     const low = Math.min(fact.low, fact.high);
+     const high = Math.max(fact.low, fact.high);
+     if (!(low > 0)) continue;
+     // A rate per word or per hour bounds no purchase's price (`statesMeasuredRate`).
+-    if (statesMeasuredRate(claimText.get(fact.sourceClaimId!), low, high)) continue;
++    if (statesMeasuredRate(claim?.claim, low, high) || isNonPurchasePayment(claim?.claim ?? fact.measures) || wrongWayPrice(claim?.claim ?? fact.measures, node.name)) continue;
+     out.push({ value: low === high ? low : Math.sqrt(low * high), industry: root.name, payer: node.name, brain: true });
+   }
+   return out;
+diff --git a/server/services/industry/expand.ts b/server/services/industry/expand.ts
+index 6c61369..089d0b3 100644
+--- a/server/services/industry/expand.ts
++++ b/server/services/industry/expand.ts
+@@ -62,6 +62,8 @@ import { ARRANGEMENT_BUCKET_MARK, arrangementKeyOfBucket } from '../cash/arrange
+ import { planBuyerType } from '../cash/construct.ts';
+ import { cardFactsForProject } from '../../repos/cashCardFacts.ts';
+ import { readMoneyFigures, readSubCentRates } from '../cash/figures.ts';
++import { claimFactStatus, claimObservedAt, dealLevelFigures, REDERIVE_ENDS, rederivedAmount } from './claimFactEvidence.ts';
++export { claimFactStatus, claimObservedAt, dealLevelFigures, rederivedAmount } from './claimFactEvidence.ts';
+ import { readShareOrCount } from './shareCountFacts.ts';
+ import {
+   closeIndustryRound,
+@@ -888,29 +890,6 @@ async function file(input: {
+   return false;
+ }
+ 
+-/** Claim types that reason or recommend rather than report what a source shows: a hypothesis, never an observation. */
+-const HYPOTHESIS_CLAIM_TYPES = new Set<ResearchClaim['claimType']>(['UNSUPPORTED_ASSERTION', 'INFERENCE', 'CALCULATION', 'FORECAST', 'RECOMMENDATION', 'DECISION', 'INSTRUCTION']);
+-
+-/**
+- * How strongly a gated claim's figure is known (W-5). A sourced, gated claim
+- * that reports what its source shows is OBSERVED — observed in the world,
+- * dated, with the claim as its lineage. A claim that reasons, forecasts or
+- * carries no source is a hypothesis: ASSUMPTION. Never VERIFIED: that is a
+- * person's attestation, and a machine does not make it.
+- */
+-export function claimFactStatus(claim: Pick<ResearchClaim, 'sourceUrl' | 'sourced' | 'derived' | 'claimType' | 'accepted'>): 'OBSERVED' | 'ASSUMPTION' {
+-  if (!claim.accepted || !claim.sourced || !claim.sourceUrl || claim.derived || HYPOTHESIS_CLAIM_TYPES.has(claim.claimType)) return 'ASSUMPTION';
+-  return 'OBSERVED';
+-}
+-
+-/** When a claim's figure was observed: the source's own date, else when it was read, else when it was filed. */
+-export function claimObservedAt(claim: Pick<ResearchClaim, 'sourceDate' | 'retrievedAt' | 'createdAt'>): string {
+-  for (const one of [claim.sourceDate, claim.retrievedAt, claim.createdAt]) {
+-    if (one && Number.isFinite(Date.parse(one))) return new Date(Date.parse(one)).toISOString();
+-  }
+-  return new Date().toISOString();
+-}
+-
+ /** The buyer subject a declared name means, preferring the subtree the round asked about. */
+ function buyerNode(name: string, round: IndustryRound, byNodeId: Map<string, IndustryNode>): IndustryNode | null {
+   const want = name.replace(/\s+/g, ' ').trim().toLowerCase();
+@@ -1687,58 +1666,10 @@ function nonPriceDecision(claim: ResearchClaim, buyer: IndustryNode, refuse: (re
+   };
+ }
+ 
+-/**
+- * The figures a claim states at the level of one deal (B1f, 2026-11-18).
+- *
+- * The plan reads a `price_per_unit` fact as `value`, "what a buyer pays per
+- * transaction" (`composeArrangement`, quant/mechanism.ts), multiplied by how
+- * many transactions a buyer makes (`need_rate`). A figure per postcard piece is
+- * not one transaction: production filed "Oppizi charges $0.47 per postcard
+- * piece for a 10,000-home EDDM run, total $4,675" as a $0.47 deal, so the
+- * arrangement 2821cce3c372 was worth 0 cents. When a claim states both a rate
+- * and a figure that is not per anything — the total for the quantity it names
+- * — the total is what one buyer pays for one deal, and only it is returned. A
+- * claim that states rates alone keeps them: nothing here multiplies a rate by a
+- * quantity read from prose.
+- */
+-export function dealLevelFigures<T extends { perUnit: boolean }>(figures: readonly T[]): T[] {
+-  const totals = figures.filter((one) => !one.perUnit);
+-  return totals.length > 0 ? totals : [...figures];
+-}
+-
+ /** Superseding facts one pass writes, at most (its own bound, apart from the filing batch). */
+ export const REDERIVE_BATCH = BACKFILL_BATCH;
+ /** Where each project's re-derivation scan stopped (by fact id), so a long fact list is read across ticks. */
+ const rederiveCursor = new Map<string, string>();
+-/** The fact keys a figure read out of claim prose is filed under, and the end of a claim's figures each takes. */
+-const REDERIVE_ENDS: Readonly<Partial<Record<FactKey, 'LOW' | 'HIGH'>>> = { price_per_unit: 'LOW', contractor_rate_per_unit: 'HIGH' };
+-
+-/**
+- * The figure the current rule files from a claim for a fact filed from it, or
+- * null when the fact already holds it (B1h, 2026-11-18).
+- *
+- * `dealLevelFigures` changed what is filed from a claim that states both a
+- * rate and a total, but a fact is filed once per claim, so production kept
+- * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
+- * $4,675" as a $0.47 deal and the arrangement 2821cce3c372 was worth 0 cents.
+- * A fact is re-derived only when its value is a per-unit figure the claim
+- * states and the current rule now reads a different, deal-level one from the
+- * same claim: a figure a claim declared (source 1) or a claim that states
+- * rates alone is never touched.
+- */
+-export function rederivedAmount(fact: Pick<RecordedFact, 'key' | 'low' | 'high'>, claimText: string): number | null {
+-  const end = REDERIVE_ENDS[fact.key];
+-  if (!end) return null;
+-  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
+-  const deal = dealLevelFigures(stated);
+-  if (deal.length === stated.length) return null;
+-  const held = Math.round(Math.min(fact.low, fact.high) * 100);
+-  if (deal.some((one) => one.cents === held)) return null;
+-  if (!stated.some((one) => one.perUnit && one.cents === held)) return null;
+-  const cents = end === 'LOW' ? Math.min(...deal.map((one) => one.cents)) : Math.max(...deal.map((one) => one.cents));
+-  return cents / 100;
+-}
+-
+ /**
+  * What a claim that prices an arrangement's SUPPLY states that supply costs
+  * (B1j, production 2026-11-18), at the unfavourable (high) end, or null when
+diff --git a/server/services/industry/claimFactEvidence.ts b/server/services/industry/claimFactEvidence.ts
+new file mode 100644
+index 0000000..dc2cf17
+--- /dev/null
++++ b/server/services/industry/claimFactEvidence.ts
+@@ -0,0 +1,130 @@
++/** Pure readers shared by fact filing/re-derivation and construction. */
++import type { ResearchClaim } from '../../domain/types.ts';
++import type { RecordedFact } from '../../repos/construction.ts';
++import type { FactKey } from '../../domain/construction.ts';
++import { buyerNameKey } from '../../domain/industry.ts';
++import { readMoneyFigures, readSubCentRates } from '../cash/figures.ts';
++
++/** Claim types that reason or recommend rather than report what a source shows: a hypothesis, never an observation. */
++const HYPOTHESIS_CLAIM_TYPES = new Set<ResearchClaim['claimType']>(['UNSUPPORTED_ASSERTION', 'INFERENCE', 'CALCULATION', 'FORECAST', 'RECOMMENDATION', 'DECISION', 'INSTRUCTION']);
++
++/**
++ * How strongly a gated claim's figure is known (W-5). A sourced, gated claim
++ * that reports what its source shows is OBSERVED — observed in the world,
++ * dated, with the claim as its lineage. A claim that reasons, forecasts or
++ * carries no source is a hypothesis: ASSUMPTION. Never VERIFIED: that is a
++ * person's attestation, and a machine does not make it.
++ */
++export function claimFactStatus(claim: Pick<ResearchClaim, 'sourceUrl' | 'sourced' | 'derived' | 'claimType' | 'accepted'>): 'OBSERVED' | 'ASSUMPTION' {
++  if (!claim.accepted || !claim.sourced || !claim.sourceUrl || claim.derived || HYPOTHESIS_CLAIM_TYPES.has(claim.claimType)) return 'ASSUMPTION';
++  return 'OBSERVED';
++}
++
++/** When a claim's figure was observed: the source's own date, else when it was read, else when it was filed. */
++export function claimObservedAt(claim: Pick<ResearchClaim, 'sourceDate' | 'retrievedAt' | 'createdAt'>): string {
++  for (const one of [claim.sourceDate, claim.retrievedAt, claim.createdAt]) {
++    if (one && Number.isFinite(Date.parse(one))) return new Date(Date.parse(one)).toISOString();
++  }
++  return new Date().toISOString();
++}
++
++/**
++ * The figures a claim states at the level of one deal (B1f, 2026-11-18).
++ *
++ * The plan reads a `price_per_unit` fact as `value`, "what a buyer pays per
++ * transaction" (`composeArrangement`, quant/mechanism.ts), multiplied by how
++ * many transactions a buyer makes (`need_rate`). A figure per postcard piece is
++ * not one transaction: production filed "Oppizi charges $0.47 per postcard
++ * piece for a 10,000-home EDDM run, total $4,675" as a $0.47 deal, so the
++ * arrangement 2821cce3c372 was worth 0 cents. When a claim states both a rate
++ * and a figure that is not per anything — the total for the quantity it names
++ * — the total is what one buyer pays for one deal, and only it is returned. A
++ * claim that states rates alone keeps them: nothing here multiplies a rate by a
++ * quantity read from prose.
++ */
++export function dealLevelFigures<T extends { perUnit: boolean }>(figures: readonly T[]): T[] {
++  const totals = figures.filter((one) => !one.perUnit);
++  return totals.length > 0 ? totals : [...figures];
++}
++
++/** The fact keys a figure read out of claim prose is filed under, and the end of a claim's figures each takes. */
++export const REDERIVE_ENDS: Readonly<Partial<Record<FactKey, 'LOW' | 'HIGH'>>> = { price_per_unit: 'LOW', contractor_rate_per_unit: 'HIGH' };
++
++/**
++ * The figure the current rule files from a claim for a fact filed from it, or
++ * null when the fact already holds it (B1h, 2026-11-18).
++ *
++ * `dealLevelFigures` changed what is filed from a claim that states both a
++ * rate and a total, but a fact is filed once per claim, so production kept
++ * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
++ * $4,675" as a $0.47 deal and the arrangement 2821cce3c372 was worth 0 cents.
++ * A fact is re-derived only when its value is a per-unit figure the claim
++ * states and the current rule now reads a different, deal-level one from the
++ * same claim: a figure a claim declared (source 1) or a claim that states
++ * rates alone is never touched.
++ */
++export function rederivedAmount(fact: Pick<RecordedFact, 'key' | 'low' | 'high'>, claimText: string): number | null {
++  const end = REDERIVE_ENDS[fact.key];
++  if (!end) return null;
++  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
++  const deal = dealLevelFigures(stated);
++  if (deal.length === stated.length) return null;
++  const held = Math.round(Math.min(fact.low, fact.high) * 100);
++  if (deal.some((one) => one.cents === held)) return null;
++  if (!stated.some((one) => one.perUnit && one.cents === held)) return null;
++  const cents = end === 'LOW' ? Math.min(...deal.map((one) => one.cents)) : Math.max(...deal.map((one) => one.cents));
++  return cents / 100;
++}
++
++
++/**
++ * A fact row is not an independently accepted source: it is a reading of a
++ * specific claim. Re-check that reading before pricing a plan. This is a
++ * conservative hold, not a new qualification or deletion of history.
++ */
++export function constructionClaimFactIssue(fact: RecordedFact, claim: ResearchClaim | undefined, buyer: string): string | null {
++  // Operator-attested, claimless facts retain their existing role. The
++  // project-level BRAIN writer always files with a claim.
++  if (!fact.sourceClaimId) return fact.recordedBy === 'BRAIN' ? 'BRAIN fact has no claim' : null;
++  if (!claim || claim.id !== fact.sourceClaimId || claimFactStatus(claim) !== 'OBSERVED') return 'claim no longer supports an observation';
++  if (claim.validationState !== 'SOURCED' || claim.retrievalState !== 'RETRIEVED' ||
++      !['UNCHALLENGED', 'SUPPORTED'].includes(claim.contradictionState) ||
++      claim.invalidationMetAt) return 'claim no longer eligible as a current observation';
++  if (fact.source.url !== claim.sourceUrl || fact.source.claimId !== claim.id) return 'fact source does not match claim';
++  // The writer records the source date, or the retrieval date where absent.
++  // A newly changed date is not authority to silently re-date an old fact.
++  if (fact.observedAt && (claim.sourceDate || claim.retrievedAt) &&
++      Date.parse(fact.observedAt) !== Date.parse(claimObservedAt(claim))) return 'fact observation date no longer matches claim';
++  if (![fact.low, fact.high].every(Number.isFinite) || fact.low > fact.high) return 'invalid fact range';
++  // Declared unit economics and role terms use the exact hundredths the
++  // writer filed, except a durable superseding money correction. Do not
++  // mistake a different key/unit or an invented interval for that declaration.
++  const declared = claim.structuralFinding === 'UNIT_ECONOMIC' || claim.structuralFinding === 'ROLE_TERMS';
++  const money = fact.key === 'price_per_unit' || fact.key === 'contractor_rate_per_unit' || fact.key === 'fixed_cost_per_run';
++  if (declared && !(money && fact.supersedesFactId)) {
++    if (claim.structuralSubject !== fact.key || claim.structuralAmountCents === null ||
++        !Number.isFinite(claim.structuralAmountCents) || fact.low !== claim.structuralAmountCents / 100 ||
++        fact.high !== claim.structuralAmountCents / 100) return 'fact key or amount differs from declaration';
++    // The regular UNIT_ECONOMIC writer maps the explicit qualifier. A goal
++    // price answer instead maps the asked population; its authoritative
++    // round must be checked separately, not guessed from a free-text qualifier.
++    if (claim.structuralFinding === 'UNIT_ECONOMIC' &&
++        fact.measures === claim.claim.slice(0, 500) && claim.structuralQualifier &&
++        buyerNameKey(claim.structuralQualifier) !== buyerNameKey(buyer)) return 'fact buyer differs from declaration';
++    if (!money) return null;
++  }
++  if (money) {
++    // Existing money reader and re-derivation rule, not new semantic parser.
++    // A prior rate-as-deal reading is not usable in the interval before the
++    // bounded append-only re-derivation reaches it. Asked-unit prices are
++    // distinct: their stated unit is the transaction, not a guessed total.
++    if ((!declared || fact.supersedesFactId) && !fact.measures.startsWith("answering Brain's price question about") &&
++        rederivedAmount(fact, claim.claim) !== null) return 'fact awaits its existing deal-level re-derivation';
++    const passages = [claim.claim, claim.evidenceExcerpt ?? ''];
++    const stated = passages.flatMap((text) => readMoneyFigures(text, 'USD').map((one) => one.cents / 100));
++    if (fact.key === 'contractor_rate_per_unit') stated.push(...passages.flatMap((text) => readSubCentRates(text, 'USD')));
++    const matches = (amount: number) => stated.some((one) => Math.abs(one - amount) < 1e-9);
++    if (!matches(fact.low) || !matches(fact.high)) return 'fact amount not stated in claim';
++  }
++  return null;
++}

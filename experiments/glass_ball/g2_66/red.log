@@ -1,0 +1,190 @@
+FAIL local refuses withdrawn claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses withdrawn claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses unsourced claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses unsourced claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses derived claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses derived claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses forecast claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses forecast claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses paywall Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses paywall Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses source validation failed Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses source validation failed Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses contested claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses contested claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses refuted claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses refuted claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses invalidation met Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses invalidation met Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses missing claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses missing claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses wrong fact source URL Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses wrong fact source URL Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses wrong nested claim id Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses wrong nested claim id Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses re-dated claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses re-dated claim Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses invented endpoint Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses invented endpoint Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses both amounts unstated Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses both amounts unstated Expected values to be strictly equal:
+
+1 !== 0
+
+PASS local refuses invalid amount
+PASS shared refuses invalid amount
+FAIL local refuses invalid negative bound Expected values to be strictly equal:
+
+1 !== 0
+
+PASS shared refuses invalid negative bound
+FAIL local refuses declared amount differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses declared amount differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses declared key differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses declared key differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses declared buyer differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses declared buyer differs Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses declared price absent from claim/source excerpt Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses declared price absent from claim/source excerpt Expected values to be strictly equal:
+
+1 !== 0
+
+PASS local refuses historical GitHub bounty not buyer price
+FAIL shared refuses historical GitHub bounty not buyer price Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL local refuses historical Oppizi rate-as-deal before bounded repair Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL shared refuses historical Oppizi rate-as-deal before bounded repair Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL claimless BRAIN row fails closed Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL all nonprice economic levers refuse a withdrawn claim Expected values to be strictly equal:
+
+1 !== 0
+
+PASS legitimate expired fact remains historical local/shared bound, lineage unchanged
+PASS valid structural per-slot price preserved
+PASS plural normalised structural buyer remains valid
+PASS declared price can be stated in admitted excerpt
+PASS historical Oppizi corrected supplier run total retains cost
+PASS historical source named service-unit range retained
+PASS historical sub-cent supplier rate retained as cost
+PASS declared nonprice amount retained
+PASS ordinary verified operator fact not retroactively treated as BRAIN research
+{"pass":13,"fail":44}
