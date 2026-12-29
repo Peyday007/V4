@@ -1,0 +1,42 @@
+diff --git a/server/services/goals/reasoning/variables.ts b/server/services/goals/reasoning/variables.ts
+index 0d04ab3..7b7e546 100644
+--- a/server/services/goals/reasoning/variables.ts
++++ b/server/services/goals/reasoning/variables.ts
+@@ -1165,12 +1165,28 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+     const sb = Object.values(b.conditions).reduce((n, v) => n + Math.abs(Math.log(v)), 0);
+     return moves(a) < moves(b) || (moves(a) === moves(b) && (sa < sb - 1e-9 || (Math.abs(sa - sb) <= 1e-9 && a.score > b.score)));
+   };
++  // Multiple approaches can carry the same exact decision levels. Once a
++  // supported (or unsupported) vector has exhausted this condition grid, an
++  // identical vector cannot improve mathBetter's current winner: every
++  // reading, score and moved condition has already competed. Preserve the
++  // logical variation/time budget and yields while avoiding the repeated math.
++  // Never reuse a nonretained operator state or a rounded plan signature.
++  const completedConditionLeaders = new Set<string>();
+   outer: for (const s of leaders) {
+     const f = finish(s.levels);
+     if (!f) continue;
++    const key = stateCache.has(opVars.map(({ i }) => s.levels[i]).join(','))
++      ? `${s.levels.join(',')}|${s.supported}` : null;
++    const repeatedConditionLeader = key !== null && completedConditionLeaders.has(key);
+     const combos = Math.pow(STEPS.length, globalConds.length);
+     for (let c = 1; c < combos; c++) {
+       if (late()) break outer;
++      if (repeatedConditionLeader) {
++        conditionReads++;
++        variations++;
++        await breathe();
++        continue;
++      }
+       let x = c;
+       const adj: Adjust = {};
+       const moved: Record<string, number> = {};
+@@ -1190,6 +1206,8 @@ export async function sweepVariables(ctx: SweepContext): Promise<VariableSweep>
+       if (s.supported && mathBetter(st, bestMathematical)) bestMathematical = st;
+       await breathe();
+     }
++    // A partial grid can never be marked complete (late() exits the outer loop).
++    if (key !== null) completedConditionLeaders.add(key);
+   }
+   if (bestMathematical) {
+     const m: Strategy = materialize(bestMathematical);

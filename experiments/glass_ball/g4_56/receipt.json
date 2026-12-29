@@ -1,0 +1,32 @@
+{
+  "scope": "G4-56 exact source offline paired sweep replay on recorded reduced goal fixture plus explicitly controlled cases",
+  "parent": "f2568b045fd081dce5773ef29962b9a33e1c452f",
+  "nativeCanonical": "179fce0a131dba35d2c460728f58812a72c24dc7",
+  "sourceActualHistoricalRun": 42692716368,
+  "fixture": "00f844bb2191cd5635ea1110a629a5dffbfc3111",
+  "base": "0d04ab3a04165cef21d1010bfdb62d5087aa6950",
+  "fixed": "7b7e546fb89b5689b14fb06a1e8e1034c3654303",
+  "actualCohortMath": [
+    24332,
+    13490
+  ],
+  "fiveCohortMath": [
+    158955,
+    102975
+  ],
+  "exactFullOutputParity": 5,
+  "controlledUncachedFullOutputParity": 5,
+  "controlledUncachedSkipCount": 0,
+  "publicControls": 3,
+  "leaderSetHighWater": 3,
+  "logicalCountersPreserved": true,
+  "limitations": "Actual-derived historical reduced plan fixture; operator inputs controlled, not genuine actual candidate or live proof. Time samples instrumented local, no native type/DB/integration or independent review.",
+  "repro": [
+    "node runner BEFORE BEFORE red",
+    "node runner BEFORE AFTER green",
+    "node runner BEFORE AFTER uncached"
+  ],
+  "fullSourceSyntaxTranspile": "0 diagnostics",
+  "patchForwardReverse": "pass",
+  "addedSpend": 0
+}
