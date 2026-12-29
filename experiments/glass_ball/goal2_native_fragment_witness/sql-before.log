@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+undefined !== 'f'
+
+    at /workspace/scratch/89a5d07a9bea/g2-76-owned/sql-witness.cjs:20:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'f',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

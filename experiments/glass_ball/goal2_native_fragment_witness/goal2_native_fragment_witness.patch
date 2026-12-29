@@ -1,0 +1,173 @@
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 7c9db32..577a150 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -4,6 +4,7 @@ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget }
+ import { reconstruct } from '../quant/reconstruct.ts';
+ import { ageOf } from '../quant/pool.ts';
+ import type { ModelInput } from '../cash/goalScenario.ts';
++import { ANY_NAMED_MARKET } from '../research/approvalEnvelope.ts';
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ 
+ /** The execution evidence fields the revision forecast reads as structured JSON card facts (and raises questions for). */
+@@ -110,7 +111,7 @@ export function executionEvidenceValue(field: ExecutionEvidenceField, text: stri
+ type ExecutionClaimStatus = {
+   accepted: boolean; sourced: boolean; derived: boolean; claimType: string; validationState: string; contradictionState: string;
+   sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null;
+-  retrievalState?: string | null; evidenceExcerpt?: string | null; fragmentId?: string | null;
++  retrievalState?: string | null; evidenceExcerpt?: string | null; fragmentId?: string | null; orchestrationId?: string | null;
+   geography?: string | null; timeframe?: string | null; population?: string | null; definition?: string | null;
+   scopeMatch?: unknown;
+ };
+@@ -164,6 +165,37 @@ function executionSourceAttested(claim: ExecutionClaimStatus): boolean {
+     .every(([key, label]) => nonempty(label) && verdict[key] === 'MATCH' && nonempty(basis[key]));
+ }
+ 
++type ExecutionFragmentWitness = {
++  id: string | null; orchestrationId: string | null; projectId: string | null;
++  geography?: string | null; timeframe?: string | null; population?: string | null; definitions?: string | null;
++};
++
++/** Scope basis was judged against a real question, not an arbitrary attached
++ * fragment ID. An explicit MATCH on an unrelated fragment is not portable.
++ * The verifier owns semantic support; here require its basis to name the
++ * actual declared dimension (normalized case/spacing). A paraphrase that
++ * cannot be checked this way stays unresolved until clarified.
++ */
++export function executionFragmentAttested(claim: ExecutionClaimStatus, fragment: ExecutionFragmentWitness | null, projectId: string): boolean {
++  if (!executionSourceAttested(claim) || !fragment || !claim.orchestrationId ||
++      fragment.id !== claim.fragmentId || fragment.orchestrationId !== claim.orchestrationId ||
++      !projectId || fragment.projectId !== projectId || fragment.geography === ANY_NAMED_MARKET) return false;
++  const basis = (claim.scopeMatch as { basis: Record<string, string> }).basis;
++  const normalize = (s: string) => s.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
++  return (['geography', 'timeframe', 'population', 'definitions'] as const).every((key) => {
++    const declared = fragment[key];
++    if (typeof declared !== 'string') return false;
++    const name = normalize(declared), explanation = normalize(basis[key]!);
++    if (!name) return false;
++    // A short declared place/unit such as US must not match inside another word.
++    const word = (c: string) => /[\p{L}\p{N}]/u.test(c);
++    for (let at = explanation.indexOf(name); at >= 0; at = explanation.indexOf(name, at + 1)) {
++      if (!word(explanation.slice(0, at).slice(-1)) && !word(explanation[at + name.length] ?? '')) return true;
++    }
++    return false;
++  });
++}
++
+ export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
+   return currentExecutionClaim(claim, now) && executionSourceAttested(claim) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
+ }
+@@ -274,15 +306,21 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+     !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
+-  const executionProfiles = new Map(profileClaims.filter((x) => executionClaimEligible({
+-    ...knowledge.sources.get(x.id), accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
+-    derived: x.derived != null && Number(x.derived) === 0 ? false : true, claimType: x.claim_type, validationState: x.validation_state, contradictionState: x.contradiction_state,
+-    // Match the research repo's legacy retrieval mapping; old accepted rows
+-    // still need a retained excerpt and explicit scope verdict/basis.
+-    retrievalState: x.retrieval_state ?? 'RETRIEVED', evidenceExcerpt: x.evidence_excerpt,
+-    fragmentId: x.fragment_id, geography: x.geography, timeframe: x.timeframe,
+-    population: x.population, definition: x.definition, scopeMatch: parseExecutionScope(x.scope_match),
+-  }, now)).map((x) => [x.id, x.claim]));
++  const executionProfiles = new Map(profileClaims.filter((x) => {
++    const claim = {
++      ...knowledge.sources.get(x.id), accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
++      derived: x.derived != null && Number(x.derived) === 0 ? false : true, claimType: x.claim_type, validationState: x.validation_state, contradictionState: x.contradiction_state,
++      // Match the research repo's legacy retrieval mapping; old accepted rows
++      // still need a retained excerpt and explicit scope verdict/basis.
++      retrievalState: x.retrieval_state ?? 'RETRIEVED', evidenceExcerpt: x.evidence_excerpt,
++      fragmentId: x.fragment_id, orchestrationId: x.orchestration_id, geography: x.geography, timeframe: x.timeframe,
++      population: x.population, definition: x.definition, scopeMatch: parseExecutionScope(x.scope_match),
++    };
++    return executionClaimEligible(claim, now) && executionFragmentAttested(claim, {
++      id: x.witness_id, orchestrationId: x.witness_orchestration_id, projectId: x.witness_project_id,
++      geography: x.witness_geography, timeframe: x.witness_timeframe, population: x.witness_population, definitions: x.witness_definitions,
++    }, target.projectId);
++  }).map((x) => [x.id, x.claim]));
+   const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+     f.kind === 'EVIDENCE' && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null)
+@@ -414,7 +452,9 @@ function parseExecutionScope(raw: unknown): unknown {
+ type ClaimStateRow = { id: string; accepted: number; sourced: number; claim: string; derived: number; claim_type: string; validation_state: string; contradiction_state: string;
+   retrieval_state: string | null; evidence_excerpt: string | null; fragment_id: string | null;
+   geography: string | null; timeframe: string | null; population: string | null; definition: string | null;
+-  scope_match: string | null;
++  scope_match: string | null; orchestration_id: string | null;
++  witness_id: string | null; witness_orchestration_id: string | null; witness_project_id: string | null;
++  witness_geography: string | null; witness_timeframe: string | null; witness_population: string | null; witness_definitions: string | null;
+ };
+ 
+ async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+@@ -423,7 +463,11 @@ async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+   const rows: ClaimStateRow[] = [];
+   for (let at = 0; at < unique.length; at += 200) {
+     const batch = unique.slice(at, at + 200);
+-    rows.push(...await getDb().all<ClaimStateRow>(`SELECT id, accepted, sourced, claim, derived, claim_type, validation_state, contradiction_state, retrieval_state, evidence_excerpt, fragment_id, geography, timeframe, population, definition, scope_match FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
++    rows.push(...await getDb().all<ClaimStateRow>(`SELECT c.id, c.accepted, c.sourced, c.claim, c.derived, c.claim_type, c.validation_state, c.contradiction_state,
++      c.retrieval_state, c.evidence_excerpt, c.fragment_id, c.orchestration_id, c.geography, c.timeframe, c.population, c.definition, c.scope_match,
++      f.id AS witness_id, f.orchestration_id AS witness_orchestration_id, f.project_id AS witness_project_id, f.geography AS witness_geography,
++      f.timeframe AS witness_timeframe, f.population AS witness_population, f.definitions AS witness_definitions
++      FROM research_claims c LEFT JOIN research_fragments f ON f.id = c.fragment_id WHERE c.id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
+   return rows;
+ }
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 239c1fc..0c55c8f 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -62,7 +62,7 @@
+ import { breaksOperatingModel, operatingFactsOf, operatingFit } from '../../domain/operatingModel.ts';
+ import { COMPARABLE_DEMAND_FIELD } from '../../domain/routeOrigin.ts';
+ import { openingOwnerLabour } from '../goals/ownerLabour.ts';
+-import { citableClaims, getClaim } from '../../repos/research.ts';
++import { citableClaims, getClaim, getFragment } from '../../repos/research.ts';
+ import { getDb } from '../../db/database.ts';
+ import { getMission } from '../../repos/russellMissions.ts';
+ import { missionsForRounds } from '../russell/roundMissions.ts';
+@@ -82,7 +82,7 @@ import {
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -603,6 +603,10 @@ async function writeExecutionEvidenceAnswer(input: {
+     if (!current || current.id !== input.claim.id || current.sourceUrl !== input.claim.sourceUrl ||
+         current.orchestrationId !== input.claim.orchestrationId || !executionClaimEligible(current, now) ||
+         !boundExecutionRecord(input.field, value, current.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    // The accepted verdict was about a specific declared research fragment.
++    // A detached/cross-project/changed fragment cannot authorize the card.
++    const fragment = current.fragmentId ? await getFragment(current.fragmentId) : null;
++    if (!executionFragmentAttested(current, fragment, input.opportunity.projectId)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+ 
+     if (existing?.kind === 'EVIDENCE' && existing.claimId === current.id) {
+       // A prior write may have succeeded but its need settlement failed. Let
+diff --git a/server/services/cash/conditions.ts b/server/services/cash/conditions.ts
+index d4e6932..4aec25e 100644
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -44,7 +44,7 @@ import { getOperation } from '../../repos/idempotency.ts';
+ import { actionsFor } from '../../repos/cashActions.ts';
+ import type { CashNeed } from '../../domain/types.ts';
+ import type { ExecutionEvidenceField } from '../planning/revisionModel.ts';
+-import { getClaim } from '../../repos/research.ts';
++import { getClaim, getFragment } from '../../repos/research.ts';
+ 
+ export interface NeedVerification {
+   /** Whether the condition this need named actually holds now. */
+@@ -135,9 +135,10 @@ export async function readNeedCondition(need: CashNeed): Promise<NeedVerificatio
+     const fact = opportunity?.projectId === need.projectId ? await cardFact(need.opportunityId, executionField) : null;
+     const claim = fact?.kind === 'EVIDENCE' && fact.projectId === need.projectId && fact.opportunityId === need.opportunityId &&
+       fact.field === executionField && fact.claimId ? await getClaim(fact.claimId) : null;
+-    const { boundExecutionRecord, executionClaimEligible } = await import('../planning/revisionModel.ts');
++    const { boundExecutionRecord, executionClaimEligible, executionFragmentAttested } = await import('../planning/revisionModel.ts');
++    const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
+     const holds = Boolean(fact && claim && claim.id === fact.claimId && executionClaimEligible(claim) &&
+-      boundExecutionRecord(executionField, fact.value, claim.claim));
++      executionFragmentAttested(claim, fragment, need.projectId) && boundExecutionRecord(executionField, fact.value, claim.claim));
+     return { holds, reading: holds
+       ? `The ${executionField} has a current source-bound execution record; schedule fit is a separate forecast check.`
+       : `The ${executionField} lacks a current source-bound execution record for this card.` };
