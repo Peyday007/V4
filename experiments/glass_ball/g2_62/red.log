@@ -1,0 +1,113 @@
+FAIL native dedicated bulk listing does not export staleable completion Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL native legacy project listing has same pointer Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL native legacy plan listing has same pointer Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+PASS actual captured candidate-only tokens cannot be prepared
+FAIL stale after discovery holds prior notice and does not return content Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'HELD'
+
+FAIL changed check while recording PREPARE is held, receipt marked withheld Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'HELD'
+
+FAIL unavailable authority after discovery holds Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'HELD'
+
+FAIL current authoritative snapshot (not tampered stored READY text) Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'PREPARED'
+
+FAIL matched prepare then actual current delivery assertion, same actor+where Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'PREPARED'
+
+FAIL stale after PREPARE: actual assertion preserved, corrective response Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'PREPARED'
+
+FAIL drift while saving delivery: append-only recheck flags corrective response Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'PREPARED'
+
+FAIL unverified missing preserves assertion without consuming current notice Expected values to be strictly equal:
++ actual - expected
+
++ '2026-12-20T13:00:00Z'
+- null
+
+FAIL unverified wrongActor preserves assertion without consuming current notice Expected values to be strictly equal:
++ actual - expected
+
++ '2026-12-20T13:00:00Z'
+- null
+
+FAIL unverified wrongConversation preserves assertion without consuming current notice Expected values to be strictly equal:
++ actual - expected
+
++ '2026-12-20T13:00:00Z'
+- null
+
+FAIL unverified fakeReceipt preserves assertion without consuming current notice Expected values to be strictly equal:
++ actual - expected
+
++ '2026-12-20T13:00:00Z'
+- null
+
+FAIL withheld prepare ID cannot be reused Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'HELD'
+
+FAIL prepare needs both scopes and exact project Missing expected rejection.
+PASS cross-project receipt cannot resolve a different notice
+PASS nonplan read and delivery shape unchanged
+FAIL legacy undelivered generic READY remains historical Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'HELD'
+
+FAIL old client announces pointer, no prepare: genuine current notice stays available Expected values to be strictly equal:
++ actual - expected
+
++ '2026-12-20T13:00:00Z'
+- null
+
+FAIL same-process concurrent matched delivery receipts append once Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'PREPARED'
+
+{"pass":3,"fail":19}

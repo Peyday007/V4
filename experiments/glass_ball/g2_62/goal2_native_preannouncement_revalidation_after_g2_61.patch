@@ -1,0 +1,406 @@
+diff --git a/server/mcp/ownerNoticeTools.ts b/server/mcp/ownerNoticeTools.ts
+index bd18f3b..dc3f8d0 100644
+--- a/server/mcp/ownerNoticeTools.ts
++++ b/server/mcp/ownerNoticeTools.ts
+@@ -3,7 +3,7 @@
+  * IN THIS ORIGINAL CLAUDE CODE CONVERSATION").
+  *
+  * A scheduled task bound to the owner's Claude Code conversation calls `brain_owner_notices`
+- * with the goal's project, announces each undelivered notice verbatim, and records it with
++ * with the goal's project. For a plan pointer, PREPARE revalidates the exact notice before announcing its dated snapshot. It records delivery with
+  * `brain_owner_notice_delivered`, so a notice is announced once however often the check runs.
+  * Both are ordinary authorized operations on the project's own event log (invariant 28): read
+  * needs `project:read`; recording delivery appends a receipt and needs `checkpoints:write`.
+@@ -18,7 +18,7 @@ const noticesTool: McpTool = {
+   description:
+     "Notices Brain recorded for the owner and not yet announced in the owner's conversation: a cash goal's plan that " +
+     'passed every evidence and feasibility requirement (kind PLAN_READY, text beginning with its completion header), and ' +
+-    'a verified self-improvement (kind IMPROVEMENT). Each carries the exact text to announce. Empty when nothing qualified.',
++    'a verified self-improvement (kind IMPROVEMENT). PLAN_READY is only a pointer: use brain_owner_notice_delivered status PREPARE immediately before announcing. Other kinds carry the exact text. Empty when none is waiting.',
+   inputSchema: {
+     type: 'object',
+     properties: { project_id: { type: 'string', description: "The goal's project id." } },
+@@ -29,7 +29,7 @@ const noticesTool: McpTool = {
+   run: async (args, { principal }) => {
+     const projectId = requiredString(args, 'project_id');
+     await authorize(principal, projectId, 'READ', 'project:read');
+-    const { undeliveredOwnerNotices } = await import('../services/ownerNotices.ts');
++    const { undeliveredOwnerNotices, ownerNoticeListing } = await import('../services/ownerNotices.ts');
+     const notices = await withProjectExistence(projectId, () => undeliveredOwnerNotices([projectId]));
+     // The coordinator's notices record that the owner's delivery task read them (SUBMITTED): a receipt of the read,
+     // so a read with no delivery receipt afterwards is UNKNOWN rather than assumed delivered (§129, invariant 26).
+@@ -37,44 +37,56 @@ const noticesTool: McpTool = {
+     await markOwnerNoticesOffered(notices, `${principal.type}:${principal.id}`).catch(() => undefined);
+     return {
+       projectId,
+-      value: { notices: notices.map((n) => ({ noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text })) },
++      value: { notices: notices.map(ownerNoticeListing) },
+     };
+   },
+ };
+ 
+ const deliveredTool: McpTool = {
+   name: 'brain_owner_notice_delivered',
+-  title: 'Record that a notice was announced',
++  title: 'Prepare or record an owner notice',
+   description:
+-    "Record that an owner notice was announced in the owner's conversation, so it is never announced twice. Idempotent.",
++    "For PLAN_READY, first PREPARE with the exact notice and conversation; announce only the returned dated PREPARED snapshot. After actual announcement, DELIVERED with preparation_id records the assertion and checks current qualification again. If stale or unverified, correct the owner immediately. For other kinds, record delivery as before.",
+   inputSchema: {
+     type: 'object',
+     properties: {
+       project_id: { type: 'string' },
+       notice_id: { type: 'string', description: 'The noticeId from brain_owner_notices.' },
+-      where: { type: 'string', description: 'Where it was announced, e.g. the Claude Code session id.' },
+-      status: { type: 'string', enum: ['DELIVERED', 'FAILED'], description: 'DELIVERED (default) once announced; FAILED when it could not be announced.' },
++      where: { type: 'string', description: 'The conversation id: where the notice will be or was announced; PREPARE and DELIVERED must match.' },
++      status: { type: 'string', enum: ['PREPARE', 'DELIVERED', 'FAILED'], description: 'PLAN_READY PREPARE immediately before announcing; DELIVERED (default) after actual announcement; FAILED when it could not be announced.' },
++      preparation_id: { type: 'string', description: 'PLAN_READY: exact preparationId returned by PREPARE, same authenticated actor and conversation.' },
+       reason: { type: 'string', description: 'FAILED: why it could not be announced.' },
+     },
+     required: ['project_id', 'notice_id', 'where'],
+     additionalProperties: false,
+   },
+-  annotations: { title: 'Record a notice announced', ...MUTATING },
++  annotations: { title: 'Prepare or record an owner notice', ...MUTATING },
+   run: async (args, { principal }) => {
+     const projectId = requiredString(args, 'project_id');
+     await authorize(principal, projectId, 'WRITE', 'checkpoints:write');
+     const noticeId = requiredString(args, 'notice_id');
+     if (!/^(plan-ready|owner-improvement|ops-report|coord-report|coord-escalation)\.[A-Za-z0-9_.:-]{1,140}$/.test(noticeId)) throw invalidInput('notice_id is not an owner notice id.');
+-    const { readOwnerNotice, markOwnerNoticeDelivered, markOwnerNoticeFailed } = await import('../services/ownerNotices.ts');
++    const { readOwnerNotice, markOwnerNoticeDelivered, markOwnerNoticeFailed, prepareOwnerPlanNotice } = await import('../services/ownerNotices.ts');
+     const notice = await readOwnerNotice(noticeId);
+     // A notice in another project is answered exactly as one that does not exist (invariant 30).
+     if (!notice || notice.projectId !== projectId) throw notFoundError();
++    if (args['status'] === 'PREPARE') {
++      await authorize(principal, projectId, 'READ', 'project:read');
++      if (notice.kind !== 'PLAN_READY') throw invalidInput('PREPARE applies only to a PLAN_READY notice.');
++      const prepared = await prepareOwnerPlanNotice({ projectId, noticeId, by: `${principal.type}:${principal.id}`, where: requiredString(args, 'where') });
++      return { projectId, value: { noticeId, ...prepared } };
++    }
+     if (args['status'] === 'FAILED') {
+       const failed = await markOwnerNoticeFailed({ noticeId, reportedBy: `${principal.type}:${principal.id}`, reason: String(args['reason'] ?? 'no reason given') });
+       return { projectId, value: { noticeId, deliveredAt: failed?.deliveredAt ?? null, failedAt: failed?.failedAt ?? null } };
+     }
+-    const done = await markOwnerNoticeDelivered({ noticeId, deliveredBy: `${principal.type}:${principal.id}`, where: requiredString(args, 'where') });
+-    return { projectId, value: { noticeId, deliveredAt: done?.deliveredAt ?? null } };
++    const preparationId = args['preparation_id'];
++    if (preparationId !== undefined && (typeof preparationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(preparationId))) throw invalidInput('preparation_id must be the exact PREPARE receipt identifier.');
++    const done = await markOwnerNoticeDelivered({ noticeId, deliveredBy: `${principal.type}:${principal.id}`, where: requiredString(args, 'where'), ...(typeof preparationId === 'string' ? { preparationId } : {}) });
++    const planDelivery = done?.planDelivery;
++    const correction = done?.kind === 'PLAN_READY' && (!planDelivery || planDelivery.preparation !== 'MATCHED' || planDelivery.qualification !== 'CURRENT_AT_RECEIPT_CHECK')
++      ? 'Delivery assertion saved, but current independently checked completion was not verified at receipt. Correct the owner announcement; do not present it as current qualification.' : undefined;
++    return { projectId, value: { noticeId, deliveredAt: done?.deliveredAt ?? null, ...(planDelivery ? { planDelivery } : {}), ...(done?.unverifiedDeliveryAt ? { unverifiedDeliveryAt: done.unverifiedDeliveryAt } : {}), ...(correction ? { correction } : {}) } };
+   },
+ };
+ 
+diff --git a/server/mcp/tools.ts b/server/mcp/tools.ts
+index 17e1e9d..21e88b8 100644
+--- a/server/mcp/tools.ts
++++ b/server/mcp/tools.ts
+@@ -150,7 +150,7 @@ const listProjectsTool: McpTool = {
+     // principal may read with project:read, the same decision brain_owner_notices makes.
+     const { decideProjectAccess } = await import('../services/identity/policy.ts');
+     const readable = mine.filter((project) => decideProjectAccess(principal, project.id, 'READ', 'project:read').allowed).map((p) => p.id);
+-    const { undeliveredOwnerNotices } = await import('../services/ownerNotices.ts');
++    const { undeliveredOwnerNotices, ownerNoticeListing } = await import('../services/ownerNotices.ts');
+     const notices = await undeliveredOwnerNotices(readable);
+     return {
+       projectId: null,
+@@ -160,7 +160,7 @@ const listProjectsTool: McpTool = {
+           name: project.name,
+           slug: project.slug,
+         })),
+-        ownerNotices: notices.map((n) => ({ projectId: n.projectId, noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text })),
++        ownerNotices: notices.map((n) => ({ projectId: n.projectId, ...ownerNoticeListing(n) })),
+       },
+     };
+   },
+@@ -240,13 +240,7 @@ const getPlanTool: McpTool = {
+         // What waits to be announced in the owner's conversation (owner, 2026-11-13). Carried here
+         // too because a client lists its tools once when it connects: a conversation connected
+         // before `brain_owner_notices` existed reads the same rows through this tool.
+-        ownerNotices: (await (await import('../services/ownerNotices.ts')).undeliveredOwnerNotices([projectId])).map((n) => ({
+-          noticeId: n.noticeId,
+-          kind: n.kind,
+-          readyAt: n.readyAt,
+-          subject: n.subject,
+-          text: n.text,
+-        })),
++        ownerNotices: await import('../services/ownerNotices.ts').then(async ({ undeliveredOwnerNotices, ownerNoticeListing }) => (await undeliveredOwnerNotices([projectId])).map(ownerNoticeListing)),
+       },
+     };
+   },
+diff --git a/server/services/goals/planReady.ts b/server/services/goals/planReady.ts
+index 098f253..937c4ec 100644
+--- a/server/services/goals/planReady.ts
++++ b/server/services/goals/planReady.ts
+@@ -254,12 +254,17 @@ async function currentPublishedNotice(goalId: string) {
+   return publishedPlanNotice(goalId, goal.projectId, await planningState(goalId));
+ }
+ 
+-/** Delivery revalidation: old generic notices and superseded checks are history, not announcements. */
+-export async function currentPlanNotice(binding: PublishedPlanNoticeBinding, projectId: string, noticeId: string): Promise<boolean> {
+-  if (!binding || typeof binding.goalId !== 'string' || !binding.goalId) return false;
++/** Delivery revalidation: return the authoritative freshly composed exact revision, not text stored on a READY row. */
++export async function currentPlanNoticeSnapshot(binding: PublishedPlanNoticeBinding, projectId: string, noticeId: string) {
++  if (!binding || typeof binding.goalId !== 'string' || !binding.goalId) return null;
+   const current = await currentPublishedNotice(binding.goalId).catch(() => null);
+-  return !!current && current.projectId === projectId && current.noticeId === noticeId &&
+-    current.noticeId === noticeKey(binding);
++  return current && current.projectId === projectId && current.noticeId === noticeId &&
++    current.noticeId === noticeKey(binding) ? current : null;
++}
++
++/** Old generic notices and superseded checks are history, not announcements. */
++export async function currentPlanNotice(binding: PublishedPlanNoticeBinding, projectId: string, noticeId: string): Promise<boolean> {
++  return !!(await currentPlanNoticeSnapshot(binding, projectId, noticeId));
+ }
+ 
+ /** Existing owner notice channel, but the subject is the exact published revision, never another plan. */
+diff --git a/server/services/ownerNotices.ts b/server/services/ownerNotices.ts
+index 5a71571..1e83efd 100644
+--- a/server/services/ownerNotices.ts
++++ b/server/services/ownerNotices.ts
+@@ -6,10 +6,12 @@
+  *
+  * Brain sends nothing outward here. A notice is a `project_events` row — READY with the
+  * composed text, once per key — and a scheduled task bound to the owner's conversation reads
+- * the undelivered ones through `brain_owner_notices`, announces each, and records it DELIVERED
+- * through `brain_owner_notice_delivered`. Both are append-only rows on the existing event log;
++ * the undelivered ones through `brain_owner_notices`. A PLAN_READY listing is only a pointer: the same
++ * delivery tool must PREPARE the exact notice immediately before announcing its checked snapshot, then
++ * record the actual delivery assertion. All receipts are append-only rows on the existing event log;
+  * there is no second tracker and no channel to configure.
+  */
++import { randomUUID, createHash } from 'node:crypto';
+ import { getDb } from '../db/database.ts';
+ import { recordEvent } from '../repos/events.ts';
+ import type { PublishedPlanNoticeBinding } from './goals/planReady.ts';
+@@ -44,12 +46,22 @@ export interface OwnerNotice {
+   deliveredAt: string | null;
+   /** Internal immutable plan subject; missing on legacy generic notices. */
+   planBinding?: PublishedPlanNoticeBinding;
++  /** Historical delivery assertion and the qualification check at receipt time, not proof of external display. */
++  planDelivery?: PlanNoticeDelivery;
++  /** An uncorroborated client assertion is retained but does not consume the notice. */
++  unverifiedDeliveryAt?: string;
+   /** When the owner's delivery task last read it (SUBMITTED), and a failure it reported. Coordinator notices only. */
+   offeredAt?: string | null;
+   failedAt?: string | null;
+   failureReason?: string | null;
+ }
+ 
++export interface PlanNoticeDelivery {
++  preparation: 'MATCHED' | 'UNVERIFIED';
++  qualification: 'CURRENT_AT_RECEIPT_CHECK' | 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK';
++  validatedAt: string;
++}
++
+ interface Row {
+   entity_id: string;
+   project_id: string;
+@@ -81,17 +93,21 @@ async function rowsFor(noticeId: string): Promise<{ status: string; payload: Rec
+  */
+ const writing = new Map<string, Promise<unknown>>();
+ 
+-export async function recordOwnerNotice(input: Parameters<typeof recordOwnerNoticeNow>[0]): Promise<{ created: boolean; notice: OwnerNotice }> {
+-  const before = writing.get(input.noticeId) ?? Promise.resolve();
+-  const mine = before.catch(() => undefined).then(() => recordOwnerNoticeNow(input));
+-  writing.set(input.noticeId, mine);
++async function serialNoticeWrite<T>(noticeId: string, write: () => Promise<T>): Promise<T> {
++  const before = writing.get(noticeId) ?? Promise.resolve();
++  const mine = before.catch(() => undefined).then(write);
++  writing.set(noticeId, mine);
+   try {
+     return await mine;
+   } finally {
+-    if (writing.get(input.noticeId) === mine) writing.delete(input.noticeId);
++    if (writing.get(noticeId) === mine) writing.delete(noticeId);
+   }
+ }
+ 
++export async function recordOwnerNotice(input: Parameters<typeof recordOwnerNoticeNow>[0]): Promise<{ created: boolean; notice: OwnerNotice }> {
++  return serialNoticeWrite(input.noticeId, () => recordOwnerNoticeNow(input));
++}
++
+ async function recordOwnerNoticeNow(input: {
+   kind: OwnerNoticeKind;
+   projectId: string;
+@@ -119,6 +135,9 @@ export async function readOwnerNotice(noticeId: string): Promise<OwnerNotice | n
+   const ready = rows.find((r) => r.status === 'READY');
+   if (!ready) return null;
+   const delivered = rows.find((r) => r.status === 'DELIVERED');
++  const unverified = rows.filter((r) => r.status === 'DELIVERY_UNVERIFIED').at(-1);
++  const assertion = delivered ?? unverified;
++  const receiptRecheck = delivered ? rows.filter((r) => r.status === 'DELIVERY_RECHECK' && r.payload['deliveryPreparationId'] === delivered.payload['preparationId']).at(-1) : null;
+   const offered = rows.filter((r) => r.status === 'OFFERED').at(-1);
+   const failed = rows.filter((r) => r.status === 'FAILED').at(-1);
+   return {
+@@ -129,6 +148,8 @@ export async function readOwnerNotice(noticeId: string): Promise<OwnerNotice | n
+     subject: String(ready.payload['subject'] ?? ''),
+     text: String(ready.payload['text'] ?? ''),
+     deliveredAt: delivered?.at ?? null,
++    ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && assertion?.payload['planDelivery'] && typeof assertion.payload['planDelivery'] === 'object' ? { planDelivery: (receiptRecheck?.payload['planDelivery'] ?? assertion.payload['planDelivery']) as PlanNoticeDelivery } : {}),
++    ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && unverified ? { unverifiedDeliveryAt: unverified.at } : {}),
+     ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && ready.payload['planBinding'] && typeof ready.payload['planBinding'] === 'object' ? { planBinding: ready.payload['planBinding'] as PublishedPlanNoticeBinding } : {}),
+     offeredAt: offered?.at ?? null,
+     failedAt: failed?.at ?? null,
+@@ -151,8 +172,7 @@ export async function undeliveredOwnerNotices(projectIds: string[]): Promise<Own
+     const notice = await readOwnerNotice(entity_id);
+     if (notice && !notice.deliveredAt && projectIds.includes(notice.projectId)) {
+       // Preserve historical READY rows, but never offer an unbound or now-stale plan completion.
+-      if (notice.kind === 'PLAN_READY' && (!notice.planBinding ||
+-        !(await (await import('./goals/planReady.ts')).currentPlanNotice(notice.planBinding, notice.projectId, notice.noticeId)))) continue;
++      if (notice.kind === 'PLAN_READY' && !(await planNoticeCurrent(notice))) continue;
+       out.push(notice);
+     }
+   }
+@@ -192,6 +212,55 @@ export async function undeliveredOwnerNotices(projectIds: string[]): Promise<Own
+   return out;
+ }
+ 
++/**
++ * Bulk listings and both legacy project/plan readers expose only the immutable
++ * pointer for a plan. A stale cached list cannot supply a completion statement.
++ * Non-plan notices have their existing text and shape.
++ */
++export function ownerNoticeListing(n: OwnerNotice) {
++  return n.kind === 'PLAN_READY'
++    ? { noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: 'Plan review — revalidation required',
++        text: 'Do not announce this pointer as a completed plan. Call brain_owner_notice_delivered with status PREPARE, this project_id and notice_id, and the conversation in where. Announce only a PREPARED snapshot; then record DELIVERED with its preparation_id. If PREPARE is unavailable, hold the completion and reconnect.', requiresPreparation: true }
++    : { noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text };
++}
++
++async function planNoticeCurrent(n: OwnerNotice): Promise<boolean> {
++  return !!n.planBinding && (await (await import('./goals/planReady.ts')).currentPlanNotice(n.planBinding, n.projectId, n.noticeId).catch(() => false));
++}
++
++const preparationSubject = (by: string, where: string) => createHash('sha256').update(JSON.stringify([by, where])).digest('hex');
++
++type Preparation = { status: 'HELD'; reason: string } | {
++  status: 'PREPARED'; preparationId: string; validatedAt: string; subject: string; text: string;
++};
++
++/** Revalidate on the existing delivery channel immediately before releasing the exact text.
++ * No transaction can atomically cover an external conversation; the result is a dated snapshot only.
++ * The preparation event correlates an authenticated caller and supplied conversation with its later assertion.
++ */
++export async function prepareOwnerPlanNotice(input: { projectId: string; noticeId: string; by: string; where: string }): Promise<Preparation> {
++  const n = await readOwnerNotice(input.noticeId);
++  if (!n || n.projectId !== input.projectId || n.kind !== 'PLAN_READY' || n.deliveredAt || !(await planNoticeCurrent(n))) {
++    return { status: 'HELD', reason: 'No current undelivered qualifying plan notice; do not announce completion.' };
++  }
++  const preparationId = randomUUID();
++  const preparedFor = preparationSubject(input.by, input.where);
++  await recordEvent({ projectId: n.projectId, entityType: 'PROJECT', entityId: n.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++    payload: { status: 'PREPARED', noticeId: n.noticeId, preparationId, preparedFor, preparedBy: input.by.slice(0, 120), where: input.where.slice(0, 200) } });
++  // The receipt write is asynchronous: if a new check or a delivery landed, do not release old text.
++  const again = await readOwnerNotice(n.noticeId);
++  const snapshot = again && !again.deliveredAt && again.planBinding
++    ? await (await import('./goals/planReady.ts')).currentPlanNoticeSnapshot(again.planBinding, again.projectId, again.noticeId).catch(() => null) : null;
++  if (!snapshot) {
++    await recordEvent({ projectId: n.projectId, entityType: 'PROJECT', entityId: n.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++      payload: { status: 'PREPARATION_WITHHELD', noticeId: n.noticeId, preparationId } });
++    return { status: 'HELD', reason: 'Plan qualification or delivery changed during preparation; do not announce completion.' };
++  }
++  const validatedAt = new Date().toISOString();
++  return { status: 'PREPARED', preparationId, validatedAt, subject: snapshot.subject,
++    text: snapshot.text + '\n\nQualification revalidated as of ' + validatedAt + '. This is a dated plan snapshot, not a guarantee that later evidence or execution permissions are unchanged.' };
++}
++
+ /**
+  * Record that the owner's delivery task read these coordinator notices (SUBMITTED): a receipt of the read, never of
+  * the delivery. Once per notice and hour, so repeated reads within one firing write nothing more.
+@@ -226,16 +295,48 @@ export async function markOwnerNoticeFailed(input: { noticeId: string; reportedB
+ }
+ 
+ /** Record that the owner's conversation announced a notice. Idempotent: a second call changes nothing. */
+-export async function markOwnerNoticeDelivered(input: { noticeId: string; deliveredBy: string; where: string }): Promise<OwnerNotice | null> {
++export async function markOwnerNoticeDelivered(input: Parameters<typeof markOwnerNoticeDeliveredNow>[0]): Promise<OwnerNotice | null> {
++  return serialNoticeWrite(input.noticeId, () => markOwnerNoticeDeliveredNow(input));
++}
++
++async function markOwnerNoticeDeliveredNow(input: { noticeId: string; deliveredBy: string; where: string; preparationId?: string }): Promise<OwnerNotice | null> {
+   const notice = await readOwnerNotice(input.noticeId);
+   if (!notice) return null;
+   if (notice.deliveredAt) return notice;
++  let planDelivery: PlanNoticeDelivery | undefined;
++  const deliveryFor = preparationSubject(input.deliveredBy, input.where);
++  if (notice.kind === 'PLAN_READY') {
++    const rows = (await rowsFor(input.noticeId)).filter((r) => r.projectId === notice.projectId && r.type === OWNER_NOTICE_EVENTS.PLAN_READY);
++    const prepared = !!input.preparationId && rows.some((r) => r.status === 'PREPARED' && r.payload['preparationId'] === input.preparationId &&
++      r.payload['preparedFor'] === deliveryFor) &&
++      !rows.some((r) => r.status === 'PREPARATION_WITHHELD' && r.payload['preparationId'] === input.preparationId);
++    const current = await planNoticeCurrent(notice);
++    planDelivery = { preparation: prepared ? 'MATCHED' : 'UNVERIFIED', qualification: current ? 'CURRENT_AT_RECEIPT_CHECK' : 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK', validatedAt: new Date().toISOString() };
++    if (!prepared) {
++      // A legacy client may have announced only the pointer, or an old cached
++      // plan. Preserve the assertion, but do not consume a current notice.
++      if (!rows.some((r) => r.status === 'DELIVERY_UNVERIFIED' && r.payload['deliveryFor'] === deliveryFor && r.payload['preparationId'] === (input.preparationId ?? null))) {
++        await recordEvent({ projectId: notice.projectId, entityType: 'PROJECT', entityId: input.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++          payload: { status: 'DELIVERY_UNVERIFIED', noticeId: input.noticeId, deliveryFor, preparationId: input.preparationId ?? null,
++            deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200), planDelivery } });
++      }
++      return readOwnerNotice(input.noticeId);
++    }
++  }
++  // Never turn the caller's actual-delivery assertion into a current qualification proof, or erase that assertion because the plan went stale.
+   await recordEvent({
+     projectId: notice.projectId,
+     entityType: 'PROJECT',
+     entityId: input.noticeId,
+     eventType: OWNER_NOTICE_EVENTS[notice.kind],
+-    payload: { status: 'DELIVERED', noticeId: input.noticeId, deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200) },
++    payload: { status: 'DELIVERED', noticeId: input.noticeId, deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200), ...(planDelivery ? { planDelivery, preparationId: input.preparationId ?? null } : {}) },
+   });
++  // A change while recording the assertion must not be reported as current. The
++  // append-only recheck supersedes only the receipt's qualification snapshot.
++  if (planDelivery?.qualification === 'CURRENT_AT_RECEIPT_CHECK' && !(await planNoticeCurrent(notice))) {
++    await recordEvent({ projectId: notice.projectId, entityType: 'PROJECT', entityId: input.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++      payload: { status: 'DELIVERY_RECHECK', noticeId: input.noticeId, deliveryPreparationId: input.preparationId ?? null,
++        planDelivery: { ...planDelivery, qualification: 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK', validatedAt: new Date().toISOString() } } });
++  }
+   return readOwnerNotice(input.noticeId);
+ }
+diff --git a/tests/planReady.test.ts b/tests/planReady.test.ts
+index 20973d1..2d31f1c 100644
+--- a/tests/planReady.test.ts
++++ b/tests/planReady.test.ts
+@@ -301,9 +301,34 @@ describe('the completion response waits for the owner\'s conversation, only for
+       expect(notices[0]!.text).toContain('controlled positive path');
+       expect(notices[0]!.text).toContain('$10K / 30-DAY PLAN — COMPLETE');
+       expect(notices[0]!.planBinding?.checkId).toBe('check1');
++      const id = notices[0]!.noticeId;
++      const reader = worker(['project:read', 'checkpoints:write']);
++      const listed = (await tool('brain_owner_notices', { project_id: projectId }, reader))['notices'] as Array<{ noticeId: string; subject: string; text: string; requiresPreparation: boolean }>;
++      expect(listed[0]!.requiresPreparation).toBe(true);
++      expect(listed[0]!.text).not.toContain('controlled positive path');
++      expect(listed[0]!.subject).not.toContain('COMPLETE');
++      const params = { project_id: projectId, notice_id: id, where: 'controlled-conversation' };
++      const unverified = await tool('brain_owner_notice_delivered', params, reader);
++      expect(unverified['deliveredAt']).toBeNull();
++      expect(unverified['unverifiedDeliveryAt']).toBeTruthy();
++      expect(unverified['correction']).toBeTruthy();
++      expect(await undeliveredOwnerNotices([projectId])).toHaveLength(1);
++      const prepared = await tool('brain_owner_notice_delivered', { ...params, status: 'PREPARE' }, reader);
++      expect(prepared['status']).toBe('PREPARED');
++      expect(prepared['text']).toContain('controlled positive path');
++      expect(prepared['text']).toContain('Qualification revalidated as of');
+       currentCheck.checkId = 'check2';
+       expect(await undeliveredOwnerNotices([projectId])).toEqual([]);
+-      expect(await readOwnerNotice(notices[0]!.noticeId)).not.toBeNull();
++      const held = await tool('brain_owner_notice_delivered', { ...params, status: 'PREPARE' }, reader);
++      expect(held['status']).toBe('HELD');
++      expect(held['text']).toBeUndefined();
++      // The client says the previous snapshot was already actually announced. Record that assertion
++      // without treating the old review/check as a current authorization or hiding the correction.
++      const delivered = await tool('brain_owner_notice_delivered', { ...params, preparation_id: prepared['preparationId'] }, reader);
++      expect(delivered['deliveredAt']).toBeTruthy();
++      expect(delivered['planDelivery']).toMatchObject({ preparation: 'MATCHED', qualification: 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK' });
++      expect(delivered['correction']).toBeTruthy();
++      expect(await readOwnerNotice(id)).not.toBeNull();
+       expect(outbound).not.toHaveBeenCalled();
+     } finally { mocked.mockRestore(); }
+   });

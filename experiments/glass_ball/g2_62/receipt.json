@@ -1,0 +1,81 @@
+{
+  "scope": "G2-62 exact projected native source-level diagnostic; no actual business action or independent certified commercial plan",
+  "parent": "ec37ea554ba31d58f061e0772ea0cc244539fe5b",
+  "canonical_v5": "179fce0a131dba35d2c460728f58812a72c24dc7",
+  "last_verified_serving": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "source_blobs": {
+    "server/services/ownerNotices.ts": {
+      "before": "5a715718f4e5d86d6f93f688091511c78556e787",
+      "after": "1e83efd316241aedfd996319aa71489245db9c11"
+    },
+    "server/services/goals/planReady.ts": {
+      "before": "098f2530232641dfae71f4f0d8de6c726a4ab324",
+      "after": "937c4ece0b859b20c1a0161d695af28d6bbe1816"
+    },
+    "server/mcp/ownerNoticeTools.ts": {
+      "before": "bd18f3bcd8c5e5b13c44ee2f2ab2eaf1180d2292",
+      "after": "dc3f8d06fd5957591bb33505258739230a18f39d"
+    },
+    "server/mcp/tools.ts": {
+      "before": "17e1e9d91449aa5ef416259f87ff50d598e23fe4",
+      "after": "21e88b8a9b27629ebd87f75fcedffc760c1a3cc1"
+    },
+    "tests/planReady.test.ts": {
+      "before": "20973d1e88b709a442c09ba2eefad3de410c39e6",
+      "after": "2d31f1cae4fb4579af5cb9f462980363e3a9eb92"
+    }
+  },
+  "actual_goals": {
+    "run": 52426729851,
+    "job": 162175996530,
+    "artifact": 18106698125,
+    "goals_txt_sha256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "completed_candidate_only": 11,
+    "qualified": 0,
+    "method": "actual status tokens, controlled remainder, no actual notice delivered"
+  },
+  "latest_gb2": {
+    "run": 51836815409,
+    "artifact": 17868948686,
+    "artifact_zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "candidates": 140,
+    "investigated": 110,
+    "qualified": 0
+  },
+  "native_closeout": {
+    "run": 52222310813,
+    "artifact": 18020682727,
+    "zip_sha256": "488f1c69bc4566f971dfc1bb8c9b9d43d3ac61296ad69657bd6c237b3d086d35",
+    "stored": 5,
+    "accepted": 0,
+    "claimable": 0
+  },
+  "results": {
+    "red": {
+      "passed": 3,
+      "failed": 19,
+      "exit": 1
+    },
+    "green": {
+      "passed": 22,
+      "failed": 0,
+      "exit": 0
+    },
+    "native_ts_transpile": 5,
+    "patch_forward_reverse_apply_check": true,
+    "native_db_and_full_typecheck": false,
+    "authenticated_independent_real_plan_review": false
+  },
+  "limitations": "Controlled in-memory event adapter, real native planReady and ownerNotices, exact MCP owner tool module, source-extracted native legacy tool declarations with controlled HTTP/project/auth dependencies. Same-process delivery serialization only; no atomic external client display, no production data mutation, no runtime adoption. PREPARE/DELIVERED caller receipt and timestamp are not proof of actual owner display or commercial execution authority. Existing client task must adopt PREPARE before announcing. No new paid action. Native full integration/review pending.",
+  "commands": [
+    "NODE_PATH=<typescript node_modules> node replay.cjs BEFORE_TREE ACTUAL_GOALS_TXT (red exit 1)",
+    "NODE_PATH=<typescript node_modules> node replay.cjs AFTER_TREE ACTUAL_GOALS_TXT (green exit 0)"
+  ],
+  "sha256": {
+    "goal2_native_preannouncement_revalidation_after_g2_61.patch": "b1c658efbbf6b874c53e92c543afb31e09151e23dfc850a0091a40f457a50a50",
+    "replay.cjs": "8142924ffdfde5b42fd50a8d8d184391da30ca3bea42c62d849ce66ea64ee599",
+    "red.log": "6a9233acc0cabc5c45c9a965bedbfd9184c915393d152b1545ac1aae6c6d7dea",
+    "green.log": "3e12fda357a79156a4b15b3001ec0636e02fc515518ed88c9e091649197fed22"
+  }
+}

@@ -1,0 +1,23 @@
+PASS native dedicated bulk listing does not export staleable completion
+PASS native legacy project listing has same pointer
+PASS native legacy plan listing has same pointer
+PASS actual captured candidate-only tokens cannot be prepared
+PASS stale after discovery holds prior notice and does not return content
+PASS changed check while recording PREPARE is held, receipt marked withheld
+PASS unavailable authority after discovery holds
+PASS current authoritative snapshot (not tampered stored READY text)
+PASS matched prepare then actual current delivery assertion, same actor+where
+PASS stale after PREPARE: actual assertion preserved, corrective response
+PASS drift while saving delivery: append-only recheck flags corrective response
+PASS unverified missing preserves assertion without consuming current notice
+PASS unverified wrongActor preserves assertion without consuming current notice
+PASS unverified wrongConversation preserves assertion without consuming current notice
+PASS unverified fakeReceipt preserves assertion without consuming current notice
+PASS withheld prepare ID cannot be reused
+PASS prepare needs both scopes and exact project
+PASS cross-project receipt cannot resolve a different notice
+PASS nonplan read and delivery shape unchanged
+PASS legacy undelivered generic READY remains historical
+PASS old client announces pointer, no prepare: genuine current notice stays available
+PASS same-process concurrent matched delivery receipts append once
+{"pass":22,"fail":0}
