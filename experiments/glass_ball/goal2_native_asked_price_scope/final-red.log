@@ -1,0 +1,270 @@
+PASS local refuses withdrawn claim
+PASS shared refuses withdrawn claim
+PASS local refuses unsourced claim
+PASS shared refuses unsourced claim
+PASS local refuses derived claim
+PASS shared refuses derived claim
+PASS local refuses forecast claim
+PASS shared refuses forecast claim
+PASS local refuses paywall
+PASS shared refuses paywall
+PASS local refuses source validation failed
+PASS shared refuses source validation failed
+PASS local refuses contested claim
+PASS shared refuses contested claim
+PASS local refuses refuted claim
+PASS shared refuses refuted claim
+PASS local refuses invalidation met
+PASS shared refuses invalidation met
+PASS local refuses missing claim
+PASS shared refuses missing claim
+PASS local refuses wrong fact source URL
+PASS shared refuses wrong fact source URL
+PASS local refuses wrong nested claim id
+PASS shared refuses wrong nested claim id
+PASS local refuses re-dated claim
+PASS shared refuses re-dated claim
+PASS local refuses invented endpoint
+PASS shared refuses invented endpoint
+PASS local refuses both amounts unstated
+PASS shared refuses both amounts unstated
+PASS local refuses invalid amount
+PASS shared refuses invalid amount
+PASS local refuses invalid negative bound
+PASS shared refuses invalid negative bound
+PASS local refuses declared amount differs
+PASS shared refuses declared amount differs
+PASS local refuses declared key differs
+PASS shared refuses declared key differs
+PASS local refuses declared buyer differs
+PASS shared refuses declared buyer differs
+PASS local refuses declared price absent from claim/source excerpt
+PASS shared refuses declared price absent from claim/source excerpt
+PASS local refuses historical GitHub bounty not buyer price
+PASS shared refuses historical GitHub bounty not buyer price
+PASS local refuses historical Oppizi rate-as-deal before bounded repair
+PASS shared refuses historical Oppizi rate-as-deal before bounded repair
+PASS claimless BRAIN row fails closed
+PASS all nonprice economic levers refuse a withdrawn claim
+PASS legitimate expired fact remains historical local/shared bound, lineage unchanged
+PASS valid structural per-slot price preserved
+PASS plural normalised structural buyer remains valid
+PASS declared price can be stated in admitted excerpt
+PASS historical Oppizi corrected supplier run total retains cost
+PASS historical source named service-unit range retained
+PASS historical sub-cent supplier rate retained as cost
+PASS declared nonprice amount retained
+PASS ordinary verified operator fact not retroactively treated as BRAIN research
+PASS direction local historical Oppizi $4,675 supplier total misfiled as slot revenue
+PASS direction shared historical Oppizi $4,675 supplier total misfiled as slot revenue
+PASS direction local historical Oppizi $4,675 supplier total retains fixed run cost
+PASS direction local historical Oppizi $4,675 wrong contractor unit cost
+PASS direction local historical Oppizi supplier total not range with piece rate
+PASS direction local historical postage source $0.259 filed as authentic supplier unit cost
+PASS direction local historical card rate withdrawn by original card owner
+PASS direction shared historical card rate withdrawn by original card owner
+PASS direction local historical legitimate grease trap purchase not withdrawn
+PASS direction shared historical legitimate grease trap purchase not withdrawn
+PASS direction local valid buyer slot price in same constructed round
+PASS direction shared valid buyer slot price in same constructed round
+PASS direction local constructed round origin unavailable
+PASS direction shared constructed round origin unavailable
+PASS direction local constructed stored design has no sides
+PASS direction shared constructed stored design has no sides
+PASS direction local constructed fact origin missing entirely
+PASS direction shared constructed fact origin missing entirely
+PASS direction local explicit buyer price for ordinary source remains
+PASS direction shared explicit buyer price for ordinary source remains
+ACTUAL_CAPTURED_FINDING_QUOTE_DEFAULT_PARITY 2365
+PASS default money-reader result unchanged across all unique captured D9 finding quotes
+FAIL scope-aware reader keeps same-dollar different unit occurrences The expression evaluated to a falsy value:
+
+  assert.ok(seen.includes('company'))
+
+FAIL asked scope local actual D9 grease-trap quote misfiled for advertiser ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared actual D9 grease-trap quote misfiled for advertiser ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local actual D9 $150 component cannot supersede declared $200 asked deal Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared actual D9 $150 component cannot supersede declared $200 asked deal Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local actual D9 quote copied to other asked buyer Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared actual D9 quote copied to other asked buyer Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local goal-price marker without original ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared goal-price marker without original ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local unparseable original ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared unparseable original ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local retired or re-scoped original ask Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared retired or re-scoped original ask Expected values to be strictly equal:
+
+1 !== 0
+
+PASS asked scope local exact asked population and stated unit preserved
+PASS asked scope shared exact asked population and stated unit preserved
+FAIL asked scope local same price without declared source buyer Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared same price without declared source buyer Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local same price from different explicit geography/population Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared same price from different explicit geography/population Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local changed unit with unchanged dollars Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared changed unit with unchanged dollars Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local collapsed stated range Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared collapsed stated range Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local conflicting units even though one range matches Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared conflicting units even though one range matches Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local conflicting declared buyer and explicit population Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared conflicting declared buyer and explicit population Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope local declared fact changes source text without changing amount Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared declared fact changes source text without changing amount Expected values to be strictly equal:
+
+1 !== 0
+
+PASS asked scope local verified mapped singular/plural alias in historic writer label
+PASS asked scope shared verified mapped singular/plural alias in historic writer label
+FAIL asked scope local unverified self-asserted alias in fact Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL asked scope shared unverified self-asserted alias in fact Expected values to be strictly equal:
+
+1 !== 0
+
+PASS asked scope local valid explicit declared scope with buyer inflection
+PASS asked scope shared valid explicit declared scope with buyer inflection
+PASS actual context loader scopes original arrangement/withdrawal to each project
+PASS actual context loader batches 201 unique claims and retrieves same design once
+FAIL actual context loader reconstructs authoritative ask and detects retired/ref-rescoped node Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL actual shared ask resolver holds lost persisted map and wrong/foreign/missing openings; keeps textual scope and one cached opening lookup Expected values to be strictly equal:
++ actual - expected
+
++ 'undefined'
+- 'function'
+
+FAIL actual filing D9 wrong buyer is not filed for original ask Expected values to be strictly equal:
+
+true !== false
+
+PASS actual filing valid explicitly scoped declared price
+FAIL actual filing contradicting explicit buyer and declaration Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing unstated declared amount Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing unvalidated declaration Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing invalid original ref Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing answer is for another field without own qualifier Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing directly scoped other field is kept without asked-price label Expected values to be strictly equal:
++ actual - expected
+
++ `answering Brain's price question about "Local advertisers": Local advertisers pay $395 per slot.`
+- 'Local advertisers pay $395 per slot.'
+
+PASS actual filing valid no-declaration USD range
+FAIL actual filing same no-declaration range, missing population Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing same no-declaration range, mixed units Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing same no-declaration range, derived Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual filing invalid original ref with same range Expected values to be strictly equal:
+
+true !== false
+
+FAIL actual writer scope resolver never falls through malformed known ask Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- false
+
+{"pass":88,"fail":43}
