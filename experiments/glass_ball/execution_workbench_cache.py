@@ -10,7 +10,7 @@ from market_sources import Sources
 from execution_intelligence import _fingerprint, _time, _text, NOT_AUTHORIZED
 from execution_workbench_retention import _validate_history, _project_history, _expired_original_changes
 from execution_workbench import _fields, build
-from execution_workbench_sources import prepare, _collect_packet, _NATIVE_SOURCE_READ
+from execution_workbench_sources import prepare, _prepare_from_work, _collect_packet, _NATIVE_SOURCE_READ
 
 
 def plan_reuse(request, directives, waves):
@@ -70,8 +70,9 @@ def _retained_body_index(validated,merged,*,urls=None):
     return hits,changed if urls is None else changed.intersection(urls)
 
 
-def _plan_reuse(request,directives,validated,merged,*,index=None):
-    work=prepare(request,directives)
+def _plan_reuse(request,directives,validated,merged,*,index=None,current_work=None):
+    # Only the private prepared-round path supplies invocation-local exact work.
+    work=prepare(request,directives) if current_work is None else _prepare_from_work(request,directives,current_work)
     urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
     retained,conflicts=_retained_body_index(validated,merged,urls=set(urls)) if index is None else index
     hits=[retained[url] for url in urls if url in retained]

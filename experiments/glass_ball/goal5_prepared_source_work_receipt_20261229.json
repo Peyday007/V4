@@ -1,0 +1,108 @@
+{
+  "parent": "a54ccfa9a3c77e6a7f7ba9c67dab8f2522ba88ad",
+  "claim": 8202849621,
+  "checkpoint_parent": "0571910d3c5edba25fc963c6fabe81ce2c3fc76a",
+  "scope": "Isolated G5 tool-only deterministic prepared source work reuse",
+  "mechanism": "Reuse only invocation-local work rebuilt by round preparation after exact request fingerprint check; validate every selected directive via existing _prepare_from_work. Keep standalone review and cache plan full build and original retained wave replay; no receipt schema changes.",
+  "verification": {
+    "exact_parent_new_method_red": "fresh collection redundantly called source build once (expected zero)",
+    "new_methods": 2,
+    "reconstructed_tests": 423,
+    "independent_focused_tests": 68,
+    "independent_mutated_search_scope_zero_page_reads": true,
+    "independent_mutated_retained_request_zero_page_reads": true,
+    "diff_check": true,
+    "compile": true
+  },
+  "measurement": {
+    "heldout_mechanisms": 4,
+    "repeats_per_case": 15,
+    "exact_report_parity": true,
+    "full_builds_parent": 60,
+    "full_builds_next": 52,
+    "source_builds_parent": 24,
+    "source_builds_next": 16,
+    "parent_counts": {
+      "optical-pattern-cutouts": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 6,
+        "execution_workbench_queries": 0
+      },
+      "thermal-sample-insert-kits": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 6,
+        "execution_workbench_queries": 0
+      },
+      "group-cue-sequence-handoff": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 6,
+        "execution_workbench_queries": 0
+      },
+      "loop-return-capsule-exchange": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 6,
+        "execution_workbench_queries": 0
+      }
+    },
+    "next_counts": {
+      "optical-pattern-cutouts": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 4,
+        "execution_workbench_queries": 0
+      },
+      "thermal-sample-insert-kits": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 4,
+        "execution_workbench_queries": 0
+      },
+      "group-cue-sequence-handoff": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 4,
+        "execution_workbench_queries": 0
+      },
+      "loop-return-capsule-exchange": {
+        "execution_workbench_heldout_context_benchmark": 2,
+        "execution_workbench_round": 1,
+        "execution_workbench_retention": 6,
+        "execution_workbench_sources": 4,
+        "execution_workbench_queries": 0
+      }
+    },
+    "aggregate_case_median_cpu_ms_parent": 33.537231,
+    "aggregate_case_median_cpu_ms_next": 28.378594,
+    "competent_baseline_aggregate_case_median_cpu_ms": 0.114349,
+    "baseline_exact": 4,
+    "workbench_exact": 4,
+    "baseline_fresh_reads": 14,
+    "workbench_fresh_reads": 14,
+    "baseline_associations": 25,
+    "workbench_associations": 25
+  },
+  "reproduction": "Using exact parent and changed source in separate Python import paths, invoke execution_workbench_heldout_context_benchmark.evaluate(repeats=15). Compare expected, baseline and workbench report dictionaries per case (excluding timing). Count calls to build with unittest.mock.patch.object(..., wraps=module.build) for each of benchmark, round, retention, sources and queries modules during benchmark.workbench(case).",
+  "patch_sha256": "8bf6a674ed4c9abbda6b8f0a060e21be7611baf19302128c91b96a479a6a8201",
+  "modified_blobs": {
+    "execution_workbench_round.py": "413812e1c958456305fcbcd0373b9515396057cf",
+    "execution_workbench_cache.py": "d55b044e3eef15650552fcf8b8680d3928fbc0e9",
+    "test_execution_workbench_round.py": "9439f4885a0a2cd693e993feaf874ece910aa880"
+  },
+  "limitations": [
+    "Offline CPU path only; no measured reduction in human research time, source reads or judgment work against competent baseline",
+    "No real opportunity, actual cash, independent commercial approval, external action or spend",
+    "Parent/new CPU timings from separate processes, case median sum; not absolute production latency or superiority",
+    "Native supervisor owns protected release and actual GB2 observation independently"
+  ]
+}

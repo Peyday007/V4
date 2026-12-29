@@ -12,7 +12,7 @@ from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave, _RETAINED_SUMMARY
 from execution_workbench_archive import MAX_RETAINED_WAVES
-from execution_workbench_sources import _prepare_from_work, collect
+from execution_workbench_sources import _prepare_from_work, _collect_packet
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
@@ -367,7 +367,8 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                           for tid,a in query_active)
     if search_result is not None and routed is None:
         raise ValueError("search receipt supplied without exact pending queries")
-    p=dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
+    p=dict(waves=waves,merged=merged,current=current,work=work,
+                prepared_request_fingerprint=_fingerprint(current),picked=picked,query_plan=query_plan,
                 search_result=search_result,routed=routed,unresolved=unresolved,phase=phase,
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
@@ -435,8 +436,17 @@ def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fres
         bounded=policy=="BOUNDED_PRIORITY_COVERAGE",cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links)
 
 
+def _assert_prepared_request(p):
+    # Freshly built private work may only be reused for the exact request.
+    # A caller-supplied search adapter can intervene after preparation.
+    if p["prepared_request_fingerprint"]!=_fingerprint(p["current"]):
+        raise ValueError("request changed after exact round preparation")
+
+
 def _cache_plan(p,validated):
-    plan=_plan_reuse(p["current"],p["picked"],validated,p["merged"],index=p["body_index"]) if p["waves"] else None
+    _assert_prepared_request(p)
+    plan=_plan_reuse(p["current"],p["picked"],validated,p["merged"],index=p["body_index"],
+                     current_work=p["work"]) if p["waves"] else None
     fresh=len(plan["fresh_urls"]) if plan is not None else len({url for d in p["picked"] for url in d["urls"]})
     if p["max_fresh_reads"] is not None and fresh>p["max_fresh_reads"]:
         raise ValueError("fresh read budget exceeded after exact retained-body validation")
@@ -588,7 +598,9 @@ def _collect_ready(p,*,source_reader,source_capture_origin,cache):
         if waves:
             collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
         else:
-            collection=collect(current,picked,reader=source_reader,capture_origin=source_capture_origin)
+            _assert_prepared_request(p)
+            packet=_prepare_from_work(current,picked,work)
+            collection=_collect_packet(current,packet,reader=source_reader,capture_origin=source_capture_origin)
     result={"protocol":"goal5_bounded_research_round_v1","phase":phase,"active_request":current,
             "prior_waves":waves,"workbench":work,"directives":picked,"query_plan":query_plan,
             "search_result":search_result,"lead_routing":routed,"collection":collection,

@@ -37,6 +37,40 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(len(done2["waves"]),2)
         self.assertEqual(len(done2["workbench"]["tasks"]),19)
 
+    def test_prepared_collection_reuses_exact_current_work_without_rebuild(self):
+        from unittest.mock import patch
+        import execution_workbench_sources as sources
+        from execution_workbench_round import start,complete
+        req,ds=inputs()
+        options={**OPTIONS,"max_queries":0}
+        with patch.object(sources,"build",wraps=sources.build) as builds:
+            first=start(req,[],ds[:1],**options,source_reader=Reader({A:"Fixture A"}))
+            self.assertEqual(builds.call_count,0)
+        self.assertEqual(first["collection"]["request_fingerprint"],sources._fingerprint(req))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        current=done["next_request"]
+        with patch.object(sources,"build",wraps=sources.build) as builds:
+            second=start(current,done["waves"],ds[2:],**options,source_reader=Reader({}))
+            # Original historical wave must still be independently rebuilt.
+            self.assertEqual(builds.call_count,1)
+        self.assertEqual(second["collection"]["metrics"]["retained_page_reuses"],1)
+        self.assertEqual(second["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(second["collection"]["request_fingerprint"],sources._fingerprint(second["active_request"]))
+        self.assertFalse(second["execution_authorized"])
+        self.assertEqual(len(complete(second,notes(second),recheck_by="2027-01-01T00:00:00Z")["waves"]),2)
+
+    def test_prepared_collection_rejects_changed_exact_request_before_reads(self):
+        from execution_workbench_round import _prepare,_collect_prepared
+        from execution_workbench_retention import _validate_history
+        req,ds=inputs()
+        validated=_validate_history([])
+        p=_prepare(req,validated,ds[:1],**{**OPTIONS,"max_queries":0})
+        req["as_of"]="2026-12-29T00:00:00Z"
+        reader=Reader({A:"Fixture A"})
+        with self.assertRaisesRegex(ValueError,"request changed after exact round preparation"):
+            _collect_prepared(p,validated,source_reader=reader,source_capture_origin="CALLER_SUPPLIED_READER")
+        self.assertEqual(reader.reads,[])
+
     def test_budget_and_empty_sources_preserve_work_without_read_or_review(self):
         from execution_workbench_round import start,complete
         req,_=inputs()
@@ -147,7 +181,7 @@ class RoundTests(unittest.TestCase):
                 session.attach_search_result(receipt)
                 after=session.preview()
                 collected=session.collect(source_reader=Reader({A:"Fixture A"}))
-                self.assertEqual((rb.call_count,qb.call_count,sb.call_count),(1,2,1))
+                self.assertEqual((rb.call_count,qb.call_count,sb.call_count),(1,2,0))
                 self.assertEqual(collected["directives"],after["directives"])
                 self.assertEqual(len(search_reader.calls),len(before["search_phrases"]))
             self.assertEqual(after,round_api.preview(req,[],[],**opts,search_result=receipt))
@@ -353,11 +387,11 @@ class RoundTests(unittest.TestCase):
         req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
         reader=Reader({A:"Fixture A"})
         self.assertEqual(s.status()["state"],"PREPARED")
-        original=api.collect
+        original=api._collect_packet
         def post_read_failure(*a,**kw):
             original(*a,**kw)
             raise RuntimeError("controlled failure after actual synthetic read")
-        with patch.object(api,"collect",side_effect=post_read_failure) as collector:
+        with patch.object(api,"_collect_packet",side_effect=post_read_failure) as collector:
             # Missing reader is a correctable prerequisite, not an attempt.
             with self.assertRaises(ValueError):s.collect()
             self.assertEqual(collector.call_count,0)
@@ -378,12 +412,12 @@ class RoundTests(unittest.TestCase):
         from unittest.mock import patch
         req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
         reader=Reader({A:"Fixture A"});entered=Event();release=Event()
-        original=api.collect
+        original=api._collect_packet
         def held(*a,**kw):
             entered.set()
             if not release.wait(5):raise RuntimeError("fixture timed out")
             return original(*a,**kw)
-        with patch.object(api,"collect",side_effect=held) as collector, ThreadPoolExecutor(max_workers=2) as pool:
+        with patch.object(api,"_collect_packet",side_effect=held) as collector, ThreadPoolExecutor(max_workers=2) as pool:
             first=pool.submit(s.collect,source_reader=reader)
             try:
                 self.assertTrue(entered.wait(3))
