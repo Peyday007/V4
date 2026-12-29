@@ -1,0 +1,49 @@
+{
+  "protocol": "goal5_offline_current_g2_stage_scope_v1",
+  "parent": "a3b5faa535026f48a8a8dece03ff0e877ae2010f",
+  "prior_checkpoint": "7605fa8675a83ff8f447f9a0bc67f80cd4b517bf",
+  "issue_claim": 8199928846,
+  "owner_commit": "c36a680f864322910fa619e958b3feab2963e900",
+  "owner_plan_integration_blob": "5c8f23dc6d788275db7b04bcab0054a6cb9cf6f8",
+  "owner_acquisition_cohort_blob": "96762589de7fbd4162d10b2762def46d6b581a78",
+  "owner_exact_export_contract_sha256": "5cf7c7fcbbb03c0ba94158a27d15abf08e309038d3900fd30a2ec5bd6d457a55",
+  "source_blob": "d13b5d64bbd497fda8ca3cef649d35f3bdd034e1",
+  "test_blob": "651fc64eef407c8d1ddaf28b1328e1b756348c09",
+  "fixture_blob": "15f3344cd87eb019bdb37835cdab45a0e23e6110",
+  "fixture_xz_sha256": "379f6478aefcd15f793dda6e01fc06fa3bf26dd7f84a6289299e6b1f6fd664d2",
+  "fixture_decompressed_sha256": "5c81858b777496f4f54719d257a95287b504fd1fabbaa06cd02d87dd84a98e3a",
+  "generator_blob": "c2ef469b98f6534ce66ccce67e00b2056835619d",
+  "patch_sha256": "80e77369e54f5d356ed25ee3a378ee8775ba9097506a42aea352109f6791c2e4",
+  "exact_parent": {
+    "methods": 5,
+    "failure": 1,
+    "subtest_errors": 6,
+    "current_owner_requests_accepted": 0
+  },
+  "final": {
+    "new_methods": 5,
+    "focused_pass": 41,
+    "reconstructed_unittest_pass": 343,
+    "independent_focused_pass": 41
+  },
+  "controlled_comparison": {
+    "current_owner_requests_accepted": 5,
+    "distinct_mechanisms": 3,
+    "checks_preserved_exactly": 219,
+    "cohort_stage_terms_preserved_exactly": 39,
+    "separate_batch_variants": 3,
+    "coordinated_omission_regression": "all five rejected; earlier interim patch accepted all five, independent reviewer found and verified repair",
+    "old_same_protocol_export": "retained original byte replay only as labeled fixture; no actual current origin acceptance",
+    "current_payer_route_inputs": "two owner-generated scenarios remained LOCAL_PAYER_ROUTE_DIAGNOSTIC_ONLY; no pending request was invented",
+    "source_pins": 37,
+    "fixture_reproduced_byte_exact": true,
+    "original_checks_resolved_or_executed": 0,
+    "explicit_null": "Independent synthetic descriptor-only null control added as regression; aligned presence retained, three coordinated presence changes rejected."
+  },
+  "limits": [
+    "offline exact owner-generated synthetic requests, no authenticated commercial source, outcome, receipt, reviewer or actual plan",
+    "G5 routes mechanical consistency only; G2 validates actual economic audit, original evidence, independent review and authorization",
+    "current compatibility measured across five requests, not every possible payer or future same-protocol descriptor; stale actual current requests require current owner origin",
+    "isolated branch; no V5 modification, commercial action or spend"
+  ]
+}

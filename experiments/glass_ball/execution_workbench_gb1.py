@@ -178,6 +178,9 @@ _DERIVED_BASIS="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
 _ACQUISITION_BASIS="ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
 _ACQUISITION_TERMS=["reply_rate","close_rate","sales_days","contacts_per_day","market_sales"]
 _ACQUISITION_EXPORT_CONTRACT_SHA="d17616c3c23c9e9d8a3c6e643028268095db274ca2b1847b2ee15e49ed437f5a"
+# Current owner added joint-batch roster/commitment, refund/rejection and
+# payout record contracts without changing the enclosing v22/v19/v15 names.
+_CURRENT_EXPORT_CONTRACT_SHA="5cf7c7fcbbb03c0ba94158a27d15abf08e309038d3900fd30a2ec5bd6d457a55"
 _V22_EXPORT_CONTRACT_SHA="cbb60807784b6166eee160e20a1cc4f6416e0d4812bb055a1e59169fc09aa091"
 _V22_REQUIREMENT_SHA="a84b6adbe247f035702e26baf8ec3d1b6eb4195623ca5e64822adfb10e6a9176"
 _V21_EXPORT_CONTRACT_SHA="04c0dea0e66fb68422f4971014faa674106ea30ee5b8ae9bdb4f43e866eeeb75"
@@ -222,7 +225,43 @@ def _source_role_contract(check):
     else:raise ValueError("unsupported current GB1 source mapping basis")
 
 
-def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol):
+def _audited_cohort_declarations(audit,kind):
+    """Mechanical projection of the current G2 audited term locations.
+
+    Only these declared inputs are routed; this does not recompute the
+    owner's economic audit, authenticate receipt rows, or grant approval.
+    """
+    if kind=="FIT":
+        return audit["supplied_terms"]
+    if "conditional_payer_route_audit" in audit:
+        row=audit["conditional_payer_route_audit"]
+        terms=dict(row["supplied_terms"])
+        terms.update({"payer_route_contract."+k:v for k,v in row["contract"].items()})
+        if row.get("fixed_pilot_design_audit"):
+            terms["pilot_design_contract"]=row["fixed_pilot_design_audit"]["contract"]
+        return terms
+    if "conditional_recurring_audit" in audit:
+        row=audit["conditional_recurring_audit"]
+        terms=dict(row["supplied_unit_terms"])
+        terms.update({"recurring_contract."+k:v for k,v in row["supplied_recurring_terms"].items()})
+        if "conditional_recurring_pilot_audit" in audit:
+            terms["pilot_design_contract"]=audit["conditional_recurring_pilot_audit"]["contract"]
+        return terms
+    if "conditional_batch_audit" in audit:
+        row=audit["conditional_batch_audit"]
+        terms=dict(row["supplied_unit_terms"])
+        for k,value in row["supplied_batch_terms"].items():
+            if isinstance(value,dict):
+                terms.update({"batch_contract."+k+"."+sub:v for sub,v in value.items()})
+            else:
+                terms["batch_contract."+k]=value
+        if "conditional_batch_pilot_audit" in audit:
+            terms["pilot_design_contract"]=audit["conditional_batch_pilot_audit"]["contract"]
+        return terms
+    return audit["supplied_terms"]
+
+
+def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol,origin):
     """Exact current G2 declared scope only; no cohort or receipt adjudication."""
     prefix="proof:" if kind=="FIT" else "translation:"
     audit=r["review_dossier"]["objective_plan_audit"] if kind=="FIT" else r["local_plan_audit"]
@@ -232,22 +271,58 @@ def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
     mode=("payer_route_one_off" if "conditional_payer_route_audit" in audit else
           "joint_batch" if "conditional_batch_audit" in audit else
           "recurring_initial_cohort" if "conditional_recurring_audit" in audit else "one_off")
-    windows={k:values[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract")
-             if k in values}
+    export_digest=_gb1_digest(cohort.get("cohort_export_contract"))
+    current_export=response_protocol==RESPONSE and export_digest==_CURRENT_EXPORT_CONTRACT_SHA
+    if response_protocol==RESPONSE and not current_export:
+        if origin!="FIXTURE" or export_digest!=_V22_EXPORT_CONTRACT_SHA:
+            raise ValueError("exact current acquisition occurrence-lineage export contract required")
+    window_keys=("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract")
+    stage_keys=(
+        "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
+        "payer_route_contract.reimbursement_lag_days","payer_adverse_contract",
+        "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
+        "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
+        "batch_contract.payout_contract.post_acceptance_payout_days")
+    declared=values
+    if current_export:
+        stage_keys+=("payer_route_contract.vendor_amount_per_sale",
+                     "batch_contract.minimum_paid_units","batch_contract.maximum_paid_units",
+                     "batch_contract.delivery_capacity_units","batch_contract.shared_fulfillment_cost",
+                     "batch_contract.partial_refund_contract.cancelled_paid_units_at_cutoff",
+                     "batch_contract.partial_refund_contract.scope",
+                     "batch_contract.partial_refund_contract.refund_fee_per_unit","batch_contract.payout_contract.scope")
+        # Use the owner's audit declarations, including explicit nulls, not
+        # a self-consistent but independently editable local check catalog.
+        declared=_audited_cohort_declarations(audit,kind)
+        asserted=(r["supplied_terms"] if kind=="FIT" else
+                  {k:row["proposed_value"] for k,row in local.items()
+                   if row["status"]!="LOCAL_TERM_NOT_SUPPLIED"})
+        if not isinstance(declared,dict) or not isinstance(asserted,dict):
+            raise ValueError("exact current GB1 declared term mapping required")
+        required={"buyer","offer","price","acquisition","setup_days","collection_days",*_ACQUISITION_TERMS}
+        relevant=required|{"local_scope",*window_keys,*stage_keys}
+        if not required<=declared.keys():
+            raise ValueError("exact current GB1 audited cohort terms required")
+        for key in relevant:
+            if ((key in declared)!=(key in asserted) or
+                 (key in declared and (key not in values or
+                  _gb1_digest(declared[key])!=_gb1_digest(asserted[key]) or
+                  _gb1_digest(declared[key])!=_gb1_digest(values[key]))) or
+                 (key not in declared and values.get(key) is not None)):
+                raise ValueError("exact current GB1 audited declaration conflicts with supplied or local term")
+    windows={k:declared[k] for k in window_keys if k in declared}
     expected={"buyer":values["buyer"],"offer":values["offer"],"price":values["price"],"channel":values["acquisition"],
               "transaction_unit":packet["model"]["unit"],"declared_local_scope":values.get("local_scope"),
               "objective_scope":r["objective"].get("objective_scope"),"deadline_days":r["objective"]["deadline_days"],
               "setup_days":values["setup_days"],"collection_days":values["collection_days"],"model_mode":mode,
               "acquisition_window_terms":windows,"values":{k:values[k] for k in _ACQUISITION_TERMS}}
     if response_protocol in (RESPONSE,_V21_RESPONSE):
-        expected["stage_timing_terms"]={k:values[k] for k in (
-            "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
-            "payer_route_contract.reimbursement_lag_days","payer_adverse_contract",
-            "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
-            "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
-            "batch_contract.payout_contract.post_acceptance_payout_days") if k in values and values[k] is not None}
-    if response_protocol==RESPONSE and values.get("payer_route_contract.vendor_amount_per_sale") is not None:
-        expected["stage_timing_terms"]["payer_route_contract.vendor_amount_per_sale"]=values["payer_route_contract.vendor_amount_per_sale"]
+        if current_export:
+            expected["stage_timing_terms"]={k:declared[k] for k in stage_keys if k in declared}
+        else:
+            expected["stage_timing_terms"]={k:values[k] for k in stage_keys if k in values and values[k] is not None}
+            if response_protocol==RESPONSE and values.get("payer_route_contract.vendor_amount_per_sale") is not None:
+                expected["stage_timing_terms"]["payer_route_contract.vendor_amount_per_sale"]=values["payer_route_contract.vendor_amount_per_sale"]
     if response_protocol in (RESPONSE,_V21_RESPONSE,_V20_RESPONSE,_V19_RESPONSE):
         stages={v["id"]:v for v in audit.get("conditional_operating_plan",{}).get("stages",[])}
         acq=stages.get("acquisition",{});scale=stages.get("scale",{})
@@ -260,7 +335,8 @@ def _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
             "conditional_acquisition_window_days":acq.get("conditional_window_days")}
         # Exact owner v2/v3 export contract: the G5 route only carries the descriptor.
         # G2 owns receipt recovery and arithmetic; no aggregate-to-occurrence coercion.
-        if _gb1_digest(cohort.get("cohort_export_contract"))!=({RESPONSE:_V22_EXPORT_CONTRACT_SHA,_V21_RESPONSE:_V21_EXPORT_CONTRACT_SHA,_V20_RESPONSE:_V20_EXPORT_CONTRACT_SHA}.get(response_protocol,_ACQUISITION_EXPORT_CONTRACT_SHA)):
+        if export_digest!=({RESPONSE:(_CURRENT_EXPORT_CONTRACT_SHA if current_export else _V22_EXPORT_CONTRACT_SHA),
+                            _V21_RESPONSE:_V21_EXPORT_CONTRACT_SHA,_V20_RESPONSE:_V20_EXPORT_CONTRACT_SHA}.get(response_protocol,_ACQUISITION_EXPORT_CONTRACT_SHA)):
             raise ValueError("exact current acquisition occurrence-lineage export contract required")
     elif "cohort_export_contract" in cohort:
         raise ValueError("unexpected current export contract on historical fixture")
@@ -341,7 +417,7 @@ def _read(raw, digest, *, origin):
                 if checks["local:"+term].get("allow_supported") is not can_support:
                     raise ValueError("local supported-status permission must match declared value")
             if response_protocol in (RESPONSE,_V21_RESPONSE,_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE):
-                _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol)
+                _current_joint_proof_contracts(r,packet,checks,kind,local,response_protocol,origin)
         allocations=(_allocation_requirements(r,checks,kind,response_protocol)
                      if response_protocol in (*_PHYSICAL_RESPONSES,"gb1_plan_review_response_v3") else None)
     except (KeyError, TypeError, AttributeError) as exc:
