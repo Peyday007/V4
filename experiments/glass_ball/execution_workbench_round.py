@@ -832,11 +832,82 @@ def complete(round_,notes,*,recheck_by=None):
     return _complete(round_,notes,recheck_by=recheck_by)
 
 
-def _complete(round_,notes,*,recheck_by=None,validated=None):
+def _validate_collected_round(round_):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
             or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
             or round_.get("execution_authorized") is not False or round_.get("collection") is None):
         raise ValueError("exact round with collected review context required")
+
+
+def complete_window_review_round(round_,results,selections,*,expected_round_fingerprint,
+                                 expected_progress_fingerprint,max_chars,overlap_chars,
+                                 max_next_windows,recheck_by=None):
+    """Complete through the existing original-wave gate using explicit window evidence.
+
+    The caller must retain the returned window receipt alongside the original
+    round and ordinary archive; the ordinary wave schema remains unchanged.
+    Do not turn a partially seen or contrary source into a supportive review.
+    These are caller declarations, not independent source or claim admission.
+    """
+    from execution_workbench_sources import reconcile_review_windows
+    _validate_collected_round(round_)
+    if round_["round_fingerprint"]!=expected_round_fingerprint:
+        raise ValueError("exact original round fingerprint required")
+    c=round_["collection"]
+    progress=reconcile_review_windows(round_["active_request"],round_["directives"],c,
+        expected_fingerprint=c["collection_fingerprint"],max_chars=max_chars,
+        overlap_chars=overlap_chars,results=results,max_next_windows=max_next_windows)
+    if progress["progress_fingerprint"]!=expected_progress_fingerprint:
+        raise ValueError("changed exact window review progress")
+    by_id={r["review_id"]:r for r in progress["associations"]}
+    by_obs={o["observation_id"]:o for o in progress["observations"]}
+    if not isinstance(selections,list) or len(selections)>len(by_id):
+        raise ValueError("bounded explicit final observation selections required")
+    notes, chosen={}, {}
+    for selection in selections:
+        _fields(selection,("review_id","observation_id"))
+        rid,oid=selection["review_id"],selection["observation_id"]
+        if (not isinstance(rid,str) or not isinstance(oid,str) or rid in chosen
+                or rid not in by_id or oid not in by_obs or by_obs[oid]["review_id"]!=rid):
+            raise ValueError("unknown, duplicate or mismatched exact observation selection")
+        row,o=by_id[rid],by_obs[oid]
+        classification=o["classification"]
+        if row["contrary_observations"] and classification!="CONTRADICTS":
+            raise ValueError("contrary window context requires explicit contrary selection before completion")
+        if (row["unseen_windows"] or row["context_hold_windows"]) and classification not in (
+                "CONTRADICTS","PARTIAL","UNKNOWN"):
+            raise ValueError("unresolved window context cannot become supportive or scope-complete review")
+        chosen[rid]=dict(selection)
+        notes[rid]={k:o[k] for k in ("review_id","quote","classification","claim","decision_effect")}
+    if any(row["contrary_observations"] and rid not in chosen for rid,row in by_id.items()):
+        # The ordinary wave archive does not include this auxiliary receipt.
+        # Do not permit a caller to complete that wave while omitting a known
+        # adverse classification, even if all other associations stay pending.
+        raise ValueError("known contrary window context requires explicit contrary selection before completion")
+    order=[r["review_id"] for r in progress["unreviewed"]]
+    selected_notes=[notes[rid] for rid in order if rid in notes]
+    receipt=dict(protocol="goal5_untrusted_window_round_completion_v1",
+                 round_fingerprint=expected_round_fingerprint,progress=progress,
+                 selections=[chosen[rid] for rid in order if rid in chosen],
+                 notes=deepcopy(selected_notes),unselected_review_ids=[rid for rid in order if rid not in chosen],
+                 independent_review_authenticated=False,source_context_authenticated=False,
+                 best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+                 limitation="Keep this caller-declared window receipt with the original round and ordinary "
+                            "review waves; normal archive stores the original wave, not this auxiliary receipt. "
+                            "Independent source/scope/semantic review is still required.")
+    if progress["metrics"]["duplicate_results"]:
+        # The normalized journal omits duplicate submissions; preserve raw
+        # inputs when necessary to reproduce the exact approved progress hash.
+        receipt["submitted_results"]=deepcopy(results)
+    done=complete(deepcopy(round_),selected_notes,recheck_by=recheck_by)
+    receipt["recheck_by"]=done["waves"][-1]["recheck_by"]
+    receipt["wave_fingerprint"]=_fingerprint(done["waves"][-1])
+    receipt["receipt_fingerprint"]=_fingerprint(receipt)
+    return {**done,"window_review_receipt":receipt}
+
+
+def _complete(round_,notes,*,recheck_by=None,validated=None):
+    _validate_collected_round(round_)
     continuation=_continuation_references(round_)
     c=round_["collection"]
     if recheck_by is None:

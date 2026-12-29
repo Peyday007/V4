@@ -1,0 +1,77 @@
+{
+  "protocol": "goal5_window_round_completion_offline_measurement_v1",
+  "date": "2026-12-29",
+  "parent": "5598425b11c2d79d04d549b9e672d334ecf3211e",
+  "claim": 8202368500,
+  "fixture_only": true,
+  "round_source": "71787b7b4d17d4e09d10e8f71f71859e1db6908e",
+  "cli": "343fdadf587c3e838c95cc6af1a7bb2d4501f987",
+  "test": "113831a1492a6dc1db56383d316a8e50f05a9005",
+  "parent_red": {
+    "methods": 5,
+    "errors": 10,
+    "reason": "no exact window-to-round completion bridge"
+  },
+  "intermediate_red": [
+    {
+      "failure": 1,
+      "reason": "empty selection could omit known contrary from ordinary wave"
+    },
+    {
+      "errors": 2,
+      "reason": "auxiliary receipt not linked to resolved cutoff and exact wave"
+    }
+  ],
+  "final": {
+    "new_methods": 8,
+    "reconstructed_discover_pass": 415,
+    "independent_focused_pass": 53,
+    "independent_adverse_omission_rejected": true,
+    "independent_contrary_wave_conflict": true,
+    "independent_receipt_cutoff_wave_hash": true
+  },
+  "fixtures": [
+    {
+      "mechanism": "synthetic equipment rental",
+      "window_associations": 3,
+      "explicit_note_count": 1,
+      "competent_manual_note_count": 1,
+      "ordinary_completion_exact_equal": true,
+      "automatic_admissions": 0
+    },
+    {
+      "mechanism": "synthetic monthly reconciliation",
+      "window_associations": 3,
+      "explicit_note_count": 1,
+      "competent_manual_note_count": 1,
+      "ordinary_completion_exact_equal": true,
+      "automatic_admissions": 0
+    },
+    {
+      "mechanism": "synthetic digital licensing",
+      "window_associations": 3,
+      "explicit_note_count": 1,
+      "competent_manual_note_count": 1,
+      "ordinary_completion_exact_equal": true,
+      "automatic_admissions": 0
+    }
+  ],
+  "controls": {
+    "support_on_unseen_or_held_refused": true,
+    "known_contrary_must_select": true,
+    "selected_contrary_ordinary_wave_retained": true,
+    "missing_original_read_pending": true,
+    "retained_reader_calls": 0,
+    "retained_cutoff_unchanged": true,
+    "stale_round_progress_rejected": true,
+    "original_input_mutation": false
+  },
+  "limitations": [
+    "Caller explicitly selects existing exact observation; no semantic adjudication or proof of superiority.",
+    "Ordinary archive schema unchanged; caller must retain linked auxiliary window receipt alongside original round and wave. Known contrary cannot be omitted from ordinary wave.",
+    "Competent explicit manual selection yields exact same ordinary output; no measured research time/accuracy/cash improvement.",
+    "No V5 producer code/route/dispatch or new spend."
+  ],
+  "actual_commercial_qualification_verified": false,
+  "execution_authorized": false
+}

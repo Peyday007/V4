@@ -484,6 +484,13 @@ def dispatch(envelope):
         _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint"))
         return complete_and_archive(envelope["archive"],envelope["round"],envelope["notes"],
             expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
+    if op == "complete_window_review_round":
+        from execution_workbench_round import complete_window_review_round
+        options=("expected_round_fingerprint","expected_progress_fingerprint","max_chars",
+                 "overlap_chars","max_next_windows","recheck_by")
+        _fields(envelope,("operation","round","results","selections")+options)
+        return complete_window_review_round(envelope["round"],envelope["results"],envelope["selections"],
+                                            **{k:envelope[k] for k in options})
     if op == "complete_round":
         _fields(envelope, ("operation", "round", "notes", "recheck_by"))
         return complete_round(envelope["round"],envelope["notes"],recheck_by=envelope["recheck_by"])
