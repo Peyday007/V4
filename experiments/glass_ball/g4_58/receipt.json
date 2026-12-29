@@ -1,0 +1,412 @@
+{
+  "prior_goal4_head": "82538f69695d3b3895e2c57a9e91be7b53eaabed",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "current_actual_ledger": {
+    "run": "51836815409",
+    "artifact": "17868948686",
+    "zip_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "body_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "historical_actual_page_rows": 1990,
+    "unique_kind_urls": 1307,
+    "hosts": 376,
+    "qualified": 0
+  },
+  "before_after": {
+    "owned": [
+      "f4e7aeef9aa8fdba6560a54748ca1fdc34323064",
+      "757a818bd9dcd184e52f5264e3b73fa2bf59034c"
+    ],
+    "g1": [
+      "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+      "de82505226d231841be75a72d75194406b715c31"
+    ],
+    "g1_after_g4_39": [
+      "214e7ca4793cb77943f1eae31a5a9c485eb0ed20",
+      "bf4459086b62b87d394334b506fe37089a0b3997"
+    ]
+  },
+  "replay_outcomes": {
+    "green-owned.log": {
+      "pairs": [
+        {
+          "before": {
+            "rule_gets": 435,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.336122,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.329116,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 873,
+              "coalesced_waits": 58,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 1.6670531869767728,
+              "coalesced_wait_seconds": 0.23730619300476974,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        },
+        {
+          "before": {
+            "rule_gets": 434,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.323563,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.353095,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 875,
+              "coalesced_waits": 56,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 1.8848958989983657,
+              "coalesced_wait_seconds": 0.1742667290054669,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "unknown_timeout": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "unknown_invalid": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "absence_404": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "absence_410": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "deny_403": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_429": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_503": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "waiter_retry": {
+          "first": [
+            "HOLD",
+            "HOLD"
+          ],
+          "next": [
+            true,
+            false
+          ],
+          "calls": 2
+        }
+      },
+      "baseline_failure": {
+        "unknown_timeout": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "unknown_invalid": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        }
+      }
+    },
+    "green-G1.log": {
+      "pairs": [
+        {
+          "before": {
+            "rule_gets": 435,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.340626,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.320322,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 873,
+              "coalesced_waits": 58,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 1.6460382849891175,
+              "coalesced_wait_seconds": 0.21946988700074144,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        },
+        {
+          "before": {
+            "rule_gets": 431,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.329354,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.362972,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 872,
+              "coalesced_waits": 59,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 1.8916885549751896,
+              "coalesced_wait_seconds": 0.22109932000239496,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "unknown_timeout": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "unknown_invalid": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "absence_404": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "absence_410": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "deny_403": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_429": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_503": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "waiter_retry": {
+          "first": [
+            "HOLD",
+            "HOLD"
+          ],
+          "next": [
+            true,
+            false
+          ],
+          "calls": 2
+        }
+      },
+      "baseline_failure": {
+        "unknown_timeout": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "unknown_invalid": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        }
+      }
+    },
+    "green-G1-combined.log": {
+      "pairs": [
+        {
+          "before": {
+            "rule_gets": 435,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.330794,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+            "controlled_wall": 0.312437,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 873,
+              "coalesced_waits": 58,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 1.6147690579819027,
+              "coalesced_wait_seconds": 0.2035919829941122,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        },
+        {
+          "before": {
+            "rule_gets": 434,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.32533,
+            "metrics": null
+          },
+          "after": {
+            "rule_gets": 376,
+            "hosts": 376,
+            "denied": 10,
+            "allowed": 1297,
+            "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+            "controlled_wall": 0.541807,
+            "metrics": {
+              "rule_fetches": 376,
+              "cache_hits": 876,
+              "coalesced_waits": 55,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 2.8998034529795405,
+              "coalesced_wait_seconds": 0.2713081790061551,
+              "cached_hosts": 376,
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "unknown_timeout": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "unknown_invalid": {
+          "first": "HOLD",
+          "second": false,
+          "calls": 2
+        },
+        "absence_404": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "absence_410": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "deny_403": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_429": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "deny_503": {
+          "first": false,
+          "second": false,
+          "calls": 1
+        },
+        "waiter_retry": {
+          "first": [
+            "HOLD",
+            "HOLD"
+          ],
+          "next": [
+            true,
+            false
+          ],
+          "calls": 2
+        }
+      },
+      "baseline_failure": {
+        "unknown_timeout": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        },
+        "unknown_invalid": {
+          "first": true,
+          "second": true,
+          "calls": 1
+        }
+      }
+    }
+  },
+  "prior_valid_proof_reused": true,
+  "transport_policy_simulated": true,
+  "actual_elapsed_reduction_proven": false,
+  "source_admission_changed": false,
+  "independent_review": false,
+  "spent": 0,
+  "hashes": {
+    "goal4_host_policy_current_owned.patch": "ba5bf784d279df68c908d0fea1cf0955637e52633bb5b88d7bfa05bb037c6e59",
+    "goal4_host_policy_current_g1.patch": "95f5647ee81fe5014bd5f06b3a31bf7d623727239e5110dd1997a12e9d73a699",
+    "goal4_host_policy_after_g4_39_goal1.patch": "c46a79a3214f950c8d60db6f9522ac9ec656627b8d47b6e1e4fea7092d4b3f70",
+    "replay.py": "2787f2b4ff367cd8ada75cbd3a4d6e57b6e2f60e8cf1ba867aa33e89d47e084c",
+    "red.log": "4f4c8ef8f0ccafc6b0ab1a7f8c17d2b80406a35c77c4d45a650bcd6b89e57b3b",
+    "green-owned.log": "fe63138168d02fa285505d940ac0dd4a87af13feedaedcb8569592b8bb945c4d",
+    "green-G1.log": "6ec4082dc2e838e7154c2670e230728c6da73f8a5c213fc4c7a62821cbbc1ce5",
+    "green-G1-combined.log": "ced654079abc71370172d591e0393acfcd87ce4db85050a209137282d9a02e64"
+  }
+}

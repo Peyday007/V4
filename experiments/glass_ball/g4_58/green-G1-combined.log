@@ -1,0 +1,126 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "historical_page_rows": 1990,
+  "unique_kind_urls": 1307,
+  "hosts": 376,
+  "pairs": [
+    {
+      "before": {
+        "rule_gets": 435,
+        "hosts": 376,
+        "denied": 10,
+        "allowed": 1297,
+        "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+        "controlled_wall": 0.330794,
+        "metrics": null
+      },
+      "after": {
+        "rule_gets": 376,
+        "hosts": 376,
+        "denied": 10,
+        "allowed": 1297,
+        "digest": "4f52bf2f38f94ec28b934dab167bcbe10518eda34b04fb8695705679c3cf5802",
+        "controlled_wall": 0.312437,
+        "metrics": {
+          "rule_fetches": 376,
+          "cache_hits": 873,
+          "coalesced_waits": 58,
+          "failed_rule_fetches": 0,
+          "rule_fetch_seconds": 1.6147690579819027,
+          "coalesced_wait_seconds": 0.2035919829941122,
+          "cached_hosts": 376,
+          "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+        }
+      }
+    },
+    {
+      "before": {
+        "rule_gets": 434,
+        "hosts": 376,
+        "denied": 10,
+        "allowed": 1297,
+        "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+        "controlled_wall": 0.32533,
+        "metrics": null
+      },
+      "after": {
+        "rule_gets": 376,
+        "hosts": 376,
+        "denied": 10,
+        "allowed": 1297,
+        "digest": "38cb3cc786b200f8d8fc1f6d55c69b06752045cfcf36e8e747aa99e0bfe75905",
+        "controlled_wall": 0.541807,
+        "metrics": {
+          "rule_fetches": 376,
+          "cache_hits": 876,
+          "coalesced_waits": 55,
+          "failed_rule_fetches": 0,
+          "rule_fetch_seconds": 2.8998034529795405,
+          "coalesced_wait_seconds": 0.2713081790061551,
+          "cached_hosts": 376,
+          "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME"
+        }
+      }
+    }
+  ],
+  "baseline_failure": {
+    "unknown_timeout": {
+      "first": true,
+      "second": true,
+      "calls": 1
+    },
+    "unknown_invalid": {
+      "first": true,
+      "second": true,
+      "calls": 1
+    }
+  },
+  "controls": {
+    "unknown_timeout": {
+      "first": "HOLD",
+      "second": false,
+      "calls": 2
+    },
+    "unknown_invalid": {
+      "first": "HOLD",
+      "second": false,
+      "calls": 2
+    },
+    "absence_404": {
+      "first": true,
+      "second": true,
+      "calls": 1
+    },
+    "absence_410": {
+      "first": true,
+      "second": true,
+      "calls": 1
+    },
+    "deny_403": {
+      "first": false,
+      "second": false,
+      "calls": 1
+    },
+    "deny_429": {
+      "first": false,
+      "second": false,
+      "calls": 1
+    },
+    "deny_503": {
+      "first": false,
+      "second": false,
+      "calls": 1
+    },
+    "waiter_retry": {
+      "first": [
+        "HOLD",
+        "HOLD"
+      ],
+      "next": [
+        true,
+        false
+      ],
+      "calls": 2
+    }
+  }
+}
