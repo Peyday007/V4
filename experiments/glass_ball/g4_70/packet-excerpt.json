@@ -1,0 +1,965 @@
+{
+  "run": 52560780668,
+  "job": 162627156131,
+  "artifact": 18161765893,
+  "rows": [
+    "2026-12-29T16:12:10.0371204Z \u001b[36;1m    marker='^PACKET-REPORT: OK'\u001b[0m",
+    "2026-12-29T16:12:10.0444474Z \u001b[36;1m     ! grep -Eq '^PACKET-REPORT: OK status=[A-Z_]+ claimable=[0-9]+ synth=[0-9]+ audits=[0-9]+ bytes=[0-9]+$' closeout-report.txt; then\u001b[0m",
+    "2026-12-29T16:12:10.0446213Z \u001b[36;1m  receipt=\"CLOSEOUT-OBSERVATION: OK key=$OBSERVATION_KEY revision=$EXPECTED_REVISION packet=$ref run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT\"\u001b[0m",
+    "2026-12-29T16:12:20.0500424Z   market-signal                MANDATORY  RESEARCH     coverage MISSING                note no",
+    "2026-12-29T16:12:20.0720956Z   ended items",
+    "2026-12-29T16:12:20.0722614Z       RESEARCH_FRAGMENT wki_5664cd2cdd8840519868 FAILED attempt 2/2 updated 2026-12-29T14:18:46.346Z — free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_FRAGMENT [NO_JSON]: no JSON in a 0-character reply: empty",
+    "2026-12-29T16:12:20.0725493Z       RESEARCH_FRAGMENT wki_96ac1d29c38948cf815f FAILED attempt 2/2 updated 2026-12-29T15:57:50.224Z — free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_FRAGMENT [NO_JSON]: no JSON in a 0-character reply: empty",
+    "2026-12-29T16:12:20.2407148Z       producer queue receipts 4 shown, 0 omitted (0 live omitted) · sampled 2026-12-29T16:12:20.037Z",
+    "2026-12-29T16:12:20.2408294Z       producer queue wki_25379ddcf54446d1b1a5 LEASED · queue ready no · created 2026-12-29T15:58:36.863Z · available 2026-12-29T16:05:56.190Z",
+    "2026-12-29T16:12:20.2409088Z         fragment frg_9d0e2bc013d7432a897e · attempts 1/2 · failure category —",
+    "2026-12-29T16:12:20.2409623Z         same-fragment prior exhausted producer yes",
+    "2026-12-29T16:12:20.2410088Z         producer continuation lineage matches · recorded parent fragment frg_7bba27876b7d410cb625",
+    "2026-12-29T16:12:20.2411622Z         latest lease generation 2 worker wkr_fa3e304ea7f04967869d claimed 2026-12-29T16:10:04.853Z · heartbeat — count 0 expires 2026-12-29T16:30:04.853Z · ended — outcome —",
+    "2026-12-29T16:12:20.2412451Z       producer queue wki_96ac1d29c38948cf815f FAILED · queue ready no · created 2026-12-29T15:07:37.900Z · available 2026-12-29T15:44:28.797Z",
+    "2026-12-29T16:12:20.2413081Z         fragment frg_9d0e2bc013d7432a897e · attempts 2/2 · failure category ATTEMPTS_EXHAUSTED",
+    "2026-12-29T16:12:20.2414749Z         latest lease generation 6 worker wkr_fa3e304ea7f04967869d claimed 2026-12-29T15:48:29.729Z · heartbeat 2026-12-29T15:53:30.783Z count 1 expires 2026-12-29T16:13:30.783Z · ended 2026-12-29T15:57:50.224Z outcome FAILED",
+    "2026-12-29T16:12:20.2421538Z       producer queue wki_c9c2ad818c3b410dae00 SUCCEEDED · queue ready no · created 2026-12-29T14:18:48.317Z · available 2026-12-29T14:47:33.854Z",
+    "2026-12-29T16:12:20.2444470Z         fragment frg_7bba27876b7d410cb625 · attempts 1/2 · failure category —",
+    "2026-12-29T16:12:20.2446406Z         latest lease generation 4 worker wkr_fa3e304ea7f04967869d claimed 2026-12-29T14:47:50.542Z · heartbeat 2026-12-29T14:52:50.722Z count 1 expires 2026-12-29T15:12:50.722Z · ended 2026-12-29T14:53:58.829Z outcome SUCCEEDED",
+    "2026-12-29T16:12:20.2447410Z       producer queue wki_5664cd2cdd8840519868 FAILED · queue ready no · created 2026-12-29T12:18:34.330Z · available 2026-12-29T14:04:29.247Z",
+    "2026-12-29T16:12:20.2448032Z         fragment frg_7bba27876b7d410cb625 · attempts 2/2 · failure category ATTEMPTS_EXHAUSTED",
+    "2026-12-29T16:12:20.2453018Z         latest lease generation 8 worker wkr_fa3e304ea7f04967869d claimed 2026-12-29T14:12:16.930Z · heartbeat 2026-12-29T14:17:17.247Z count 1 expires 2026-12-29T14:37:17.247Z · ended 2026-12-29T14:18:46.346Z outcome FAILED",
+    "2026-12-29T16:12:20.4412747Z       producer lease history wki_25379ddcf54446d1b1a5 gen=2 attempt=1 claimed=2026-12-29T16:10:04.853Z heartbeat=— count=0 expires=2026-12-29T16:30:04.853Z ended=— outcome=—",
+    "2026-12-29T16:12:20.4427340Z       producer lease history wki_25379ddcf54446d1b1a5 gen=1 attempt=1 claimed=2026-12-29T15:58:37.770Z heartbeat=2026-12-29T16:03:39.398Z count=1 expires=2026-12-29T16:23:39.398Z ended=2026-12-29T16:05:56.190Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4531994Z       producer lease history wki_96ac1d29c38948cf815f gen=6 attempt=2 claimed=2026-12-29T15:48:29.729Z heartbeat=2026-12-29T15:53:30.783Z count=1 expires=2026-12-29T16:13:30.783Z ended=2026-12-29T15:57:50.224Z outcome=FAILED",
+    "2026-12-29T16:12:20.4532997Z       producer lease history wki_96ac1d29c38948cf815f gen=5 attempt=2 claimed=2026-12-29T15:34:39.810Z heartbeat=2026-12-29T15:39:45.736Z count=1 expires=2026-12-29T15:59:45.736Z ended=2026-12-29T15:44:28.797Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4534250Z       producer lease history wki_96ac1d29c38948cf815f gen=4 attempt=2 claimed=2026-12-29T15:26:50.155Z heartbeat=2026-12-29T15:31:51.423Z count=1 expires=2026-12-29T15:51:51.423Z ended=2026-12-29T15:32:38.543Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4535258Z       producer lease history wki_96ac1d29c38948cf815f gen=3 attempt=1 claimed=2026-12-29T15:17:49.581Z heartbeat=2026-12-29T15:22:50.405Z count=1 expires=2026-12-29T15:42:50.405Z ended=2026-12-29T15:25:41.910Z outcome=FAILED",
+    "2026-12-29T16:12:20.4536427Z       producer lease history wki_96ac1d29c38948cf815f gen=2 attempt=1 claimed=2026-12-29T15:12:38.915Z heartbeat=— count=0 expires=2026-12-29T15:32:38.915Z ended=2026-12-29T15:16:23.889Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4537422Z       producer lease history wki_96ac1d29c38948cf815f gen=1 attempt=1 claimed=2026-12-29T15:08:53.096Z heartbeat=— count=0 expires=2026-12-29T15:28:53.096Z ended=2026-12-29T15:12:37.688Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4538317Z       producer lease history wki_c9c2ad818c3b410dae00 gen=4 attempt=1 claimed=2026-12-29T14:47:50.542Z heartbeat=2026-12-29T14:52:50.722Z count=1 expires=2026-12-29T15:12:50.722Z ended=2026-12-29T14:53:58.829Z outcome=SUCCEEDED",
+    "2026-12-29T16:12:20.4539299Z       producer lease history wki_c9c2ad818c3b410dae00 gen=3 attempt=1 claimed=2026-12-29T14:38:16.789Z heartbeat=2026-12-29T14:43:17.262Z count=1 expires=2026-12-29T15:03:17.262Z ended=2026-12-29T14:47:33.854Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4540318Z       producer lease history wki_c9c2ad818c3b410dae00 gen=2 attempt=1 claimed=2026-12-29T14:36:10.970Z heartbeat=— count=0 expires=2026-12-29T14:56:10.970Z ended=2026-12-29T14:37:16.112Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4541820Z       producer lease history wki_c9c2ad818c3b410dae00 gen=1 attempt=1 claimed=2026-12-29T14:21:27.423Z heartbeat=2026-12-29T14:31:27.578Z count=2 expires=2026-12-29T14:51:27.578Z ended=2026-12-29T14:32:44.350Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4542810Z       producer lease history wki_5664cd2cdd8840519868 gen=8 attempt=2 claimed=2026-12-29T14:12:16.930Z heartbeat=2026-12-29T14:17:17.247Z count=1 expires=2026-12-29T14:37:17.247Z ended=2026-12-29T14:18:46.346Z outcome=FAILED",
+    "2026-12-29T16:12:20.4543924Z       producer lease history wki_5664cd2cdd8840519868 gen=7 attempt=2 claimed=2026-12-29T13:59:39.968Z heartbeat=— count=0 expires=2026-12-29T14:19:39.968Z ended=2026-12-29T14:04:29.247Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4545000Z       producer lease history wki_5664cd2cdd8840519868 gen=6 attempt=2 claimed=2026-12-29T13:49:08.466Z heartbeat=— count=0 expires=2026-12-29T14:09:08.466Z ended=2026-12-29T13:52:48.195Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4545936Z       producer lease history wki_5664cd2cdd8840519868 gen=5 attempt=1 claimed=2026-12-29T13:32:15.480Z heartbeat=2026-12-29T13:42:15.686Z count=2 expires=2026-12-29T14:02:15.686Z ended=2026-12-29T13:44:32.885Z outcome=FAILED",
+    "2026-12-29T16:12:20.4546877Z       producer lease history wki_5664cd2cdd8840519868 gen=4 attempt=1 claimed=2026-12-29T13:15:39.507Z heartbeat=2026-12-29T13:20:39.794Z count=1 expires=2026-12-29T13:40:39.794Z ended=2026-12-29T13:21:33.589Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4547856Z       producer lease history wki_5664cd2cdd8840519868 gen=3 attempt=1 claimed=2026-12-29T13:03:47.558Z heartbeat=— count=0 expires=2026-12-29T13:23:47.558Z ended=2026-12-29T13:08:41.833Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4548802Z       producer lease history wki_5664cd2cdd8840519868 gen=2 attempt=1 claimed=2026-12-29T12:40:55.032Z heartbeat=2026-12-29T12:45:55.696Z count=1 expires=2026-12-29T13:05:55.696Z ended=2026-12-29T12:49:29.907Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4549791Z       producer lease history wki_5664cd2cdd8840519868 gen=1 attempt=1 claimed=2026-12-29T12:20:29.565Z heartbeat=2026-12-29T12:30:29.781Z count=2 expires=2026-12-29T12:50:29.781Z ended=2026-12-29T12:33:29.078Z outcome=RELEASED",
+    "2026-12-29T16:12:20.4550569Z       producer lease history: 20 shown, 0 older omitted; historical availability-at-claim not recorded",
+    "2026-12-29T16:12:20.4623316Z       producer metadata wki_25379ddcf54446d1b1a5 event=bev_ee3c42bc4af14ed7a98d at=2026-12-29T16:05:58.098Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":1},\"completion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5330,\"finishReason\":\"stop\",\"completionTokens\":185,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":2}]}}",
+    "2026-12-29T16:12:20.4978002Z       producer metadata wki_96ac1d29c38948cf815f event=bev_876f1f673b5847aaaaa3 at=2026-12-29T15:58:36.976Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":6},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5332,\"finishReason\":\"stop\",\"completionTokens\":197,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.4981879Z       producer metadata wki_96ac1d29c38948cf815f event=bev_ed51fd0c20644620b759 at=2026-12-29T15:44:32.577Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":5},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5301,\"finishReason\":\"stop\",\"completionTokens\":1166,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":5287,\"finishReason\":\"stop\",\"completionTokens\":850,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":3}]}}",
+    "2026-12-29T16:12:20.4985586Z       producer metadata wki_96ac1d29c38948cf815f event=bev_fe7d77ad9fd148aaae13 at=2026-12-29T15:32:43.652Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":4},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5301,\"finishReason\":\"stop\",\"completionTokens\":296,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.4989572Z       producer metadata wki_96ac1d29c38948cf815f event=bev_8785fa305d4143aaae71 at=2026-12-29T15:25:45.487Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"ALTERNATE_HELD_OR_COOLING\",\"leaseGeneration\":3},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5304,\"finishReason\":\"stop\",\"completionTokens\":366,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.4992917Z       producer metadata wki_96ac1d29c38948cf815f event=bev_7b1e47f718244ffc8494 at=2026-12-29T15:16:25.609Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":2},\"completion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5294,\"finishReason\":\"stop\",\"completionTokens\":35,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":2}]}}",
+    "2026-12-29T16:12:20.4996376Z       producer metadata wki_96ac1d29c38948cf815f event=bev_f8187a70e01f4b2cbde1 at=2026-12-29T15:12:38.381Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":1},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5328,\"finishReason\":\"stop\",\"completionTokens\":167,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5000092Z       producer metadata wki_c9c2ad818c3b410dae00 event=bev_5a7378f6ddc74f77b865 at=2026-12-29T14:54:25.989Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":4},\"completion\":{\"total\":2,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":928,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"stop\",\"completionTokens\":1914,\"wireResponseFormat\":\"plain\"}}]}}",
+    "2026-12-29T16:12:20.5003567Z       producer metadata wki_c9c2ad818c3b410dae00 event=bev_83b42a8c9e41403a9bd0 at=2026-12-29T14:47:37.457Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"ALTERNATE_PROVIDER_FAILURE_MEMORY\",\"leaseGeneration\":3},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":251,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"thrown\",\"itemCallOrdinal\":3}]}}",
+    "2026-12-29T16:12:20.5006932Z       producer metadata wki_c9c2ad818c3b410dae00 event=bev_e02ab665faef474484f6 at=2026-12-29T14:37:17.688Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"auto/best-coding\",\"reason\":\"PREFERRED_COOLING\",\"leaseGeneration\":2},\"completion\":{\"total\":1,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":928,\"wireResponseFormat\":\"plain\"}}]}}",
+    "2026-12-29T16:12:20.5010077Z       producer metadata wki_c9c2ad818c3b410dae00 event=bev_3d9d141cfa754dfb9a90 at=2026-12-29T14:32:45.220Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":1},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":251,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5014204Z       producer metadata wki_5664cd2cdd8840519868 event=bev_e6b14139e3364386834d at=2026-12-29T14:18:48.371Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":8},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5859,\"finishReason\":\"stop\",\"completionTokens\":306,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5018299Z       producer metadata wki_5664cd2cdd8840519868 event=bev_13024676db8d4cb7bb8b at=2026-12-29T14:04:31.706Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_NO_ITEM_FAILURE\",\"leaseGeneration\":7},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":389,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5022280Z       producer metadata wki_5664cd2cdd8840519868 event=bev_c8360ff900b146e4b90a at=2026-12-29T13:44:33.564Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":5},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"thrown\",\"itemCallOrdinal\":1},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5026146Z       producer metadata wki_5664cd2cdd8840519868 event=bev_52356e87ebe54ab491e8 at=2026-12-29T13:21:36.223Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":4},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":389,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5030111Z       producer metadata wki_5664cd2cdd8840519868 event=bev_8668c375967c496dbd7d at=2026-12-29T13:08:44.045Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":3},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":389,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5034377Z       producer metadata wki_5664cd2cdd8840519868 event=bev_91903ef7e50945d18a95 at=2026-12-29T12:49:39.723Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":2},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":2490,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5038495Z       producer metadata wki_5664cd2cdd8840519868 event=bev_09de97eff4c34b19b66d at=2026-12-29T12:33:30.867Z {\"route\":{\"preferred\":\"groq/openai/gpt-oss-120b\",\"alternate\":\"auto/best-coding\",\"selected\":\"groq/openai/gpt-oss-120b\",\"reason\":\"PREFERRED_CHECKER_UNFIT\",\"leaseGeneration\":1},\"completion\":{\"total\":3,\"calls\":[{\"phase\":\"standing source discovery\",\"askAttempt\":1,\"result\":\"nonempty\",\"itemCallOrdinal\":1,\"metadata\":{\"maxTokens\":5899,\"finishReason\":\"stop\",\"completionTokens\":2490,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":1,\"result\":\"empty\",\"itemCallOrdinal\":2,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"plain\"}},{\"phase\":\"standing claims extraction\",\"askAttempt\":2,\"result\":\"empty\",\"itemCallOrdinal\":3,\"metadata\":{\"maxTokens\":8000,\"finishReason\":\"length\",\"completionTokens\":4096,\"wireResponseFormat\":\"json_object\"}}]}}",
+    "2026-12-29T16:12:20.5041077Z       producer metadata (current bin only): 18 ledger-generation matched, 0 unmatched lease, 0 unavailable/malformed, 0 older omitted; other bins not inspected",
+    "2026-12-29T16:12:21.0304737Z   claims      1 stored, 0 accepted",
+    "2026-12-29T16:12:22.4920277Z PACKET-REPORT: OK status=RESEARCHING claimable=1 synth=0 audits=0 bytes=0",
+    "2026-12-29T16:12:22.5704799Z CLOSEOUT-OBSERVATION: OK key=1a4d6810df39b0ba2c3f568d08055d2848f6d3748ab62ba6f1360f64d44c0213 revision=12f320e5427d0f5180807bf5e2174d96d76a01fc packet=orc_dbfa711aa2d7409b8dbc run=52560780668 attempt=1",
+    "2026-12-29T16:12:22.5723206Z ##[notice]CLOSEOUT-OBSERVATION: OK key=1a4d6810df39b0ba2c3f568d08055d2848f6d3748ab62ba6f1360f64d44c0213 revision=12f320e5427d0f5180807bf5e2174d96d76a01fc packet=orc_dbfa711aa2d7409b8dbc run=52560780668 attempt=1"
+  ],
+  "counts": {
+    "rows": 18,
+    "total": 49,
+    "emptyLength": 25,
+    "by": [
+      {
+        "phase": "standing source discovery",
+        "total": 19,
+        "results": {
+          "nonempty": 18,
+          "thrown": 1
+        },
+        "emptyLength": 0
+      },
+      {
+        "phase": "standing claims extraction",
+        "total": 30,
+        "results": {
+          "thrown": 4,
+          "empty": 25,
+          "nonempty": 1
+        },
+        "emptyLength": 25
+      }
+    ]
+  },
+  "calls": [
+    {
+      "item": "wki_25379ddcf54446d1b1a5",
+      "event": "bev_ee3c42bc4af14ed7a98d",
+      "at": "2026-12-29T16:05:58.098Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 1
+      },
+      "completion": {
+        "total": 2,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5330,
+              "finishReason": "stop",
+              "completionTokens": 185,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "thrown",
+            "itemCallOrdinal": 2
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_876f1f673b5847aaaaa3",
+      "at": "2026-12-29T15:58:36.976Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 6
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5332,
+              "finishReason": "stop",
+              "completionTokens": 197,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_ed51fd0c20644620b759",
+      "at": "2026-12-29T15:44:32.577Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING",
+        "leaseGeneration": 5
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5301,
+              "finishReason": "stop",
+              "completionTokens": 1166,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 5287,
+              "finishReason": "stop",
+              "completionTokens": 850,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "thrown",
+            "itemCallOrdinal": 3
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_fe7d77ad9fd148aaae13",
+      "at": "2026-12-29T15:32:43.652Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 4
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5301,
+              "finishReason": "stop",
+              "completionTokens": 296,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_8785fa305d4143aaae71",
+      "at": "2026-12-29T15:25:45.487Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_HELD_OR_COOLING",
+        "leaseGeneration": 3
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5304,
+              "finishReason": "stop",
+              "completionTokens": 366,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_7b1e47f718244ffc8494",
+      "at": "2026-12-29T15:16:25.609Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING",
+        "leaseGeneration": 2
+      },
+      "completion": {
+        "total": 2,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5294,
+              "finishReason": "stop",
+              "completionTokens": 35,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "thrown",
+            "itemCallOrdinal": 2
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_96ac1d29c38948cf815f",
+      "event": "bev_f8187a70e01f4b2cbde1",
+      "at": "2026-12-29T15:12:38.381Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 1
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5328,
+              "finishReason": "stop",
+              "completionTokens": 167,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_c9c2ad818c3b410dae00",
+      "event": "bev_5a7378f6ddc74f77b865",
+      "at": "2026-12-29T14:54:25.989Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING",
+        "leaseGeneration": 4
+      },
+      "completion": {
+        "total": 2,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 928,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "stop",
+              "completionTokens": 1914,
+              "wireResponseFormat": "plain"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_c9c2ad818c3b410dae00",
+      "event": "bev_83b42a8c9e41403a9bd0",
+      "at": "2026-12-29T14:47:37.457Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "ALTERNATE_PROVIDER_FAILURE_MEMORY",
+        "leaseGeneration": 3
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 251,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "thrown",
+            "itemCallOrdinal": 3
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_c9c2ad818c3b410dae00",
+      "event": "bev_e02ab665faef474484f6",
+      "at": "2026-12-29T14:37:17.688Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "auto/best-coding",
+        "reason": "PREFERRED_COOLING",
+        "leaseGeneration": 2
+      },
+      "completion": {
+        "total": 1,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 928,
+              "wireResponseFormat": "plain"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_c9c2ad818c3b410dae00",
+      "event": "bev_3d9d141cfa754dfb9a90",
+      "at": "2026-12-29T14:32:45.220Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 1
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 251,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_e6b14139e3364386834d",
+      "at": "2026-12-29T14:18:48.371Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 8
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5859,
+              "finishReason": "stop",
+              "completionTokens": 306,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_13024676db8d4cb7bb8b",
+      "at": "2026-12-29T14:04:31.706Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_NO_ITEM_FAILURE",
+        "leaseGeneration": 7
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 389,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_c8360ff900b146e4b90a",
+      "at": "2026-12-29T13:44:33.564Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT",
+        "leaseGeneration": 5
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "thrown",
+            "itemCallOrdinal": 1
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_52356e87ebe54ab491e8",
+      "at": "2026-12-29T13:21:36.223Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT",
+        "leaseGeneration": 4
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 389,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_8668c375967c496dbd7d",
+      "at": "2026-12-29T13:08:44.045Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT",
+        "leaseGeneration": 3
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 389,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_91903ef7e50945d18a95",
+      "at": "2026-12-29T12:49:39.723Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT",
+        "leaseGeneration": 2
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 2490,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "item": "wki_5664cd2cdd8840519868",
+      "event": "bev_09de97eff4c34b19b66d",
+      "at": "2026-12-29T12:33:30.867Z",
+      "route": {
+        "preferred": "groq/openai/gpt-oss-120b",
+        "alternate": "auto/best-coding",
+        "selected": "groq/openai/gpt-oss-120b",
+        "reason": "PREFERRED_CHECKER_UNFIT",
+        "leaseGeneration": 1
+      },
+      "completion": {
+        "total": 3,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "nonempty",
+            "itemCallOrdinal": 1,
+            "metadata": {
+              "maxTokens": 5899,
+              "finishReason": "stop",
+              "completionTokens": 2490,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 2,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "plain"
+            }
+          },
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 2,
+            "result": "empty",
+            "itemCallOrdinal": 3,
+            "metadata": {
+              "maxTokens": 8000,
+              "finishReason": "length",
+              "completionTokens": 4096,
+              "wireResponseFormat": "json_object"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

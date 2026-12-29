@@ -1,0 +1,96 @@
+{
+  "parent": "944b56a71a916cb61a61371098faf88234aa98d7",
+  "canonicalWorker": "b5754a0b3845d55470aeb55669711338db3a945b",
+  "supervisorPatchSha256": "b03814fea7b8ef4f71b65bf64be166d0ab74e016a2551874bd688dbe207c382c",
+  "supervisorWorker": "e838c9b6c04147bd9ce927cbad54ebb94d06b7d7",
+  "combinedWorker": "6b8e073e3e3e85be8a36778634035b02065266f6",
+  "files": [
+    {
+      "name": "ordinary-after-supervisor.patch",
+      "blob": "8b75e8b1fa30d102efae8762ed6ea5418c02913d",
+      "sha256": "0f27171859cba1ce9c07458f2c08f9dc0b89b4a2827a0767b90d9ac9900ae9a1",
+      "bytes": 5820
+    },
+    {
+      "name": "goal4_effective_checker_route_replay-composed.cjs",
+      "blob": "121bcd255d78eb02274bc68ca01d067c73b24ba6",
+      "sha256": "e46a3bcda095f0f5f6bceae624dd114b18ccd733b2583198a4cd38c25ff7f154",
+      "bytes": 12997
+    },
+    {
+      "name": "goal4_checker_outcome_route_replay-composed.cjs",
+      "blob": "9bcd1309f0b4ddd475afff856ad991bad52e0167",
+      "sha256": "beecbc50fa47ba1fa0daeb6715f44bd40dd1f6cc1c64b59e0c32ec741702257d",
+      "bytes": 9945
+    },
+    {
+      "name": "packet-excerpt.json",
+      "blob": "a43ee6937a5d184dff5d0e8b75c38d8311295b69",
+      "sha256": "0007d7215fd76835bc8bf08874e00fe42ecde7c15a0caa4535cfb0a8e88e23be",
+      "bytes": 52964
+    },
+    {
+      "name": "cheap-lane-excerpt.json",
+      "blob": "b6548ed11fbfa7bf8fd9ce271e114a4af1c87700",
+      "sha256": "8a5e28dcde7ee707105bbea0b9dec3c83c1ae3c714ea517f7dbc9f121dda112d",
+      "bytes": 1924
+    },
+    {
+      "name": "admit-canonical.json",
+      "blob": "a31ad0d958d99862be3eef0c70cdc55e33b0c844",
+      "sha256": "5a49ace7deef730fd8f750f08603e1234bf3404c9c2cce4adb35ba5404051771",
+      "bytes": 23883
+    },
+    {
+      "name": "admit-red.json",
+      "blob": "7c95f2af7d7e2a3c1b5a7a08d66710b52687848e",
+      "sha256": "178087f329ba4cf596a91ea2b20212f37e4f57811ec5b453fc8f7afb9ac01065",
+      "bytes": 23859
+    },
+    {
+      "name": "admit-green.json",
+      "blob": "c347d4391fa87a162d7c798310815f1faf1fae1e",
+      "sha256": "354c03880c971db8a9e39e8eeb64baffeeb8436abd85a257ed457d643462364e",
+      "bytes": 23886
+    },
+    {
+      "name": "outcome-red.json",
+      "blob": "32c1fd91e247b937628c804a00ff616f52f953f0",
+      "sha256": "7643dde5c5658ff22104e0686b642efb6274850cdeaba2d28ab0cd4942278c75",
+      "bytes": 14437
+    },
+    {
+      "name": "outcome-green.json",
+      "blob": "1141a447362f0245d6c4ee572e721543b02ffa07",
+      "sha256": "73d9f839d492fb0cad194ffd77d3d03ea59d810fe39c14ea752900988fcf9dd0",
+      "bytes": 14360
+    }
+  ],
+  "replay": [
+    "node goal4_effective_checker_route_replay-composed.cjs WORKER.ts ../goal4_effective_checker_route_observations.json canonical|red|green ../goal4_standing_output_limit_observations.json packet-excerpt.json",
+    "node goal4_checker_outcome_route_replay-composed.cjs WORKER.ts ../goal4_effective_checker_route_observations.json ../goal4_successor_output_observations.json red|green"
+  ],
+  "expected": {
+    "canonical": {
+      "ordinaryAdmission": "9/24",
+      "olderStanding": "6/6",
+      "freshLineage": "4/8",
+      "exit": 1
+    },
+    "supervisor": {
+      "ordinaryAdmission": "9/24",
+      "ordinaryOutcome": "3/10",
+      "freshLineage": "8/8",
+      "olderStanding": "6/6;3/3",
+      "exit": 1
+    },
+    "combined": {
+      "ordinaryAdmission": "24/24",
+      "ordinaryOutcome": "10/10",
+      "freshLineage": "8/8",
+      "olderStanding": "6/6;3/3",
+      "exit": 0
+    }
+  },
+  "limitations": "Exact AST and controlled database receipt projections. No native PostgreSQL/full-suite execution, deployment, live call, or commercial qualification. Reuse existing original immutable observation JSONs."
+}

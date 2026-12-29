@@ -1,0 +1,17 @@
+{
+  "run": 52535874549,
+  "job": 162540911654,
+  "decodedLogSha256": "04ddf9940ea86ac6d7520f4711335a8143ad8ec00065287d24b18c68a136504e",
+  "rows": [
+    "2026-12-29T13:59:50.0716014Z   runpod/openai/gpt-oss-20b                submitted 138 · not accepted 82 · ~156s each · RESEARCH_SYNTHESIZE,RESEARCH_VERIFY,RESEARCH_FRAGMENT,RESEARCH_AUDIT",
+    "2026-12-29T13:59:50.0716952Z   groq/openai/gpt-oss-120b                 submitted 25 · not accepted 215 · ~120s each · RESEARCH_SYNTHESIZE,RESEARCH_VERIFY,RESEARCH_AUDIT",
+    "2026-12-29T13:59:50.0717898Z   auto/best-coding                         submitted 75 · not accepted 14 · ~171s each · RESEARCH_SYNTHESIZE,RESEARCH_VERIFY,RESEARCH_AUDIT,RESEARCH_FRAGMENT",
+    "2026-12-29T13:59:50.0719522Z     68 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: model call failed [provider availability]: cheap lane HTTP N",
+    "2026-12-29T13:59:50.0720492Z     49 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: no JSON in a N-character reply: empty",
+    "2026-12-29T13:59:50.0721263Z     30 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_VERIFY: no JSON in a N-character reply: empty",
+    "2026-12-29T13:59:50.0762749Z      4 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_VERIFY: no JSON in a N-character reply: cut off inside its JSON",
+    "2026-12-29T13:59:50.0833189Z      1 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: model call failed [provider availability]: The operation was aborted due to timeout",
+    "2026-12-29T14:03:02.8887274Z   RESEARCH_VERIFY            arrived   109 · finished    69 (succeeded 50, failed 19, cancelled 0) · net +40 · retries rescued 3, ineffective 19",
+    "2026-12-29T14:03:02.8889367Z   RESEARCH_FRAGMENT          arrived    60 · finished   102 (succeeded 99, failed 3, cancelled 0) · net -42 · retries rescued 11, ineffective 3"
+  ]
+}

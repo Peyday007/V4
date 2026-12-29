@@ -1,0 +1,95 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -4353,7 +4353,15 @@
+       if (!('held' in decided) && producers) producersOf.set(item.id, producers);
+       return { ...decided, alternate, alternateHeld };
+     };
+-    if (standingCheck) {
++    // Ordinary checks also need the actual independent route before any
++    // route-specific hold, fitness or retry decision. Checking the nominal
++    // slot and switching afterwards bypasses the selected checker's cooldown
++    // and spends a re-probe on the wrong route.
++    const ordinaryCheck = !systemCommercial && config.models.length >= 2 && checkingRole(item);
++    if (ordinaryCheck && !(await freeLaneAdmits(item))) {
++      return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
++    }
++    if (standingCheck || ordinaryCheck) {
+       // Gate the actual independent route. The default may have produced the
+       // fragment or synthesis, and the replacement may be cooling for this item.
+       const decided = await resolveCheckingRoute();
+@@ -4366,9 +4374,18 @@
+     if (held) return refuse(held, 'ROUTE_HELD_OR_COOLING', defaultRoute);
+     // The verifier cannot take this fragment, so there is no peer slot to defer to.
+     const eligibleModels = standingFragment ? [defaultRoute] : systemCommercial ? freeModels : workerModels;
+-    const knownProducers = standingCheck ? producersOf.get(item.id) : undefined;
+-    const eligibleRoutes = knownProducers ? eligibleModels.filter((model) => !knownProducers.has(model)) : eligibleModels;
+-    const pairProbe = heldBackFor(defaultRoute, item.work_type, eligibleRoutes, unfit, otherHold);
++    const knownProducers = standingCheck || ordinaryCheck ? producersOf.get(item.id) : undefined;
++    const eligibleRoutes = knownProducers
++      ? eligibleModels.filter((model) => !knownProducers.has(model) &&
++          (!ordinaryCheck || !knownProducers.has(servedRoute(config, model).model)))
++      : eligibleModels;
++    // Two slot labels answered by the selected checker's same model are
++    // not independent alternative routes that could take its next attempt.
++    const distinctEligibleRoutes = ordinaryCheck
++      ? eligibleRoutes.filter((model) => model === defaultRoute ||
++          servedRoute(config, model).model !== servedRoute(config, defaultRoute).model)
++      : eligibleRoutes;
++    const pairProbe = heldBackFor(defaultRoute, item.work_type, distinctEligibleRoutes, unfit, otherHold);
+     if (pairProbe && !pairProbeDue(defaultRoute, item.work_type)) {
+       return refuse('this model’s answers for this kind of work are rejected; another model takes it', 'MODEL_FITNESS', defaultRoute);
+     }
+@@ -4381,7 +4398,7 @@
+      * model was free. A retry on the model that just failed is not a repair (§15).
+      */
+     if (await failedHereBefore(item.id, defaultRoute)) {
+-      const other = eligibleRoutes.some((model) => model !== defaultRoute && otherHold(model) === null);
++      const other = distinctEligibleRoutes.some((model) => model !== defaultRoute && otherHold(model) === null);
+       if (other) return refuse('this model already failed this item; another model takes the next attempt', 'PREVIOUS_MODEL_FAILURE', defaultRoute);
+     }
+     /*
+@@ -4399,13 +4416,8 @@
+         return { ok: false, reason: 'this model already failed this packet’s synthesis; another surface takes the reissue' };
+       }
+     }
+-    if (!(await freeLaneAdmits(item))) return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
+-    let route = defaultRoute;
+-    if (!standingCheck && config.models.length >= 2 && checkingRole(item)) {
+-      const decided = await resolveCheckingRoute();
+-      if ('held' in decided) return { ok: false, reason: decided.held };
+-      route = decided.route;
+-    }
++    if (!ordinaryCheck && !(await freeLaneAdmits(item))) return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
++    const route = defaultRoute;
+     if (route !== worker.model) routes.set(item.id, route);
+     else routes.delete(item.id);
+     lineage.set(item.id, { fragmentId: item.fragment_id ?? null, orchestrationId: item.orchestration_id ?? null });
+@@ -4424,6 +4436,16 @@
+     }
+     // Only an item that passed every filter spends a held route's re-probe slot.
+     if (admitted.ok) {
++      // The actual ordinary checker can become held while the audit awaits.
++      // Re-read its route/item cooldown and pair probe synchronously before
++      // reserving the probe; another admission may already have used it.
++      if (ordinaryCheck) {
++        const finalHold = otherHold(route);
++        if (finalHold) return refuse(finalHold, 'ROUTE_HELD_OR_COOLING', route);
++        if (pairProbe && !pairProbeDue(route, item.work_type)) {
++          return refuse('this model’s answers for this kind of work are rejected; another model takes it', 'MODEL_FITNESS', route);
++        }
++      }
+       // Refused candidates must not reserve capacity through the ranked scan.
+       // Recheck after the awaited rules and reserve before the queue CAS so
+       // concurrent claimants cannot all use the same remaining search room.
+@@ -4612,7 +4634,10 @@
+   const producers = producersOf.get(one.workItemId) ?? null;
+   const projectId = one.projectId;
+   const systemCommercial = projectId === SYSTEM_COMMERCIAL_PROJECT_ID;
+-  const failureModel = systemCommercial ? route : worker.model;
++  // Item cooldown, rejected-answer memory and the durable charged failure
++  // must use the same logical route that was asked and that owns route health.
++  // An ordinary independent checker can be redirected away from its slot.
++  const failureModel = route;
+   const systemGrant = systemCommercialGrants.get(one.workItemId);
+   let systemStopped = false;
+   const checkSystemGrant = async () => {

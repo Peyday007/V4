@@ -1,0 +1,520 @@
+{
+  "sourceBlob": "6b8e073e3e3e85be8a36778634035b02065266f6",
+  "aggregate": {
+    "availabilityReleases": 795,
+    "emptyFailed": 127,
+    "emptyReleased": 81,
+    "routeSubmitted": 14,
+    "routeNotAccepted": 1056
+  },
+  "observationSha256": "50d8a63109b2b085ef67144088cb0387da52c4ab6bf6c3f96d5ca1e5cc692c75",
+  "traceSha256": "f53a5fd9cbee66c89699713ec21a9a3cc128a4163b1904327942d4cff55d24db",
+  "controlledCases": [
+    {
+      "name": "redirected provider availability: refund and cooldown actual selected route",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": true,
+        "routeOpen": false,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798420051759,
+          "auto/best-coding": null
+        },
+        "cooled": [
+          "groq/openai/gpt-oss-120b"
+        ],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [
+            {
+              "at": 1798419751759,
+              "ok": false,
+              "cause": "provider availability"
+            }
+          ],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_release_work",
+            "detail": "free lane: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 68ms) (standing claims extraction)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "redirected empty answer: transient actual-route cooldown, no outage memory",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": true,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798420051759,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_release_work",
+            "detail": "free lane: no JSON in a 0-character reply: empty"
+          }
+        ]
+      }
+    },
+    {
+      "name": "redirected nonempty malformed answer: charge actual checker and remember exact route",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": false,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798423351759,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            true
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_fail_work",
+            "detail": "free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_VERIFY [NO_JSON]: no JSON in a 42-character reply: cut off inside its JSON"
+          }
+        ]
+      }
+    },
+    {
+      "name": "redirected refused answer: do not poison nominal producer or healthy peer",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": false,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": null,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            true
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_fail_work",
+            "detail": "free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_VERIFY [ANSWER_REFUSED]: the answer did not survive Brain's own checks"
+          }
+        ]
+      }
+    },
+    {
+      "name": "successful actual-route response clears only that route outage key",
+      "pass": true,
+      "result": {
+        "other": {
+          "failureModel": "groq/openai/gpt-oss-120b",
+          "refund": false,
+          "routeOpen": true,
+          "cooldowns": {
+            "runpod/openai/gpt-oss-20b": 1798419874759,
+            "groq/openai/gpt-oss-120b": null,
+            "auto/best-coding": null
+          },
+          "cooled": [
+            "runpod/openai/gpt-oss-20b"
+          ],
+          "failed": [
+            [
+              "runpod/openai/gpt-oss-20b",
+              false
+            ],
+            [
+              "groq/openai/gpt-oss-120b",
+              false
+            ],
+            [
+              "auto/best-coding",
+              false
+            ]
+          ],
+          "health": {
+            "runpod/openai/gpt-oss-20b": [],
+            "groq/openai/gpt-oss-120b": [
+              {
+                "at": 1798419751759,
+                "ok": false,
+                "cause": "provider availability"
+              },
+              {
+                "at": 1798419751760,
+                "ok": true,
+                "cause": null
+              }
+            ],
+            "auto/best-coding": []
+          },
+          "calls": [
+            {
+              "name": "brain_release_work",
+              "detail": "free lane: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 205ms) (standing claims extraction)"
+            }
+          ]
+        },
+        "failed": {
+          "cooldowns": {
+            "runpod/openai/gpt-oss-20b": null,
+            "groq/openai/gpt-oss-120b": null,
+            "auto/best-coding": null
+          },
+          "cooled": [],
+          "failed": [
+            [
+              "runpod/openai/gpt-oss-20b",
+              false
+            ],
+            [
+              "groq/openai/gpt-oss-120b",
+              false
+            ],
+            [
+              "auto/best-coding",
+              false
+            ]
+          ],
+          "health": {
+            "runpod/openai/gpt-oss-20b": [],
+            "groq/openai/gpt-oss-120b": [
+              {
+                "at": 1798419751759,
+                "ok": false,
+                "cause": "provider availability"
+              },
+              {
+                "at": 1798419751760,
+                "ok": true,
+                "cause": null
+              }
+            ],
+            "auto/best-coding": []
+          }
+        }
+      }
+    },
+    {
+      "name": "ordinary same route unchanged",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": true,
+        "routeOpen": false,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798420051759,
+          "auto/best-coding": null
+        },
+        "cooled": [
+          "groq/openai/gpt-oss-120b"
+        ],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [
+            {
+              "at": 1798419751759,
+              "ok": false,
+              "cause": "provider availability"
+            }
+          ],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_release_work",
+            "detail": "free lane: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 68ms) (standing claims extraction)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "standing exact selected logical route unchanged",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": true,
+        "routeOpen": false,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798420051759,
+          "auto/best-coding": null
+        },
+        "cooled": [
+          "groq/openai/gpt-oss-120b"
+        ],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [
+            {
+              "at": 1798419751759,
+              "ok": false,
+              "cause": "provider availability"
+            }
+          ],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_release_work",
+            "detail": "free lane: model call failed [provider availability]: cheap lane HTTP 429 (request chars 43852; requested output tokens 8000; transport deadline 180000ms; elapsed 81ms) (standing claims extraction)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nonchecking ordinary same route unchanged",
+      "pass": true,
+      "result": {
+        "failureModel": "runpod/openai/gpt-oss-20b",
+        "refund": false,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": null,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            true
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_fail_work",
+            "detail": "free lane (runpod/openai/gpt-oss-20b) produced no answer Brain accepted for this RESEARCH_FRAGMENT [NO_READABLE_SOURCE]: no readable source among 2 candidate page(s)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "charged transient ceiling remains unchanged",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": false,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": null,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_fail_work",
+            "detail": "free lane (groq/openai/gpt-oss-120b) produced no answer Brain accepted for this RESEARCH_VERIFY [NO_JSON]: no JSON in a 0-character reply: empty"
+          }
+        ]
+      }
+    },
+    {
+      "name": "independence void does not become provider route health",
+      "pass": true,
+      "result": {
+        "failureModel": "groq/openai/gpt-oss-120b",
+        "refund": true,
+        "routeOpen": true,
+        "cooldowns": {
+          "runpod/openai/gpt-oss-20b": null,
+          "groq/openai/gpt-oss-120b": 1798420051759,
+          "auto/best-coding": null
+        },
+        "cooled": [],
+        "failed": [
+          [
+            "runpod/openai/gpt-oss-20b",
+            false
+          ],
+          [
+            "groq/openai/gpt-oss-120b",
+            false
+          ],
+          [
+            "auto/best-coding",
+            false
+          ]
+        ],
+        "health": {
+          "runpod/openai/gpt-oss-20b": [],
+          "groq/openai/gpt-oss-120b": [],
+          "auto/best-coding": []
+        },
+        "calls": [
+          {
+            "name": "brain_release_work",
+            "detail": "free lane: model call failed [unclassified]: independence lost: answered by producer"
+          }
+        ]
+      }
+    }
+  ],
+  "actualStandingAvailabilityProjection": [
+    {
+      "at": "2026-12-27T22:44:54.396Z",
+      "generation": 3,
+      "route": "groq/openai/gpt-oss-120b",
+      "actualOutcome": "RELEASED_TRANSIENT",
+      "projectedRefund": true,
+      "pass": true
+    },
+    {
+      "at": "2026-12-27T23:03:25.560Z",
+      "generation": 4,
+      "route": "groq/openai/gpt-oss-120b",
+      "actualOutcome": "RELEASED_TRANSIENT",
+      "projectedRefund": true,
+      "pass": true
+    },
+    {
+      "at": "2026-12-28T00:23:30.987Z",
+      "generation": 2,
+      "route": "groq/openai/gpt-oss-120b",
+      "actualOutcome": "RELEASED_TRANSIENT",
+      "projectedRefund": true,
+      "pass": true
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "actualPassed": 3
+}
