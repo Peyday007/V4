@@ -1,0 +1,52 @@
+{
+  "protocol": "goal5_g3_hosted_canonical_contract_v1",
+  "parent": "3dc10fbc1c070dc5ec0abf9c8069367edaa11e27",
+  "prior_checkpoint": "7053f133fcc9aa486d6ce888e7fa663455d10f9f",
+  "issue_claim": 8200854977,
+  "source_revisions": [
+    "166055c10a7cc00b0dd85d27bd006e26f7eb5d4a",
+    "01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c"
+  ],
+  "owner_blobs": {
+    "server/repos/cashJourney.ts": "da25caf3c28411138619257bfedc644d1203893e",
+    "server/repos/cashInvoices.ts": "81d8e68ba4ff2a2f7c80f50cc55ee0708673b783",
+    "server/repos/cashFulfillment.ts": "9dedd549230443e894baa569b801f89ada33d438",
+    "server/repos/cashAuthority.ts": "14a44bc5ab4503177776a1df87d7b2c0757458e3",
+    "server/repos/cashLedger.ts": "36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",
+    "server/repos/cashActions.ts": "f0fea21b9991bf72aff188afb40c9c326f581b49"
+  },
+  "parent_g3_blob": "14e89ea38e3515cb3dfe4848afbe7bbffc8eaed8",
+  "files": {
+    "execution_workbench_g3.py": "87ec5e475395a32908ead39feca51fe49a147cda",
+    "test_execution_workbench_g3_deployed.py": "1e463fe800bd1a161c7c4f30bd0b218fdf9804ae"
+  },
+  "patch_sha256": "1c7c3148dd6bfae6d1b22b4cfc4cc83c90988f046878e633a5bc4ecd7638007a",
+  "parent_red": {
+    "methods": 4,
+    "errors": 9
+  },
+  "final": {
+    "new_methods": 4,
+    "focused_pass": 19,
+    "reconstructed_unittest_pass": 371,
+    "restored_existing_test_count": 15,
+    "independent_focused_pass": 19
+  },
+  "controlled": {
+    "exact_revisions_accepted_parent": 0,
+    "exact_revisions_accepted_final": 2,
+    "distinct_revision_bound_requests_per_revision": 13,
+    "distinct_dependent_event_reader_per_revision": 1,
+    "project_asof_queries_issued_for_new_revisions": 0,
+    "forged_aggregate_rejected": 2,
+    "legacy_replay_and_proposal_asof_preserved": true,
+    "interim_journey_offset_errors": 2,
+    "final_journey_offset_cases_retained": 2,
+    "strict_export_metadata_and_raw_hash_preserved": true
+  },
+  "limits": [
+    "Exact owner code inspection and synthetic projected rows only; no original receipts or native reader invocation.",
+    "Canonical revision recorded as successor, not hosted activation proof. Neither owner revision has native asOf aggregate; independent historical archive/reconciliation still required. Scoped projections are incomplete and do not prove cleared cash, unit outcome, superiority or execution authority.",
+    "No changes to native V5 or protected releases, no effects."
+  ]
+}

@@ -17,7 +17,18 @@ from execution_workbench_cohort import validate_design
 G3_REVISION="a004158d7d89fe751d052f36431b9e87d49eb1b7"
 G3_CURRENT_REVISION="ffc8ded8945512af6bf9a142a9d4a3363d160edf"
 G3_CURRENT_LEDGER_BLOB="5f1af0fef7ab3faed80de97c0dd622ecf37e1fbf"
-G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION)
+# Exact source pins of the witnessed hosted release and its canonical successor.
+# They have the same reader contracts, but neither has the proposal's asOf
+# aggregate. Keep their identities separate even when their reader blobs match.
+G3_HOSTED_REVISION="166055c10a7cc00b0dd85d27bd006e26f7eb5d4a"
+G3_CANONICAL_REVISION="01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c"
+G3_DEPLOYED_CONTRACT_REVISIONS=(G3_HOSTED_REVISION,G3_CANONICAL_REVISION)
+G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION,*G3_DEPLOYED_CONTRACT_REVISIONS)
+G3_DEPLOYED_BLOB_OVERRIDES={
+    "entriesOfKinds":"36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",
+    "actionsFor":"f0fea21b9991bf72aff188afb40c9c326f581b49",
+    "listCommitments":"14a44bc5ab4503177776a1df87d7b2c0757458e3",
+}
 SOURCES={
     "entriesOfKinds":("server/repos/cashLedger.ts","d3ff178080c5853150d7c2f731a017070cd89966",
         "id projectId opportunityId commitmentId idempotencyKey payloadFingerprint kind amountCents currency verifiedReference fundsAvailableAt occurredAt createdAt recordedBy"),
@@ -87,6 +98,8 @@ def _source_spec(function,args,project,currency,cutoff,owner_filter,temporal,*,r
     file,blob,fields=SOURCES[function]
     if revision==G3_CURRENT_REVISION and function=="entriesOfKinds":
         blob=G3_CURRENT_LEDGER_BLOB
+    elif revision in G3_DEPLOYED_CONTRACT_REVISIONS:
+        blob=G3_DEPLOYED_BLOB_OVERRIDES.get(function,blob)
     fields=fields.split()
     sensitive={f:f+"Sha256" for f in fields if f in ("verifiedReference","idempotencyKey","requestKey","recordedBy","refundKey")}
     return dict(repository="Peyday007/V5",revision=revision,path=file,blob=blob,function=function,args=args,
@@ -184,7 +197,7 @@ def _native_ledger_time(value,revision):
     """
     from execution_intelligence import _time
     if revision==G3_REVISION:return _time(value)
-    if revision!=G3_CURRENT_REVISION:raise ValueError("inspected G3 source revision required")
+    if revision not in G3_REVISIONS:raise ValueError("inspected G3 source revision required")
     if not isinstance(value,str) or not re.fullmatch(
         r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})",value):
         raise ValueError("unambiguous native money instant required")
@@ -192,6 +205,18 @@ def _native_ledger_time(value,revision):
         raise ValueError("invalid native money offset")
     try:return datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
     except (ValueError,OverflowError):raise ValueError("invalid native money instant") from None
+
+
+def _native_journey_time(value,revision):
+    """Preserve exact native projection strings; compare inspected UTC instants.
+
+    Older replay contracts keep their previous strict journey parser. Only
+    the two newly inspected owner revisions admit native offset instants.
+    Experiment and capture metadata never use this parser.
+    """
+    from execution_intelligence import _time
+    if revision in G3_DEPLOYED_CONTRACT_REVISIONS:return _native_ledger_time(value,revision)
+    return _time(value)
 
 
 def _cents(value):
@@ -514,18 +539,18 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
                         if val is None and (function in ("observationsFor","fulfillmentEvents") or field=="spentCents"):continue
                         if type(val) is not int or not 0<=val<=2**53-1:raise ValueError("exact native cents required")
                 for field in q["owner_side_sha256_fields"].values():_sha256(row[field],nullable=field=="refundKeySha256")
-                created=_time(row["createdAt"]);flags=[]
+                created=_native_journey_time(row["createdAt"],q["revision"]);flags=[]
                 if created>captured:raise ValueError("row not present at supplied capture")
                 if created>cutoff:flags.append("EVENT_AFTER_CUTOFF")
                 elif created<start:flags.append("ROW_BEFORE_EXPERIMENT_START")
                 if "updatedAt" in row:
-                    updated=_time(row["updatedAt"])
+                    updated=_native_journey_time(row["updatedAt"],q["revision"])
                     if updated<created or updated>captured:raise ValueError("invalid mutable source timing")
                     if updated>cutoff:flags.append("MUTABLE_STATE_AFTER_CUTOFF")
                     flags.append("AS_OF_STATE_REQUIRES_OWNER_RECONSTRUCTION")
                 for field in ("observedAt","issuedAt","paidAt","settledAt","releasedAt"):
                     if field in row and row[field] is not None:
-                        at=_time(row[field])
+                        at=_native_journey_time(row[field],q["revision"])
                         if at>captured:raise ValueError("source timestamp exceeds capture")
                         if at>cutoff:flags.append(field.upper()+"_AFTER_CUTOFF")
                 if function=="observationsFor":
@@ -647,6 +672,8 @@ def _project_cost_owner_coverage(plan):
             output_shape="PROJECT_ALL_SCOPES_TOTALS_BY_KIND",unit_allocation_proven=False,
             missing_kind_is_not_authenticated_zero=True,include_pre_cutoff_obligations=True)
         status="OWNER_PROJECT_SCOPE_RECONCILIATION_REQUIRED"
+    elif rev in G3_DEPLOYED_CONTRACT_REVISIONS:
+        status="NATIVE_AS_OF_UNAVAILABLE_OWNER_ARCHIVE_REQUIRED"
     else:
         status="LEGACY_NATIVE_AS_OF_UNAVAILABLE_OWNER_ARCHIVE_REQUIRED"
     # The native row listing is bounded even when queried at project scope;
@@ -705,14 +732,14 @@ def _review_project_commitments(plan,coverage,journey,export):
             val=row[field]
             if field=="spentCents" and val is None:continue
             if type(val) is not int or not 0<=val<=2**53-1:raise ValueError("exact native commitment cents required")
-        created=_time(row["createdAt"]);updated=_time(row["updatedAt"])
+        created=_native_journey_time(row["createdAt"],q["revision"]);updated=_native_journey_time(row["updatedAt"],q["revision"])
         if updated<created or updated>captured:raise ValueError("invalid mutable commitment timing")
         flags=["AS_OF_STATE_REQUIRES_OWNER_RECONSTRUCTION"]
         if created>cutoff:flags.append("EVENT_AFTER_CUTOFF")
         if updated>cutoff:flags.append("MUTABLE_STATE_AFTER_CUTOFF")
         for field in ("settledAt","releasedAt"):
             if row[field] is not None:
-                at=_time(row[field])
+                at=_native_journey_time(row[field],q["revision"])
                 if at>captured:raise ValueError("commitment state timestamp exceeds capture")
                 if at>cutoff:flags.append(field.upper()+"_AFTER_CUTOFF")
         digest=_fingerprint(row);prior=indexed.get(rid)
@@ -1107,8 +1134,9 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         native=[commitment_cost_context(rid) for rid in ids]
         other=[rid for rid in cost_by_commitment[cid] if rid not in idset]
         spent=p["spentCents"];held=p["amountCents"]
-        historical=(_time(p["updatedAt"])>cutoff or _time(p["createdAt"])>cutoff
-            or (p["settledAt"] is not None and _time(p["settledAt"])>cutoff)
+        historical=(_native_journey_time(p["updatedAt"],plan["g3_revision"])>cutoff
+            or _native_journey_time(p["createdAt"],plan["g3_revision"])>cutoff
+            or (p["settledAt"] is not None and _native_journey_time(p["settledAt"],plan["g3_revision"])>cutoff)
             or any(cutoff_flags.intersection(c["flags"]) for c in native))
         if historical:
             status="HISTORICAL_COMMITMENT_STATE_OR_COST_CUTOFF_REVIEW_REQUIRED"
@@ -1350,8 +1378,8 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             and all(h["kind"]=="REFUND_UNKNOWN" for h in in_window[1:])
             and all(h["source_status"]=="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED" for h in history)
             and parent["source_status"]=="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED"
-            and _time(parent["projection"]["createdAt"])<=_time(history[0]["created_at"])
-            and all(_time(left["created_at"])<=_time(right["created_at"]) for left,right in zip(history,history[1:]))
+            and _native_journey_time(parent["projection"]["createdAt"],plan["g3_revision"])<=_native_journey_time(history[0]["created_at"],plan["g3_revision"])
+            and all(_native_journey_time(left["created_at"],plan["g3_revision"])<=_native_journey_time(right["created_at"],plan["g3_revision"]) for left,right in zip(history,history[1:]))
             and all(refund_record_reviews[uid]["record_present"] for uid in consumers)):
             authorization=in_window[0]
             unresolved_refund_scopes[(fid,tuple(consumers))].append(dict(
