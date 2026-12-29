@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a7b973be068c/g4-67-owned/replay.py", line 111, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/a7b973be068c/g4-67-owned/replay.py", line 108, in main
+    assert hist['fullyRehydratedHistoricalPairs']==hist['exactPairsBothReachReader']==hist['exactPairsConsolidatedWithoutLoss']==9
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

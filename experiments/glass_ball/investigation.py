@@ -2198,6 +2198,37 @@ def combine_wage_leads(pool):
     return out
 
 
+def read_attempt_key(page):
+    """Same URL is not the same inline source input. Within one question,
+    exact rendered inline identity is redundant, but changes to text, kind
+    or title must reach the existing review boundary. Non-inline URL fetch
+    dedup and the source-selection budget remain unchanged.
+    """
+    body = page.get('text')
+    if isinstance(body, str) and body:
+        return ('inline', page['url'], page.get('kind'), page.get('title'), body)
+    return ('url', page['url'])
+
+
+def distinct_read_pages(pages, attempted, limit=None):
+    """Deduplicate before consuming the fallback limit. No cross-question
+    cache, model verdict reuse, or expansion of the caller's read budget.
+    """
+    if limit is not None and limit <= 0:
+        return []
+    seen = set(attempted)
+    out = []
+    for page in pages:
+        key = read_attempt_key(page)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(page)
+        if limit is not None and len(out) >= limit:
+            break
+    return out
+
+
 def ranked_pages(pool, searches, sources):
     """Code handles cheap retrieval allocation. A relevance score is only a
     lead prioritizer: neither ranking nor a prepared text proves a claim."""
@@ -2826,10 +2857,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         attempted=set()
         before_read=set(findings)
         def examine(pages):
-            batch=[]
-            for p in pages:
-                if p['url'] not in attempted:
-                    attempted.add(p['url']);batch.append(p)
+            batch=distinct_read_pages(pages, attempted)
+            attempted.update(read_attempt_key(p) for p in batch)
             for note, kept, refused in workers(lambda page: read_page(ask, sources, parse, page, dossier['frame'], needs), batch):
                 row['pages'].append(note)
                 row['refused'] += refused
@@ -2846,7 +2875,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         # A bad recommendation, failed download, or empty extraction cannot
         # consume the question without trying available alternative sources.
         if not (set(findings)-before_read) and time_left()>240:
-            alternatives=[p for p in ranked if p['url'] not in attempted][:max(0,6-len(attempted))]
+            alternatives=distinct_read_pages(ranked, attempted, max(0,6-len(attempted)))
             receipt['fallback_count']=len(alternatives)
             examine(alternatives)
         receipt['new_findings']=len(set(findings)-before_read)
@@ -2854,7 +2883,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                            'NO_RELEVANT_EVIDENCE' if receipt['read_count']>receipt['extraction_failures'] else
                            'EXTRACTION_FAILED' if receipt['read_count'] else
                            'RETRIEVAL_FAILED' if attempted else 'NO_SOURCE_RESULTS')
-        receipt['attempted_urls']=len(attempted)
+        receipt['attempted_urls']=len({page['url'] for page in row['pages']})
+        receipt['source_attempts']=len(attempted)
         dossier['rounds'].append(row)
         if findings and time_left() > 120:
             if model and result and not (set(findings) - modeled_ids):
