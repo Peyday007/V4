@@ -1,0 +1,270 @@
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index c7fa9d8..ba86f0f 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -61,7 +61,7 @@ function canonicalExecutionRecord(field: ExecutionEvidenceField, raw: string): s
+  * Identical records repeated in different key orders are harmless. Unrelated
+  * JSON is not evidence; a malformed or partial record for this field is unresolved.
+  */
+-export function executionEvidenceValue(field: ExecutionEvidenceField, text: string): string | null {
++function assessedExecutionRecord(field: ExecutionEvidenceField, text: string): { value: string | null; ambiguous: boolean } {
+   const genericKeys = new Set(['unit', 'definition']);
+   const keys = new Set(EXECUTION_RECORD_KEYS[field].filter((key) => !genericKeys.has(key)));
+   let found: string | null = null;
+@@ -80,7 +80,7 @@ export function executionEvidenceValue(field: ExecutionEvidenceField, text: stri
+     const raw = text.slice(start, end + 1);
+     const record = depth === 0 ? canonicalExecutionRecord(field, raw) : null;
+     if (record) {
+-      if (found !== null && found !== record) return null;
++      if (found !== null && found !== record) return { value: null, ambiguous: true };
+       found = record;
+     } else if (!EXECUTION_EVIDENCE_FIELDS.some((other) => other !== field && canonicalExecutionRecord(other, raw) !== null)) {
+       // A complete record for another execution field may share common keys;
+@@ -89,13 +89,57 @@ export function executionEvidenceValue(field: ExecutionEvidenceField, text: stri
+       const names = [...raw.matchAll(/("(?:[^"\\]|\\.)*")\s*:/g)];
+       const definition = field.startsWith('execution') && field !== 'executionFixedCosts' ? OUTCOME_DEFINITION[field as keyof typeof OUTCOME_DEFINITION] : undefined;
+       if (names.some((m) => { try { return keys.has(JSON.parse(m[1]!)); } catch { return false; } }) ||
+-          (definition !== undefined && raw.includes(JSON.stringify(definition)))) return null;
++          (definition !== undefined && raw.includes(JSON.stringify(definition)))) return { value: null, ambiguous: true };
+     }
+     if (depth !== 0) break;
+     const next = text.slice(end + 1).search(/[\[{]/);
+     start = next < 0 ? -1 : end + 1 + next;
+   }
+-  return found;
++  return { value: found, ambiguous: false };
++}
++
++
++export function executionEvidenceValue(field: ExecutionEvidenceField, text: string): string | null {
++  return assessedExecutionRecord(field, text).value;
++}
++
++/** Shared operational admission: the same 365-day/current-source rule must hold
++ * before a need closes and again before its fact contributes to a forecast.
++ * A quoted or sourced factual record is a candidate, not independent validation.
++ */
++type ExecutionClaimStatus = {
++  accepted: boolean; sourced: boolean; derived: boolean; claimType: string; validationState: string; contradictionState: string;
++  sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null;
++};
++
++function currentExecutionClaim(claim: ExecutionClaimStatus, now: number): boolean {
++  return claim.accepted === true && claim.sourced === true && claim.derived === false && claim.validationState === 'SOURCED' &&
++    (claim.claimType === 'SOURCED_FACT' || claim.claimType === 'QUOTATION') && sourceValidity(claim, now, 365);
++}
++
++export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
++  return currentExecutionClaim(claim, now) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
++}
++
++/** One card field cannot choose between incompatible descriptions of its exact execution quantity.
++ * Different valid cohorts/terms may explain the difference; they require scope resolution, not
++ * a negative market conclusion or a favourable-first answer. Non-current records remain in history,
++ * but cannot override a current record. A still-current, gated but disputed record is unresolved.
++ */
++export function executionEvidenceConflict(field: string, claims: readonly (ExecutionClaimStatus & { claim: string })[], now = Date.now()): boolean {
++  if (!(EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field)) return false;
++  const unique = new Set<string>();
++  for (const claim of claims) {
++    if (!currentExecutionClaim(claim, now)) continue;
++    const result = assessedExecutionRecord(field as ExecutionEvidenceField, claim.claim);
++    if (result.ambiguous) return true;
++    if (result.value !== null) {
++      if (!executionClaimEligible(claim, now)) return true;
++      unique.add(result.value);
++    }
++    if (unique.size > 1) return true;
++  }
++  return false;
+ }
+ 
+ /** A stored record is not independent of its original, still-current claim. */
+@@ -183,10 +227,13 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+     !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
+-  const profileText = new Map(profileClaims.map((x) => [x.id, x.claim]));
++  const executionProfiles = new Map(profileClaims.filter((x) => executionClaimEligible({
++    ...knowledge.sources.get(x.id), accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
++    derived: x.derived != null && Number(x.derived) === 0 ? false : true, claimType: x.claim_type, validationState: x.validation_state, contradictionState: x.contradiction_state,
++  }, now)).map((x) => [x.id, x.claim]));
+   const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+-    f.kind === 'EVIDENCE' && validSource(f.claimId) && boundExecutionRecord(f.field, f.value, f.claimId ? profileText.get(f.claimId) : null)
++    f.kind === 'EVIDENCE' && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null)
+   ));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+@@ -307,13 +354,15 @@ export async function revisionEvidenceFingerprint(projectId: string): Promise<st
+   return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+-async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number; claim: string }[]> {
++type ClaimStateRow = { id: string; accepted: number; sourced: number; claim: string; derived: number; claim_type: string; validation_state: string; contradiction_state: string };
++
++async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+   const { getDb } = await import('../../db/database.ts');
+   const unique = [...new Set(ids)];
+-  const rows: { id: string; accepted: number; sourced: number; claim: string }[] = [];
++  const rows: ClaimStateRow[] = [];
+   for (let at = 0; at < unique.length; at += 200) {
+     const batch = unique.slice(at, at + 200);
+-    rows.push(...await getDb().all<{ id: string; accepted: number; sourced: number; claim: string }>(`SELECT id, accepted, sourced, claim FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
++    rows.push(...await getDb().all<ClaimStateRow>(`SELECT id, accepted, sourced, claim, derived, claim_type, validation_state, contradiction_state FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
+   return rows;
+ }
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 1880201..115b8e9 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -79,7 +79,7 @@ import {
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, executionEvidenceValue, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, executionClaimEligible, executionEvidenceConflict, executionEvidenceValue, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -406,6 +406,14 @@ export async function applyResearchAnswers(projectId: string, cycle: 'PLANNING'
+       judged(assessed, false);
+       continue;
+     }
++    // A completed question can contain multiple accepted findings across its rounds. Never select
++    // the first structured execution record when another gives incompatible terms or counts.
++    if (executionEvidenceConflict(assessed.field, screened.allowed)) {
++      out.unanswered.push({ needId: assessed.need.id, opportunityId: assessed.opportunity.id, field: assessed.field,
++        state: 'NO_SUPPORT', detail: 'The gated execution records disagree or are ambiguous for this field; resolve their exact scope before selecting a value.' });
++      judged(assessed, false);
++      continue;
++    }
+     const refusals = new Set<EvidenceRefusal>();
+     for (const candidate of screened.allowed) {
+       const written = await applyOne({
+@@ -531,12 +539,13 @@ export async function writeEvidenceAnswer(input: {
+  * establishing the field — a stated, legitimate reason. NO_DESTINATION is a field research can be asked about that no
+  * writer takes: accepted evidence for it is a broken handoff, not a research outcome.
+  */
+-export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
++export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
+ 
+ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> = Object.freeze({
+   NO_DESTINATION: 'the field has no column or engine field that takes an answer',
+   COMPARABLE_UNDATED: 'comparable demand is evidence only with the date its source prints, and the claim has none',
+   NO_EXECUTION_RECORD: 'the claim states no complete execution record',
++  EXECUTION_SOURCE_NOT_CURRENT: 'the execution record is not backed by a current, dated, sourced, undisputed accepted fact or quotation',
+   OUTRANKED: "an answer that outranks research (a person's, or earlier evidence) already holds the field",
+   MONEY_WITHOUT_FIGURE: 'the claim states no figure in the opening’s currency',
+   SIGNAL_UNDATED: 'a buying signal is evidence only with the date its source prints, and the claim has none',
+@@ -574,6 +583,7 @@ export async function writeEvidenceAnswerOrWhy(input: {
+     ? executionEvidenceValue(input.field as ExecutionEvidenceField, input.claim.claim)
+     : undefined;
+   if (execution === null) return 'NO_EXECUTION_RECORD';
++  if (execution !== undefined && !executionClaimEligible(input.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+   const engineOnly = !column && (comparable || execution !== undefined || (NEED_RESEARCHABLE_ENGINE_FIELDS as readonly string[]).includes(input.field));
+   if (!column && !engineOnly) return 'NO_DESTINATION';
+ 
+@@ -731,6 +741,12 @@ export async function applyPathwayAnswers(projectId: string, handoffs?: Research
+       .flat()
+       .filter((claim) => claim.sourceUrl !== null && claim.claimType !== 'NEGATIVE_EXISTENCE');
+     const ordered = [...claims.filter((claim) => claim.opportunitySignal), ...claims.filter((claim) => !claim.opportunitySignal)];
++    if (executionEvidenceConflict(ask.field, ordered)) {
++      if (handoffs) handoffs.push({ ref: `pathway:${candidateId}`, opportunityId: opportunity.id, field: ask.field,
++        claimIds: ordered.map((c) => c.id), applied: false,
++        unanswered: { state: 'NO_SUPPORT', detail: 'The gated execution records disagree or are ambiguous for this field; resolve their exact scope before selecting a value.' } });
++      continue;
++    }
+     const refusals = new Set<EvidenceRefusal>();
+     let applied = false;
+     for (const claim of ordered) {
+diff --git a/tests/revisionModel.test.ts b/tests/revisionModel.test.ts
+index 3d04741..f9a8887 100644
+--- a/tests/revisionModel.test.ts
++++ b/tests/revisionModel.test.ts
+@@ -1,6 +1,6 @@
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { fixture } from './fixtures/revisionForecast.ts';
+-import { executionEvidenceValue, loadRevisionModel } from '../server/services/planning/revisionModel.ts';
++import { executionClaimEligible, executionEvidenceConflict, executionEvidenceValue, loadRevisionModel } from '../server/services/planning/revisionModel.ts';
+ import type { CashKnowledge } from '../server/services/quant/knowledge.ts';
+ 
+ afterEach(() => vi.restoreAllMocks());
+@@ -16,7 +16,8 @@ async function prepare() {
+   const facts = Object.entries(records).map(([field, value]) => ({ id: field, projectId: 'p', opportunityId: 'o', field, kind: 'EVIDENCE', value: JSON.stringify(value), claimId: field, createdAt: '2026-11-20T00:00:00Z', updatedAt: '2026-11-20T00:00:00Z' }));
+   const sources = new Map(facts.map((x) => [x.claimId, { sourceUrl: `https://fixture.example/${x.field}`, sourcePublisher: 'fixture publisher', sourceDate: '2026-11-20' }]));
+   const knowledge = { projectId: 'p', opportunities: new Map([['o', { ...f.model.legs[0]!.model.opportunity, mechanism: 'SERVICE_FEE', industry: 'dental', priceCents: 100_000 }]]), facts, sources, lessons: [], routeMoney: new Map(), routeScores: new Map(), estimates: new Map(), watermark: 'fixture' } as unknown as CashKnowledge;
+-  const accepted: { id: string; accepted: number; sourced: number; claim?: string }[] = facts.map((x) => ({ id: x.claimId, accepted: 1, sourced: 1, claim: x.value }));
++  const currentClaim = { derived: 0, claim_type: 'SOURCED_FACT', validation_state: 'SOURCED', contradiction_state: 'UNCHALLENGED' };
++  const accepted: { id: string; accepted: number; sourced: number; claim?: string; derived?: number; claim_type?: string; validation_state?: string; contradiction_state?: string }[] = facts.map((x) => ({ id: x.claimId, accepted: 1, sourced: 1, claim: x.value, ...currentClaim }));
+   const db = await import('../server/db/database.ts');
+   vi.spyOn(db, 'getDb').mockReturnValue({ all: async () => accepted } as never);
+   const repo = await import('../server/repos/register.ts');
+@@ -33,7 +34,7 @@ async function prepare() {
+   vi.spyOn(provider, 'instantlyMeasuredRates').mockResolvedValue(null);
+   const plan = await import('../server/services/goals/plan.ts');
+   vi.spyOn(plan, 'missingPermissions').mockResolvedValue([]);
+-  return { f, facts, sources, accepted };
++  return { f, facts, sources, accepted, currentClaim };
+ }
+ 
+ describe('server-owned execution profiles and operational inference', () => {
+@@ -136,7 +137,7 @@ describe('server-owned execution profiles and operational inference', () => {
+   });
+ 
+   it('rebuilds missing joint evidence from sourced delivery, payment and refund components without assuming independence', async () => {
+-    const { f, facts, sources, accepted } = await prepare();
++    const { f, facts, sources, accepted, currentClaim } = await prepare();
+     facts.splice(facts.findIndex((x) => x.field === 'executionSuccess'), 1);
+     for (const [field, definition, timing] of [
+       ['executionDelivery', 'DELIVERED_ACCEPTED_ON_TIME', { withinDays: 10 }],
+@@ -145,7 +146,7 @@ describe('server-owned execution profiles and operational inference', () => {
+     ] as const) {
+       facts.push({ ...facts[0]!, id: field, field, claimId: field, value: JSON.stringify({ successes: 999_999, trials: 1_000_000, unit: 'ORDER', definition, ...timing }) });
+       sources.set(field, { sourceUrl: `https://fixture.example/${field}`, sourcePublisher: 'fixture publisher', sourceDate: '2026-11-20' });
+-      accepted.push({ id: field, accepted: 1, sourced: 1, claim: facts.at(-1)!.value });
++      accepted.push({ id: field, accepted: 1, sourced: 1, claim: facts.at(-1)!.value, ...currentClaim });
+     }
+     const read = await loadRevisionModel(f.r, f.contract);
+     expect(read.legs[0]!.executionSuccess?.tier).toBe('COMPONENT');
+@@ -213,3 +214,39 @@ describe('execution record is unambiguous and bound to the original current clai
+     expect(after.identity).not.toBe(before.identity);
+   });
+ });
++
++
++describe('current execution claim admission and conflicting research answers', () => {
++  const fee = '{"basisPoints":290,"fixedCents":30}';
++  const other = '{"basisPoints":0,"fixedCents":0}';
++  const claim = (text: string) => ({ claim: text, sourceUrl: 'https://fixture.example/terms', sourceDate: '2026-11-20', accepted: true, sourced: true,
++    derived: false, claimType: 'SOURCED_FACT', validationState: 'SOURCED', contradictionState: 'UNCHALLENGED' });
++  const now = Date.parse('2026-12-29T00:00:00Z');
++  it('holds cross-claim incompatible records, not repeated equivalent values', () => {
++    expect(executionEvidenceConflict('paymentFees', [claim(fee), claim(other)], now)).toBe(true);
++    expect(executionEvidenceConflict('paymentFees', [claim(other), claim(fee)], now)).toBe(true);
++    expect(executionEvidenceConflict('paymentFees', [claim(fee), claim('{"fixedCents":30,"basisPoints":290}')], now)).toBe(false);
++    expect(executionEvidenceConflict('paymentFees', [claim(fee), claim('{"basisPoints":0}')], now)).toBe(true);
++  });
++  it('does not treat superseded dated evidence as a current contradiction', () => {
++    const expired = { ...claim(other), validUntil: '2026-12-01' };
++    expect(executionClaimEligible(expired, now)).toBe(false);
++    expect(executionEvidenceConflict('paymentFees', [expired, claim(fee)], now)).toBe(false);
++    const disputed = { ...claim(other), contradictionState: 'CONTESTED' };
++    expect(executionClaimEligible(disputed, now)).toBe(false);
++    expect(executionEvidenceConflict('paymentFees', [disputed, claim(fee)], now)).toBe(true);
++  });
++  it.each([
++    { contradiction_state: 'CONTESTED' }, { contradiction_state: 'REFUTED' },
++    { validation_state: 'NO_EVIDENCE' }, { claim_type: 'FORECAST' }, { derived: 1 },
++  ])('holds stored operational evidence when its claim status changes: %o', async (change) => {
++    const { f, accepted } = await prepare();
++    const before = await loadRevisionModel(f.r, f.contract);
++    expect(before.legs[0]!.fees).not.toBeNull();
++    for (const key of ['paymentFees', 'executionSuccess']) Object.assign(accepted.find(c => c.id === key)!, change);
++    const after = await loadRevisionModel(f.r, f.contract);
++    expect(after.legs[0]!.fees).toBeNull();
++    expect(after.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
++    expect(after.identity).not.toBe(before.identity);
++  });
++});

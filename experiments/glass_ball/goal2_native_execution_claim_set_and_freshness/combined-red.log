@@ -1,0 +1,195 @@
+FAIL actual need research refuses different exact fees across rounds Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research reversed candidate order still refuses Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research refuses relevant partial competitor next to valid fee Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research refuses nested or duplicate-key competitor next to valid fee Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research refuses dissimilar capacity and scope rather than select first Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research differing outcome counts need cohort resolution not favorable first claim Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research accepts two equivalent canonical records
+PASS actual need research accepts valid record with unrelated accepted information
+PASS actual need research accepts exact distinct other execution record with requested one
+PASS actual need research does not use noncitable/missing-source or negative-existence competitor
+FAIL actual need research does not resolve from expired exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores expired conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from older than 365 days exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores older than 365 days conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from invalidated exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores invalidated conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from undated exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores undated conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from future exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores future conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from malformed expiry exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores malformed expiry conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from withdrawn exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores withdrawn conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from unsourced exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores unsourced conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from unverified exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores unverified conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from derived exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores derived conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not resolve from forecast exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research ignores forecast conflicting historical/nonadmissible record and accepts current one
+FAIL actual need research does not choose favourable record beside current disputed one Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual need research does not resolve from disputed record alone Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual need research accepts a sourced quotation explicitly confirmed
+PASS actual need research preserves nonexecution money path
+FAIL actual pathway round refuses different exact fees across rounds Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round reversed candidate order still refuses Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round refuses relevant partial competitor next to valid fee Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round refuses nested or duplicate-key competitor next to valid fee Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round refuses dissimilar capacity and scope rather than select first Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round differing outcome counts need cohort resolution not favorable first claim Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round accepts two equivalent canonical records
+PASS actual pathway round accepts valid record with unrelated accepted information
+PASS actual pathway round accepts exact distinct other execution record with requested one
+PASS actual pathway round does not use noncitable/missing-source or negative-existence competitor
+FAIL actual pathway round does not resolve from expired exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores expired conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from older than 365 days exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores older than 365 days conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from invalidated exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores invalidated conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from undated exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores undated conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from future exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores future conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from malformed expiry exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores malformed expiry conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from withdrawn exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores withdrawn conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from unsourced exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores unsourced conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from unverified exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores unverified conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from derived exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores derived conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not resolve from forecast exact record Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round ignores forecast conflicting historical/nonadmissible record and accepts current one
+FAIL actual pathway round does not choose favourable record beside current disputed one Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL actual pathway round does not resolve from disputed record alone Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual pathway round accepts a sourced quotation explicitly confirmed
+PASS actual pathway round preserves nonexecution money path
+FAIL direct harvest writer rejects expired record Expected "actual" to be strictly unequal to: true
+FAIL direct harvest writer rejects disputed record Expected "actual" to be strictly unequal to: true
+FAIL direct harvest writer rejects unsourced record Expected "actual" to be strictly unequal to: true
+PASS actual D9 statements/quotes never answers any execution question via need
+PASS actual native economics display snippets never answers any execution question via need
+PASS actual D9 statements/quotes never answers any execution question via pathway
+PASS actual native economics display snippets never answers any execution question via pathway
+REAL_NEGATIVES {"D9_sha256":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","native_sha256":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","D9_text_rows":458,"native_display_rows":2,"fields":7,"paths":2,"writes":0}
+{"pass":38,"fail":41}

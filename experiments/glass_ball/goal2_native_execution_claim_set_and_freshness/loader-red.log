@@ -1,0 +1,90 @@
+PASS actual writer rejects two incompatible fee records
+PASS actual writer rejects a nested illustrative fee record
+PASS actual writer rejects an array of example records
+PASS actual writer rejects duplicate JSON keys (last wins before)
+PASS actual writer rejects escaped duplicate JSON key
+PASS actual writer rejects partial contradictory record following valid one
+PASS actual writer rejects malformed contradictory record following valid one
+PASS actual writer rejects partial contradictory timing record
+PASS actual writer rejects partial same-outcome definition record
+PASS actual writer rejects extra context keys not in requested structure
+PASS actual writer preserves explicit deliveryCapacity
+PASS actual writer preserves explicit paymentFees
+PASS actual writer preserves explicit executionFixedCosts
+PASS actual writer preserves explicit executionSuccess
+PASS actual writer preserves explicit executionDelivery
+PASS actual writer preserves explicit executionPayment
+PASS actual writer preserves explicit executionRefund
+PASS same fee twice in opposite key ordering is valid
+PASS distinct execution field and unrelated generic JSON do not block a valid outcome
+PASS writer-to-loader fee, costs, capacity and actual quant observation preserved
+PASS loader rejects persisted valid but altered fee under same accepted claim
+PASS loader rejects old first-record fee against ambiguous claim
+PASS loader rejects structured capacity under unrelated source text
+PASS loader rejects altered success count before actual quant observation
+PASS loader rejects recommendation with current sourced claim before quant observation
+PASS loader rejects duplicate-key stored fee even if last value matches claim
+PASS loader permits canonical key reordering and retains accepted claim
+PASS claim-only contradiction changes review identity and retained fingerprint
+PASS withdrawn source still rejects previously exact record
+FAIL loader rejects still accepted contested operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects still accepted refuted operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects still accepted unverified operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects still accepted derived operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects still accepted forecast operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects still accepted missing derived status operational claim and changes both identities Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+PASS loader accepts current exact quotation with supported status
+PASS source expires without any card or claim text change and changes both identities
+D9_ACTUAL {"sha":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","claims":229,"attempted":3206,"written":0,"positive":[]}
+PASS actual unqualified D9 statements and source quotes cannot be execution records
+NATIVE_DISPLAY_ACTUAL {"sha":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","claims":["clm_9eb6be6bf757422cbbeb","clm_5ac726d72eba4bec8c19"],"attempted":14,"written":0,"scope":"display snippets only, not full claim bodies"}
+PASS actual newly audited native packet economics display snippets cannot become execution records
+{"pass":33,"fail":6}
