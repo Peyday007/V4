@@ -1,0 +1,24 @@
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -242,7 +242,7 @@
+     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
+     by_candidate={c['name']:c for c in plan['candidates']}
+     def find(q):
+-        try:return q,sources.search(q),None
++        try:return q,getattr(sources,'search_preflight',sources.search)(q),None
+         except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
+     with ThreadPoolExecutor(6) as pool:
+         for q,hits,error in pool.map(find,selected):
+@@ -258,6 +258,12 @@
+             direct=list({h['url']:h for h in direct}.values())
+             hits=direct+[h for h in hits if h.get('url') not in {p['url'] for p in direct}]
+             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
++            observation=getattr(sources,'web_search_observation',lambda request:None)(q)
++            if observation is not None:
++                rows[-1]['web_search_receipt']=observation
++            record_observation=getattr(sources,'record_search_observation',lambda request:None)(q)
++            if record_observation is not None:
++                rows[-1]['record_search_receipt']=record_observation
+             selected_pages=direct+inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)[:max(0,pages_per_query-len(direct))]
+             for h in selected_pages:
+                 url=h.get('url')
