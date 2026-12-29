@@ -1,0 +1,208 @@
+FAIL exact original through compiler placement and prompt deliveryCapacity Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt paymentFees Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt executionFixedCosts Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt executionSuccess Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt executionDelivery Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt executionPayment Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact original through compiler placement and prompt executionRefund Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL same bounded prefix distinct tail -> distinct spec Expected "actual" to be strictly unequal to:
+
+'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL refuse no explicit dimensions Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse dimensions disagree with need Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse missing end Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse duplicate scope Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse trailing scope text Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse bad JSON Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse over cap Expected values to be strictly equal:
+
+true !== false
+
+FAIL refuse unknown dimension Expected values to be strictly equal:
+
+true !== false
+
+FAIL conflicting person question Expected values to be strictly equal:
+
+true !== false
+
+FAIL foreign project Expected values to be strictly equal:
+
+true !== false
+
+PASS conflicting subject geography
+PASS immutable question never auto-split
+FAIL direct split refusal prior to rows Missing expected rejection.
+FAIL repair refuses rewrite when only narrowing remains Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'NARROW_THE_CLAIM'
+-   'MARK_UNRESOLVED'
+  ]
+
+PASS ordinary repair keeps existing narrowing
+PASS ordinary question still splits
+PASS actual historical native title ordinary compiler control
+PASS exact source fragment witness
+FAIL source witness refuses missing Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses rewrite Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses clipped Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong project Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong orchestration Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong fragment id Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong geography Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong timeframe Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong population Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL source witness refuses wrong definitions Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+FAIL missing fragment id Expected values to be strictly equal:
++ actual - expected
+
++ {
++   candidateId: 'need-candidate',
++   eventIds: [],
++   latestOrchestrationId: 'orc',
++   missionId: 'mission-need-candidate',
++   needId: 'need',
++   orchestrationId: 'orc',
++
+{ pass: 6, fail: 31 }

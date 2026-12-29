@@ -1,0 +1,388 @@
+diff --git a/server/domain/executionAskTransport.ts b/server/domain/executionAskTransport.ts
+new file mode 100644
+index 0000000..419b4f4
+--- /dev/null
++++ b/server/domain/executionAskTransport.ts
+@@ -0,0 +1,81 @@
++/** The immutable execution-question envelope is data, not permission or evidence.
++ * Keep its bytes intact across compilation, fragment assignment and retry.
++ * The explicit research scope is an original question constraint; it cannot
++ * be inferred from a buyer's name, an opening's observation date or an
++ * envelope's permitted geography. */
++import { createHash } from 'node:crypto';
++
++export const EXECUTION_ASK_SCOPE_MARKER = '\nExecution ask scope v1: ';
++export const EXECUTION_ASK_SCOPE_END = '\nEnd execution ask scope v1.';
++const DIMENSIONS_MARKER = 'Execution research dimensions v1: ';
++const DIMENSIONS_END = '\nEnd execution research dimensions v1.';
++export const EXECUTION_DIMENSIONS = ['geography', 'timeframe', 'population', 'definitions'] as const;
++type Dimensions = Record<(typeof EXECUTION_DIMENSIONS)[number], string>;
++export const EXECUTION_EVIDENCE_FIELDS = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
++const unknown = /^(?:unknown|null|unresolved|not known|unspecified|unstated|not stated|not applicable|none|n\/?a|any|all|tbd|the market this question names)$/i;
++
++export function mentionsExecutionAsk(question: string): boolean {
++  return question.includes('Execution ask scope v1') || question.includes('End execution ask scope v1');
++}
++
++function explicitDimensions(question: string): Dimensions | null {
++  if (question.split(DIMENSIONS_MARKER).length !== 2 || question.split(DIMENSIONS_END).length !== 2) return null;
++  const start = question.indexOf(DIMENSIONS_MARKER) + DIMENSIONS_MARKER.length;
++  const end = question.indexOf(DIMENSIONS_END, start);
++  if (end < start) return null;
++  try {
++    const value = JSON.parse(question.slice(start, end));
++    if (!value || typeof value !== 'object' || Array.isArray(value) ||
++        Object.keys(value).length !== EXECUTION_DIMENSIONS.length ||
++        !EXECUTION_DIMENSIONS.every(k => typeof value[k] === 'string' && value[k] === value[k].trim() &&
++          value[k].length > 0 && value[k].length <= 512 && !unknown.test(value[k]) && !/[\r\n]/.test(value[k]))) return null;
++    return Object.fromEntries(EXECUTION_DIMENSIONS.map(k => [k, value[k]])) as Dimensions;
++  } catch { return null; }
++}
++
++type ExecutionAsk = { kind: 'ORDINARY' } | { kind: 'INVALID'; reason: string } |
++  { kind: 'SCOPED'; projectId: string; opportunityId: string; field: string; dimensions: Dimensions };
++
++/** Recognize the *same* exact original v1 capture written by the cash producer.
++ * A dimension declaration must already be in the original need/request, not
++ * filled by a reframe, model, verifier or default approval envelope. */
++export function executionAskTransport(question: string): ExecutionAsk {
++  if (!mentionsExecutionAsk(question)) return { kind: 'ORDINARY' };
++  if (question.length > 16_000 || question.split(EXECUTION_ASK_SCOPE_MARKER).length !== 2 ||
++      question.split(EXECUTION_ASK_SCOPE_END).length !== 2) {
++    return { kind: 'INVALID', reason: 'The original execution question has an oversized, incomplete or ambiguous scope capture.' };
++  }
++  const start = question.indexOf(EXECUTION_ASK_SCOPE_MARKER);
++  const body = start + EXECUTION_ASK_SCOPE_MARKER.length;
++  const end = question.indexOf(EXECUTION_ASK_SCOPE_END, body);
++  if (end < body || end + EXECUTION_ASK_SCOPE_END.length !== question.length) return { kind: 'INVALID', reason: 'The execution scope capture is not intact.' };
++  let parsed: any;
++  try { parsed = JSON.parse(question.slice(body, end)); } catch {
++    return { kind: 'INVALID', reason: 'The original execution scope capture is not valid JSON.' };
++  }
++  if (!parsed || !parsed.opening || typeof parsed.opening.id !== 'string' || !parsed.opening.id.trim() ||
++      typeof parsed.opening.projectId !== 'string' || !parsed.opening.projectId.trim() ||
++      !EXECUTION_EVIDENCE_FIELDS.includes(parsed.field) || !(parsed.need === null || (parsed.need &&
++        typeof parsed.need.id === 'string' && parsed.need.id.trim() && typeof parsed.need.nextStep === 'string'))) {
++    return { kind: 'INVALID', reason: 'The execution question does not identify its exact opening, field and original request.' };
++  }
++  const dimensions = explicitDimensions(question.slice(0, start));
++  const original = parsed.need === null ? dimensions : explicitDimensions(parsed.need.nextStep);
++  if (!dimensions || !original || !EXECUTION_DIMENSIONS.every(k => dimensions[k] === original[k])) {
++    return { kind: 'INVALID', reason: 'Clarify the exact execution research geography, observation timeframe, buyer/transaction population and definitions in the original question. ' +
++      'No scope may be inferred from an opening date, payer label or permitted envelope. Record the four in the original question as Execution research dimensions v1: followed by one JSON object with geography, timeframe, population and definitions, then a newline and End execution research dimensions v1.' };
++  }
++  return { kind: 'SCOPED', projectId: parsed.opening.projectId, opportunityId: parsed.opening.id, field: parsed.field, dimensions };
++}
++
++export function executionQuestionMatchesFragment(question: string, fragment: {
++  question: string; geography: string | null; timeframe: string | null; population: string | null; definitions: string | null;
++}): boolean {
++  const original = executionAskTransport(question);
++  return original.kind === 'SCOPED' && fragment.question === question &&
++    EXECUTION_DIMENSIONS.every(k => fragment[k] === original.dimensions[k]);
++}
++
++export function executionQuestionDigest(question: string): string {
++  return createHash('sha256').update(question, 'utf8').digest('hex');
++}
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 1abe6da..38321a9 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -581,7 +581,7 @@ async function executionRescopeEvidence(existing: CashCardFact, field: Execution
+       existing.claimId !== old.id || !executionClaimEligible(old, now) ||
+       !boundExecutionRecord(field, existing.value, old.claim)) return null;
+   const [origin] = await executionAskWitnesses(existing.projectId, [{ projectId: existing.projectId,
+-    opportunityId: existing.opportunityId, field, needId: existing.needId, orchestrationId: old.orchestrationId }], 'DIFFERENT_OPENING');
++    opportunityId: existing.opportunityId, field, needId: existing.needId, orchestrationId: old.orchestrationId, fragmentId: old.fragmentId }], 'DIFFERENT_OPENING');
+   if (!origin?.historicalScope || !executionRescopeTerms(origin.historicalScope, old, 'previous').length ||
+       !executionRecordExcerptMatches(field, existing.value, old.evidenceExcerpt, origin.historicalScope.currency)) return null;
+   const fragment = old.fragmentId ? await getFragment(old.fragmentId) : null;
+@@ -678,7 +678,7 @@ async function writeExecutionEvidenceAnswer(input: {
+     const fragment = current.fragmentId ? await getFragment(current.fragmentId) : null;
+     if (!executionFragmentAttested(current, fragment, input.opportunity.projectId)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+     const [witness] = await executionAskWitnesses(input.opportunity.projectId, [{ projectId: input.opportunity.projectId,
+-      opportunityId: input.opportunity.id, field: input.field, needId: input.needId, orchestrationId: current.orchestrationId }]);
++      opportunityId: input.opportunity.id, field: input.field, needId: input.needId, orchestrationId: current.orchestrationId, fragmentId: current.fragmentId }]);
+     if (!witness) return 'EXECUTION_SOURCE_NOT_CURRENT';
+ 
+     if (existing?.kind === 'EVIDENCE' && existing.claimId === current.id) {
+diff --git a/server/services/cash/conditions.ts b/server/services/cash/conditions.ts
+index 7d5b1b4..9d91534 100644
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -142,7 +142,7 @@ export async function readNeedCondition(need: CashNeed): Promise<NeedVerificatio
+       executionRecordExcerptMatches(executionField, fact.value, claim.evidenceExcerpt, opportunity?.currency));
+     const [witness] = structurallyBound && fact && claim ? await executionAskWitnesses(need.projectId, [{
+       projectId: fact.projectId, opportunityId: fact.opportunityId, field: fact.field, needId: fact.needId,
+-      orchestrationId: claim.orchestrationId,
++      orchestrationId: claim.orchestrationId, fragmentId: claim.fragmentId,
+     }]) : [null];
+     const holds = structurallyBound && Boolean(witness);
+     return { holds, reading: holds
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index b35da49..96e3092 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,3 +1,4 @@
++import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment } from '../../domain/executionAskTransport.ts';
+ import type { CashOpportunity, CashNeed, CashEvent } from '../../domain/types.ts';
+ import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+@@ -9,7 +10,7 @@ import { ANY_NAMED_MARKET } from '../research/approvalEnvelope.ts';
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ 
+ /** The execution evidence fields the revision forecast reads as structured JSON card facts (and raises questions for). */
+-export const EXECUTION_EVIDENCE_FIELDS = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
++export { EXECUTION_EVIDENCE_FIELDS };
+ export type ExecutionEvidenceField = (typeof EXECUTION_EVIDENCE_FIELDS)[number];
+ 
+ const OUTCOME_DEFINITION: Record<'executionSuccess' | 'executionDelivery' | 'executionPayment' | 'executionRefund', string> = {
+@@ -210,8 +211,6 @@ const EXECUTION_ASK_SCOPE_FIELDS = ['id', 'projectId', 'title', 'mechanism', 'in
+   'signalObservedAt', 'offerScope', 'acceptanceCondition', 'priceCents', 'currency', 'paymentTerms',
+   'fulfillmentOwner', 'deliveryMethod', 'requiredInputs', 'deadline', 'peakFundingCents', 'humanHours',
+   'expiresAt', 'dependsOnId', 'duplicateOfId', 'requiredCapabilities', 'executionAsset', 'assetRevision'] as const;
+-const EXECUTION_ASK_SCOPE_MARKER = '\nExecution ask scope v1: ';
+-const EXECUTION_ASK_SCOPE_END = '\nEnd execution ask scope v1.';
+ type ExecutionAskNeed = Pick<CashNeed, 'id' | 'nextStep'>;
+ function executionAskScopeSuffix(opening: CashOpportunity, field: string, need: ExecutionAskNeed | null): string {
+   return EXECUTION_ASK_SCOPE_MARKER + JSON.stringify({
+@@ -333,10 +332,10 @@ function historicalNeedCandidates(need: CashNeed, events: readonly CashEvent[]):
+   return chain.length - 1 === edges.length ? chain : [];
+ }
+ 
+-type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null };
+-type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; eventIds: string[]; historicalScope?: HistoricalExecutionScope };
++type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null; fragmentId: string | null };
++type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; fragmentId: string; questionDigest: string; eventIds: string[]; historicalScope?: HistoricalExecutionScope };
+ export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[], mode: 'CURRENT' | 'DIFFERENT_OPENING' = 'CURRENT'): Promise<(ExecutionAskWitness | null)[]> {
+-  const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) &&
++  const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) && Boolean(r.fragmentId) &&
+     (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(r.field));
+   if (!valid.some(Boolean)) return refs.map(() => null);
+   const { listNeeds, getOpportunity } = await import('../../repos/cashPortfolio.ts');
+@@ -402,13 +401,16 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+   const candidateIds = [...new Set(candidates.flatMap((rows) => rows.map((one) => one.candidateId)))];
+   if (!candidateIds.length) return refs.map(() => null);
+   const openingIds = [...new Set(refs.filter((_, i) => candidates[i]!.length).map((r) => r.opportunityId))];
+-  const [missions, captured, openings] = await Promise.all([
++  const { getFragment } = await import('../../repos/research.ts');
++  const fragmentIds = [...new Set(refs.filter((_, i) => candidates[i]!.length).flatMap(r => r.fragmentId ? [r.fragmentId] : []))];
++  const [missions, captured, openings, fragments] = await Promise.all([
+     missionsForCandidates(candidateIds), getCandidates(candidateIds),
+     Promise.all(openingIds.map(async (id) => [id, await getOpportunity(id)] as const)),
++    Promise.all(fragmentIds.map(async (id) => [id, await getFragment(id)] as const)),
+   ]);
+-  const byOpening = new Map(openings);
++  const byOpening = new Map(openings), byFragment = new Map(fragments);
+   return refs.map((r, at) => {
+-    const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): ExecutionAskWitness[] => {
++    const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): Omit<ExecutionAskWitness, 'questionDigest'>[] => {
+       // Same latest-attempt rule as roundMissions, but keep the exact
+       // source attempt as well. An older accepted claim may be retained when
+       // the newest attempt completed; a different project's attempt may not.
+@@ -418,7 +420,7 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+           latest.state !== 'DONE' || !latest.orchestrationId || source.length !== 1 ||
+           source[0]!.projectId !== projectId || source[0]!.candidateId !== candidateId) return [];
+       return [{ candidateId, sourceMissionId: source[0]!.id, missionId: latest.id, orchestrationId: r.orchestrationId,
+-        latestOrchestrationId: latest.orchestrationId, needId: r.needId, eventIds }];
++        latestOrchestrationId: latest.orchestrationId, needId: r.needId, fragmentId: r.fragmentId!, eventIds }];
+     });
+     // An orchestration must lead to one actual question/round, not a
+     // favourable choice between ambiguous pathway bindings.
+@@ -430,11 +432,15 @@ export async function executionAskWitnesses(projectId: string, refs: readonly Ex
+     if (!opening || opening.id !== r.opportunityId || opening.projectId !== projectId ||
+           !original || original.id !== match.candidateId || original.projectId !== projectId ||
+           (r.needId !== null && !need)) return null;
+-    if (mode === 'CURRENT') return executionAskScopeMatches(original.statement, opening, r.field, need ?? null) ? match : null;
++    const fragment = r.fragmentId ? byFragment.get(r.fragmentId) : null;
++    if (!fragment || fragment.id !== r.fragmentId || fragment.orchestrationId !== r.orchestrationId ||
++        fragment.projectId !== projectId || !executionQuestionMatchesFragment(original.statement, fragment)) return null;
++    const bound = { ...match, questionDigest: executionQuestionDigest(original.statement) };
++    if (mode === 'CURRENT') return executionAskScopeMatches(original.statement, opening, r.field, need ?? null) ? bound : null;
+     const previous = differentExecutionAskScope(original.statement, opening, r.field, r.needId);
+     if (!previous) return null;
+     const link = candidates[at]!.find((one) => one.candidateId === match.candidateId);
+-    return { ...match, historicalScope: { ...previous, repointedAt: link?.repointedAt ?? null } };
++    return { ...bound, historicalScope: { ...previous, repointedAt: link?.repointedAt ?? null } };
+   });
+ }
+ 
+@@ -689,6 +695,7 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const executionWitnesses = await executionAskWitnesses(target.projectId, executionFacts.map((f) => ({
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
++    fragmentId: f.claimId ? profileById.get(f.claimId)?.fragment_id ?? null : null,
+   })));
+   const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+@@ -806,6 +813,7 @@ export async function revisionEvidenceFingerprint(projectId: string): Promise<st
+   const executionWitnesses = await executionAskWitnesses(projectId, executionFacts.map((f) => ({
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
++    fragmentId: f.claimId ? claimById.get(f.claimId)?.fragment_id ?? null : null,
+   })));
+   const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
+   const recordQuoteWitnesses = executionFacts.map((f) => {
+diff --git a/server/services/research/orchestrator.ts b/server/services/research/orchestrator.ts
+index 96ca55a..05683a5 100644
+--- a/server/services/research/orchestrator.ts
++++ b/server/services/research/orchestrator.ts
+@@ -25,6 +25,7 @@
+  * Nothing hangs. Every provider call is bounded and cancellable, and cancelling
+  * kills the work rather than orphaning it.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import crypto from 'node:crypto';
+ import { dependencyKeys } from '../../domain/dependencies.ts';
+ import type {
+@@ -1077,7 +1078,7 @@ async function planRepair(
+       layerId: fragment.layerId,
+       fragmentIndex: fragment.fragmentIndex,
+       fragmentKey: fragment.fragmentKey,
+-      question: plan.narrowerQuestion ?? fragment.question,
++      question: mentionsExecutionAsk(fragment.question) ? fragment.question : plan.narrowerQuestion ?? fragment.question,
+       geography: fragment.geography,
+       timeframe: fragment.timeframe,
+       population: fragment.population,
+diff --git a/server/services/research/repair.ts b/server/services/research/repair.ts
+index 4e492c7..561b7d3 100644
+--- a/server/services/research/repair.ts
++++ b/server/services/research/repair.ts
+@@ -13,6 +13,7 @@
+  * used. When the ladder runs out, the honest outcome is "unresolved", recorded
+  * as such — not a fourth identical attempt.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import type {
+   RepairPlan,
+   RepairStrategy,
+@@ -330,7 +331,8 @@ export function buildRepairPlan(input: BuildRepairPlanInput): RepairPlan {
+      * now share the rule: it is offered only alone, when the budget is down to
+      * its last attempt or no search rung is left.
+      */
+-    const fresh = ordered.filter((strategy) => strategy !== 'MARK_UNRESOLVED' && !used.has(strategy));
++    const fresh = ordered.filter((strategy) => strategy !== 'MARK_UNRESOLVED' && !used.has(strategy) &&
++      (strategy !== 'NARROW_THE_CLAIM' || !mentionsExecutionAsk(fragment.question)));
+     strategies =
+       input.remainingBudget <= 1 || fresh.length === 0
+         ? ['MARK_UNRESOLVED']
+@@ -455,7 +457,7 @@ export function buildRepairPlan(input: BuildRepairPlanInput): RepairPlan {
+     ).slice(0, 4),
+     alternativeTerminology: terminologyFromEvidence(fragment, input.claims),
+     alternativeClassifications: strategies.includes('USE_CLASSIFICATION_CODES') ? CLASSIFICATIONS : [],
+-    narrowerQuestion: strategies.includes('NARROW_THE_CLAIM') ? narrower(fragment) : null,
++    narrowerQuestion: strategies.includes('NARROW_THE_CLAIM') && !mentionsExecutionAsk(fragment.question) ? narrower(fragment) : null,
+     splitRequired: input.splitRequired,
+     remainingBudget: Math.max(0, input.remainingBudget),
+     strategies,
+diff --git a/server/services/research/splitting.ts b/server/services/research/splitting.ts
+index 0812f7e..8113d1f 100644
+--- a/server/services/research/splitting.ts
++++ b/server/services/research/splitting.ts
+@@ -12,6 +12,7 @@
+  * answer that may have to be thrown away, so foundations go first and cycles are
+  * surfaced rather than silently ordered around.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import { dependencyKeys, toDependencies } from '../../domain/dependencies.ts';
+ import type {
+   FragmentDependency, ResearchFragment } from '../../domain/types.ts';
+@@ -65,6 +66,11 @@ export function shouldSplit(
+   fragment: ResearchFragment,
+   gate: GateResult | null,
+ ): SplitSignal | null {
++  if (mentionsExecutionAsk(fragment.question)) {
++    const reason = 'Not split: the immutable execution question and all of its scope dimensions must remain together.';
++    if (gate && !gate.reasons.includes(reason)) gate.reasons.push(reason);
++    return null;
++  }
+   // Two questions in one. The plan is supposed to catch this; a fragment that
+   // slipped through asks for an answer nobody can give in one place.
+   const questionMarks = fragment.question.split('?').filter((part) => part.trim().length > 0);
+@@ -133,6 +139,9 @@ export async function splitFragment(input: {
+   startIndex: number;
+ }): Promise<ResearchFragment[]> {
+   const { fragment, signal } = input;
++  if (mentionsExecutionAsk(fragment.question)) {
++    throw new RangeError('An immutable execution question cannot be split into different questions.');
++  }
+   if (signal.questions.length > MAX_SPLIT_PARTS) {
+     throw new RangeError(
+       `A split may produce at most ${MAX_SPLIT_PARTS} fragments and this one names ` +
+diff --git a/server/services/russell/compiler.ts b/server/services/russell/compiler.ts
+index 8b3a6f9..30099a9 100644
+--- a/server/services/russell/compiler.ts
++++ b/server/services/russell/compiler.ts
+@@ -63,6 +63,7 @@
+  * still supplies neither observation. A compiler cannot judge whether a look
+  * would be worth it; it can read whether there is something to look at.
+  */
++import { executionAskTransport, executionQuestionDigest } from '../../domain/executionAskTransport.ts';
+ import { getMessage, listTurns } from '../../repos/russellConversations.ts';
+ import {
+   fillAssignmentTemplate,
+@@ -734,7 +735,15 @@ export async function compileMission(input: {
+   const statement = tidy(candidate.statement);
+   if (!statement) return refuse('this idea has no statement to compile a mission from');
+ 
+-  const question = request || statement;
++  const scoped = executionAskTransport(candidate.statement);
++  if (scoped.kind === 'INVALID') return refuse(scoped.reason);
++  if (scoped.kind === 'SCOPED' && (candidate.projectId !== project.id || scoped.projectId !== project.id ||
++      (asked && asked !== candidate.statement))) {
++    return refuse('The original scoped execution question conflicts with its project or person request; clarify rather than replace it.');
++  }
++  // A person's different question is still preferred for ordinary candidates.
++  // The captured cash question is immutable; tidy() corrupts its JSON strings.
++  const question = scoped.kind === 'SCOPED' ? candidate.statement : request || statement;
+ 
+   /*
+    * What the idea is about, from rows.
+@@ -744,8 +753,17 @@ export async function compileMission(input: {
+    * pure and directly testable.
+    */
+   const subject = await subjectContextFor(candidate);
+-  const jurisdiction = jurisdictionFor(question, envelope, subject, profile);
+-  if ('refusal' in jurisdiction) return refuse(jurisdiction.refusal);
++  const named = jurisdictionFor(question, envelope, subject, profile);
++  if ('refusal' in named) return refuse(named.refusal);
++  let jurisdiction = named;
++  if (scoped.kind === 'SCOPED') {
++    const place = scoped.dimensions.geography;
++    if ((named.from !== 'ENVELOPE' && named.value !== place) ||
++        !envelope.geography.test(place) || envelope.forbiddenScope.test(place)) {
++      return refuse('Execution research geography conflicts with the named subject/question or approved envelope; clarify the exact scope.');
++    }
++    jurisdiction = { value: place, from: named.from === 'SUBJECT' ? 'SUBJECT' : 'QUESTION' };
++  }
+ 
+   const sources = sourceClassesFor(envelope, profile);
+   if (sources.length === 0) {
+@@ -859,9 +877,9 @@ export async function compileMission(input: {
+     fragmentKey: profile.fragmentKey,
+     question,
+     geography: jurisdiction.value,
+-    timeframe: null,
+-    population: null,
+-    definitions: null,
++    timeframe: scoped.kind === 'SCOPED' ? scoped.dimensions.timeframe : null,
++    population: scoped.kind === 'SCOPED' ? scoped.dimensions.population : null,
++    definitions: scoped.kind === 'SCOPED' ? scoped.dimensions.definitions : null,
+     requiredEvidence: lanes,
+     acceptableSourceTypes: sources,
+     excludedSourceTypes: profile.excludedSources,
+@@ -898,7 +916,12 @@ export async function compileMission(input: {
+       observations: { cheapToReduce: false, expectedValue: 0, blockedBy: null },
+       spec: {
+         title,
+-        objective: clamp(objective, 1_800),
++        // The native specification key uses the bounded objective and whyNow.
++        // Preserve identity even when the different scope is beyond that cap.
++        objective: scoped.kind === 'SCOPED'
++          ? clamp(objective, 1_800 - 89) + ' [execution ask SHA256 ' +
++            executionQuestionDigest(question) + ']'
++          : clamp(objective, 1_800),
+         assignment,
+         whyNow: clamp(whyNow, 900),
+         acceptableSources: sources,
