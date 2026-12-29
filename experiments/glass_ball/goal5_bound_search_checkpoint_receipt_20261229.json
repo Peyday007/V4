@@ -1,0 +1,42 @@
+{
+  "protocol": "goal5_offline_bound_search_checkpoint_receipt_v1",
+  "parent": "e8ab4b233a3bdac61fd3ea5655796e272ccd22d3",
+  "claim": 8196333143,
+  "fixture_only": true,
+  "baseline": {
+    "successful_search_then_absent_page_reader": "plain ValueError; completed search receipt unavailable to caller",
+    "capture_api": "absent",
+    "cli_exact_import": "absent",
+    "red": "3 tests, 5 errors including distinct mechanism subtests"
+  },
+  "repaired": {
+    "mechanisms": [
+      "equipment",
+      "data",
+      "licensing"
+    ],
+    "search_then_resume_all_three": "2 index/2 web total including original failed capture; 0 additional search callbacks while attaching exact captured result; one explicit fixture source snapshot",
+    "pending_error": "ValueError subclass exact search checkpoint and fresh URLs",
+    "cli": "preview exact receipt, refuse missing/extra fresh snapshot keys; resume exact imported receipt; legacy raw snapshots still supported",
+    "stale_progress": "refused before new callback"
+  },
+  "tests": {
+    "focused": 22,
+    "reconstructed_execution_regression": 112,
+    "compile": true,
+    "diff_check": true
+  },
+  "independent_review": "22/22 focused plus direct stale preview, missing and extra source keys, exact resume 2/2 total and legacy raw snapshot controls; no remaining material defect",
+  "patch_sha256": "86b946c440911871c80c9c9b50e53e9ca22aaf99c497318ccbfbcf6ea36ef7aa",
+  "code_blobs": {
+    "execution_workbench_query_progress.py": "7c6026313915063b8164f225e9dfbe4ea5987a07",
+    "execution_workbench_cli.py": "8814c95ebbf53be7c9fca282735a25a8665816f7",
+    "test_execution_workbench_search_checkpoint.py": "ad5aef5d711d6e9dd7a4f8d36f667ee04c04508f"
+  },
+  "limitations": [
+    "Only bound G5 query-progress path, explicit callers, exact receipts and source prerequisites. Generic ordinary start flow was not modified.",
+    "Untrusted search snapshots, no independent semantic approval, no live external proof or commercial improvement. Reconstructed execution subset, not full G1."
+  ],
+  "execution_authorized": false,
+  "real_improvement": "NOT_PROVEN"
+}

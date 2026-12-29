@@ -35,7 +35,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
-from execution_workbench_query_progress import prepare_query_progress, start_query_progress
+from execution_workbench_query_progress import prepare_query_progress, start_query_progress, capture_query_progress_search
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
 
 
@@ -331,10 +331,15 @@ def dispatch(envelope):
     if op=="prepare_query_progress":
         _fields(envelope,("operation","request","waves","prior_rounds","options"))
         return prepare_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])
+    if op=="preview_query_progress_search_receipt":
+        _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint","search_result"))
+        return capture_query_progress_search(envelope["request"],envelope["waves"],envelope["prior_rounds"],
+            expected_fingerprint=envelope["expected_fingerprint"],search_result=envelope["search_result"],**envelope["options"])
     if op=="query_progress_round_snapshot":
+        imported="search_result" in envelope
         _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint",
-                          "search_snapshots","source_snapshots"))
-        searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
+                          "search_result" if imported else "search_snapshots","source_snapshots"))
+        searches,sources=envelope.get("search_snapshots",{}),envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
                 or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
@@ -346,8 +351,14 @@ def dispatch(envelope):
         class PageSnapshots(SnapshotReader):
             def read(self,item,parse):
                 used_read.add(item["url"]);return super().read(item,parse)
+        if imported:
+            checkpoint=capture_query_progress_search(envelope["request"],envelope["waves"],envelope["prior_rounds"],
+                expected_fingerprint=envelope["expected_fingerprint"],search_result=envelope["search_result"],**envelope["options"])
+            if set(sources)!=set(checkpoint["round_preview"]["fresh_source_urls"]):
+                raise ValueError("provide exact fresh source snapshots for captured search receipt")
+        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":SearchSnapshots()}
         result=start_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],
-            expected_fingerprint=envelope["expected_fingerprint"],search_reader=SearchSnapshots(),
+            expected_fingerprint=envelope["expected_fingerprint"],**transport,
             source_reader=PageSnapshots(sources),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
             source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
         if set(searches)!=used_search or set(sources)!=used_read:

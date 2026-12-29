@@ -541,16 +541,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["bound_query_anchor_lineage"]=dict(lineage,lineage_fingerprint=_fingerprint(lineage))
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 
-def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
+def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
                          max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
-                         search_reader=None,source_reader=None,search_result=None,
-                         search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                         source_capture_origin="CALLER_SUPPLIED_READER"):
-    """Run only the exact current approved-by-caller transport preview.
-
-    This is not independent evidence approval or business authorization.
-    Retained-only/no-query routes use their existing separate controls.
-    """
+                         search_reader=None,search_result=None,
+                         search_capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
     manifest,prepared,validated=_prepare_query_progress(request,waves,prior_rounds,
         max_queries=max_queries,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches)
@@ -560,18 +554,15 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
         raise ValueError("query progression has no exact pending search; use retained route")
     if (search_reader is None)==(search_result is None):
         raise ValueError("one explicit search reader or exact imported receipt required")
-    # The exact lineage commitment was built into the replayed manifest
-    # before transport. Carry it verbatim, never synthesize a new choice.
-    lineage=manifest.get("bound_query_anchor_lineage")
     refresh_ids=manifest.get("explicit_search_refresh_query_ids",[])
+    if search_result is None:
+        search_result=search(prepared["current"],prepared["query_plan"],reader=search_reader,
+                             capture_origin=search_capture_origin,refresh_query_ids=refresh_ids)
     if refresh_ids:
         # Imports and caller transports are both untrusted. Refuse reuse of any
         # already retained route ID as proof of the requested new invocation.
         old_ids={row["acquisition"]["id"] for r in prior_rounds if r["search_result"]
                  for row in r["search_result"]["queries"] if row.get("acquisition")}
-        if search_result is None:
-            search_result=search(prepared["current"],prepared["query_plan"],reader=search_reader,
-                                 capture_origin=search_capture_origin,refresh_query_ids=refresh_ids)
         rows=search_result.get("queries",[]) if isinstance(search_result,dict) else []
         new_ids=defaultdict(list)
         for r in rows:
@@ -592,8 +583,51 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
                     any(m.get("provider_key")!=meta.get("provider_key") or
                         m.get("result_fingerprint")!=meta.get("result_fingerprint") for m in related)):
                 raise ValueError("conflicting explicit refresh acquisition identity")
-    if search_result is not None:
-        _attach_result(prepared,search_result,max_urls_per_association,max_unique_urls)
+    _attach_result(prepared,search_result,max_urls_per_association,max_unique_urls)
+    return manifest,prepared,validated,search_result
+
+
+def _bound_search_checkpoint(manifest,prepared,validated,search_result):
+    result=dict(protocol="goal5_bound_query_search_checkpoint_v1",
+        progress_fingerprint=manifest["progress_fingerprint"],search_result=search_result,
+        round_preview=_preview_prepared(prepared,validated),
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(result,checkpoint_fingerprint=_fingerprint(result))
+
+
+def capture_query_progress_search(request,waves,prior_rounds,**options):
+    """Capture or replay exact scoped search, then expose page prerequisites.
+
+    No page collection or semantic review. Preserve this search receipt and
+    supply it to start_query_progress rather than running the search again.
+    """
+    return _bound_search_checkpoint(*_capture_bound_query_search(request,waves,prior_rounds,**options))
+
+
+class SearchReceiptPending(ValueError):
+    """A completed search whose original receipt can resume page collection."""
+    def __init__(self,capture):
+        super().__init__("explicit fresh source reader required; preserve captured search receipt")
+        self.capture=capture
+
+
+def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
+                         max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
+                         search_reader=None,source_reader=None,search_result=None,
+                         search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                         source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Run only the exact current approved-by-caller transport preview."""
+    manifest,prepared,validated,search_result=_capture_bound_query_search(request,waves,prior_rounds,
+        expected_fingerprint=expected_fingerprint,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,
+        anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,search_reader=search_reader,
+        search_result=search_result,search_capture_origin=search_capture_origin)
+    if source_reader is None and prepared["picked"]:
+        checkpoint=_bound_search_checkpoint(manifest,prepared,validated,search_result)
+        if checkpoint["round_preview"]["fresh_source_urls"]:
+            raise SearchReceiptPending(checkpoint)
+    # Carry exact lineage verbatim, never synthesize a new choice.
+    lineage=manifest.get("bound_query_anchor_lineage")
     round_=_finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
                          search_reader,source_reader,search_capture_origin,source_capture_origin)
     if lineage:
