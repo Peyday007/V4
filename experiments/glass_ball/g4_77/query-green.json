@@ -1,0 +1,53 @@
+{
+  "checks": 695,
+  "passed": 695,
+  "failed": [],
+  "realPacketScopes": 3,
+  "rows": [
+    {
+      "run": 52222310813,
+      "scopeLeaf": "Wholesale Trade",
+      "sourceBoundBase": [
+        "wholesale trade new compliance rule",
+        "Within Wholesale Trade: Which newly published rule, regulation, standard or platform policy forces a group of businesses"
+      ],
+      "revised": [
+        "wholesale trade new compliance rule",
+        "wholesale trade compliance services open requests"
+      ],
+      "modelPhrasesControlled": true
+    },
+    {
+      "run": 52469326292,
+      "scopeLeaf": "Public Administration",
+      "sourceBoundBase": [
+        "public administration new reporting rule",
+        "Within Public Administration: Which newly published rule, regulation, standard or platform policy forces a group of busi"
+      ],
+      "revised": [
+        "public administration new reporting rule",
+        "public administration reporting services procurement notices"
+      ],
+      "modelPhrasesControlled": true
+    },
+    {
+      "run": 52572060123,
+      "scopeLeaf": "Real estate",
+      "sourceBoundBase": [
+        "residential real estate reporting rule",
+        "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to "
+      ],
+      "revised": [
+        "residential real estate reporting rule",
+        "real estate reporting services open requests"
+      ],
+      "modelPhrasesControlled": true
+    }
+  ],
+  "corpus": {
+    "rows": 218,
+    "nonemptyRows": 49,
+    "groups": 218
+  },
+  "limits": "Controlled model phrases and reconstructed paths; no historical queries or retrieval outcomes; no claim of commercial qualification, search recall or time savings."
+}
