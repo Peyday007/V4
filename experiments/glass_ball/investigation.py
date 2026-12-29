@@ -1157,16 +1157,37 @@ def number(v):
 def admit(findings, page, text):
     """Only what the page carries. Returns (kept, refused); a refusal says why, and is retained."""
     kept, refused, body = [], [], flat(text)
+    # A grouped BLS transport page is a collection of alternative
+    # occupations, not a continuous joint economic assertion. Keep a
+    # literal quote within exactly one row, even when URLs are equal.
+    wage_rows = (text.splitlines() if page.get('kind') == 'wage' and
+                 page.get('url') == 'https://www.bls.gov/news.release/ocwage.t01.htm'
+                 and '\n' in text else None)
     for f in findings if isinstance(findings, list) else []:
         if not isinstance(f, dict):
             continue
         quote = flat(str(f.get('quote', ''))).strip(' "')
         low, high = f.get('low'), f.get('high')
-        why, passage = None, locate(quote, body)
+        if wage_rows is not None:
+            # An exact row-local match prevents both cross-row spans and
+            # ambiguous quotes shared by distinct occupations. A refused
+            # extraction can use the existing bounded quote correction.
+            matches = []
+            if quote:
+                for row in wage_rows:
+                    row = flat(row)
+                    at = row.lower().find(quote.lower())
+                    if at >= 0:
+                        matches.append(row[at:at + len(quote)])
+            passage = matches[0] if len(matches) == 1 else None
+        else:
+            passage = locate(quote, body)
+        why = None
         if not 5 <= len(quote.split()) <= 90:
             why = 'the quote is not one short passage'
         elif passage is None:
-            why = 'the page does not contain the quote'
+            why = ('a grouped wage quote must occur literally within one unique occupation row'
+                   if wage_rows is not None else 'the page does not contain the quote')
         elif (low is None) != (high is None):
             why = 'only one bound was given'
         elif low is not None and not (number(low) and number(high) and low <= high):
