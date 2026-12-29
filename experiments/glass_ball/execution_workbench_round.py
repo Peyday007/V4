@@ -328,7 +328,18 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                     if tid in pending and (tid,alt) not in anchored|fresh_only and assoc not in skip:
                         skip.append(assoc);retained_first=True
                         unresolved.append(dict(assoc,reason="QUERY_RETAINED_REVIEW_REQUIRED"))
-        query_plan=_plan_from_work(current,work,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy,recheck_associations=recheck_associations)
+        query_options=dict(max_queries=max_queries,anchors=current_anchors,skip_associations=skip,
+                           query_policy=query_policy,recheck_associations=recheck_associations)
+        query_plan=_plan_from_work(current,work,**query_options)
+        if (isinstance(search_result,dict) and
+                search_result.get("query_plan_fingerprint")!=query_plan["query_plan_fingerprint"]):
+            # A retained search checkpoint captured before the provider-key
+            # correction must not force another provider request. Only an
+            # exact reconstructed historical plan can route that original
+            # result; normal routing still verifies the complete receipt.
+            historical=_plan_from_work(current,work,**query_options,_legacy_casefold=True)
+            if search_result.get("query_plan_fingerprint")==historical["query_plan_fingerprint"]:
+                query_plan=historical
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
                 max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links)

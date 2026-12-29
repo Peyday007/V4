@@ -1,0 +1,51 @@
+{
+  "protocol": "goal5_offline_provider_phrase_identity_v1",
+  "parent": "cbced41b55fa18217721e1e1e38afd9af8a9a678",
+  "prior_checkpoint": "dd4c759bca5824099dd1756a8d7159dffa4d871d",
+  "issue_claim": 8199098899,
+  "source_blobs": {
+    "queries": "c0ee2c4c98195cdf38dcf3aa643d0a7f52b9d4df",
+    "query_progress": "af8d7dc1473d397df38b21cc888acf942cdb74e3",
+    "round": "25f589f7d126c83774304473f67ab74f91706c88"
+  },
+  "test_blob": "05e326aa4ac85a525b16dc09dd8efc42e6fd69e0",
+  "patch_sha256": "d22e1a83f3adb274dfcf3b02cad730528223d80f24ddf7da567c5980698171a5",
+  "exact_parent": {
+    "methods": 6,
+    "failures": 16,
+    "errors": 0
+  },
+  "final": {
+    "new_methods": 6,
+    "focused_pass": 57,
+    "reconstructed_unittest_pass": 319,
+    "root_existing_ascii_plan_parity": 72,
+    "independent_focused_pass": 73,
+    "independent_ascii_plan_parity": 18
+  },
+  "controlled_mechanisms": 3,
+  "policies": 3,
+  "per_case": {
+    "old_distinct_provider_queries_issued": 1,
+    "new_distinct_provider_queries_issued": 2,
+    "unsearched_distinct_literal_after_legacy_attempt": 1,
+    "legacy_replay_search_calls": 0
+  },
+  "independent_nonempty_legacy_snapshot_imports": 3,
+  "independent_nonempty_import_search_calls": 0,
+  "independent_nonempty_source_fixture_reads": 3,
+  "invariants": [
+    "same G1 whitespace/length/lower transport identity",
+    "one query budget preserves deferred distinct association",
+    "exact legacy completed and ordinary pending receipt import reconstructed, no legacy fresh capture; tamper refused",
+    "old clean-empty or failed route result only spends actually sent literal; refresh bound by exact provider phrase",
+    "original legacy associations and untrusted leads remain historically retained; independent scope review not waived"
+  ],
+  "limits": [
+    "offline controlled source/search adapters, not measured market evidence, elapsed improvement or commercial superiority",
+    "distinct provider keys deliberately cost separate query calls; no assertion about semantic equivalence",
+    "older precomputed bound manifests may require reprepare from exact originals; ordinary receipt reimport verified",
+    "anchor suggestions and semantic scope review unchanged",
+    "no real business research, action, spend or production change"
+  ]
+}

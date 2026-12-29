@@ -102,7 +102,21 @@ def plan(request, *, max_queries, anchors=None, skip_associations=None,query_pol
         skip_associations=skip_associations,query_policy=query_policy,recheck_associations=recheck_associations)
 
 
-def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED",recheck_associations=None):
+def _query_phrase(scope,task,alternative,anchor):
+    """The exact literal sent to the existing provider for one association."""
+    scope_term=_clean(anchor["scope_anchor"] if anchor else scope["business"])
+    alternative_term=_clean(anchor["alternative_anchor"] if anchor else alternative) if alternative is not None else ""
+    intent=_clean(anchor["intent"] if anchor else task["question"]
+                  if task.get("key","").startswith(("g5criterion_","g5gb1_")) else INTENTS[task["lever"]])
+    return " ".join(x for x in (scope_term,alternative_term,intent) if x)
+
+
+def _provider_phrase_key(phrase):
+    # Same literal normalization as the existing Sources provider/cache key.
+    return " ".join(phrase.split())[:80].lower()
+
+
+def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED",recheck_associations=None,_legacy_casefold=False):
     """Private invocation-local reuse; public plan always builds exact input."""
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
     if type(max_queries) is not int or not 1<=max_queries<=36:
@@ -143,16 +157,15 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             deferred.append({**assoc,"reason":"EXPLICIT_ASSOCIATION_DEFERRED"})
             continue
         a=by_key.get((tid,alternative))
-        scope_term=_clean(a["scope_anchor"] if a else scope["business"])
-        alternative_term=_clean(a["alternative_anchor"] if a else alternative) if alternative is not None else ""
-        intent=_clean(a["intent"] if a else t["question"] if t.get("key","").startswith(("g5criterion_","g5gb1_")) else INTENTS[t["lever"]])
-        phrase=" ".join(x for x in (scope_term,alternative_term,intent) if x)
+        phrase=_query_phrase(scope,t,alternative,a)
         # Existing G1 search silently slices at 80 characters. Do not pass
         # overlong queries or guess a shorter identity; leave task unresolved.
         if len(phrase)>80:
             deferred.append({**assoc,"reason":"NEEDS_SHORT_SCOPE_ANCHOR","proposed_phrase":phrase})
             continue
-        key=phrase.casefold()
+        # casefold may merge different provider literals (e.g. ß and ss).
+        # Reuse only the exact existing provider/cache normalization.
+        key=phrase.casefold() if _legacy_casefold else _provider_phrase_key(phrase)
         if key not in groups:
             if query_policy=="ORDERED" and len(groups)>=max_queries:
                 deferred.append({**assoc,"reason":"QUERY_BUDGET_DEFERRED","proposed_phrase":phrase})
@@ -204,19 +217,26 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
     return dict(result,query_plan_fingerprint=_fingerprint(result))
 
 
-def _check(request, query_plan):
-    rebuilt=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED"),recheck_associations=query_plan.get("recheck_associations"))
-    if query_plan!=rebuilt:
-        raise ValueError("changed or inconsistent scoped query plan")
-    # Return fresh local work, never the caller's serialized workbench.
-    return rebuilt
+def _check(request, query_plan, *, allow_legacy=True):
+    options=dict(max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],
+        query_policy=query_plan.get("query_policy","ORDERED"),recheck_associations=query_plan.get("recheck_associations"))
+    work=build(request)
+    rebuilt=_plan_from_work(request,work,**options)
+    if query_plan==rebuilt:return rebuilt
+    if allow_legacy:
+        # Preserve old exact immutable receipts. A legacy plan can be
+        # validated/routed, but must not initiate transport with a different
+        # normalization or merge provider-distinct queries again.
+        historical=_plan_from_work(request,work,**options,_legacy_casefold=True)
+        if query_plan==historical:return historical
+    raise ValueError("changed or inconsistent scoped query plan; rebuild before new search")
 
 
 def _acquisition_metadata(meta,item,*,bound=False):
     fields=("id","mode","provider_key")+(("result_fingerprint",) if bound else ())
     _fields(meta,fields)
     _fields(meta["provider_key"],("kind","phrase"))
-    expected={"kind":item["kind"],"phrase":" ".join(item["phrase"].split())[:80].lower()}
+    expected={"kind":item["kind"],"phrase":_provider_phrase_key(item["phrase"])}
     mode=meta["mode"];identity=meta["id"]
     if (meta["provider_key"]!=expected or mode not in ("ACQUIRED","CACHE_REPLAY","CACHE_UNOBSERVED","NO_ROUTE")
             or (mode in ("ACQUIRED","CACHE_REPLAY") and
@@ -279,7 +299,7 @@ def _read_search_leads(reader,item):
 
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER",
            refresh_query_ids=()):
-    _check(request,query_plan)
+    _check(request,query_plan,allow_legacy=False)
     if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
         raise ValueError("unknown search capture origin")
     if request["origin"]=="FIXTURE" and isinstance(reader,Sources):

@@ -11,11 +11,21 @@ from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
-from execution_workbench_queries import _check,search
+from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key
 from execution_workbench import _fields
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
                  "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
+
+def _current_query_match(query,work,tasks,key,anchor):
+    # An exact legacy casefold receipt may include a second association whose
+    # distinct provider literal was never sent. Same anchor alone is not
+    # proof of an attempted query; keep that association eligible.
+    task=tasks.get(key[0])
+    if task is None:return False
+    expected=_query_phrase(work["scope"],task,key[1],anchor)
+    return len(expected)<=80 and _provider_phrase_key(query["phrase"])==_provider_phrase_key(expected)
+
 
 def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,explicit):
     """Stop only automatic repetition of exact, already-reviewed disputed leads.
@@ -27,6 +37,7 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
     """
     if not merged or work.get("conflict_policy")!="FOCUS_NEW_CONFLICT_EVIDENCE":return []
     active=_active_review_rows(merged)
+    tasks={t["task_id"]:t for t in work["tasks"]}
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
     # Only previously executed queries carrying the same exact literal anchor
     # qualify. Original rounds have already passed exact receipt replay.
@@ -38,7 +49,7 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
         for query in qp["queries"]:
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
-                if key in bound and bound[key]==anchors.get(key):
+                if key in bound and bound[key]==anchors.get(key) and _current_query_match(query,work,tasks,key,bound[key]):
                     queried[key].add((r["round_fingerprint"],query["query_id"]))
     by_assoc=defaultdict(list)
     for row in leads:by_assoc[row["task_id"],row["alternative"]].append(row)
@@ -66,6 +77,7 @@ def _spent_excluded_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
     """
     if not merged:return []
     active=_active_review_rows(merged)
+    tasks={t["task_id"]:t for t in work["tasks"]}
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
     queried=defaultdict(list);uncertain=set()
     for r in prior_rounds:
@@ -75,7 +87,7 @@ def _spent_excluded_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
         for query,row in zip(qp["queries"],sr["queries"]):
             for assoc in query["associations"]:
                 key=(assoc["task_id"],assoc["alternative"])
-                if key in excluded or bound.get(key)!=anchors.get(key):continue
+                if key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
                 if (row.get("error",False) is not None or type(row.get("invalid_row_count")) is not int
                         or row["invalid_row_count"]!=0 or type(row.get("overflow_count")) is not int
                         or row["overflow_count"]!=0 or not row["hits"]):
@@ -115,6 +127,7 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
     Neither receipt freshness nor absence of external evidence is authenticated.
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
+    tasks={t["task_id"]:t for t in work["tasks"]}
     attempts=defaultdict(list);uncertain=set()
     for r in prior_rounds:
         qp,sr=r["query_plan"],r["search_result"]
@@ -128,7 +141,7 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
                    and type(row.get("overflow_count")) is int and row["overflow_count"]==0)
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
-                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key):continue
+                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
                 if not clean:
                     uncertain.add(key);continue
                 attempts[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
@@ -152,6 +165,7 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
     evidence or permanent deferral.
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
+    tasks={t["task_id"]:t for t in work["tasks"]}
     attempts=defaultdict(dict);uncertain=set()
     lineage_bodies={};conflicting_ids=set()
     for r in prior_rounds:
@@ -178,7 +192,7 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
                             and type(overflow) is int and overflow>=0)
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
-                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key):continue
+                if key not in pending or key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
                 ledger=allocations.get((qid,*key))
                 # _prior_leads has independently replayed the rejection list
                 # and every allocation, including already-reviewed safe links.
@@ -521,10 +535,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         if retry_failed_searches and action=="IMPORT_EXACT_SEARCH_RESULT" and qp:
             # Only the exact selected previously held association/query can
             # bypass cache. Legacy-only holds keep their prior behavior.
-            held={(h["task_id"],h["alternative"],row["query_id"]) for h in prior_failed_searches
+            held={(h["task_id"],h["alternative"],_provider_phrase_key(row["phrase"])) for h in prior_failed_searches
                   if "hold_reason" in h for row in h["attempts"]}
             refresh_ids=[q["query_id"] for q in qp["queries"] if any(
-                (a["task_id"],a["alternative"],q["query_id"]) in held for a in q["associations"])]
+                (a["task_id"],a["alternative"],_provider_phrase_key(q["phrase"])) in held for a in q["associations"])]
             if refresh_ids:result["explicit_search_refresh_query_ids"]=refresh_ids
         if action=="IMPORT_EXACT_SEARCH_RESULT" and qp and qp["anchors"]:
             by_key={(r["task_id"],r["alternative"]):r for r in lineages}
