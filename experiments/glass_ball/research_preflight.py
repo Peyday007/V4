@@ -233,6 +233,8 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
                 attempted_queries=len(rows),
                 wage_source_metrics=(sources.wage_snapshot_metrics()
                                      if callable(getattr(sources,'wage_snapshot_metrics',None)) else None),
+                web_read_metrics=(sources.web_read_metrics()
+                                  if callable(getattr(sources,'web_read_metrics',None)) else None),
                 retrieval_errors=failures+list(getattr(sources,'errors',[])),
                 authority='UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION')
 

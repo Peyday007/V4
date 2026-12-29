@@ -331,6 +331,12 @@ class Sources:
                                 'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
                                 'coalesced_wait_seconds':0.0}
         self.prepared_pages = {}
+        # Ordinary web pages must remain fresh across sequential reads. Share
+        # only an identical URL and parser while the same GET is in progress.
+        self._web_read_inflight = {}
+        self._web_read_metrics = {'retrieval_attempts':0, 'coalesced_waits':0,
+                                  'failed_fetches':0, 'retrieval_elapsed_seconds':0.0,
+                                  'coalesced_wait_seconds':0.0}
         self._web_status, self._web_hits, self._web_attempts = {}, {}, {}
         self._web_prepared_leads, self._web_pending, self._web_seconds = {}, {}, {}
 
@@ -681,10 +687,52 @@ class Sources:
                         cached_body_bytes=self._guide_bytes,
                         authority='SESSION_GUIDE_RETRIEVAL_ONLY_NOT_SEMANTIC_ADMISSION_OR_GPU_WALL_TIME')
 
+    def web_read_metrics(self):
+        with self.lock:
+            return dict(self._web_read_metrics, inflight=len(self._web_read_inflight),
+                        authority='OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME')
+
+    def _read_overlapping_web(self, item, parse):
+        # Parser identity, not equality (custom callable equality is not proof
+        # that two parsers behave identically). Owner retains parse while open.
+        key = (item['url'], id(parse))
+        with self.lock:
+            pending = self._web_read_inflight.get(key)
+            owner = pending is None
+            if owner:
+                pending = self._web_read_inflight[key] = Future()
+                self._web_read_metrics['retrieval_attempts'] += 1
+            else:
+                self._web_read_metrics['coalesced_waits'] += 1
+        started = time.monotonic()
+        if not owner:
+            try:
+                return pending.result()
+            finally:
+                with self.lock:
+                    self._web_read_metrics['coalesced_wait_seconds'] += time.monotonic()-started
+        try:
+            text = self._retrieve(item, parse)
+        except BaseException as exc:
+            with self.lock:
+                self._web_read_metrics['failed_fetches'] += 1
+                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
+                self._web_read_inflight.pop(key)
+            pending.set_exception(exc)
+            raise
+        else:
+            # Remove before publishing the result: a subsequent caller must
+            # do a fresh GET; only already-attached waiters share these bytes.
+            with self.lock:
+                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
+                self._web_read_inflight.pop(key)
+            pending.set_result(text)
+            return text
+
     def read(self, item, parse):
         """Reuse one successful guide snapshot in the same session. Each actual
-        question still gets its own extraction and source/quote admission. API,
-        web and filing sources retain existing freshness and fetch behavior.
+        question still gets its own extraction and source/quote admission. Ordinary
+        web reads share only concurrent transport; API and filing are unchanged.
         Neither inline bodies nor authenticated preflight snapshots are replaced.
         """
         if item.get('text'):
@@ -693,6 +741,8 @@ class Sources:
             with self.lock:
                 self._read_metrics['prepared_hits'] += 1
             return prepared
+        if item.get('kind') == 'web':
+            return self._read_overlapping_web(item, parse)
         if item.get('kind') != 'guide':
             return self._retrieve(item, parse)
         key = (item['url'], parse)

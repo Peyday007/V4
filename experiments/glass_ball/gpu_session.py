@@ -257,6 +257,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                 wait(running, timeout=20, return_when=FIRST_COMPLETED)
     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
     (out / 'wage-source-metrics.json').write_text(json.dumps(sources.wage_snapshot_metrics(), indent=2) + '\n')
+    (out / 'web-read-metrics.json').write_text(json.dumps(sources.web_read_metrics(), indent=2) + '\n')
     (out / 'source-snapshot-metrics.json').write_text(json.dumps(sources.read_snapshot_metrics(), indent=2))
     return rows
 

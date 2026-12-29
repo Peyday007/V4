@@ -1,0 +1,105 @@
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -22,7 +22,7 @@
+ import time
+ import urllib.robotparser
+ import xml.etree.ElementTree as ET
+-from concurrent.futures import ThreadPoolExecutor, Future
++from concurrent.futures import Future, ThreadPoolExecutor, Future
+ from pathlib import Path
+ from urllib.parse import urlencode, urlsplit
+ from urllib.request import Request, build_opener
+@@ -328,6 +328,12 @@
+                                 'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
+                                 'coalesced_wait_seconds':0.0}
+         self.prepared_pages = {}
++        # Ordinary web pages must remain fresh across sequential reads. Share
++        # only an identical URL and parser while the same GET is in progress.
++        self._web_read_inflight = {}
++        self._web_read_metrics = {'retrieval_attempts':0, 'coalesced_waits':0,
++                                  'failed_fetches':0, 'retrieval_elapsed_seconds':0.0,
++                                  'coalesced_wait_seconds':0.0}
+         self._web_status, self._web_hits, self._web_attempts = {}, {}, {}
+         self._web_prepared_leads, self._web_pending, self._web_seconds = {}, {}, {}
+ 
+@@ -654,12 +660,59 @@
+                 self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
+                 self._robots_inflight.pop(host,None)
+ 
++    def web_read_metrics(self):
++        with self.lock:
++            return dict(self._web_read_metrics, inflight=len(self._web_read_inflight),
++                        authority='OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME')
++
++    def _read_overlapping_web(self, item, parse):
++        # Parser identity, not equality (custom callable equality is not proof
++        # that two parsers behave identically). Owner retains parse while open.
++        key = (item['url'], id(parse))
++        with self.lock:
++            pending = self._web_read_inflight.get(key)
++            owner = pending is None
++            if owner:
++                pending = self._web_read_inflight[key] = Future()
++                self._web_read_metrics['retrieval_attempts'] += 1
++            else:
++                self._web_read_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result()
++            finally:
++                with self.lock:
++                    self._web_read_metrics['coalesced_wait_seconds'] += time.monotonic()-started
++        try:
++            text = self._retrieve(item, parse)
++        except BaseException as exc:
++            with self.lock:
++                self._web_read_metrics['failed_fetches'] += 1
++                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
++                self._web_read_inflight.pop(key)
++            pending.set_exception(exc)
++            raise
++        else:
++            # Remove before publishing the result: a subsequent caller must
++            # do a fresh GET; only already-attached waiters share these bytes.
++            with self.lock:
++                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
++                self._web_read_inflight.pop(key)
++            pending.set_result(text)
++            return text
++
+     def read(self, item, parse):
+         """The page's text, or a stated reason it could not be read. API answers carry their own text."""
+         if item.get('text'):
+             return item['text']
+         if prepared := self.prepared_page(item):
+             return prepared
++        if item.get('kind') == 'web':
++            return self._read_overlapping_web(item, parse)
++        return self._retrieve(item, parse)
++
++    def _retrieve(self, item, parse):
+         if not self.allowed(item['url']):
+             raise ValueError('the site asks automated readers not to read this page')
+         text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -323,6 +323,8 @@
+                 attempted_queries=len(rows),
+                 wage_source_metrics=(sources.wage_snapshot_metrics()
+                                      if callable(getattr(sources,'wage_snapshot_metrics',None)) else None),
++                web_read_metrics=(sources.web_read_metrics()
++                                  if callable(getattr(sources,'web_read_metrics',None)) else None),
+                 retrieval_errors=failures+list(getattr(sources,'errors',[])),
+                 authority='UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION')
+ 
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -287,6 +287,7 @@
+         publish_focus()
+     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
+     (out / 'wage-source-metrics.json').write_text(json.dumps(sources.wage_snapshot_metrics(), indent=2) + '\n')
++    (out / 'web-read-metrics.json').write_text(json.dumps(sources.web_read_metrics(), indent=2) + '\n')
+     return rows
+ 
+ 

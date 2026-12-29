@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/89a5d07a9bea/g4-68-owned/goal4_web_inflight_replay.py", line 135, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/workspace/scratch/89a5d07a9bea/g4-68-owned/goal4_web_inflight_replay.py", line 133, in main
+    assert out['first_two_physical_fetches']==18 and parser_control==kind_control==2 and failure_control==1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

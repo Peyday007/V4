@@ -1,0 +1,574 @@
+{
+  "authority": "HISTORICAL_URL_AND_SHA_PAIRS_CONTROLLED_SIMULTANEITY_BODY_AND_TRANSPORT",
+  "market_blob_sha1": "562ba724e4616da9c0d6b5da68494957dc4a2b3f",
+  "historical_groups": 18,
+  "historical_cross_candidate_dossier_overlap_pairs": 44,
+  "first_two_physical_fetches": 18,
+  "subsequent_fresh_reads": 18,
+  "decoder_isolation_fetches": 2,
+  "kind_isolation_fetches": 2,
+  "failed_overlap_fetches": 1,
+  "inline_unchanged": true,
+  "prepared_unchanged": true,
+  "robots_denial_preserved": true,
+  "groups": [
+    {
+      "url": "https://www.moneygeek.com/insurance/business/general-liability/cost/",
+      "historical_sha256": "c97ee8e0b08c5ccbe46b8072404741f9bf4e79997379846014d262b9e4c8af02",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T10:14:59.809785+00:00",
+          "2026-12-24T10:22:42.802612+00:00",
+          "specialized_industrial_component_sourcing",
+          2,
+          0
+        ],
+        [
+          "2026-12-24T10:04:25.578394+00:00",
+          "2026-12-24T10:16:31.229017+00:00",
+          "underutilized_specialized_equipment_sharing",
+          1,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0008694310017745011,
+        "coalesced_wait_seconds": 0.0002855610000551678,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+      "historical_sha256": "7e7a5735a78cd60c733acc87ec2e5877192005aa849034ccba64e3061f5addce",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T11:29:20.022919+00:00",
+          "2026-12-24T11:37:02.264437+00:00",
+          "dog_walking_service",
+          0,
+          2
+        ],
+        [
+          "2026-12-24T11:32:41.194216+00:00",
+          "2026-12-24T11:41:32.019073+00:00",
+          "smoke_detector_install",
+          0,
+          1
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0004872370045632124,
+        "coalesced_wait_seconds": 0.00019453900313237682,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.phoenix.gov/business/license-services.html",
+      "historical_sha256": "881c742755a8da66bfb7aa4da7da5a6f357eda0e38423d7dea46a0ef1254a56f",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T12:37:49.392249+00:00",
+          "2026-12-24T12:43:22.856426+00:00",
+          "window_seal_repair",
+          2,
+          2
+        ],
+        [
+          "2026-12-24T12:37:49.393061+00:00",
+          "2026-12-24T12:44:15.037121+00:00",
+          "security_gate_install",
+          2,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.001456208003219217,
+        "coalesced_wait_seconds": 0.0002313250006409362,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.adp.com/resources/tools/calculators/hourly-paycheck-calculator.aspx",
+      "historical_sha256": "9347ef208d7f9a76f88c4c2533e71020050ba07a8585b93d9511e74ff1b88e1f",
+      "overlap_pairs": 2,
+      "cohort": [
+        [
+          "2026-12-24T11:07:36.319111+00:00",
+          "2026-12-24T11:14:13.321676+00:00",
+          "parking_lot_sealcoat_service",
+          1,
+          1
+        ],
+        [
+          "2026-12-24T11:13:57.892051+00:00",
+          "2026-12-24T11:24:58.158803+00:00",
+          "window_seal_repair",
+          0,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0008237499932874925,
+        "coalesced_wait_seconds": 0.0002579600040917285,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.bls.gov/",
+      "historical_sha256": "5fb1e0d87d9abf94d01748992016d92c2d19359a013aa4e20483fc924fb9fab0",
+      "overlap_pairs": 8,
+      "cohort": [
+        [
+          "2026-12-24T12:37:49.389046+00:00",
+          "2026-12-24T12:43:54.693709+00:00",
+          "mold_remediation",
+          3,
+          1
+        ],
+        [
+          "2026-12-24T12:37:49.390899+00:00",
+          "2026-12-24T12:47:00.483582+00:00",
+          "leafguard_gutter_installation",
+          0,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.000902079998923,
+        "coalesced_wait_seconds": 0.0001739149956847541,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://assessorpropertydetails.cookcountyil.gov/",
+      "historical_sha256": "434e2cdf1aca6b2189d88d75629ee8cb5a7402233dd9e835532d47e6a1be9dfd",
+      "overlap_pairs": 3,
+      "cohort": [
+        [
+          "2026-12-24T22:32:58.076405+00:00",
+          "2026-12-24T22:33:13.638080+00:00",
+          "mold_remediation",
+          10,
+          0
+        ],
+        [
+          "2026-12-24T22:32:58.040213+00:00",
+          "2026-12-24T22:33:12.331717+00:00",
+          "apartment_painting",
+          11,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0011534959921846166,
+        "coalesced_wait_seconds": 0.00012279899965506047,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.thecha.org/properties",
+      "historical_sha256": "a915d05cc11b3c05fdefd01e2d43ac1f84a68c8298fae0f6b0865ccfd10ec80b",
+      "overlap_pairs": 3,
+      "cohort": [
+        [
+          "2026-12-24T22:32:58.076405+00:00",
+          "2026-12-24T22:33:13.638080+00:00",
+          "mold_remediation",
+          10,
+          0
+        ],
+        [
+          "2026-12-24T22:32:58.040213+00:00",
+          "2026-12-24T22:33:12.331717+00:00",
+          "apartment_painting",
+          11,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.00037876999704167247,
+        "coalesced_wait_seconds": 0.00012148499808972701,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.zillow.com/chicago-il/",
+      "historical_sha256": "d02dc28296379cd41daca31b7da5dca8398991950aaa67c1b60444f05341993e",
+      "overlap_pairs": 3,
+      "cohort": [
+        [
+          "2026-12-24T22:32:58.076405+00:00",
+          "2026-12-24T22:33:13.638080+00:00",
+          "mold_remediation",
+          10,
+          0
+        ],
+        [
+          "2026-12-24T22:32:58.040213+00:00",
+          "2026-12-24T22:33:12.331717+00:00",
+          "apartment_painting",
+          11,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.00037092499405844137,
+        "coalesced_wait_seconds": 0.00010675599332898855,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.zillow.com/",
+      "historical_sha256": "90e4d836cec8145143aec3a27375e063d6a543d1e120992dfd5f9935d617e915",
+      "overlap_pairs": 3,
+      "cohort": [
+        [
+          "2026-12-24T22:32:58.076405+00:00",
+          "2026-12-24T22:33:13.638080+00:00",
+          "mold_remediation",
+          10,
+          0
+        ],
+        [
+          "2026-12-24T22:32:58.040213+00:00",
+          "2026-12-24T22:33:12.331717+00:00",
+          "apartment_painting",
+          11,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.00031617899367120117,
+        "coalesced_wait_seconds": 9.892699745250866e-05,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.lincolnca.gov/business-and-development/get-a-permit/building-permits/residential-permits/",
+      "historical_sha256": "55a113c86ab6cf635919d5e1cfe73121ce9c43a89f54f3c38cc6f513a22cb14c",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T15:45:29.557943+00:00",
+          "2026-12-24T16:09:39.838339+00:00",
+          "security_camera_install",
+          4,
+          1
+        ],
+        [
+          "2026-12-24T15:55:01.438805+00:00",
+          "2026-12-24T16:10:57.699068+00:00",
+          "siding_repair",
+          2,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0003591269924072549,
+        "coalesced_wait_seconds": 9.591600246494636e-05,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.consumeraffairs.com/movers/what-is-an-hoa.html",
+      "historical_sha256": "0912acd20eba6e31f3224002a5e580df8a3f349ffc3492a4fb6ef0f9cd0378ad",
+      "overlap_pairs": 5,
+      "cohort": [
+        [
+          "2026-12-24T22:36:48.446929+00:00",
+          "2026-12-24T22:41:20.074378+00:00",
+          "lawn_dethatching",
+          3,
+          0
+        ],
+        [
+          "2026-12-24T22:36:48.455324+00:00",
+          "2026-12-24T22:37:02.925031+00:00",
+          "mold_inspection",
+          2,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0006118649980635382,
+        "coalesced_wait_seconds": 0.0002557280022301711,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://goodwin-co.com/",
+      "historical_sha256": "6c15c55b22b36406e058d148b46c97b5d94f875f80261875801129f3945b7e0a",
+      "overlap_pairs": 4,
+      "cohort": [
+        [
+          "2026-12-24T22:36:48.446929+00:00",
+          "2026-12-24T22:41:20.074378+00:00",
+          "lawn_dethatching",
+          3,
+          0
+        ],
+        [
+          "2026-12-24T22:36:48.455324+00:00",
+          "2026-12-24T22:37:02.925031+00:00",
+          "mold_inspection",
+          2,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0003278110016253777,
+        "coalesced_wait_seconds": 0.00012942800094606355,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://tx-hoa.net/txtitle1_list.php?mastertable=txcity&masterkey1=Webster",
+      "historical_sha256": "2b1a62b876611d6235a78d3f6d767305f5e79ddea9fe61bae063aa974ad02c1c",
+      "overlap_pairs": 3,
+      "cohort": [
+        [
+          "2026-12-24T22:36:48.446929+00:00",
+          "2026-12-24T22:41:20.074378+00:00",
+          "lawn_dethatching",
+          3,
+          0
+        ],
+        [
+          "2026-12-24T22:36:48.455324+00:00",
+          "2026-12-24T22:37:02.925031+00:00",
+          "mold_inspection",
+          2,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0006475059999502264,
+        "coalesced_wait_seconds": 0.0003061070019612089,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.adp.com/",
+      "historical_sha256": "59c12115934a2598e003c4c9c8e1aa6d2f10f382c2e7c3a4a2cca5887775df15",
+      "overlap_pairs": 2,
+      "cohort": [
+        [
+          "2026-12-24T15:16:47.160754+00:00",
+          "2026-12-24T15:30:22.767095+00:00",
+          "attic_insulation",
+          2,
+          2
+        ],
+        [
+          "2026-12-24T15:16:47.161281+00:00",
+          "2026-12-24T15:32:58.840287+00:00",
+          "water_heater_installation",
+          1,
+          2
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.00038369499816326424,
+        "coalesced_wait_seconds": 0.00012416599929565564,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://ims.lakelandgov.net/ims",
+      "historical_sha256": "0b1fe79c6bc049b3f31e31f33a6c4b2d13f181e801da5514a86877386cb50b68",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T14:46:18.912110+00:00",
+          "2026-12-24T14:52:01.561115+00:00",
+          "security_gate_install",
+          5,
+          0
+        ],
+        [
+          "2026-12-24T14:24:07.898799+00:00",
+          "2026-12-24T14:50:43.273726+00:00",
+          "thermostat_install",
+          1,
+          1
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0004097780038136989,
+        "coalesced_wait_seconds": 9.32809998630546e-05,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://toledo.oh.gov/business/how-to-build-in-the-city/permits",
+      "historical_sha256": "1a9b7f39f67f8f11d74fc3e285c6421bf3edfb58c7f6088df199293491ed8ae7",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T14:24:07.898799+00:00",
+          "2026-12-24T14:50:43.273726+00:00",
+          "thermostat_install",
+          1,
+          1
+        ],
+        [
+          "2026-12-24T14:24:46.396808+00:00",
+          "2026-12-24T14:52:33.670084+00:00",
+          "siding_repair",
+          0,
+          1
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0018325899945921265,
+        "coalesced_wait_seconds": 0.0013706320023629814,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.seattle.gov/construction-and-inspections/permits",
+      "historical_sha256": "e9e3ed495ac222f382652de08ebd9420e65657faac97027c088ef28d981c1034",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T14:24:07.898799+00:00",
+          "2026-12-24T14:50:43.273726+00:00",
+          "thermostat_install",
+          1,
+          1
+        ],
+        [
+          "2026-12-24T14:24:46.396808+00:00",
+          "2026-12-24T14:52:33.670084+00:00",
+          "siding_repair",
+          0,
+          1
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.00048084999434649944,
+        "coalesced_wait_seconds": 0.0002452420012559742,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    },
+    {
+      "url": "https://www.labor.maryland.gov/license/hvacr/",
+      "historical_sha256": "326015f97ffec7a71ea3588174f45621d3b43596a817df543943812ca273429f",
+      "overlap_pairs": 1,
+      "cohort": [
+        [
+          "2026-12-24T20:53:08.629755+00:00",
+          "2026-12-24T20:58:38.442428+00:00",
+          "boiler_service",
+          0,
+          0
+        ],
+        [
+          "2026-12-24T20:57:20.591288+00:00",
+          "2026-12-24T21:00:52.039171+00:00",
+          "ac_coil_cleaning",
+          0,
+          0
+        ]
+      ],
+      "physical_fetches": 1,
+      "metrics": {
+        "retrieval_attempts": 2,
+        "coalesced_waits": 1,
+        "failed_fetches": 0,
+        "retrieval_elapsed_seconds": 0.0005758049956057221,
+        "coalesced_wait_seconds": 0.00027811500331154093,
+        "inflight": 0,
+        "authority": "OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME"
+      }
+    }
+  ]
+}
