@@ -603,11 +603,11 @@ class ResearchRoundSession:
     Only internal validated history and freshly replayed exact search receipts
     are used. External serialized receipts continue to require full validation.
     """
-    def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
+    def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
         self.__validated=_validate_history(waves)
         self.__p=_prepare(_isolate(request),self.__validated,_isolate(directives),max_queries=max_queries,
             max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=_isolate(anchors),
-            defer_associations=_isolate(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+            defer_associations=_isolate(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=_isolate(recheck_associations))
         self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None
         self.__attempted=False;self.__failed=False;self.__result=None;self.__completed=False
         self.__lock=Lock()

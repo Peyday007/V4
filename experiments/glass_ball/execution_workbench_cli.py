@@ -286,8 +286,8 @@ def dispatch(envelope):
         _fields(envelope,("operation","request","query_plan"))
         return suggest_anchors(envelope["request"],envelope["query_plan"])
     if op == "plan_queries":
-        _fields(envelope, ("operation", "request", "max_queries", "anchors")+(("query_policy",) if "query_policy" in envelope else ()))
-        return plan_queries(envelope["request"],max_queries=envelope["max_queries"],anchors=envelope["anchors"],query_policy=envelope.get("query_policy","ORDERED"))
+        _fields(envelope, ("operation", "request", "max_queries", "anchors")+tuple(k for k in ("query_policy","recheck_associations") if k in envelope))
+        return plan_queries(envelope["request"],max_queries=envelope["max_queries"],anchors=envelope["anchors"],query_policy=envelope.get("query_policy","ORDERED"),recheck_associations=envelope.get("recheck_associations"))
     if op == "search_snapshot":
         _fields(envelope, ("operation", "request", "query_plan", "snapshots"))
         snapshots=envelope["snapshots"]

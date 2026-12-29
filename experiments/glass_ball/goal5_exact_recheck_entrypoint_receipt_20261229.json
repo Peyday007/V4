@@ -1,0 +1,38 @@
+{
+  "protocol": "goal5_exact_recheck_entrypoint_parity_v1",
+  "parent": "085e4e57f6a9cc0dfe8166c032c7811ee161e676",
+  "prior_checkpoint": "0d0fd98814243632009dd75d430397eae86773f8",
+  "issue_claim": 8201077881,
+  "parent_files": {
+    "execution_workbench_round.py": "25f589f7d126c83774304473f67ab74f91706c88",
+    "execution_workbench_cli.py": "8814c95ebbf53be7c9fca282735a25a8665816f7"
+  },
+  "files": {
+    "execution_workbench_round.py": "ef1c86240f17028891e2bea1f2f06c906bcaf160",
+    "execution_workbench_cli.py": "e0062da72a393e29fe75bd2a4f87fc45361a2e2b",
+    "test_execution_workbench_recheck_entrypoints.py": "7d961156b19096902ad0f55e4ff3670e51a6cc24"
+  },
+  "patch_sha256": "69cfa048c6ca9d6a8ef64abc06bdc6c0912c30ec8f388009dab6a21dd34bb451",
+  "parent_red": {
+    "methods": 3,
+    "errors": 3
+  },
+  "final": {
+    "new_methods": 3,
+    "focused_pass": 29,
+    "reconstructed_unittest_pass": 374,
+    "independent_focused_pass": 29
+  },
+  "controlled": {
+    "entrypoints_explicit_recheck_available_parent": 0,
+    "entrypoints_final": 2,
+    "selected_ready_associations_added": 1,
+    "already_reviewed_source_repeated": 0,
+    "new_source_read_once": 1,
+    "second_session_collection_refused": true,
+    "caller_mutation_did_not_change_selection": true,
+    "legacy_default_preview_unchanged": true,
+    "invalid_recheck_refused": true
+  },
+  "limit": "Synthetic caller-supplied fixtures and existing exact planner; explicit recheck is query selection not independent approval, source freshness, paid demand or new transport authorization."
+}
