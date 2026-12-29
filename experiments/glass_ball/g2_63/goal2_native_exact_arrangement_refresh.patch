@@ -1,0 +1,47 @@
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index 196e4ba..e83bb36 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -7292,10 +7292,12 @@ export function arrangementsFresh(held: { at: number; composedAt: number }, now:
+   return age >= 0 && age < ARRANGEMENTS_FRESH_MS && Math.abs(now.getTime() - held.at) < ARRANGEMENTS_FRESH_MS;
+ }
+ 
+-/** The goal's constructed arrangements, composed at most once per ten minutes. */
+-export async function goalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null = null): Promise<ConstructedArrangement[]> {
++/** The goal's constructed arrangements. Exploratory reads may reuse the ten-minute view.
++ * Exact revision forecasts must read the constructor's current inputs; its own input-keyed
++ * memo/library still reuse genuinely identical composition rather than rebuilding it. */
++export async function goalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null = null, requireCurrentEvidence = false): Promise<ConstructedArrangement[]> {
+   if (target.daysLeft === null || target.daysLeft <= 0 || target.remainingCents <= 0) return [];
+-  return ownerFit(goal, target, await composedGoalArrangements(goal, target, now, bestReachCents));
++  return ownerFit(goal, target, await composedGoalArrangements(goal, target, now, bestReachCents, requireCurrentEvidence));
+ }
+ 
+ /**
+@@ -7323,9 +7325,11 @@ async function ownerFit(goal: Workstream, target: TargetReading, arrangements: C
+   return arrangements.filter((one) => one.precedent !== null && own.has(one.precedent.opportunityId));
+ }
+ 
+-async function composedGoalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null): Promise<ConstructedArrangement[]> {
++async function composedGoalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null, requireCurrentEvidence: boolean): Promise<ConstructedArrangement[]> {
+   const held = lastArrangements.get(goal.id);
+-  if (held && arrangementsFresh(held, now)) return held.arrangements;
++  // Age alone cannot certify an unchanged value, buyer, terms or source. In particular
++  // the exact check's new evidence fingerprint must never be attached to an old estimate.
++  if (!requireCurrentEvidence && held && arrangementsFresh(held, now)) return held.arrangements;
+   /*
+    * Only arrangements over a buyer population reach a goal (production,
+    * 2026-11-19: arr_53ae6fed770b over "GitHub" led almost every plan). One
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index fd359cf..dea2f45 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -78,7 +78,7 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   if (!goal || !target) { const g = grounded('SOFTWARE_LIMITATION', 'the goal or target could not be read'); return { legs: [], contactsPerDay: null, identity: 'unavailable', gaps: [g.detail], grounds: [g] }; }
+   const ids = revision.strategy.opportunityIds;
+   forgetKnowledge(target.projectId);
+-  const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date()) : [];
++  const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date(), null, true) : [];
+   const model = await composeGoalModel({ goal, target, arrangements, onlyOpportunityIds: ids, evaluatePortfolio: false });
+   const knowledge = await loadCashKnowledge(target.projectId);
+   const profileClaims = await claimStates([...knowledge.sources.keys()]);

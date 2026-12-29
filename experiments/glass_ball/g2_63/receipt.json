@@ -1,0 +1,32 @@
+{
+  "id": "G2-63",
+  "parent": "4ce7dee7d76c9fa11a09cd8621efd0c3f096b6f7",
+  "source": "179fce0a131dba35d2c460728f58812a72c24dc7",
+  "case": "controlled exact source reading with changed graph values while cache remains time-fresh; no actual private arrangement misapproval established",
+  "priorRealControls": "G2-62 and G2-59 historical ledger negative controls preserved, not rerun",
+  "red": {
+    "pass": 5,
+    "fail": 3
+  },
+  "green": {
+    "pass": 8,
+    "fail": 0
+  },
+  "native": {
+    "syntaxAndTranspile": "pass",
+    "forwardReversePatchCheck": "pass",
+    "fullNativeTypeDbIndependentReview": "not run"
+  },
+  "files": {
+    "plan": [
+      "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+      "e83bb369eb13315f9cff99cdeb164437f0c6265d"
+    ],
+    "revisionModel": [
+      "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+      "dea2f454f3b4890b5a7dffabb141d2db972f1f7d"
+    ]
+  },
+  "limitations": "Narrow handoff against canonical exact source; cumulative supervisor integration and test needed. Inner memo/library untouched; no latency saving claim.",
+  "additionalSpend": 0
+}

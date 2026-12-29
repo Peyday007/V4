@@ -1,0 +1,9 @@
+PASS ordinary exploratory reads reuse existing recent composition
+PASS exact revision checks changed graph value despite recent exploratory cache
+PASS second exact revision checks new data while prior exact cache is still time-fresh
+PASS ordinary read can reuse the latest exact composition
+PASS card-only exact revision does not invoke constructor
+PASS no available time or already met objective never composes
+PASS current owner fit is enforced for exact checks
+PASS cache is keyed to goal; separate goal does not reuse prior proposal
+{"pass":8,"fail":0}
