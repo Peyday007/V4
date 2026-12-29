@@ -177,6 +177,45 @@ def validate_reused_pages(request, collection):
     return rows
 
 
+def _validate_collection_accounting(packet, collection, reused):
+    """Replay deterministic work accounting, not the actual transport/authenticity."""
+    urls={u for j in packet["work_items"] for u in j["urls"]}
+    read_urls={p["url"] for p in collection["pages"]}
+    requested=sum(len(j["urls"]) for j in packet["work_items"])
+    expected=dict(requested_reads=requested,unique_reads=len(urls),
+                  retrieved_pages=len(read_urls),avoided_duplicate_reads=requested-len(urls))
+    metrics=collection.get("metrics")
+    if not isinstance(metrics,dict):
+        raise ValueError("exact collection work accounting required")
+    # Cache planning reports extended metrics even when no retained body was
+    # eligible. Direct collections retain the original four-field shape.
+    extended=set(metrics)==set(expected)|{"retained_page_reuses","reader_calls"}
+    if extended:
+        expected.update(retained_page_reuses=len(reused),reader_calls=len(urls)-len(reused))
+    if (reused and not extended or set(metrics)!=set(expected)
+            or any(type(metrics[k]) is not int or metrics[k]!=v for k,v in expected.items())):
+        raise ValueError("inconsistent exact collection work accounting")
+    errors=collection.get("retrieval_errors")
+    if not isinstance(errors,list):
+        raise ValueError("exact missing URL error accounting required")
+    seen=set()
+    for row in errors:
+        _fields(row,("url","error"))
+        url=row["url"]
+        if (not isinstance(url,str) or url in seen or url not in urls-read_urls
+                or not isinstance(row["error"],str)):
+            raise ValueError("inconsistent exact missing URL error")
+        seen.add(url)
+    if seen!=urls-read_urls:
+        raise ValueError("each missing URL requires its exact retrieval error")
+    if (collection.get("capture_origin") not in ("CALLER_SUPPLIED_READER","IMPORTED_EXPLICIT_SNAPSHOT",
+                                                 "REUSED_RETAINED_SOURCE")
+            or len(reused)==0 and "fresh_capture_origin" in collection
+            or any(collection.get(k) is not False for k in
+                   ("source_freshness_authenticated","source_context_authenticated","best_proven"))):
+        raise ValueError("invalid untrusted capture origin or authority flags")
+
+
 def review(request, directives, collection, notes, *, expected_fingerprint):
     """Bind caller-supplied semantic reviews to exact task, alternative and quote.
 
@@ -193,10 +232,11 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             or any(collection.get(k) != v for k, v in packet.items() if k != "protocol")):
         raise ValueError("changed or out-of-scope collection")
     _time(collection["captured_at"])
-    validate_reused_pages(request, collection)
+    reused=validate_reused_pages(request, collection)
     items, missing = _route(packet, collection["pages"])
     if items != collection.get("review_items") or missing != collection.get("missing_reads"):
         raise ValueError("invalid review routing")
+    _validate_collection_accounting(packet, collection, reused)
     by_id = {i["review_id"]: i for i in items}
     pages = {p["url"]: p for p in collection["pages"]}
     if not isinstance(notes, list) or len(notes) > len(items):

@@ -1,0 +1,32 @@
+{
+  "claim": 8196914693,
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 21,
+    "independent_related_tests_passed": 25,
+    "new_methods": 5,
+    "reconstructed_tests_passed": 130
+  },
+  "fixture_only": true,
+  "limits": [
+    "Structural accounting from supplied packet and body records, not proof of actual callbacks or source freshness",
+    "No live research, independent commercial improvement or full repository suite"
+  ],
+  "parent": "89cac27f596dc5650bc52767e22a7b7c60d203c2",
+  "parent_red": {
+    "methods": 4,
+    "subtest_failures": 16
+  },
+  "patch_sha256": "1cf60ab49d04250887d4384f91aa7952ddf820c63f52a05991cc7e9a546793df",
+  "protocol": "goal5_collection_accounting_consistency_v1",
+  "verified": {
+    "all_reused_reader_calls": 0,
+    "authority_flags_fail_closed": true,
+    "exact_missing_url_errors": true,
+    "exact_requested_unique_retrieved_deduplicated_counts": true,
+    "historical_empty_error_string_compatible": true,
+    "legacy_direct_four_counter_compatible": true,
+    "mixed_reuse_reader_calls": 1,
+    "zero_reuse_calls": 1
+  }
+}
