@@ -1,0 +1,39 @@
+PASS same-goal changed quantity supersedes original scoped need atomically
+PASS same quantity but changed current originating claim supersedes original scope
+PASS same unchanged requirement across ordinary revisions and prose is idempotent
+PASS bound unscoped clarification gets newly scoped same quantity
+PASS terminal allocated bound clarification receives new occurrence, preserves candidate
+PASS terminal allocated old scoped quantity receives new occurrence
+PASS terminal rejected candidate with no mission is replaceable
+PASS hold another goal
+PASS hold unrecorded prior revision
+PASS hold unbound legacy
+PASS hold legacy allocated unbound
+PASS hold person-owned
+PASS hold active mission
+PASS hold active earlier mission
+PASS hold candidate runnable
+PASS hold parked candidate
+PASS hold missing candidate
+PASS hold foreign candidate
+PASS hold foreign mission
+PASS hold ambiguity
+PASS hold blocked action
+PASS hold owner blocker
+PASS hold allocated race
+PASS hold contradictory/revoked source
+PASS hold wrong project
+PASS hold archived goal
+PASS hold cancelled goal
+PASS hold paused goal
+PASS hold bad revision digest
+PASS old async revision cannot replace current need
+PASS contract revision stale
+PASS new source absent cannot replace old scoped request
+PASS exact quantity forged in metadata cannot raise
+PASS new current occurrence persists exact goal/revision/quantity provenance
+PASS newer same quantity remains launchable, changed quantity fails before launch
+PASS unbound legacy generated receipt cannot launch as current goal
+PASS new revision changes during atomic replacement => rollback
+PASS failed lineage receipt rolls back withdrawal and replacement
+{"pass":38,"fail":0}

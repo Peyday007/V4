@@ -1,0 +1,86 @@
+PASS deliveryCapacity dependent original forecast -> candidate -> compiler -> fragment
+PASS deliveryCapacity dependent missing source blocks before candidate
+PASS deliveryCapacity acquire original forecast -> candidate -> compiler -> fragment
+PASS deliveryCapacity acquire missing source blocks before candidate
+PASS deliveryCapacity pathway source scope reaches exact captured question
+PASS deliveryCapacity pathway unscoped not runnable on dry or actual pass
+PASS paymentFees dependent original forecast -> candidate -> compiler -> fragment
+PASS paymentFees dependent missing source blocks before candidate
+PASS paymentFees acquire original forecast -> candidate -> compiler -> fragment
+PASS paymentFees acquire missing source blocks before candidate
+PASS paymentFees pathway source scope reaches exact captured question
+PASS paymentFees pathway unscoped not runnable on dry or actual pass
+PASS executionFixedCosts dependent original forecast -> candidate -> compiler -> fragment
+PASS executionFixedCosts dependent missing source blocks before candidate
+PASS executionFixedCosts acquire original forecast -> candidate -> compiler -> fragment
+PASS executionFixedCosts acquire missing source blocks before candidate
+PASS executionFixedCosts pathway source scope reaches exact captured question
+PASS executionFixedCosts pathway unscoped not runnable on dry or actual pass
+PASS executionSuccess dependent original forecast -> candidate -> compiler -> fragment
+PASS executionSuccess dependent missing source blocks before candidate
+PASS executionSuccess acquire original forecast -> candidate -> compiler -> fragment
+PASS executionSuccess acquire missing source blocks before candidate
+PASS executionSuccess pathway source scope reaches exact captured question
+PASS executionSuccess pathway unscoped not runnable on dry or actual pass
+PASS executionDelivery dependent original forecast -> candidate -> compiler -> fragment
+PASS executionDelivery dependent missing source blocks before candidate
+PASS executionDelivery acquire original forecast -> candidate -> compiler -> fragment
+PASS executionDelivery acquire missing source blocks before candidate
+PASS executionDelivery pathway source scope reaches exact captured question
+PASS executionDelivery pathway unscoped not runnable on dry or actual pass
+PASS executionPayment dependent original forecast -> candidate -> compiler -> fragment
+PASS executionPayment dependent missing source blocks before candidate
+PASS executionPayment acquire original forecast -> candidate -> compiler -> fragment
+PASS executionPayment acquire missing source blocks before candidate
+PASS executionPayment pathway source scope reaches exact captured question
+PASS executionPayment pathway unscoped not runnable on dry or actual pass
+PASS executionRefund dependent original forecast -> candidate -> compiler -> fragment
+PASS executionRefund dependent missing source blocks before candidate
+PASS executionRefund acquire original forecast -> candidate -> compiler -> fragment
+PASS executionRefund acquire missing source blocks before candidate
+PASS executionRefund pathway source scope reaches exact captured question
+PASS executionRefund pathway unscoped not runnable on dry or actual pass
+PASS hold wrong source claim id
+PASS hold wrong fragment
+PASS hold foreign fragment
+PASS hold wrong source URL
+PASS hold wrong signal
+PASS hold missing source timeframe
+PASS hold date-only is not scope
+PASS hold wrong population
+PASS hold unretrieved
+PASS hold disputed
+PASS hold stale source
+PASS hold invalidated source
+PASS hold other project
+PASS hold missing opening cohort
+PASS hold bad schedule
+PASS hold duplicate leg
+PASS generated original source revision invalidates actual candidate-fragment witness
+PASS source revised after original need capture => no candidate
+PASS source scope injection marker cannot create original scope
+FAIL exact persisted revision and quantity accompany actual forecast request Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- {
+-   contractDigest: 'contract-controlled',
+-   goalId: 'g',
+-   quantity: 'Exact proposed execution requirement (not an observed figure): {"unit":"ORDER","priceCents":300
+FAIL refused shared-key research remains an explicit plan gap The expression evaluated to a falsy value:
+
+  assert(result.gaps.some(x=>x.includes('CONTROLLED goal conflict')))
+
+FAIL stale goal scope holds actual dependent launcher Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL stale goal scope holds actual acquire launcher Expected values to be strictly equal:
+
+1 !== 0
+
+PASS ordinary nonexecution need unaffected
+PASS exact proposed quantity changes with schedule, fixed vs payment separate
+PASS actual older native report has no source-bound execution scope
+PASS actual fresh queued receipt has no source-bound execution scope
+{"pass":65,"fail":4}

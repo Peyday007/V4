@@ -1,0 +1,151 @@
+FAIL same-goal changed quantity supersedes original scoped need atomically Expected values to be strictly equal:
+
+1 !== 2
+
+FAIL same quantity but changed current originating claim supersedes original scope Expected values to be strictly equal:
+
+1 !== 2
+
+PASS same unchanged requirement across ordinary revisions and prose is idempotent
+FAIL bound unscoped clarification gets newly scoped same quantity Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'need2'
+
+FAIL terminal allocated bound clarification receives new occurrence, preserves candidate Expected values to be strictly equal:
+
+1 !== 2
+
+FAIL terminal allocated old scoped quantity receives new occurrence Expected values to be strictly equal:
+
+1 !== 2
+
+FAIL terminal rejected candidate with no mission is replaceable Expected values to be strictly equal:
+
+1 !== 2
+
+FAIL hold another goal Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold unrecorded prior revision Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold unbound legacy Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold legacy allocated unbound Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold person-owned Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold active mission Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold active earlier mission Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold candidate runnable Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold parked candidate Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold missing candidate Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold foreign candidate Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold foreign mission Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold ambiguity Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold blocked action Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold owner blocker Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold allocated race Expected values to be strictly equal:
+
+true !== false
+
+PASS hold contradictory/revoked source
+FAIL hold wrong project Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold archived goal Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold cancelled goal Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold paused goal Expected values to be strictly equal:
+
+true !== false
+
+FAIL hold bad revision digest Expected values to be strictly equal:
+
+true !== false
+
+FAIL old async revision cannot replace current need Expected values to be strictly equal:
+
+true !== false
+
+FAIL contract revision stale Expected values to be strictly equal:
+
+true !== false
+
+FAIL new source absent cannot replace old scoped request Expected values to be strictly equal:
+
+true !== false
+
+FAIL exact quantity forged in metadata cannot raise Expected values to be strictly equal:
+
+true !== false
+
+FAIL new current occurrence persists exact goal/revision/quantity provenance Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- {
+-   contractDigest: 'c',
+-   goalId: 'g',
+-   quantity: 'Exact proposed execution requirement (not an observed figure): {"unit":"ORDER","priceCents":5000,"currency":"USD"}.',
+-   revisionDigest: 'digest-r2',
+-   revisionId: 'r2'
+- }
+
+FAIL newer same quantity remains launchable, changed quantity fails before launch Expected values to be strictly equal:
+
+true !== false
+
+FAIL unbound legacy generated receipt cannot launch as current goal Expected values to be strictly equal:
+
+true !== false
+
+FAIL new revision changes during atomic replacement => rollback Missing expected rejection.
+FAIL failed lineage receipt rolls back withdrawal and replacement Missing expected rejection.
+{"pass":2,"fail":36}
