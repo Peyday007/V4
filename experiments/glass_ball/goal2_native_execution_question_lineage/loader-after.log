@@ -1,0 +1,63 @@
+PASS loader preserves all explicitly attested execution inputs
+PASS loader rejects persisted valid but altered fee under same accepted claim
+PASS loader rejects old first-record fee against ambiguous claim
+PASS loader rejects structured capacity under unrelated source text
+PASS loader rejects altered success count before actual quant observation
+PASS loader rejects recommendation with current sourced claim before quant observation
+PASS loader rejects duplicate-key stored fee even if last value matches claim
+PASS loader permits canonical key reordering and retains accepted claim
+PASS claim-only contradiction changes review identity and retained fingerprint
+PASS withdrawn source still rejects previously exact record
+PASS loader rejects still accepted contested operational claim and changes both identities
+PASS loader rejects still accepted refuted operational claim and changes both identities
+PASS loader rejects still accepted unverified operational claim and changes both identities
+PASS loader rejects still accepted derived operational claim and changes both identities
+PASS loader rejects still accepted forecast operational claim and changes both identities
+PASS loader rejects still accepted missing derived status operational claim and changes both identities
+PASS loader accepts current exact quotation with supported status
+PASS source expires without any card or claim text change and changes both identities
+PASS loader holds unretrieved and changes both identities
+PASS loader holds missing passage and changes both identities
+PASS loader holds blank passage and changes both identities
+PASS loader holds missing fragment and changes both identities
+PASS loader holds missing geography and changes both identities
+PASS loader holds missing timeframe and changes both identities
+PASS loader holds missing population and changes both identities
+PASS loader holds missing definition and changes both identities
+PASS loader holds missing scope verdict and changes both identities
+PASS loader holds malformed scope verdict and changes both identities
+PASS loader holds fragment absent and changes both identities
+PASS loader holds fragment wrong id and changes both identities
+PASS loader holds fragment wrong project and changes both identities
+PASS loader holds fragment wrong orchestration and changes both identities
+PASS loader holds fragment missing timeframe and changes both identities
+PASS loader holds fragment changed geography and changes both identities
+PASS loader holds fragment changed unit and changes both identities
+PASS loader holds fragment wildcard and changes both identities
+PASS loader holds fragment basis substring only and changes both identities
+PASS loader holds fragment basis mismatched and changes both identities
+PASS loader holds scope mismatch and changes both identities
+PASS loader holds scope NA and changes both identities
+PASS loader holds missing basis and changes both identities
+PASS loader lineage refuses absent original need and invalidates both identities
+PASS loader lineage refuses need different opening and invalidates both identities
+PASS loader lineage refuses need different field and invalidates both identities
+PASS loader lineage refuses need wrong project and invalidates both identities
+PASS loader lineage refuses need withdrawn and invalidates both identities
+PASS loader lineage refuses need unallocated and invalidates both identities
+PASS loader lineage refuses missing candidate round and invalidates both identities
+PASS loader lineage refuses round names different candidate and invalidates both identities
+PASS loader lineage refuses round wrong orchestration and invalidates both identities
+PASS loader lineage refuses matching older mission another project and invalidates both identities
+PASS loader lineage refuses matching older mission another candidate and invalidates both identities
+PASS loader lineage refuses two attempts claim same orchestration and invalidates both identities
+PASS loader lineage refuses latest mission running and invalidates both identities
+PASS loader lineage refuses latest mission failed and invalidates both identities
+PASS loader lineage refuses latest mission other project and invalidates both identities
+PASS loader lineage refuses latest mission other candidate and invalidates both identities
+PASS loader lineage refuses latest mission lacks orchestration and invalidates both identities
+PASS loader lineage refuses candidate also used for another opening and invalidates both identities
+PASS loader lineage refuses candidate also used for a pathway of another field and invalidates both identities
+PASS loader detects copied already admitted record on another card
+PASS loader exact pathway receipt can bind null need
+{"pass":62,"fail":0}

@@ -1,0 +1,172 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -196,6 +196,80 @@
+   });
+ }
+ 
++/** The original cash question, not a claim's own assertion that it belongs
++ * to an opening. Both existing producers leave durable links: a need's exact
++ * requestKey/candidate, or the pathway asked event. A discovery round for a
++ * different opening or field is not portable execution evidence.
++ */
++type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null };
++type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; eventIds: string[] };
++export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[]): Promise<(ExecutionAskWitness | null)[]> {
++  const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) &&
++    (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(r.field));
++  if (!valid.some(Boolean)) return refs.map(() => null);
++  const { listNeeds } = await import('../../repos/cashPortfolio.ts');
++  const { cashEventsOfKindInProject } = await import('../../repos/cashMode.ts');
++  const { missionsForCandidates } = await import('../../repos/russellMissions.ts');
++  const { questionKey } = await import('../cash/conditions.ts');
++  // The same candidate cannot stand for two different questions, even if
++  // one was later withdrawn. Read the durable links once per batch.
++  const [needs, events] = await Promise.all([listNeeds({ projectId }), cashEventsOfKindInProject(projectId, 'CASH_PATHWAY_ROUND_ASKED')]);
++  const byNeed = new Map(needs.map((n) => [n.id, n]));
++  const targets = new Map<string, Set<string>>();
++  const addTarget = (candidate: string, key: string) => {
++    const prior = targets.get(candidate) ?? new Set<string>();
++    prior.add(key); targets.set(candidate, prior);
++  };
++  for (const n of needs) {
++    if (n.projectId !== projectId || !n.candidateId) continue;
++    // Keep even a malformed, missing or nonexecution key as incompatible.
++    addTarget(n.candidateId, JSON.stringify([n.opportunityId, n.requestKey]));
++  }
++  const pathway = new Map<string, Map<string, string[]>>();
++  for (const e of events) {
++    if (e.projectId !== projectId) continue;
++    const d = e.detail as { candidateId?: unknown; field?: unknown; bucketId?: unknown } | null;
++    if (!d || typeof d.candidateId !== 'string' || !d.candidateId) continue;
++    const key = JSON.stringify([e.opportunityId, e.opportunityId && typeof d.field === 'string' ? questionKey(e.opportunityId, d.field) : null]);
++    addTarget(d.candidateId, key);
++    if (e.actorRef !== 'BRAIN' || !e.id || typeof d.bucketId !== 'string' || !d.bucketId.trim()) continue;
++    const candidates = pathway.get(key) ?? new Map<string, string[]>();
++    candidates.set(d.candidateId, [...(candidates.get(d.candidateId) ?? []), e.id]);
++    pathway.set(key, candidates);
++  }
++  const candidates = refs.map((r, at): { candidateId: string; eventIds: string[] }[] => {
++    if (!valid[at]) return [];
++    const key = JSON.stringify([r.opportunityId, questionKey(r.opportunityId, r.field)]);
++    const onlyThisQuestion = (id: string) => targets.get(id)?.size === 1 && targets.get(id)?.has(key);
++    if (r.needId !== null) {
++      const n = byNeed.get(r.needId);
++      if (!n || n.projectId !== projectId || n.opportunityId !== r.opportunityId || n.requestKey !== questionKey(r.opportunityId, r.field) ||
++          !n.candidateId || !['OPEN', 'RESOLVED'].includes(n.state) || !onlyThisQuestion(n.candidateId)) return [];
++      return [{ candidateId: n.candidateId, eventIds: [] }];
++    }
++    return [...(pathway.get(key) ?? new Map<string, string[]>())].filter(([id]) => onlyThisQuestion(id))
++      .map(([candidateId, eventIds]) => ({ candidateId, eventIds: [...new Set(eventIds)].sort() }));
++  });
++  const missions = await missionsForCandidates([...new Set(candidates.flatMap((rows) => rows.map((one) => one.candidateId)))]);
++  return refs.map((r, at) => {
++    const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): ExecutionAskWitness[] => {
++      // Same latest-attempt rule as roundMissions, but keep the exact
++      // source attempt as well. An older accepted claim may be retained when
++      // the newest attempt completed; a different project's attempt may not.
++      const attempts = missions.get(candidateId) ?? [], latest = attempts.at(-1);
++      const source = attempts.filter((m) => m.orchestrationId === r.orchestrationId);
++      if (!r.orchestrationId || !latest || latest.projectId !== projectId || latest.candidateId !== candidateId ||
++          latest.state !== 'DONE' || !latest.orchestrationId || source.length !== 1 ||
++          source[0]!.projectId !== projectId || source[0]!.candidateId !== candidateId) return [];
++      return [{ candidateId, sourceMissionId: source[0]!.id, missionId: latest.id, orchestrationId: r.orchestrationId,
++        latestOrchestrationId: latest.orchestrationId, needId: r.needId, eventIds }];
++    });
++    // An orchestration must lead to one actual question/round, not a
++    // favourable choice between ambiguous pathway bindings.
++    return matches.length === 1 ? matches[0]! : null;
++  });
++}
++
+ export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
+   return currentExecutionClaim(claim, now) && executionSourceAttested(claim) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
+ }
+@@ -322,8 +396,15 @@
+     }, target.projectId);
+   }).map((x) => [x.id, x.claim]));
+   const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
++  const executionFacts = knowledge.facts.filter((f) => isExecutionField(f.field) && f.kind === 'EVIDENCE');
++  const profileById = new Map(profileClaims.map((x) => [x.id, x]));
++  const executionWitnesses = await executionAskWitnesses(target.projectId, executionFacts.map((f) => ({
++    projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
++    orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
++  })));
++  const witnessByFact = new Map(executionFacts.map((f, i) => [f, executionWitnesses[i]]));
+   const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
+-    f.kind === 'EVIDENCE' && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null)
++    f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null)
+   ));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+@@ -382,7 +463,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -425,6 +506,12 @@
+     ...graphSubjects.flatMap((n) => n.claimId ? [n.claimId] : [])])];
+   const sources = await claimSources(sourceIds);
+   const claims = await claimStates(sourceIds);
++  const executionFacts = facts.filter((f) => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(f.field));
++  const claimById = new Map(claims.map((c) => [c.id, c]));
++  const executionWitnesses = await executionAskWitnesses(projectId, executionFacts.map((f) => ({
++    projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
++    orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
++  })));
+   const now = Date.now();
+   // Do not include the raw clock: that would make every persisted check stale on the next
+   // read. Bind the exact expiry/future-date transition and thereafter the elapsed age day
+@@ -441,7 +528,7 @@
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -82,7 +82,7 @@
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, questionKey } from './conditions.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -607,6 +607,9 @@
+     // A detached/cross-project/changed fragment cannot authorize the card.
+     const fragment = current.fragmentId ? await getFragment(current.fragmentId) : null;
+     if (!executionFragmentAttested(current, fragment, input.opportunity.projectId)) return 'EXECUTION_SOURCE_NOT_CURRENT';
++    const [witness] = await executionAskWitnesses(input.opportunity.projectId, [{ projectId: input.opportunity.projectId,
++      opportunityId: input.opportunity.id, field: input.field, needId: input.needId, orchestrationId: current.orchestrationId }]);
++    if (!witness) return 'EXECUTION_SOURCE_NOT_CURRENT';
+ 
+     if (existing?.kind === 'EVIDENCE' && existing.claimId === current.id) {
+       // A prior write may have succeeded but its need settlement failed. Let
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -135,10 +135,15 @@
+     const fact = opportunity?.projectId === need.projectId ? await cardFact(need.opportunityId, executionField) : null;
+     const claim = fact?.kind === 'EVIDENCE' && fact.projectId === need.projectId && fact.opportunityId === need.opportunityId &&
+       fact.field === executionField && fact.claimId ? await getClaim(fact.claimId) : null;
+-    const { boundExecutionRecord, executionClaimEligible, executionFragmentAttested } = await import('../planning/revisionModel.ts');
++    const { boundExecutionRecord, executionClaimEligible, executionFragmentAttested, executionAskWitnesses } = await import('../planning/revisionModel.ts');
+     const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
+-    const holds = Boolean(fact && claim && claim.id === fact.claimId && executionClaimEligible(claim) &&
++    const structurallyBound = Boolean(fact && claim && claim.id === fact.claimId && executionClaimEligible(claim) &&
+       executionFragmentAttested(claim, fragment, need.projectId) && boundExecutionRecord(executionField, fact.value, claim.claim));
++    const [witness] = structurallyBound && fact && claim ? await executionAskWitnesses(need.projectId, [{
++      projectId: fact.projectId, opportunityId: fact.opportunityId, field: fact.field, needId: fact.needId,
++      orchestrationId: claim.orchestrationId,
++    }]) : [null];
++    const holds = structurallyBound && Boolean(witness);
+     return { holds, reading: holds
+       ? `The ${executionField} has a current source-bound execution record; schedule fit is a separate forecast check.`
+       : `The ${executionField} lacks a current source-bound execution record for this card.` };
