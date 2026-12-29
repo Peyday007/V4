@@ -327,7 +327,12 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
     observed_by_url=defaultdict(list)
     reviewed_links=defaultdict(list)
     failed_links=defaultdict(list)
+    expired_failed_links=defaultdict(list)
+    expired_ids={h["wave_fingerprint"] for h in history if h["status"]=="EXPIRED"}
     for wave,wid,receipt,_,at,captured in checked:
+        if wid in expired_ids:
+            for row in receipt["missing_reads"]:
+                expired_failed_links[(row["task_id"],*link(row))].append((row,(at,captured),wid))
         if wid not in active_ids:continue
         reused={p["url"] for p in wave["collection"].get("reused_pages",[])}
         for page in wave["collection"]["pages"]:
@@ -345,6 +350,16 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
             if body_hash not in hashes and seen>=earliest:
                 shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,text_sha256=body_hash,
                     original_observation_wave=wid,reason="LATER_SHARED_BODY_REQUIRES_EXACT_ASSOCIATION_REVIEW"),cutoff))
+        # A shorter-lived failed read must not resurrect an older exact
+        # association. Its failure is not current positive evidence, but remains
+        # a recheck barrier while older reviewed context is still active.
+        latest_review_original=max(t for _,t in reviews)
+        for row,seen,wid in expired_failed_links[tid,alt,url]:
+            if seen>=latest_review_original:
+                cutoff=min((r["recheck_by"] for r in by_task[tid]
+                            if link(r)==(alt,url)),key=_time)
+                shared_pending[tid].append((dict(row,original_observation_wave=wid,
+                    reason="EXPIRED_FAILED_READ_RECHECK_REQUIRED"),cutoff))
         # An expiry does not make a superseded cached body current again.
         # Require a fresh read rather than review of already expired bytes.
         if url in expired_changes:

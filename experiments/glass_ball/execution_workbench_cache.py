@@ -21,16 +21,19 @@ def plan_reuse(request, directives, waves):
 def _retained_body_index(validated,merged,*,urls=None):
     """Exact active-body identities only; expired, mismatched and conflicting bodies excluded."""
     active = {h["wave_fingerprint"] for h in merged["history"] if h["status"] == "ACTIVE"}
+    observed_scope = {h["wave_fingerprint"] for h in merged["history"]
+                      if h["status"] in ("ACTIVE", "EXPIRED")}
     candidates = defaultdict(list)
     latest_original={};latest_failed={}
     original_times={wid:(at,captured) for _,wid,_,_,at,captured in validated[1]}
     for wave,identity,receipt,_,at,captured in validated[1]:
+        observed=(at,captured)
+        if identity in observed_scope:
+            for row in receipt["missing_reads"]:
+                url=row["url"]
+                latest_failed[url]=max(latest_failed.get(url,observed),observed)
         if identity not in active:
             continue
-        observed=(at,captured)
-        for row in receipt["missing_reads"]:
-            url=row["url"]
-            latest_failed[url]=max(latest_failed.get(url,observed),observed)
         c = wave["collection"]
         reused = {p["url"]:p for p in c.get("reused_pages",[])}
         for p in c["pages"]:
@@ -91,8 +94,10 @@ def _selectable_original_versions(validated,merged):
     active={h["wave_fingerprint"] for h in merged["history"] if h["status"]=="ACTIVE"}
     blocked=_expired_original_changes(validated[1],merged["history"])
     latest_failed={}
+    observed_scope={h["wave_fingerprint"] for h in merged["history"]
+                    if h["status"] in ("ACTIVE", "EXPIRED")}
     for _,wid,receipt,_,at,captured in validated[1]:
-        if wid not in active:continue
+        if wid not in observed_scope:continue
         for row in receipt["missing_reads"]:
             url=row["url"];observed=(at,captured)
             latest_failed[url]=max(latest_failed.get(url,observed),observed)

@@ -1,0 +1,33 @@
+{
+  "after": {
+    "compile_and_diff_check": "PASS",
+    "focused_tests_passed": 11,
+    "independent_additional_controls": 4,
+    "independent_tests_passed": 20,
+    "reconstructed_tests_passed": 125
+  },
+  "claim": 8196789095,
+  "effects": {
+    "different_scope_future": "not invalidated",
+    "expired_failure_in_scope": "blocks older body and same-association ready context",
+    "explicit_old_version": "rejected",
+    "mechanical_hold": "recovered after exact later reviewed context",
+    "retained_original_recovery_reader_calls": 0,
+    "strictly_later_original": "eligible for reuse, exact association review required",
+    "unaffected_sibling": "remains reusable"
+  },
+  "fixture_only": true,
+  "limits": [
+    "Controlled fixtures only",
+    "No live source evidence or full repository suite",
+    "No external source/reviewer/freshness authority",
+    "No measured real-world commercial gain"
+  ],
+  "parent": "07b54c62a3ddf0bf804edf5b769360939af778be",
+  "patch_sha256": "81e64a3259986abbb6012ab9909ace49fb68e7d61fcd12f57cd65a5fd42c929c",
+  "prior_red": {
+    "failures": 2,
+    "tests": 4
+  },
+  "protocol": "goal5_expired_failed_read_recovery_v1"
+}
