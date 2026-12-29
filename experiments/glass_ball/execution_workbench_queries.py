@@ -211,6 +211,23 @@ def _check(request, query_plan):
     return rebuilt
 
 
+def _read_search_leads(reader,item):
+    legacy=reader.search
+    diagnostic=getattr(reader,"search_with_diagnostics",None)
+    # Respect custom class AND instance transports. Only use an inherited
+    # Sources diagnostic when its matching base search was not overridden,
+    # or when the reader explicitly provides its own diagnostic method.
+    if (isinstance(reader,Sources) and getattr(legacy,"__func__",None) is not Sources.search
+            and getattr(diagnostic,"__func__",None) is Sources.search_with_diagnostics):
+        diagnostic=None
+    if not callable(diagnostic):
+        return legacy(item),None
+    raw,error=diagnostic(item)
+    if error is not None and (not isinstance(error,str) or not error.strip() or len(error)>180):
+        raise ValueError("unusable search failure diagnostic")
+    return raw,error
+
+
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
     _check(request,query_plan)
     if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
@@ -220,7 +237,8 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
     results=[]
     for q in query_plan["queries"]:
         try:
-            raw=reader.search({"kind":q["kind"],"phrase":q["phrase"]})
+            item={"kind":q["kind"],"phrase":q["phrase"]}
+            raw,error=_read_search_leads(reader,item)
             if not isinstance(raw,list):
                 raise ValueError("unusable search response")
             hits=[];invalid=0
@@ -232,7 +250,7 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
                     invalid+=1;continue
                 hits.append({k:item.get(k,"") for k in ("url","kind","title","snippet")})
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
-                            "overflow_count":max(0,len(raw)-64),"error":None})
+                            "overflow_count":max(0,len(raw)-64),"error":error})
         except (ValueError,OSError,TypeError,KeyError) as exc:
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
                             "overflow_count":0,"error":str(exc)[:180]})

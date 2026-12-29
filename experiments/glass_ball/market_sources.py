@@ -284,6 +284,7 @@ class Sources:
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+        self._search_diagnostics = {}
         self.prepared_pages = {}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
@@ -300,23 +301,56 @@ class Sources:
 
     def search(self, request):
         """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
+        return self._search(request, retry_failed_empty=False)[0]
+
+    def search_with_diagnostics(self, request):
+        """Return (untrusted hits, bounded failure marker), permitting a real failed-empty retry.
+
+        Legacy search and its raw-list cache stay compatible; partial hits
+        remain usable leads, and a cache hit preserves known route failures.
+        This does not establish source freshness or absence of demand.
+        """
+        return self._search(request, retry_failed_empty=True)
+
+    def _search(self, request, *, retry_failed_empty):
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
         key = (kind, phrase.lower())
         with self.lock:
             if key in self.cache:
-                return self.cache[key]
+                rows = self.cache[key]
+                diagnostic = self._search_diagnostics.get(key, 'SEARCH_CACHE_COMPLETENESS_UNKNOWN')
+                if not (retry_failed_empty and not rows and diagnostic):
+                    return rows, diagnostic
         rows = []
+        failed = 0
         jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
                 'wage': (lambda: wage(phrase, self.fetch),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
         for job in jobs:
             try:
                 rows += job()
             except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+                failed += 1
                 with self.lock:
                     self.errors.append({'kind': kind, 'phrase': phrase, 'error': str(exc)[:200]})
+        markers = []
+        if failed:
+            markers.append(f'SEARCH_PROVIDER_FAILURE: {failed}/{len(jobs)} routes failed')
+        if not jobs:
+            markers.append('UNKNOWN_SEARCH_KIND')
+        if kind == 'web' and getattr(self.index, 'errors', ()):
+            # The index is constructed once per instance; its retained
+            # sitemap failures are distinct from this query's route failures.
+            markers.append('SEARCH_INDEX_INCOMPLETE')
+        diagnostic = '; '.join(markers) or None
         with self.lock:
-            self.cache[key] = rows
-        return rows
+            # A racing failed-empty response must not evict an already
+            # cached usable or successfully empty result. Return this exact
+            # invocation's result and marker, not another query's diagnostics.
+            if not (not rows and diagnostic and key in self.cache and
+                    (self.cache[key] or self._search_diagnostics.get(key) is None)):
+                self.cache[key] = rows
+                self._search_diagnostics[key] = diagnostic
+        return rows, diagnostic
 
     def allowed(self, url):
         host = urlsplit(url).hostname

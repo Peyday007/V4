@@ -1,0 +1,52 @@
+{
+  "protocol": "goal5_offline_search_diagnostics_receipt_v1",
+  "parent": "9429d5f142bb2f3aa18a74d8f4f75485524324dd",
+  "claim": 8195570934,
+  "measured_at": "2026-12-29T18:26:00Z",
+  "scope": "synthetic controlled G1 Sources callbacks and G5 receipt routing; no external case or transport",
+  "preimages": {
+    "market_sources": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+    "execution_workbench_queries": "006ab687c62b37cc3021802e88ec89fcf300d7fd"
+  },
+  "postimages": {
+    "market_sources": "2b935dcf05a25de2cd2c8e536d356cdacbdf2544",
+    "execution_workbench_queries": "743abd6b24562848540e9e85d29054cb5d86175f",
+    "test_execution_workbench_search_diagnostics": "314dc847fb8c8549e3e3ec5359ab522c15c57be9"
+  },
+  "patch_sha256": "416ad2dd0835477d16afb0ed7ddfd4808e38da4afefc936d1a03320b41f8b37d",
+  "baseline": {
+    "failure_bearing_first_receipts_mislabeled_clean": 3,
+    "failed_empty_requested_retries_with_no_fresh_provider_callback": 2,
+    "failed_empty_retries_returning_controlled_available_hit": 0,
+    "partial_safe_hits_preserved": 1,
+    "healthy_empty_cache_preserved": 1
+  },
+  "repair": {
+    "failure_bearing_first_receipts_mislabeled_clean": 0,
+    "failed_empty_retries_with_both_actual_controlled_provider_callbacks": 2,
+    "failed_empty_retries_returning_controlled_available_hit": 2,
+    "partial_safe_hits_and_warning_preserved": 1,
+    "healthy_empty_no_duplicate_callback": 1,
+    "static_incomplete_index_sitemap_reads": 1,
+    "web_callbacks_in_static_incomplete_retry": 2,
+    "racing_failed_empty_preserved_usable_cache": true,
+    "legacy_list_and_diagnostic_retry_compatible": true,
+    "fixture_guard_no_callbacks": true,
+    "focused_tests": 7,
+    "reconstructed_execution_regression_tests": 93,
+    "compile_diff_check": "PASS"
+  },
+  "independent_review": {
+    "focused_tests": 7,
+    "malformed_adapter_controls": 6,
+    "instance_and_class_override_each_custom_call": 1,
+    "native_callbacks_for_overrides": 0,
+    "explicit_diagnostic_opt_in": true,
+    "review_confirmed_initial_instance_override_regression_corrected": true,
+    "verdict": "no remaining material issue"
+  },
+  "real_improvement": "NOT_PROVEN",
+  "execution_authorized": false,
+  "external_effects": 0,
+  "limitations": "Controlled fixtures only, not full G1/V4 suite, external accuracy, human minutes, or live cash. Static index is not refreshed by retry; historical/prepared cache completeness remains unknown. Safe partial/raw nonempty results remain cached, so a later exact rejected-only cached response is not independently proven fresh. No changes outside isolated G5."
+}
