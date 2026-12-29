@@ -1,0 +1,271 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "distinct_queries": 2585,
+  "distinct_urls": 1297,
+  "healthy_before": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.06028,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "healthy_after": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "sitemap_retry_attempts": 0,
+      "recovered_sitemaps": 0,
+      "unresolved_sitemaps": 0,
+      "build_wall_seconds": 0.133657,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "transient_before": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "3337f857f58e7375ff7ed7ae143feb7363d2255521d3c35360d7a1feea80c681",
+    "hits": 8615,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 2,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.059079,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "transient_after": {
+    "calls": 43,
+    "first": 2,
+    "second": 2,
+    "digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 43,
+      "sitemap_retry_attempts": 2,
+      "recovered_sitemaps": 2,
+      "unresolved_sitemaps": 0,
+      "build_wall_seconds": 0.09533,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "reversed_transient_after": {
+    "calls": 43,
+    "first": 2,
+    "second": 2,
+    "digest": "8c16633ed425f656c442e7d7f79c34e9214259dc3b332372e6f4b4b30588ba90",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 43,
+      "sitemap_retry_attempts": 2,
+      "recovered_sitemaps": 2,
+      "unresolved_sitemaps": 0,
+      "build_wall_seconds": 0.094498,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "negative_controls": {
+    "persistent_timeout": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.042931,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 42,
+        "first": 2,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 0,
+        "incomplete": 100,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 42,
+          "sitemap_retry_attempts": 1,
+          "recovered_sitemaps": 0,
+          "unresolved_sitemaps": 1,
+          "build_wall_seconds": 0.039992,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "rate_limited": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.047726,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 0,
+        "incomplete": 100,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "sitemap_retry_attempts": 0,
+          "recovered_sitemaps": 0,
+          "unresolved_sitemaps": 1,
+          "build_wall_seconds": 0.033557,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "malformed": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.029483,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 0,
+        "incomplete": 100,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "sitemap_retry_attempts": 0,
+          "recovered_sitemaps": 0,
+          "unresolved_sitemaps": 1,
+          "build_wall_seconds": 0.03997,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "empty": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.034382,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "sitemap_retry_attempts": 0,
+          "recovered_sitemaps": 0,
+          "unresolved_sitemaps": 0,
+          "build_wall_seconds": 0.042367,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ]
+  }
+}
+{"truncated_gzip_control": "PASS", "retry_history_retained": 1}

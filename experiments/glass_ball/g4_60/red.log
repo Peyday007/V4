@@ -1,0 +1,254 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "distinct_queries": 2585,
+  "distinct_urls": 1297,
+  "healthy_before": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.05461,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "healthy_after": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "56a68679de8667786bd5fad72d3f825c5ed9cf5f47ed6bd51aab8811dff2eb7f",
+    "hits": 8795,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 0,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.108844,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "transient_before": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "3337f857f58e7375ff7ed7ae143feb7363d2255521d3c35360d7a1feea80c681",
+    "hits": 8615,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 2,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.063686,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "transient_after": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "3337f857f58e7375ff7ed7ae143feb7363d2255521d3c35360d7a1feea80c681",
+    "hits": 8615,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 2,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.05098,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "reversed_transient_after": {
+    "calls": 41,
+    "first": 1,
+    "second": 1,
+    "digest": "2748dcf354fe50bb6fb6d9a17719a1deb132294217ef3bb3d067e855a39bb917",
+    "hits": 8615,
+    "complete": 2585,
+    "incomplete": 0,
+    "max_publisher_attempts": 1,
+    "final_errors": 2,
+    "index_metrics": {
+      "catalogue_available": true,
+      "build_attempts": 1,
+      "completed_build_sitemap_requests": 41,
+      "build_wall_seconds": 0.16745,
+      "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+    }
+  },
+  "negative_controls": {
+    "persistent_timeout": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.032203,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.033525,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "rate_limited": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.050635,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 1,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.075385,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "malformed": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.042274,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.052228,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ],
+    "empty": [
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.048011,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      },
+      {
+        "calls": 41,
+        "first": 1,
+        "second": 1,
+        "digest": "3716ebf82a324ba7eeb25fe8ab96681932f43574e8e438d42ff28bdad8b7b79f",
+        "hits": 193,
+        "complete": 100,
+        "incomplete": 0,
+        "max_publisher_attempts": 1,
+        "final_errors": 0,
+        "index_metrics": {
+          "catalogue_available": true,
+          "build_attempts": 1,
+          "completed_build_sitemap_requests": 41,
+          "build_wall_seconds": 0.032158,
+          "authority": "SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS"
+        }
+      }
+    ]
+  }
+}
+Traceback (most recent call last):
+  File "/workspace/scratch/89a5d07a9bea/g4-60-owned/replay.py", line 64, in <module>
+    assert green['ranked']==healthy['ranked'] and reversed_green['ranked']==list(reversed(healthy['ranked']))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

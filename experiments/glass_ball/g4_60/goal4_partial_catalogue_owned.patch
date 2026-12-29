@@ -1,0 +1,100 @@
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+index f7e2a4b..168259e 100644
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -92,21 +92,40 @@ class Index:
+             try:
+                 raw = fetch(url, timeout=60, source=True)
+                 raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
+-                return re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
+-            except (OSError, ValueError) as exc:
+-                self.errors.append({'sitemap': url, 'error': str(exc)[:160]})
+-                return []
++                locs = re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
++                if not locs:
++                    # A valid empty sitemap is different from an HTML gateway
++                    # or truncated/malformed response masquerading as no hits.
++                    root = ET.fromstring(raw)
++                    if root.tag.rsplit('}', 1)[-1] not in ('urlset', 'sitemapindex'):
++                        raise ValueError('not a sitemap document')
++                return locs, None, False
++            except (OSError, ValueError, EOFError, ET.ParseError) as exc:
++                # Retry the exact failed transport once. Do not hammer a
++                # rate-limited/denied/absent host or a malformed body. A
++                # timeout/temporary network error may recover without
++                # discarding the pages from successful publishers.
++                retryable = (isinstance(exc, (OSError, EOFError)) and
++                             (not isinstance(exc, web.HTTPError) or exc.code in (500, 502, 504)))
++                return [], {'sitemap': url, 'error': str(exc)[:160]}, retryable
+         with ThreadPoolExecutor(6) as pool:
+-            for urls in pool.map(read, sitemaps):
+-                for url in urls:
+-                    path = urlsplit(url).path.rstrip('/')
+-                    if url in seen or not path or re.search(r'(?:names|slogans|quotes|app)$', path) or not web.public_url(url):
+-                        continue
+-                    seen.add(url)
+-                    self.pages.append((url, frozenset(words(path))))
+-        # The bounded executor exhausted every configured sitemap request,
+-        # including ordinary handled failures. This is transport telemetry only.
+-        self.attempted_sitemaps = len(sitemaps)
++            results = list(pool.map(read, sitemaps))
++            retries = [i for i, (_, error, retryable) in enumerate(results) if error and retryable]
++            self.retry_errors = [results[i][1] for i in retries]
++            for i, result in zip(retries, pool.map(read, (sitemaps[i] for i in retries))):
++                results[i] = result
++        self.retry_attempts = len(retries)
++        self.recovered_sitemaps = sum(results[i][1] is None for i in retries)
++        for urls, error, _ in results:
++            if error is not None:
++                self.errors.append(error)
++            for url in urls:
++                path = urlsplit(url).path.rstrip('/')
++                if url in seen or not path or re.search(r'(?:names|slogans|quotes|app)$', path) or not web.public_url(url):
++                    continue
++                seen.add(url)
++                self.pages.append((url, frozenset(words(path))))
++        self.attempted_sitemaps = len(sitemaps) + self.retry_attempts
+         self.count, self.postings = {}, {}
+         for position, (_, terms) in enumerate(self.pages):
+             for w in terms:
+@@ -389,6 +408,9 @@ class Sources:
+             return {'catalogue_available':self._index is not None,
+                     'build_attempts':self._index_builds,
+                     'completed_build_sitemap_requests':self._index_sitemap_requests,
++                    'sitemap_retry_attempts':getattr(self._index,'retry_attempts',0),
++                    'recovered_sitemaps':getattr(self._index,'recovered_sitemaps',0),
++                    'unresolved_sitemaps':len(getattr(self._index,'errors',())),
+                     'build_wall_seconds':round(self._index_build_seconds,6),
+                     'authority':'SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS'}
+ 
+@@ -485,8 +507,17 @@ class Sources:
+             rows = self.search(request)
+         return rows
+ 
++    def _search_publisher(self, phrase):
++        index = self.index
++        leads = index.search(phrase)
++        if getattr(index, 'errors', ()):
++            # The immutable session catalogue exhausted its bounded source
++            # attempts. Preserve ranked partial leads, not a completed search.
++            raise web.IncompleteSearchResponse('publisher catalogue has unresolved sitemap failures', leads)
++        return leads
++
+     def _search_web(self, key, phrase):
+-        providers = {'publisher_index': lambda: self.index.search(phrase),
++        providers = {'publisher_index': lambda: self._search_publisher(phrase),
+                      'public_web': lambda: web_search(phrase, self.fetch)}
+         return self._search_adapters(key, phrase, providers)
+ 
+@@ -511,6 +542,11 @@ class Sources:
+             for name, job in providers.items():
+                 if status[name] == 'RETURNED' or attempts.get(name, 0) >= 2:
+                     continue
++                # A failed immutable publisher catalogue already exhausted its
++                # per-sitemap retries. The second per-query preflight pass
++                # can repair another provider, not rescore the same index.
++                if name == 'publisher_index' and status[name] == 'FAILED' and getattr(self._index, 'errors', ()):
++                    continue
+                 attempts[name] = attempts.get(name, 0) + 1
+                 began = time.monotonic()
+                 try:
