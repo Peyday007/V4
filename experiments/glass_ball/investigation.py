@@ -2154,6 +2154,20 @@ def completed_search_keys(dossiers):
     return completed
 
 
+def inline_lead_duplicate(page, seen_inline):
+    """Deduplicate only the same complete inline lead within this round.
+    A prior quote is not a read receipt for a new source body or question:
+    keep changed text, source identity, scope and metadata available.
+    No semantic acceptance or cross-round negative-cache authority.
+    """
+    if not page.get('text'):
+        return False
+    if page in seen_inline:
+        return True
+    seen_inline.append(page)
+    return False
+
+
 def combine_wage_leads(pool):
     """Keep distinct BLS occupation rows from one published table in one
     source page; URL dedup must not silently discard the second occupation.
@@ -2746,11 +2760,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         done.update((q['kind'], q['phrase'].lower()) for q in searches)
         row = {'searches': searches, 'pages': [], 'refused': [], 'source_queries': []}
         pool, seen = [], set(opened)
+        seen_inline = []
         for query, hits in zip(searches, workers(sources.search, searches)):
             query_receipt = {'kind':query.get('kind'),'phrase':query.get('phrase'),
                 'decision_target':query.get('decision_target'),'returned_hits':0,
                 'returned_kinds':{},'added_to_pool':0,
-                'skipped_seen_or_anchor':0,'skipped_existing_quote':0}
+                'skipped_seen_or_anchor':0,'skipped_existing_quote':0,'skipped_duplicate_inline':0}
             observation=getattr(sources,'web_search_observation',lambda request:None)(query)
             if observation is not None:
                 query_receipt['web_search_receipt']=observation
@@ -2765,8 +2780,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page'):
                     query_receipt['skipped_seen_or_anchor'] += 1
                     continue
-                if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
-                    query_receipt['skipped_existing_quote'] += 1
+                if inline_lead_duplicate(h, seen_inline):
+                    query_receipt['skipped_duplicate_inline'] += 1
                     continue
                 seen.add(h['url'])
                 pool.append(dict(h, id=f'p{len(pool) + 1}'))

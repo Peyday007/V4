@@ -1,0 +1,38 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -1562,6 +1562,20 @@
+     return completed
+ 
+ 
++def inline_lead_duplicate(page, seen_inline):
++    """Deduplicate only the same complete inline lead within this round.
++    A prior quote is not a read receipt for a new source body or question:
++    keep changed text, source identity, scope and metadata available.
++    No semantic acceptance or cross-round negative-cache authority.
++    """
++    if not page.get('text'):
++        return False
++    if page in seen_inline:
++        return True
++    seen_inline.append(page)
++    return False
++
++
+ def combine_wage_leads(pool):
+     """Keep distinct BLS occupation rows from one published table in one
+     source page; URL dedup must not silently discard the second occupation.
+@@ -1946,11 +1960,13 @@
+         row = {'searches': searches, 'pages': [], 'refused': []}
+         focused_recheck=bool(focus_question and n==0 and any(q['phrase']==focus_question['phrase'] for q in searches))
+         pool, seen = [], set() if focused_recheck else set(opened)
++        seen_inline = []
+         for hits in workers(sources.search, searches):
+             for h in hits:
+                 if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page') and not focused_recheck:
+                     continue
+-                if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
++                if inline_lead_duplicate(h, seen_inline):
++                    row['duplicate_inline_leads'] = row.get('duplicate_inline_leads', 0) + 1
+                     continue
+                 seen.add(h['url'])
+                 pool.append(dict(h, id=f'p{len(pool) + 1}'))

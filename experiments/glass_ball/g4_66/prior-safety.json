@@ -1,0 +1,23 @@
+{
+  "ledger": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "excerpt": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+  "marketBlob": "c0596f90dabd7ca926007b187c04027593192fc7",
+  "investigationBlob": "f8435f463f3cb073951adb5de4c68b5ff8076b23",
+  "rawRequests": 133,
+  "historicWageReads": 62,
+  "historicWageFindingOccurrences": 589,
+  "historicUniqueReadBodyHashMatches": 14,
+  "historicExactQuoteIds": 42,
+  "historicExactQuoteIdsRetained": 42,
+  "controlledTransportFetches": 1,
+  "multiRowQuestionOccurrences": 76,
+  "returnedRows": 159,
+  "visibleRows": 159,
+  "admittedExactRows": 159,
+  "singleRowAdmitted": 159,
+  "crossRowControls": 76,
+  "crossRowErroneousAdmissions": 0,
+  "ambiguousControls": 76,
+  "ambiguousErroneousAdmissions": 0,
+  "authority": "CONTROLLED_PROJECTION_NO_MODEL_COMMERCIAL_QUALIFICATION_OR_ACTUAL_PROVIDER_TIMING"
+}

@@ -1,0 +1,59 @@
+{
+  "ledger": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "excerpt": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+  "investigationBlob": "f8435f463f3cb073951adb5de4c68b5ff8076b23",
+  "marketBlob": "c0596f90dabd7ca926007b187c04027593192fc7",
+  "counts": {
+    "actualRequests": 133,
+    "returnedRows": 159,
+    "retainedRows": 159,
+    "nonemptyGroupedQuestions": 83,
+    "retainedGroupedBodies": 159,
+    "historicalAnchorRows": 0,
+    "historicQuoteOverlapRows": 28,
+    "overlapWithEarlierExactPageHash": 25,
+    "knownQuoteRowsRetained": 28,
+    "overlapWithoutEarlierExactPageHash": 3
+  },
+  "examples": [
+    {
+      "candidate": "radiant_barrier_install",
+      "query": "insulation installers",
+      "rowTitle": "BLS hourly wage: Carpet installers",
+      "rowSha256": "9bb1280939f1f489a9bbfdcb4b810cee171c91149e094f9b5ad32b871c775a38",
+      "knownFindingIds": [
+        "f5b146827cd"
+      ],
+      "retained": true
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "query": "insulation installers",
+      "rowTitle": "BLS hourly wage: Insulation workers",
+      "rowSha256": "b0aed35aa6860d934967bed22333558992972e39b3ebef87a554104df41a94cd",
+      "knownFindingIds": [
+        "f87b3b14efb"
+      ],
+      "retained": true
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "query": "fence erectors wages",
+      "rowTitle": "BLS hourly wage: Fence erectors",
+      "rowSha256": "0ec7935fb707e7334437fbc41a8d71d674a4e11f48dc4aea702fe5b2cd91cd68",
+      "knownFindingIds": [
+        "f7f53480e32"
+      ],
+      "retained": true
+    }
+  ],
+  "controls": {
+    "cases": 166,
+    "exactDuplicateCollapsed": 166,
+    "allDistinctRetained": 166,
+    "allDistinctGroupedSafe": 166,
+    "repeatCollapsedWithoutQuote": 166
+  },
+  "controlledTransportFetches": 1,
+  "authority": "ACTUAL_QUESTION_HISTORY_AND_RETAINED_OFFICIAL_EXCERPT_PROJECTION_NOT_HISTORIC_PROVIDER_OR_MODEL_REPLAY"
+}
