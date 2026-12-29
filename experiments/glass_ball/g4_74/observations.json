@@ -1,0 +1,38 @@
+[
+  {
+    "run": 52222310813,
+    "zipSha256": "488f1c69bc4566f971dfc1bb8c9b9d43d3ac61296ad69657bd6c237b3d086d35",
+    "reportSha256": "a8cf40bbb292537bd5ce93c0118a8796fe12fbb675579c02ddd021b56754007a",
+    "title": "Which new rule forces businesses to buy something soon \u2014 in Wholesale Trade (round 2)",
+    "roundReceipt": "irn_9bb8756280b8463da429 OPEN SCAN \u00b7 node ind_2808fd2725f549d19597 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+    "status": "NEEDS_HUMAN   pass \u2014",
+    "scopeLeaf": "Wholesale Trade",
+    "round": 2,
+    "demandLane": "An opening that is **open**: the specific published request, posting, listing, notice, filing or announcement this rests on, attributed to whoever made it, with its URL and the date it was published or observed. A general statement that an industry has a problem is not this lane, and neither is a finding that nobody is asking or that a request has closed \u2014 those have lanes of their own, because everything filed here becomes a piece of work somebody may go and pursue.",
+    "coverage": "market-signal                MANDATORY  RESEARCH     coverage MISSING                note no"
+  },
+  {
+    "run": 52469326292,
+    "zipSha256": "5f5424c02969dc221f024fef113fb7b260a52a134481a372558483e439229761",
+    "reportSha256": "ff7e3f5f9ff35dffdfa204282aa8ea07997c09154cd3d6ff5494c299976cc16c",
+    "title": "Which new rule forces businesses to buy something soon \u2014 in Public Administration (round 3)",
+    "roundReceipt": "irn_dcccb5fa50ca4ccb8bbc OPEN SCAN \u00b7 node ind_8fb82be30f984f148bd1 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+    "status": "RESEARCHING   pass \u2014",
+    "scopeLeaf": "Public Administration",
+    "round": 3,
+    "demandLane": "An opening that is **open**: the specific published request, posting, listing, notice, filing or announcement this rests on, attributed to whoever made it, with its URL and the date it was published or observed. A general statement that an industry has a problem is not this lane, and neither is a finding that nobody is asking or that a request has closed \u2014 those have lanes of their own, because everything filed here becomes a piece of work somebody may go and pursue.",
+    "coverage": "market-signal                MANDATORY  RESEARCH     coverage MISSING                note no"
+  },
+  {
+    "run": 52572060123,
+    "zipSha256": "58f9011b51dc7b7f4c76a562e5c7a711a6b7a13ddcc9111c85f995da88e92ebc",
+    "reportSha256": "660d394ba8e46f111ca237e6ae25fea792d9016bc88671725956f944f56d047c",
+    "title": "Which new rule forces businesses to buy something soon \u2014 in Real estate",
+    "roundReceipt": "irn_ed714542c14f4a6c8852 OPEN SCAN \u00b7 node ind_a9a4d296e9364412be35 \u00b7 bucket quick-new-rule \u00b7 opportunity \u2014 \u00b7 cash mode \u2014",
+    "status": "NEEDS_HUMAN   pass \u2014",
+    "scopeLeaf": "Real estate",
+    "round": 1,
+    "demandLane": "An opening that is **open**: the specific published request, posting, listing, notice, filing or announcement this rests on, attributed to whoever made it, with its URL and the date it was published or observed. A general statement that an industry has a problem is not this lane, and neither is a finding that nobody is asking or that a request has closed \u2014 those have lanes of their own, because everything filed here becomes a piece of work somebody may go and pursue.",
+    "coverage": "market-signal                MANDATORY  RESEARCH     coverage MISSING                note no"
+  }
+]

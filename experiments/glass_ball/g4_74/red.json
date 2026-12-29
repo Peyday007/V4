@@ -1,0 +1,107 @@
+{
+  "checks": 695,
+  "passed": 688,
+  "failed": [
+    {
+      "label": "52222310813 requested demand phrase no longer discarded",
+      "actual": "Within Wholesale Trade: Which newly published rule, regulation, standard or platform policy forces a group of businesses",
+      "expected": "wholesale trade compliance services open requests"
+    },
+    {
+      "label": "52469326292 requested demand phrase no longer discarded",
+      "actual": "Within Public Administration: Which newly published rule, regulation, standard or platform policy forces a group of busi",
+      "expected": "public administration reporting services procurement notices"
+    },
+    {
+      "label": "52572060123 requested demand phrase no longer discarded",
+      "actual": "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to ",
+      "expected": "real estate reporting services open requests"
+    },
+    {
+      "label": "bad second then good third",
+      "actual": [
+        "residential real estate reporting rule",
+        "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to "
+      ],
+      "expected": [
+        "residential real estate reporting rule",
+        "real estate reporting services open requests"
+      ]
+    },
+    {
+      "label": "whitespace normalized",
+      "actual": [
+        "residential real estate reporting rule",
+        "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to "
+      ],
+      "expected": [
+        "residential real estate reporting rule",
+        "real estate reporting services open requests"
+      ]
+    },
+    {
+      "label": "whole named path preserved",
+      "actual": [
+        "real estate property management compliance rule",
+        "Within Real estate → Property Management: Which newly published rule, regulation, standard or platform policy forces a g"
+      ],
+      "expected": [
+        "real estate property management compliance rule",
+        "real estate property management procurement notices"
+      ]
+    },
+    {
+      "label": "native caller uses standing AND explicit required demand lane",
+      "actual": false,
+      "expected": true
+    }
+  ],
+  "realPacketScopes": 3,
+  "rows": [
+    {
+      "run": 52222310813,
+      "scopeLeaf": "Wholesale Trade",
+      "sourceBoundBase": [
+        "wholesale trade new compliance rule",
+        "Within Wholesale Trade: Which newly published rule, regulation, standard or platform policy forces a group of businesses"
+      ],
+      "revised": [
+        "wholesale trade new compliance rule",
+        "Within Wholesale Trade: Which newly published rule, regulation, standard or platform policy forces a group of businesses"
+      ],
+      "modelPhrasesControlled": true
+    },
+    {
+      "run": 52469326292,
+      "scopeLeaf": "Public Administration",
+      "sourceBoundBase": [
+        "public administration new reporting rule",
+        "Within Public Administration: Which newly published rule, regulation, standard or platform policy forces a group of busi"
+      ],
+      "revised": [
+        "public administration new reporting rule",
+        "Within Public Administration: Which newly published rule, regulation, standard or platform policy forces a group of busi"
+      ],
+      "modelPhrasesControlled": true
+    },
+    {
+      "run": 52572060123,
+      "scopeLeaf": "Real estate",
+      "sourceBoundBase": [
+        "residential real estate reporting rule",
+        "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to "
+      ],
+      "revised": [
+        "residential real estate reporting rule",
+        "Within Real estate: Which newly published rule, regulation, standard or platform policy forces a group of businesses to "
+      ],
+      "modelPhrasesControlled": true
+    }
+  ],
+  "corpus": {
+    "rows": 218,
+    "nonemptyRows": 49,
+    "groups": 218
+  },
+  "limits": "Controlled model phrases and reconstructed paths; no historical queries or retrieval outcomes; no claim of commercial qualification, search recall or time savings."
+}
