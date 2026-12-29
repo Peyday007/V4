@@ -1,0 +1,1540 @@
+{
+  "checks": 720,
+  "passed": 572,
+  "scopePairs": 231,
+  "exactRepeats": 231,
+  "actualExcerpts": 79,
+  "groups": [
+    {
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "rows": 19,
+      "models": 12
+    },
+    {
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "rows": 14,
+      "models": 11
+    }
+  ],
+  "timed": 37,
+  "sourceIds": 44,
+  "failures": [
+    {
+      "label": "aged source becomes eligible source-6998bd340110d6e7",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ]
+    },
+    {
+      "label": "actual new observation source-6998bd340110d6e7",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid"
+      ]
+    },
+    {
+      "label": "other source expires independently source-24874b59a110e4a1",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-24874b59a110e4a1",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-24874b59a110e4a1",
+      "actual": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ]
+    },
+    {
+      "label": "actual new observation source-24874b59a110e4a1",
+      "actual": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-a21bb150a95a19fb",
+      "actual": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-a21bb150a95a19fb",
+      "actual": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-a21bb150a95a19fb",
+      "actual": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ],
+      "expected": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ]
+    },
+    {
+      "label": "actual new observation source-a21bb150a95a19fb",
+      "actual": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ],
+      "expected": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ]
+    },
+    {
+      "label": "other source expires independently source-eb7919b5312a7255",
+      "actual": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-eb7919b5312a7255",
+      "actual": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-eb7919b5312a7255",
+      "actual": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ]
+    },
+    {
+      "label": "actual new observation source-eb7919b5312a7255",
+      "actual": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ]
+    },
+    {
+      "label": "other source expires independently source-5b9b88b85bf51658",
+      "actual": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ],
+      "expected": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-5b9b88b85bf51658",
+      "actual": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ],
+      "expected": [
+        "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-5b9b88b85bf51658",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ]
+    },
+    {
+      "label": "actual new observation source-5b9b88b85bf51658",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ]
+    },
+    {
+      "label": "other source expires independently source-332848371429aad9",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-332848371429aad9",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-332848371429aad9",
+      "actual": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ]
+    },
+    {
+      "label": "actual new observation source-332848371429aad9",
+      "actual": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ]
+    },
+    {
+      "label": "other source expires independently source-1f3f54f8953f731a",
+      "actual": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-1f3f54f8953f731a",
+      "actual": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ],
+      "expected": [
+        "https://www.atsinc.com/blog/topic/freight-brokerage"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-1f3f54f8953f731a",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ]
+    },
+    {
+      "label": "actual new observation source-1f3f54f8953f731a",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ]
+    },
+    {
+      "label": "other source expires independently source-4deb86f7136864b3",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-4deb86f7136864b3",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-4deb86f7136864b3",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "https://truckstop.com/blog/freight-broker-credit-score/"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-credit-score/"
+      ]
+    },
+    {
+      "label": "actual new observation source-4deb86f7136864b3",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "https://truckstop.com/blog/freight-broker-credit-score/"
+      ],
+      "expected": [
+        "https://truckstop.com/blog/freight-broker-credit-score/",
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ]
+    },
+    {
+      "label": "other source expires independently source-a6e5948ef06aa595",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "https://truckstop.com/blog/freight-broker-credit-score/"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-a6e5948ef06aa595",
+      "actual": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "https://truckstop.com/blog/freight-broker-credit-score/"
+      ],
+      "expected": [
+        "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-f7558f453940388b",
+      "actual": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+        "https://www.movinghelp.com/customersupport/faq"
+      ],
+      "expected": [
+        "https://www.movinghelp.com/customersupport/faq"
+      ]
+    },
+    {
+      "label": "actual new observation source-f7558f453940388b",
+      "actual": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+        "https://www.movinghelp.com/customersupport/faq"
+      ],
+      "expected": [
+        "https://www.movinghelp.com/customersupport/faq",
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee"
+      ]
+    },
+    {
+      "label": "other source expires independently source-876817cea39d8c60",
+      "actual": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+        "https://www.movinghelp.com/customersupport/faq"
+      ],
+      "expected": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-876817cea39d8c60",
+      "actual": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+        "https://www.movinghelp.com/customersupport/faq"
+      ],
+      "expected": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-876817cea39d8c60",
+      "actual": [
+        "https://www.movinghelp.com/customersupport/faq",
+        "https://www.movinghelper.com/Support/FAQ"
+      ],
+      "expected": [
+        "https://www.movinghelper.com/Support/FAQ"
+      ]
+    },
+    {
+      "label": "actual new observation source-876817cea39d8c60",
+      "actual": [
+        "https://www.movinghelp.com/customersupport/faq",
+        "https://www.movinghelper.com/Support/FAQ"
+      ],
+      "expected": [
+        "https://www.movinghelper.com/Support/FAQ",
+        "https://www.movinghelp.com/customersupport/faq"
+      ]
+    },
+    {
+      "label": "other source expires independently source-043bf859827b486f",
+      "actual": [
+        "https://www.movinghelp.com/customersupport/faq",
+        "https://www.movinghelper.com/Support/FAQ"
+      ],
+      "expected": [
+        "https://www.movinghelp.com/customersupport/faq"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-043bf859827b486f",
+      "actual": [
+        "https://www.movinghelp.com/customersupport/faq",
+        "https://www.movinghelper.com/Support/FAQ"
+      ],
+      "expected": [
+        "https://www.movinghelp.com/customersupport/faq"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-043bf859827b486f",
+      "actual": [
+        "https://www.movinghelper.com/Support/FAQ",
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-043bf859827b486f",
+      "actual": [
+        "https://www.movinghelper.com/Support/FAQ",
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/moving/help-moving",
+        "https://www.movinghelper.com/Support/FAQ"
+      ]
+    },
+    {
+      "label": "other source expires independently source-d3879172084885d3",
+      "actual": [
+        "https://www.movinghelper.com/Support/FAQ",
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ],
+      "expected": [
+        "https://www.movinghelper.com/Support/FAQ"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-d3879172084885d3",
+      "actual": [
+        "https://www.movinghelper.com/Support/FAQ",
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ],
+      "expected": [
+        "https://www.movinghelper.com/Support/FAQ"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-d3879172084885d3",
+      "actual": [
+        "https://www.taskrabbit.com/services/moving/help-moving",
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-d3879172084885d3",
+      "actual": [
+        "https://www.taskrabbit.com/services/moving/help-moving",
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-f11aa6ad3f5823a0",
+      "actual": [
+        "https://www.taskrabbit.com/services/moving/help-moving",
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-f11aa6ad3f5823a0",
+      "actual": [
+        "https://www.taskrabbit.com/services/moving/help-moving",
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/moving/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-f11aa6ad3f5823a0",
+      "actual": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-f11aa6ad3f5823a0",
+      "actual": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-6786cd4438af3acf",
+      "actual": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-6786cd4438af3acf",
+      "actual": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/yonkers/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-6786cd4438af3acf",
+      "actual": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-6786cd4438af3acf",
+      "actual": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-5e0b587b95f96e30",
+      "actual": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-5e0b587b95f96e30",
+      "actual": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/williamsburg/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-5e0b587b95f96e30",
+      "actual": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-5e0b587b95f96e30",
+      "actual": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-57c1cf30891bc817",
+      "actual": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-57c1cf30891bc817",
+      "actual": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/wichita/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-57c1cf30891bc817",
+      "actual": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-57c1cf30891bc817",
+      "actual": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-1773d07e8b2a39d1",
+      "actual": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-1773d07e8b2a39d1",
+      "actual": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/white-plains/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-1773d07e8b2a39d1",
+      "actual": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-1773d07e8b2a39d1",
+      "actual": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-835c08769e37abab",
+      "actual": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-835c08769e37abab",
+      "actual": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/west-hollywood/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-835c08769e37abab",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-835c08769e37abab",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-fe8dd66ed81c462a",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-fe8dd66ed81c462a",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-heights/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-fe8dd66ed81c462a",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-fe8dd66ed81c462a",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-c60ba97575171b01",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-c60ba97575171b01",
+      "actual": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/washington-dc/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-c60ba97575171b01",
+      "actual": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-c60ba97575171b01",
+      "actual": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/waco/help-moving",
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-dadbf3b82adf6868",
+      "actual": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-dadbf3b82adf6868",
+      "actual": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/walnut-creek/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-dadbf3b82adf6868",
+      "actual": [
+        "https://www.taskrabbit.com/locations/waco/help-moving",
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-dadbf3b82adf6868",
+      "actual": [
+        "https://www.taskrabbit.com/locations/waco/help-moving",
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-229739b64a9dcc38",
+      "actual": [
+        "https://www.taskrabbit.com/locations/waco/help-moving",
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-229739b64a9dcc38",
+      "actual": [
+        "https://www.taskrabbit.com/locations/waco/help-moving",
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/waco/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-229739b64a9dcc38",
+      "actual": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "https://www.taskrabbit.com/services/home-set-up/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/home-set-up/help-moving"
+      ]
+    },
+    {
+      "label": "actual new observation source-229739b64a9dcc38",
+      "actual": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "https://www.taskrabbit.com/services/home-set-up/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/services/home-set-up/help-moving",
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ]
+    },
+    {
+      "label": "other source expires independently source-141f4e85189a0cf4",
+      "actual": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "https://www.taskrabbit.com/services/home-set-up/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-141f4e85189a0cf4",
+      "actual": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "https://www.taskrabbit.com/services/home-set-up/help-moving"
+      ],
+      "expected": [
+        "https://www.taskrabbit.com/locations/venice-beach/help-moving"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-d7e42919d972848c",
+      "actual": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+      ]
+    },
+    {
+      "label": "actual new observation source-d7e42919d972848c",
+      "actual": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm"
+      ]
+    },
+    {
+      "label": "other source expires independently source-cb5df6f71a28eaa5",
+      "actual": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-cb5df6f71a28eaa5",
+      "actual": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+        "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-fa140009e5749144",
+      "actual": [
+        "https://www.eventbrite.com/organizer/pricing/",
+        "https://www.eventbrite.com/features/event-discovery/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/features/event-discovery/"
+      ]
+    },
+    {
+      "label": "actual new observation source-fa140009e5749144",
+      "actual": [
+        "https://www.eventbrite.com/organizer/pricing/",
+        "https://www.eventbrite.com/features/event-discovery/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/features/event-discovery/",
+        "https://www.eventbrite.com/organizer/pricing/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-c3c30d766a0e7516",
+      "actual": [
+        "https://www.eventbrite.com/organizer/pricing/",
+        "https://www.eventbrite.com/features/event-discovery/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/pricing/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-c3c30d766a0e7516",
+      "actual": [
+        "https://www.eventbrite.com/organizer/pricing/",
+        "https://www.eventbrite.com/features/event-discovery/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/pricing/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-c3c30d766a0e7516",
+      "actual": [
+        "https://www.eventbrite.com/features/event-discovery/",
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ]
+    },
+    {
+      "label": "actual new observation source-c3c30d766a0e7516",
+      "actual": [
+        "https://www.eventbrite.com/features/event-discovery/",
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "https://www.eventbrite.com/features/event-discovery/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-ce077b8dbbd82bbd",
+      "actual": [
+        "https://www.eventbrite.com/features/event-discovery/",
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/features/event-discovery/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-ce077b8dbbd82bbd",
+      "actual": [
+        "https://www.eventbrite.com/features/event-discovery/",
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/features/event-discovery/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-ce077b8dbbd82bbd",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ]
+    },
+    {
+      "label": "actual new observation source-ce077b8dbbd82bbd",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ]
+    },
+    {
+      "label": "other source expires independently source-98354ee19bab9222",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-98354ee19bab9222",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-98354ee19bab9222",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ],
+      "expected": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ]
+    },
+    {
+      "label": "actual new observation source-98354ee19bab9222",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ],
+      "expected": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ]
+    },
+    {
+      "label": "other source expires independently source-0bd8ddbd7a9bfc52",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-0bd8ddbd7a9bfc52",
+      "actual": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ],
+      "expected": [
+        "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-0bd8ddbd7a9bfc52",
+      "actual": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ]
+    },
+    {
+      "label": "actual new observation source-0bd8ddbd7a9bfc52",
+      "actual": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ]
+    },
+    {
+      "label": "other source expires independently source-fdf412fe7f37263f",
+      "actual": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ],
+      "expected": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-fdf412fe7f37263f",
+      "actual": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ],
+      "expected": [
+        "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-fdf412fe7f37263f",
+      "actual": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ]
+    },
+    {
+      "label": "actual new observation source-fdf412fe7f37263f",
+      "actual": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/registration-online/",
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-ce8c0ef99c298e8e",
+      "actual": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-ce8c0ef99c298e8e",
+      "actual": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-ce8c0ef99c298e8e",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/registration-online/",
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ]
+    },
+    {
+      "label": "actual new observation source-ce8c0ef99c298e8e",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/registration-online/",
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/event-payment/",
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-1dfb1cea83b4a088",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/registration-online/",
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-1dfb1cea83b4a088",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/registration-online/",
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/registration-online/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-1dfb1cea83b4a088",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/event-payment/",
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ]
+    },
+    {
+      "label": "actual new observation source-1dfb1cea83b4a088",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/event-payment/",
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ]
+    },
+    {
+      "label": "other source expires independently source-7d9e3989d4836a06",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/event-payment/",
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-7d9e3989d4836a06",
+      "actual": [
+        "https://www.eventbrite.com/organizer/features/event-payment/",
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ],
+      "expected": [
+        "https://www.eventbrite.com/organizer/features/event-payment/"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-7d9e3989d4836a06",
+      "actual": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ]
+    },
+    {
+      "label": "actual new observation source-7d9e3989d4836a06",
+      "actual": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ]
+    },
+    {
+      "label": "other source expires independently source-37d1c3dcf1475cdb",
+      "actual": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-37d1c3dcf1475cdb",
+      "actual": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/reserve/shelters/prices"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-37d1c3dcf1475cdb",
+      "actual": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+      ]
+    },
+    {
+      "label": "actual new observation source-37d1c3dcf1475cdb",
+      "actual": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+      ],
+      "expected": [
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ]
+    },
+    {
+      "label": "other source expires independently source-fd44aa1fcf93a039",
+      "actual": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-fd44aa1fcf93a039",
+      "actual": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
+      ],
+      "expected": [
+        "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-caf2c49ecc3901e2",
+      "actual": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ],
+      "expected": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ]
+    },
+    {
+      "label": "actual new observation source-caf2c49ecc3901e2",
+      "actual": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ],
+      "expected": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+      ]
+    },
+    {
+      "label": "other source expires independently source-9d88226f29ae783a",
+      "actual": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ],
+      "expected": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-9d88226f29ae783a",
+      "actual": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ],
+      "expected": [
+        "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-9d88226f29ae783a",
+      "actual": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "https://trulythrifty.com/policies/refund-policy"
+      ],
+      "expected": [
+        "https://trulythrifty.com/policies/refund-policy"
+      ]
+    },
+    {
+      "label": "actual new observation source-9d88226f29ae783a",
+      "actual": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "https://trulythrifty.com/policies/refund-policy"
+      ],
+      "expected": [
+        "https://trulythrifty.com/policies/refund-policy",
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ]
+    },
+    {
+      "label": "other source expires independently source-89cde24938eb9df4",
+      "actual": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "https://trulythrifty.com/policies/refund-policy"
+      ],
+      "expected": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-89cde24938eb9df4",
+      "actual": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "https://trulythrifty.com/policies/refund-policy"
+      ],
+      "expected": [
+        "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-d415ce0e0932be50",
+      "actual": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+      ],
+      "expected": [
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+      ]
+    },
+    {
+      "label": "actual new observation source-d415ce0e0932be50",
+      "actual": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+      ],
+      "expected": [
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+      ]
+    },
+    {
+      "label": "other source expires independently source-c17d59f2cd8bd709",
+      "actual": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+      ],
+      "expected": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-c17d59f2cd8bd709",
+      "actual": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+        "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+      ],
+      "expected": [
+        "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+      ]
+    },
+    {
+      "label": "aged source becomes eligible source-97a6f33534c4fe9e",
+      "actual": [
+        "https://poplin.co/laundry-pros-testimonials",
+        "https://poplin.co/laundry-for-business"
+      ],
+      "expected": [
+        "https://poplin.co/laundry-for-business"
+      ]
+    },
+    {
+      "label": "actual new observation source-97a6f33534c4fe9e",
+      "actual": [
+        "https://poplin.co/laundry-pros-testimonials",
+        "https://poplin.co/laundry-for-business"
+      ],
+      "expected": [
+        "https://poplin.co/laundry-for-business",
+        "https://poplin.co/laundry-pros-testimonials"
+      ]
+    },
+    {
+      "label": "other source expires independently source-8d417296af69b0e4",
+      "actual": [
+        "https://poplin.co/laundry-pros-testimonials",
+        "https://poplin.co/laundry-for-business"
+      ],
+      "expected": [
+        "https://poplin.co/laundry-pros-testimonials"
+      ]
+    },
+    {
+      "label": "reader mutation cannot poison cache source-8d417296af69b0e4",
+      "actual": [
+        "https://poplin.co/laundry-pros-testimonials",
+        "https://poplin.co/laundry-for-business"
+      ],
+      "expected": [
+        "https://poplin.co/laundry-pros-testimonials"
+      ]
+    }
+  ]
+}
