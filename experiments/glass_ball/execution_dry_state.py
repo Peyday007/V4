@@ -7,6 +7,7 @@ a recovery protocol. Checksums detect inconsistent local state, not a malicious
 writer with access to both history and metadata. No commercial authority.
 """
 import json
+from copy import deepcopy
 import os
 from pathlib import Path
 import sqlite3
@@ -46,7 +47,14 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
     path = Path(path)
     if path.is_symlink():
         raise ValueError("dedicated fixture journal cannot be a symlink")
+    initial_result = None
     if initialize:
+        # The first batch has no retained history. Reject invalid nested
+        # events before claiming the new path, so the same exact journal can
+        # be initialized after correcting the input. Snapshot the input used
+        # for both pure validation and persistence; do not replay it twice.
+        scenario = deepcopy(scenario)
+        initial_result = reducer(p, scenario, max_events=2*LIMIT)
         # Never reset existing history, even when invalid or from another case.
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         os.close(fd)
@@ -74,7 +82,12 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
         history = _load_fixture_history(conn,p,state_protocol)
         # Replay all retained unique events and this batch while the write lock
         # prevents a competing claim from observing stale history.
-        result = reducer(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
+        if initialize:
+            if history:
+                raise ValueError("new fixture journal must have empty history")
+            result = initial_result
+        else:
+            result = reducer(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
         old_count = len(history)
         trace = result["trace"]
         seen = {e["event_id"] for e in history}

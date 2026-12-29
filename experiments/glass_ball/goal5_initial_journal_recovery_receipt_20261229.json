@@ -1,0 +1,52 @@
+{
+  "protocol": "goal5_offline_fixture_initial_recovery_receipt_v1",
+  "parent": "876d03209e394fb6a219b8e93b45aab3847c1876",
+  "claim": 8195171674,
+  "measured_at": "2026-12-29T18:10:00Z",
+  "scope": "synthetic local SQLite journal initialization; no commercial case or real action",
+  "parent_blobs": {
+    "execution_dry_state": "fceb1664c16d82ae34fea21be3bf609e35b4e7f9",
+    "test_execution_workbench_automation": "dbde69cfa30983c3899ef8eea3b34b3cb8203d37"
+  },
+  "postimage_blobs": {
+    "execution_dry_state": "96ea9dab1c64b73b0ae2f0ec4fd91922c3452c1e",
+    "test_execution_workbench_automation": "1904f163ce9e924272869874c640a9fb18596e00"
+  },
+  "tracked_patch_sha256": "4e57901b4da806ab3a1edcd8b5911fd0e7c73248e7355bf207da44af5340d6f8",
+  "mechanisms": [
+    "equipment rental: missing gate",
+    "data service: duplicate event ID conflicting content",
+    "license: invalid effect",
+    "fulfillment: unmatched resolution"
+  ],
+  "baseline": {
+    "invalid_initializations_left_unusable_path": 4,
+    "corrected_same_path_retries_possible": 0,
+    "baseline_test_subcases_failed": 4
+  },
+  "repaired": {
+    "invalid_initializations_left_unusable_path": 0,
+    "corrected_same_path_retries_possible": 4,
+    "one_unique_event_and_attempt_per_valid_duplicate_batch": 4,
+    "focused_tests_passed": 14,
+    "reconstructed_execution_regression_tests_passed": 76,
+    "compile_and_diff_check": "PASS"
+  },
+  "independent_review": {
+    "focused_pass": 14,
+    "additional_controls_pass": 5,
+    "controls": [
+      "one pure reducer call and absent path on invalid legacy event",
+      "corrected same path, one reducer call and one unique attempt",
+      "valid reinitialization refusal with prior SQLite bytes unchanged",
+      "preexisting empty file untouched",
+      "concurrent initialization: one success and one FileExistsError"
+    ],
+    "verdict": "no blocking concerns"
+  },
+  "external_effects": 0,
+  "execution_authorized": false,
+  "actual_receipts_authenticated": false,
+  "real_improvement": "NOT_PROVEN",
+  "limitations": "Synthetic-only tests; not full repository or real research/time/cash proof. Genuine OS/SQLite failure after exclusive creation may leave incomplete file, still fails closed; never delete or reset prior state."
+}

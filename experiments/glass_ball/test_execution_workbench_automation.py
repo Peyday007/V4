@@ -96,3 +96,54 @@ class AutomationTests(unittest.TestCase):
             after=rehearse_persisted(path,*args,action,dict(sc,events=[]))
             self.assertEqual(after["recorded_event_count"],2)
             self.assertEqual(after["history_fingerprint"],second["history_fingerprint"])
+
+    def test_invalid_initial_batch_preserves_same_path_retry(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from execution_workbench import build
+        from execution_workbench_automation import prepare, rehearse, rehearse_persisted
+        from test_execution_workbench import request
+        cases = (
+            ("Fixture equipment rental", "Contractors", "Daily rental", "Reserve eligible unit", "gate"),
+            ("Fixture data service", "Office teams", "Recurring ingestion", "Process one assignment", "duplicate"),
+            ("Fixture digital license", "Media teams", "Usage license", "Record entitlement", "effect"),
+            ("Fixture fulfillment service", "Store teams", "Delivery", "Record fulfillment", "resolution"),
+        )
+        with TemporaryDirectory() as tmp:
+            for i, (business, buyer, offer, name, failure) in enumerate(cases):
+                with self.subTest(failure=failure):
+                    req = request(business, buyer, offer)
+                    req["focus"]["tooling"] = dict(question="Compare supplied operation paths", alternatives=["Manual", "Automated"], decision="Measure and compare")
+                    task = next(t for t in build(req)["tasks"] if t["lever"] == "tooling")
+                    criteria = [dict(key="reliability", question="Compare effect reliability", matched_basis="One eligible unit", decision_consequence="Hold if unknown")]
+                    args = (req, [], task["task_id"], criteria, [], dict(name=name, eligible_unit="One eligible assigned unit", effect_identity="One logical effect", additional_gates=[]))
+                    b = prepare(*args)
+                    e = dict(event_id="fixture_e1", request_id="fixture_r1", operator_id="fixture_op", unit_id="fixture_u1",
+                             alternative_id=b["alternatives"][0]["id"], gates={g:"FIXTURE_PASS" for g in b["required_gates"]}, fixture_effect="ACKNOWLEDGED")
+                    scenario = dict(protocol="goal5_generic_automation_fixture_v1", blueprint_fingerprint=b["blueprint_fingerprint"], events=[e, copy.deepcopy(e)])
+                    bad = copy.deepcopy(scenario)
+                    if failure == "gate":
+                        bad["events"][1]["gates"].pop("owner_action")
+                    elif failure == "duplicate":
+                        bad["events"][1]["fixture_effect"] = "NO_EFFECT"
+                    elif failure == "effect":
+                        bad["events"][1]["fixture_effect"] = "UNKNOWN_EFFECT"
+                    else:
+                        bad["events"][1] = {k:v for k,v in e.items() if k not in ("gates", "fixture_effect")}
+                        bad["events"][1].update(event_id="fixture_e2", fixture_resolution=dict(ambiguous_event_id="fixture_e1", ambiguous_event_fingerprint="unmatched", outcome="NO_EFFECT"))
+                    path = Path(tmp) / f"state-{i}.sqlite"
+                    with self.assertRaises(ValueError):
+                        rehearse_persisted(path, *args, bad, initialize=True)
+                    self.assertFalse(path.exists(), "rejected first batch must not reserve the journal path")
+                    expected = rehearse(*args, scenario)
+                    result = rehearse_persisted(path, *args, scenario, initialize=True)
+                    self.assertEqual(result["trace"], expected["trace"])
+                    self.assertEqual(result["new_fixture_attempts"], 1)
+                    self.assertEqual(result["recorded_event_count"], 1)
+                    self.assertFalse(result["execution_authorized"])
+                    self.assertEqual(result["external_effects"], 0)
+                    with self.assertRaises((FileExistsError, ValueError)):
+                        rehearse_persisted(path, *args, bad, initialize=True)
+                    read = rehearse_persisted(path, *args, dict(scenario, events=[]))
+                    self.assertEqual(read["history_fingerprint"], result["history_fingerprint"])
+                    self.assertEqual(read["new_fixture_attempts"], 0)
