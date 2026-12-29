@@ -1,0 +1,30 @@
+{
+  "claim": 8197576800,
+  "final": {
+    "compile_diff_check": "PASS",
+    "focused_related_passed": 42,
+    "independent_related_passed_before_added_parent_candidate_control": 41,
+    "new_methods": 7,
+    "reconstructed_passed": 273
+  },
+  "fixture_only": true,
+  "limits": [
+    "No semantic truth, applicability, independent reviewer authentication or actual price established; lexical grammar only",
+    "No full repository suite or live commercial gain"
+  ],
+  "parent": "697e4857620da3b1d3fc32c1c8bbffe3af940584",
+  "parent_red": {
+    "errors": 0,
+    "failures": 10,
+    "methods": 7
+  },
+  "patch_sha256": "77f921fc7f396f109eee49905a6197a1a94b86dea0e05f1e321e0f886bf260e9",
+  "protocol": "goal5_original_body_numeric_binding_v1",
+  "verified": [
+    "cropped quote cannot omit lexical context from exact retained original page",
+    "repeated ambiguous occurrences or bounded capacity hold",
+    "clean cropped literal does not expand review scope to unrelated page terms",
+    "direct compare, literal/explicit priority round, provider terms direct and round, competing unmapped parent share original-body guard",
+    "source body keyed by URL and hash from invocation-local deep-copied validated waves; no extra read"
+  ]
+}

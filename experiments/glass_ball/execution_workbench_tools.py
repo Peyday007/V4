@@ -201,7 +201,7 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     conditional=None;conditional_keys=set();deferred_directives=[];deferred_anchors=[]
     if terms is not None:
         _fields(terms,("measures","observations","policy"))
-        conditional=_compare_tool_terms(choice,terms["measures"],terms["observations"],terms["policy"])
+        conditional=_compare_tool_terms(choice,terms["measures"],terms["observations"],terms["policy"],validated=validated)
         conditional_keys={(r["task_id"],r["alternative"]) for r in conditional["routes"]
                           if r["route"]=="DEFER_PENDING_BLOCKER_REVIEW"}
         deferred_directives=[d for d in directives if (d["task_id"],d["alternative"]) in conditional_keys]
@@ -273,11 +273,12 @@ def compare_tool_terms(request,waves,profile,implementations,mappings,measures,o
     conditional breach may defer only another explicitly constrained public
     quote/limit lookup, never actual measurement, permission or unknown scope.
     """
-    return _compare_tool_terms(prepare_tool_choice(request,waves,profile,implementations,mappings),measures,observations,policy)
+    validated=_validate_history(waves)
+    return _compare_tool_terms(_prepare_tool_choice(request,validated,profile,implementations,mappings),measures,observations,policy,validated=validated)
 
 
-def _compare_tool_terms(choice,measures,observations,policy):
-    from execution_workbench_numeric import _compare,_basis
+def _compare_tool_terms(choice,measures,observations,policy,*,validated):
+    from execution_workbench_numeric import _compare,_basis,_source_bodies
     from execution_workbench_priority_value import _prioritize
     allowed={"quoted_pricing","published_limits"}
     if not isinstance(measures,list) or not 1<=len(measures)<=2:
@@ -303,7 +304,7 @@ def _compare_tool_terms(choice,measures,observations,policy):
     protected=_ids(policy.get("nondeferrable_criteria",[]))
     if len(set(protected))!=len(protected):raise ValueError("duplicate nondeferrable criteria")
     policy={**policy,"nondeferrable_criteria":sorted(set(protected)|{"provider_terms","actual_permission",*OTHER})}
-    numeric=_prioritize(_compare(choice["decision_challenge"],measures,observations),policy)
+    numeric=_prioritize(_compare(choice["decision_challenge"],measures,observations,source_bodies=_source_bodies(validated)),policy)
     by_key={(r["criterion"]["key"],r["alternative"]):r for r in numeric["queue"]}
     measured={m["criterion"] for m in measures}
     routes=[]

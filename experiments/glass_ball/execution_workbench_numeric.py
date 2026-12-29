@@ -11,7 +11,8 @@ import unicodedata
 
 from execution_intelligence import _text, _ids, _fingerprint, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_decisions import (challenge,_parent_candidate_id,_parent_candidate_reviews,
+from execution_workbench_retention import _validate_history
+from execution_workbench_decisions import (_challenge,_parent_candidate_id,_parent_candidate_reviews,
                                            _parent_candidate_state, MAX_PARENT_CANDIDATE_REVIEWS)
 
 _AMOUNT = re.compile(r"-?(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,8})?")
@@ -49,59 +50,84 @@ def _connector(c):
     return c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sc","Sm")
 
 
-def _scan_literal_amounts(note,basis):
+def _boundary_reason(text,start,end):
+    prefix,tail=text[:start],text[end:]
+    left=re.sub(_HORIZONTAL+r"+$","",prefix)
+    right=re.sub(r"^"+_HORIZONTAL+r"+","",tail)
+    immediate=prefix[-1:]
+    before=left[-1:]
+    trailing=tail[:1]
+    after=right[:1]
+    label_equals=before=="=" and re.search(r"[A-Za-z]"+_HORIZONTAL+r"*=$",left)
+    leading_bad=bool(
+        (immediate and (re.fullmatch(r"\w",immediate) or immediate in _GROUP_MARKS or (_connector(immediate) and not label_equals)))
+        or (before and (before.isdigit() or (_connector(before) and not label_equals) or
+            (before in _GROUP_MARKS and len(left)>1 and left[-2].isdigit())))
+        or re.search(r"\d"+_HORIZONTAL+r"+(?:(?:up"+_HORIZONTAL+r"+)?(?:to|through|or|and)(?:"+_HORIZONTAL+r"+(?:about|around|approximately|roughly))?)$",left,re.IGNORECASE)
+        or (immediate==":" and len(prefix)>1 and prefix[-2].isdigit()))
+    trailing_bad=bool(
+        (trailing and (re.fullmatch(r"\w",trailing) or _connector(trailing)))
+        or re.match(r"[.,][0-9]",tail)
+        or (after and after in "/\\⁄∕")
+        or (after and unicodedata.category(after)=="Pd")
+        or re.match(r"(?:per|or|and|to|through)"+_HORIZONTAL+r"+[^\W\d_]",right,re.IGNORECASE)
+        or (after and _connector(after) and
+            re.match(_HORIZONTAL+r"*\d",right[1:])))
+    if leading_bad:return "AMBIGUOUS_LEADING_NUMERIC_CONTEXT"
+    if trailing_bad:return "AMBIGUOUS_TRAILING_BASIS_CONTEXT"
+    return None
+
+
+def _source_bodies(validated):
+    # Only invocation-local, fully replayed original collection receipts;
+    # no caller-supplied trust token, reread or mutable review projection.
+    return {(p["url"],p["text_sha256"]):p["text"]
+            for w,*_ in validated[1] for p in w["collection"]["pages"]}
+
+
+def _scan_literal_amounts(note,basis,source_bodies):
     unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
     suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
-    # Deliberately find possible *fragments* first to preserve ambiguous
-    # same-basis context, rather than silently losing it via lookarounds.
     pattern = r"(" + _AMOUNT.pattern + r") " + suffix
     quote=note["quote"];values=[];ambiguous=[]
-    for m in re.finditer(pattern,quote):
-        prefix,tail=quote[:m.start()],quote[m.end():]
-        left=re.sub(_HORIZONTAL+r"+$","",prefix)
-        right=re.sub(r"^"+_HORIZONTAL+r"+","",tail)
-        immediate=prefix[-1:]
-        before=left[-1:]
-        trailing=tail[:1]
-        after=right[:1]
-        label_equals=before=="=" and re.search(r"[A-Za-z]"+_HORIZONTAL+r"*=$",left)
-        leading_bad=bool(
-            (immediate and (re.fullmatch(r"\w",immediate) or immediate in _GROUP_MARKS or (_connector(immediate) and not label_equals)))
-            or (before and (before.isdigit() or (_connector(before) and not label_equals) or
-                (before in _GROUP_MARKS and len(left)>1 and left[-2].isdigit())))
-            or re.search(r"\d"+_HORIZONTAL+r"+(?:(?:up"+_HORIZONTAL+r"+)?(?:to|through|or|and)(?:"+_HORIZONTAL+r"+(?:about|around|approximately|roughly))?)$",left,re.IGNORECASE)
-            or (immediate==":" and len(prefix)>1 and prefix[-2].isdigit()))
-        trailing_bad=bool(
-            (trailing and (re.fullmatch(r"\w",trailing) or _connector(trailing)))
-            or re.match(r"[.,][0-9]",tail)
-            or (after and after in "/\\⁄∕")
-            or (after and unicodedata.category(after)=="Pd")
-            or re.match(r"(?:per|or|and|to|through)"+_HORIZONTAL+r"+[^\W\d_]",right,re.IGNORECASE)
-            or (after and _connector(after) and
-                re.match(_HORIZONTAL+r"*\d",right[1:])))
-        if leading_bad or trailing_bad:
-            ambiguous.append(dict(fragment=m.group(1),start=m.start(),end=m.end(),
-                reason="AMBIGUOUS_LEADING_NUMERIC_CONTEXT" if leading_bad else "AMBIGUOUS_TRAILING_BASIS_CONTEXT"))
+    body=source_bodies.get((note["url"],note["text_sha256"]))
+    if body is None:raise ValueError("missing exact original source body for numeric binding")
+    matches=list(re.finditer(pattern,quote))
+    if not matches:return values,ambiguous
+    # A reviewed quote may be an exact substring of a range or grouped amount.
+    # A unique clean occurrence cannot disambiguate another ambiguous occurrence
+    # without an explicit offset. Retain the quote and hold all such candidates.
+    starts=[];offset=0
+    while len(starts)<129:
+        pos=body.find(quote,offset)
+        if pos<0:break
+        starts.append(pos);offset=pos+1
+    if not starts:raise ValueError("review quote absent from exact original body")
+    for m in matches:
+        reason=_boundary_reason(quote,m.start(),m.end())
+        if reason is None and len(starts)>128:
+            reason="ORIGINAL_QUOTE_OCCURRENCE_CAPACITY"
+        if reason is None and any(_boundary_reason(body,pos+m.start(),pos+m.end()) for pos in starts):
+            reason="AMBIGUOUS_ORIGINAL_BODY_BOUNDARY"
+        if reason:
+            ambiguous.append(dict(fragment=m.group(1),start=m.start(),end=m.end(),reason=reason))
         else:
             values.append(m.group(1))
     return values,ambiguous
 
 
-def _contains(note, value, basis):
-    return value in _scan_literal_amounts(note,basis)[0]
+def _contains(note,value,basis,source_bodies):
+    return value in _scan_literal_amounts(note,basis,source_bodies)[0]
 
 
-def _literal_amounts(note, basis):
-    return _scan_literal_amounts(note,basis)[0]
-
-
-def _quoted_amounts(note,basis):
-    return {_amount(value) for value in _literal_amounts(note,basis)}
+def _quoted_amounts(note,basis,source_bodies):
+    return {_amount(value) for value in _scan_literal_amounts(note,basis,source_bodies)[0]}
 
 
 def compare(request, waves, task_id, criteria, mappings, measures, observations, *, parent_candidate_reviews=None):
-    return _compare(challenge(request,waves,task_id,criteria,mappings),measures,observations,
-                    parent_candidate_reviews=parent_candidate_reviews)
+    validated=_validate_history(waves)
+    return _compare(_challenge(request,validated,task_id,criteria,mappings),measures,observations,
+                    source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews)
 
 
 def _measure_definitions(packet,measures):
@@ -121,7 +147,7 @@ def _measure_definitions(packet,measures):
     return defined
 
 
-def _competing_parent_candidates(packet,defined,by_candidate):
+def _competing_parent_candidates(packet,defined,by_candidate,source_bodies):
     """Find only new exact same-basis literals, without inferring relevance.
 
     A parent quote has no criterion identity. A different amount in an active
@@ -139,12 +165,12 @@ def _competing_parent_candidates(packet,defined,by_candidate):
         key=cell["criterion"]["key"]
         if key not in defined:continue
         basis=defined[key]["basis"]
-        quoted={v for n in cell["evidence"] for v in _quoted_amounts(n,basis)}
+        quoted={v for n in cell["evidence"] for v in _quoted_amounts(n,basis,source_bodies)}
         if not quoted:continue
         mapped=set(cell["review_ids"])
         for digest,note in sorted(parent.get(cell["alternative"],{}).items()):
             if note["review_id"] in mapped:continue
-            values,ambiguous=_scan_literal_amounts(note,basis)
+            values,ambiguous=_scan_literal_amounts(note,basis,source_bodies)
             literals=list(dict.fromkeys(values))
             if not ({_amount(v) for v in literals}-quoted or ambiguous):continue
             count+=1
@@ -161,13 +187,13 @@ def _competing_parent_candidates(packet,defined,by_candidate):
     return result
 
 
-def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
+def _compare(packet,measures,observations,*,source_bodies,parent_candidate_reviews=None):
     task_id=packet["task_id"]
     cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
     alternatives = packet["alternatives"]
     defined = _measure_definitions(packet,measures)
     reviews,by_candidate=_parent_candidate_reviews(parent_candidate_reviews)
-    competing=_competing_parent_candidates(packet,defined,by_candidate)
+    competing=_competing_parent_candidates(packet,defined,by_candidate,source_bodies)
 
     known = {}
     permitted = {task_id, *(c["criterion_task_id"] for c in packet["cells"] if c["criterion_task_id"])}
@@ -186,7 +212,7 @@ def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
             raise ValueError("observation must map to exact criterion, alternative and review")
         basis = _basis(obs["basis"])
         _amount(obs["value"])
-        if not any(_contains(n, obs["value"], basis) for n in known.get(rid, [])):
+        if not any(_contains(n, obs["value"], basis,source_bodies) for n in known.get(rid, [])):
             raise ValueError("amount and complete literal basis not found in reviewed quote")
         items = grouped.setdefault(key, [])
         if obs in items:
@@ -232,16 +258,16 @@ def _compare(packet,measures,observations,*,parent_candidate_reviews=None):
             if any(o["basis"] != measure["basis"] for o in obs):
                 reasons.append("BASIS_MISMATCH")
             active = [o for o in obs if o["basis"] == measure["basis"] and
-                      any(n["review_id"] == o["review_id"] and _contains(n, o["value"], o["basis"])
+                      any(n["review_id"] == o["review_id"] and _contains(n, o["value"], o["basis"],source_bodies)
                           for n in cell["evidence"])]
             # Each mapped active quote must provide a matched exact observation;
             # stale or unmapped numbers cannot supply otherwise missing context.
             if not active or any(not any(n["review_id"] == o["review_id"] and
-                                         _contains(n, o["value"], o["basis"]) for o in active)
+                                         _contains(n, o["value"], o["basis"],source_bodies) for o in active)
                                  for n in cell["evidence"]):
                 reasons.append("MISSING_ACTIVE_NUMERIC_CONTEXT")
             values = {_amount(o["value"]) for o in active}
-            scans=[(n["review_id"],*_scan_literal_amounts(n,measure["basis"])) for n in cell["evidence"]]
+            scans=[(n["review_id"],*_scan_literal_amounts(n,measure["basis"],source_bodies)) for n in cell["evidence"]]
             quoted = {_amount(v) for _,literals,_ in scans for v in literals}
             ambiguous=[dict(review_id=rid,**part) for rid,_,parts in scans for part in parts]
             if ambiguous:
@@ -302,10 +328,11 @@ def extract_numeric_observations(request,waves,task_id,criteria,mappings,measure
     Preserve all exact lexemes and held cells. The existing comparison gate
     determines whether candidate observations permit conditional arithmetic.
     """
-    return _extract_numeric_observations(challenge(request,waves,task_id,criteria,mappings),measures,parent_candidate_reviews=parent_candidate_reviews)
+    validated=_validate_history(waves)
+    return _extract_numeric_observations(_challenge(request,validated,task_id,criteria,mappings),measures,source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews)
 
 
-def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=None):
+def _extract_numeric_observations(packet,measures,*,source_bodies,parent_candidate_reviews=None):
     defined=_measure_definitions(packet,measures)
     cells=[];observations=[]
     for cell in packet["cells"]:
@@ -315,7 +342,7 @@ def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=Non
         basis=defined[key]["basis"]
         candidates=[];seen=set();missing=[];ambiguous=[]
         for note in cell["evidence"]:
-            values,parts=_scan_literal_amounts(note,basis)
+            values,parts=_scan_literal_amounts(note,basis,source_bodies)
             ambiguous.extend(dict(review_id=note["review_id"],**part) for part in parts)
             if not values:
                 missing.append(note["review_id"])
@@ -341,7 +368,7 @@ def _extract_numeric_observations(packet,measures,*,parent_candidate_reviews=Non
     # the existing comparison API bound. All exact candidates remain above.
     capacity=count>512
     reviews,_=_parent_candidate_reviews(parent_candidate_reviews)
-    comparison=None if capacity else _compare(packet,measures,observations,parent_candidate_reviews=reviews)
+    comparison=None if capacity else _compare(packet,measures,observations,source_bodies=source_bodies,parent_candidate_reviews=reviews)
     unresolved=[c["cell_id"] for c in cells if c["status"]!="LITERAL_CANDIDATES_FOR_CONDITIONAL_ARITHMETIC"]
     if comparison is not None:
         unresolved=list(dict.fromkeys([*unresolved,*(r["cell_id"] for m in comparison["comparisons"] for r in m["cells"]

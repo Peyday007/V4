@@ -9,7 +9,7 @@ from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import build, _fields
 from execution_workbench_decisions import criterion_task, _challenge, _attached_pending_recovery
 from execution_workbench_priority_value import _prioritize, _policy_constraints
-from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
+from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions, _source_bodies
 from execution_workbench_retention import _validate_history, _project_history
 from execution_workbench_round import _start, _start_with_projection
 
@@ -23,7 +23,7 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
 def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,parent_candidate_reviews=None):
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
-    priority=_prioritize(_compare(decision,measures,observations,parent_candidate_reviews=parent_candidate_reviews),policy)
+    priority=_prioritize(_compare(decision,measures,observations,source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews),policy)
     return _materialize_priority(request,validated,task_id,priority,
         original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
 
@@ -86,7 +86,7 @@ def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,po
 def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,*,_handoff=None,parent_candidate_reviews=None):
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
-    extraction=_extract_numeric_observations(decision,measures,parent_candidate_reviews=parent_candidate_reviews)
+    extraction=_extract_numeric_observations(decision,measures,source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews)
     comparison=extraction["comparison"]
     if comparison is None:
         _policy_constraints(decision,_measure_definitions(decision,measures),policy)
