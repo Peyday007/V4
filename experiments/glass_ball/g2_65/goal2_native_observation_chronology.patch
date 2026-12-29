@@ -1,0 +1,195 @@
+diff --git a/server/services/cash/construct.ts b/server/services/cash/construct.ts
+index d1819a4..6d58731 100644
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -56,6 +56,7 @@ import { describesOwnAction } from '../research/actorScope.ts';
+ import { composeArrangement, type Arrangement, type Levers, type Part } from '../quant/mechanism.ts';
+ import { leverageOfYielding, type ArrangementLeverage, type LeverageConstraints } from '../quant/leverage.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
++import { observationChronologyIssue } from '../quant/pool.ts';
+ import { inputSample, toScenarioInput, type InputSample } from '../quant/export.ts';
+ import { emptyLeverEvidence, leverEvidenceFrom, type LeverEvidence, type LeverPart } from '../quant/leverEvidence.ts';
+ import { claimSources, claimsByIds } from '../../repos/research.ts';
+@@ -842,7 +843,7 @@ export async function constructArrangements(input: ConstructionInput, trace?: (l
+   const precedentByBase = heldPrecedents(opportunities.filter((o) => allowed(o.title)), shown);
+ 
+   trace?.('construction parts assembled');
+-  const { priced, tiedUp, facts: factObs, capability, paysFor } = await heldEvidence(input, opportunities, allowed);
++  const { priced, tiedUp, facts: factObs, capability, paysFor } = await heldEvidence({ ...input, now }, opportunities, allowed);
+   // What each buyer population is shown paying for, wherever it was filed: a design whose own sector names no need takes it (`forEachCandidate`).
+   const paidFor = paidForParts(opportunities, paysFor, allowed);
+   trace?.('construction evidence read');
+@@ -1086,7 +1087,7 @@ const FACT_EVIDENCE_STATUSES: readonly FactStatus[] = ['OBSERVED', 'VERIFIED'];
+  * claim, so a fact and the opening priced from the same claim count once.
+  */
+ export async function constructionObservations(
+-  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'daysLeft'>,
++  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'daysLeft' | 'now'>,
+   allowed: (text: string | null | undefined) => boolean = () => true,
+ ): Promise<{ priced: Observation[]; unitCost: Observation[]; runCost: Observation[]; volume: Observation[]; conversion: Observation[]; buyers: Observation[]; commission: Observation[]; paysFor: PaidFor[] }> {
+   const out = { priced: [] as Observation[], unitCost: [] as Observation[], runCost: [] as Observation[], volume: [] as Observation[], conversion: [] as Observation[], buyers: [] as Observation[], commission: [] as Observation[], paysFor: [] as PaidFor[] };
+@@ -1098,12 +1099,16 @@ export async function constructionObservations(
+   const all = await listNodes(input.projectId);
+   const byId = new Map(all.map((one) => [one.id, one]));
+   const usd = input.currency.toUpperCase() === 'USD';
++  const now = input.now ?? new Date();
+   const windowMonths = Math.max(1, input.daysLeft) / 30;
+   // The source claims of the price facts, read once: whether each states its figure per participant (F4).
+   const priceClaims = new Map(
+     (await claimsByIds([...new Set(facts.filter((one) => FACT_PRICE_KEYS.includes(one.key) && one.sourceClaimId).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]),
+   );
+   for (const fact of facts) {
++    // This also protects paysFor, which bypasses quant's numeric pooling.
++    // Expired but correctly dated evidence still enters the ordinary aging path.
++    if (observationChronologyIssue(fact, now)) continue;
+     const node = byId.get(nodeOf(fact)!);
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+@@ -1175,7 +1180,7 @@ export async function constructionObservations(
+  * A range is read at its geometric middle (a price is a magnitude).
+  */
+ export async function brainComparablePrices(
+-  input: Pick<ConstructionInput, 'projectId' | 'currency'>,
++  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'now'>,
+   allowed: (text: string | null | undefined) => boolean = () => true,
+ ): Promise<{ value: number; industry: string | null; payer: string; brain: true }[]> {
+   if (input.currency.toUpperCase() !== 'USD') return [];
+@@ -1185,7 +1190,10 @@ export async function brainComparablePrices(
+   const claimText = new Map((await claimsByIds([...new Set(facts.filter((one) => eligible.has(one.sourceClaimId!)).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]));
+   const out: { value: number; industry: string | null; payer: string; brain: true }[] = [];
+   const nodesOf = new Map<string, Map<string, IndustryNode>>();
++  const now = input.now ?? new Date();
+   for (const fact of facts) {
++    // These mechanism bounds bypass quant's observation classification.
++    if (observationChronologyIssue(fact, now)) continue;
+     if (!eligible.has(fact.sourceClaimId!)) continue;
+     let byId = nodesOf.get(fact.projectId!);
+     if (!byId) {
+@@ -1337,7 +1345,7 @@ export async function inventionContext(input: ConstructionInput): Promise<Invent
+   const allowed = (text: string | null | undefined) => !excludedBy(text, exclusions);
+   // A reward, prize, grant or rebate is no buyer and no need to construct a sale around (§116).
+   const opportunities = (await listOpportunities({ projectId: input.projectId })).filter((one) => !one.duplicateOfId && one.state !== 'DECLINED' && one.state !== 'ARCHIVED' && !isNonPurchasePayment(openingPaymentText(one)));
+-  const { priced, tiedUp, facts, capability } = await heldEvidence(input, opportunities, allowed);
++  const { priced, tiedUp, facts, capability } = await heldEvidence({ ...input, now }, opportunities, allowed);
+   const { leverEvidence, contractLimits } = await leverInputs(input, opportunities, await cardFactsForProject(input.projectId), allowed);
+   return { opportunities, priced, tiedUp, facts, leverEvidence, contractLimits, capability, input, limits, targets: targetProperties(limits).map((one) => one.property), exclusions, now };
+ }
+diff --git a/server/services/quant/pool.ts b/server/services/quant/pool.ts
+index 1a8b452..3dec04e 100644
+--- a/server/services/quant/pool.ts
++++ b/server/services/quant/pool.ts
+@@ -4,8 +4,8 @@
+  *
+  * Four steps, in order, each one a refusal before it is a calculation:
+  *
+- *   1. **Staleness.** An observation older than the quantity's freshness
+- *      window is excluded with its age.
++ *   1. **Chronology.** Impossible or malformed observation dates are excluded;
++ *      valid historical observations lose weight as they age.
+  *   2. **Transfer.** Its context is compared with the target's. A mismatch on a
+  *      dimension the quantity declares material excludes it — unless a declared
+  *      adjustment, with its own source, bridges that exact difference, in which
+@@ -218,6 +218,34 @@ export function ageOf(obs: Observation, freshDays: number | undefined, now: Date
+   return { windowEnd: new Date(end).toISOString(), windowFrom: from, pastDays, weight, halfLifeDays: halfLife, note };
+ }
+ 
++/**
++ * An explicit observation/validity date must be an unambiguous ISO date or
++ * timezone-bearing timestamp. Date.parse alone accepts rollover dates,
++ * partial dates and local-time-dependent strings. Date-only validity ends
++ * inclusively at the UTC day's last millisecond, as in ageOf.
++ */
++function evidenceDate(value: string, endOfDay: boolean): number | null {
++  if (typeof value !== 'string') return null;
++  const match = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/.exec(value);
++  if (!match || match[0] !== value) return null;
++  const day = Date.parse(match[1] + 'T00:00:00.000Z');
++  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return null;
++  const time = value === match[1] ? day + (endOfDay ? 86_399_999 : 0) : Date.parse(value);
++  return Number.isFinite(time) ? time : null;
++}
++
++/** Age is not a reason to erase history. An impossible chronology is not evidence at all. */
++export function observationChronologyIssue(obs: Pick<Observation, 'observedAt' | 'validUntil'>, now: Date): string | null {
++  if (!Number.isFinite(now.getTime())) return 'invalid observation evaluation date';
++  const observed = obs.observedAt == null ? null : evidenceDate(obs.observedAt, false);
++  const valid = obs.validUntil == null ? null : evidenceDate(obs.validUntil, true);
++  if (obs.observedAt != null && observed === null) return 'invalid observation date';
++  if (obs.validUntil != null && valid === null) return 'invalid observation validity date';
++  if (observed !== null && observed > now.getTime()) return 'observation date is in the future';
++  if (observed !== null && valid !== null && valid < observed) return 'validity predates observation';
++  return null;
++}
++
+ export interface Classified {
+   direct: Scaled[];
+   comparable: Scaled[];
+@@ -237,6 +265,11 @@ export function classify(node: QuantityNode, now: Date): Classified {
+       out.excluded.push({ id: obs.id, reason: `invalidated: its condition "${obs.invalidation.condition}" was recorded as met on ${obs.invalidation.metAt.slice(0, 10)}${note}` });
+       continue;
+     }
++    const chronology = observationChronologyIssue(obs, now);
++    if (chronology) {
++      out.excluded.push({ id: obs.id, reason: chronology });
++      continue;
++    }
+     const raw = onScale(obs, node.kind);
+     if (!raw) {
+       out.excluded.push({ id: obs.id, reason: `its value cannot describe a ${node.kind.toLowerCase()} quantity` });
+diff --git a/tests/goal2ObservationChronology.test.ts b/tests/goal2ObservationChronology.test.ts
+new file mode 100644
+index 0000000..21a19ba
+--- /dev/null
++++ b/tests/goal2ObservationChronology.test.ts
+@@ -0,0 +1,51 @@
++import { describe, expect, it } from 'vitest';
++import { ageOf, classify } from '../server/services/quant/pool.ts';
++import type { Observation, QuantityNode } from '../server/domain/quant.ts';
++
++const now = new Date('2026-12-29T06:00:00.000Z');
++const observation = (patch: Partial<Observation> = {}): Observation => ({
++  id: 'controlled-price', value: { kind: 'POINT', value: 195 },
++  context: { payer: 'advertisers' }, lineage: ['claim:controlled'],
++  source: { kind: 'CLAIM', ref: 'controlled' },
++  observedAt: '2026-11-30T00:00:00.000Z', validUntil: '2027-01-05T00:00:00.000Z', ...patch,
++});
++const quantity = (obs: Observation): QuantityNode => ({
++  key: 'price', label: 'Price', unit: 'USD', kind: 'POSITIVE',
++  context: { payer: 'advertisers' }, material: ['payer'], observations: [obs], freshDays: 30,
++});
++
++describe('observation chronology at plan reconstruction (controlled)', () => {
++  it.each([
++    { observedAt: '2026-12-29T06:00:00.001Z' },
++    { observedAt: 'invalid' },
++    { observedAt: '2026-11-31T00:00:00Z' },
++    { observedAt: '2026-11-01T03:00:00' },
++    { observedAt: '' },
++    { validUntil: 'invalid' },
++    { validUntil: '2026-02-30' },
++    { validUntil: '2026-11-01' },
++  ])('excludes impossible chronology %j on direct and broad routes', (patch) => {
++    for (const broad of [false, true]) {
++      const result = classify(quantity(observation({ ...patch, broad })), now);
++      expect(result.direct).toHaveLength(0);
++      expect(result.comparable).toHaveLength(0);
++      expect(result.broad).toHaveLength(0);
++      expect(result.excluded).toHaveLength(1);
++    }
++  });
++  it('retains legitimately aged, undated legacy and presently observed facts', () => {
++    const aged = observation({ observedAt: '2026-01-01', validUntil: '2026-02-01' });
++    expect(classify(quantity(aged), now).direct[0].adjusted[0]).toContain('aged:');
++    for (const patch of [
++      { observedAt: null, validUntil: null }, { observedAt: now.toISOString() },
++      { observedAt: '2026-12-29T01:00:00-05:00' },
++    ]) expect(classify(quantity(observation(patch)), now).direct).toHaveLength(1);
++  });
++  it('preserves inclusive date-only validity and aging after its window', () => {
++    const o = observation({ observedAt: '2026-12-29', validUntil: '2026-12-29' });
++    const end = new Date('2026-12-29T23:59:59.999Z');
++    expect(classify(quantity(o), end).direct).toHaveLength(1);
++    expect(ageOf(o, 30, end).weight).toBe(1);
++    expect(ageOf(o, 30, new Date(end.getTime() + 1)).weight).toBeLessThan(1);
++  });
++});

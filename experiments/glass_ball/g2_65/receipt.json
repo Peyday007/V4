@@ -1,0 +1,49 @@
+{
+  "prior_goal2_head": "10592070c19795b69dd8a6b53c316809678517b1",
+  "native_canonical": "bb7708738e9efcd3f6709b49219ce9775d547813",
+  "native_before": {
+    "construct": "d1819a496629be7ee575ea090e9b593435b18ea3",
+    "pool": "1a8b452c912f9d8d712b41f2e65fedea455daf85"
+  },
+  "native_after": {
+    "construct": "6d58731cd183194b3eac796a9f1777226ab10310",
+    "pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+    "test": "21a19ba73f6e4a0503997537f20a7591cc05c4e2"
+  },
+  "controlled_actual_source_replay": {
+    "before": {
+      "pass": 8,
+      "fail": 26
+    },
+    "after": {
+      "pass": 34,
+      "fail": 0
+    }
+  },
+  "standalone_native_vitest": {
+    "pass": 10,
+    "fail": 0
+  },
+  "patch_application": {
+    "forward": true,
+    "reverse": true
+  },
+  "prior_real_negative_control": {
+    "run": "51836815409",
+    "artifact": "17868948686",
+    "archive_sha256": "39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f",
+    "qualified": 0,
+    "reused": true
+  },
+  "private_actual_graph_rows_available": false,
+  "full_native_integration": false,
+  "independent_review": false,
+  "paid": false,
+  "hashes": {
+    "goal2_native_observation_chronology.patch": "46e705826c0dce38c34231e2aa3a69f5b6e12f38c1ccbc962708b66723caeb22",
+    "replay.cjs": "538d5b55029d356101e19d3a23f8356bd0629b5e6edf5f506a942496cedb5bb7",
+    "red.log": "e92dc9019794f82a52653ee86693f0722e02fee1eb128940884625e05b053d64",
+    "green.log": "43d7e667da2bdad13688fe88466a4c8da9f986e386f4d59e890dfdb50e9c5de7",
+    "vitest.log": "884ca94aadeeb39228ccf5865d5e21d952042099d28867ba09b0993bb288a458"
+  }
+}
