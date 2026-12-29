@@ -1,0 +1,39 @@
+{
+  "protocol": "goal5_offline_child_review_association_index_v1",
+  "parent": "9936c9e6709f44013de7609f31d46f86445487e8",
+  "prior_checkpoint": "87e41d5447475fa68f132bdf1a10b5aa813943b2",
+  "issue_claim": 8198931898,
+  "source_blob": "67f8f2f728a3367f66b89ba4d75edff8287dbaeb",
+  "test_blob": "a292142843f6202b64437562874a6f0dfc3a68cd",
+  "patch_sha256": "4a606c2d80547f5ab845f069fd98598f4696d2da818474e652e4d9a26a2937be",
+  "exact_parent": {
+    "methods": 2,
+    "failures": 3,
+    "errors": 0
+  },
+  "final": {
+    "new_methods": 2,
+    "focused_pass": 34,
+    "reconstructed_unittest_pass": 313,
+    "root_exact_result_parity": 69,
+    "independent_focused_pass": 47,
+    "independent_exact_result_parity": 15
+  },
+  "controlled_mechanisms": 3,
+  "per_mechanism": {
+    "refined_cells": 32,
+    "active_reviews": 32,
+    "task_id_field_reads_parent": 1120,
+    "task_id_field_reads_new": 128
+  },
+  "invariants": [
+    "sorted unique exact active association review IDs",
+    "inactive review IDs retained and cannot satisfy active context",
+    "competing same-ID versions retained and incomplete-context hold independently verified",
+    "scope, evidence gates, pending decisions, source history, output fingerprints unchanged"
+  ],
+  "limits": [
+    "controlled deterministic lookup counts, not measured wall-time or live economic gain",
+    "no commercial research, opportunity selection, external effect, authorization or spend"
+  ]
+}

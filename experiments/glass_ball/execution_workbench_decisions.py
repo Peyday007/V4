@@ -91,6 +91,7 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
     known, active = {}, {}
     active_notes=[]
     active_by_task={}
+    active_review_ids_by_association={}
     for entry in retained["history"]:
         for note in entry["review"]["reviewed"]:
             if note["task_id"] not in eligible_tasks:
@@ -101,6 +102,7 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
                 active.setdefault(rid, {})[_fingerprint(note)] = note
                 active_notes.append(note)
                 active_by_task.setdefault(note["task_id"],[]).append(note)
+                active_review_ids_by_association.setdefault((note["task_id"],note["alternative"]),set()).add(rid)
     # A disputed exact proposition is evidence requiring scope adjudication,
     # not an adverse substantive fact. Preserve both original verdict versions
     # even if a different supporting review was mapped to this criterion.
@@ -158,8 +160,11 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             expired_or_inactive = [rid for rid in ids if rid not in active]
             unmapped_parent=sorted(adverse_parent.get(alternative,set())-set(ids))
             child=children.get(key)
-            available_child_ids=sorted(rid for rid,notes in active.items()
-                if child and any(n["task_id"]==child["task_id"] and n["alternative"]==alternative for n in notes.values()))
+            # Exact active association IDs were indexed during the retained
+            # review pass. Preserve sorted unique IDs and all active versions
+            # in evidence; do not scan every unrelated review per cell.
+            available_child_ids=sorted(active_review_ids_by_association.get(
+                (child["task_id"],alternative),())) if child else []
             pending=list(pending_by_association.get((task_id, alternative), []))
             if child:
                 pending.extend(pending_by_association.get((child["task_id"], alternative), []))
