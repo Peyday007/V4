@@ -1,0 +1,260 @@
+--- a/server/services/goals/reasoning/evaluatorPool.ts
++++ b/server/services/goals/reasoning/evaluatorPool.ts
+@@ -79,6 +79,8 @@
+    * written elsewhere need not supply it; a caller without it composes inline.
+    */
+   construct?(job: ConstructionJob): Promise<ConstructedArrangement[]>;
++  /** Bounded cumulative worker timing; queue/service sums are concurrent wall envelopes, never elapsed CPU. */
++  timings?(): EvaluatorTiming;
+   close(): Promise<void>;
+ }
+ 
+@@ -135,17 +137,45 @@
+ 
+ const NO_THREAD = 'no evaluation thread is running';
+ const POOL_CLOSED = 'evaluation pool closed';
++/** Loader/engine readiness has its own bounded timer, distinct from a job's service timeout. */
++export const BOOT_TIMEOUT_MS = 60_000;
++type TimingKind = 'evaluate' | 'revision' | 'sweep' | 'construct';
++type KindTiming = { attempts: number; dispatches: number; completed: number; timeouts: number; threadFaults: number; applicationErrors: number; cloneErrors: number; noThread: number; closed: number; queueWaitMs: number; serviceWallMs: number; workerReports: number; workerWorkWallMs: number; inlineCalls: number; inlineWallMs: number };
++export interface EvaluatorTiming {
++  pool: number;
++  boot: { spawned: number; ready: number; timedOut: number; failed: number; closed: number; readyWallMs: number; failedWallMs: number };
++  kinds: Record<TimingKind, KindTiming>;
++}
++let nextTimingPoolId = 1;
++function newEvaluatorTiming(): EvaluatorTiming {
++  const kind = (): KindTiming => ({ attempts:0, dispatches:0, completed:0, timeouts:0, threadFaults:0, applicationErrors:0, cloneErrors:0, noThread:0, closed:0, queueWaitMs:0, serviceWallMs:0, workerReports:0, workerWorkWallMs:0, inlineCalls:0, inlineWallMs:0 });
++  return {pool:nextTimingPoolId++,boot:{spawned:0,ready:0,timedOut:0,failed:0,closed:0,readyWallMs:0,failedWallMs:0},kinds:{evaluate:kind(),revision:kind(),sweep:kind(),construct:kind()}};
++}
++function timingSnapshot(t: EvaluatorTiming): EvaluatorTiming {
++  return {pool:t.pool,boot:{...t.boot},kinds:{evaluate:{...t.kinds.evaluate},revision:{...t.kinds.revision},sweep:{...t.kinds.sweep},construct:{...t.kinds.construct}}};
++}
++
+ 
+ /** A pool of `threads` workers; inline when threads is 0 or the pool cannot start. */
+-export function openEvaluator(threads = threadsAvailable(), options: { evaluationTimeoutMs?: number } = {}): Evaluator {
++export function openEvaluator(threads = threadsAvailable(), options: { evaluationTimeoutMs?: number; bootTimeoutMs?: number } = {}): Evaluator {
+   if (threads <= 0) return inlineEvaluator();
+   const evaluationTimeoutMs = options.evaluationTimeoutMs ?? EVALUATION_TIMEOUT_MS;
++  const bootTimeoutMs = options.bootTimeoutMs ?? BOOT_TIMEOUT_MS;
++  const timing = newEvaluatorTiming();
+   const inline = inlineEvaluator();
++  const runInline = async <T>(kind: TimingKind, work: () => Promise<T>): Promise<T> => {
++    const stats = timing.kinds[kind], started = performance.now();
++    stats.inlineCalls++;
++    try { return await work(); }
++    finally { stats.inlineWallMs += performance.now() - started; }
++  };
++
+   const workers: Worker[] = [];
+   const idle: Worker[] = [];
+   const waiting: Array<() => void> = [];
++  const booting = new Map<Worker, { started: number; timer: NodeJS.Timeout }>();
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-  const pending = new Map<number, { resolve: (p: any) => void; reject: (e: Error) => void; timer: NodeJS.Timeout; worker: Worker }>();
++  const pending = new Map<number, { resolve: (p: any) => void; reject: (e: Error) => void; timer: NodeJS.Timeout; worker: Worker; stats: KindTiming }>();
+   let next = 1;
+   let closed = false;
+   /** Threads that failed or timed out: terminated, and replaced. */
+@@ -153,13 +183,37 @@
+   const replaced: number[] = [];
+   const spawn = (): Worker => {
+     const worker = new Worker(new URL('./evaluator-boot.mjs', import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: 384 } });
+-    worker.on('message', (message: { id: number; ok: boolean; result?: unknown; message?: string }) => {
++    timing.boot.spawned++;
++    const started = performance.now();
++    const timer = setTimeout(() => {
++      if (!booting.has(worker)) return;
++      timing.boot.timedOut++;
++      retire(worker, true);
++    }, bootTimeoutMs);
++    booting.set(worker, { started, timer });
++    worker.on('message', (message: { kind: 'ready' } | { id: number; ok: boolean; result?: unknown; message?: string; workMs?: number }) => {
++      if ('kind' in message) {
++        if (message.kind !== 'ready' || closed || dead.has(worker)) return;
++        const boot = booting.get(worker);
++        if (!boot) return; // duplicate or late readiness is not another idle slot
++        booting.delete(worker);
++        clearTimeout(boot.timer);
++        timing.boot.ready++;
++        timing.boot.readyWallMs += performance.now() - boot.started;
++        idle.push(worker);
++        waiting.shift()?.();
++        return;
++      }
+       const job = pending.get(message.id);
+-      if (!job) return;
++      if (!job || job.worker !== worker) return;
+       pending.delete(message.id);
+       clearTimeout(job.timer);
+-      if (message.ok) job.resolve(message.result!);
+-      else job.reject(new Error(message.message ?? 'evaluation failed'));
++      if (typeof message.workMs === 'number' && Number.isFinite(message.workMs) && message.workMs >= 0) {
++        job.stats.workerReports++;
++        job.stats.workerWorkWallMs += message.workMs;
++      }
++      if (message.ok) { job.stats.completed++; job.resolve(message.result!); }
++      else { job.stats.applicationErrors++; job.reject(new Error(message.message ?? 'evaluation failed')); }
+     });
+     worker.on('error', () => retire(worker, true));
+     // Node emits exit even for a clean unexpected termination with no error.
+@@ -178,10 +232,19 @@
+   const retire = (worker: Worker, failed: boolean): void => {
+     if (dead.has(worker)) return;
+     dead.add(worker);
++    const boot = booting.get(worker);
++    if (boot) {
++      booting.delete(worker);
++      clearTimeout(boot.timer);
++      timing.boot.failed++;
++      timing.boot.failedWallMs += performance.now() - boot.started;
++    }
++
+     for (const [id, job] of pending) {
+       if (job.worker !== worker) continue;
+       pending.delete(id);
+       clearTimeout(job.timer);
++      job.stats.threadFaults++;
+       job.reject(new Error('its thread failed'));
+     }
+     const at = idle.indexOf(worker);
+@@ -202,17 +265,18 @@
+       replaced.push(now);
+     }
+     try {
+-      idle.push(spawn());
+-      waiting.shift()?.();
++      spawn(); // readiness message makes it idle and wakes one waiter
+     } catch {
+       // No replacement could start: the pool is one thread smaller, and with none left a waiting caller is told so.
+       if (workers.length === 0) for (const wake of waiting.splice(0)) wake();
+     }
+   };
+   try {
+-    for (let i = 0; i < threads; i++) idle.push(spawn());
++    for (let i = 0; i < threads; i++) spawn();
+   } catch {
+     closed = true; // Termination on failed startup must not respawn the pool.
++    for (const b of booting.values()) clearTimeout(b.timer);
++    booting.clear();
+     for (const w of workers) void w.terminate();
+     return inline;
+   }
+@@ -229,24 +293,32 @@
+     waiting.shift()?.();
+   };
+   /** One job on one thread. On a failure or timeout the thread is replaced, and `fallback` decides what the caller gets. */
+-  const onThread = async <T>(message: Record<string, unknown>, timeoutMs: number, fallback: (error: Error) => Promise<T>): Promise<T> => {
++  const onThread = async <T>(message: Record<string, unknown> & { kind: TimingKind }, timeoutMs: number, fallback: (error: Error) => Promise<T>): Promise<T> => {
++    const stats = timing.kinds[message.kind];
++    const queued = performance.now();
++    stats.attempts++;
+     const worker = await take();
+-    if (closed) throw new Error(POOL_CLOSED);
+-    if (!worker) return fallback(new Error(NO_THREAD));
++    stats.queueWaitMs += performance.now() - queued;
++    if (closed) { stats.closed++; throw new Error(POOL_CLOSED); }
++    if (!worker) { stats.noThread++; return fallback(new Error(NO_THREAD)); }
++    const dispatched = performance.now();
++    stats.dispatches++;
+     try {
+       return await new Promise<T>((resolve, reject) => {
+         const id = next++;
+         const timer = setTimeout(() => {
+           pending.delete(id);
++          stats.timeouts++;
+           reject(new Error('timed out on its thread'));
+         }, timeoutMs);
+-        pending.set(id, { resolve, reject, timer, worker });
++        pending.set(id, { resolve, reject, timer, worker, stats });
+         try {
+           worker.postMessage({ id, ...message });
+         } catch (error) {
+           // Structured-clone failure is a job error, not a dead thread; remove its timer and pending entry.
+           pending.delete(id);
+           clearTimeout(timer);
++          stats.cloneErrors++;
+           reject(error);
+         }
+       });
+@@ -257,11 +329,13 @@
+       if (THREAD_FAULT.test((error as Error).message)) retire(worker, false);
+       return fallback(error as Error);
+     } finally {
++      stats.serviceWallMs += performance.now() - dispatched;
+       give(worker);
+     }
+   };
+   return {
+     threads,
++    timings: () => timingSnapshot(timing),
+     /*
+      * A thread fault (a timeout, a crash) is retried on a thread, and after EVALUATION_ATTEMPTS it is the
+      * evaluation's error — never a rerun on this loop of the very input a thread could not finish. Only a pool none of
+@@ -273,7 +347,7 @@
+           return await onThread<GoalPortfolio>({ kind: 'evaluate', input }, evaluationTimeoutMs, (error) => Promise.reject(error));
+         } catch (error) {
+           const message = (error as Error).message;
+-          if (message === NO_THREAD) return inline.evaluate(input);
++          if (message === NO_THREAD) return runInline('evaluate', () => inline.evaluate(input));
+           if (!THREAD_FAULT.test(message)) throw error;
+           if (attempt >= EVALUATION_ATTEMPTS) throw new Error(`evaluation abandoned after ${attempt} attempts on a thread: ${message}`);
+         }
+@@ -283,12 +357,15 @@
+     // A sweep is never run inline: it holds a loop for up to a minute. A failed one is no sweep, and the plan reads without it.
+     sweep: (job) => onThread<VariableSweep>({ kind: 'sweep', job }, (job.maxMs ?? DEFAULT_SWEEP_MS) + 120_000, (error) => Promise.reject(new Error(`variable sweep abandoned: ${error.message}`))),
+     // A failed construction is composed inline, handing the loop back every 25 ms (§109): its result is the plan's arrangements.
+-    construct: (job) => onThread<ConstructedArrangement[]>({ kind: 'construct', job }, CONSTRUCTION_TIMEOUT_MS, () => inline.construct!(job)),
++    construct: (job) => onThread<ConstructedArrangement[]>({ kind: 'construct', job }, CONSTRUCTION_TIMEOUT_MS, () => runInline('construct', () => inline.construct!(job))),
+     async close() {
+       if (closed) return;
+       closed = true;
++      for (const b of booting.values()) { clearTimeout(b.timer); timing.boot.closed++; }
++      booting.clear();
+       for (const job of pending.values()) {
+         clearTimeout(job.timer);
++        job.stats.closed++;
+         job.reject(new Error(POOL_CLOSED));
+       }
+       pending.clear();
+@@ -320,6 +397,7 @@
+   let released = false;
+   return {
+     threads: s.evaluator.threads,
++    ...(s.evaluator.timings ? { timings: () => s.evaluator.timings!() } : {}),
+     evaluate: (input) => s.evaluator.evaluate(input),
+     revision: (job) => s.evaluator.revision ? s.evaluator.revision(job) : inlineEvaluator().revision!(job),
+     sweep: (job) => s.evaluator.sweep(job),
+@@ -329,6 +407,7 @@
+       released = true;
+       s.busy--;
+       if (s.busy === 0) {
++        if (process.env['BRAIN_PLAN_TRACE'] && s.evaluator.timings) console.error('  trace evaluator-pool cumulative ' + JSON.stringify(s.evaluator.timings()));
+         s.timer = setTimeout(() => {
+           if (shared === s && s.busy === 0) {
+             shared = null;
+--- a/server/services/goals/reasoning/evaluatorWorker.ts
++++ b/server/services/goals/reasoning/evaluatorWorker.ts
+@@ -16,6 +16,7 @@
+ }
+ 
+ parentPort!.on('message', async (message: { id: number; kind?: 'evaluate' | 'sweep' | 'construct' | 'revision'; input?: Parameters<typeof evaluateGoalPortfolio>[0]; job?: SweepJob | ConstructionJob | Parameters<typeof import('../../planning/revisionForecast.ts')['evaluateRevision']>[0] }) => {
++  const started = performance.now();
+   try {
+     // The variable sweep (§102) and the construction pass (§109) run here, off the server's loop; an evaluation is the one engine.
+     const result = message.kind === 'revision'
+@@ -26,8 +27,11 @@
+         : message.kind === 'construct'
+           ? await (await import('../../cash/construct.ts')).composeConstruction(message.job as ConstructionJob)
+           : evaluateGoalPortfolio(message.input!);
+-    parentPort!.postMessage({ id: message.id, ok: true, result });
++    parentPort!.postMessage({ id: message.id, ok: true, result, workMs: performance.now() - started });
+   } catch (error) {
+-    parentPort!.postMessage({ id: message.id, ok: false, message: error instanceof Error ? error.message : String(error) });
++    parentPort!.postMessage({ id: message.id, ok: false, message: error instanceof Error ? error.message : String(error), workMs: performance.now() - started });
+   }
+ });
++
++// The engine and loader are installed; only now may a parent start a timed job.
++parentPort!.postMessage({ kind: 'ready' });
