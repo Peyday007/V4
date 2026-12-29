@@ -1,0 +1,310 @@
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -247,6 +247,8 @@
+     observations: number;
+     /** The lineage of the observations the value was reconstructed from (`claim:…`, `fact:…`, `opp:…`): its provenance. */
+     sources?: string[];
++    /** Exact selected observation IDs, distinct from upstream lineage. Absent in legacy rows. */
++    observationIds?: string[];
+     /**
+      * Present only when the reconstruction justifies a distribution (F2, 2026-11-17): the
+      * engine's draw of what these buyers pay and the evidence it is worth, exported the one way
+@@ -277,7 +279,7 @@
+    * never does (quant/pool.ts), so it is swept over its range as bounds.
+    * Absent, nothing filed bears on it.
+    */
+-  conversion?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  conversion?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /**
+    * A pooled design's fixed cost of one shared run, reconstructed from what
+    * supply was observed charging for a whole run (`fixed_cost_per_run`, B1j)
+@@ -285,7 +287,7 @@
+    * Absent, no run cost is filed for these buyers. A cost, never value: it
+    * lowers the contribution and raises nothing.
+    */
+-  fixedCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[] };
++  fixedCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[] };
+   /**
+    * What one deal pays its supplier, for a design that is not pooled and pays
+    * supply per deal (a MARGIN design: SUBCONTRACT, POOL with a single buyer),
+@@ -297,7 +299,7 @@
+    * market fact unless DIRECT and justified (invariant 39). Absent, the plan
+    * keeps its blind sweep.
+    */
+-  supplyCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  supplyCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /**
+    * A BROKER or REFERRAL design's take: the share of these buyers' price an
+    * intermediary keeps, reconstructed from the take rates filed for these
+@@ -308,7 +310,7 @@
+    * nothing filed bears on it, and the plan sweeps it conservatively as an
+    * assumption (invariant 39: an unknown commission is never read as 100%).
+    */
+-  commission?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  commission?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /** Parts nothing establishes yet: what the research round asks. */
+   unknownParts: string[];
+   /** Openings sharing this buyer, for the novelty check and the value evidence. */
+@@ -2595,6 +2597,11 @@
+   return value.used.length > 0 && value.used.every((id) => byId.get(id)?.unit === 'PARTICIPANT_SHARE');
+ }
+ 
++/** Selected observation identities are not independent sources; the pool already collapsed lineage. */
++function valueObservationIds(value: Estimate): string[] {
++  return [...new Set(value.used)].sort();
++}
++
+ function valueSources(value: Estimate, observations: readonly Observation[]): string[] {
+   const byId = new Map(observations.map((one) => [one.id, one]));
+   return [...new Set(value.used.flatMap((id) => byId.get(id)?.lineage ?? [id]))].sort();
+@@ -2917,14 +2924,18 @@
+   const asked = positionQuestions ? `${question} ${positionDecomposition(positionQuestions)}` : question;
+   const signature = arrangementSignature(design, demand, need, supply);
+   // What research about it depends on, under an identity: the evidence beside the signature.
++  // Preserve the historical digest when no additional distinct evidence is present.
++  // Nonpooled supplier rates and a volume fact also alter the arrangement's economics.
++  const priorIds = [...valueObs, ...riskObs, ...conversionObs, ...buyersObs, ...(pooled ? runCostObs : []), ...commissionObs].filter((one) => !one.broad).map((one) => one.id);
++  const addedIds = [...new Set([...volumeObs, ...(!pooled ? [...unitCostObs, ...runCostObs] : [])].filter((one) => !one.broad).map((one) => one.id))].filter((id) => !priorIds.includes(id));
+   const inputsDigestOf = (identity: string): string =>
+     digestOf([
+       'inputs/v1',
+       identity,
+       [demand, need, supply].map((one) => (one ? [one.ref, one.claimId] : null)),
+       args.precedent?.id ?? null,
+-      // A filed close rate or buyer count is new evidence too, and reopens a refutation (R3); none filed adds nothing.
+-      [...valueObs, ...riskObs, ...conversionObs, ...buyersObs, ...(pooled ? runCostObs : []), ...commissionObs].filter((one) => !one.broad).map((one) => one.id).sort(),
++      // A filed close rate, buyer count, volume or supplier cost is new evidence too; none filed adds nothing.
++      [...priorIds, ...addedIds].sort(),
+     ]);
+   // The signature this arrangement had while Brain's capability was spelt from the whole deliverables list, so a verdict reached under it carries over.
+   const legacySignature =
+@@ -2949,19 +2960,19 @@
+     stress,
+     evidenced,
+     value: value
+-      ? { tier: value.tier, p10: value.p10, p50: value.p50, p90: value.p90, observations: value.used.length, sources: valueSources(value, valueObs), ...valueEvidence(value), ...priceBasisOf(design, value.used.length, participantOnly(value, valueObs)) }
++      ? { tier: value.tier, p10: value.p10, p50: value.p50, p90: value.p90, observations: value.used.length, sources: valueSources(value, valueObs), observationIds: valueObservationIds(value), ...valueEvidence(value), ...priceBasisOf(design, value.used.length, participantOnly(value, valueObs)) }
+       : { tier: 'UNKNOWN', p10: 0, p50: 0, p90: 0, observations: 0 },
+     ...(conversion && conversion.used.length > 0 && conversionObs.length > 0 && conversion.tier !== 'UNKNOWN'
+-      ? { conversion: { tier: conversion.tier, p10: conversion.p10, p50: conversion.p50, p90: conversion.p90, observations: conversion.used.length, sources: valueSources(conversion, conversionObs), ...valueEvidence(conversion) } }
++      ? { conversion: { tier: conversion.tier, p10: conversion.p10, p50: conversion.p50, p90: conversion.p90, observations: conversion.used.length, sources: valueSources(conversion, conversionObs), observationIds: valueObservationIds(conversion), ...valueEvidence(conversion) } }
+       : {}),
+     ...(fixedCost && fixedCost.used.length > 0 && runCostObs.length > 0 && fixedCost.tier !== 'UNKNOWN'
+-      ? { fixedCost: { tier: fixedCost.tier, p10: fixedCost.p10, p50: fixedCost.p50, p90: fixedCost.p90, observations: fixedCost.used.length, sources: valueSources(fixedCost, [...riskObs, ...runCostObs]) } }
++      ? { fixedCost: { tier: fixedCost.tier, p10: fixedCost.p10, p50: fixedCost.p50, p90: fixedCost.p90, observations: fixedCost.used.length, sources: valueSources(fixedCost, [...riskObs, ...runCostObs]), observationIds: valueObservationIds(fixedCost) } }
+       : {}),
+     ...(supplyCost && supplyCost.used.length > 0 && unitCostObs.length + runCostObs.length > 0 && supplyCost.tier !== 'UNKNOWN'
+-      ? { supplyCost: { tier: supplyCost.tier, p10: supplyCost.p10, p50: supplyCost.p50, p90: supplyCost.p90, observations: supplyCost.used.length, sources: valueSources(supplyCost, supplyCostObs), ...valueEvidence(supplyCost) } }
++      ? { supplyCost: { tier: supplyCost.tier, p10: supplyCost.p10, p50: supplyCost.p50, p90: supplyCost.p90, observations: supplyCost.used.length, sources: valueSources(supplyCost, supplyCostObs), observationIds: valueObservationIds(supplyCost), ...valueEvidence(supplyCost) } }
+       : {}),
+     ...(commission && commission.used.length > 0 && commissionObs.length > 0 && commission.tier !== 'UNKNOWN'
+-      ? { commission: { tier: commission.tier, p10: commission.p10, p50: commission.p50, p90: commission.p90, observations: commission.used.length, sources: valueSources(commission, commissionObs), ...valueEvidence(commission) } }
++      ? { commission: { tier: commission.tier, p10: commission.p10, p50: commission.p50, p90: commission.p90, observations: commission.used.length, sources: valueSources(commission, commissionObs), observationIds: valueObservationIds(commission), ...valueEvidence(commission) } }
+       : {}),
+     unknownParts,
+     relatedOpenings: args.related.map((one) => one.id),
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -128,6 +128,28 @@
+ const STOPPED = new Set(['ARCHIVED', 'DECLINED']);
+ const TIER_ORDER: Record<string, number> = { READY_TO_TEST: 0, QUALIFIED: 1, CANDIDATE: 2, SIGNAL: 3 };
+ 
++/** Exact input identity, not an independent population count or an evidence upgrade. */
++export interface SelectedObservationEvidence {
++  role: 'QUANTITY' | 'COMMISSION' | 'PRICE_BOUND_COST';
++  observationIds: string[];
++  /** Upstream claim/fact lineage where construction has it, distinct from selection. */
++  lineageIds?: string[];
++}
++
++/** Legacy rows without observation IDs cannot claim a selection witness. */
++function selectedObservationEvidence(
++  source: { observationIds?: readonly string[]; sources?: readonly string[] },
++  role: SelectedObservationEvidence['role'] = 'QUANTITY',
++): SelectedObservationEvidence[] {
++  if (!source.observationIds?.length) return [];
++  return [{ role, observationIds: [...new Set(source.observationIds)].sort(), ...(source.sources ? { lineageIds: [...new Set(source.sources)].sort() } : {}) }];
++}
++
++/** Omit rather than invent a witness on legacy/unsized inputs. */
++function selectedEvidenceFields(evidence: SelectedObservationEvidence[]): { selectedEvidence?: SelectedObservationEvidence[] } {
++  return evidence.length ? { selectedEvidence: evidence } : {};
++}
++
+ /** One quantity about one opportunity, with where it came from. */
+ export interface ModelInput {
+   value: number | null;
+@@ -136,6 +158,8 @@
+   provenance: VariableProvenance;
+   source: SourceRef | null;
+   note: string;
++  /** Structured audit identity only. Economic equivalence keys deliberately omit it. */
++  selectedEvidence?: SelectedObservationEvidence[];
+   /**
+    * A distribution or narrowed range the quantitative inference engine (§79)
+    * reconstructed for an unknown from comparable or component evidence. `value`
+@@ -575,6 +599,7 @@
+       source: ref,
+       note: `evidenced (${one.value.tier}, ${one.value.observations} obs. of these buyers${from}): p10 ${p10} p50 ${p50} p90 ${p90}`,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(one.value)),
+       inferred: { tier: one.value.tier as EvidenceTier, justified: true, p10, p50, p90, observations: one.value.observations, ...sample },
+     };
+     return arrangementOpening(one, input, evidenced, evidenced.high!, transfer);
+@@ -592,6 +617,7 @@
+     // Swept over the reconstruction's range: an estimate carries no distribution (only evidence may). A price
+     // that is not evidence of these buyers under this design is ASSUMED, never a comparable (GH2): the
+     // reconstruction's tier described its observations, not what they establish here.
++    ...selectedEvidenceFields(selectedObservationEvidence(one.value)),
+     inferred: { tier: notEvidence.length ? 'ASSUMED' : (one.value.tier as EvidenceTier), justified: false, p10, p50, p90, observations: one.value.observations },
+   };
+   return arrangementOpening(one, input, price, high, transfer);
+@@ -682,6 +708,7 @@
+     source: { kind: 'OTHER', ref: `arrangement:${one.key}`, note: `price as the decision variable over an observed run cost${from}` },
+     note: sentence,
+     distribution: { kind: 'EMPIRICAL', values },
++    ...selectedEvidenceFields(selectedObservationEvidence(run, 'PRICE_BOUND_COST')),
+     inferred: { tier: 'ASSUMED', justified: false, p10: low, p50: Math.sqrt(low * high), p90: high, observations: 0 },
+   };
+   const opening = arrangementOpening(one, input, price, high, transferOf(one));
+@@ -882,6 +909,7 @@
+     note: `${sentence}; the buyer's price: ${price.note}`,
+     ...(distribution ? { distribution } : {}),
+     ...(inferred ? { inferred } : {}),
++    ...selectedEvidenceFields([...(price.selectedEvidence ?? []), ...(c && reading.basis !== 'ASSUMPTION' ? selectedObservationEvidence(c, 'COMMISSION') : [])]),
+     takeShare: { low: reading.low, high: reading.high, basis: reading.basis, established: reading.established },
+   };
+   return { revenue, commission: { ...reading, buyerPrice: { low: priceLow, high: priceHigh, provenance: price.provenance }, sentence } };
+@@ -1175,6 +1203,7 @@
+       `one shared run costs p10 ${Math.round(run.p10)} p50 ${Math.round(run.p50)} p90 ${Math.round(run.p90)} (${run.tier}, ${run.observations} obs.${from}); ` +
+       `a participant pays a share of it, and nobody has established how many share one run, so swept log-uniformly ${Math.round(low * 100) / 100}–${Math.round(high)} per deal`,
+     distribution: { kind: 'EMPIRICAL', values },
++    ...selectedEvidenceFields(selectedObservationEvidence(run)),
+     inferred: { tier: 'ASSUMED', justified: false, p10: low, p50: Math.sqrt(low * high), p90: high, observations: run.observations },
+   };
+ }
+@@ -1214,6 +1243,7 @@
+       source,
+       note: `evidenced ${stated}`,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(c)),
+       inferred: { tier: 'DIRECT', justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
+     };
+   }
+@@ -1225,6 +1255,7 @@
+     provenance: 'ASSUMPTION',
+     source,
+     note: `${stated}; reconstructed, not established (${c.tier.toLowerCase()} evidence), so swept over that range`,
++    ...selectedEvidenceFields(selectedObservationEvidence(c)),
+     inferred: { tier: c.tier as EvidenceTier, justified: false, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations },
+   };
+ }
+@@ -1321,6 +1352,7 @@
+       source: ref,
+       note: stated,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(c)),
+       inferred: { tier: c.tier as EvidenceTier, justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
+     };
+   }
+@@ -1332,6 +1364,7 @@
+     provenance: 'ASSUMPTION',
+     source: ref,
+     note: `${stated}; published without a sample, so swept over that range`,
++    ...selectedEvidenceFields(selectedObservationEvidence(c)),
+     inferred: { tier: c.tier as EvidenceTier, justified: false, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations },
+   };
+ }
+@@ -2501,6 +2534,7 @@
+     source: exported.sources[0] ?? null,
+     note: `inferred${what}: ${exported.note}`,
+     distribution: exported.spec,
++    ...selectedEvidenceFields(selectedObservationEvidence({ observationIds: est.used })),
+     inferred: { tier: est.tier, justified: exported.provenance === 'EVIDENCE', p10: scaled.p10, p50: scaled.p50, p90: scaled.p90, observations: est.used.length, unit: scale === 1 ? est.unit : undefined, sources: est.sources, trace: est.trace, ...inputSample(est) },
+   };
+ }
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -408,6 +408,8 @@
+    * evidence instead of sweeping blind (§79), with how far it climbed.
+    */
+   inferred: InferredInput[];
++  /** Exact numeric input witnesses, including constructed price/volume and other audit-only fields; not an inference reference or approval. */
++  inferenceEvidence?: InferenceEvidenceReading[];
+   /**
+    * Arrangements in the model whose price is the decision variable over an
+    * observed supply cost (`priceAsVariable`): the break-even and the price the
+@@ -816,6 +818,18 @@
+ 
+ export interface InferredInput extends QuantitativeInference {
+   title: string;
++  selectedEvidence?: ModelInput['selectedEvidence'];
++}
++
++export interface InferenceEvidenceReading {
++  opportunityId: string;
++  field: 'price' | 'capital' | 'hours' | 'daysToCash' | 'close' | 'respond' | 'directCost' | 'volume' | 'contactsPerDay';
++  provenance: ModelInput['provenance'];
++  /** Exact model input values; identity is additional audit data, not evidence of approval. */
++  value: number | null;
++  low: number | null;
++  high: number | null;
++  selectedEvidence: NonNullable<ModelInput['selectedEvidence']>;
+ }
+ 
+ export interface ResearchPriority {
+@@ -3176,6 +3190,7 @@
+       // never past its deadline or outcome, and never on a goal arithmetic rules out (C-10).
+       needsMoreOpenings: refusedContinuation.continues,
+       inferred: inferredInputs(model.considered),
++      inferenceEvidence: inferenceEvidenceOf(planOpenings(model)),
+       researchPriority: planResearchPriority({
+         reconstruction: refusedReconstruction,
+         adoption: refusedPlan.adoption,
+@@ -3827,6 +3842,7 @@
+     // but never past the deadline or a recorded outcome, nor on a goal arithmetic rules out (C-10).
+     needsMoreOpenings: continuation.continues,
+     inferred: inferredInputs(model.considered),
++    inferenceEvidence: inferenceEvidenceOf(planOpenings(model)),
+     // The questions the plan Brain holds needs answered, then the run's own (C-9).
+     researchPriority: [...resolutions.map((one) => one.priority), ...planResearchPriority({
+       reconstruction,
+@@ -6298,6 +6314,29 @@
+   return out;
+ }
+ 
++/**
++ * Retain witnesses for all actually held variants, including constructed and
++ * portfolio inputs omitted by the session's restricted inference-reference list.
++ * Collapse exactly repeated readings, not different evidence under one opening.
++ */
++export function inferenceEvidenceOf(openings: ModelledOpportunity[]): InferenceEvidenceReading[] {
++  const fields = ['price', 'capital', 'hours', 'daysToCash', 'close', 'respond', 'directCost', 'volume'] as const;
++  const rows = new Map<string, InferenceEvidenceReading>();
++  for (const one of openings) {
++    const add = (field: InferenceEvidenceReading['field'], input: ModelInput | undefined) => {
++      if (!input?.selectedEvidence?.length) return;
++      const row: InferenceEvidenceReading = {
++        opportunityId: one.opportunity.id, field, provenance: input.provenance,
++        value: input.value, low: input.low, high: input.high, selectedEvidence: input.selectedEvidence,
++      };
++      rows.set(JSON.stringify(row), row);
++    };
++    for (const field of fields) add(field, one[field]);
++    add('contactsPerDay', one.channel?.perDay);
++  }
++  return [...rows.values()];
++}
++
+ export function inferredInputs(considered: ModelledOpportunity[]): InferredInput[] {
+   const out: InferredInput[] = [];
+   const fields: Array<[InferredInput['field'], keyof ModelledOpportunity]> = [['daysToCash', 'daysToCash'], ['directCosts', 'directCost'], ['requiredCapital', 'capital'], ['close', 'close'], ['respond', 'respond']];
+@@ -6305,7 +6344,7 @@
+     for (const [field, key] of fields) {
+       const input = one[key] as ModelledOpportunity['price'];
+       if (!input.inferred) continue;
+-      out.push({ opportunityId: one.opportunity.id, title: one.opportunity.title, field, tier: input.inferred.tier, justified: input.inferred.justified, p10: input.inferred.p10, p50: input.inferred.p50, p90: input.inferred.p90, observations: input.inferred.observations, unit: field === 'directCosts' || field === 'requiredCapital' ? one.opportunity.currency : input.inferred.unit, sources: input.inferred.sources, trace: input.inferred.trace });
++      out.push({ opportunityId: one.opportunity.id, title: one.opportunity.title, field, tier: input.inferred.tier, justified: input.inferred.justified, p10: input.inferred.p10, p50: input.inferred.p50, p90: input.inferred.p90, observations: input.inferred.observations, unit: field === 'directCosts' || field === 'requiredCapital' ? one.opportunity.currency : input.inferred.unit, sources: input.inferred.sources, trace: input.inferred.trace, ...(input.selectedEvidence?.length ? { selectedEvidence: input.selectedEvidence } : {}) });
+     }
+   }
+   return out;
