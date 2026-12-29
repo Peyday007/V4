@@ -1,0 +1,57 @@
+{
+  "goal": "G2-61",
+  "status": "VERIFIED_CONTROLLED_NATIVE_HANDOFF_NOT_RELEASED",
+  "ownedStart": "79f926e0f843cd8e9499c65c237885c213fc4eee",
+  "sourceV5": "9514c5433397e82e96a8607e069bb579b64711e3",
+  "prerequisite": "apply G2-60 projection first, reconcile with Goal 3 and current canonical V5; no production writes",
+  "exactBeforeBlobs": {
+    "server/domain/planReady.ts": "56ef35cc9b91b43b5fbde0589e639bda3c19c8c9",
+    "server/services/planning/sessionPlanning.ts": "11d5bb2c5cf90f9c0b700d7ff4fb40743ec77b81",
+    "server/services/goals/planReady.ts": "b4993ead8139b624100a8b3db57851b4bfdd69ba",
+    "server/services/ownerNotices.ts": "17b33a8a145efc4932670b4c692a478cbdbe2aaf",
+    "tests/planReady.test.ts": "d4d374d29be0e4124ef6671c21fce1bba093dac7"
+  },
+  "sha256": {
+    "goal2_native_exact_plan_notice.patch": "c520424317009ea589eee1a7a305050574326b4235c71ecde32b1f72b099fb28",
+    "replay.cjs": "8d9e5d0bf727e7de55db6dc2f3c9f1d0f89fcc44eaed3c6798d9cfc2d3525b9e",
+    "red.log": "e7ab72e7bf3818c203f58fb6f7198e943c0b0557e9ecd42ba2d848b44ff6b8d4",
+    "green.log": "a3dea49ee361d28ce52750e40625ba6690f4f1efe8cabf37999499e19d5faf3b"
+  },
+  "verification": {
+    "red": {
+      "pass": 1,
+      "fail": 7
+    },
+    "green": {
+      "pass": 27,
+      "fail": 0
+    },
+    "syntaxTranspile": 5,
+    "gitApplyForwardReverse": "PASS",
+    "nativeDbAndFullTypecheck": "NOT_RUN",
+    "authenticPositivePlan": "UNPROVEN",
+    "independentReviewer": "NOT_OBTAINED"
+  },
+  "actualNegative": {
+    "run": "52426729851",
+    "job": "162175996530",
+    "artifact": "18106698125",
+    "goalsTextSHA256": "bf70107eee0b79d93827318761d597b58c280f581b5f6e592e0658ee214b4ea4",
+    "completedIntegrityCandidateOnly": 11,
+    "qualified": 0,
+    "method": "extract actual status tokens from actual INTEGRITY lines; route status through same real native notifyPlanReady caller with controlled non-commercial remainder, not a replay of production DB or actual plan content"
+  },
+  "newestAttempt": {
+    "run": "52432417457",
+    "job": "162195020249",
+    "result": "FAILED before main goal suite",
+    "historicalSettlement": "UNPROVEN exit 1",
+    "artifact": "none observed"
+  },
+  "knownLimits": [
+    "exact source projection, controlled event adapter and state fixture; no claim any actual misnotification occurred",
+    "No actual authenticated reviewer, native DB positive path, full typecheck or production install",
+    "Polling revalidates before offer, no claim atomic delivery after read; delayed offers and bounded queue need separate review if actual history shows starvation",
+    "Generic ADOPT_PLAN does not have an authenticated exact-revision crosswalk and remains diagnostic deliberately; only existing session final positive path is eligible"
+  ]
+}

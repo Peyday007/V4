@@ -1,0 +1,28 @@
+PASS generic REVISE + self-resolution does not certify
+PASS caller-stamped unrelated PASS does not certify generic portfolio
+PASS UNAVAILABLE challenge cannot certify generic portfolio
+PASS same revision REVISE with author resolution is still not clearance
+PASS unrelated session review and wrong accepted portfolio are not transferred
+PASS generic adoption cannot record completion
+PASS legacy unbound ready row retained but not offered
+PASS actual captured integrity statuses remain candidate-only
+PASS exact persisted state records once, offers only matching proof
+PASS hold unqualified
+PASS hold stale
+PASS hold wrongGoal
+PASS hold wrongRevision
+PASS hold wrongCheck
+PASS hold self
+PASS hold revised
+PASS hold missingReview
+PASS hold olderReview
+PASS hold badForecast
+PASS hold targetMet
+PASS hold cashShort
+PASS hold invalidTrace
+PASS hold badFinancial
+PASS hold error
+PASS hold checkProblems
+PASS changed state during notice write lookup refuses
+PASS other notice unaffected
+{"pass":27,"fail":0}

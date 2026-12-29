@@ -1,0 +1,52 @@
+FAIL generic REVISE + self-resolution does not certify Expected values to be strictly equal:
+
+true !== false
+
+FAIL caller-stamped unrelated PASS does not certify generic portfolio Expected values to be strictly equal:
+
+true !== false
+
+FAIL UNAVAILABLE challenge cannot certify generic portfolio Expected values to be strictly equal:
+
+true !== false
+
+FAIL same revision REVISE with author resolution is still not clearance Expected values to be strictly equal:
+
+true !== false
+
+FAIL unrelated session review and wrong accepted portfolio are not transferred Expected values to be strictly equal:
++ actual - expected
+
++ {
++   at: '2026-12-20T12:01:00Z',
++   author: {
++     id: 'author/s',
++     kind: 'APP_SESSION',
++     model: 'a'
++   },
++   checkId: 'check1',
++   findings: [],
++   reasons: 'controlled',
++   reviewer: {
++     id: 'reviewer/s',
++     kind: 'APP_SESSION',
++     model: 'b'
++   },
++   revisionDigest: 'd1',
++   revisionId: 'r1',
++   verdict: 'PASS'
++ }
+- null
+
+FAIL generic adoption cannot record completion Expected values to be strictly equal:
++ actual - expected
+
++ 'RECORDED'
+- 'NOT_READY'
+
+FAIL legacy unbound ready row retained but not offered Expected values to be strictly equal:
+
+1 !== 0
+
+PASS actual captured integrity statuses remain candidate-only
+{"pass":1,"fail":7}
