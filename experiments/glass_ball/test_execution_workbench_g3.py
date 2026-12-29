@@ -192,6 +192,38 @@ class G3MoneyReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):review_g3_cohort_records(p,e,d,g3,[export],allocations,bad)
 
 
+    def test_opt_in_g3_record_paired_diagnostics_preserve_record_holds(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_records
+        from execution_workbench_cohort import compare
+        from execution_workbench_cli import dispatch
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        ex=money_export(q,[money_row("c","COST",200)])
+        allocations=[alloc("c","c1",200)]
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        rows[0]["receipt_ids"].append("alloc-c-c1")
+        args=(p,e,d,g3,[ex],allocations,rows)
+        baseline=review_g3_cohort_records(*args)
+        enabled=review_g3_cohort_records(*args,include_paired_diagnostics=True)
+        self.assertEqual(enabled["conditional_comparison"],compare(p,e,d,rows,observed_through=END,include_paired_diagnostics=True))
+        self.assertEqual(enabled["unit_reviews"],baseline["unit_reviews"])
+        self.assertEqual(enabled["review_route"],baseline["review_route"])
+        self.assertFalse(enabled["actual_receipts_authenticated"])
+        self.assertEqual(review_g3_cohort_records(*args,include_paired_diagnostics=False),baseline)
+        env=dict(operation="review_g3_cohort_records",packet=p,experiment=e,design=d,g3_scope=g3,exports=[ex],
+                 allocations=allocations,records=rows,include_paired_diagnostics=True)
+        self.assertEqual(dispatch(env),enabled)
+        for bad in (rows[:1],[dict(rows[0],paid_costs="1"),*rows[1:]],
+                    [dict(rows[0],receipt_ids=["out-c1"]),dict(rows[1],receipt_ids=["out-c2","alloc-c-c1"]),*rows[2:]]):
+            original=review_g3_cohort_records(*args[:-1],bad)
+            held=review_g3_cohort_records(*args[:-1],bad,include_paired_diagnostics=True)
+            self.assertEqual(held,original)
+            self.assertIsNone(held["conditional_comparison"])
+        for bad in (1,"yes",None):
+            with self.assertRaises(ValueError):
+                review_g3_cohort_records(*args[:-1],rows[:1],include_paired_diagnostics=bad)
+
+
 class G3JourneyReviewTests(unittest.TestCase):
     def test_exact_journey_projection_and_followup_requests(self):
         from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_journey_exports
@@ -286,3 +318,44 @@ class G3JourneyReviewTests(unittest.TestCase):
         self.assertIsNotNone(good["conditional_comparison"])
         self.assertEqual(good["review_route"],"INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
         self.assertFalse(good["actual_receipts_authenticated"])
+
+    def test_opt_in_joined_paired_diagnostics_never_override_consolidated_hold(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_evidence
+        from execution_workbench_cli import dispatch
+        from execution_workbench_cohort import compare
+        p,e,o,d,g3=setup();scope=prepare_g3_cohort_review(p,e,d,g3)
+        iq=next(q for q in scope["source_requests"] if q["function"]=="listInvoices" and q["args"][0]["opportunityId"]=="opp-one")
+        mq=next(q for q in scope["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        at="2026-12-26T12:00:00Z"
+        invoice=dict(id="inv",projectId="fixture-project",opportunityId="opp-one",pipelineEntryId="pipeline",
+            amountCents=200,currency="USD",state="SETTLED",paymentEntryId="cost",settlementEntryId="not-exported",
+            issuedAt=at,paidAt=at,settledAt=at,createdAt=at,updatedAt=at)
+        ex=money_export(mq,[money_row("cost","COST",200)])
+        allocations=[alloc("cost","c1",200)]
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        rows[0]["receipt_ids"].append("alloc-cost-c1")
+        args=(p,e,d,g3,[ex],allocations,[],[],rows)
+        baseline=review_g3_cohort_evidence(*args)
+        enabled=review_g3_cohort_evidence(*args,include_paired_diagnostics=True)
+        self.assertEqual(enabled["conditional_comparison"],compare(p,e,d,rows,observed_through=END,include_paired_diagnostics=True))
+        self.assertEqual(enabled["source_requests"],baseline["source_requests"])
+        self.assertEqual(enabled["review_route"],baseline["review_route"])
+        self.assertEqual(review_g3_cohort_evidence(*args,include_paired_diagnostics=False),baseline)
+        self.assertFalse(enabled["best_proven"])
+        held_args=(p,e,d,g3,[ex],allocations,[money_export(iq,[invoice])],[],rows)
+        held=review_g3_cohort_evidence(*held_args,include_paired_diagnostics=True)
+        self.assertEqual(held["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(held["conditional_comparison"])
+        self.assertFalse(held["execution_authorized"])
+        # Nested record-only conditional output is explicitly subordinate to the consolidated hold.
+        nested=held["record_review"]["conditional_comparison"]
+        self.assertFalse(nested["paired_diagnostics"]["actual_receipts_authenticated"])
+        self.assertFalse(nested["paired_diagnostics"]["statistical_superiority_proven"])
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+                 money_exports=[ex],allocations=allocations,journey_exports=[money_export(iq,[invoice])],
+                 event_exports=[],records=rows,include_paired_diagnostics=True)
+        self.assertEqual(dispatch(env),held)
+        for bad in (1,"yes",None):
+            with self.assertRaises(ValueError):
+                review_g3_cohort_evidence(*held_args,include_paired_diagnostics=bad)
+

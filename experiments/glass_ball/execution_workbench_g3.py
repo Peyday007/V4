@@ -362,13 +362,16 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
     return dict(out,money_review_fingerprint=_fingerprint(out))
 
 
-def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records):
+def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records,*,include_paired_diagnostics=False):
     """Reconcile proposed unit records against supplied ledger context, never proof."""
+    if type(include_paired_diagnostics) is not bool:
+        raise ValueError("explicit boolean paired diagnostics option required")
     money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
-    return _review_cohort_records(packet,experiment,cohort,money,records,g3_scope)
+    return _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
+                                  include_paired_diagnostics=include_paired_diagnostics)
 
 
-def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope):
+def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,include_paired_diagnostics=False):
     from execution_intelligence import _amount
     from execution_workbench_cohort import _validate_record,compare
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
@@ -473,7 +476,8 @@ def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope):
            else "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
     out=dict(protocol="goal5_g3_cohort_record_review_v1",design_fingerprint=cohort["design_fingerprint"],
         money_review_fingerprint=money["money_review_fingerprint"],unit_reviews=reviews,missing_record_unit_ids=missing,
-        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold or foreign_allocation_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
+        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold or foreign_allocation_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"],
+            include_paired_diagnostics=include_paired_diagnostics),
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
@@ -948,13 +952,17 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 
 
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
-                              *,project_total_export=None,project_row_export=None,project_commitment_export=None):
+                              *,project_total_export=None,project_row_export=None,project_commitment_export=None,
+                              include_paired_diagnostics=False):
     """One replayable review packet for G3; no real authority or new reader."""
+    if type(include_paired_diagnostics) is not bool:
+        raise ValueError("explicit boolean paired diagnostics option required")
     from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
-    proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope)
+    proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
+                                    include_paired_diagnostics=include_paired_diagnostics)
     mrows={r["row_id"]:r for r in money["row_reviews"]}
     jrows={(r["function"],r["row_id"]):r for r in journey["row_reviews"]}
     coverage=_project_cost_owner_coverage(plan)

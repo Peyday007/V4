@@ -242,7 +242,7 @@ def dispatch(envelope):
         return route_gb1(raw, digest, *(envelope[k] for k in keys))
     if op=="review_g3_cohort_evidence":
         keys=("packet","experiment","design","g3_scope","money_exports","allocations","journey_exports","event_exports","records")
-        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export") if k in envelope)
+        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export","include_paired_diagnostics") if k in envelope)
         _fields(envelope,("operation",*keys,*optional))
         return review_g3_cohort_evidence(*(envelope[k] for k in keys),**{k:envelope[k] for k in optional})
     if op=="review_g3_journey_exports":
@@ -251,8 +251,9 @@ def dispatch(envelope):
         return review_g3_journey_exports(*(envelope[k] for k in keys))
     if op=="review_g3_cohort_records":
         keys=("packet","experiment","design","g3_scope","exports","allocations","records")
-        _fields(envelope,("operation",*keys))
-        return review_g3_cohort_records(*(envelope[k] for k in keys))
+        optional=("include_paired_diagnostics",) if "include_paired_diagnostics" in envelope else ()
+        _fields(envelope,("operation",*keys,*optional))
+        return review_g3_cohort_records(*(envelope[k] for k in keys),**{k:envelope[k] for k in optional})
     if op=="review_g3_money_exports":
         keys=("packet","experiment","design","g3_scope","exports","allocations")
         _fields(envelope,("operation",)+keys)

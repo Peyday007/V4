@@ -1,0 +1,55 @@
+{
+  "protocol": "goal5_g3_paired_diagnostics_offline_receipt_v1",
+  "parent": "473606df28fbc3a3a31bb4dc4fde020544a91075",
+  "claim": 8203645015,
+  "scope": "Expose previously tested paired diagnostic through existing G3 record and consolidated conditional comparison; no new reader or data",
+  "files": {
+    "execution_workbench_g3.py": {
+      "git_blob": "fc2bb709b59ed43077c2bcf7672b8047d6757d6b",
+      "sha256": "3ced19a2445387c49d1e261dd508907e36410cc10554adacf2f0598abfbdb802"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "43c41d9853ead0cba9e308e46d40142eae5c1f0f",
+      "sha256": "aadee4346389d4ba90765b415c99cc41abd4c05a0fa43900572d80d1037bfe82"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "0d72d18bdabf04ae6bdba6710b2c5866b78d651e",
+      "sha256": "b6791190b064dbb611d630dde8f0d257d08b666ffab034875c00a7892a9f1cfc"
+    }
+  },
+  "root_validation": {
+    "exact_parent_blob_matches": 3,
+    "parent_red_methods": 2,
+    "parent_red_errors": 2,
+    "focused_tests": 25,
+    "reconstructed_full_tests": 437,
+    "compile": "PASS",
+    "default_parity": "explicit false matches omitted on both entry points"
+  },
+  "independent_review": {
+    "focused_tests": 25,
+    "exact_parent_default_object_fingerprint_parity": true,
+    "independent_pre_experiment_receipt_hold": "RECONCILE_RECEIPT_WINDOW_ATTRIBUTION",
+    "independent_duplicate_receipt_hold": "RECONCILE_MONEY_RECEIPT_IDENTITY",
+    "both_held_full_parent_parity": true,
+    "status": "PASS"
+  },
+  "synthetic_controls": {
+    "record_only_complete": "paired block equals existing direct compare",
+    "joined_complete": "paired block equals existing direct compare",
+    "record_holds": [
+      "missing record",
+      "source mismatch",
+      "foreign allocation receipt",
+      "pre-experiment receipt",
+      "duplicate receipt identity"
+    ],
+    "joined_contradiction": "top-level conditional_comparison=null, subordinate nested record-only retains explicitly untrusted arithmetic",
+    "source_requests": "unchanged",
+    "invalid_flag": "rejected before data review even held"
+  },
+  "limitations": [
+    "No actual receipt access, auth, assignment verification, inference, real-world improvement or action.",
+    "Nested record-only arithmetic cannot override consolidated hold. No extra requests or provider access; competent manual reviewer could compute same numbers."
+  ]
+}
