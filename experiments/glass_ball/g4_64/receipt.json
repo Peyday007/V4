@@ -1,0 +1,382 @@
+{
+  "parent": "b46745d35dd25e63460a98ee7854e4c2efb3799e",
+  "original_checkpoint": "17eebc6abd02a37e7fba93f672a86ee91268a079",
+  "goal1_operating": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "canonical_v5": "56b95c53e2ce08a266beea23020175855351e2ff",
+  "v5_serving_last_proven": "481e3e6197069105024ce41f5daedb232f9c3c71",
+  "bases": {
+    "owner": "99afc7003a261dc1a0f81561ff1aebde7baa9ef6",
+    "g1_after_g4_62": "f39f6bdfd100b219d6dc432b3d3360cd928a3dc3"
+  },
+  "results": {
+    "owner": "e4f65ba11a231065f3ad3e1649d0d63fb0f11bcc",
+    "g1_after_g4_62": "5fcc1225eb1a387bb04ffe7ab663ad8a33008e2d"
+  },
+  "real_inputs": {
+    "d9": {
+      "run": 51836815409,
+      "artifact": 17868948686,
+      "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+    },
+    "native_preflight": {
+      "sha256": "65dd4f5bab8d4f75bfbfc2bfb8c777eab30d22664a2cf9e3b325dc8a46966226",
+      "actual_attempted_queries": 4,
+      "readable": 0,
+      "spare": 0
+    }
+  },
+  "prior_real_failure": "Iteration 26 actual native preflight 84 review items, five candidates lacked all direct leads, wholesale had no item; prior exact fallback not present in newer source.",
+  "test": {
+    "g1_red_exit": 1,
+    "g1_green_exit": 0,
+    "owner_green_exit": 0,
+    "wage_regression_exit": 0,
+    "compile": "PASS",
+    "forward_reverse_byte_parity": "PASS"
+  },
+  "g1": {
+    "historical_questions": 85,
+    "historic_usable_lead_occurrences": 289,
+    "healthy_before": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 0,
+      "recovery_reads": null,
+      "recovery_statuses": {}
+    },
+    "healthy_after": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 0,
+      "recovery_reads": 0,
+      "recovery_statuses": {}
+    },
+    "failed_before": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 74,
+      "recovery_reads": null,
+      "recovery_statuses": {}
+    },
+    "failed_after": {
+      "searches": 85,
+      "reads": 145,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 74,
+      "recovery_reads": 71,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 85
+      }
+    },
+    "recoverable_questions": 85,
+    "shared_reserve": {
+      "searches": 2,
+      "reads": 2,
+      "readable_questions": 2,
+      "bindings": 2,
+      "candidates": 2,
+      "errors": 1,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 2
+      }
+    },
+    "readable_reuse": {
+      "searches": 2,
+      "reads": 2,
+      "readable_questions": 2,
+      "bindings": 2,
+      "candidates": 2,
+      "errors": 1,
+      "recovery_reads": 0,
+      "recovery_statuses": {
+        "REUSE_READABLE_BODY": 1
+      }
+    },
+    "wage_control": {
+      "searches": 1,
+      "reads": 2,
+      "readable_questions": 1,
+      "bindings": 1,
+      "candidates": 1,
+      "errors": 1,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 1
+      }
+    },
+    "real_native_no_spare_control": {
+      "searches": 4,
+      "reads": 2,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 2,
+      "recovery_reads": 0,
+      "recovery_statuses": {
+        "NO_UNUSED_SEARCH_LEAD": 2
+      }
+    },
+    "failed_reserve": {
+      "searches": 1,
+      "reads": 2,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 2,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_FAILED": 1
+      }
+    },
+    "direct_focus_control": {
+      "searches": 1,
+      "reads": 2,
+      "readable_questions": 1,
+      "bindings": 1,
+      "candidates": 1,
+      "errors": 1,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 1
+      }
+    },
+    "authority": "CONTROLLED TRANSPORT; NO HISTORICAL SEARCH-RESPONSE RECONSTRUCTION OR QUALIFICATION"
+  },
+  "owner": {
+    "historical_questions": 85,
+    "historic_usable_lead_occurrences": 289,
+    "healthy_before": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 0,
+      "recovery_reads": null,
+      "recovery_statuses": {}
+    },
+    "healthy_after": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 0,
+      "recovery_reads": 0,
+      "recovery_statuses": {}
+    },
+    "failed_before": {
+      "searches": 85,
+      "reads": 74,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 74,
+      "recovery_reads": null,
+      "recovery_statuses": {}
+    },
+    "failed_after": {
+      "searches": 85,
+      "reads": 145,
+      "readable_questions": 85,
+      "bindings": 85,
+      "candidates": 58,
+      "errors": 74,
+      "recovery_reads": 71,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 85
+      }
+    },
+    "recoverable_questions": 85,
+    "shared_reserve": {
+      "searches": 2,
+      "reads": 2,
+      "readable_questions": 2,
+      "bindings": 2,
+      "candidates": 2,
+      "errors": 1,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 2
+      }
+    },
+    "readable_reuse": {
+      "searches": 2,
+      "reads": 2,
+      "readable_questions": 2,
+      "bindings": 2,
+      "candidates": 2,
+      "errors": 1,
+      "recovery_reads": 0,
+      "recovery_statuses": {
+        "REUSE_READABLE_BODY": 1
+      }
+    },
+    "wage_control": {
+      "searches": 1,
+      "reads": 2,
+      "readable_questions": 1,
+      "bindings": 1,
+      "candidates": 1,
+      "errors": 1,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_READABLE": 1
+      }
+    },
+    "real_native_no_spare_control": {
+      "searches": 4,
+      "reads": 2,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 2,
+      "recovery_reads": 0,
+      "recovery_statuses": {
+        "NO_UNUSED_SEARCH_LEAD": 2
+      }
+    },
+    "failed_reserve": {
+      "searches": 1,
+      "reads": 2,
+      "readable_questions": 0,
+      "bindings": 0,
+      "candidates": 0,
+      "errors": 2,
+      "recovery_reads": 1,
+      "recovery_statuses": {
+        "RECOVERY_FAILED": 1
+      }
+    },
+    "direct_focus_control": null,
+    "authority": "CONTROLLED TRANSPORT; NO HISTORICAL SEARCH-RESPONSE RECONSTRUCTION OR QUALIFICATION"
+  },
+  "wage": {
+    "ledger": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "official_excerpt": "97e60326a15e4fe167bc25601c97c3565a63f91de6e54c55caa4615a5849fb43",
+    "raw_d9_wage_requests": 133,
+    "paired": [
+      {
+        "before": {
+          "questions": 9,
+          "provider_fetches": 9,
+          "hits": 17,
+          "pages": 1,
+          "wanted_bindings": 17,
+          "actual_bindings": 9,
+          "exact_bindings": 1,
+          "wrong_bindings": 8,
+          "screened_candidates": 0,
+          "prepared_candidates": 9,
+          "index_builds": 0
+        },
+        "after": {
+          "questions": 9,
+          "provider_fetches": 1,
+          "hits": 17,
+          "pages": 17,
+          "wanted_bindings": 17,
+          "actual_bindings": 17,
+          "exact_bindings": 17,
+          "wrong_bindings": 0,
+          "screened_candidates": 4,
+          "prepared_candidates": 9,
+          "index_builds": 0,
+          "rehydrated_nonempty": 9,
+          "bare_wage_cache": false,
+          "metric": {
+            "fetches": 1,
+            "snapshot_hits": 8,
+            "coalesced_waits": 0,
+            "unusable_bodies": 0,
+            "failed_fetches": 0,
+            "transport_seconds": 0.0000041149978642351925,
+            "coalesced_wait_seconds": 0,
+            "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+          }
+        }
+      },
+      {
+        "before": {
+          "questions": 120,
+          "provider_fetches": 120,
+          "hits": 137,
+          "pages": 1,
+          "wanted_bindings": 159,
+          "actual_bindings": 83,
+          "exact_bindings": 2,
+          "wrong_bindings": 81,
+          "screened_candidates": 1,
+          "prepared_candidates": 56,
+          "index_builds": 0
+        },
+        "after": {
+          "questions": 120,
+          "provider_fetches": 1,
+          "hits": 137,
+          "pages": 38,
+          "wanted_bindings": 159,
+          "actual_bindings": 159,
+          "exact_bindings": 159,
+          "wrong_bindings": 0,
+          "screened_candidates": 6,
+          "prepared_candidates": 56,
+          "index_builds": 0,
+          "rehydrated_nonempty": 72,
+          "bare_wage_cache": false,
+          "metric": {
+            "fetches": 1,
+            "snapshot_hits": 119,
+            "coalesced_waits": 0,
+            "unusable_bodies": 0,
+            "failed_fetches": 0,
+            "transport_seconds": 0.0000035769990063272417,
+            "coalesced_wait_seconds": 0,
+            "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+          }
+        }
+      }
+    ],
+    "transient_before": [
+      1,
+      0
+    ],
+    "transient_after": [
+      2,
+      2
+    ],
+    "closeout_metric": {
+      "fetches": 1,
+      "snapshot_hits": 0,
+      "coalesced_waits": 0,
+      "unusable_bodies": 0,
+      "failed_fetches": 0,
+      "transport_seconds": 0.000001391003024764359,
+      "coalesced_wait_seconds": 0,
+      "authority": "SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION"
+    },
+    "prior_closeout_files_equal": true,
+    "authority": "CONTROLLED_RETRIEVAL_OF_RETAINED_OFFICIAL_EXCERPT_NOT_HISTORIC_OUTCOME"
+  },
+  "hashes": {
+    "g1_patch": "4276a6dc936a098fb5d9f78977982e62b6803655a78d6ebffc6f121a794a61a7",
+    "runner": "de259f1fa514636d205e8d690b7627df0438d656047222241953f06b1332d889",
+    "red": "95299e0d89664ab8cf4d8108e35f7a86d7959e0367dee6f0c6205f3675c8bcc1",
+    "green": "847660fd68058e41244b4476b1f3d1165f44cc87fc8e59b4e8ff2c98de402f89",
+    "owner_green": "eed4d8feaf65fa2462b89a7464000a10b075e9107800274e166defa54ebed59e",
+    "wage_green": "5976a2c6cb88564ca8dfb012660dd87146b1fe5097d15118646def3e4da5543e"
+  },
+  "limitations": "Actual historic question/page identities only; all lead pools constructed from selected historical successful reads, faults and bodies controlled. Real native no-spare control reproduces HOLD, not a recovered source. No historical provider search output, actual recovery, market recall, independent review or elapsed/cost savings inferred. No production or other-branch write, no spend."
+}
