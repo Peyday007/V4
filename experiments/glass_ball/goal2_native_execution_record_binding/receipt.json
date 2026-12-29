@@ -1,0 +1,111 @@
+{
+  "workstream": "Goal 2 G2-71",
+  "parent": "8d89b1e123834881fa3a25018d47ac59cf771250",
+  "starting_checkpoint": "5c047a805cc7c252b4a0155bbbf042647709cb15",
+  "native_serving": "56b95c53e2ce08a266beea23020175855351e2ff",
+  "source_blobs": {
+    "before": {
+      "server/services/planning/revisionModel.ts": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+      "tests/revisionModel.test.ts": "958269eefa140961107a467dce18becf056adac6",
+      "server/services/cash/answers.ts": "1880201879c36e70fe031eb4372400280999e63a",
+      "server/services/quant/knowledge.ts": "af333e8006c50a45cc63642401e8f1364e9a0cfb"
+    },
+    "after": {
+      "server/services/planning/revisionModel.ts": "002a8243c520fbd635f879e83b8991caf6baf815",
+      "tests/revisionModel.test.ts": "d0b9c9c3ed3327d6e0f4322c99d1b9c9de72a78f",
+      "server/services/cash/answers.ts": "1880201879c36e70fe031eb4372400280999e63a",
+      "server/services/quant/knowledge.ts": "af333e8006c50a45cc63642401e8f1364e9a0cfb"
+    },
+    "composed-before": {
+      "server/services/planning/revisionModel.ts": "43abb5a0f75d1366075acda5d79ea29d5698a524",
+      "tests/revisionModel.test.ts": "9294363c34ebbf498406271c3a1463335ff13f96",
+      "server/services/cash/answers.ts": "1880201879c36e70fe031eb4372400280999e63a",
+      "server/services/quant/knowledge.ts": "af333e8006c50a45cc63642401e8f1364e9a0cfb"
+    },
+    "composed-after": {
+      "server/services/planning/revisionModel.ts": "c7fa9d8d71161d840c8bf0ea3787537519090b80",
+      "tests/revisionModel.test.ts": "3d047410a55384e7bc568e3a41d9ff7ef5fa2a57",
+      "server/services/cash/answers.ts": "1880201879c36e70fe031eb4372400280999e63a",
+      "server/services/quant/knowledge.ts": "af333e8006c50a45cc63642401e8f1364e9a0cfb"
+    }
+  },
+  "scope_helper_projected_blob": "9f82d5eb402eef24f519a87da88f7a4f68cbd59b",
+  "projection_recipe": [
+    "canonical serving revisionModel.ts and tests/revisionModel.test.ts",
+    "prior G2-46 identity inclusion of fixedCosts",
+    "apply G2-47 model/test hunks",
+    "apply G2-58 model/test hunks",
+    "apply G2-59 model/test hunks",
+    "G2-63 goalArrangements(..., null, true) only model hunk",
+    "apply G2-64 model hunks; compare projected bytes",
+    "for actual scope helper, apply G2-47 sessionPlanning hunk to prior pinned domain file; runner extracts exact helper"
+  ],
+  "projection_check": "exact apply of named prior model/test hunks matches composed-before blobs byte for byte; not complete V5 application",
+  "failure_register": [
+    {
+      "defect": "first parseable JSON wins, including conflict, nested records, duplicates, malformed alternate and unsolicited fields",
+      "case": "17 failing controlled assertions total across writer and loader, actual writer/parser/loader extracted; real D9 and latest native stored economics snippets are independent negative controls, not live misapproval",
+      "regression": "reject conflict/invalid/malformed/nested/duplicate, preserve all seven explicit records and equal key-order repeats",
+      "result": "31/31 green on canonical and composed projection; red 14/31 each",
+      "status": "offline verified; protected release and independent review pending",
+      "next": "supervisor integrate only matching composed source plus native suite"
+    },
+    {
+      "defect": "persisted operational JSON admitted solely via accepted/sourced ID; altered value and recommendation can enter quant observation; claim-body-only changes not bound",
+      "case": "controlled fee 290 bp -> 0, capacity under missing terms, order 99/100 -> 100/100, RECOMMENDATION; exact original writer/reader/factObservations caller",
+      "regression": "recheck complete canonical record against same current original claim; EVIDENCE and valid source required; bind claim text and exclude rejected operational sources",
+      "result": "both projected and serving source red/green 14/31 -> 31/31",
+      "status": "offline fixed, not authenticated scope or proof of underlying facts",
+      "next": "bind actual original question/buyer/transaction-unit/location and cohort to execution receipt; distinguish semantic source support from structured value agreement"
+    }
+  ],
+  "actual_D9": {
+    "run": 51836815409,
+    "artifact": 17868948686,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "claims": 229,
+    "candidate_count": 140,
+    "investigated": 110,
+    "qualified": 0,
+    "writer_negative_checks": 3206,
+    "writes": 0,
+    "notes": "2 text fields x 7 questions; exact retained unqualified source statement/quote, not native DB import"
+  },
+  "actual_native": {
+    "run": 52505075278,
+    "job": 162436508614,
+    "artifact": 18138665236,
+    "zip_sha256": "b8ad02cad1316ac3b07879d3e8cd43e870f4befc122daccb73df580848b30186",
+    "report_sha256": "e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8",
+    "packet": "orc_9892ee1348ee401f8c0f",
+    "status": "COMPLETE_WITH_GAPS",
+    "audit": "aud_1ab09d6ad88c4962962b",
+    "verdict": "REDO",
+    "required_lane_missing": "demand_signal",
+    "passes": 6,
+    "separation": "reported compliant INDEPENDENCE_V2 session-level, not verified commercial qualification",
+    "stored": 2,
+    "packet_accepted": 0,
+    "fragment_accepted": 2,
+    "citable": 2,
+    "claimable": 0,
+    "writer_display_snippet_checks": 14,
+    "writes": 0,
+    "notes": "report counters have different/unresolved scope; zero packet accepted and REDO dominate. Two display snippets, one truncated; not full claims, cannot assert body completeness."
+  },
+  "artifact_hashes": {
+    "goal2_native_execution_record_binding_canonical.patch": "1b4c5cc1ea744aea08e555a925b4dc8ace23d100312c3550c064f9638281e2bf",
+    "goal2_native_execution_record_binding_after_g2_47_58_59_63_64.patch": "af8821420b9c7b422ac6bc775ae49ff82ad6cbf6a3db095253b2dc2a0285aa26",
+    "replay.cjs": "6adf10e666785c19ee48a10175b09afbfab73c35a68f60f8203051802987569e",
+    "before.log": "383b345fa8169850b7abf1effc72b9ab467e3310925d3e54976497775836ed1f",
+    "after.log": "8f8dbf416ebad673bd048ea8258d0b1fc4f791fec4db3d34482cf7e97150e7e2",
+    "composed-before.log": "c876c61b46b836747dace760ba8205105b92a0e0d375f7987ac875474a54b042",
+    "composed-after.log": "8f8dbf416ebad673bd048ea8258d0b1fc4f791fec4db3d34482cf7e97150e7e2"
+  },
+  "test_scope": "actual source AST extraction; actual writeEvidenceAnswerOrWhy, executionEvidenceValue, loadRevisionModel, claimStates, revisionEvidenceFingerprint, operationalEstimate and factObservations; repo/DB/provider not invoked, posterior inference/reconstruct controlled at actual observation admission boundary. No full native Vitest/typecheck/db, protected integration, independently authenticated review. Source text agreement not source truth, commercial suitability or independent verification. Exact flat schema may hold legitimate extra metadata or prose requiring explicit resolution; generic unrelated objects and exact other execution records preserved. Added text to existing batched SQL (no new query), conservative identity invalidation for claim-body changes across snapshot.",
+  "patch_forward_reverse_byte_compare": "both variants PASS, TS parse/transpile PASS, prior projection reproduced byte-exact",
+  "next": "trace original execution question, buyer/offer/location/date/cohort scope and accepted evidence/source excerpt in actual writer and loader; test native report discrepancy without treating displayed citable count as qualification; coordinate supervisor/G1 and separate Goal3 live feedback ownership",
+  "added_spend": 0,
+  "external_effects": 0,
+  "goal2": "NOT_PROVEN"
+}

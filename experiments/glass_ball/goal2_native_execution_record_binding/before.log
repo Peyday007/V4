@@ -1,0 +1,197 @@
+FAIL actual writer rejects two incompatible fee records Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects a nested illustrative fee record Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects an array of example records Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects duplicate JSON keys (last wins before) Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects escaped duplicate JSON key Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects partial contradictory record following valid one Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects malformed contradictory record following valid one Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects partial contradictory timing record Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects partial same-outcome definition record Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+FAIL actual writer rejects extra context keys not in requested structure Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'NO_EXECUTION_RECORD'
+
+PASS actual writer preserves explicit deliveryCapacity
+PASS actual writer preserves explicit paymentFees
+PASS actual writer preserves explicit executionFixedCosts
+PASS actual writer preserves explicit executionSuccess
+PASS actual writer preserves explicit executionDelivery
+PASS actual writer preserves explicit executionPayment
+PASS actual writer preserves explicit executionRefund
+PASS same fee twice in opposite key ordering is valid
+PASS distinct execution field and unrelated generic JSON do not block a valid outcome
+PASS writer-to-loader fee, costs, capacity and actual quant observation preserved
+FAIL loader rejects persisted valid but altered fee under same accepted claim Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 0,
++   fixedCents: 0
++ }
+- null
+
+FAIL loader rejects old first-record fee against ambiguous claim Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+FAIL loader rejects structured capacity under unrelated source text Expected values to be strictly equal:
++ actual - expected
+
++ {
++   orders: 10,
++   ownerHoursPerOrder: 0,
++   recurringCostAfterWindowCents: 0,
++   recurringPayer: 'NONE',
++   withinDays: 5
++ }
+- null
+
+FAIL loader rejects altered success count before actual quant observation Expected values to be strictly equal:
++ actual - expected
+
++ {
++   contested: false,
++   distributionJustified: true,
++   sources: [
++     {
++       kind: 'CLAIM',
++       note: undefined,
++       ref: 'executionSuccess'
++     }
++   ],
++   used: [
++     {
++       id: 'fact:executionSuccess',
++       lineage: [
++         'url:controlled.invalid/executionSuccess'
++       ],
++       measures: 'executionSuccess on "Controlled opening"',
++       observedAt: '2026-12-28T11:02:42.457Z',
++       source: {
++         kind: 'CLAIM',
++         note: undefined,
++         ref: 'executionSuccess'
++       },
++       value: {
++         kind: 'COUNT',
++         successes: 100,
++         trials: 100
++       }
++     }
++   ]
++ }
+- null
+
+FAIL loader rejects recommendation with current sourced claim before quant observation Expected values to be strictly equal:
++ actual - expected
+
++ {
++   contested: false,
++   distributionJustified: true,
++   sources: [
++     {
++       kind: 'CLAIM',
++       note: undefined,
++       ref: 'executionSuccess'
++     }
++   ],
++   used: [
++     {
++       id: 'fact:executionSuccess',
++       lineage: [
++         'url:controlled.invalid/executionSuccess'
++       ],
++       measures: 'executionSuccess on "Controlled opening"',
++       observedAt: '2026-12-28T11:02:42.457Z',
++       source: {
++         kind: 'CLAIM',
++         note: undefined,
++         ref: 'executionSuccess'
++       },
++       value: {
++         kind: 'COUNT',
++         successes: 99,
++         trials: 100
++       }
++     }
++   ]
++ }
+- null
+
+FAIL loader rejects duplicate-key stored fee even if last value matches claim Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+PASS loader permits canonical key reordering and retains accepted claim
+FAIL claim-only contradiction changes review identity and retained fingerprint Expected values to be strictly equal:
++ actual - expected
+
++ {
++   basisPoints: 290,
++   fixedCents: 30
++ }
+- null
+
+PASS withdrawn source still rejects previously exact record
+D9_ACTUAL {"sha":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","claims":229,"attempted":3206,"written":0,"positive":[]}
+PASS actual unqualified D9 statements and source quotes cannot be execution records
+NATIVE_DISPLAY_ACTUAL {"sha":"e857ac1d160f746bc107bfd107036b8704bb8f29e2ff82d8658e73dfcd67d4a8","claims":["clm_9eb6be6bf757422cbbeb","clm_5ac726d72eba4bec8c19"],"attempted":14,"written":0,"scope":"display snippets only, not full claim bodies"}
+PASS actual newly audited native packet economics display snippets cannot become execution records
+{"pass":14,"fail":17}

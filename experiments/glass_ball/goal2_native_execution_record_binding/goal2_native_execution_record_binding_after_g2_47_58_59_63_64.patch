@@ -1,0 +1,245 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -30,21 +30,79 @@
+   }
+ }
+ 
++/** The exact flat records requested by revisionForecast's execution-evidence questions. */
++const EXECUTION_RECORD_KEYS: Record<ExecutionEvidenceField, readonly string[]> = {
++  deliveryCapacity: ['orders', 'withinDays', 'ownerHoursPerOrder', 'recurringCostAfterWindowCents', 'recurringPayer'],
++  paymentFees: ['basisPoints', 'fixedCents'],
++  executionFixedCosts: ['costCents', 'maxContacts', 'windowDays'],
++  executionSuccess: ['successes', 'trials', 'unit', 'definition', 'withinDays', 'refundDays'],
++  executionDelivery: ['successes', 'trials', 'unit', 'definition', 'withinDays'],
++  executionPayment: ['successes', 'trials', 'unit', 'definition', 'withinDays'],
++  executionRefund: ['successes', 'trials', 'unit', 'definition', 'refundDays'],
++};
++
++/** A single explicit flat record; JSON.parse alone silently accepts duplicate keys. */
++function canonicalExecutionRecord(field: ExecutionEvidenceField, raw: string): string | null {
++  try {
++    const value = JSON.parse(raw);
++    const keys = EXECUTION_RECORD_KEYS[field];
++    if (!validExecutionEvidence(field, value) || Object.keys(value).length !== keys.length || keys.some((key) => !Object.prototype.hasOwnProperty.call(value, key))) return null;
++    // Every allowed value is a primitive; thus string tokens followed by a colon
++    // are precisely the flat object's keys. Count before JSON.parse can erase a duplicate.
++    const tokens = [...raw.matchAll(/("(?:[^"\\]|\\.)*")\s*:/g)].map((m) => JSON.parse(m[1]!));
++    if (tokens.length !== keys.length || new Set(tokens).size !== keys.length) return null;
++    return JSON.stringify(Object.fromEntries(keys.map((key) => [key, value[key]])));
++  } catch { return null; }
++}
++
+ /**
+- * The structured value a sourced claim states for one execution field, as canonical JSON, or null when it states no
+- * complete one. The claim carries the record as a JSON object (the format its question names); a claim with none, or
+- * with a partial record, answers nothing — a missing field is never filled in.
++ * A claim establishes one unambiguous structured record, never the first of
++ * conflicting values, a nested illustrative payload, or a last-key-wins value.
++ * Identical records repeated in different key orders are harmless. Unrelated
++ * JSON is not evidence; a malformed or partial record for this field is unresolved.
+  */
+ export function executionEvidenceValue(field: ExecutionEvidenceField, text: string): string | null {
+-  for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
+-    for (let end = text.indexOf('}', start); end >= 0; end = text.indexOf('}', end + 1)) {
+-      try {
+-        const v = JSON.parse(text.slice(start, end + 1));
+-        if (validExecutionEvidence(field, v)) return JSON.stringify(v);
+-      } catch { /* not a complete object yet */ }
+-    }
+-  }
+-  return null;
++  const genericKeys = new Set(['unit', 'definition']);
++  const keys = new Set(EXECUTION_RECORD_KEYS[field].filter((key) => !genericKeys.has(key)));
++  let found: string | null = null;
++  for (let start = text.search(/[\[{]/); start >= 0;) {
++    let depth = 0, quoted = false, escaped = false, end = start;
++    for (; end < text.length; end++) {
++      const c = text[end];
++      if (quoted) {
++        if (escaped) escaped = false;
++        else if (c === '\\') escaped = true;
++        else if (c === '"') quoted = false;
++      } else if (c === '"') quoted = true;
++      else if (c === '{' || c === '[') depth++;
++      else if ((c === '}' || c === ']') && --depth === 0) break;
++    }
++    const raw = text.slice(start, end + 1);
++    const record = depth === 0 ? canonicalExecutionRecord(field, raw) : null;
++    if (record) {
++      if (found !== null && found !== record) return null;
++      found = record;
++    } else if (!EXECUTION_EVIDENCE_FIELDS.some((other) => other !== field && canonicalExecutionRecord(other, raw) !== null)) {
++      // A complete record for another execution field may share common keys;
++      // it does not contradict this field. A wrapper, duplicate, partial, or malformed field-bearing object cannot
++      // be resolved by selecting another favourable record from the same answer.
++      const names = [...raw.matchAll(/("(?:[^"\\]|\\.)*")\s*:/g)];
++      const definition = field.startsWith('execution') && field !== 'executionFixedCosts' ? OUTCOME_DEFINITION[field as keyof typeof OUTCOME_DEFINITION] : undefined;
++      if (names.some((m) => { try { return keys.has(JSON.parse(m[1]!)); } catch { return false; } }) ||
++          (definition !== undefined && raw.includes(JSON.stringify(definition)))) return null;
++    }
++    if (depth !== 0) break;
++    const next = text.slice(end + 1).search(/[\[{]/);
++    start = next < 0 ? -1 : end + 1 + next;
++  }
++  return found;
++}
++
++/** A stored record is not independent of its original, still-current claim. */
++function boundExecutionRecord(field: ExecutionEvidenceField, factValue: string, claimText: string | null | undefined): boolean {
++  if (typeof claimText !== 'string') return false;
++  const record = canonicalExecutionRecord(field, factValue);
++  return record !== null && record === executionEvidenceValue(field, claimText);
+ }
+ 
+ /** Existing component reconstruction, with a lower confidence envelope valid for any dependence. */
+@@ -125,7 +183,12 @@
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+     !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
+-  const operationalKnowledge = { ...knowledge, facts: knowledge.facts.filter((f) => !['executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'].includes(f.field) || validSource(f.claimId)), estimates: new Map() };
++  const profileText = new Map(profileClaims.map((x) => [x.id, x.claim]));
++  const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
++  const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
++    f.kind === 'EVIDENCE' && validSource(f.claimId) && boundExecutionRecord(f.field, f.value, f.claimId ? profileText.get(f.claimId) : null)
++  ));
++  const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+   const [measured, rates] = await Promise.all([instantlyCapacity().catch(() => null), instantlyMeasuredRates().catch(() => null)]);
+   const { measuredReplyInterval, withMeasuredReply } = await import('../goals/portfolio.ts');
+@@ -139,7 +202,7 @@
+   const grounds: GroundedGap[] = [];
+   const gap = (one: GroundedGap) => grounds.push(one);
+   const json = <T>(id: string, field: string, valid: (v: any) => boolean): T | null => {
+-    const f = knowledge.facts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
++    const f = admittedFacts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
+     if (!f || !validSource(f.claimId)) return null;
+     try { const v = JSON.parse(f.value); return valid(v) ? v as T : null; } catch { return null; }
+   };
+@@ -175,7 +238,7 @@
+       fixedCosts: json(id, 'executionFixedCosts', (v) => validExecutionEvidence('executionFixedCosts', v)),
+       executionSuccess: operationalScope ? operationalEstimate(operationalKnowledge, one.opportunity, operationalScope) : null,
+       operationalScope,
+-      sources: knowledge.facts.filter((f) => f.opportunityId === id && f.kind === 'EVIDENCE').map((f) => f.claimId ?? f.id),
++      sources: admittedFacts.filter((f) => f.opportunityId === id && f.kind === 'EVIDENCE').map((f) => f.claimId ?? f.id),
+     }];
+   });
+   const { statedContactsPerDay } = await import('../goals/portfolio.ts');
+@@ -244,13 +307,13 @@
+   return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+-async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number }[]> {
++async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number; claim: string }[]> {
+   const { getDb } = await import('../../db/database.ts');
+   const unique = [...new Set(ids)];
+-  const rows: { id: string; accepted: number; sourced: number }[] = [];
++  const rows: { id: string; accepted: number; sourced: number; claim: string }[] = [];
+   for (let at = 0; at < unique.length; at += 200) {
+     const batch = unique.slice(at, at + 200);
+-    rows.push(...await getDb().all<{ id: string; accepted: number; sourced: number }>(`SELECT id, accepted, sourced FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
++    rows.push(...await getDb().all<{ id: string; accepted: number; sourced: number; claim: string }>(`SELECT id, accepted, sourced, claim FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
+   return rows;
+ }
+--- a/tests/revisionModel.test.ts
++++ b/tests/revisionModel.test.ts
+@@ -1,6 +1,6 @@
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { fixture } from './fixtures/revisionForecast.ts';
+-import { loadRevisionModel } from '../server/services/planning/revisionModel.ts';
++import { executionEvidenceValue, loadRevisionModel } from '../server/services/planning/revisionModel.ts';
+ import type { CashKnowledge } from '../server/services/quant/knowledge.ts';
+ 
+ afterEach(() => vi.restoreAllMocks());
+@@ -16,7 +16,7 @@
+   const facts = Object.entries(records).map(([field, value]) => ({ id: field, projectId: 'p', opportunityId: 'o', field, kind: 'EVIDENCE', value: JSON.stringify(value), claimId: field, createdAt: '2026-11-20T00:00:00Z', updatedAt: '2026-11-20T00:00:00Z' }));
+   const sources = new Map(facts.map((x) => [x.claimId, { sourceUrl: `https://fixture.example/${x.field}`, sourcePublisher: 'fixture publisher', sourceDate: '2026-11-20' }]));
+   const knowledge = { projectId: 'p', opportunities: new Map([['o', { ...f.model.legs[0]!.model.opportunity, mechanism: 'SERVICE_FEE', industry: 'dental', priceCents: 100_000 }]]), facts, sources, lessons: [], routeMoney: new Map(), routeScores: new Map(), estimates: new Map(), watermark: 'fixture' } as unknown as CashKnowledge;
+-  const accepted = facts.map((x) => ({ id: x.claimId, accepted: 1, sourced: 1 }));
++  const accepted: { id: string; accepted: number; sourced: number; claim?: string }[] = facts.map((x) => ({ id: x.claimId, accepted: 1, sourced: 1, claim: x.value }));
+   const db = await import('../server/db/database.ts');
+   vi.spyOn(db, 'getDb').mockReturnValue({ all: async () => accepted } as never);
+   const repo = await import('../server/repos/register.ts');
+@@ -49,9 +49,10 @@
+     expect(read.legs[0]!.operationalScope).toEqual({ deliveryWithinDays: 10, paymentWithinDays: 5, refundObservationDays: 30 });
+   });
+   it('does not certify a longer joint outcome horizon against either shorter execution deadline', async () => {
+-    const { f, facts } = await prepare();
++    const { f, facts, accepted } = await prepare();
+     const row = facts.find((x) => x.field === 'executionSuccess')!;
+     row.value = JSON.stringify({ ...JSON.parse(row.value), withinDays: 10 });
++    accepted.find(x => x.id === row.claimId)!.claim = row.value;
+     const lateBank = await loadRevisionModel(f.r, f.contract);
+     expect(lateBank.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
+     f.r.execution!.legs[0]!.settlesDay = 20;
+@@ -144,7 +145,7 @@
+     ] as const) {
+       facts.push({ ...facts[0]!, id: field, field, claimId: field, value: JSON.stringify({ successes: 999_999, trials: 1_000_000, unit: 'ORDER', definition, ...timing }) });
+       sources.set(field, { sourceUrl: `https://fixture.example/${field}`, sourcePublisher: 'fixture publisher', sourceDate: '2026-11-20' });
+-      accepted.push({ id: field, accepted: 1, sourced: 1 });
++      accepted.push({ id: field, accepted: 1, sourced: 1, claim: facts.at(-1)!.value });
+     }
+     const read = await loadRevisionModel(f.r, f.contract);
+     expect(read.legs[0]!.executionSuccess?.tier).toBe('COMPONENT');
+@@ -155,13 +156,60 @@
+     expect(missing.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
+   });
+   it('does not accept malformed capacity, expired sources, or a refund/turnaround definition different from the plan', async () => {
+-    const { f, facts, sources } = await prepare();
++    const { f, facts, sources, accepted } = await prepare();
+     facts.find((x) => x.field === 'deliveryCapacity')!.value = JSON.stringify({ orders: '10' });
+     sources.get('paymentFees')!.sourceDate = '2020-01-01';
+     facts.find((x) => x.field === 'executionSuccess')!.value = JSON.stringify({ successes: 9999, trials: 10_000, definition: 'DELIVERED_ACCEPTED_SETTLED_NO_REFUND', unit: 'ORDER', withinDays: 100, refundDays: 100 });
++    accepted.find(x => x.id === 'executionSuccess')!.claim = facts.find(x => x.field === 'executionSuccess')!.value;
+     const read = await loadRevisionModel(f.r, f.contract);
+     expect(read.legs[0]!.capacity).toBeNull();
+     expect(read.legs[0]!.fees).toBeNull();
+     expect(read.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
+   });
+ });
++
++describe('execution record is unambiguous and bound to the original current claim', () => {
++  const fee = '{"basisPoints":290,"fixedCents":30}';
++  it.each([
++    fee + ' and {"basisPoints":350,"fixedCents":40}',
++    '{"example":' + fee + '}',
++    '[' + fee + ']',
++    '{"basisPoints":100,"basisPoints":290,"fixedCents":30}',
++    fee + ' followed by {"basisPoints":800}',
++    fee + ' followed by {"basisPoints":800,}',
++    '{"basisPoints":290,"fixedCents":30,"example":true}',
++  ])('refuses ambiguous structured fee evidence: %s', (text) => {
++    expect(executionEvidenceValue('paymentFees', text)).toBeNull();
++  });
++  it('retains equivalent records and unrelated metadata', () => {
++    expect(executionEvidenceValue('paymentFees', '{"unit":"hour"} ' + fee + ' {"fixedCents":30,"basisPoints":290}')).toBe(fee);
++  });
++  it('holds a modified stored record despite a currently accepted claim', async () => {
++    const { f, facts } = await prepare();
++    facts.find((x) => x.field === 'paymentFees')!.value = '{"basisPoints":0,"fixedCents":0}';
++    const r = await loadRevisionModel(f.r, f.contract);
++    expect(r.legs[0]!.fees).toBeNull();
++    expect(r.legs[0]!.sources).not.toContain('paymentFees');
++  });
++  it('holds changed operational counts before the actual inference', async () => {
++    const { f, facts } = await prepare();
++    const fact = facts.find((x) => x.field === 'executionSuccess')!;
++    fact.value = JSON.stringify({ ...JSON.parse(fact.value), successes: 1_000_000 });
++    const r = await loadRevisionModel(f.r, f.contract);
++    expect(r.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
++  });
++  it('holds non-evidence operational rows before the actual inference', async () => {
++    const { f, facts } = await prepare();
++    facts.find((x) => x.field === 'executionSuccess')!.kind = 'RECOMMENDATION';
++    const r = await loadRevisionModel(f.r, f.contract);
++    expect(r.legs[0]!.executionSuccess?.distributionJustified ?? false).toBe(false);
++  });
++  it('recomputes the original claim-only contradiction without touching the card', async () => {
++    const { f, accepted } = await prepare();
++    const before = await loadRevisionModel(f.r, f.contract);
++    accepted.find((x) => x.id === 'paymentFees')!.claim += ' and {"basisPoints":350,"fixedCents":40}';
++    const after = await loadRevisionModel(f.r, f.contract);
++    expect(after.legs[0]!.fees).toBeNull();
++    expect(after.identity).not.toBe(before.identity);
++  });
++});
