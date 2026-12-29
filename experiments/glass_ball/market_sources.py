@@ -20,6 +20,7 @@ import math
 import re
 import threading
 import time
+import uuid
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -285,6 +286,7 @@ class Sources:
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self._search_diagnostics = {}
+        self._search_acquisitions = {}
         self.prepared_pages = {}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
@@ -310,21 +312,49 @@ class Sources:
         remain usable leads, and a cache hit preserves known route failures.
         This does not establish source freshness or absence of demand.
         """
+        return self._search(request, retry_failed_empty=True)[:2]
+
+    def search_with_acquisition(self, request):
+        """Untrusted route-invocation lineage, not authenticated source freshness.
+
+        One ID per invocation of configured search routes; a cache replay
+        preserves that ID. Prepared/external cache entries have no observed ID.
+        """
         return self._search(request, retry_failed_empty=True)
+
+    @staticmethod
+    def _search_cache_digest(rows):
+        # The legacy list is intentionally exposed and mutable. A changed
+        # cache entry must not borrow an old route ID or clean diagnostic.
+        try:
+            return hashlib.sha256(json.dumps(rows,sort_keys=True,ensure_ascii=True,allow_nan=False,
+                                             separators=(',',':')).encode()).hexdigest()
+        except (TypeError,ValueError,RecursionError):
+            return None
+
+    def _search_cache_lineage(self,key,rows):
+        previous=self._search_acquisitions.get(key)
+        if (previous and previous[0] is rows and previous[2] is not None
+                and previous[2]==self._search_cache_digest(rows)):
+            return self._search_diagnostics[key],previous[1]
+        return 'SEARCH_CACHE_COMPLETENESS_UNKNOWN',None
 
     def _search(self, request, *, retry_failed_empty):
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
         key = (kind, phrase.lower())
+        provider_key = {"kind": kind, "phrase": key[1]}
         with self.lock:
             if key in self.cache:
                 rows = self.cache[key]
-                diagnostic = self._search_diagnostics.get(key, 'SEARCH_CACHE_COMPLETENESS_UNKNOWN')
+                diagnostic,acquisition_id = self._search_cache_lineage(key,rows)
                 if not (retry_failed_empty and not rows and diagnostic):
-                    return rows, diagnostic
+                    return rows, diagnostic, {"id": acquisition_id, "mode": "CACHE_REPLAY" if acquisition_id else "CACHE_UNOBSERVED",
+                                              "provider_key": provider_key}
         rows = []
         failed = 0
         jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
                 'wage': (lambda: wage(phrase, self.fetch),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
+        acquisition_id = uuid.uuid4().hex if jobs else None
         for job in jobs:
             try:
                 rows += job()
@@ -347,10 +377,12 @@ class Sources:
             # cached usable or successfully empty result. Return this exact
             # invocation's result and marker, not another query's diagnostics.
             if not (not rows and diagnostic and key in self.cache and
-                    (self.cache[key] or self._search_diagnostics.get(key) is None)):
+                    (self.cache[key] or self._search_cache_lineage(key,self.cache[key])[0] is None)):
                 self.cache[key] = rows
                 self._search_diagnostics[key] = diagnostic
-        return rows, diagnostic
+                self._search_acquisitions[key] = (rows, acquisition_id, self._search_cache_digest(rows))
+        return rows, diagnostic, {"id": acquisition_id, "mode": "ACQUIRED" if jobs else "NO_ROUTE",
+                                  "provider_key": provider_key}
 
     def allowed(self, url):
         host = urlsplit(url).hostname

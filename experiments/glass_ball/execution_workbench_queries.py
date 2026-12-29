@@ -211,21 +211,53 @@ def _check(request, query_plan):
     return rebuilt
 
 
-def _read_search_leads(reader,item):
+def _acquisition_metadata(meta,item,*,bound=False):
+    fields=("id","mode","provider_key")+(("result_fingerprint",) if bound else ())
+    _fields(meta,fields)
+    _fields(meta["provider_key"],("kind","phrase"))
+    expected={"kind":item["kind"],"phrase":" ".join(item["phrase"].split())[:80].lower()}
+    mode=meta["mode"];identity=meta["id"]
+    if (meta["provider_key"]!=expected or mode not in ("ACQUIRED","CACHE_REPLAY","CACHE_UNOBSERVED","NO_ROUTE")
+            or (mode in ("ACQUIRED","CACHE_REPLAY") and
+                (not isinstance(identity,str) or len(identity)!=32 or any(c not in "0123456789abcdef" for c in identity)))
+            or (mode in ("CACHE_UNOBSERVED","NO_ROUTE") and identity is not None)):
+        raise ValueError("invalid untrusted search acquisition lineage")
+    return meta
+
+
+def _search_body_fingerprint(row):
+    return _fingerprint({k:row[k] for k in ("hits","invalid_row_count","overflow_count","error")})
+
+
+def _read_search_capture(reader,item):
     legacy=reader.search
     diagnostic=getattr(reader,"search_with_diagnostics",None)
+    acquisition=getattr(reader,"search_with_acquisition",None)
     # Respect custom class AND instance transports. Only use an inherited
     # Sources diagnostic when its matching base search was not overridden,
     # or when the reader explicitly provides its own diagnostic method.
-    if (isinstance(reader,Sources) and getattr(legacy,"__func__",None) is not Sources.search
-            and getattr(diagnostic,"__func__",None) is Sources.search_with_diagnostics):
-        diagnostic=None
-    if not callable(diagnostic):
-        return legacy(item),None
-    raw,error=diagnostic(item)
+    if isinstance(reader,Sources):
+        custom_legacy=getattr(legacy,"__func__",None) is not Sources.search
+        custom_diagnostic=getattr(diagnostic,"__func__",None) is not Sources.search_with_diagnostics
+        if custom_legacy and not custom_diagnostic:
+            diagnostic=None
+        if (custom_legacy or custom_diagnostic) and getattr(acquisition,"__func__",None) is Sources.search_with_acquisition:
+            acquisition=None
+    lineage=None
+    if callable(acquisition):
+        raw,error,lineage=acquisition(item)
+        lineage=_acquisition_metadata(lineage,item)
+    elif callable(diagnostic):
+        raw,error=diagnostic(item)
+    else:
+        return legacy(item),None,None
     if error is not None and (not isinstance(error,str) or not error.strip() or len(error)>180):
         raise ValueError("unusable search failure diagnostic")
-    return raw,error
+    return raw,error,lineage
+
+
+def _read_search_leads(reader,item):
+    return _read_search_capture(reader,item)[:2]
 
 
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
@@ -238,7 +270,7 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
     for q in query_plan["queries"]:
         try:
             item={"kind":q["kind"],"phrase":q["phrase"]}
-            raw,error=_read_search_leads(reader,item)
+            raw,error,lineage=_read_search_capture(reader,item)
             if not isinstance(raw,list):
                 raise ValueError("unusable search response")
             hits=[];invalid=0
@@ -249,8 +281,11 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
                         or any(len(item.get(k,""))>4000 for k in ("url","kind","title","snippet"))):
                     invalid+=1;continue
                 hits.append({k:item.get(k,"") for k in ("url","kind","title","snippet")})
-            results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
-                            "overflow_count":max(0,len(raw)-64),"error":error})
+            row={"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
+                 "overflow_count":max(0,len(raw)-64),"error":error}
+            if lineage is not None:
+                row["acquisition"]={**lineage,"result_fingerprint":_search_body_fingerprint(row)}
+            results.append(row)
         except (ValueError,OSError,TypeError,KeyError) as exc:
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
                             "overflow_count":0,"error":str(exc)[:180]})
@@ -286,6 +321,10 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
     for q,row in zip(query_plan["queries"],search_result["queries"]):
         if row["query_id"]!=q["query_id"] or row["phrase"]!=q["phrase"] or not isinstance(row["hits"],list) or len(row["hits"])>64:
             raise ValueError("search receipt query mismatch")
+        if "acquisition" in row:
+            meta=_acquisition_metadata(row["acquisition"],q,bound=True)
+            if meta["result_fingerprint"]!=_search_body_fingerprint(row):
+                raise ValueError("search acquisition/result mismatch")
         safe=[]
         for hit in row["hits"]:
             _fields(hit,("url","kind","title","snippet"))

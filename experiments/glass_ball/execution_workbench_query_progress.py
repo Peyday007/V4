@@ -141,8 +141,11 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
 def _spent_failed_searches(work,anchors,prior_rounds,excluded):
     """After an initial no-lead failure and one retry, route untouched work.
 
-    Count each exact receipt/query once, not each copy in retained history.
-    Mixed failed and clean-empty results exhaust the same retry budget.
+    Count observed route invocations, not new timestamps on cached results.
+    Legacy-only history retains its earlier exact-receipt scheduling rule;
+    mixed history never promotes an untagged receipt to a known invocation.
+    Repeated cache captures can defer automatic repetition for refresh, but
+    cannot establish that the retry budget was spent.
     A wholly rejected exact routing receipt also has no usable lead; preserve
     that distinction from a clean empty response. Any usable hit or malformed
     metadata prevents this hold. This is local scheduling, not negative
@@ -150,6 +153,7 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
     attempts=defaultdict(dict);uncertain=set()
+    lineage_bodies={};conflicting_ids=set()
     for r in prior_rounds:
         qp,sr=r["query_plan"],r["search_result"]
         if qp is None or sr is None:continue
@@ -163,6 +167,12 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
         for query,row in zip(qp["queries"],sr["queries"]):
             err=row.get("error",False);invalid=row.get("invalid_row_count");overflow=row.get("overflow_count")
             qid=query["query_id"];hits=row["hits"]
+            lineage=row.get("acquisition")
+            acquisition_id=lineage["id"] if lineage else None
+            if acquisition_id:
+                body=(_fingerprint(lineage["provider_key"]),lineage["result_fingerprint"])
+                if lineage_bodies.setdefault(acquisition_id,body)!=body:
+                    conflicting_ids.add(acquisition_id)
             all_rejected=bool(hits) and rejected[qid]==hits
             valid_metadata=((err is None or isinstance(err,str)) and type(invalid) is int and invalid>=0
                             and type(overflow) is int and overflow>=0)
@@ -176,18 +186,44 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
                     and all(ledger.get(k,[])==[] for k in ("selected_urls","remaining_urls","already_reviewed_urls")))
                 if not valid_metadata or (hits and not rejected_only):
                     uncertain.add(key);continue
-                identity=(sr["search_fingerprint"],qid)
+                identity=(("acquisition",acquisition_id) if acquisition_id else
+                          ("unobserved",qid,lineage["result_fingerprint"]) if lineage else
+                          ("legacy",sr["search_fingerprint"],qid))
                 classes=[kind for kind,flag in (("TRANSPORT_ERROR",err is not None),
                     ("INVALID_ROWS",invalid>0),("OVERFLOW",overflow>0),("REJECTED_LEADS",rejected_only)) if flag]
                 record=attempts[key].setdefault(identity,dict(
-                    origin_round_fingerprints=[],search_fingerprint=identity[0],query_id=identity[1],
+                    origin_round_fingerprints=[],search_fingerprint=sr["search_fingerprint"],query_id=qid,
                     phrase=query["phrase"],captured_at=sr["captured_at"],outcomes=classes or ["CLEAN_EMPTY"],
                     **({"rejected_lead_count":len(hits),"rejected_leads_fingerprint":_fingerprint(hits)} if rejected_only else {})))
                 if r["round_fingerprint"] not in record["origin_round_fingerprints"]:
                     record["origin_round_fingerprints"].append(r["round_fingerprint"])
-    return [dict(task_id=t,alternative=a,attempts=list(rows.values())) for (t,a),rows in attempts.items()
-            if (t,a) not in uncertain and len(rows)>=2
-            and any(r["outcomes"]!=["CLEAN_EMPTY"] for r in rows.values())]
+                if lineage:
+                    record.setdefault("acquisition_id",acquisition_id)
+                    record.setdefault("result_fingerprint",lineage["result_fingerprint"])
+                    modes=record.setdefault("acquisition_modes",[])
+                    if lineage["mode"] not in modes:modes.append(lineage["mode"])
+                    receipts=record.setdefault("origin_search_fingerprints",[])
+                    if sr["search_fingerprint"] not in receipts:receipts.append(sr["search_fingerprint"])
+    holds=[]
+    for (t,a),groups in attempts.items():
+        rows=list(groups.values())
+        if (t,a) in uncertain or not any(r["outcomes"]!=["CLEAN_EMPTY"] for r in rows):continue
+        tagged=[r for r in rows if "acquisition_modes" in r]
+        if not tagged:
+            if len(rows)>=2:holds.append(dict(task_id=t,alternative=a,attempts=rows))
+            continue
+        if any(r["acquisition_id"] in conflicting_ids for r in tagged):continue
+        observed=sum("ACQUIRED" in r["acquisition_modes"] for r in tagged)
+        repeated=any(len(r["origin_search_fingerprints"])>=2 and
+                     any(m in ("CACHE_REPLAY","CACHE_UNOBSERVED") for m in r["acquisition_modes"]) for r in tagged)
+        if observed>=2:
+            reason="DISTINCT_NO_LEAD_ACQUISITIONS_EXHAUSTED"
+        elif repeated:
+            reason="CACHE_REPEATED_NEEDS_REFRESH"
+        else:continue
+        holds.append(dict(task_id=t,alternative=a,attempts=rows,
+                          observed_route_invocations=observed,hold_reason=reason))
+    return holds
 
 
 def _recorded_anchor_rows(prior_rounds,current_ids):

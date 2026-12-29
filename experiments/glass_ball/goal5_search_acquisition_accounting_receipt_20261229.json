@@ -1,0 +1,70 @@
+{
+  "protocol": "goal5_offline_search_acquisition_accounting_receipt_v1",
+  "parent": "7ec559870e4917ddc522d773c2ab4d49f419f2ed",
+  "claim": 8195899866,
+  "checked_at": "2026-12-29T18:43Z",
+  "fixture_only": true,
+  "baseline": {
+    "legacy_receipts_per_mechanism": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "actual_controlled_index_and_web_invocation_pairs": [
+      1,
+      1,
+      2,
+      0
+    ],
+    "new_lineage_tests_parent": "3 tests, 2 failures, 4 subtest errors"
+  },
+  "repaired": {
+    "mechanisms": [
+      "rejected_cache",
+      "partial_failed_cache",
+      "distinct_routes",
+      "unobserved_prepared_cache"
+    ],
+    "known_observed_route_invocations": [
+      1,
+      1,
+      2,
+      0
+    ],
+    "holds": [
+      "CACHE_REPEATED_NEEDS_REFRESH",
+      "CACHE_REPEATED_NEEDS_REFRESH",
+      "DISTINCT_NO_LEAD_ACQUISITIONS_EXHAUSTED",
+      "CACHE_REPEATED_NEEDS_REFRESH"
+    ],
+    "rejected_duplicate_round": true,
+    "legacy_only_shape_preserved": true,
+    "mixed_legacy_does_not_spend_known_retry": true,
+    "forged_key_body_conflicting_id_refused_or_not_spent": true,
+    "custom_diagnostic_override_preserved": true,
+    "failed_empty_distinct_acquisition_ids": true,
+    "external_cache_mutation_and_replacement": "red then green; unknown cached data may not inherit known ID or diagnostics; replaced empty genuinely retried"
+  },
+  "tests": {
+    "focused": 14,
+    "reconstructed_local_execution_regression": 104,
+    "compile": true,
+    "diff_check": true
+  },
+  "independent_review": "14/14 focused, extra external replacement and mutation reproduction green, no remaining material defect; reviewer identified and parent fixed stale diagnostic/ID cache edge",
+  "patch_sha256": "e9419b8062b88aa1522d9f2dac127ef1d0cc28443e6fc080cf45adfcc41a62c6",
+  "code_blobs": {
+    "market_sources.py": "2b1fc5561b36c3d992bba9cbcf65e14c9cb8981d",
+    "execution_workbench_queries.py": "58a3e309333aeafa09fe8e7eeced5383b9217502",
+    "execution_workbench_query_progress.py": "73e8116c2e33c5056927fce205137b93b6c3e2b3",
+    "test_execution_workbench_search_acquisition.py": "bccdb09cfb11bb7a1ef19f7962af3a05784e724e"
+  },
+  "limitations": [
+    "Scope is local untrusted transport and scheduling lineage, not authenticated source freshness, underlying source retrieval, independent evidence or absence of demand.",
+    "Legacy-only receipt histories retain their prior scheduling semantics, not fresh-work proof. Cached nonempty repeats route other questions and require explicit new reader/query for refresh.",
+    "Not full G1 test suite; synthetic controlled fixture counts, no production deployment or demonstrated commercial improvement."
+  ],
+  "real_improvement": "NOT_PROVEN",
+  "execution_authorized": false
+}
