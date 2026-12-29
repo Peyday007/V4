@@ -493,7 +493,13 @@ class Sources:
             return prepared
         if not self.allowed(item['url']):
             raise ValueError('the site asks automated readers not to read this page')
-        text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+        # The built-in transport can enforce policy before every redirect.
+        # Preserve the existing injected-reader signature: caller-supplied
+        # transports remain responsible for their own redirect enforcement.
+        kwargs = {'timeout': 45, 'source': True}
+        if self.fetch is web.fetch:
+            kwargs['redirect_allowed'] = self.allowed
+        text = parse(self.fetch(item['url'], **kwargs).decode('utf8', 'replace'))
         if len(text) < 400:
             raise ValueError('the page has no readable text')
         return text

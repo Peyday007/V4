@@ -1,0 +1,24 @@
+{
+  "protocol": "goal5_offline_source_redirect_policy_v1",
+  "parent": "fdd70496f3daf9e5064ddfb5003b094b787b75cc",
+  "prior_checkpoint": "3790417dd3b86c07b479a0f5777da48de44ae83d",
+  "issue_claim": 8199716374,
+  "public_discovery_blob": "cbee36dfb583a15936eff8de43bf7f39865bb98c",
+  "market_sources_blob": "1cba91c989ac27d9c59e0aade0c6fe4df59cca7c",
+  "test_blob": "c875db328e1b5913dbb1604dfeba1027ee8a3d0b",
+  "patch_sha256": "deef5b29fd8957cca8e3839fbcfe45e130c6d698215824f1522af9c6e9ed21f0",
+  "exact_parent": {"methods": 7, "failures": 4, "subtest_errors": 6},
+  "final": {"new_methods": 7, "focused_pass": 30, "reconstructed_unittest_pass": 338, "independent_focused_pass": 32},
+  "controls": {
+    "prior_unchecked_paths": ["same-host disallowed target", "cross-host disallowed target", "unknown target policy", "permitted chain missing target policy checks"],
+    "fixed": "denied or unknown redirect target never fetched; both allowed hops checked before final body; private/nonpublic target rejected before policy request; later valid target policy can recover",
+    "actual_collection": {"assigned": 2, "captured": 1, "missing": 1, "blocked_target_fetches": 0},
+    "actual_http_handler": "six subcases across deny, unavailable and nonpublic with successful/failing fp.close; originating response closed without consuming body, primary error preserved; found by independent review and fixed"
+  },
+  "limits": [
+    "controlled real handler with fixture opener, no real network, no elapsed/cash or commercial improvement demonstrated",
+    "only built-in Sources.read source-page fetch explicitly installs guard; injected fetch adapters remain responsible, unscoped discovery and policy-document fetches retain prior behavior",
+    "existing source original-URL representation, policy heuristics, provider limits and public HTTPS checks remain; no universal redirect/source truth authentication",
+    "isolated branch only, no production deployment, external action or spend"
+  ]
+}

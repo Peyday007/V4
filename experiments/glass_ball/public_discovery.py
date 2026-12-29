@@ -37,13 +37,32 @@ def public_url(url,*,resolve=False):
     except (ValueError,OSError):return False
 
 class Redirect(HTTPRedirectHandler):
+    def __init__(self, *, redirect_allowed=None):
+        super().__init__()
+        self.redirect_allowed = redirect_allowed
+
     def redirect_request(self,req,fp,code,msg,headers,newurl):
-        if not public_url(newurl,resolve=True):raise ValueError('nonpublic redirect forbidden')
+        try:
+            if not public_url(newurl,resolve=True):raise ValueError('nonpublic redirect forbidden')
+            # Check before urllib opens the new URL, including same-host paths.
+            # A raised policy-unavailable error is preserved for missing-read
+            # diagnostics. Ordinary callers without a guard retain prior behavior.
+            if self.redirect_allowed is not None and not self.redirect_allowed(newurl):
+                raise ValueError('redirect target disallowed by source policy')
+        except BaseException:
+            # urllib closes the originating response only after a successful
+            # redirect_request. Do not consume a rejected response or leak it.
+            if fp is not None:
+                try:
+                    fp.close()
+                except Exception:
+                    pass  # preserve the primary policy/transport exception
+            raise
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
-def fetch(url,timeout=12,source=False):
+def fetch(url,timeout=12,source=False,*,redirect_allowed=None):
     if not public_url(url,resolve=True):raise ValueError('public HTTPS URL required')
-    with build_opener(Redirect()).open(Request(url,headers={'User-Agent':os.environ.get('GB2_USER_AGENT') or CLIENT,'Accept':'text/html,application/rss+xml,application/xml,application/json,text/plain'}),timeout=timeout) as r:
+    with build_opener(Redirect(redirect_allowed=redirect_allowed)).open(Request(url,headers={'User-Agent':os.environ.get('GB2_USER_AGENT') or CLIENT,'Accept':'text/html,application/rss+xml,application/xml,application/json,text/plain'}),timeout=timeout) as r:
         if not public_url(r.geturl(),resolve=True):raise ValueError('nonpublic final URL')
         limit=(FILING_BYTES if urlsplit(url).hostname=='www.sec.gov' else SOURCE_BYTES) if source else MAX_BYTES
         raw=r.read(limit+1)
