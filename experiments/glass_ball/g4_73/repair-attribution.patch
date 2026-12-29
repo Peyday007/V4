@@ -1,0 +1,100 @@
+diff --git a/scripts/standing-completion-summary.ts b/scripts/standing-completion-summary.ts
+index f367a95..b1dd1c4 100644
+--- a/scripts/standing-completion-summary.ts
++++ b/scripts/standing-completion-summary.ts
+@@ -21,6 +21,10 @@ export function standingCompletionSummary(value: unknown): unknown {
+       const n = call[key];
+       if (integer(n) && n >= 0 && (key !== 'sourceCount' || n <= 6)) safe[key] = n;
+     }
++    if (call.repairKind !== undefined) {
++      if (call.phase !== 'standing claims extraction' || (call.repairKind !== 'DROPPED' && call.repairKind !== 'REFUSED')) return undefined;
++      safe.repairKind = call.repairKind;
++    }
+     const meta = obj(call.metadata);
+     if (meta && integer(meta.maxTokens) && meta.maxTokens > 0) {
+       const metadata: Record<string, unknown> = { maxTokens: meta.maxTokens };
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index d0d474b..8ef7521 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1040,6 +1040,7 @@ type StandingCompletionAttempt = {
+   elapsedMs?: number;
+   inputCharacters?: number;
+   sourceCount?: number;
++  repairKind?: 'DROPPED' | 'REFUSED';
+   metadata?: CompletionMetadata;
+ };
+ const MAX_STANDING_COMPLETION_TRACE = 12;
+@@ -1073,6 +1074,7 @@ interface AskOptions {
+   json?: boolean;
+   standingResearchPhase?: StandingResearchPhase;
+   standingSourceCount?: number;
++  standingRepairKind?: 'DROPPED' | 'REFUSED';
+   onStandingAttempt?: (attempt: StandingCompletionAttempt) => void;
+   shape?: { miss: (parsed: Record<string, unknown>) => string | null; repair: (why: string) => string };
+ }
+@@ -1101,6 +1103,7 @@ export async function ask(
+         try {
+           record({ phase, askAttempt: attempt + 1, result, elapsedMs: Math.max(0, Date.now() - started), inputCharacters,
+           ...(options.standingSourceCount !== undefined ? { sourceCount: options.standingSourceCount } : {}),
++          ...(options.standingRepairKind ? { repairKind: options.standingRepairKind } : {}),
+           ...(metadata ? { metadata } : {}) });
+         } catch {
+           // Telemetry must not change the answer, retry, or authority decision.
+@@ -2016,6 +2019,9 @@ async function submitWithRepair(
+    * same checks; nothing about the evidence bar changes.
+    */
+   dropRepair?: (why: string, previous: Record<string, unknown>) => string,
++  // A standing extraction repair is still the same source-bound extraction.
++  // Retain its bounded outage/413 behavior and provenance; no extra repair.
++  repairOptions?: AskOptions,
+ ): Promise<boolean> {
+   let answer: Record<string, unknown> | null = first;
+   let repairedDrop = false;
+@@ -2029,7 +2035,7 @@ async function submitWithRepair(
+       if (dropRepair && !repairedDrop) {
+         repairedDrop = true;
+         const dropWhy = ctx.why;
+-        answer = await askFor(ctx, dropRepair(dropWhy, answer));
++        answer = await askFor(ctx, dropRepair(dropWhy, answer), repairOptions && { ...repairOptions, standingRepairKind: 'DROPPED' });
+         if (!answer) return false;
+         attempt -= 1; // a dropped answer was never submitted, so it does not spend the refusal repair
+         continue;
+@@ -2043,7 +2049,7 @@ async function submitWithRepair(
+       ctx.why = `${tool} refused: ${String((error as Error).message ?? error).slice(0, 300)}`;
+       // Brain's database, not the answer: nothing for the model to repair.
+       if (attempt === 1 || BRAIN_UNAVAILABLE.test(ctx.why)) return false;
+-      answer = await askFor(ctx, repairPrompt(String((error as Error).message ?? error).slice(0, 1500), answer));
++      answer = await askFor(ctx, repairPrompt(String((error as Error).message ?? error).slice(0, 1500), answer), repairOptions && { ...repairOptions, standingRepairKind: 'REFUSED' });
+     }
+   }
+   return false;
+@@ -2289,7 +2295,8 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     JSON.stringify(lanes.map((l) => l.id)) +
+     '; state geography/timeframe limits inside the claim. Include no claim the sources do not support. ' +
+     `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(claimSchema)}`;
+-  const answer = await askFor(ctx, prompt, standing ? { ...standingAskOptions(ctx, 'standing claims extraction'), standingSourceCount: numbered.length } : undefined);
++  const extractionOptions = standing ? { ...standingAskOptions(ctx, 'standing claims extraction'), standingSourceCount: numbered.length } : undefined;
++  const answer = await askFor(ctx, prompt, extractionOptions);
+   const laneIds = new Set(lanes.map((l) => l.id));
+   const onlyLane = laneIds.size === 1 ? [...laneIds][0]! : null;
+   /*
+@@ -2389,6 +2396,7 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+       'source that state it — for example {"claim":"…","source":2,"sentences":[4,5],"evidence_lane":"' +
+       (lanes[0]?.id ?? 'lane') + '"} for the sentences marked [S2.4] and [S2.5]. Offer only claims a sentence states; ' +
+       `if no sentence states anything the brief asks, reply {"claims":[]}.\nPrevious: ${JSON.stringify(previous).slice(0, 3000)}`,
++    extractionOptions,
+   );
+   if (ok) await complete(ctx, `free lane: claims submitted from ${readable.length} source(s)`);
+   else if (/: 0 claim\(s\) offered/.test(ctx.why)) {
+@@ -3959,8 +3967,8 @@ async function previousStandingOutputLimit(item: WorkItemRow, preferred: string,
+           call?.itemCallOrdinal === i + 1)) return false;
+     const calls = trace.calls as StandingCompletionAttempt[];
+     const extraction = calls.slice(-2);
+-    if (!calls.slice(0, -2).every((call) => call.phase === 'standing source discovery')) return false;
+-    return extraction.every((call, i) => call.phase === 'standing claims extraction' &&
++    if (!calls.slice(0, -2).every((call) => call.phase === 'standing source discovery' && call.repairKind === undefined)) return false;
++    return extraction.every((call, i) => call.phase === 'standing claims extraction' && call.repairKind === undefined &&
+       call.askAttempt === i + 1 && call.result === 'empty' &&
+       call.metadata?.maxTokens === 8000 && call.metadata.completionTokens === 4096 &&
+       call.metadata.finishReason === 'length' &&

@@ -1,0 +1,418 @@
+{
+  "checks": 200,
+  "passed": 125,
+  "failed": [
+    {
+      "label": "DROPPED cheap lane HTTP 413 oversized request one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 413 oversized request phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "DROPPED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "DROPPED cheap lane timeout after 180000ms one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane timeout after 180000ms phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "DROPPED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 429 one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 429 phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "DROPPED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "DROPPED trace summary",
+      "expected": [
+        [
+          "DROPPED",
+          2,
+          "nonempty"
+        ]
+      ]
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 413 oversized request one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 413 oversized request phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "REFUSED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "REFUSED cheap lane timeout after 180000ms one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "REFUSED cheap lane timeout after 180000ms phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "REFUSED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 429 one request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 429 phase + repair",
+      "expected": [
+        [
+          "standing claims extraction",
+          "REFUSED",
+          2,
+          "thrown"
+        ]
+      ]
+    },
+    {
+      "label": "REFUSED trace summary",
+      "expected": [
+        [
+          "REFUSED",
+          2,
+          "nonempty"
+        ]
+      ]
+    },
+    {
+      "label": "captured metadata 0 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 0 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 1 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 1 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 2 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 2 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 3 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 3 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 4 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 4 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 5 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 5 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 6 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 6 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 7 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 7 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 8 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 8 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 9 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 9 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 10 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 10 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 11 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 11 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 12 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 12 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 13 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 13 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 14 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 14 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 15 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 15 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 16 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 16 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 17 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 17 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 18 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 18 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 19 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 19 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 20 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 20 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 21 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 21 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 22 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 22 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 23 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 23 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 24 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 24 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 25 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 25 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 26 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 26 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 27 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 27 trace count",
+      "expected": 2
+    },
+    {
+      "label": "captured metadata 28 strict JSON on second ask",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "captured metadata 28 trace count",
+      "expected": 2
+    },
+    {
+      "label": "invalid repair kind refuses whole trace",
+      "actual": {
+        "total": 1,
+        "calls": [
+          {
+            "phase": "standing claims extraction",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 1
+          }
+        ]
+      }
+    },
+    {
+      "label": "repair flag only extraction",
+      "actual": {
+        "total": 1,
+        "calls": [
+          {
+            "phase": "standing source discovery",
+            "askAttempt": 1,
+            "result": "empty",
+            "itemCallOrdinal": 1
+          }
+        ]
+      }
+    },
+    {
+      "label": "actual fragment passes same extraction options to repair",
+      "actual": false,
+      "expected": true
+    }
+  ],
+  "capturedLengthEmpties": 29,
+  "actualLegacyRows": 22
+}
