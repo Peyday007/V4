@@ -1,0 +1,52 @@
+{
+  "protocol": "goal5_offline_explicit_query_refresh_receipt_v1",
+  "parent": "f38e6daf55b8b99b952a72ba205f967714fd2c8b",
+  "claim": 8196128476,
+  "fixture_only": true,
+  "baseline": {
+    "controlled_rejected_cached_query_after_explicit_retry": {
+      "index_calls": 1,
+      "web_calls": 1,
+      "mode": "CACHE_REPLAY",
+      "available_next_fixture_hit_not_obtained": true
+    },
+    "test_first": "2 tests: one failure, two subtest errors"
+  },
+  "repaired": {
+    "two_distinct_controlled_mechanisms": {
+      "index_calls_each": 2,
+      "web_calls_each": 2,
+      "additional_route_invocations_each": 1,
+      "next_available_hit_routed_each": true
+    },
+    "explicit_first_tagged_retry": "no extra cached capture, 2 total callbacks each, next hit",
+    "multi_query_scope": "one selected refresh ACQUIRED, nonselected already cached CACHE_REPLAY",
+    "stale_fingerprint_no_callback": true,
+    "unsupported_refresh_transport_refused": true,
+    "old_acquisition_import_refused": true,
+    "exact_new_import_replayed": true,
+    "conflicting_new_ids_refused": true,
+    "custom_legacy_or_diagnostic_override_not_bypassed": true
+  },
+  "tests": {
+    "focused": 19,
+    "reconstructed_execution_regression": 109,
+    "compile": true,
+    "diff_check": true
+  },
+  "independent_review": "18/18 focused before additional test-only exact new import/unrelated cached query control; independently identified multi-query conflicting acquisition identity, corrected and reverified same source code, first retry and custom transport controls; no material defect retained",
+  "patch_sha256": "cc09464cba26a7f5bd327dc4c89cb2c25b35e3c339c32fde9617f7b8643aa089",
+  "code_blobs": {
+    "market_sources.py": "014fad858554856256ad52c5828b4ef016a3c1fa",
+    "execution_workbench_queries.py": "cfa0342bd87d9341445e95cedaa11929c307d153",
+    "execution_workbench_query_progress.py": "4f8cb077cae9b8dc20764db6797113013f10b3cc",
+    "test_execution_workbench_search_refresh.py": "9a3481ad6b839e5679f4a9621d3ec932fd894022"
+  },
+  "limitations": [
+    "Route invocation only, untrusted, not live source freshness or evidence authority.",
+    "Explicit selected tagged no-lead retries only; legacy-only history preserves prior behavior. No automatic cache evictions; refreshed search cannot force lower-level indexes to rebuild.",
+    "Full G1 suite not run; synthetic test counts and fixture retrieval only. No actual commercial result or measured real-world improvement."
+  ],
+  "real_improvement": "NOT_PROVEN",
+  "execution_authorized": false
+}

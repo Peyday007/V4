@@ -322,6 +322,10 @@ class Sources:
         """
         return self._search(request, retry_failed_empty=True)
 
+    def refresh_search_with_acquisition(self, request):
+        """Explicit exact-query route invocation, bypassing this result cache."""
+        return self._search(request, retry_failed_empty=True, force_refresh=True)
+
     @staticmethod
     def _search_cache_digest(rows):
         # The legacy list is intentionally exposed and mutable. A changed
@@ -339,12 +343,12 @@ class Sources:
             return self._search_diagnostics[key],previous[1]
         return 'SEARCH_CACHE_COMPLETENESS_UNKNOWN',None
 
-    def _search(self, request, *, retry_failed_empty):
+    def _search(self, request, *, retry_failed_empty, force_refresh=False):
         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
         key = (kind, phrase.lower())
         provider_key = {"kind": kind, "phrase": key[1]}
         with self.lock:
-            if key in self.cache:
+            if not force_refresh and key in self.cache:
                 rows = self.cache[key]
                 diagnostic,acquisition_id = self._search_cache_lineage(key,rows)
                 if not (retry_failed_empty and not rows and diagnostic):

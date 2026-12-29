@@ -229,7 +229,17 @@ def _search_body_fingerprint(row):
     return _fingerprint({k:row[k] for k in ("hits","invalid_row_count","overflow_count","error")})
 
 
-def _read_search_capture(reader,item):
+def _reader_refresh(reader):
+    refresh=getattr(reader,"refresh_search_with_acquisition",None)
+    # Do not bypass a caller's custom transport with an inherited live one.
+    if isinstance(reader,Sources) and getattr(refresh,"__func__",None) is Sources.refresh_search_with_acquisition:
+        for name in ("search","search_with_diagnostics","search_with_acquisition"):
+            if getattr(getattr(reader,name,None),"__func__",None) is not getattr(Sources,name):
+                return None
+    return refresh if callable(refresh) else None
+
+
+def _read_search_capture(reader,item,*,refresh=False):
     legacy=reader.search
     diagnostic=getattr(reader,"search_with_diagnostics",None)
     acquisition=getattr(reader,"search_with_acquisition",None)
@@ -244,7 +254,13 @@ def _read_search_capture(reader,item):
         if (custom_legacy or custom_diagnostic) and getattr(acquisition,"__func__",None) is Sources.search_with_acquisition:
             acquisition=None
     lineage=None
-    if callable(acquisition):
+    if refresh:
+        method=_reader_refresh(reader)
+        if method is None:raise ValueError("explicit search refresh transport required")
+        raw,error,lineage=method(item)
+        lineage=_acquisition_metadata(lineage,item)
+        if lineage["mode"]!="ACQUIRED":raise ValueError("refresh did not report a route invocation")
+    elif callable(acquisition):
         raw,error,lineage=acquisition(item)
         lineage=_acquisition_metadata(lineage,item)
     elif callable(diagnostic):
@@ -260,17 +276,25 @@ def _read_search_leads(reader,item):
     return _read_search_capture(reader,item)[:2]
 
 
-def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
+def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+           refresh_query_ids=()):
     _check(request,query_plan)
     if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
         raise ValueError("unknown search capture origin")
     if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
         raise ValueError("fixtures require controlled search transport")
+    if (not isinstance(refresh_query_ids,(tuple,list)) or
+            any(not isinstance(q,str) for q in refresh_query_ids) or
+            len(set(refresh_query_ids))!=len(refresh_query_ids) or
+            not set(refresh_query_ids)<={q["query_id"] for q in query_plan["queries"]}):
+        raise ValueError("exact selected refresh query IDs required")
+    if refresh_query_ids and _reader_refresh(reader) is None:
+        raise ValueError("explicit search refresh transport required")
     results=[]
     for q in query_plan["queries"]:
         try:
             item={"kind":q["kind"],"phrase":q["phrase"]}
-            raw,error,lineage=_read_search_capture(reader,item)
+            raw,error,lineage=_read_search_capture(reader,item,refresh=q["query_id"] in refresh_query_ids)
             if not isinstance(raw,list):
                 raise ValueError("unusable search response")
             hits=[];invalid=0

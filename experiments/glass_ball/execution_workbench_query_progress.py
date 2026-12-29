@@ -11,7 +11,7 @@ from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result
 from execution_workbench_cache import _retained_body_index
-from execution_workbench_queries import _check
+from execution_workbench_queries import _check,search
 from execution_workbench import _fields
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
@@ -138,7 +138,7 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
             if (t,a) not in uncertain]
 
 
-def _spent_failed_searches(work,anchors,prior_rounds,excluded):
+def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_candidates=False):
     """After an initial no-lead failure and one retry, route untouched work.
 
     Count observed route invocations, not new timestamps on cached results.
@@ -220,6 +220,8 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded):
             reason="DISTINCT_NO_LEAD_ACQUISITIONS_EXHAUSTED"
         elif repeated:
             reason="CACHE_REPEATED_NEEDS_REFRESH"
+        elif include_refresh_candidates:
+            reason="EXPLICIT_RETRY_AVAILABLE"
         else:continue
         holds.append(dict(task_id=t,alternative=a,attempts=rows,
                           observed_route_invocations=observed,hold_reason=reason))
@@ -474,8 +476,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         excluded|={(x["task_id"],x["alternative"]) for x in exclusion_holds}
         empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous|missing_keys)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
-        failed_searches=[] if retry_failed_searches else _spent_failed_searches(
-            work,anchors,prior_rounds,excluded|ambiguous|missing_keys|{(x["task_id"],x["alternative"]) for x in empty_holds})
+        prior_failed_searches=_spent_failed_searches(
+            work,anchors,prior_rounds,excluded|ambiguous|missing_keys|{(x["task_id"],x["alternative"]) for x in empty_holds},
+            include_refresh_candidates=retry_failed_searches)
+        failed_searches=[] if retry_failed_searches else prior_failed_searches
         failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches]
         prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,exclusion_holds,**options)
         preview=_preview_prepared(prepared,validated)
@@ -514,6 +518,14 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or excluded_queries else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
         qp=preview["query_plan"]
+        if retry_failed_searches and action=="IMPORT_EXACT_SEARCH_RESULT" and qp:
+            # Only the exact selected previously held association/query can
+            # bypass cache. Legacy-only holds keep their prior behavior.
+            held={(h["task_id"],h["alternative"],row["query_id"]) for h in prior_failed_searches
+                  if "hold_reason" in h for row in h["attempts"]}
+            refresh_ids=[q["query_id"] for q in qp["queries"] if any(
+                (a["task_id"],a["alternative"],q["query_id"]) in held for a in q["associations"])]
+            if refresh_ids:result["explicit_search_refresh_query_ids"]=refresh_ids
         if action=="IMPORT_EXACT_SEARCH_RESULT" and qp and qp["anchors"]:
             by_key={(r["task_id"],r["alternative"]):r for r in lineages}
             lines=[]
@@ -551,6 +563,35 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
     # The exact lineage commitment was built into the replayed manifest
     # before transport. Carry it verbatim, never synthesize a new choice.
     lineage=manifest.get("bound_query_anchor_lineage")
+    refresh_ids=manifest.get("explicit_search_refresh_query_ids",[])
+    if refresh_ids:
+        # Imports and caller transports are both untrusted. Refuse reuse of any
+        # already retained route ID as proof of the requested new invocation.
+        old_ids={row["acquisition"]["id"] for r in prior_rounds if r["search_result"]
+                 for row in r["search_result"]["queries"] if row.get("acquisition")}
+        if search_result is None:
+            search_result=search(prepared["current"],prepared["query_plan"],reader=search_reader,
+                                 capture_origin=search_capture_origin,refresh_query_ids=refresh_ids)
+        rows=search_result.get("queries",[]) if isinstance(search_result,dict) else []
+        new_ids=defaultdict(list)
+        for r in rows:
+            if isinstance(r,dict) and isinstance(r.get("acquisition"),dict) and isinstance(r["acquisition"].get("id"),str):
+                new_ids[r["acquisition"]["id"]].append(r["acquisition"])
+        for qid in refresh_ids:
+            matches=[r for r in rows if isinstance(r,dict) and r.get("query_id")==qid]
+            if len(matches)!=1:raise ValueError("exact refresh receipt query required")
+            row=matches[0];meta=row.get("acquisition")
+            if meta is None and row.get("error") and row.get("hits")==[]:
+                # Preserve a failed transport as unresolved, never a fresh hit.
+                continue
+            if (not isinstance(meta,dict) or meta.get("mode")!="ACQUIRED" or
+                    not isinstance(meta.get("id"),str) or meta["id"] in old_ids):
+                raise ValueError("explicit refresh requires a distinct route invocation receipt")
+            related=new_ids[meta["id"]]
+            if (sum(m.get("mode")=="ACQUIRED" for m in related)!=1 or
+                    any(m.get("provider_key")!=meta.get("provider_key") or
+                        m.get("result_fingerprint")!=meta.get("result_fingerprint") for m in related)):
+                raise ValueError("conflicting explicit refresh acquisition identity")
     if search_result is not None:
         _attach_result(prepared,search_result,max_urls_per_association,max_unique_urls)
     round_=_finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
