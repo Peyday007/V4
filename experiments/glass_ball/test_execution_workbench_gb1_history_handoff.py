@@ -1,5 +1,6 @@
 """Controlled exact GB1 scoped dispatch history and transport replay."""
-import gzip
+import hashlib
+import lzma
 import json
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ from execution_workbench_archive import pack
 from execution_intelligence import _fingerprint
 from test_execution_workbench_pending_recovery import Clock
 from test_execution_workbench_gb1 import raw
+from test_execution_workbench_gb1_v17 import FIXTURE,SHA
 from test_execution_workbench_sources import Reader,A,B
 from test_execution_workbench_queries import Search
 from test_execution_workbench_round import notes
@@ -20,12 +22,20 @@ from test_execution_workbench_round import notes
 OPTS=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],
           query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
 
+def load_fixture():
+    original=FIXTURE.read_bytes()
+    if hashlib.sha256(original).hexdigest()!=SHA:
+        raise ValueError("pinned historical G2 fixture digest mismatch")
+    return json.loads(lzma.decompress(original))
+
+
 def replay():
     rows=[]
     with patch.object(sources,"datetime",Clock),patch.object(queries,"datetime",Clock):
-        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v17_v14_fixture_20261226.json.gz").read_bytes()))
+        fixture=load_fixture()
         for case in fixture["cases"]:
-            b,d=raw(case["request"])
+            if case["label"] not in ("scalar","translated","stage-fit","stage-translation"):continue
+            b,d=raw(case["wrapper"]["current_request"])
             q=gb1.prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})["workbench_request"]
             selected=["local:price","local:cost_per_sale"]
             p=gb1.prepare_checks(b,d,q,[],selected)
@@ -53,8 +63,8 @@ def replay():
 
 class HistoryHandoffTests(unittest.TestCase):
     def test_no_public_projection_injection(self):
-        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v17_v14_fixture_20261226.json.gz").read_bytes()))
-        b,d=raw(fixture["cases"][0]["request"])
+        fixture=load_fixture()
+        b,d=raw(fixture["cases"][0]["wrapper"]["current_request"])
         q=gb1.prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})["workbench_request"]
         rd=Reader({B:"Fixture"});sr=Search([])
         with self.assertRaises(TypeError):

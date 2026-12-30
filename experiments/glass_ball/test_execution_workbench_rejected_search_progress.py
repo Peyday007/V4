@@ -3,7 +3,7 @@ import copy
 import unittest
 from execution_intelligence import _fingerprint
 from execution_workbench_round import start
-from execution_workbench_query_progress import prepare_query_progress,start_query_progress,_spent_failed_searches
+from execution_workbench_query_progress import prepare_query_progress,start_query_progress,_spent_failed_searches,_exact_query_captures
 from execution_workbench import build
 from execution_workbench_continuation import _prior_leads
 from test_execution_workbench import request
@@ -53,7 +53,7 @@ class RejectedSearchProgressTests(unittest.TestCase):
                 # Explicit retry still permitted; copying one receipt is not a second attempt.
                 retry=prepare_query_progress(req,[],[r1,r2],retry_failed_searches=True,**LIMITS)
                 self.assertEqual(retry["round_preview"]["search_phrases"],[reader.calls[0]])
-                self.assertFalse(_spent_failed_searches(build(req),{},[r1,r1],set()))
+                self.assertFalse(_spent_failed_searches(build(req),_exact_query_captures(build(req),{},[r1,r1]),set()))
                 with self.assertRaisesRegex(ValueError,"unique original rounds"):
                     prepare_query_progress(req,[],[r1,r1],**LIMITS)
     def test_safe_mixed_and_forged_rejections_not_held(self):
@@ -61,7 +61,7 @@ class RejectedSearchProgressTests(unittest.TestCase):
         reader=Reader([hit("http://127.0.0.1/private"),hit("https://example.com/synthetic")])
         r=start(req,[],[],anchors=[],search_reader=reader,source_reader=reader,**LIMITS)
         self.assertTrue(reader.reads)
-        self.assertFalse(_spent_failed_searches(build(req),{},[r,r],set()))
+        self.assertFalse(_spent_failed_searches(build(req),_exact_query_captures(build(req),{},[r,r]),set()))
         # Exact routing replay must not accept a caller-rehashed changed rejection list.
         bad=copy.deepcopy(r)
         bad["lead_routing"]["rejected_leads"].append(dict(query_id=bad["query_plan"]["queries"][0]["query_id"],lead=r["search_result"]["queries"][0]["hits"][1],reason="UNSUPPORTED_OR_UNSAFE_URL"))

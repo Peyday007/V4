@@ -1,5 +1,7 @@
 """Exact matched continuation and GB1 preparation fixtures, not live evidence."""
-import gzip
+from copy import deepcopy
+import hashlib
+import lzma
 import json
 import unittest
 from pathlib import Path
@@ -8,6 +10,7 @@ import execution_workbench_continuation as cont
 import execution_workbench_gb1 as gb1
 import execution_workbench_sources as sources
 from execution_workbench import build
+from execution_intelligence import _fingerprint
 from execution_workbench_round import start,complete
 from test_execution_workbench_projected_workbench import measured
 from test_execution_workbench_pending_recovery import Clock,SCOPES
@@ -15,9 +18,45 @@ from test_execution_workbench import request
 from test_execution_workbench_round import notes
 from test_execution_workbench_sources import Reader,A,B
 from test_execution_workbench_gb1 import raw
+from test_execution_workbench_gb1_v17 import FIXTURE,SHA
 
 C="https://fixture.example/continuation-c"
 OPTS=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=1,anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE")
+
+def load_fixture():
+    original=FIXTURE.read_bytes()
+    if hashlib.sha256(original).hexdigest()!=SHA:
+        raise ValueError("pinned historical G2 fixture digest mismatch")
+    return json.loads(lzma.decompress(original))
+
+
+def undo_known_fixture_rotation(result):
+    """Normalize only the intentional retry-fairness delta against the old digest.
+
+    Keep every other field, source provenance, missing observation and
+    measured build count under the historical exact comparison.
+    """
+    old=deepcopy(result)
+    rotation=old.pop("source_retry_rotation")
+    assert rotation["baseline_selected_failure_receipt_count"]==1
+    assert rotation["selected_failure_receipt_count"]==0
+    assert rotation["baseline_priority_route_task_association_link_counts"]==rotation["priority_route_task_association_link_counts"]
+    assert [x["url"] for x in rotation["earlier_failed_sources"]]==[A]
+    assert len(rotation["earlier_failed_sources"][0]["collection_fingerprints"])==1
+    assert rotation["newly_selected_sources"]==[dict(url=C,recorded_failure_collection_count=0)]
+    assert len(old["directives"])==1 and old["directives"][0]["urls"]==[B,C]
+    old["directives"][0]["urls"]=[A,B]
+    by_url={x["url"]:x for x in old["leads"]}
+    assert set(by_url)=={A,B,C}
+    assert by_url[A]["status"]=="CONTINUATION_BUDGET_DEFERRED"
+    assert by_url[A]["pending_observations"]
+    assert by_url[B]["status"]==by_url[C]["status"]=="SELECTED_FOR_NEXT_REVIEW_WAVE"
+    by_url[A]["status"]="SELECTED_FOR_NEXT_REVIEW_WAVE"
+    by_url[C]["status"]="CONTINUATION_BUDGET_DEFERRED"
+    del old["continuation_fingerprint"]
+    old["continuation_fingerprint"]=_fingerprint(old)
+    return _fingerprint(old)
+
 
 def replay():
     rows=[]
@@ -36,11 +75,20 @@ def replay():
                     current,waves=done["next_request"],done["waves"]
                 other=start(current,waves,[dict(d,urls=[C])],**OPTS,max_fresh_reads=0)
                 for method,origins,route in ((cont.plan_continuation,first,"single"),(cont.plan_multi_continuation,[first,other],"multi")):
-                    rows.append(measured(cont,lambda:method(current,waves,origins,max_urls_per_association=2,
-                        max_unique_urls=2,max_fresh_reads=2,retry_failed=True),[scope[0],mode,route],bool(waves)))
-        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v17_v14_fixture_20261226.json.gz").read_bytes()))
+                    captured=[]
+                    def invoke():
+                        result=method(current,waves,origins,max_urls_per_association=2,
+                            max_unique_urls=2,max_fresh_reads=2,retry_failed=True)
+                        captured.append(result)
+                        return result
+                    row=measured(cont,invoke,[scope[0],mode,route],bool(waves))
+                    if mode=="failed" and route=="multi":
+                        row["historical_digest"]=undo_known_fixture_rotation(captured[0])
+                    rows.append(row)
+        fixture=load_fixture()
         for case in fixture["cases"]:
-            b,d=raw(case["request"])
+            if case["label"] not in ("scalar","translated","stage-fit","stage-translation"):continue
+            b,d=raw(case["wrapper"]["current_request"])
             q=gb1.prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})["workbench_request"]
             selected=["local:price"]
             p=gb1.prepare_checks(b,d,q,[],selected)
@@ -66,7 +114,11 @@ class ProjectedConsumersTests(unittest.TestCase):
         self.assertEqual(len(updated),len(old))
         for before,after in zip(old,updated):
             with self.subTest(label=before["label"]):
-                self.assertEqual(after,{**before,"direct_builds":before["direct_builds"]-int(before["retained"])})
+                expected={**before,"direct_builds":before["direct_builds"]-int(before["retained"])}
+                if before["label"][1:]==["failed","multi"]:
+                    self.assertNotEqual(after["digest"],before["digest"])
+                    self.assertEqual({k:v for k,v in after.items() if k!="historical_digest"} | {"digest":after["historical_digest"]},expected)
+                else:self.assertEqual(after,expected)
         self.assertTrue(any(not r["retained"] for r in updated))
         self.assertTrue(any(r["retained"] for r in updated))
 

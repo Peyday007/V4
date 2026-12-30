@@ -6,7 +6,7 @@ import execution_workbench_priority_round as owner
 import execution_workbench_decisions as decisions
 import execution_workbench_sources as sources
 from execution_workbench_priority_value import _prioritize
-from execution_workbench_numeric import _compare
+from execution_workbench_numeric import _compare,_source_bodies
 from execution_workbench_retention import _validate_history
 from test_execution_workbench_pending_recovery import fixture,Clock,SCOPES
 from test_execution_workbench_pending_decisions import baseline
@@ -26,7 +26,7 @@ def replay():
                 # on original history, then one independent recovery call.
                 req,waves,tid,criteria,mappings=args;v=_validate_history(waves)
                 prior=decisions._challenge(req,v,tid,criteria,mappings)
-                expected=owner._materialize_priority(req,v,tid,_prioritize(_compare(prior,*orig[5:]),policy))
+                expected=owner._materialize_priority(req,v,tid,_prioritize(_compare(prior,*orig[5:],source_bodies=_source_bodies(v)),policy))
                 recovery=decisions.prepare_pending_decision_recovery(*args,cell_ids=None,max_batches=36)
                 with patch.object(owner,"_validate_history",wraps=owner._validate_history) as val,patch.object(owner,"_challenge",wraps=owner._challenge) as decision,patch.object(owner,"_project_history",wraps=owner._project_history) as proj:
                     got=owner.prepare_priority(*full)

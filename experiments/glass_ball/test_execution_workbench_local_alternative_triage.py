@@ -3,14 +3,14 @@ import json
 import unittest
 from unittest.mock import patch
 import execution_workbench_sources as sources
-from execution_workbench_numeric import compare,_compare
+from execution_workbench_numeric import compare,_compare,_source_bodies
 from execution_workbench_priority_value import prioritize
 from test_execution_workbench_pending_recovery import SCOPES,Clock
 from test_execution_workbench_pending_decisions import baseline,capture,C
 from test_execution_workbench_parent_scope_mapping import case
 from test_execution_workbench_recovery_completion import Later
 from test_execution_workbench_sources import B
-from execution_workbench_retention import merge_context
+from execution_workbench_retention import merge_context,_validate_history
 
 def row(packet,alternative,key="charge"):
     return next(r for c in packet["comparisons"] if c["criterion"]==key for r in c["cells"] if r["alternative"]==alternative)
@@ -65,7 +65,7 @@ class LocalAlternativeTriageTests(unittest.TestCase):
         args,_,_,_=case(SCOPES[0],"failed_parent","UNKNOWN");clean,_=baseline(SCOPES[0])
         packet=compare(*args,*clean[5:])["decision_challenge"]
         for route in ("RESOLVE_CONFLICT","DEFER_PREREQUISITES"):
-            got=_compare({**packet,"task_route":route},*clean[5:])
+            got=_compare({**packet,"task_route":route},*clean[5:],source_bodies=_source_bodies(_validate_history(args[1])))
             self.assertIsNone(row(got,"Authorized brokerage")["local_quote_value_for_triage"])
 
     def test_unrelated_partial_does_not_hide_exact_other_conditional_breach(self):

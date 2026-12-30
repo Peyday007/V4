@@ -2,7 +2,8 @@
 import unittest
 from copy import deepcopy
 from execution_workbench import build
-from execution_workbench_query_progress import _spent_failed_searches
+from execution_workbench_query_progress import _spent_failed_searches,_exact_query_captures
+from execution_intelligence import _fingerprint
 from execution_workbench_round import start,complete
 from execution_workbench_query_progress import prepare_query_progress,start_query_progress
 from test_execution_workbench_empty_query_progress import CASES,BUDGET,Reader,first
@@ -75,20 +76,29 @@ class FailedSearchProgressTests(unittest.TestCase):
         q,ids,opts,r,t=first(CASES[0],"error")
         shadow=dict(r,round_fingerprint="1"*64)
         anchors={(a["task_id"],a["alternative"]):a for a in opts["anchors"]}
-        self.assertEqual(_spent_failed_searches(build(q),anchors,[r,shadow],set()),[])
+        work=build(q)
+        self.assertEqual(_spent_failed_searches(work,_exact_query_captures(work,anchors,[r,shadow]),set()),[])
+        # A forged outer fingerprint cannot enter the public replay path.
+        with self.assertRaises(ValueError):prepare_query_progress(q,[],[r,shadow],**BUDGET)
     def test_matching_hit_prevents_failed_only_hold(self):
         q,ids,opts,r,t=first(CASES[0],"error")
         r2=start(q,[],[],**opts,search_reader=Reader("invalid"))
         hit=Reader("hit")
         r3=start(dict(q,as_of="2027-01-04T11:00:00Z"),[],[],**opts,search_reader=hit,source_reader=hit)
         anchors={(a["task_id"],a["alternative"]):a for a in opts["anchors"]}
-        self.assertEqual(_spent_failed_searches(build(q),anchors,[r,r2,r3],set()),[])
+        work=build(q)
+        self.assertEqual(_spent_failed_searches(work,_exact_query_captures(work,anchors,[r,r2,r3]),set()),[])
     def test_malformed_counter_prevents_hold(self):
         q,ids,opts,r,t=first(CASES[0],"error")
         r2=start(q,[],[],**opts,search_reader=Reader("error"))
         bad=deepcopy(r2);bad["search_result"]["queries"][0]["invalid_row_count"]=True
-        anchors={(a["task_id"],a["alternative"]):a for a in opts["anchors"]}
-        self.assertEqual(_spent_failed_searches(build(q),anchors,[r,r2,bad],set()),[])
+        # The public path now validates receipt accounting before indexing;
+        # rehash both envelopes so the malformed counter is the actual veto.
+        sr=bad["search_result"]
+        sr["search_fingerprint"]=_fingerprint({k:v for k,v in sr.items() if k!="search_fingerprint"})
+        bad["round_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="round_fingerprint"})
+        with self.assertRaisesRegex(ValueError,"inconsistent bounded search receipt accounting"):
+            prepare_query_progress(q,[],[r,bad],**BUDGET)
     def test_unanchored_repeated_failure(self):
         q,ids,opts,r,t=first(CASES[0],"error",anchored=False)
         r2=start(q,[],[],**opts,search_reader=Reader("error"))
