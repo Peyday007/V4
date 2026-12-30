@@ -342,19 +342,57 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
     return report
 
 
-def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
-                               expected_fingerprint,search_reader=None,source_reader=None,**options):
-    from execution_workbench_round import _finish_start
+def _checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,expected_fingerprint,options):
     validated=_validate_history(waves)
-    p,prepared,cache=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,
-                                             _return_prepared=True,**options)
-    if p["scope_research_fingerprint"]!=expected_fingerprint:
+    report,prepared,cache=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,
+                                                        _return_prepared=True,**options)
+    if report["scope_research_fingerprint"]!=expected_fingerprint:
         raise ValueError("scope research preparation changed; review exact current work first")
+    return report,prepared,validated,cache
+
+
+def _attach_scope_search_result(report,prepared,search_result):
+    from execution_workbench_round import _attach_result,_isolate
+    if prepared is None or not isinstance(search_result,dict):
+        raise ValueError("exact pending scope search receipt required")
+    o=report["round_options"]
+    # Normal round routing independently checks the exact current query
+    # plan and captured receipt. No new search or authority is supplied.
+    _attach_result(prepared,_isolate(search_result),o["max_urls_per_association"],o["max_unique_urls"])
+
+
+def preview_scope_research_search_receipt(request,waves,task_id,criteria,mappings,assessments,*,
+                                          expected_fingerprint,search_result,**options):
+    """Route an already captured search under the original exact scope.
+    No transport: return the exact required fresh sources before import.
+    """
+    from execution_workbench_round import _preview_prepared
+    p,prepared,validated,_=_checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
+                                                 expected_fingerprint,options)
+    _attach_scope_search_result(p,prepared,search_result)
+    out=dict(protocol="goal5_scope_research_search_receipt_v1",preparation=p,
+             search_result=prepared["search_result"],round_preview=_preview_prepared(prepared,validated),
+             source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,checkpoint_fingerprint=_fingerprint(out))
+
+
+def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
+                               expected_fingerprint,search_reader=None,source_reader=None,search_result=None,
+                               search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                               source_capture_origin="CALLER_SUPPLIED_READER",**options):
+    from execution_workbench_round import _finish_start
+    p,prepared,validated,cache=_checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
+                                                    expected_fingerprint,options)
+    if search_result is not None:
+        if search_reader is not None:
+            raise ValueError("import exact search receipt or supply reader, not both")
+        _attach_scope_search_result(p,prepared,search_result)
+        cache=None  # The attached result determines the new exact source selection.
     if p["round_preview"] is None:
         return dict(preparation=p,round=None,next_action=("REVIEW_EXACT_RETAINED_SOURCE_RECOVERY" if p["retained_source_recovery"] else "REVIEW_OR_SUPPLY_SCOPE"),execution_authorized=False)
-    # The verified preview and dispatch use this same invocation-local
-    # plan; original receipts were validated before preparing it.
+    # The verified preview and dispatch use this same invocation-local plan;
+    # original receipts were validated before preparing it.
     o=p["round_options"]
-    r=_finish_start(prepared,validated,None,o["max_urls_per_association"],o["max_unique_urls"],
-                    search_reader,source_reader,"CALLER_SUPPLIED_SEARCH_READER","CALLER_SUPPLIED_READER",cache=cache)
+    r=_finish_start(prepared,validated,prepared["search_result"],o["max_urls_per_association"],o["max_unique_urls"],
+                    search_reader,source_reader,search_capture_origin,source_capture_origin,cache=cache)
     return dict(preparation=p,round=r,execution_authorized=False)

@@ -212,6 +212,114 @@ class ScopeReplayCost(unittest.TestCase):
                     self.assertEqual(pending.exception.capture["round_preview"]["fresh_source_urls"],[URL])
                     self.assertEqual(len(fresh_search.calls),1)
 
+    def test_exact_scope_search_receipt_resume_without_repeating_search(self):
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                args,a=inputs(case,"retrieve")
+                base=prepare_scope_research_round(*args,a,**OPTIONS)
+                link=base["criterion_links"][0]
+                question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,anchors=[dict(
+                    task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+                    alternative_anchor=link["alternative"],intent=question)])
+                p=prepare_scope_research_round(*args,a,**opts)
+                env=dict(**dict(zip(("request","waves","task_id","criteria","mappings"),args)),assessments=a,
+                         options=opts,expected_fingerprint=p["scope_research_fingerprint"])
+                search=Search([dict(kind="web",url=URL)])
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    with self.assertRaises(round_impl.SearchReceiptPending) as pending:
+                        start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                                                   search_reader=search,**opts)
+                    receipt=pending.exception.capture["search_result"]
+                    checkpoint=dispatch(dict(env,operation="preview_scope_research_search_receipt",search_result=receipt))
+                    self.assertEqual(checkpoint["preparation"],p)
+                    self.assertEqual(checkpoint["round_preview"]["fresh_source_urls"],[URL])
+                    self.assertEqual(checkpoint["search_result"],receipt)
+                    reader=Reader({URL:BODY})
+                    direct=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                            search_result=receipt,source_reader=reader,**opts)
+                    self.assertEqual(reader.reads,[URL])
+                    self.assertEqual(direct["preparation"],p)
+                    self.assertEqual(direct["round"]["search_result"],receipt)
+                    self.assertEqual(direct["round"],start(p["request"],args[1],p["directives"],search_result=receipt,
+                                                         source_reader=Reader({URL:BODY}),**p["round_options"]))
+                    offline=dispatch(dict(env,operation="scope_research_round_snapshot",search_result=receipt,
+                                          source_snapshots={URL:BODY}))
+                    self.assertEqual(offline["preparation"],p)
+                    self.assertEqual(offline["round"]["search_result"],receipt)
+                    self.assertEqual(offline["round"],start(p["request"],args[1],p["directives"],search_result=receipt,
+                             source_reader=Reader({URL:BODY}),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**p["round_options"]))
+                    phrase=p["round_preview"]["search_phrases"][0]
+                    snapshots={phrase:[dict(kind="web",url=URL)]}
+                    query_receipt=dispatch(dict(operation="search_snapshot",request=p["request"],
+                        query_plan=p["round_preview"]["query_plan"],snapshots=snapshots))
+                    one_shot=dispatch(dict(env,operation="scope_research_round_snapshot",search_snapshots=snapshots,source_snapshots={URL:BODY}))
+                    imported=dispatch(dict(env,operation="scope_research_round_snapshot",search_result=query_receipt,source_snapshots={URL:BODY}))
+                    self.assertEqual(one_shot,imported)
+                    self.assertEqual(imported["round"]["search_result"]["capture_origin"],"IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+                    for changed in (dict(source_snapshots={}),dict(source_snapshots={URL:BODY,"https://fixture.example/extra":"Extra"}),
+                                    dict(search_result=dict(receipt,search_fingerprint="0"*64)),dict(expected_fingerprint="0"*64)):
+                        env0=dict(env,operation="scope_research_round_snapshot",search_result=receipt,source_snapshots={URL:BODY})
+                        with self.assertRaises(ValueError):dispatch(dict(env0,**changed))
+                    # Independent scope and search receipt integrity are both
+                    # required before a source reader may be called.
+                    reject_reader=Reader({URL:BODY})
+                    for badfp,badreceipt in (("0"*64,receipt),(p["scope_research_fingerprint"],dict(receipt,search_fingerprint="0"*64))):
+                        with self.assertRaises(ValueError):
+                            start_scope_research_round(*args,a,expected_fingerprint=badfp,search_result=badreceipt,
+                                source_reader=reject_reader,**opts)
+                    with self.assertRaises(ValueError):
+                        start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],search_result=receipt,
+                            search_reader=Search(),source_reader=reject_reader,**opts)
+                    self.assertEqual(reject_reader.reads,[])
+                    self.assertEqual(dispatch(dict(env,operation="scope_research_round_snapshot",search_result=receipt,
+                        source_snapshots={URL:None}))["round"]["collection"]["missing_reads"][0]["url"],URL)
+                self.assertEqual(len(search.calls),1)
+                self.assertFalse(offline["execution_authorized"])
+
+    def test_offline_scope_snapshot_direct_and_held_exact_keys(self):
+        args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)
+        p=prepare_scope_research_round(*args,a,**opts)
+        env=dict(operation="scope_research_round_snapshot",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
+                 assessments=a,options=opts,expected_fingerprint=p["scope_research_fingerprint"],search_snapshots={},source_snapshots={URL:BODY})
+        with patch("execution_workbench_sources.datetime",FixedCaptureTime):
+            actual=dispatch(env)
+            self.assertEqual(actual["round"],start(p["request"],args[1],p["directives"],
+                source_reader=Reader({URL:BODY}),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**p["round_options"]))
+        self.assertEqual(actual["preparation"],p)
+        for changed in (dict(source_snapshots={}),dict(source_snapshots={URL:BODY,"https://fixture.example/extra":"Extra"}),
+                        dict(expected_fingerprint="0"*64),dict(search_snapshots={"unrequested":[]}),
+                        dict(source_snapshots={URL:" "})):
+            with self.assertRaises(ValueError):dispatch(dict(env,**changed))
+        args,a=inputs(CASES[0],"review")
+        p=prepare_scope_research_round(*args,a,**OPTIONS)
+        hold=dict(operation="scope_research_round_snapshot",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
+                 assessments=a,options=OPTIONS,expected_fingerprint=p["scope_research_fingerprint"],search_snapshots={},source_snapshots={})
+        out=dispatch(hold)
+        self.assertEqual(out["preparation"],p);self.assertIsNone(out["round"])
+        with self.assertRaises(ValueError):dispatch(dict(hold,source_snapshots={URL:BODY}))
+
+    def test_offline_scope_snapshot_cli_actual_file_is_private_and_nonoverwriting(self):
+        import hashlib,json,stat,subprocess,sys,tempfile
+        from pathlib import Path
+        args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)
+        p=prepare_scope_research_round(*args,a,**opts)
+        env=dict(operation="scope_research_round_snapshot",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
+                 assessments=a,options=opts,expected_fingerprint=p["scope_research_fingerprint"],search_snapshots={},source_snapshots={URL:BODY})
+        with tempfile.TemporaryDirectory() as temporary:
+            dest=Path(temporary);ip=dest/"input.json";op=dest/"output.json"
+            raw=json.dumps(env).encode();ip.write_bytes(raw)
+            argv=[sys.executable,str(Path(__file__).with_name("execution_workbench_cli.py")),
+                "--input",str(ip),"--sha256",hashlib.sha256(raw).hexdigest(),"--output",str(op)]
+            first=subprocess.run(argv,capture_output=True,text=True)
+            self.assertEqual(first.returncode,0,first.stderr)
+            original=op.read_bytes()
+            self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+            self.assertEqual(json.loads(original)["result"]["preparation"],p)
+            second=subprocess.run(argv,capture_output=True,text=True)
+            self.assertNotEqual(second.returncode,0)
+            self.assertEqual(op.read_bytes(),original)
+
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")
         args[1]=[];args[4]=[]

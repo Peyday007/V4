@@ -1,0 +1,74 @@
+{
+  "protocol": "goal5_scope_search_receipt_resume_offline_v1",
+  "exact_parent": "b874bbf108054f71734a10e3df269c4eaf9562c6",
+  "fixture_only": true,
+  "results": [
+    {
+      "fixture": "Fixture shared equipment access",
+      "parent_unsupported_scope_cli_operations": 2,
+      "parent_bound_receipt_resume": false,
+      "candidate_cli_preview": true,
+      "candidate_cli_resume": true,
+      "competent_manual_generic_baseline_exact_round_parity": true,
+      "outer_scope_preparation_preserved": true,
+      "original_search_receipt_preserved": true,
+      "actual_cli_snapshot_source_reads": 1,
+      "actual_search_snapshot_query_count": 1,
+      "resume_search_callbacks": 0,
+      "stale_scope_reader_calls": 0
+    },
+    {
+      "fixture": "Fixture recurring invoice conversion",
+      "parent_unsupported_scope_cli_operations": 2,
+      "parent_bound_receipt_resume": false,
+      "candidate_cli_preview": true,
+      "candidate_cli_resume": true,
+      "competent_manual_generic_baseline_exact_round_parity": true,
+      "outer_scope_preparation_preserved": true,
+      "original_search_receipt_preserved": true,
+      "actual_cli_snapshot_source_reads": 1,
+      "actual_search_snapshot_query_count": 1,
+      "resume_search_callbacks": 0,
+      "stale_scope_reader_calls": 0
+    },
+    {
+      "fixture": "Fixture specialist inspection intake",
+      "parent_unsupported_scope_cli_operations": 2,
+      "parent_bound_receipt_resume": false,
+      "candidate_cli_preview": true,
+      "candidate_cli_resume": true,
+      "competent_manual_generic_baseline_exact_round_parity": true,
+      "outer_scope_preparation_preserved": true,
+      "original_search_receipt_preserved": true,
+      "actual_cli_snapshot_source_reads": 1,
+      "actual_search_snapshot_query_count": 1,
+      "resume_search_callbacks": 0,
+      "stale_scope_reader_calls": 0
+    },
+    {
+      "fixture": "Fixture course seat allocation",
+      "parent_unsupported_scope_cli_operations": 2,
+      "parent_bound_receipt_resume": false,
+      "candidate_cli_preview": true,
+      "candidate_cli_resume": true,
+      "competent_manual_generic_baseline_exact_round_parity": true,
+      "outer_scope_preparation_preserved": true,
+      "original_search_receipt_preserved": true,
+      "actual_cli_snapshot_source_reads": 1,
+      "actual_search_snapshot_query_count": 1,
+      "resume_search_callbacks": 0,
+      "stale_scope_reader_calls": 0
+    }
+  ],
+  "aggregate": {
+    "mechanisms": 4,
+    "parent_bound_resume_supported": 0,
+    "candidate_bound_resume_supported": 4,
+    "parent_scope_cli_operations_supported": 0,
+    "candidate_scope_cli_operations_supported": 8,
+    "competent_manual_baseline_exact_output_parity": 4
+  },
+  "external_research_requests": 0,
+  "real_world_commercial_gain_demonstrated": false,
+  "limitation": "A competent manual baseline already reuses original search receipts through the generic round. New capability preserves and requires the original outer scope preparation during offline resume; no measured real-world speed or independent commercial improvement."
+}

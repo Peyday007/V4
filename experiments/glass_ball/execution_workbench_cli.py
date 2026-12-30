@@ -13,7 +13,8 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
-from execution_workbench_scope_adjudication import prepare_scope_adjudication,prepare_scope_research_round
+from execution_workbench_scope_adjudication import (prepare_scope_adjudication,prepare_scope_research_round,
+    preview_scope_research_search_receipt,start_scope_research_round)
 from execution_workbench_decisions import challenge, map_criterion_context, map_parent_counterevidence_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
@@ -172,10 +173,40 @@ def dispatch(envelope):
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
-    if op == "prepare_scope_research_round":
+    if op in ("prepare_scope_research_round","preview_scope_research_search_receipt","scope_research_round_snapshot"):
         keys=("request","waves","task_id","criteria","mappings","assessments")
-        _fields(envelope,("operation","options")+keys)
-        return prepare_scope_research_round(*(envelope[k] for k in keys),**envelope["options"])
+        if op=="prepare_scope_research_round":
+            _fields(envelope,("operation","options")+keys)
+            return prepare_scope_research_round(*(envelope[k] for k in keys),**envelope["options"])
+        imported="search_result" in envelope
+        if op=="preview_scope_research_search_receipt":
+            _fields(envelope,("operation","options","expected_fingerprint","search_result")+keys)
+            return preview_scope_research_search_receipt(*(envelope[k] for k in keys),
+                expected_fingerprint=envelope["expected_fingerprint"],search_result=envelope["search_result"],**envelope["options"])
+        _fields(envelope,("operation","options","expected_fingerprint","source_snapshots",
+                          "search_result" if imported else "search_snapshots")+keys)
+        searches,sources=envelope.get("search_snapshots",{}),envelope["source_snapshots"]
+        if (not isinstance(searches,dict) or not isinstance(sources,dict)
+                or any(not isinstance(v,list) for v in searches.values())
+                or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())
+                or (imported and not isinstance(envelope["search_result"],dict))):
+            raise ValueError("explicit exact scope search/page snapshots or captured receipt required")
+        used_search=set();used_read=set()
+        class ScopeSearchSnapshots:
+            def search(self,item):
+                used_search.add(item["phrase"]);return searches[item["phrase"]]
+        class ScopePageSnapshots(SnapshotReader):
+            def read(self,item,parse):
+                used_read.add(item["url"]);return super().read(item,parse)
+        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":ScopeSearchSnapshots()}
+        # Every callback here reads only explicit local data. Missing or
+        # surplus keys fail closed even if the round records a missing page.
+        result=start_scope_research_round(*(envelope[k] for k in keys),expected_fingerprint=envelope["expected_fingerprint"],
+            **transport,source_reader=ScopePageSnapshots(sources),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
+            source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
+        if set(searches)!=used_search or set(sources)!=used_read:
+            raise ValueError("snapshots must exactly match requested scope search/read keys")
+        return result
     if op == "prepare_scope_adjudication":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         optional=tuple(k for k in ("parent_candidate_reviews","numeric_measures") if k in envelope)
@@ -680,7 +711,8 @@ def main():
         checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
-            "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint")
+            "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint",
+            "preview_scope_research_search_receipt","scope_research_round_snapshot")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
