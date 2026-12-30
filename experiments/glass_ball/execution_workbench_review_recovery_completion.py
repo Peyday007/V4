@@ -9,7 +9,7 @@ from copy import deepcopy
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import _fields
 from execution_workbench_archive import (
-    MAX_RECOVERED_ROUNDS, complete_window_review_and_archive, recover_rounds, recover_window_review_receipts,
+    MAX_RECOVERED_ROUNDS, complete_window_review_and_archive, recover_rounds_and_window_receipts,
 )
 from execution_workbench_round import _validate_collected_round
 from execution_workbench_review_recovery_checkpoint import _assemble, _digest, _verify_checkpoint
@@ -98,11 +98,9 @@ def recover_window_recovery_receipt(archive,receipt,*,expected_archive_fingerpri
     all checkpoint batches are also replayed against that exact original round.
     """
     _validate_receipt(receipt,expected_receipt_fingerprint)
-    original=recover_rounds(archive,[receipt["round_fingerprint"]],
-                            expected_fingerprint=expected_archive_fingerprint)[0]
-    window_receipt=recover_window_review_receipts(archive,[receipt["window_receipt_fingerprint"]],
-                            expected_fingerprint=expected_archive_fingerprint)[0]
-    return _recover_against_original(receipt,original,window_receipt)
+    originals,windows=recover_rounds_and_window_receipts(archive,[receipt["round_fingerprint"]],
+        [receipt["window_receipt_fingerprint"]],expected_fingerprint=expected_archive_fingerprint)
+    return _recover_against_original(receipt,originals[0],windows[0])
 
 
 def recover_window_recovery_receipts(archive,receipts,*,expected_archive_fingerprint,
@@ -110,7 +108,7 @@ def recover_window_recovery_receipts(archive,receipts,*,expected_archive_fingerp
     """Recover a bounded, explicitly ordered batch without N archive decodes.
 
     Every sidecar needs its independently retained exact fingerprint. Each
-    distinct original round and window receipt is selected once using existing
+    distinct original round and window receipt is selected jointly using existing
     V3 replay gates. Distinct failure histories for the same ordinary window
     receipt remain separate and each checkpoint is independently replayed.
     No partial output is returned on any mismatch.
@@ -125,8 +123,8 @@ def recover_window_recovery_receipts(archive,receipts,*,expected_archive_fingerp
         _validate_receipt(receipt,digest)
     round_ids=list(dict.fromkeys(r["round_fingerprint"] for r in receipts))
     window_ids=list(dict.fromkeys(r["window_receipt_fingerprint"] for r in receipts))
-    originals=recover_rounds(archive,round_ids,expected_fingerprint=expected_archive_fingerprint)
-    windows=recover_window_review_receipts(archive,window_ids,expected_fingerprint=expected_archive_fingerprint)
+    originals,windows=recover_rounds_and_window_receipts(archive,round_ids,window_ids,
+                                      expected_fingerprint=expected_archive_fingerprint)
     by_round={r["round_fingerprint"]:r for r in originals}
     by_window={r["receipt_fingerprint"]:r for r in windows}
     recovered=[_recover_against_original(r,by_round[r["round_fingerprint"]],
@@ -135,7 +133,7 @@ def recover_window_recovery_receipts(archive,receipts,*,expected_archive_fingerp
         archive_fingerprint=expected_archive_fingerprint,
         receipt_fingerprints=list(expected_receipt_fingerprints),receipts=recovered,
         metrics=dict(distinct_original_rounds=len(round_ids),distinct_window_receipts=len(window_ids),
-                     distinct_checkpoint_replays=len(recovered),archive_selector_calls=2),
+                     distinct_checkpoint_replays=len(recovered),archive_selector_calls=1),
         independent_review_authenticated=False,source_context_authenticated=False,
         best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Exact offline sidecar and ordinary selected archive replay only. No independent "

@@ -1,0 +1,47 @@
+{
+  "protocol": "goal5_offline_joint_window_archive_replay_receipt_v1",
+  "parent": "440d17fb5d26db94d309e3d87a3191dbab6d5869",
+  "claim": 8206639172,
+  "capability": "Joint exact original round and selected archived window receipt replay shares one fresh V3 decode and once-per-distinct original validation. Prior ordinary and sidecar result output parity; batch selector metric intentionally 2→1.",
+  "files_sha256": {
+    "execution_workbench_archive.py": "cb9db803b8e4b52b8f5bcdf34860c89953949025626d11d1aed73cda5307d34d",
+    "execution_workbench_review_recovery_completion.py": "f04a057d42d9b3e8d36d0eae0b0b219c39f77a59786baa7f574beaf5ea89626e",
+    "test_execution_workbench_review_recovery_batch.py": "095600070ea48717bb0e2f6df12806d38f24c0d4618015c676f2fbd71c200008"
+  },
+  "root": {
+    "parent_red_cases": 2,
+    "focused_archive_batch_pass": 12,
+    "reconstructed_pass": 514,
+    "reconstructed_seconds": 9.332,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 96,
+    "focused_seconds": 1.875,
+    "distinct_archives": 3,
+    "rounds": [
+      2,
+      3,
+      5
+    ],
+    "windows": [
+      6,
+      9,
+      23
+    ],
+    "sidecars": 10,
+    "ordinary_and_parent_sidecar_parity": true,
+    "baseline_archive_decodes": 6,
+    "joint_archive_decodes": 3,
+    "baseline_original_checks": 20,
+    "joint_original_checks": 10,
+    "baseline_sum_median_wall_ms": 61.333,
+    "joint_sum_median_wall_ms": 50.478,
+    "timing_method": "Sum of three synthetic fixture median timings, three repetitions each; offline only.",
+    "additional_source_reads": 0,
+    "remaining_material_defects": 0
+  },
+  "real_world_gain_demonstrated": false,
+  "independent_source_authentication": false,
+  "execution_authorized": false
+}

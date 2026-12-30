@@ -60,11 +60,11 @@ class BatchRecoveryTests(unittest.TestCase):
                 batch_calls=dec.call_count
             self.assertEqual(out["receipts"],expected)
             self.assertEqual(out["receipt_fingerprints"],[s["receipt_fingerprint"] for s in sidecars])
-            self.assertEqual(separate_calls,2*len(sidecars))
-            self.assertEqual(batch_calls,2)
+            self.assertEqual(separate_calls,len(sidecars))
+            self.assertEqual(batch_calls,1)
             self.assertEqual(out["metrics"]["distinct_original_rounds"],len(sidecars))
             self.assertEqual(out["metrics"]["distinct_window_receipts"],len(sidecars))
-            self.assertEqual(out["metrics"]["archive_selector_calls"],2)
+            self.assertEqual(out["metrics"]["archive_selector_calls"],1)
             self.assertFalse(out["execution_authorized"])
             self.assertEqual([len(r.reads) for r in readers],[1]*len(readers))
             self.assertEqual(out,dispatch(dict(operation="recover_window_recovery_receipts",
@@ -72,6 +72,24 @@ class BatchRecoveryTests(unittest.TestCase):
                 expected_receipt_fingerprints=out["receipt_fingerprints"])))
             out["receipts"][0]["checkpoint"]["batches"].clear()
             self.assertEqual((a,sidecars),before)
+
+    def test_joint_archive_selection_exact_existing_parity_and_distinct_round_validation(self):
+        a,sidecars,_=history(lengths=(80,160,350))
+        round_ids=[s["round_fingerprint"] for s in sidecars]
+        window_ids=[s["window_receipt_fingerprint"] for s in reversed(sidecars)]
+        from execution_workbench_archive import recover_rounds,recover_window_review_receipts,recover_rounds_and_window_receipts
+        expected=(recover_rounds(a,round_ids,expected_fingerprint=a["archive_fingerprint"]),
+            recover_window_review_receipts(a,window_ids,expected_fingerprint=a["archive_fingerprint"]))
+        with patch.object(archive_module,"_decode",wraps=archive_module._decode) as dec, \
+             patch.object(archive_module,"_checked_round",wraps=archive_module._checked_round) as checked:
+            result=recover_rounds_and_window_receipts(a,round_ids,window_ids,expected_fingerprint=a["archive_fingerprint"])
+            self.assertEqual(dec.call_count,1)
+            self.assertEqual(checked.call_count,len(round_ids))
+        self.assertEqual(result,expected)
+        with self.assertRaises(ValueError):
+            recover_rounds_and_window_receipts(a,round_ids,["0"*64],expected_fingerprint=a["archive_fingerprint"])
+        result[0][0]["collection"]["pages"].clear()
+        self.assertEqual(recover_rounds(a,round_ids,expected_fingerprint=a["archive_fingerprint"]),expected[0])
 
     def test_distinct_failure_histories_same_original_shared_selector(self):
         from test_execution_workbench_window_archive import records_for

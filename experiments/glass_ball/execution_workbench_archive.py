@@ -256,12 +256,17 @@ def recover_window_review_receipts(archive,receipt_fingerprints,*,expected_finge
     Manifest/record hashes alone do not establish even deterministic review
     correctness. Re-run the exact completion for selected receipts only.
     """
-    from execution_workbench_round import complete_window_review_round
     _validate_round_selectors(receipt_fingerprints,expected_fingerprint)
     archive=_resolve_archive_input(archive)
     waves,rounds=_decode(archive)
     if archive["archive_fingerprint"]!=expected_fingerprint or archive["protocol"]!=WINDOW_PROTOCOL:
         raise ValueError("exact window review archive fingerprint required")
+    return _replay_selected_window_receipts(archive,waves,rounds,receipt_fingerprints,set())
+
+
+def _replay_selected_window_receipts(archive,waves,rounds,receipt_fingerprints,checked_round_ids):
+    """Private: only call with the freshly decoded exact archive in this invocation."""
+    from execution_workbench_round import complete_window_review_round
     by_round={r["round_fingerprint"]:r for r in rounds}
     by_id=archive["window_review_records"]
     if not set(receipt_fingerprints)<=set(by_id):
@@ -269,7 +274,9 @@ def recover_window_review_receipts(archive,receipt_fingerprints,*,expected_finge
     selected=[]
     for key in receipt_fingerprints:
         receipt=by_id[key];r=by_round[receipt["round_fingerprint"]];p=receipt["progress"]
-        _checked_round(waves,r)
+        if r["round_fingerprint"] not in checked_round_ids:
+            _checked_round(waves,r)
+            checked_round_ids.add(r["round_fingerprint"])
         try:
             done=complete_window_review_round(r,receipt["submitted_results"] if "submitted_results" in receipt
                      else p["results"],receipt["selections"],expected_round_fingerprint=r["round_fingerprint"],
@@ -284,6 +291,29 @@ def recover_window_review_receipts(archive,receipt_fingerprints,*,expected_finge
             raise ValueError("window review receipt does not reproduce exact completed wave")
         selected.append(receipt)
     return deepcopy(selected)
+
+
+def recover_rounds_and_window_receipts(archive,round_fingerprints,receipt_fingerprints,*,expected_fingerprint):
+    """Joint exact selected originals and receipts with one fresh V3 archive decode.
+
+    Existing bounds, full manifest checks, original wave checks and selected
+    semantic completion replay all remain mandatory. Never share decoded
+    context across invocations, or let a caller supply a purported checked set.
+    """
+    _validate_round_selectors(round_fingerprints,expected_fingerprint)
+    _validate_round_selectors(receipt_fingerprints,expected_fingerprint)
+    archive=_resolve_archive_input(archive)
+    waves,rounds=_decode(archive)
+    if archive["archive_fingerprint"]!=expected_fingerprint or archive["protocol"]!=WINDOW_PROTOCOL:
+        raise ValueError("exact window review archive fingerprint required")
+    by_id={r["round_fingerprint"]:r for r in rounds}
+    if not set(round_fingerprints)<=set(by_id):
+        raise ValueError("missing exact original round")
+    checked=set();selected=[]
+    for key in round_fingerprints:
+        r=by_id[key];_checked_round(waves,r);checked.add(key);selected.append(r)
+    receipts=_replay_selected_window_receipts(archive,waves,rounds,receipt_fingerprints,checked)
+    return deepcopy(selected),receipts
 
 
 def _validate_round_selectors(round_fingerprints,expected_fingerprint):
