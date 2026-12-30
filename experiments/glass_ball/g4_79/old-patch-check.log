@@ -1,0 +1,5 @@
+error: patch failed: scripts/standing-completion-summary.ts:26
+error: scripts/standing-completion-summary.ts: patch does not apply
+error: patch failed: server/services/freeLane/worker.ts:1037
+error: server/services/freeLane/worker.ts: patch does not apply
+old-patch-status=1

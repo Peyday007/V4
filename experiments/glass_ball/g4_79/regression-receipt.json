@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "suite": "repair",
+      "before": {
+        "checks": 282,
+        "passed": 187,
+        "sha256": "08676eb3b43c1e34651335046aba748eef33cc29b2aee1bc4dd4f49726108f39",
+        "priorPayloadEqualIgnoringInputPath": true
+      },
+      "after": {
+        "checks": 282,
+        "passed": 282,
+        "sha256": "19bcecd5a6f6faf40c1188b7318b42595a53180acff4883e3bc54c88e05e04a5",
+        "priorPayloadEqualIgnoringInputPath": true
+      }
+    },
+    {
+      "suite": "route",
+      "before": {
+        "checks": 152,
+        "passed": 143,
+        "sha256": "d4bae849076c04609a21b05b1511e00fb14e408b4212fefd8fee8e7a230b7d96",
+        "priorPayloadEqualIgnoringInputPath": true
+      },
+      "after": {
+        "checks": 152,
+        "passed": 152,
+        "sha256": "72a08bc7996926234bf0219b75576f79138e90a9a30a5a4f77845f0479e07a72",
+        "priorPayloadEqualIgnoringInputPath": true
+      }
+    },
+    {
+      "suite": "query",
+      "before": {
+        "checks": 695,
+        "passed": 688,
+        "sha256": "46b7fd7b87da01f8afc2df7ec58ed3aa06a02e586633de6e9279acd49783d3bf",
+        "priorPayloadEqualIgnoringInputPath": true
+      },
+      "after": {
+        "checks": 695,
+        "passed": 695,
+        "sha256": "2cc59127c9c0221faa5140cd15c70793d4a00247172bbef4fc1ba81490285cb1",
+        "priorPayloadEqualIgnoringInputPath": true
+      }
+    },
+    {
+      "suite": "cache",
+      "before": {
+        "checks": 720,
+        "passed": 322,
+        "sha256": "81a1c75599ecb3562a3932966255d91be53ea1398c85c471509eb2a93fb4bccd",
+        "priorPayloadEqualIgnoringInputPath": true
+      },
+      "after": {
+        "checks": 720,
+        "passed": 720,
+        "sha256": "f2981f900bd10fa78acdfbe1a551d4a7b187c2b30d1a986fce543c377576a956",
+        "priorPayloadEqualIgnoringInputPath": true
+      }
+    }
+  ],
+  "totalChecks": 1849,
+  "baselinePassed": 1340,
+  "combinedPassed": 1849,
+  "sourceLedgerSha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "notes": "Exact archived fixtures in G4-77/G4-74/G4-76; source outputs are now replayed against native #2076. Native diagnostic changes may legitimately add fields to failing observations; paths do not affect analysis."
+}

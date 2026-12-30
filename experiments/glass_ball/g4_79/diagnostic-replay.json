@@ -1,0 +1,8 @@
+{
+  "checks": 311,
+  "passed": 311,
+  "failures": [],
+  "actualArchivedRows": 9,
+  "controlledProviderCases": 14,
+  "limitation": "Actual 2075 event still has two unclassified-in-archive throws; nothing here imputes cause or proves improved real throughput."
+}

@@ -1,0 +1,641 @@
+diff --git a/scripts/standing-completion-summary.ts b/scripts/standing-completion-summary.ts
+index 59e37d17842a8d6ee7d4a3b068a2e4e109792845..cf3978355f8b781f81541a37c524ba60bcd9439a 100644
+--- a/scripts/standing-completion-summary.ts
++++ b/scripts/standing-completion-summary.ts
+@@ -21,6 +21,14 @@ export function standingCompletionSummary(value: unknown): unknown {
+     const safe: Record<string, unknown> = {
+       phase: call.phase, askAttempt: call.askAttempt, result: call.result, itemCallOrdinal: lastOrdinal,
+     };
++    for (const key of ['elapsedMs', 'inputCharacters', 'sourceCount'] as const) {
++      const n = call[key];
++      if (integer(n) && n >= 0 && (key !== 'sourceCount' || n <= 6)) safe[key] = n;
++    }
++    if (call.repairKind !== undefined) {
++      if (call.phase !== 'standing claims extraction' || (call.repairKind !== 'DROPPED' && call.repairKind !== 'REFUSED')) return undefined;
++      safe.repairKind = call.repairKind;
++    }
+     const meta = obj(call.metadata);
+     if (meta && integer(meta.maxTokens) && meta.maxTokens > 0) {
+       const metadata: Record<string, unknown> = { maxTokens: meta.maxTokens };
+@@ -30,6 +38,15 @@ export function standingCompletionSummary(value: unknown): unknown {
+       if (meta.wireResponseFormat === 'plain' || meta.wireResponseFormat === 'json_object') {
+         metadata.wireResponseFormat = meta.wireResponseFormat;
+       }
++      for (const key of ['promptTokens', 'reasoningTokens', 'requestedMaxTokens', 'estimatedPromptTokens', 'fitWindowTokens', 'openAiHttpRequests', 'openAiElapsedMs'] as const) {
++        const n = meta[key];
++        if (integer(n) && n >= 0 && (key !== 'openAiHttpRequests' || (n >= 1 && n <= 2)) &&
++            (key !== 'reasoningTokens' || !integer(metadata.completionTokens) || n <= metadata.completionTokens)) metadata[key] = n;
++      }
++      if (Array.isArray(meta.reportedModelHashes) && meta.reportedModelHashes.length >= 1 && meta.reportedModelHashes.length <= 2 &&
++          meta.reportedModelHashes.every((v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v))) {
++        metadata.reportedModelHashes = [...new Set(meta.reportedModelHashes)].sort();
++      }
+       safe.metadata = metadata;
+     }
+     const failure = call.result === 'thrown' ? obj(call.failure) : null;
+@@ -52,7 +69,7 @@ SELECT e.id, e.at, e.work_item_id, e.measures, COUNT(*) OVER () AS total
+  WHERE e.bin_id=? AND e.project_id=? AND w.orchestration_id=?
+    AND e.event_type='FREE_LANE_ITEM' AND w.work_type='RESEARCH_FRAGMENT'
+  ORDER BY e.at DESC, e.id DESC LIMIT ?`;
+-const routeReasons = new Set(['NO_INDEPENDENT_ROUTE','PREFERRED_CHECKER_ROUTE_HELD','PREFERRED_CHECKER_UNFIT','ALTERNATE_PRODUCER_UNFIT','ALTERNATE_HELD_OR_COOLING','ALTERNATE_PROVIDER_FAILURE_MEMORY','PREFERRED_COOLING','PREFERRED_PROVIDER_FAILURE_MEMORY','PREFERRED_PREVIOUS_ITEM_FAILURE','PREFERRED_NO_ITEM_FAILURE','ALTERNATE_PREVIOUS_ITEM_FAILURE','PREFERRED_PREVIOUS_LINEAGE_EMPTY','ALTERNATE_PREVIOUS_LINEAGE_EMPTY']);
++const routeReasons = new Set(['NO_INDEPENDENT_ROUTE','PREFERRED_CHECKER_ROUTE_HELD','PREFERRED_CHECKER_UNFIT','ALTERNATE_PRODUCER_UNFIT','ALTERNATE_HELD_OR_COOLING','ALTERNATE_PROVIDER_FAILURE_MEMORY','PREFERRED_COOLING','PREFERRED_PROVIDER_FAILURE_MEMORY','PREFERRED_PREVIOUS_ITEM_FAILURE','PREFERRED_NO_ITEM_FAILURE','ALTERNATE_PREVIOUS_ITEM_FAILURE','PREFERRED_PREVIOUS_LINEAGE_EMPTY','ALTERNATE_PREVIOUS_LINEAGE_EMPTY','PREFERRED_PREVIOUS_LEASE_EMPTY']);
+ // PostgreSQL work_leases.lease_generation is int4; validate before binding malformed metadata.
+ const validLeaseGeneration = (v: unknown): v is number =>
+   typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 2_147_483_647;
+diff --git a/server/services/cheap/lane.ts b/server/services/cheap/lane.ts
+index 096c7e44622f1a3b6af6f2d782f69ac2dce98a0c..0e27ff6b5ee12199257d4ce0318be0a3d95f6bc8 100644
+--- a/server/services/cheap/lane.ts
++++ b/server/services/cheap/lane.ts
+@@ -307,6 +307,14 @@ export interface CompletionMetadata {
+   maxTokens: number;
+   finishReason?: 'stop' | 'length' | 'content_filter' | 'tool_calls' | 'function_call';
+   completionTokens?: number;
++  promptTokens?: number;
++  reasoningTokens?: number;
++  requestedMaxTokens?: number;
++  estimatedPromptTokens?: number;
++  fitWindowTokens?: number;
++  openAiHttpRequests?: number;
++  openAiElapsedMs?: number;
++  reportedModelHashes?: string[];
+   wireResponseFormat?: 'plain' | 'json_object';
+ }
+ 
+@@ -368,62 +376,88 @@ function windowTokens(): number {
+ /** The plain OpenAI-compatible call to OmniRoute (or anything like it). */
+ const openAiCompleter: Completer = async (config, model, system, prompt, options) => {
+   const started = Date.now();
+-  const maxTokens = fitMaxTokens(system, prompt, options?.maxTokens ?? 2000, windowTokens());
+-  const request = (json: boolean) => fetch(`${config.url}/chat/completions`, {
+-    method: 'POST',
+-    headers: {
+-      'content-type': 'application/json',
+-      ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
+-    },
+-    body: JSON.stringify({
+-      model,
+-      temperature: 0,
+-      // Reasoning models (gpt-oss) spend tokens thinking before they answer;
+-      // a small budget left them with no answer at all. Low effort, more room.
+-      max_tokens: maxTokens,
+-      reasoning_effort: 'low',
+-      ...(json ? { response_format: { type: 'json_object' } } : {}),
+-      messages: [
+-        { role: 'system', content: system },
+-        { role: 'user', content: prompt },
+-      ],
+-    }),
+-    signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
+-  });
+-  let requestsJson = !!options?.json;
+-  let response = await request(requestsJson);
+-  // Not every model behind an OpenAI-compatible router takes `response_format`; one that refuses it is asked plainly.
+-  if (options?.json && !options.strictJson && (response.status === 400 || response.status === 422)) {
+-    await response.body?.cancel().catch(() => undefined);
+-    requestsJson = false;
+-    response = await request(requestsJson);
+-  }
+-  if (!response.ok) throw new Error(`cheap lane HTTP ${response.status}`);
+-  const body = (await response.json()) as {
+-    model?: unknown;
+-    choices?: { message?: { content?: string }; finish_reason?: unknown }[];
+-    usage?: { completion_tokens?: unknown };
++  const requestedMaxTokens = options?.maxTokens ?? 2000;
++  const fitWindowTokens = windowTokens();
++  const estimatedPromptTokens = Math.ceil((system.length + prompt.length) / 3) + 64;
++  const maxTokens = fitMaxTokens(system, prompt, requestedMaxTokens, fitWindowTokens);
++  let openAiHttpRequests = 0;
++  const request = (json: boolean) => {
++    openAiHttpRequests += 1;
++    return fetch(`${config.url}/chat/completions`, {
++      method: 'POST',
++      headers: {
++        'content-type': 'application/json',
++        ...(config.key ? { authorization: `Bearer ${config.key}` } : {}),
++      },
++      body: JSON.stringify({
++        model,
++        temperature: 0,
++        // Reasoning models (gpt-oss) spend tokens thinking before they answer;
++        // a small budget left them with no answer at all. Low effort, more room.
++        max_tokens: maxTokens,
++        reasoning_effort: 'low',
++        ...(json ? { response_format: { type: 'json_object' } } : {}),
++        messages: [
++          { role: 'system', content: system },
++          { role: 'user', content: prompt },
++        ],
++      }),
++      signal: AbortSignal.timeout(Math.max(1, config.timeoutMs - (Date.now() - started))),
++    });
+   };
+-  options?.onServed?.(model);
+-  if (options?.onReportedModels) {
+-    const header = concreteReportedModel(response.headers.get('x-omniroute-model'));
+-    // The response body can echo the route alias. Keep distinct observations so an overlap is never hidden by a conflict.
+-    const bodyModel = body.model === model ? undefined : concreteReportedModel(body.model);
+-    const reported = [...new Set([header, bodyModel].filter((name) => name !== undefined))];
+-    if (reported.length) options.onReportedModels(reported);
+-  }
+-  if (options?.onCompletionMetadata) {
+-    const finishReason = body.choices?.[0]?.finish_reason;
+-    const completionTokens = body.usage?.completion_tokens;
+-    const metadata: CompletionMetadata = { maxTokens, wireResponseFormat: requestsJson ? 'json_object' : 'plain' };
+-    if (finishReason === 'stop' || finishReason === 'length' || finishReason === 'content_filter' ||
+-        finishReason === 'tool_calls' || finishReason === 'function_call') metadata.finishReason = finishReason;
+-    if (typeof completionTokens === 'number' && Number.isSafeInteger(completionTokens) && completionTokens >= 0) {
+-      metadata.completionTokens = completionTokens;
++  let requestsJson = !!options?.json;
++  const metadata: CompletionMetadata = { maxTokens, requestedMaxTokens, estimatedPromptTokens, fitWindowTokens };
++  try {
++    let response = await request(requestsJson);
++    // Not every model behind an OpenAI-compatible router takes `response_format`; one that refuses it is asked plainly.
++    if (options?.json && !options.strictJson && (response.status === 400 || response.status === 422)) {
++      await response.body?.cancel().catch(() => undefined);
++      requestsJson = false;
++      response = await request(requestsJson);
++    }
++    if (!response.ok) throw new Error(`cheap lane HTTP ${response.status}`);
++    const body = (await response.json()) as {
++      model?: unknown;
++      choices?: { message?: { content?: string }; finish_reason?: unknown }[];
++      usage?: { completion_tokens?: unknown; prompt_tokens?: unknown; completion_tokens_details?: { reasoning_tokens?: unknown } };
++    };
++    options?.onServed?.(model);
++    if (options?.onReportedModels || options?.onCompletionMetadata) {
++      const header = concreteReportedModel(response.headers.get('x-omniroute-model'));
++      // The response body can echo the route alias. Keep distinct observations so an overlap is never hidden by a conflict.
++      const bodyModel = body.model === model ? undefined : concreteReportedModel(body.model);
++      const reported = [...new Set([header, bodyModel].filter((name) => name !== undefined))];
++      if (reported.length) {
++        options?.onReportedModels?.(reported);
++        if (options?.onCompletionMetadata) metadata.reportedModelHashes = reported.map((one) => createHash('sha256').update(one).digest('hex')).sort();
++      }
++    }
++    if (options?.onCompletionMetadata) {
++      const finishReason = body.choices?.[0]?.finish_reason;
++      const completionTokens = body.usage?.completion_tokens;
++      if (finishReason === 'stop' || finishReason === 'length' || finishReason === 'content_filter' ||
++          finishReason === 'tool_calls' || finishReason === 'function_call') metadata.finishReason = finishReason;
++      if (typeof completionTokens === 'number' && Number.isSafeInteger(completionTokens) && completionTokens >= 0) {
++        metadata.completionTokens = completionTokens;
++      }
++      const promptTokens = body.usage?.prompt_tokens;
++      const reasoningTokens = body.usage?.completion_tokens_details?.reasoning_tokens;
++      if (typeof promptTokens === 'number' && Number.isSafeInteger(promptTokens) && promptTokens >= 0) metadata.promptTokens = promptTokens;
++      if (typeof reasoningTokens === 'number' && Number.isSafeInteger(reasoningTokens) && reasoningTokens >= 0 &&
++          (metadata.completionTokens === undefined || reasoningTokens <= metadata.completionTokens)) metadata.reasoningTokens = reasoningTokens;
++    }
++    return body.choices?.[0]?.message?.content ?? '';
++  } finally {
++    // Even rejected or timed-out requests crossed the adapter boundary. This is
++    // the local OpenAI HTTP count, not hidden router/provider calls or GPU work.
++    // Do not manufacture usage or a reported model on a failed response.
++    if (options?.onCompletionMetadata) {
++      metadata.openAiHttpRequests = openAiHttpRequests;
++      metadata.openAiElapsedMs = Math.max(0, Date.now() - started);
++      metadata.wireResponseFormat = requestsJson ? 'json_object' : 'plain';
++      try { options.onCompletionMetadata(metadata); } catch { /* observation cannot change answer */ }
+     }
+-    options.onCompletionMetadata(metadata);
+   }
+-  return body.choices?.[0]?.message?.content ?? '';
+ };
+ 
+ interface ResultRow {
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index fc0eda2d4962b8bdceaa08d78c0bec8cc8f9c6ee..5c05a5c2436902391f67801dcdd7471c39b27801 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1037,6 +1037,10 @@ type StandingCompletionAttempt = {
+   phase: StandingResearchPhase;
+   askAttempt: number;
+   result: 'empty' | 'nonempty' | 'thrown';
++  elapsedMs?: number;
++  inputCharacters?: number;
++  sourceCount?: number;
++  repairKind?: 'DROPPED' | 'REFUSED';
+   metadata?: CompletionMetadata;
+   failure?: { category: RouteFailureCause; httpStatus?: number };
+ };
+@@ -1054,12 +1058,24 @@ function boundedCompletionMetadata(value: CompletionMetadata): CompletionMetadat
+   if (typeof value.completionTokens === 'number' && Number.isSafeInteger(value.completionTokens) && value.completionTokens >= 0) {
+     result.completionTokens = value.completionTokens;
+   }
++  for (const key of ['promptTokens', 'reasoningTokens', 'requestedMaxTokens', 'estimatedPromptTokens', 'fitWindowTokens', 'openAiHttpRequests', 'openAiElapsedMs'] as const) {
++    const n = value[key];
++    if (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 &&
++        (key !== 'openAiHttpRequests' || (n >= 1 && n <= 2)) &&
++        (key !== 'reasoningTokens' || result.completionTokens === undefined || n <= result.completionTokens)) result[key] = n;
++  }
++  if (Array.isArray(value.reportedModelHashes) && value.reportedModelHashes.length >= 1 && value.reportedModelHashes.length <= 2 &&
++      value.reportedModelHashes.every((v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v))) {
++    result.reportedModelHashes = [...new Set(value.reportedModelHashes)].sort();
++  }
+   return result;
+ }
+ 
+ interface AskOptions {
+   json?: boolean;
+   standingResearchPhase?: StandingResearchPhase;
++  standingSourceCount?: number;
++  standingRepairKind?: 'DROPPED' | 'REFUSED';
+   onStandingAttempt?: (attempt: StandingCompletionAttempt) => void;
+   shape?: { miss: (parsed: Record<string, unknown>) => string | null; repair: (why: string) => string };
+ }
+@@ -1081,10 +1097,15 @@ export async function ask(
+     const record = phase && options.onStandingAttempt;
+     let metadata: CompletionMetadata | undefined;
+     let callbacks = 0;
++    const started = record ? Date.now() : 0;
++    const inputCharacters = SYSTEM.length + asked.length;
+     const observe = (result: StandingCompletionAttempt['result'], failure?: StandingCompletionAttempt['failure']) => {
+       if (record && phase) {
+         try {
+-          record({ phase, askAttempt: attempt + 1, result, ...(metadata ? { metadata } : {}), ...(failure ? { failure } : {}) });
++          record({ phase, askAttempt: attempt + 1, result, elapsedMs: Math.max(0, Date.now() - started), inputCharacters,
++          ...(options.standingSourceCount !== undefined ? { sourceCount: options.standingSourceCount } : {}),
++          ...(options.standingRepairKind ? { repairKind: options.standingRepairKind } : {}),
++          ...(metadata ? { metadata } : {}), ...(failure ? { failure } : {}) });
+         } catch {
+           // Telemetry must not change the answer, retry, or authority decision.
+         }
+@@ -2012,6 +2033,9 @@ async function submitWithRepair(
+    * same checks; nothing about the evidence bar changes.
+    */
+   dropRepair?: (why: string, previous: Record<string, unknown>) => string,
++  // A standing extraction repair is still the same source-bound extraction.
++  // Retain its bounded outage/413 behavior and provenance; no extra repair.
++  repairOptions?: AskOptions,
+ ): Promise<boolean> {
+   let answer: Record<string, unknown> | null = first;
+   let repairedDrop = false;
+@@ -2025,7 +2049,7 @@ async function submitWithRepair(
+       if (dropRepair && !repairedDrop) {
+         repairedDrop = true;
+         const dropWhy = ctx.why;
+-        answer = await askFor(ctx, dropRepair(dropWhy, answer));
++        answer = await askFor(ctx, dropRepair(dropWhy, answer), repairOptions && { ...repairOptions, standingRepairKind: 'DROPPED' });
+         if (!answer) return false;
+         attempt -= 1; // a dropped answer was never submitted, so it does not spend the refusal repair
+         continue;
+@@ -2039,7 +2063,7 @@ async function submitWithRepair(
+       ctx.why = `${tool} refused: ${String((error as Error).message ?? error).slice(0, 300)}`;
+       // Brain's database, not the answer: nothing for the model to repair.
+       if (attempt === 1 || BRAIN_UNAVAILABLE.test(ctx.why)) return false;
+-      answer = await askFor(ctx, repairPrompt(String((error as Error).message ?? error).slice(0, 1500), answer));
++      answer = await askFor(ctx, repairPrompt(String((error as Error).message ?? error).slice(0, 1500), answer), repairOptions && { ...repairOptions, standingRepairKind: 'REFUSED' });
+     }
+   }
+   return false;
+@@ -2081,7 +2105,7 @@ const SEARCH_QUERY_CHARS = 120;
+  * rate-limited search queue for boilerplate. A quoted phrase in the question is
+  * what it is about; with none, its first sentence is the best short form.
+  */
+-export function searchQueries(question: string, modelPhrases: unknown): string[] {
++export function searchQueries(question: string, modelPhrases: unknown, standingDemandRequired = false): string[] {
+   const out: string[] = [];
+   const add = (one: string): void => {
+     const q = one.replace(/\s+/g, ' ').trim().slice(0, SEARCH_QUERY_CHARS);
+@@ -2096,13 +2120,58 @@ export function searchQueries(question: string, modelPhrases: unknown): string[]
+   );
+   // A subject quoted twice (a buyer named in the ask and again as a declared qualifier) is one subject, searched once.
+   const quoted = [...new Set([...question.matchAll(/["“]([^"”]{4,120})["”]/g)].map((m) => m[1]!))];
+-  // As many searches as before (two): the model's best phrase, then the question's own subject.
++  // As many searches as before (two). Preserve the first model-selected phrase.
+   if (phrases[0]) add(phrases[0]);
++  // Native standing SCAN questions put the actual industry before the colon.
++  // Their fallback is a whole mechanism-template sentence (often clipped before
++  // its decisive evidence request). When the model already supplied a distinct
++  // scope-bearing demand search, use that already-generated phrase rather than discard it
++  // in favour of the template. A named market or quoted subject/gap retains
++  // its original fallback; only the unscoped-by-market template is reordered.
++  // This is only discovery ordering, not proof that an opening exists.
++  if (standingDemandRequired && quoted.length === 0 && !question.includes('The subject names a market:') &&
++      out.length === 1 && phrases.length > 1) {
++    const scanScope = /^Within ([^:\r\n]{1,180}):\s/.exec(question)?.[1];
++    const scopeTerms = scanScope ? focusTerms(scanScope) : new Set<string>();
++    const includesScope = (phrase: string): boolean => {
++      const terms = focusTerms(phrase);
++      return scopeTerms.size > 0 && [...scopeTerms].every((term) => terms.has(term));
++    };
++    if (includesScope(out[0]!)) {
++      const demandPhrase = phrases.slice(1).find((phrase) => {
++        const q = phrase.replace(/\s+/g, ' ').trim();
++        return q.length >= 3 && q.length <= SEARCH_QUERY_CHARS &&
++          q.toLowerCase() !== out[0]!.toLowerCase() && includesScope(q) &&
++          /\b(?:rfps?|rfqs?|tenders?|solicitations?|requests?|procurement|postings?|listings?|notices?|announcements?|contracts?|filings?)\b/i.test(q);
++      });
++      if (demandPhrase) add(demandPhrase);
++    }
++  }
+   add(quoted.length > 0 ? quoted.slice(0, 2).join(' ') : (question.split(/(?<=[.?!])\s/)[0] ?? question));
+   for (const one of phrases.slice(1)) add(one);
+   return out.slice(0, 2);
+ }
+ 
++/** A no-answer memory is a source-ordering optimization, not an evidence result.
++ * Keep it local to the exact commercial scope, source contract and requested
++ * route. The underlying cache normalizes/truncates question strings to 600
++ * characters; a digest first prevents a long shared prefix from merging them.
++ * Deliberately exclude transient repair/guidance text: equivalent retries
++ * still benefit. Different packet text or evidence requirements must not. */
++export function fragmentNoAnswerKey(projectId: string, route: string, question: string, packetText: string,
++  scope: unknown, evidence: unknown, acceptable: unknown, excluded: unknown, prohibited: unknown): string {
++  return 'fragment-v2:' + createHash('sha256').update(JSON.stringify([
++    projectId, route, question, packetText, scope, evidence, acceptable, excluded, prohibited,
++  ])).digest('hex');
++}
++
++/** Malformed replies, including a nonempty array of invalid claim values, are
++ * model/format failures, not evidence that the pages could not answer. */
++export function explicitEmptyClaims(raw: Record<string, unknown>): boolean {
++  return Array.isArray(raw['claims']) && raw['claims'].length === 0 &&
++    Object.keys(raw).every((key) => ['claims', 'none_because', 'reason', 'why', 'explanation', 'note'].includes(key));
++}
++
+ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<boolean> {
+   const frag = (assignment['fragment'] ?? {}) as Record<string, unknown>;
+   const question = String(frag['question'] ?? '');
+@@ -2165,7 +2234,8 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     Array.isArray(answer?.['urls']) ? (answer!['urls'] as unknown[]).filter((u): u is string => typeof u === 'string') : [];
+   // Both queries at once: the search module paces its own queue, so this only
+   // stops the second waiting on the first's answer before it is even asked.
+-  const queries = searchQueries(question, plan?.['searches'] ?? plan?.['search']);
++  const queries = searchQueries(question, plan?.['searches'] ?? plan?.['search'],
++    standingBrief?.lanes.some((lane) => lane.id === 'demand_signal' && lane.necessity === 'REQUIRED') === true);
+   const searched = (await Promise.all(queries.map((q) => ctx.search(q)))).flat();
+   const subject = subjectTerms(question);
+   const academic = wantsAcademicSources(frag['acceptableSourceTypes']);
+@@ -2176,7 +2246,9 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+   const fetchDetails: string[] = [];
+   const readable: { url: string; text: string; asked: string }[] = [];
+   // Pages an earlier attempt at this question read and got no claim from (§15): not shown again.
+-  const readBefore = readWithoutAnswerFor(question);
++  const noAnswerKey = fragmentNoAnswerKey(ctx.claimed.projectId, ctx.route ?? ctx.worker.model, question, packetText,
++    brief.scope, evidence, brief.acceptableSourceTypes, brief.excludedSourceTypes, brief.prohibitedEvidence);
++  const readBefore = readWithoutAnswerFor(noAnswerKey);
+   /*
+    * Pages are opened in waves rather than one after another: each wave opens as
+    * many as are still needed at once, one per host, and results are taken in
+@@ -2285,7 +2357,8 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     JSON.stringify(lanes.map((l) => l.id)) +
+     '; state geography/timeframe limits inside the claim. Include no claim the sources do not support. ' +
+     `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(claimSchema)}`;
+-  const answer = await askFor(ctx, prompt, standing ? standingAskOptions(ctx, 'standing claims extraction') : undefined);
++  const extractionOptions = standing ? { ...standingAskOptions(ctx, 'standing claims extraction'), standingSourceCount: numbered.length } : undefined;
++  const answer = await askFor(ctx, prompt, extractionOptions);
+   const laneIds = new Set(lanes.map((l) => l.id));
+   const onlyLane = laneIds.size === 1 ? [...laneIds][0]! : null;
+   /*
+@@ -2312,7 +2385,9 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+     if (out['closes_on'] !== undefined && (out['opportunity_signal'] === undefined || out['opportunity_signal'] === null || out['opportunity_signal'] === '')) delete out['closes_on'];
+     return out;
+   };
++  let lastExplicitEmpty = false;
+   const finalize = (raw: Record<string, unknown>): Record<string, unknown> | null => {
++    lastExplicitEmpty = explicitEmptyClaims(raw);
+     const listed = listedClaims(raw);
+     const claims: Record<string, unknown>[] = [];
+     const dropped: Record<string, number> = {};
+@@ -2385,11 +2460,12 @@ async function fragment(ctx: Ctx, assignment: Record<string, unknown>): Promise<
+       'source that state it — for example {"claim":"…","source":2,"sentences":[4,5],"evidence_lane":"' +
+       (lanes[0]?.id ?? 'lane') + '"} for the sentences marked [S2.4] and [S2.5]. Offer only claims a sentence states; ' +
+       `if no sentence states anything the brief asks, reply {"claims":[]}.\nPrevious: ${JSON.stringify(previous).slice(0, 3000)}`,
++    extractionOptions,
+   );
+   if (ok) await complete(ctx, `free lane: claims submitted from ${readable.length} source(s)`);
+-  else if (/: 0 claim\(s\) offered/.test(ctx.why)) {
++  else if (lastExplicitEmpty && /: 0 claim\(s\) offered/.test(ctx.why)) {
+     // The model read these pages and listed nothing: the next attempt at this question opens others (§15).
+-    rememberReadWithoutAnswer(question, readable.flatMap((one) => [one.asked, one.url]));
++    rememberReadWithoutAnswer(noAnswerKey, readable.flatMap((one) => [one.asked, one.url]));
+     ctx.searchStarved = webSearchRefusing(ctx.claimed.projectId === SYSTEM_COMMERCIAL_PROJECT_ID ? {} : undefined) &&
+       !readable.some((one) => fromSearch.has(one.asked) && !isEncyclopediaPage(one.asked));
+   }
+@@ -3913,6 +3989,60 @@ function noteFailedBy(workItemId: string, model: string): void {
+ async function failedHereBefore(workItemId: string, model: string): Promise<boolean> {
+   return failedBy.get(workItemId)?.has(model) ?? false;
+ }
++/**
++ * Only the exact immediately previous completed lease can establish this retry
++ * preference. A refunded lease is not a permanent route failure. Limit the
++ * event read to the indexed outcome window and refuse ambiguous/missing traces.
++ * Standing research has no transport fallback; the selected route is the one
++ * asked. Do not infer an empty answer from an expired lease or a text reason.
++ */
++async function previousStandingOutputLimit(item: WorkItemRow, preferred: string, alternate: string): Promise<boolean> {
++  if (preferred !== 'groq/openai/gpt-oss-120b' || item.state !== 'QUEUED' ||
++      !Number.isSafeInteger(item.lease_generation) || item.lease_generation < 1) return false;
++  try {
++    const lease = await getDb().get<{ worker_id: string; ended_at: string; outcome: string }>(
++      `SELECT worker_id, ended_at, outcome FROM work_leases
++        WHERE work_item_id = ? AND project_id = ? AND lease_generation = ?
++          AND outcome IN ('RELEASED', 'FAILED') AND ended_at IS NOT NULL`,
++      [item.id, item.project_id, item.lease_generation],
++    );
++    if (!lease?.worker_id) return false;
++    const end = Date.parse(lease.ended_at);
++    const now = Date.now();
++    if (!Number.isFinite(end) || end > now || new Date(end).toISOString() !== lease.ended_at) return false;
++    const events = await getDb().all<{ measures: string }>(
++      `SELECT measures FROM bin_events
++        WHERE event_type = 'FREE_LANE_ITEM' AND at >= ? AND at <= ?
++          AND project_id = ? AND work_item_id = ? AND worker_id = ?
++          AND workload_class = 'RESEARCH_FRAGMENT' AND evidence_class = 'MEASURED'
++          AND outcome = ?
++        LIMIT 2`,
++      [lease.ended_at, new Date(Math.min(now, end + 120_000)).toISOString(),
++        item.project_id, item.id, lease.worker_id,
++        lease.outcome === 'RELEASED' ? 'RELEASED_TRANSIENT' : 'FAILED_RETRYABLE'],
++    );
++    if (events.length !== 1) return false;
++    const { standingProducerRoute: route, standingCompletion: trace } = JSON.parse(events[0]!.measures);
++    if (route?.leaseGeneration !== item.lease_generation || route.preferred !== preferred ||
++        route.selected !== preferred || route.alternate !== alternate ||
++        !Array.isArray(trace?.calls) || trace.total !== trace.calls.length ||
++        trace.total < 2 || trace.total > MAX_STANDING_COMPLETION_TRACE ||
++        !trace.calls.every((call: StandingCompletionAttempt & { itemCallOrdinal: number }, i: number) =>
++          call?.itemCallOrdinal === i + 1)) return false;
++    const calls = trace.calls as StandingCompletionAttempt[];
++    const extraction = calls.slice(-2);
++    if (!calls.slice(0, -2).every((call) => call.phase === 'standing source discovery' && call.repairKind === undefined)) return false;
++    return extraction.every((call, i) => call.phase === 'standing claims extraction' && call.repairKind === undefined &&
++      call.askAttempt === i + 1 && call.result === 'empty' &&
++      call.metadata?.maxTokens === 8000 && call.metadata.completionTokens === 4096 &&
++      call.metadata.finishReason === 'length' &&
++      call.metadata.wireResponseFormat === (i === 0 ? 'plain' : 'json_object'));
++  } catch {
++    // Advisory history unavailable: retain the native bounded queue policy.
++    return false;
++  }
++}
++
+ /** Tests: forget which models failed which items. */
+ export function resetFailedBy(): void {
+   failedBy.clear();
+@@ -4328,7 +4458,8 @@ async function takeOneWith(
+         const preferredFailure = preferredLineageEmpty ? 'PREFERRED_PREVIOUS_LINEAGE_EMPTY'
+           : otherHold(preferredRoute) ? 'PREFERRED_COOLING'
+           : routeCooled.has(cooldownKey(preferredRoute, item.id)) ? 'PREFERRED_PROVIDER_FAILURE_MEMORY'
+-          : await failedHereBefore(item.id, preferredRoute) ? 'PREFERRED_PREVIOUS_ITEM_FAILURE' : null;
++          : await failedHereBefore(item.id, preferredRoute) ? 'PREFERRED_PREVIOUS_ITEM_FAILURE'
++          : await previousStandingOutputLimit(item, preferredRoute, standingVerifyRoute) ? 'PREFERRED_PREVIOUS_LEASE_EMPTY' : null;
+         if (!preferredFailure) reason = 'PREFERRED_NO_ITEM_FAILURE';
+         else if (alternateLineageEmpty) reason = 'ALTERNATE_PREVIOUS_LINEAGE_EMPTY';
+         else if (await failedHereBefore(item.id, standingVerifyRoute)) reason = 'ALTERNATE_PREVIOUS_ITEM_FAILURE';
+@@ -4367,7 +4498,15 @@ async function takeOneWith(
+       if (!('held' in decided) && producers) producersOf.set(item.id, producers);
+       return { ...decided, alternate, alternateHeld };
+     };
+-    if (standingCheck) {
++    // Ordinary checks also need the actual independent route before any
++    // route-specific hold, fitness or retry decision. Checking the nominal
++    // slot and switching afterwards bypasses the selected checker's cooldown
++    // and spends a re-probe on the wrong route.
++    const ordinaryCheck = !systemCommercial && config.models.length >= 2 && checkingRole(item);
++    if (ordinaryCheck && !(await freeLaneAdmits(item))) {
++      return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
++    }
++    if (standingCheck || ordinaryCheck) {
+       // Gate the actual independent route. The default may have produced the
+       // fragment or synthesis, and the replacement may be cooling for this item.
+       const decided = await resolveCheckingRoute();
+@@ -4380,9 +4519,18 @@ async function takeOneWith(
+     if (held) return refuse(held, 'ROUTE_HELD_OR_COOLING', defaultRoute);
+     // The verifier cannot take this fragment, so there is no peer slot to defer to.
+     const eligibleModels = standingFragment ? [defaultRoute] : systemCommercial ? freeModels : workerModels;
+-    const knownProducers = standingCheck ? producersOf.get(item.id) : undefined;
+-    const eligibleRoutes = knownProducers ? eligibleModels.filter((model) => !knownProducers.has(model)) : eligibleModels;
+-    const pairProbe = heldBackFor(defaultRoute, item.work_type, eligibleRoutes, unfit, otherHold);
++    const knownProducers = standingCheck || ordinaryCheck ? producersOf.get(item.id) : undefined;
++    const eligibleRoutes = knownProducers
++      ? eligibleModels.filter((model) => !knownProducers.has(model) &&
++          (!ordinaryCheck || !knownProducers.has(servedRoute(config, model).model)))
++      : eligibleModels;
++    // Two slot labels answered by the selected checker's same model are
++    // not independent alternative routes that could take its next attempt.
++    const distinctEligibleRoutes = ordinaryCheck
++      ? eligibleRoutes.filter((model) => model === defaultRoute ||
++          servedRoute(config, model).model !== servedRoute(config, defaultRoute).model)
++      : eligibleRoutes;
++    const pairProbe = heldBackFor(defaultRoute, item.work_type, distinctEligibleRoutes, unfit, otherHold);
+     if (pairProbe && !pairProbeDue(defaultRoute, item.work_type)) {
+       return refuse('this model’s answers for this kind of work are rejected; another model takes it', 'MODEL_FITNESS', defaultRoute);
+     }
+@@ -4395,7 +4543,7 @@ async function takeOneWith(
+      * model was free. A retry on the model that just failed is not a repair (§15).
+      */
+     if (await failedHereBefore(item.id, defaultRoute)) {
+-      const other = eligibleRoutes.some((model) => model !== defaultRoute && otherHold(model) === null);
++      const other = distinctEligibleRoutes.some((model) => model !== defaultRoute && otherHold(model) === null);
+       if (other) return refuse('this model already failed this item; another model takes the next attempt', 'PREVIOUS_MODEL_FAILURE', defaultRoute);
+     }
+     /*
+@@ -4413,13 +4561,8 @@ async function takeOneWith(
+         return { ok: false, reason: 'this model already failed this packet’s synthesis; another surface takes the reissue' };
+       }
+     }
+-    if (!(await freeLaneAdmits(item))) return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
+-    let route = defaultRoute;
+-    if (!standingCheck && config.models.length >= 2 && checkingRole(item)) {
+-      const decided = await resolveCheckingRoute();
+-      if ('held' in decided) return { ok: false, reason: decided.held };
+-      route = decided.route;
+-    }
++    if (!ordinaryCheck && !(await freeLaneAdmits(item))) return refuse('not free-lane work', 'NOT_FREE_LANE_WORK', defaultRoute);
++    const route = defaultRoute;
+     if (route !== worker.model) routes.set(item.id, route);
+     else routes.delete(item.id);
+     lineage.set(item.id, { fragmentId: item.fragment_id ?? null, orchestrationId: item.orchestration_id ?? null });
+@@ -4438,6 +4581,16 @@ async function takeOneWith(
+     }
+     // Only an item that passed every filter spends a held route's re-probe slot.
+     if (admitted.ok) {
++      // The actual ordinary checker can become held while the audit awaits.
++      // Re-read its route/item cooldown and pair probe synchronously before
++      // reserving the probe; another admission may already have used it.
++      if (ordinaryCheck) {
++        const finalHold = otherHold(route);
++        if (finalHold) return refuse(finalHold, 'ROUTE_HELD_OR_COOLING', route);
++        if (pairProbe && !pairProbeDue(route, item.work_type)) {
++          return refuse('this model’s answers for this kind of work are rejected; another model takes it', 'MODEL_FITNESS', route);
++        }
++      }
+       // Refused candidates must not reserve capacity through the ranked scan.
+       // Recheck after the awaited rules and reserve before the queue CAS so
+       // concurrent claimants cannot all use the same remaining search room.
+@@ -4626,7 +4779,10 @@ async function takeOneWith(
+   const producers = producersOf.get(one.workItemId) ?? null;
+   const projectId = one.projectId;
+   const systemCommercial = projectId === SYSTEM_COMMERCIAL_PROJECT_ID;
+-  const failureModel = systemCommercial ? route : worker.model;
++  // Item cooldown, rejected-answer memory and the durable charged failure
++  // must use the same logical route that was asked and that owns route health.
++  // An ordinary independent checker can be redirected away from its slot.
++  const failureModel = route;
+   const systemGrant = systemCommercialGrants.get(one.workItemId);
+   let systemStopped = false;
+   const checkSystemGrant = async () => {
+diff --git a/server/services/sources/discover.ts b/server/services/sources/discover.ts
+index c07899b7e08d8c65000710f351ab808a9d1e3c5d..1b8ff38afe39705e767d1087daba4bc19332c59f 100644
+--- a/server/services/sources/discover.ts
++++ b/server/services/sources/discover.ts
+@@ -393,34 +393,40 @@ export async function webSearch(query: string, deps: SearchDeps = {}): Promise<s
+  * did the same twelve times on one GitHub press page. Same question, same
+  * cached search, same pages, same answer.
+  *
+- * Keyed by the question's own words, so a replacement item and a repair
+- * fragment (same question) both see it. In memory and bounded: it steers which
+- * pages are opened, and nothing is concluded from it.
++ * Keyed by the full question and the evidence scope, so a replacement item
++ * and a same-scope repair both see it. Each URL expires independently: a
++ * later empty extraction from a different page must not renew this page.
++ * In memory and bounded by scope; it steers which pages are opened, and
++ * nothing is concluded from it.
+  */
+ const READ_WITHOUT_ANSWER_TTL_MS = 6 * 60 * 60_000;
+ const READ_WITHOUT_ANSWER_MAX = 1000;
+-const readWithoutAnswer = new Map<string, { at: number; urls: Set<string> }>();
++const readWithoutAnswer = new Map<string, Map<string, number>>();
+ 
+-function questionKey(question: string): string {
+-  return question.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 600);
++function questionKey(question: string, scope: string): string {
++  const words = question.replace(/\s+/g, ' ').trim().toLowerCase();
++  return words ? JSON.stringify([words, scope]) : '';
+ }
+ 
+-/** Record pages the model read for `question` and listed no claim from. */
+-export function rememberReadWithoutAnswer(question: string, urls: readonly string[], now = Date.now()): void {
+-  const key = questionKey(question);
+-  if (!key || urls.length === 0) return;
++function freshWithoutAnswer(key: string, now: number): Map<string, number> {
+   const known = readWithoutAnswer.get(key);
+-  const fresh = known && now - known.at < READ_WITHOUT_ANSWER_TTL_MS ? known.urls : new Set<string>();
+-  for (const url of urls) fresh.add(url);
++  return new Map([...(known ?? [])].filter(([, at]) => now - at < READ_WITHOUT_ANSWER_TTL_MS));
++}
++
++/** Record pages the model read for this question and scope and listed no claim from. */
++export function rememberReadWithoutAnswer(question: string, urls: readonly string[], now = Date.now(), scope = ''): void {
++  const key = questionKey(question, scope);
++  if (!key || urls.length === 0) return;
++  const fresh = freshWithoutAnswer(key, now);
++  for (const url of urls) fresh.set(url, now);
+   readWithoutAnswer.delete(key);
+-  readWithoutAnswer.set(key, { at: now, urls: fresh });
++  readWithoutAnswer.set(key, fresh);
+   while (readWithoutAnswer.size > READ_WITHOUT_ANSWER_MAX) readWithoutAnswer.delete(readWithoutAnswer.keys().next().value!);
+ }
+ 
+-/** Pages already read for `question` that answered nothing, within the last six hours. */
+-export function readWithoutAnswerFor(question: string, now = Date.now()): ReadonlySet<string> {
+-  const known = readWithoutAnswer.get(questionKey(question));
+-  return known && now - known.at < READ_WITHOUT_ANSWER_TTL_MS ? known.urls : new Set<string>();
++/** Pages read for this question and scope that individually answered nothing within the last six hours. */
++export function readWithoutAnswerFor(question: string, now = Date.now(), scope = ''): ReadonlySet<string> {
++  return new Set(freshWithoutAnswer(questionKey(question, scope), now).keys());
+ }
+ 
+ /** Wikipedia: what Brain falls back to when web search gives nothing. Pure. */
