@@ -352,9 +352,10 @@ def _checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
 
 
 def _attach_scope_search_result(report,prepared,search_result):
-    from execution_workbench_round import _attach_result,_isolate
+    from execution_workbench_round import _attach_result,_isolate,_assert_prepared_request
     if prepared is None or not isinstance(search_result,dict):
         raise ValueError("exact pending scope search receipt required")
+    _assert_prepared_request(prepared)
     o=report["round_options"]
     # Normal round routing independently checks the exact current query
     # plan and captured receipt. No new search or authority is supplied.
@@ -366,14 +367,35 @@ def preview_scope_research_search_receipt(request,waves,task_id,criteria,mapping
     """Route an already captured search under the original exact scope.
     No transport: return the exact required fresh sources before import.
     """
-    from execution_workbench_round import _preview_prepared
     p,prepared,validated,_=_checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
                                                  expected_fingerprint,options)
+    return _scope_search_receipt_report(p,prepared,validated,search_result)
+
+
+def _scope_search_receipt_report(p,prepared,validated,search_result):
+    from execution_workbench_round import _preview_prepared
     _attach_scope_search_result(p,prepared,search_result)
     out=dict(protocol="goal5_scope_research_search_receipt_v1",preparation=p,
              search_result=prepared["search_result"],round_preview=_preview_prepared(prepared,validated),
              source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,checkpoint_fingerprint=_fingerprint(out))
+
+
+def capture_scope_research_search(request,waves,task_id,criteria,mappings,assessments,*,
+                                  expected_fingerprint,search_reader,
+                                  search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",**options):
+    """Capture only the explicitly supplied, fingerprint-checked query plan.
+    Return its original untrusted receipt and exact source worksheet even
+    when there are zero fresh URLs. No page collection or execution occurs.
+    """
+    from execution_workbench_round import _search_prepared
+    p,prepared,validated,_=_checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
+                                                 expected_fingerprint,options)
+    if (prepared is None or not prepared["query_plan"] or not prepared["query_plan"]["queries"]
+            or prepared["search_result"] is not None or search_reader is None):
+        raise ValueError("exact pending scope query and explicit reader required")
+    search_result=_search_prepared(prepared,reader=search_reader,capture_origin=search_capture_origin)
+    return _scope_search_receipt_report(p,prepared,validated,search_result)
 
 
 def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,

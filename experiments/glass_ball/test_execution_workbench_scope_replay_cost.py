@@ -320,6 +320,71 @@ class ScopeReplayCost(unittest.TestCase):
             self.assertNotEqual(second.returncode,0)
             self.assertEqual(op.read_bytes(),original)
 
+    def test_capture_only_bound_scope_retains_fresh_retained_and_empty_results(self):
+        for case in CASES:
+            for mode in ("fresh","retained","empty"):
+                with self.subTest(case=case[0],mode=mode):
+                    args,a=inputs(case,"retrieve")
+                    base=prepare_scope_research_round(*args,a,**OPTIONS);link=base["criterion_links"][0]
+                    question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                    opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,
+                              max_fresh_reads=0 if mode=="retained" else 1,anchors=[dict(
+                            task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+                            alternative_anchor=link["alternative"],intent=question)])
+                    p=prepare_scope_research_round(*args,a,**opts)
+                    hits=[] if mode=="empty" else [dict(kind="web",url=URL if mode=="fresh" else args[1][0]["collection"]["pages"][0]["url"])]
+                    snapshots={p["round_preview"]["search_phrases"][0]:hits}
+                    env=dict(**dict(zip(("request","waves","task_id","criteria","mappings"),args)),assessments=a,
+                        options=opts,expected_fingerprint=p["scope_research_fingerprint"])
+                    capture_env=dict(env,operation="capture_scope_research_search_snapshot",search_snapshots=snapshots)
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        with patch.object(round_impl,"_collect_prepared",side_effect=AssertionError("capture only: never collect")):
+                            receipt=dispatch(capture_env)
+                        self.assertEqual(receipt["preparation"],p)
+                        self.assertEqual(receipt,dispatch(dict(env,operation="preview_scope_research_search_receipt",search_result=receipt["search_result"])))
+                        self.assertEqual(receipt["round_preview"]["fresh_source_urls"],[URL] if mode=="fresh" else [])
+                        snapshots2={URL:BODY} if mode=="fresh" else {}
+                        with patch.object(round_impl,"_search_prepared",side_effect=AssertionError("captured search must not repeat")):
+                            resumed=dispatch(dict(env,operation="scope_research_round_snapshot",search_result=receipt["search_result"],source_snapshots=snapshots2))
+                        self.assertEqual(resumed["round"]["search_result"],receipt["search_result"])
+                        self.assertEqual(resumed["round"]["collection"] is None,mode=="empty")
+                        for changed in (dict(expected_fingerprint="0"*64),dict(search_snapshots={}),
+                                        dict(search_snapshots={**snapshots,"Unrequested":[]}),dict(search_snapshots={next(iter(snapshots)):None})):
+                            with self.assertRaises(ValueError):dispatch(dict(capture_env,**changed))
+                    self.assertFalse(receipt["execution_authorized"])
+
+    def test_capture_only_rejects_no_query_or_stale_scope_before_reader(self):
+        import execution_workbench_scope_adjudication as scoped
+        args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)
+        p=prepare_scope_research_round(*args,a,**opts)
+        reader=Search([dict(kind="web",url=URL)])
+        for fp in (p["scope_research_fingerprint"],"0"*64):
+            with self.assertRaises(ValueError):
+                scoped.capture_scope_research_search(*args,a,expected_fingerprint=fp,search_reader=reader,**opts)
+        self.assertEqual(reader.calls,[])
+        base=prepare_scope_research_round(*args,a,**OPTIONS);link=base["criterion_links"][0]
+        question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+        opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,anchors=[dict(
+            task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+            alternative_anchor=link["alternative"],intent=question)])
+        p=prepare_scope_research_round(*args,a,**opts)
+        with self.assertRaises(ValueError):
+            scoped.capture_scope_research_search(*args,a,expected_fingerprint="0"*64,search_reader=reader,**opts)
+        self.assertEqual(reader.calls,[])
+        class FailedSearch(Search):
+            def search(self,item):
+                self.calls.append(item)
+                raise OSError("Controlled transport failure")
+        failed=FailedSearch()
+        with patch("execution_workbench_queries.datetime",FixedCaptureTime):
+            with patch.object(round_impl,"_collect_prepared",side_effect=AssertionError("capture only")):
+                out=scoped.capture_scope_research_search(*args,a,expected_fingerprint=p["scope_research_fingerprint"],search_reader=failed,**opts)
+            self.assertEqual(out,scoped.preview_scope_research_search_receipt(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                search_result=out["search_result"],**opts))
+        self.assertEqual(len(failed.calls),1)
+        self.assertEqual(out["round_preview"]["fresh_source_urls"],[])
+        self.assertIn("Controlled transport failure",out["search_result"]["queries"][0]["error"])
+
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")
         args[1]=[];args[4]=[]

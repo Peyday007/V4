@@ -14,7 +14,7 @@ from pathlib import Path
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
 from execution_workbench_scope_adjudication import (prepare_scope_adjudication,prepare_scope_research_round,
-    preview_scope_research_search_receipt,start_scope_research_round)
+    preview_scope_research_search_receipt,capture_scope_research_search,start_scope_research_round)
 from execution_workbench_decisions import challenge, map_criterion_context, map_parent_counterevidence_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
@@ -173,11 +173,25 @@ def dispatch(envelope):
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
-    if op in ("prepare_scope_research_round","preview_scope_research_search_receipt","scope_research_round_snapshot"):
+    if op in ("prepare_scope_research_round","preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot"):
         keys=("request","waves","task_id","criteria","mappings","assessments")
         if op=="prepare_scope_research_round":
             _fields(envelope,("operation","options")+keys)
             return prepare_scope_research_round(*(envelope[k] for k in keys),**envelope["options"])
+        if op=="capture_scope_research_search_snapshot":
+            _fields(envelope,("operation","options","expected_fingerprint","search_snapshots")+keys)
+            searches=envelope["search_snapshots"]
+            if not isinstance(searches,dict) or any(not isinstance(v,list) for v in searches.values()):
+                raise ValueError("explicit exact scope search snapshots required")
+            used=set()
+            class CaptureScopeSearchSnapshots:
+                def search(self,item):
+                    used.add(item["phrase"]);return searches[item["phrase"]]
+            result=capture_scope_research_search(*(envelope[k] for k in keys),
+                expected_fingerprint=envelope["expected_fingerprint"],search_reader=CaptureScopeSearchSnapshots(),
+                search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",**envelope["options"])
+            if set(searches)!=used:raise ValueError("snapshots must match requested scope search keys")
+            return result
         imported="search_result" in envelope
         if op=="preview_scope_research_search_receipt":
             _fields(envelope,("operation","options","expected_fingerprint","search_result")+keys)
@@ -712,7 +726,7 @@ def main():
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
             "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint",
-            "preview_scope_research_search_receipt","scope_research_round_snapshot")
+            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
