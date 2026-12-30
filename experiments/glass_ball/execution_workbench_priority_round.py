@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import build, _fields
-from execution_workbench_decisions import criterion_task, _challenge, _attached_pending_recovery
+from execution_workbench_decisions import criterion_task, _challenge, _attached_pending_recovery, _restore_criterion_request
 from execution_workbench_priority_value import _prioritize, _policy_constraints
 from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions, _source_bodies
 from execution_workbench_retention import _validate_history, _project_history
@@ -22,6 +22,7 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
 
 def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
     if type(include_bound_priority) is not bool:raise ValueError("explicit boolean bound priority option required")
+    request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     bodies=_source_bodies(validated)
@@ -95,6 +96,7 @@ def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,po
 
 def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,*,_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
     if type(include_bound_priority) is not bool:raise ValueError("explicit boolean bound priority option required")
+    request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     bodies=_source_bodies(validated)
@@ -200,3 +202,108 @@ def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,option
             defer_associations=deferrals)
     r=_start(*args,**dispatch_options) if retained is None else _start_with_projection(retained,*args,**dispatch_options)
     return {"round":r,"execution_authorized":False,**({"focused_dispatch":focus} if focus else {})}
+
+
+def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                                         prior_rounds,continuation_options,parent_candidate_reviews=None):
+    """Compose current exact priority with original lead continuation, no readers.
+
+    The derived hold is an invocation-local scheduling origin, not a historical
+    approval or a new source. Recompute it on every invocation; callers retain
+    the actual original lead receipts, not this temporary origin as a new hold.
+    """
+    from execution_workbench_continuation import _continuation_inputs,_prepare_continuation_checked
+    if not isinstance(continuation_options,dict):raise ValueError("explicit continuation options required")
+    validated,origins,_=_continuation_inputs(waves,prior_rounds,multi=True)
+    if not isinstance(origins,list) or not 1<=len(origins)<=15:
+        raise ValueError("one to fifteen explicit original rounds required; current priority uses one additional origin")
+    if any(isinstance(r,dict) and any(k in r for k in (
+        "priority_continuation_ephemeral_hold","priority_continuation_derived_round")) for r in origins):
+        raise ValueError("retain original lead origins and closed source waves; derived priority continuation rounds are not new lead origins")
+    handoff=[]
+    priority=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,
+        _handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=True)
+    hold=_dispatch_prepared_priority(priority,validated,handoff,directives=[],
+        options=dict(dispatch_scope="EXACT_PRIORITY_CRITERIA",max_queries=0,max_fresh_reads=0,
+            max_urls_per_association=1,max_unique_urls=1,anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE"),
+        search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+        source_capture_origin="CALLER_SUPPLIED_READER")["round"]
+    if hold["collection"] is not None or hold["directives"] or hold["search_result"] is not None:
+        raise ValueError("current priority hold must have no transport")
+    # Tag the ordinary round before re-fingerprinting: even an older
+    # generated hold must not become a persistent explicit origin after
+    # changed evidence. Ordinary caller-created holds are still supported.
+    hold={k:v for k,v in hold.items() if k!="round_fingerprint"}
+    hold["priority_continuation_ephemeral_hold"]=True
+    hold["round_fingerprint"]=_fingerprint(hold)
+    hold_id=hold["round_fingerprint"]
+    resumes=continuation_options.get("resume_origins")
+    if resumes is not None and isinstance(resumes,list) and any(
+        isinstance(r,dict) and r.get("origin_round_fingerprint")==hold_id for r in resumes):
+        raise ValueError("current checked priority hold cannot be explicitly resumed; recompute with changed evidence")
+    inner,p,validated,cache,_=_prepare_continuation_checked(priority["request"],validated,[*origins,hold],
+        continuation_options,multi=True)
+    next_action=inner["next_action"]
+    if (next_action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and priority.get("pending_recovery") and
+            any(row["route"]=="RECOVER_PENDING_SOURCE_CONTEXT" for row in priority["priority"]["queue"])):
+        # Recovery cells have their own exact source-bound worksheet (and
+        # explicit fresh rechecks). Do not reopen generic leads for them.
+        next_action="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
+    manifest=dict(protocol="goal5_bound_priority_prior_lead_continuation_v1",
+        decision_inputs_fingerprint=_fingerprint([request,task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews]),
+        priority_preparation=priority,priority_hold_round=hold,continuation_manifest=inner,
+        next_action=next_action,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Current checked priority holds are recomputed, not persisted as original lead origins. "
+                   "Continuation collections yield no new leads: close into exact waves and reuse original lead origins. "
+                   "Original explicit deferrals still require exact origin resumption. No new search, source admission or authority.")
+    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),p,validated,cache
+
+
+def prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                                         prior_rounds,continuation_options,parent_candidate_reviews=None):
+    """Prepare focused current bound-aware continuation of exact prior leads."""
+    return _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+        prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)[0]
+
+
+def start_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                                      prior_rounds,continuation_options,expected_fingerprint,source_reader=None,
+                                      source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None):
+    """Collect only the exact current checked manifest's retained-lead selection."""
+    from execution_workbench_continuation import _dispatch_bound_direct
+    manifest,p,validated,cache=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+        prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)
+    if expected_fingerprint!=manifest["manifest_fingerprint"]:
+        raise ValueError("exact current bound priority continuation manifest required before reads")
+    inner=manifest["continuation_manifest"]
+    round_=_dispatch_bound_direct(inner,p,validated,cache,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
+        source_reader=source_reader,source_capture_origin=source_capture_origin)
+    return _bind_priority_continuation_result(round_,manifest)
+
+
+def start_bound_priority_continuation_retained_review(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                                      prior_rounds,continuation_options,expected_fingerprint,batch_fingerprint,
+                                      parent_candidate_reviews=None):
+    """Review one explicit current retained batch without initiating any source read."""
+    from execution_workbench_continuation import _dispatch_bound_retained
+    manifest,p,validated,_=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+        prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)
+    if expected_fingerprint!=manifest["manifest_fingerprint"]:
+        raise ValueError("exact current bound priority continuation manifest required before retained review")
+    inner=manifest["continuation_manifest"]
+    round_=_dispatch_bound_retained(inner,p,validated,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
+        batch_fingerprint=batch_fingerprint)
+    return _bind_priority_continuation_result(round_,manifest)
+
+
+
+def _bind_priority_continuation_result(round_,manifest):
+    # The closed collection remains valid evidence history. Its carried
+    # deferrals, however, derive from the invocation-local hold and must
+    # never become permanent new original-lead requirements on a later run.
+    body={k:v for k,v in round_.items() if k!="round_fingerprint"}
+    body["priority_continuation_derived_round"]=manifest["manifest_fingerprint"]
+    round_=dict(body,round_fingerprint=_fingerprint(body))
+    return dict(priority_continuation_manifest_fingerprint=manifest["manifest_fingerprint"],round=round_,
+                original_lead_round_fingerprints=manifest["continuation_manifest"]["continuation"]["prior_round_fingerprints"][:-1],
+                execution_authorized=False,authority=NOT_AUTHORIZED)

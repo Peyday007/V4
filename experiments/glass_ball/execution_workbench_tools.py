@@ -8,7 +8,7 @@ import json
 import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids,_text
 from execution_workbench import _fields,build
-from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments, _merge_parent_assessments, _attached_pending_recovery
+from execution_workbench_decisions import criterion_task,_challenge,_merge_child_assessments, _merge_parent_assessments, _attached_pending_recovery, _restore_criterion_request
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_automation import MANDATORY
 
@@ -113,7 +113,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings,*,_p
             spec=criterion_task(parent,c,route)
             if _add(spec,specs,known):links[name]=spec["key"]
             else:capacity.add(name)
-    expanded={**request,"supplemental":specs}
+    expanded=_restore_criterion_request({**request,"supplemental":specs},validated,parent["task_id"],criteria)
     initial_projection=project(expanded) if validated[0] else None
     current=initial_projection["next_request"] if initial_projection is not None else expanded
     work=initial_projection["workbench"] if initial_projection is not None else build(current)

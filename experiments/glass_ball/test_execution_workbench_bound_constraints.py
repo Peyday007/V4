@@ -14,8 +14,13 @@ def terms(basis):
     return " ".join((basis["currency"] if basis["unit"]=="currency" else basis["unit"],basis["denominator"],basis["period"]))
 
 
-def case(a,b,basis=BASIS,operator="AT_MOST",threshold="10",*,raw_bodies=None,classification="SUPPORTS_CONTEXT"):
+def case(a,b,basis=BASIS,operator="AT_MOST",threshold="10",*,raw_bodies=None,classification="SUPPORTS_CONTEXT",fixture_scope=None):
     req,ds=inputs();ds=ds[:2]
+    if fixture_scope is not None:
+        from execution_workbench import build
+        req["scope"]=fixture_scope
+        tid=next(t["task_id"] for t in build(req)["next_tasks"] if t["lever"]=="permissions")
+        ds=[dict(d,task_id=tid) for d in ds]
     body=raw_bodies or {A:a,B:b}
     col=collect(req,ds,reader=Reader(body))
     notes=[dict(review_id=x["review_id"],quote=a if x["url"]==A else b,
@@ -126,10 +131,10 @@ class BoundConstraintTests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 
-def priority_fixture(basis=BASIS,*,left=None,right=None,raw_bodies=None,classification="SUPPORTS_CONTEXT"):
+def priority_fixture(basis=BASIS,*,left=None,right=None,raw_bodies=None,classification="SUPPORTS_CONTEXT",fixture_scope=None):
     left=left or "at least 11 "+terms(basis)
     right=right or "at most 10 "+terms(basis)
-    args=case(left,right,basis,raw_bodies=raw_bodies,classification=classification)
+    args=case(left,right,basis,raw_bodies=raw_bodies,classification=classification,fixture_scope=fixture_scope)
     args[3].append(dict(key="second",question="Check second necessary scope",matched_basis="Exact additional time basis",
                         decision_consequence="Check declared necessary time"))
     second_basis=BASIS_DAYS if basis==BASIS_TIME else BASIS_TIME
@@ -270,3 +275,289 @@ class BoundNativePriorityTests(unittest.TestCase):
             native_source_associations=18,integrated_source_associations=15,retained_priority_cells=36))
         self.assertEqual(r["comparison_calls"],dict(native=9,manual=18,integrated=9))
         self.assertEqual(r["actual_provider_calls"],0)
+
+
+def continuation_fixture(basis=BASIS):
+    """Two distinct retained leads; both produced before exact bound opt-in."""
+    from execution_workbench_priority_round import start_priority
+    from test_execution_workbench import scope
+    synthetic_scope=(scope("Fixture recurring license","Fixture license buyers","Recurring usage right") if basis==BASIS else
+        scope("Fixture staffed support","Fixture support buyers","Reserved staff time") if basis==BASIS_TIME else
+        scope("Fixture matched delivery","Fixture shipment buyers","Scheduled delivery commitment"))
+    args=priority_fixture(basis,fixture_scope=synthetic_scope)
+    urls={"Owned":"https://fixture.example/owned","Authorized brokerage":"https://fixture.example/other"}
+    class DistinctSearch:
+        def __init__(self):self.calls=[]
+        def search(self,item):
+            self.calls.append(item)
+            alt="Owned" if " Owned " in item["phrase"] else "Authorized brokerage"
+            return [dict(kind="web",url=urls[alt])]
+    search=DistinctSearch()
+    options=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=2,anchors=[],
+                 dispatch_scope="EXACT_PRIORITY_CRITERIA",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=0)
+    first=start_priority(*args,directives=[],options=options,search_reader=search)
+    return args,first,urls,len(search.calls)
+
+
+class BoundPriorityContinuationTests(unittest.TestCase):
+    opts=dict(max_urls_per_association=1,max_unique_urls=2,max_fresh_reads=2)
+    zero=dict(max_queries=0,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+              dispatch_scope="EXACT_PRIORITY_CRITERIA",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=0)
+
+    def test_offline_native_matches_competent_manual_retains_both_leads(self):
+        from execution_workbench_priority_round import start_priority,prepare_bound_priority_continuation,start_bound_priority_continuation
+        from execution_workbench_continuation import prepare_multi_continuation_round,start_multi_continuation_round
+        from execution_workbench_cli import dispatch
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            args,first,urls,searches=continuation_fixture(basis);origins=[first["round"]]
+            self.assertEqual(searches,2)
+            old=prepare_multi_continuation_round(first["request"],args[1],origins,**self.opts)
+            self.assertEqual(set(old["round_preview"]["fresh_source_urls"]),set(urls.values()))
+            hold=start_priority(*args,include_bound_priority=True,directives=[],options=self.zero)
+            expected=prepare_multi_continuation_round(hold["request"],args[1],[*origins,hold["round"]],**self.opts)
+            p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+            # Ephemeral origin is deliberately tagged/re-fingerprinted;
+            # every semantic manual selection and original trace is the same.
+            for k in ("directives","leads","active_request","next_round_options","allocation_metrics"):
+                self.assertEqual(p["continuation_manifest"]["continuation"][k],expected["continuation"][k])
+            self.assertEqual(p["continuation_manifest"]["round_preview"],expected["round_preview"])
+            self.assertEqual({k:v for k,v in p["priority_hold_round"].items() if k not in ("round_fingerprint","priority_continuation_ephemeral_hold")},
+                             {k:v for k,v in hold["round"].items() if k!="round_fingerprint"})
+            self.assertTrue(p["priority_hold_round"]["priority_continuation_ephemeral_hold"])
+            self.assertEqual(p["continuation_manifest"]["round_preview"]["fresh_source_urls"],[urls["Authorized brokerage"]])
+            self.assertEqual(len(p["continuation_manifest"]["continuation"]["leads"]),2)
+            self.assertEqual({r["alternative"]:r["status"] for r in expected["continuation"]["leads"]},
+                             {"Owned":"EXPLICIT_DEFERRAL_RETAINED","Authorized brokerage":"SELECTED_FOR_NEXT_REVIEW_WAVE"})
+            pages={u:"Synthetic term from preexisting exact lead" for u in urls.values()}
+            oldreader=Reader(pages)
+            start_multi_continuation_round(first["request"],args[1],origins,**self.opts,
+                                           expected_fingerprint=old["manifest_fingerprint"],source_reader=oldreader)
+            reader=Reader(pages)
+            outcome=start_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts,
+                expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+            self.assertCountEqual(oldreader.reads,list(urls.values()))
+            self.assertEqual(reader.reads,[urls["Authorized brokerage"]])
+            self.assertEqual(outcome["round"]["continuation_manifest_fingerprint"],p["continuation_manifest"]["manifest_fingerprint"])
+            self.assertEqual(outcome["round"]["prior_waves"],args[1])
+            self.assertIsNone(outcome["round"]["search_result"])
+            self.assertFalse(outcome["execution_authorized"])
+            env=dict(zip(("request","waves","task_id","criteria","mappings","measures","observations","policy"),args))
+            env.update(operation="prepare_bound_priority_continuation",prior_rounds=origins,continuation_options=self.opts)
+            self.assertEqual(dispatch(env),p)
+            env.update(operation="bound_priority_continuation_snapshot",expected_fingerprint=p["manifest_fingerprint"],
+                       source_snapshots={urls["Authorized brokerage"]:pages[urls["Authorized brokerage"]]})
+            self.assertEqual(dispatch(env)["round"]["directives"],outcome["round"]["directives"])
+
+    def test_new_current_evidence_reopens_without_stale_hold_and_binds_receipt(self):
+        from execution_workbench_priority_round import prepare_bound_priority_continuation,start_bound_priority_continuation
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        changes=[]
+        equal=deepcopy(args);equal[7]["constraints"][0]["threshold"]="11";changes.append(equal)
+        protected=deepcopy(args);protected[7]["nondeferrable_criteria"]=["second"];changes.append(protected)
+        stale=deepcopy(args);stale[0]=dict(stale[0],as_of="2027-02-01T00:00:00Z");changes.append(stale)
+        mismatch=deepcopy(args);mismatch[4][0]["scope_match"]="MISMATCH";changes.append(mismatch)
+        for updated in changes:
+            new=prepare_bound_priority_continuation(*updated,prior_rounds=origins,continuation_options=self.opts)
+            self.assertNotEqual(p["manifest_fingerprint"],new["manifest_fingerprint"])
+            self.assertEqual(set(new["continuation_manifest"]["round_preview"]["fresh_source_urls"]),set(urls.values()))
+            reader=Reader({})
+            with self.assertRaises(ValueError):start_bound_priority_continuation(*updated,prior_rounds=origins,
+                continuation_options=self.opts,expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+            self.assertEqual(reader.reads,[])
+
+    def test_hold_cannot_be_bypassed_and_original_explicit_origin_stays_held(self):
+        from execution_workbench_priority_round import prepare_bound_priority_continuation
+        from execution_workbench_round import start
+        from execution_workbench_archive import pack
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        hold=p["priority_hold_round"]
+        blocked=next(x for x in p["continuation_manifest"]["continuation"]["leads"] if x["alternative"]=="Owned")
+        assoc={k:blocked[k] for k in ("task_id","alternative")}
+        resume=dict(assoc,origin_round_fingerprint=hold["round_fingerprint"])
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*args,prior_rounds=origins,
+            continuation_options=dict(self.opts,resume_origins=[resume]))
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*args,prior_rounds=[*origins,hold],
+            continuation_options=self.opts)
+        other=next(x for x in p["continuation_manifest"]["continuation"]["leads"] if x["alternative"]!="Owned")
+        other_assoc={k:other[k] for k in ("task_id","alternative")}
+        original_hold=start(first["request"],args[1],[dict(other_assoc,urls=[other["url"]])],
+            **{k:v for k,v in self.zero.items() if k!="dispatch_scope"},defer_associations=[other_assoc])
+        held=prepare_bound_priority_continuation(*args,prior_rounds=[*origins,original_hold],continuation_options=self.opts)
+        self.assertFalse(held["continuation_manifest"]["round_preview"]["fresh_source_urls"])
+        resumed=prepare_bound_priority_continuation(*args,prior_rounds=[*origins,original_hold],continuation_options=dict(
+            self.opts,resume_origins=[dict(other_assoc,origin_round_fingerprint=original_hold["round_fingerprint"])]))
+        self.assertEqual(resumed["continuation_manifest"]["round_preview"]["fresh_source_urls"],[other["url"]])
+        expired=list(args);expired[0]=dict(args[0],as_of="2027-02-01T00:00:00Z")
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*expired,prior_rounds=[*origins,hold],
+            continuation_options=self.opts)
+        trapped=pack(args[1],rounds=[*origins,hold]);archived_expired=list(expired);archived_expired[1]=trapped
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*archived_expired,
+            prior_rounds=dict(archive_fingerprint=trapped["archive_fingerprint"],round_fingerprints=trapped["round_order"]),
+            continuation_options=self.opts)
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*args,prior_rounds=origins*16,
+            continuation_options=self.opts)
+        archive=pack(args[1],rounds=origins)
+        archived=list(args);archived[1]=archive
+        selector=dict(archive_fingerprint=archive["archive_fingerprint"],round_fingerprints=[origins[0]["round_fingerprint"]])
+        native=prepare_bound_priority_continuation(*archived,prior_rounds=selector,continuation_options=self.opts)
+        self.assertEqual(native,p)
+
+    def test_committed_unreviewed_body_routes_existing_exact_pending_recovery(self):
+        from execution_workbench_priority_round import prepare_bound_priority_continuation,start_bound_priority_continuation
+        from execution_workbench_round import complete,start_retained_review_round
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        rr=start_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts,
+            expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({urls["Authorized brokerage"]:"Unreviewed fixture body"}))["round"]
+        done=complete(rr,[],recheck_by="2027-01-01T00:00:00Z")
+        current=[done["next_request"],done["waves"],*args[2:]]
+        later=prepare_bound_priority_continuation(*current,prior_rounds=origins,continuation_options=self.opts)
+        self.assertEqual(later["next_action"],"REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT")
+        self.assertEqual(later["continuation_manifest"]["round_preview"]["fresh_source_urls"],[])
+        receipt=later["priority_preparation"]["pending_recovery"]["receipt"]
+        worksheet=receipt["worksheet"]
+        self.assertEqual(len(worksheet["batches"]),1)
+        b=worksheet["batches"][0]
+        local=start_retained_review_round(current[0],current[1],worksheet,b["batch_fingerprint"])
+        self.assertEqual(local["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(local["directives"][0]["urls"],[urls["Authorized brokerage"]])
+        self.assertFalse(local["execution_authorized"])
+        # A completed continuation has no new discovered leads. Inherited
+        # temporary deferrals may otherwise survive expiry via the descendant.
+        expired=[dict(current[0],as_of="2027-02-01T00:00:00Z"),*current[1:]]
+        reopened=prepare_bound_priority_continuation(*expired,prior_rounds=origins,continuation_options=self.opts)
+        self.assertIn(urls["Owned"],reopened["continuation_manifest"]["round_preview"]["fresh_source_urls"])
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(*expired,prior_rounds=[*origins,rr],
+            continuation_options=self.opts)
+        from execution_workbench_archive import pack
+        arch=pack(current[1],rounds=[*origins,rr])
+        with self.assertRaises(ValueError):prepare_bound_priority_continuation(expired[0],arch,*expired[2:],prior_rounds=dict(
+            archive_fingerprint=arch["archive_fingerprint"],round_fingerprints=arch["round_order"]),continuation_options=self.opts)
+
+    def test_appended_counterevidence_preserved_and_not_reopened_as_generic_lead(self):
+        from execution_workbench_priority_round import prepare_bound_priority_continuation
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        req,waves,tid=args[:3]
+        url="https://fixture.example/contrary"
+        quote="at most 9 "+terms(BASIS)
+        ds=[dict(task_id=tid,alternative="Owned",urls=[url])]
+        col=collect(req,ds,reader=Reader({url:quote}))
+        rid=col["review_items"][0]["review_id"]
+        waves.append(dict(request=req,directives=ds,collection=col,
+            notes=[dict(review_id=rid,quote=quote,classification="CONTRADICTS",
+                claim="Fixture counterevidence",decision_effect="Review before another lead")],
+            expected_fingerprint=col["collection_fingerprint"],recheck_by="2027-01-01T00:00:00Z"))
+        p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        row=next(r for r in p["priority_preparation"]["priority"]["queue"] if r["criterion"]["key"]=="second" and r["alternative"]=="Owned")
+        self.assertFalse(row["conditionally_nondecisive"])
+        self.assertEqual(row["route"],"MAP_RETAINED_PARENT_COUNTEREVIDENCE")
+        self.assertEqual(p["continuation_manifest"]["round_preview"]["fresh_source_urls"],[urls["Authorized brokerage"]])
+        self.assertEqual(len(p["continuation_manifest"]["continuation"]["leads"]),2)
+
+    def test_reproducible_continuation_baseline_callbacks(self):
+        from execution_workbench_bound_constraint_benchmark import run_priority_continuation
+        r=run_priority_continuation(repeats=1)
+        self.assertEqual(r["exact_manual_selection_matches"],9)
+        self.assertEqual(r["totals"],dict(retained_leads=18,original_search_callbacks=18,
+            continuation_search_callbacks=0,native_source_callbacks=18,manual_source_callbacks=15,integrated_source_callbacks=15))
+        self.assertEqual(r["top_level_history_validations"],dict(native=18,manual=36,integrated=18))
+        self.assertEqual(r["actual_provider_calls"],0)
+
+    def test_parent_only_request_restores_exact_child_and_uses_pending_recovery(self):
+        from execution_workbench_priority_round import prepare_bound_priority_continuation,start_bound_priority_continuation
+        from execution_workbench_round import complete,start_retained_review_round
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        p=prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        rr=start_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts,
+            expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({urls["Authorized brokerage"]:"Unreviewed fixture body"}))["round"]
+        done=complete(rr,[],recheck_by="2027-01-01T00:00:00Z")
+        current=[args[0],done["waves"],*args[2:]]
+        later=prepare_bound_priority_continuation(*current,prior_rounds=origins,continuation_options=self.opts)
+        self.assertEqual(later["next_action"],"REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT")
+        self.assertFalse(later["continuation_manifest"]["round_preview"]["fresh_source_urls"])
+        worksheet=later["priority_preparation"]["pending_recovery"]["receipt"]["worksheet"]
+        b=worksheet["batches"][0]
+        restored=worksheet["active_request"]
+        self.assertTrue(restored["supplemental"]);self.assertNotIn("supplemental",args[0])
+        result=start_retained_review_round(restored,current[1],worksheet,b["batch_fingerprint"])
+        self.assertEqual(result["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(result["directives"][0]["urls"],[urls["Authorized brokerage"]])
+
+
+class RetainedCriterionRestorationTests(unittest.TestCase):
+    def child(self,args,classification,cutoff="2027-01-01T00:00:00Z"):
+        from execution_workbench import build
+        from execution_workbench_decisions import criterion_task
+        req,waves,tid,criteria=args[:4]
+        spec=criterion_task(next(t for t in build(req)["tasks"] if t["task_id"]==tid),criteria[0])
+        expanded={**req,"supplemental":[spec]}
+        child=next(t["task_id"] for t in build(expanded)["tasks"] if t.get("key")==spec["key"])
+        url="https://fixture.example/retained-child"
+        quote="at most 9 "+terms(args[5][0]["basis"])
+        ds=[dict(task_id=child,alternative="Owned",urls=[url])]
+        col=collect(expanded,ds,reader=Reader({url:None if classification=="MISSING" else quote}))
+        notes=[] if classification in ("MISSING","UNREVIEWED") else [dict(review_id=col["review_items"][0]["review_id"],
+            quote=quote,classification=classification,claim="Synthetic exact child context",decision_effect="Review exact criterion")]
+        waves.append(dict(request=expanded,directives=ds,collection=col,notes=notes,
+            expected_fingerprint=col["collection_fingerprint"],recheck_by=cutoff))
+        return expanded,child
+
+    def test_six_retained_states_no_silent_omission(self):
+        from execution_workbench_priority_round import prepare_priority,start_priority
+        from test_execution_workbench_queries import Search
+        for classification in ("MISSING","UNREVIEWED","UNKNOWN","SUPPORTS_CONTEXT","OUT_OF_SCOPE","CONTRADICTS"):
+            a=priority_fixture();expanded,child=self.child(a,classification)
+            explicit=[expanded,*a[1:]]
+            for flag in (False,True):
+                original=prioritize(*a,include_bound_priority=flag)
+                self.assertEqual(original,prioritize(*explicit,include_bound_priority=flag))
+                row=next(r for r in original["queue"] if r["criterion"]["key"]=="term" and r["alternative"]=="Owned")
+                self.assertEqual(row["route"],"RECOVER_PENDING_SOURCE_CONTEXT" if classification in ("MISSING","UNREVIEWED") else "MAP_RETAINED_CRITERION_CONTEXT")
+                other=next(r for r in original["queue"] if r["criterion"]["key"]=="second" and r["alternative"]=="Owned")
+                self.assertFalse(other["conditionally_nondecisive"])
+            prepared=prepare_priority(*a,include_bound_priority=True)
+            self.assertEqual(prepared,prepare_priority(*explicit,include_bound_priority=True))
+            self.assertIn(child,{r["task_id"] for r in prepared["workbench"]["tasks"]})
+            self.assertNotIn("supplemental",a[0])
+            search=Search([dict(kind="web",url="https://fixture.example/second")])
+            result=start_priority(*a,include_bound_priority=True,directives=[],options=dict(max_queries=2,max_urls_per_association=1,
+                max_unique_urls=1,anchors=[],dispatch_scope="EXACT_PRIORITY_CRITERIA"),search_reader=search,
+                source_reader=Reader({"https://fixture.example/second":"Fixture terms"}))
+            self.assertEqual(len(search.calls),2)
+            self.assertFalse(result["execution_authorized"])
+
+    def test_expired_child_not_automatically_restored_and_changed_explicit_rejected(self):
+        a=priority_fixture();expanded,child=self.child(a,"CONTRADICTS",cutoff="2026-12-26T00:00:00Z")
+        a[0]=dict(a[0],as_of="2026-12-27T00:00:00Z")
+        out=prioritize(*a,include_bound_priority=True)
+        self.assertNotIn(child,{t["task_id"] for t in out["all_execution_tasks"]})
+        self.assertEqual(next(r for r in out["queue"] if r["criterion"]["key"]=="second" and r["alternative"]=="Owned")["route"],"DEFER_PENDING_BLOCKER_REVIEW")
+        bad=deepcopy(expanded);bad["supplemental"][0]["question"]="Changed declared criterion"
+        with self.assertRaises(ValueError):prioritize(bad,*a[1:],include_bound_priority=True)
+
+    def test_tool_choice_observed_nonpublic_child_recovery_preserves_actual_gate(self):
+        from test_execution_workbench_tools import inputs as tool_inputs
+        from execution_workbench_tools import prepare_tool_choice
+        from execution_workbench_decisions import criterion_task
+        from execution_workbench import build
+        req,profile,impls=tool_inputs()
+        pre=prepare_tool_choice(req,[],profile,impls,[])
+        parent=next(t for t in pre["workbench"]["tasks"] if t["task_id"]==pre["parent_task_id"])
+        criterion=next(c for c in pre["criteria"] if c["key"]=="actual_permission")
+        spec=criterion_task(parent,criterion)
+        expanded={**pre["request"],"supplemental":[*pre["request"]["supplemental"],spec]}
+        tid=next(t["task_id"] for t in build(expanded)["tasks"] if t.get("key")==spec["key"])
+        url="https://fixture.example/retained-permission"
+        ds=[dict(task_id=tid,alternative="Provider X",urls=[url])]
+        col=collect(expanded,ds,reader=Reader({url:"Unreviewed synthetic permission context"}))
+        waves=[dict(request=expanded,directives=ds,collection=col,notes=[],
+            expected_fingerprint=col["collection_fingerprint"],recheck_by="2027-01-01T00:00:00Z")]
+        result=prepare_tool_choice(req,waves,profile,impls,[])
+        explicit=prepare_tool_choice(expanded,waves,profile,impls,[])
+        self.assertEqual(result["request"],explicit["request"])
+        self.assertEqual(result["pending_recovery"],explicit["pending_recovery"])
+        self.assertEqual(len(result["pending_recovery"]["receipt"]["worksheet"]["batches"]),1)
+        self.assertNotIn("actual_permission",{x["criterion"] for x in result["public_associations"]})
+        self.assertFalse(result["execution_authorized"])

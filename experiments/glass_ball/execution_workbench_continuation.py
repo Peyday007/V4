@@ -512,6 +512,11 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
 def _prepare_continuation(request,waves,prior_round,options,*,multi=False,keep_archive=False):
     """One invocation-local history validation for planning and preview/collection."""
     validated,prior_round,bound_archive=_continuation_inputs(waves,prior_round,multi=multi,keep_archive=keep_archive)
+    return _prepare_continuation_checked(request,validated,prior_round,options,multi=multi,bound_archive=bound_archive)
+
+
+def _prepare_continuation_checked(request,validated,prior_round,options,*,multi,bound_archive=None):
+    """Invocation-local checked history, never a caller-provided trust token."""
     plan=(_plan_multi_continuation if multi else _plan_continuation)(request,validated,prior_round,**options)
     prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
     cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None

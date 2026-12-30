@@ -242,8 +242,9 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
     # public invocation. Reuse only exact internal projections, never an
     # external validation token or a projection for a changed request.
     from execution_workbench import build
-    from execution_workbench_decisions import _pending_recovery_from_challenge
+    from execution_workbench_decisions import _pending_recovery_from_challenge,_restore_criterion_request
     from execution_workbench_round import _prepare,_preview_prepared,_cache_plan
+    request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
     worksheet=_prepare_scope_adjudication(request,validated,task_id,criteria,mappings,assessments,retained=merged,
                                parent_candidate_reviews=parent_candidate_reviews,numeric_measures=numeric_measures)

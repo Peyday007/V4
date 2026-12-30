@@ -4,7 +4,7 @@ A matched-basis declaration and criterion mapping are caller assertions;
 independent semantic review is still required. No authority receipt, ranking,
 winner, market claim, plan selection or live action is produced.
 """
-from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text, _time
 from execution_workbench import _fields, build
 from execution_workbench_retention import _validate_history, _project_history, _exact_scope_disputes, _scope_proposition_key
 
@@ -56,11 +56,71 @@ def criterion_task(parent, criterion, priority="BLOCKING"):
             "decision":criterion["decision_consequence"],"evidence_needed":criterion["matched_basis"]}
 
 
+def _restore_criterion_request(request,validated,task_id,criteria,*,work=None):
+    """Restore only an exact observed active child of an explicitly supplied criterion.
+
+    A parent-only request must not erase current historical child evidence.
+    Original receipts are already validated. Match the same origin/scope,
+    canonical criterion identity and a real observed child association; never
+    invent a child, import a foreign or expired definition or change urgency
+    of an existing supplied child.
+    """
+    if not validated[0] or not isinstance(criteria,list) or not 1<=len(criteria)<=32:
+        return request
+    specs=list(request.get("supplemental",[]));supplied={s["key"] for s in specs}
+    # Cheap exit for ordinary parent-only histories or already supplied specs.
+    if not any(any(s["key"].startswith("g5criterion_") and s["key"] not in supplied
+                   for s in w["request"].get("supplemental",[])) for w in validated[0]):
+        return request
+    work=work if work is not None else build(request)
+    parent=next((t for t in work["tasks"] if t["task_id"]==task_id),None)
+    if parent is None:return request
+    wanted={}
+    for c in criteria:
+        _fields(c,("key","question","matched_basis","decision_consequence"))
+        canonical={k:_text(v) for k,v in c.items()}
+        spec=criterion_task(parent,canonical)
+        if spec["key"] not in supplied:wanted[spec["key"]]=spec
+    if not wanted:return request
+    now=_time(request["as_of"]);restored={}
+    strip=lambda s:{k:v for k,v in s.items() if k!="priority"}
+    for w,_,_,cutoff,at,captured in validated[1]:
+        prior=w["request"]
+        if (prior["origin"]!=request["origin"] or w["collection"]["scope_fingerprint"]!=work["scope_fingerprint"]
+                or at>now or cutoff<=now or (request["origin"]!="FIXTURE" and captured>now)):
+            continue
+        matched=[s for s in prior.get("supplemental",[]) if s["key"] in wanted and s["key"] not in restored
+                 and strip(s)==strip(wanted[s["key"]])]
+        if not matched:continue
+        observed={x["task_id"] for x in w["collection"]["work_items"]}
+        historical={t.get("key"):t for t in build(prior)["tasks"] if t.get("key")}
+        for spec in matched:
+            if historical[spec["key"]]["task_id"] in observed:
+                restored[spec["key"]]=spec
+    if not restored:return request
+    if len(specs)+len(restored)>32:
+        raise ValueError("active exact criterion definitions exceed supplemental capacity; preserve and restore: "+", ".join(restored))
+    # Existing exact parent-derived key pins dependency IDs, but verify the
+    # resulting current child ID actually matches the observed historical ID.
+    expanded={**request,"supplemental":[*specs,*restored.values()]}
+    updated={t.get("key"):t for t in build(expanded)["tasks"] if t.get("key")}
+    for key in restored:
+        target=updated[key]["task_id"]
+        if not any(w["request"]["origin"]==request["origin"] and w["collection"]["scope_fingerprint"]==work["scope_fingerprint"]
+            and at<=now<cutoff and (request["origin"]=="FIXTURE" or captured<=now)
+            and any(x["task_id"]==target for x in w["collection"]["work_items"])
+            for w,_,_,cutoff,at,captured in validated[1]):
+            raise ValueError("active exact criterion identity changed")
+    return expanded
+
+
 def challenge(request, waves, task_id, criteria, mappings):
     return _challenge(request,_validate_history(waves),task_id,criteria,mappings)
 
 
 def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
+    restored=_restore_criterion_request(request,validated,task_id,criteria,work=retained["workbench"] if retained else None)
+    if restored is not request:request,retained=restored,None
     if retained is None:
         retained = ({"workbench": build(request), "history": []} if not validated[0]
                     else _project_history(request,validated))
@@ -360,6 +420,7 @@ def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,
     adapter never reads, reviews, admits evidence or dispatches work.
     """
     validated=_validate_history(waves)
+    request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
     return _prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,
                                               cell_ids=cell_ids,max_batches=max_batches)
@@ -452,6 +513,7 @@ def start_pending_decision_fresh_round(request,waves,task_id,criteria,mappings,*
     if type(per) is not int or not 1<=per<=4 or type(total) is not int or not 1<=total<=36:
         raise ValueError("bounded fresh recovery read budgets required")
     validated=_validate_history(waves)
+    request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
     recovery=_prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,
                                                  cell_ids=cell_ids,max_batches=max_batches)

@@ -155,10 +155,83 @@ def run_native_priority(repeats=5):
                    "dispatch preserves all four decision cells and exact numerical hold scope.")
 
 
+def run_priority_continuation(repeats=5):
+    """Three distinct synthetic scopes, current exact lead continuation only."""
+    from unittest.mock import patch
+    import execution_workbench_priority_round as pr
+    import execution_workbench_continuation as co
+    from test_execution_workbench_bound_constraints import continuation_fixture,BoundPriorityContinuationTests
+    from test_execution_workbench_sources import Reader
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeats")
+    rows=[];opts=BoundPriorityContinuationTests.opts;zero=BoundPriorityContinuationTests.zero
+    for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+        for mode in ("decisive","equality_control","protected_control"):
+            a,first,urls,original_searches=continuation_fixture(basis)
+            origins=[first["round"]];pages={u:"Exact previously retained fixture lead" for u in urls.values()}
+            if mode=="equality_control":a[7]["constraints"][0]["threshold"]="11"
+            elif mode=="protected_control":a[7]["nondeferrable_criteria"]=["second"]
+            def invoke(method):
+                reader=Reader(pages)
+                if method=="native":
+                    p=co.prepare_multi_continuation_round(first["request"],a[1],origins,**opts)
+                    r=co.start_multi_continuation_round(first["request"],a[1],origins,**opts,
+                        expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+                elif method=="manual":
+                    # Competent prior workflow: derive current hold and recheck
+                    # it at dispatch, then use existing exact multi-continuation.
+                    # No second search and no manually edited fingerprints.
+                    h=pr.start_priority(*a,include_bound_priority=True,directives=[],options=zero)
+                    p=co.prepare_multi_continuation_round(h["request"],a[1],[*origins,h["round"]],**opts)
+                    h=pr.start_priority(*a,include_bound_priority=True,directives=[],options=zero)
+                    r=co.start_multi_continuation_round(h["request"],a[1],[*origins,h["round"]],**opts,
+                        expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+                else:
+                    outer=pr.prepare_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=opts)
+                    p=outer["continuation_manifest"]
+                    r=pr.start_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=opts,
+                        expected_fingerprint=outer["manifest_fingerprint"],source_reader=reader)["round"]
+                assert r["search_result"] is None and p["continuation"]["search_calls"]==0
+                assert len(p["continuation"]["leads"])==2 and not r["execution_authorized"]
+                return p,r,reader.reads
+            timings={m:[] for m in ("native","manual","integrated")};results={}
+            for rep in range(repeats):
+                seq=list(timings)
+                for m in (seq if rep%2==0 else seq[::-1]):
+                    t=perf_counter();results[m]=invoke(m);timings[m].append((perf_counter()-t)*1000)
+            n,m,b=(results[k] for k in timings)
+            target=1 if mode=="decisive" else 2
+            assert len(n[2])==2 and len(m[2])==len(b[2])==target
+            assert m[2]==b[2] and m[1]["directives"]==b[1]["directives"]
+            assert m[0]["continuation"]["leads"]==b[0]["continuation"]["leads"]
+            counts={}
+            for method in timings:
+                with patch.object(pr,"_validate_history",wraps=pr._validate_history) as pv,patch.object(co,"_validate_history",wraps=co._validate_history) as cv:
+                    invoke(method)
+                counts[method]=pv.call_count+cv.call_count
+            assert counts==dict(native=2,manual=4,integrated=2)
+            rows.append(dict(scope=a[0]["scope"]["business"],mode=mode,retained_leads=2,
+                original_search_callbacks=original_searches,continuation_search_callbacks=0,
+                native_source_callbacks=len(n[2]),manual_source_callbacks=len(m[2]),integrated_source_callbacks=len(b[2]),
+                exact_manual_selection_and_lead_parity=True,top_level_history_validations=counts,
+                local_median_wall_ms={k:round(median(v),3) for k,v in timings.items()}))
+    return dict(protocol="goal5_bound_priority_continuation_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,
+        cases=rows,exact_manual_selection_matches=len(rows),
+        totals={k:sum(r[k] for r in rows) for k in ("retained_leads","original_search_callbacks","continuation_search_callbacks",
+            "native_source_callbacks","manual_source_callbacks","integrated_source_callbacks")},
+        top_level_history_validations={k:sum(r["top_level_history_validations"][k] for r in rows) for k in timings},
+        median_case_wall_ms={k:round(median(r["local_median_wall_ms"][k] for r in rows),3) for k in timings},
+        actual_provider_calls=0,actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Offline synthetic callback counters, fixed original leads, no provider reads or search, actual human time or cash. "
+                   "Competent manual composition already avoids the same source work. Integrated path removes duplicated top-level history validation "
+                   "while recomputing current priority before collection; conditional deferrals are not opportunity rejection.")
+
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native-priority",action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--native-priority",action="store_true")
+    mode.add_argument("--priority-continuation",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
+    print(json.dumps(run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
 
