@@ -1,0 +1,161 @@
+PASS payer uncontested research answer atomic
+PASS payer held authority PERSON
+PASS payer competing authority at fact CAS PERSON
+PASS payer held authority EVIDENCE
+PASS payer competing authority at fact CAS EVIDENCE
+PASS payer stronger evidence replaces proposal
+PASS payer failed answer receipt rollback
+PASS payer failed raw projection rollback
+PASS payer wrong currency held
+PASS payer wrong project held
+PASS offer uncontested research answer atomic
+PASS offer held authority PERSON
+PASS offer competing authority at fact CAS PERSON
+PASS offer held authority EVIDENCE
+PASS offer competing authority at fact CAS EVIDENCE
+PASS offer stronger evidence replaces proposal
+PASS offer failed answer receipt rollback
+PASS offer failed raw projection rollback
+PASS offer wrong currency held
+PASS offer wrong project held
+PASS acceptance uncontested research answer atomic
+PASS acceptance held authority PERSON
+PASS acceptance competing authority at fact CAS PERSON
+PASS acceptance held authority EVIDENCE
+PASS acceptance competing authority at fact CAS EVIDENCE
+PASS acceptance stronger evidence replaces proposal
+PASS acceptance failed answer receipt rollback
+PASS acceptance failed raw projection rollback
+PASS acceptance wrong currency held
+PASS acceptance wrong project held
+PASS delivery uncontested research answer atomic
+PASS delivery held authority PERSON
+PASS delivery competing authority at fact CAS PERSON
+PASS delivery held authority EVIDENCE
+PASS delivery competing authority at fact CAS EVIDENCE
+PASS delivery stronger evidence replaces proposal
+PASS delivery failed answer receipt rollback
+PASS delivery failed raw projection rollback
+PASS delivery wrong currency held
+PASS delivery wrong project held
+PASS fulfillment uncontested research answer atomic
+PASS fulfillment held authority PERSON
+PASS fulfillment competing authority at fact CAS PERSON
+PASS fulfillment held authority EVIDENCE
+PASS fulfillment competing authority at fact CAS EVIDENCE
+PASS fulfillment stronger evidence replaces proposal
+PASS fulfillment failed answer receipt rollback
+PASS fulfillment failed raw projection rollback
+PASS fulfillment wrong currency held
+PASS fulfillment wrong project held
+PASS economics uncontested research answer atomic
+PASS economics held authority PERSON
+PASS economics competing authority at fact CAS PERSON
+PASS economics held authority EVIDENCE
+PASS economics competing authority at fact CAS EVIDENCE
+PASS economics stronger evidence replaces proposal
+PASS economics failed answer receipt rollback
+PASS economics failed raw projection rollback
+PASS economics wrong currency held
+PASS economics wrong project held
+PASS nextAction uncontested research answer atomic
+PASS nextAction held authority PERSON
+PASS nextAction competing authority at fact CAS PERSON
+PASS nextAction held authority EVIDENCE
+PASS nextAction competing authority at fact CAS EVIDENCE
+PASS nextAction stronger evidence replaces proposal
+PASS nextAction failed answer receipt rollback
+PASS nextAction failed raw projection rollback
+PASS nextAction wrong currency held
+PASS nextAction wrong project held
+PASS price uncontested research answer atomic
+PASS price held authority PERSON
+PASS price competing authority at fact CAS PERSON
+PASS price held authority EVIDENCE
+PASS price competing authority at fact CAS EVIDENCE
+PASS price stronger evidence replaces proposal
+PASS price failed answer receipt rollback
+PASS price failed raw projection rollback
+PASS price wrong currency held
+PASS price wrong project held
+PASS exposure uncontested research answer atomic
+PASS exposure held authority PERSON
+PASS exposure competing authority at fact CAS PERSON
+PASS exposure held authority EVIDENCE
+PASS exposure competing authority at fact CAS EVIDENCE
+PASS exposure stronger evidence replaces proposal
+PASS exposure failed answer receipt rollback
+PASS exposure failed raw projection rollback
+PASS exposure wrong currency held
+PASS exposure wrong project held
+PASS buyingEvidence uncontested research answer atomic
+PASS buyingEvidence held authority PERSON
+PASS buyingEvidence competing authority at fact CAS PERSON
+PASS buyingEvidence held authority EVIDENCE
+PASS buyingEvidence competing authority at fact CAS EVIDENCE
+PASS buyingEvidence stronger evidence replaces proposal
+PASS buyingEvidence failed answer receipt rollback
+PASS buyingEvidence failed raw projection rollback
+PASS buyingEvidence wrong currency held
+PASS buyingEvidence wrong project held
+PASS access uncontested research answer atomic
+PASS access held authority PERSON
+PASS access competing authority at fact CAS PERSON
+PASS access held authority EVIDENCE
+PASS access competing authority at fact CAS EVIDENCE
+PASS access stronger evidence replaces proposal
+PASS access failed answer receipt rollback
+PASS access failed raw projection rollback
+PASS access wrong currency held
+PASS access wrong project held
+PASS margin uncontested research answer atomic
+PASS margin held authority PERSON
+PASS margin competing authority at fact CAS PERSON
+PASS margin held authority EVIDENCE
+PASS margin competing authority at fact CAS EVIDENCE
+PASS margin stronger evidence replaces proposal
+PASS margin failed answer receipt rollback
+PASS comparableDemand uncontested research answer atomic
+PASS comparableDemand held authority PERSON
+PASS comparableDemand competing authority at fact CAS PERSON
+PASS comparableDemand held authority EVIDENCE
+PASS comparableDemand competing authority at fact CAS EVIDENCE
+PASS comparableDemand stronger evidence replaces proposal
+PASS comparableDemand failed answer receipt rollback
+PASS payer same-value owner assertion atomic
+PASS payer owner update receipt failure rollback
+PASS payer owner raw failure rollback
+PASS offer same-value owner assertion atomic
+PASS offer owner update receipt failure rollback
+PASS offer owner raw failure rollback
+PASS acceptance same-value owner assertion atomic
+PASS acceptance owner update receipt failure rollback
+PASS acceptance owner raw failure rollback
+PASS delivery same-value owner assertion atomic
+PASS delivery owner update receipt failure rollback
+PASS delivery owner raw failure rollback
+PASS fulfillment same-value owner assertion atomic
+PASS fulfillment owner update receipt failure rollback
+PASS fulfillment owner raw failure rollback
+PASS economics same-value owner assertion atomic
+PASS economics owner update receipt failure rollback
+PASS economics owner raw failure rollback
+PASS nextAction same-value owner assertion atomic
+PASS nextAction owner update receipt failure rollback
+PASS nextAction owner raw failure rollback
+PASS price same-value owner assertion atomic
+PASS price owner update receipt failure rollback
+PASS price owner raw failure rollback
+PASS exposure same-value owner assertion atomic
+PASS exposure owner update receipt failure rollback
+PASS exposure owner raw failure rollback
+PASS buyingEvidence same-value owner assertion atomic
+PASS buyingEvidence owner update receipt failure rollback
+PASS buyingEvidence owner raw failure rollback
+PASS access same-value owner assertion atomic
+PASS access owner update receipt failure rollback
+PASS access owner raw failure rollback
+PASS owner-only engine field receipt rollback
+PASS projected research acquires exact opening lock before write
+PASS PERSON writer acquires same exact opening lock before write
+{"pass":160,"fail":0}

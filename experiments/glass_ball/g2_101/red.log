@@ -1,0 +1,661 @@
+FAIL payer uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS payer held authority PERSON
+FAIL payer competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS payer held authority EVIDENCE
+FAIL payer competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL payer stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL payer failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL payer failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL payer wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL payer wrong project held Expected "actual" to be strictly unequal to: true
+FAIL offer uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS offer held authority PERSON
+FAIL offer competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS offer held authority EVIDENCE
+FAIL offer competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL offer stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL offer failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL offer failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL offer wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL offer wrong project held Expected "actual" to be strictly unequal to: true
+FAIL acceptance uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS acceptance held authority PERSON
+FAIL acceptance competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS acceptance held authority EVIDENCE
+FAIL acceptance competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL acceptance stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL acceptance failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL acceptance failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL acceptance wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL acceptance wrong project held Expected "actual" to be strictly unequal to: true
+FAIL delivery uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS delivery held authority PERSON
+FAIL delivery competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS delivery held authority EVIDENCE
+FAIL delivery competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL delivery stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL delivery failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL delivery failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL delivery wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL delivery wrong project held Expected "actual" to be strictly unequal to: true
+FAIL fulfillment uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS fulfillment held authority PERSON
+FAIL fulfillment competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS fulfillment held authority EVIDENCE
+FAIL fulfillment competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL fulfillment stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL fulfillment failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL fulfillment failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL fulfillment wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL fulfillment wrong project held Expected "actual" to be strictly unequal to: true
+FAIL economics uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS economics held authority PERSON
+FAIL economics competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS economics held authority EVIDENCE
+FAIL economics competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL economics stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL economics failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL economics failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL economics wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL economics wrong project held Expected "actual" to be strictly unequal to: true
+FAIL nextAction uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS nextAction held authority PERSON
+FAIL nextAction competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS nextAction held authority EVIDENCE
+FAIL nextAction competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL nextAction stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL nextAction failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL nextAction failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL nextAction wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL nextAction wrong project held Expected "actual" to be strictly unequal to: true
+FAIL price uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS price held authority PERSON
+FAIL price competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS price held authority EVIDENCE
+FAIL price competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL price stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL price failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL price failed raw projection rollback Expected values to be strictly equal:
+
+1234 !== 77
+
+FAIL price wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL price wrong project held Expected "actual" to be strictly unequal to: true
+FAIL exposure uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS exposure held authority PERSON
+FAIL exposure competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS exposure held authority EVIDENCE
+FAIL exposure competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL exposure stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL exposure failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL exposure failed raw projection rollback Expected values to be strictly equal:
+
+1234 !== 77
+
+FAIL exposure wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL exposure wrong project held Expected "actual" to be strictly unequal to: true
+FAIL buyingEvidence uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS buyingEvidence held authority PERSON
+FAIL buyingEvidence competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS buyingEvidence held authority EVIDENCE
+FAIL buyingEvidence competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL buyingEvidence stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL buyingEvidence failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL buyingEvidence failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL buyingEvidence wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL buyingEvidence wrong project held Expected "actual" to be strictly unequal to: true
+FAIL access uncontested research answer atomic Expected values to be strictly equal:
+
+true !== false
+
+PASS access held authority PERSON
+FAIL access competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS access held authority EVIDENCE
+FAIL access competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+FAIL access stronger evidence replaces proposal Expected values to be strictly equal:
+
+true !== false
+
+FAIL access failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL access failed raw projection rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL access wrong currency held Expected "actual" to be strictly unequal to: true
+FAIL access wrong project held Expected "actual" to be strictly unequal to: true
+PASS margin uncontested research answer atomic
+PASS margin held authority PERSON
+FAIL margin competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS margin held authority EVIDENCE
+FAIL margin competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS margin stronger evidence replaces proposal
+FAIL margin failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+PASS comparableDemand uncontested research answer atomic
+PASS comparableDemand held authority PERSON
+FAIL comparableDemand competing authority at fact CAS PERSON Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS comparableDemand held authority EVIDENCE
+FAIL comparableDemand competing authority at fact CAS EVIDENCE Expected values to be strictly equal:
++ actual - expected
+
++ true
+- 'OUTRANKED'
+
+PASS comparableDemand stronger evidence replaces proposal
+FAIL comparableDemand failed answer receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL payer same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL payer owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL payer owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL offer same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL offer owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL offer owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL acceptance same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL acceptance owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL acceptance owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL delivery same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL delivery owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL delivery owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL fulfillment same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL fulfillment owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL fulfillment owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL economics same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL economics owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL economics owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL nextAction same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL nextAction owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL nextAction owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL price same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL price owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL price owner raw failure rollback Expected values to be strictly equal:
+
+1234 !== 77
+
+FAIL exposure same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL exposure owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL exposure owner raw failure rollback Expected values to be strictly equal:
+
+1234 !== 77
+
+FAIL buyingEvidence same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL buyingEvidence owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL buyingEvidence owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL access same-value owner assertion atomic Expected values to be strictly equal:
+
+true !== false
+
+FAIL access owner update receipt failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL access owner raw failure rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED new source'
+- 'CONTROLLED old proposal'
+              ^
+
+FAIL owner-only engine field receipt rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'PERSON'
+- 'RECOMMENDATION'
+
+FAIL projected research acquires exact opening lock before write Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     true
+-   ]
+- ]
+
+FAIL PERSON writer acquires same exact opening lock before write Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     true
+-   ]
+- ]
+
+{"pass":30,"fail":130}

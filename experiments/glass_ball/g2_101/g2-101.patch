@@ -1,0 +1,250 @@
+diff --git a/server/services/cash/answers.ts b/server/services/cash/answers.ts
+index 955b221..3b4bc24 100644
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -75,7 +75,6 @@ import {
+   cardFactsFor,
+   clearColumnIfStill,
+   mayReplace,
+-  recordCardFact,
+   recordEvidenceFact,
+   recordRecommendationFact,
+   replaceEvidenceFactIfStill,
+@@ -998,39 +997,46 @@ export async function writeEvidenceAnswerOrWhy(input: {
+     patch['signal_observed_at'] = input.claim.sourceDate ?? input.claim.retrievedAt ?? null;
+     if (!patch['signal_observed_at']) return 'SIGNAL_UNDATED';
+   }
+-  if (Object.keys(patch).length > 0) await updateOpportunity(input.opportunity.id, patch as never);
+-
+-  await recordCardFact({
+-    projectId: input.opportunity.projectId,
+-    opportunityId: input.opportunity.id,
+-    field: input.field,
+-    kind: 'EVIDENCE',
+-    value,
+-    claimId: input.claim.id,
+-    needId: input.needId,
+-    decidedBy: BRAIN,
+-  });
+-  /*
+-   * The knowledge memo is not dropped here: this writer runs inside a plan read's own tick, once per answer, and a
+-   * forget per write made the rest of that read rebuild the whole knowledge (ledger, independence, fallbacks) again
+-   * and again — the production goal read stopped finishing inside its 27-minute session (Goals, 2026-11-30, 866e495).
+-   * The caller that needs the next read to see the answer drops it once (`verifyResearch`).
+-   */
++  // The generic projected answer is also a fact/column pair. Share the
++  // opening-first lock with proposals and ordinary source corrections, then
++  // decide the authority order in the actual fact upsert. A stale read must
++  // not install a raw price or delivery term over an intervening owner.
++  const db = getDb();
++  return db.transaction(async (): Promise<true | EvidenceRefusal> => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++      [input.opportunity.id, input.opportunity.projectId]);
++    const opening = await getOpportunity(input.opportunity.id);
++    if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency) return 'OUTRANKED';
++    const currentFact = await cardFact(opening.id, input.field);
++    if ((currentFact && currentFact.projectId !== opening.projectId) || !mayReplace(currentFact, 'EVIDENCE')) return 'OUTRANKED';
++    if (!(await recordEvidenceFact({ projectId: opening.projectId, opportunityId: opening.id,
++      field: input.field, value, claimId: input.claim.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
++    if (Object.keys(patch).length > 0 && !(await updateOpportunity(opening.id, patch as never))) {
++      throw new Error('Evidence projection lost its opening during the guarded write');
++    }
+ 
+-  await recordCashEvent({
+-    projectId: input.opportunity.projectId,
+-    opportunityId: input.opportunity.id,
+-    kind: 'CASH_CARD_ANSWERED',
+-    actorRef: BRAIN,
+-    summary: `The ${input.field} was established by research.`,
+-    detail: {
+-      field: input.field,
+-      claimId: input.claim.id,
+-      needId: input.needId,
+-      sourceUrl: input.claim.sourceUrl,
+-    },
++    /*
++     * The knowledge memo is not dropped here: this writer runs inside a plan read's own tick, once per answer, and a
++     * forget per write made the rest of that read rebuild the whole knowledge (ledger, independence, fallbacks) again
++     * and again — the production goal read stopped finishing inside its 27-minute session (Goals, 2026-11-30, 866e495).
++     * The caller that needs the next read to see the answer drops it once (`verifyResearch`).
++     */
++
++    await recordCashEvent({
++      projectId: input.opportunity.projectId,
++      opportunityId: input.opportunity.id,
++      kind: 'CASH_CARD_ANSWERED',
++      actorRef: BRAIN,
++      summary: `The ${input.field} was established by research.`,
++      detail: {
++        field: input.field,
++        claimId: input.claim.id,
++        needId: input.needId,
++        sourceUrl: input.claim.sourceUrl,
++      },
++    });
++    return true;
+   });
+-  return true;
+ }
+ 
+ /**
+diff --git a/server/services/cash/opportunities.ts b/server/services/cash/opportunities.ts
+index 65dd5a6..a406ad9 100644
+--- a/server/services/cash/opportunities.ts
++++ b/server/services/cash/opportunities.ts
+@@ -318,80 +318,91 @@ export async function fillCard(input: {
+     return refuse('Nothing in that changes the card.');
+   }
+ 
+-  const after =
+-    Object.keys(patch).length === 0
+-      ? before
+-      : await updateOpportunity(input.opportunityId, patch);
+-  if (!after) return refuse('No opportunity with that id.');
+-
+-  for (const one of engine) {
+-    const existing = await cardFact(after.id, one.field);
+-    if (!mayReplace(existing, input.actorRef === 'BRAIN' ? 'RECOMMENDATION' : 'PERSON')) continue;
+-    await recordCardFact({
+-      projectId: after.projectId,
+-      opportunityId: after.id,
+-      field: one.field,
+-      kind: input.actorRef === 'BRAIN' ? 'RECOMMENDATION' : 'PERSON',
+-      value: one.value,
+-      decidedBy: input.actorRef,
+-    });
+-  }
+-
+-  /*
+-   * A person's own answer outranks everything, permanently.
+-   *
+-   * Recorded as a `PERSON` fact so nothing automatic proposes over it again —
+-   * the whole point of being able to change a recommendation is that it stays
+-   * changed. `BRAIN` writes here too, through `answers.ts`, and passes its own
+-   * kind; anybody else is a person, which is the only kind this entrance has.
+-   */
+-  if (input.actorRef !== 'BRAIN') {
+-    for (const field of evidenceCard(after).fields) {
+-      const column = CARD_COLUMN[field.key];
+-      if (!column || !(column in patch)) continue;
+-      const value = patch[column];
+-      if (value === null || value === undefined) continue;
++  // A person's same-value answer is a new assertion of ownership even
++  // when the raw column does not change. Serialize the raw edit, its PERSON
++  // fact and the receipt with the opening-first evidence/proposal writers.
++  // Never leave a partial owner edit visible after a failed fact or receipt.
++  const db = getDb();
++  return db.transaction(async (): Promise<Outcome<CashOpportunity>> => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++      [before.id, before.projectId]);
++    const opening = await getOpportunity(input.opportunityId);
++    if (!opening || opening.projectId !== before.projectId) return refuse('No opportunity with that id.');
++    const after =
++      Object.keys(patch).length === 0
++        ? opening
++        : await updateOpportunity(input.opportunityId, patch);
++    if (!after) return refuse('No opportunity with that id.');
++
++    for (const one of engine) {
++      const existing = await cardFact(after.id, one.field);
++      if (!mayReplace(existing, input.actorRef === 'BRAIN' ? 'RECOMMENDATION' : 'PERSON')) continue;
+       await recordCardFact({
+         projectId: after.projectId,
+         opportunityId: after.id,
+-        field: field.key,
+-        kind: 'PERSON',
+-        value: String(value),
++        field: one.field,
++        kind: input.actorRef === 'BRAIN' ? 'RECOMMENDATION' : 'PERSON',
++        value: one.value,
+         decidedBy: input.actorRef,
+       });
+     }
+-  }
+ 
+-  // The card becoming complete is itself a state change worth recording, and it
+-  // is the only automatic one: DISCOVERED to EVIDENCE_CARD costs nothing, says
+-  // nothing about the world, and is derived from the row rather than asserted.
+-  const card = evidenceCard(after);
+-  if (card.readiness.ready && after.state === 'DISCOVERED') {
+-    await transitionOpportunity({
+-      id: after.id,
+-      from: ['DISCOVERED'],
+-      to: 'EVIDENCE_CARD',
++    /*
++     * A person's own answer outranks everything, permanently.
++     *
++     * Recorded as a `PERSON` fact so nothing automatic proposes over it again —
++     * the whole point of being able to change a recommendation is that it stays
++     * changed. `BRAIN` writes here too, through `answers.ts`, and passes its own
++     * kind; anybody else is a person, which is the only kind this entrance has.
++     */
++    if (input.actorRef !== 'BRAIN') {
++      for (const field of evidenceCard(after).fields) {
++        const column = CARD_COLUMN[field.key];
++        if (!column || !(column in patch)) continue;
++        const value = patch[column];
++        if (value === null || value === undefined) continue;
++        await recordCardFact({
++          projectId: after.projectId,
++          opportunityId: after.id,
++          field: field.key,
++          kind: 'PERSON',
++          value: String(value),
++          decidedBy: input.actorRef,
++        });
++      }
++    }
++
++    // The card becoming complete is itself a state change worth recording, and it
++    // is the only automatic one: DISCOVERED to EVIDENCE_CARD costs nothing, says
++    // nothing about the world, and is derived from the row rather than asserted.
++    const card = evidenceCard(after);
++    if (card.readiness.ready && after.state === 'DISCOVERED') {
++      await transitionOpportunity({
++        id: after.id,
++        from: ['DISCOVERED'],
++        to: 'EVIDENCE_CARD',
++      });
++    }
++
++    await recordCashEvent({
++      projectId: after.projectId,
++      opportunityId: after.id,
++      kind: 'CASH_CARD_UPDATED',
++      actorRef: input.actorRef,
++      summary: card.readiness.summary,
++      detail: {
++        fields: [...Object.keys(patch), ...engine.map((one) => one.field)],
++        missing: card.readiness.missing,
++      },
+     });
+-  }
+ 
+-  await recordCashEvent({
+-    projectId: after.projectId,
+-    opportunityId: after.id,
+-    kind: 'CASH_CARD_UPDATED',
+-    actorRef: input.actorRef,
+-    summary: card.readiness.summary,
+-    detail: {
+-      fields: [...Object.keys(patch), ...engine.map((one) => one.field)],
+-      missing: card.readiness.missing,
+-    },
++    const reread = await getOpportunity(after.id);
++    return {
++      ok: true,
++      value: reread ?? after,
++      message: card.readiness.summary,
++    };
+   });
+-
+-  const reread = await getOpportunity(after.id);
+-  return {
+-    ok: true,
+-    value: reread ?? after,
+-    message: card.readiness.summary,
+-  };
+ }
+ 
+ /**
