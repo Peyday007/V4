@@ -169,3 +169,111 @@ class PipelineJournal(unittest.TestCase):
                        "view.json",f,compact=False)
             self.assertEqual(view,p.inspect_research_pipeline(b,cases,j3,expected_ledger_sha256=sha(b),
                 expected_journal_fingerprint=j3["journal_fingerprint"]))
+            first_case=view["intake"]["cases"][0]
+            pending=first_case["result"]["source_review"]["unreviewed"][0]
+            extra=dict(subs[0],notes=[dict(subs[0]["notes"][0],review_id=pending["review_id"],classification="CONTRADICTS")])
+            manifest=dict(operation="resume_reviews",cases=cases,expected_journal_fingerprint=j3["journal_fingerprint"],
+                expected_intake_fingerprint=view["intake"]["intake_fingerprint"],submissions=[extra])
+            _,j4=run(manifest,"resume.json",f)
+            expected=p.resume_pipeline_reviews(b,cases,j3,[extra],expected_ledger_sha256=sha(b),
+                expected_journal_fingerprint=j3["journal_fingerprint"],expected_intake_fingerprint=view["intake"]["intake_fingerprint"])
+            self.assertEqual(j4,expected["journal"])
+            self.assertEqual(j4["events"][:3],j3["events"])
+            run(dict(manifest,expected_intake_fingerprint="0"*64),"wrong_resume.json",f,expected=1)
+            self.assertFalse((d/"wrong_resume.json").exists())
+
+    def test_resume_exact_pending_notes_and_retry_preserve_original_history(self):
+        b,cases,handoff,selections=setup()
+        first=start(b,cases,handoff,selections)
+        rows=snapshot_rows(first,Reader({g["url"]:BODY for g in first["bridge"]["source_plan"]["groups"]}))
+        second=append_snap(b,cases,first,rows)
+        pop=second["population"];all_subs=submissions(pop)
+        # One accepted partial note, one malformed review, two omitted cases.
+        invalid=copy.deepcopy(all_subs[1]);invalid["notes"][0]["quote"]="Never present"
+        initial=[all_subs[0],invalid]
+        third=p.append_pipeline_reviews(b,cases,second["journal"],initial,
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=second["journal_fingerprint"])
+        self.assertEqual([r["status"] for r in third["cases"]],
+                         ["PROVISIONAL_CONTEXT","REVIEW_ERROR","AWAITING_REVIEW","AWAITING_REVIEW"])
+        old=third["intake"]["cases"][0]["result"]["source_review"]
+        self.assertGreater(len(old["unreviewed"]),0)
+        note=dict(all_subs[0]["notes"][0],review_id=old["unreviewed"][0]["review_id"],classification="CONTRADICTS")
+        new=dict(all_subs[0],notes=[note])
+        def resume(view,subs,pin=None):
+            return p.resume_pipeline_reviews(b,cases,json.loads(raw(view["journal"])),subs,
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=view["journal_fingerprint"],
+                expected_intake_fingerprint=pin or view["intake"]["intake_fingerprint"])
+        for bad in ([all_subs[0]],[dict(new,recheck_by="2026-12-28T16:00:00Z")],
+                    [dict(new,notes=[dict(note,quote="Not present")])]):
+            with self.assertRaises(ValueError):resume(third,bad)
+        with self.assertRaises(ValueError):resume(third,[new],pin="0"*64)
+        # Valid repair and absent case are recorded without touching fourth.
+        fourth=resume(third,[new,all_subs[1],all_subs[2]])
+        combined=[dict(all_subs[0],notes=all_subs[0]["notes"]+[note]),all_subs[1],all_subs[2]]
+        bridge=second["bridge"];ws=second["worksheet"]
+        manual=sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],pop,ws,combined,
+            expected_population_fingerprint=pop["population_fingerprint"],expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
+        self.assertEqual(fourth["intake"],manual)
+        self.assertEqual(fourth["journal"]["events"][:3],third["journal"]["events"])
+        self.assertEqual(fourth["intake"]["cases"][0]["result"]["source_review"]["reviewed"][:len(old["reviewed"])],old["reviewed"])
+        self.assertEqual(fourth["awaiting_review_count"],1)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in fourth["cases"]),20)
+        fifth=resume(fourth,[all_subs[3]])
+        self.assertEqual(fifth["intake"]["cases"][:3],fourth["intake"]["cases"][:3])
+        self.assertEqual(fifth["provisional_case_count"],4)
+        self.assertFalse(fifth["independent_review_authenticated"])
+        self.assertEqual(fifth["source_reads"],0)
+        self.assertEqual(p.inspect_research_pipeline(b,cases,fifth["journal"],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=fifth["journal_fingerprint"]),fifth)
+        forged=copy.deepcopy(fifth["journal"]);leaf=forged["events"][-1]
+        leaf["payload"]["expected_intake_fingerprint"]="0"*64
+        leaf["event_fingerprint"]=p._fingerprint({k:v for k,v in leaf.items() if k!="event_fingerprint"})
+        forged["journal_fingerprint"]=p._fingerprint({k:v for k,v in forged.items() if k!="journal_fingerprint"})
+        with self.assertRaises(ValueError):
+            p.inspect_research_pipeline(b,cases,forged,expected_ledger_sha256=sha(b),
+                expected_journal_fingerprint=forged["journal_fingerprint"])
+
+    def test_resume_failure_does_not_erase_preexisting_valid_notes_and_missing_sources(self):
+        b,cases,handoff,selections=setup()
+        a=start(b,cases,handoff,selections)
+        values={g["url"]:BODY for g in a["bridge"]["source_plan"]["groups"]}
+        values[a["bridge"]["source_plan"]["groups"][-1]["url"]]=None
+        bview=append_snap(b,cases,a,snapshot_rows(a,Reader(values)))
+        subs=submissions(bview["population"])
+        c=p.append_pipeline_reviews(b,cases,bview["journal"],subs[:1],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=bview["journal_fingerprint"])
+        invalid=copy.deepcopy(subs[1]);invalid["notes"][0]["quote"]="unavailable text"
+        d=p.resume_pipeline_reviews(b,cases,c["journal"],[invalid,subs[2]],
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=c["journal_fingerprint"],
+            expected_intake_fingerprint=c["intake"]["intake_fingerprint"])
+        self.assertEqual(d["intake"]["cases"][0],c["intake"]["cases"][0])
+        self.assertEqual(d["intake"]["cases"][1]["status"],"REVIEW_ERROR")
+        self.assertEqual(d["intake"]["cases"][2]["status"],"PROVISIONAL_CONTEXT")
+        self.assertEqual(d["missing_group_count"],1)
+        self.assertEqual(d["journal"]["events"][:3],c["journal"]["events"])
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in d["cases"]),20)
+
+    def test_zero_reviewable_missing_sources_and_exhausted_resume_do_not_advertise_impossible_work(self):
+        b,cases,handoff,selections=setup()
+        a=start(b,cases,handoff,selections)
+        values={g["url"]:None for g in a["bridge"]["source_plan"]["groups"]}
+        second=append_snap(b,cases,a,snapshot_rows(a,Reader(values)))
+        self.assertEqual(second["next_action"],"CONTINUE_UNRESOLVED_RESEARCH")
+        third=p.append_pipeline_reviews(b,cases,second["journal"],[],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=second["journal_fingerprint"])
+        self.assertEqual(third["awaiting_review_count"],4)
+        self.assertEqual(third["missing_group_count"],2)
+        self.assertEqual(third["next_action"],"CONTINUE_UNRESOLVED_RESEARCH")
+        # Exact small configured boundary exercise: still leave remaining tasks visible.
+        second=append_snap(b,cases,a,snapshot_rows(a,Reader({g["url"]:BODY for g in a["bridge"]["source_plan"]["groups"]})))
+        subs=submissions(second["population"])
+        third=p.append_pipeline_reviews(b,cases,second["journal"],subs[:1],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=second["journal_fingerprint"])
+        with patch.object(p,"MAX_RESUMES",1):
+            fourth=p.resume_pipeline_reviews(b,cases,third["journal"],subs[1:2],expected_ledger_sha256=sha(b),
+                expected_journal_fingerprint=third["journal_fingerprint"],expected_intake_fingerprint=third["intake"]["intake_fingerprint"])
+            self.assertEqual(fourth["awaiting_review_count"],2)
+            self.assertEqual(fourth["next_action"],"CONTINUE_UNRESOLVED_RESEARCH")
+            with self.assertRaises(ValueError):
+                p.resume_pipeline_reviews(b,cases,fourth["journal"],subs[2:3],expected_ledger_sha256=sha(b),
+                    expected_journal_fingerprint=fourth["journal_fingerprint"],expected_intake_fingerprint=fourth["intake"]["intake_fingerprint"])

@@ -14,6 +14,8 @@ import execution_workbench_source_population as sp
 
 PROTOCOL="goal5_pinned_execution_research_pipeline_v1"
 STAGES=("LEADS_SELECTED","SNAPSHOTS_IMPORTED","REVIEWS_APPLIED")
+RESUME_STAGE="REVIEWS_RESUMED"
+MAX_RESUMES=32
 JOURNAL_FIELDS=("protocol","ledger_sha256","cases_fingerprint","as_of",
                 "selections","events","journal_fingerprint")
 EVENT_FIELDS=("stage","parent_event_fingerprint","payload","receipts","event_fingerprint")
@@ -68,8 +70,78 @@ def _review(state,submissions):
         expected_population_fingerprint=pop["population_fingerprint"],
         expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
     state["intake"]=intake
+    state["_submissions"]=deepcopy(submissions)
     _append(state,STAGES[2],dict(submissions=deepcopy(submissions)),
             dict(intake_fingerprint=intake["intake_fingerprint"]))
+
+
+def _resume_review(state,submissions,expected_intake_fingerprint):
+    """Extend only explicitly pending notes; never revise accepted context.
+
+    An earlier rejected input can be replaced in the *derived* current intake,
+    not in history. Accepted partial submissions may append unused review IDs
+    under their original deadline only. Any invalid attempted extension of
+    accepted context fails closed rather than replacing its valid prior notes.
+    """
+    prior=state["intake"]
+    events=state["journal"]["events"]
+    if (len(events)<3 or len(events)>=len(STAGES)+MAX_RESUMES or not prior
+            or prior["intake_fingerprint"]!=expected_intake_fingerprint):
+        raise ValueError("exact prior review intake and bounded resume capacity required")
+    if not isinstance(submissions,list) or not 1<=len(submissions)<=sp.MAX_CASES:
+        raise ValueError("explicit nonempty bounded pending case review submissions required")
+    by_case={r["case_id"]:r for r in prior["cases"]}
+    combined={r["case_id"]:deepcopy(r) for r in state["_submissions"]}
+    touched=set()
+    for sub in submissions:
+        _exact_fields(sub,("case_id","notes","recheck_by"))
+        cid=sub["case_id"]
+        if not isinstance(cid,str) or cid in touched or cid not in by_case:
+            raise ValueError("unknown or duplicate pending review case")
+        touched.add(cid)
+        row=by_case[cid]
+        if not isinstance(sub["notes"],list) or not sub["notes"]:
+            raise ValueError("explicit nonempty pending review notes required")
+        if row["status"]=="PROVISIONAL_CONTEXT":
+            previous=combined[cid]
+            if previous["recheck_by"]!=sub["recheck_by"]:
+                raise ValueError("accepted prior note deadline cannot be changed")
+            pending={r["review_id"] for r in row["result"]["source_review"]["unreviewed"]}
+            picked=set()
+            for note in sub["notes"]:
+                _exact_fields(note,("review_id","quote","classification","claim","decision_effect"))
+                rid=note["review_id"]
+                if not isinstance(rid,str) or rid not in pending or rid in picked:
+                    raise ValueError("resume accepts only exact unused prior review obligations")
+                picked.add(rid)
+            combined[cid]=dict(deepcopy(previous),notes=deepcopy(previous["notes"]+sub["notes"]))
+        elif row["status"] in ("AWAITING_REVIEW","REVIEW_ERROR"):
+            if cid in combined and combined[cid]==sub:
+                raise ValueError("unchanged rejected submission is not a repair")
+            combined[cid]=deepcopy(sub)
+        else:
+            raise ValueError("case has no pending scoped source review")
+    bridge,pop,ws=state["bridge"],state["population"],state["worksheet"]
+    cumulative=[combined[r["case_id"]] for r in prior["cases"] if r["case_id"] in combined]
+    result=sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],pop,ws,cumulative,
+        expected_population_fingerprint=pop["population_fingerprint"],
+        expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
+    for r in result["cases"]:
+        old=by_case[r["case_id"]]
+        if r["case_id"] not in touched:
+            if old!=r:raise ValueError("untouched original scope changed during resume")
+        elif old["status"]=="PROVISIONAL_CONTEXT":
+            if r["status"]!="PROVISIONAL_CONTEXT":
+                raise ValueError("invalid pending extension would erase accepted context")
+            old_review=old["result"]["source_review"]
+            new_review=r["result"]["source_review"]
+            if new_review["reviewed"][:len(old_review["reviewed"])]!=old_review["reviewed"]:
+                raise ValueError("accepted prior review notes must remain identical")
+    state["intake"]=result
+    state["_submissions"]=cumulative
+    _append(state,RESUME_STAGE,dict(submissions=deepcopy(submissions),
+            expected_intake_fingerprint=expected_intake_fingerprint),
+            dict(intake_fingerprint=result["intake_fingerprint"]))
 
 
 def _replay(ledger,cases,journal,ledger_sha,journal_pin):
@@ -80,23 +152,26 @@ def _replay(ledger,cases,journal,ledger_sha,journal_pin):
             or _fingerprint({k:v for k,v in journal.items() if k!="journal_fingerprint"})!=journal_pin):
         raise ValueError("changed or out-of-scope pipeline journal or original inputs")
     events=journal["events"]
-    if not isinstance(events,list) or not 1<=len(events)<=len(STAGES):
+    if not isinstance(events,list) or not 1<=len(events)<=len(STAGES)+MAX_RESUMES:
         raise ValueError("bounded pipeline stage sequence required")
     for idx,event in enumerate(events):
         _exact_fields(event,EVENT_FIELDS)
-        if event["stage"]!=STAGES[idx]:
+        if event["stage"]!=(STAGES[idx] if idx<len(STAGES) else RESUME_STAGE):
             raise ValueError("unexpected pipeline stage")
         if idx==0:
             _exact_fields(event["receipts"],("handoff_batch_fingerprint","bridge_fingerprint"))
             _exact_fields(event["payload"],())
         elif idx==1:
             _exact_fields(event["payload"],("snapshots","captured_at"))
-        else:
+        elif idx==2:
             _exact_fields(event["payload"],("submissions",))
+        else:
+            _exact_fields(event["payload"],("submissions","expected_intake_fingerprint"))
     state=_initial(ledger,cases,journal["selections"],ledger_sha,journal["as_of"],
                    events[0]["receipts"]["handoff_batch_fingerprint"])
     if len(events)>1:_snapshot(state,**events[1]["payload"])
     if len(events)>2:_review(state,**events[2]["payload"])
+    for event in events[3:]:_resume_review(state,**event["payload"])
     if state["journal"]!=journal:
         raise ValueError("pipeline journal does not reconstruct to exact stage receipts")
     return state
@@ -120,13 +195,17 @@ def _view(state):
         else:row["status"]="AWAITING_SNAPSHOT"
     count=lambda *statuses:sum(r["status"] in statuses for r in rows)
     stage=j["events"][-1]["stage"]
+    reviewable=any(r.get("pending_source_obligations",{}).get("review_obligation_count",0)
+                   for r in rows)
     next_action=(
         "REVIEW_SELECTION_ERRORS_OR_AWAIT_EXPLICIT_SELECTION" if not bridge["context_count"] and bridge["intake_error_count"]
         else "AWAIT_EXPLICIT_SELECTION" if not bridge["context_count"]
         else "IMPORT_EXACT_SOURCE_SNAPSHOTS" if stage==STAGES[0]
-        else "APPLY_EXPLICIT_SCOPE_REVIEWS" if stage==STAGES[1]
+        else "APPLY_EXPLICIT_SCOPE_REVIEWS" if stage==STAGES[1] and reviewable
+        else "RESUME_PENDING_SCOPE_REVIEWS" if (stage!=STAGES[1] and reviewable
+              and len(j["events"])<len(STAGES)+MAX_RESUMES)
         else "CONTINUE_UNRESOLVED_RESEARCH")
-    return dict(state,protocol=PROTOCOL,stage=stage,journal_fingerprint=j["journal_fingerprint"],
+    return dict({k:v for k,v in state.items() if not k.startswith("_")},protocol=PROTOCOL,stage=stage,journal_fingerprint=j["journal_fingerprint"],
                 cases=rows,case_count=len(rows),context_count=bridge["context_count"],
                 intake_error_count=count("INTAKE_ERROR","SELECTION_ERROR","REVIEW_ERROR"),
                 awaiting_selection_count=count("AWAITING_EXPLICIT_SELECTION"),
@@ -164,6 +243,13 @@ def append_pipeline_reviews(ledger_bytes,cases,journal,submissions,*,expected_le
     return _view(state)
 
 
+def resume_pipeline_reviews(ledger_bytes,cases,journal,submissions,*,expected_ledger_sha256,
+                            expected_journal_fingerprint,expected_intake_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    _resume_review(state,submissions,expected_intake_fingerprint)
+    return _view(state)
+
+
 def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
     """CLI manifest dispatcher; inputs and output still use the exact-byte gate."""
     if not isinstance(case,dict) or "operation" not in case:
@@ -190,4 +276,8 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
     if operation=="apply_reviews":
         _exact_fields(case,(*common,"submissions"))
         return append_pipeline_reviews(ledger_bytes,case["cases"],journal,case["submissions"],**kw)
+    if operation=="resume_reviews":
+        _exact_fields(case,(*common,"submissions","expected_intake_fingerprint"))
+        return resume_pipeline_reviews(ledger_bytes,case["cases"],journal,case["submissions"],
+                                       expected_intake_fingerprint=case["expected_intake_fingerprint"],**kw)
     raise ValueError("unknown explicit pipeline operation")
