@@ -22,6 +22,7 @@ EVIDENCE_KINDS = {"ADVERTISED_TERMS", "PRIMARY_RULE_CONTEXT", "OBSERVATION_UNAUT
 RELATIONS = {"SUPPORTS", "CONTRADICTS", "PARTIAL"}
 SCOPE_STATUSES = {"ALTERNATIVE_CONTEXT", "OUT_OF_SCOPE", "UNKNOWN_SCOPE"}
 ASSOCIATION_REVIEW_V2 = "goal5_alternative_source_review_decisions_v2"
+ASSOCIATION_JOURNAL_V1 = "goal5_alternative_source_review_journal_v1"
 
 
 def _exact_fields(row, fields):
@@ -265,20 +266,46 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     # V1 remains byte-compatible. The opt-in V2 carrier requires one scoped
     # judgment per (exact retained occurrence, explicitly URL-linked alternative).
     # A source with no declared alternative membership has a sole null association.
-    association_mode = isinstance(review, dict) and review.get("protocol") == ASSOCIATION_REVIEW_V2
+    protocol = review.get("protocol") if isinstance(review, dict) else None
+    journal_mode = protocol == ASSOCIATION_JOURNAL_V1
+    association_mode = journal_mode or protocol == ASSOCIATION_REVIEW_V2
     fields = ("request_fingerprint", "reviewed_at", "decisions")
-    _exact_fields(review, (*fields, "protocol") if association_mode else fields)
+    _exact_fields(review, ("protocol", "request_fingerprint", "rounds") if journal_mode
+                  else (*fields, "protocol") if association_mode else fields)
     if review["request_fingerprint"] != request["request_fingerprint"]:
         raise ValueError("review is for a different request")
-    now, reviewed_at = _time(as_of), _time(review["reviewed_at"])
-    if reviewed_at > now or not isinstance(review["decisions"], list):
-        raise ValueError("review time in future or malformed decisions")
+    now = _time(as_of)
+    if journal_mode:
+        # Append-only nonoverlapping explicit judgments. The chronological
+        # carrier preserves original review dates, including expired earlier
+        # context; never re-date prior decisions as if freshly researched.
+        rounds = review["rounds"]
+        if not isinstance(rounds, list) or not 1 <= len(rounds) <= 128:
+            raise ValueError("bounded journal of 1 to 128 explicit V2 rounds required")
+        inputs = []
+        prior_at = None
+        for rd in rounds:
+            _exact_fields(rd, (*fields, "protocol"))
+            if rd["protocol"] != ASSOCIATION_REVIEW_V2 or rd["request_fingerprint"] != request["request_fingerprint"]:
+                raise ValueError("journal round must bind the exact same V2 review request")
+            reviewed_at = _time(rd["reviewed_at"])
+            if (reviewed_at > now or (prior_at is not None and reviewed_at <= prior_at)
+                    or not isinstance(rd["decisions"], list) or not rd["decisions"]):
+                raise ValueError("journal rounds must have strictly increasing nonfuture times and explicit decisions")
+            prior_at = reviewed_at
+            provenance = {"reviewed_at": rd["reviewed_at"], "review_round_fingerprint": _fingerprint(rd)}
+            inputs.extend((row, reviewed_at, provenance) for row in rd["decisions"])
+    else:
+        reviewed_at = _time(review["reviewed_at"])
+        if reviewed_at > now or not isinstance(review["decisions"], list):
+            raise ValueError("review time in future or malformed decisions")
+        inputs = [(row, reviewed_at, {}) for row in review["decisions"]]
     alts = {a["id"]: a for a in request["alternatives"]}
     qs = {q["id"]: q for q in request["questions"]}
     refs = {s["reference_key"]: s["reference"] for s in request["sources"]}
     decisions, by_q = {}, {qid: [] for qid in qs}
     memberships = _association_memberships(alts, refs) if association_mode else {}
-    for row in review["decisions"]:
+    for row, reviewed_at, provenance in inputs:
         _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
         key, status, aid = row["reference_key"], row["scope_status"], row["alternative_id"]
         if (not isinstance(key, str) or key not in refs or not isinstance(status, str)
@@ -289,7 +316,8 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             raise ValueError("review association must match the exact declared alternative URL boundary")
         decision_key = (key, aid) if association_mode else key
         if decision_key in decisions:
-            raise ValueError("duplicate routed source association")
+            raise ValueError("overlapping journal judgment requires explicit reconciliation" if journal_mode
+                             else "duplicate routed source association")
         _text(row["reason"])
         recorded_at = refs[key]["as_recorded_at"]
         # Dossier timestamps were produced with either UTC Z or explicit offset.
@@ -327,12 +355,14 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             linked.add(qid)
             by_q[qid].append({"reference_key": key, "relation": link["relation"],
                               "evidence_kind": link["evidence_kind"], "reason": link["reason"],
-                              "review_window": window, "source_admission_authenticated": False})
-        decisions[decision_key] = {**row, "review_window": window}
+                              "review_window": window, "source_admission_authenticated": False, **provenance})
+        decisions[decision_key] = {**row, "review_window": window, **provenance}
     def unreviewed(key, aid):
-        return {"reference_key": key, "scope_status": "UNREVIEWED",
-                "alternative_id": aid, "reason": "No review judgment supplied",
-                "recheck_at": None, "links": [], "review_window": "EXPIRY_UNKNOWN"}
+        pending = {"reference_key": key, "scope_status": "UNREVIEWED",
+                   "alternative_id": aid, "reason": "No review judgment supplied",
+                   "recheck_at": None, "links": [], "review_window": "EXPIRY_UNKNOWN"}
+        if journal_mode: pending.update(reviewed_at=None, review_round_fingerprint=None)
+        return pending
     routing = []
     for key, ref in refs.items():
         if association_mode:
@@ -376,7 +406,33 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             "all_levers": request["all_levers"], "source_admission_authenticated": False,
             "candidate_rejected": False, "qualification_authenticated": False,
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+    if journal_mode:
+        out.update(protocol="goal5_alternative_source_routing_journal_v1",
+                   review_rounds=deepcopy(review["rounds"]),journal_history_authenticated=False)
     return deepcopy(out) if association_mode else out
+
+
+def append_association_review_round(ledger_bytes, request, journal, next_round, *,
+                                    expected_journal_fingerprint, expected_ledger_sha256, as_of):
+    """Append against caller-pinned supplied history, never authenticate it.
+
+    No earlier round or overlapping association may be replaced. A caller
+    must explicitly reconcile overlapping judgments outside this append-only
+    carrier; existing source and independent-review gates remain unchanged.
+    """
+    _exact_fields(journal, ("protocol", "request_fingerprint", "rounds"))
+    if (journal["protocol"] != ASSOCIATION_JOURNAL_V1 or not isinstance(journal["rounds"], list)
+            or not 1 <= len(journal["rounds"]) < 128
+            or _fingerprint(journal) != expected_journal_fingerprint):
+        raise ValueError("exact bounded prior journal fingerprint required")
+    updated = {**journal, "rounds": [*journal["rounds"], next_round]}
+    routing = route_review(ledger_bytes, request, updated,
+                           expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
+    return dict(protocol="goal5_alternative_source_review_journal_append_v1",
+                prior_journal_fingerprint=expected_journal_fingerprint,
+                journal=deepcopy(updated), routing=routing,
+                journal_history_authenticated=False, source_admission_authenticated=False,
+                execution_authorized=False, authority=NOT_AUTHORIZED)
 
 
 def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):

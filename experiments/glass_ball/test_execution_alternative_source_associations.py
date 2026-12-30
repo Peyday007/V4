@@ -210,3 +210,121 @@ class AlternativeAssociationWorksheet(unittest.TestCase):
         self.assertEqual(len(unmatched),1)
         self.assertEqual(unmatched[0]["candidate_question_ids"],[])
         self.assertEqual(unmatched[0]["scope_status"],"UNREVIEWED")
+
+JOURNAL="goal5_alternative_source_review_journal_v1"
+
+def journal_fixture(case):
+    b,req,review,scope=shared_fixture(case)
+    rounds=[copy.deepcopy(review),copy.deepcopy(review)]
+    rounds[0]["decisions"]=rounds[0]["decisions"][:2]
+    rounds[1]["decisions"]=rounds[1]["decisions"][2:]
+    rounds[0]["decisions"][0]["recheck_at"]="2026-12-26T01:00:00Z"
+    rounds[1]["reviewed_at"]="2026-12-26T02:00:00Z"
+    journal=dict(protocol=JOURNAL,request_fingerprint=req["request_fingerprint"],rounds=rounds)
+    return b,req,journal,scope
+
+class AlternativeReviewJournal(unittest.TestCase):
+    def test_original_chronology_and_nonoverlapping_rounds_in_one_rebuild(self):
+        from execution_intelligence import _fingerprint
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                b,req,journal,_=journal_fixture(case)
+                with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as calls:
+                    out=route(b,req,journal)
+                self.assertEqual(sum(c.args[0] is b for c in calls.call_args_list),1)
+                self.assertEqual(out["protocol"],"goal5_alternative_source_routing_journal_v1")
+                self.assertEqual(out["review_rounds"],journal["rounds"])
+                self.assertEqual(out["review_fingerprint"],_fingerprint(journal))
+                old=out["source_routing"][0]["association_reviews"][0]
+                self.assertEqual(old["reviewed_at"],journal["rounds"][0]["reviewed_at"])
+                self.assertEqual(old["review_window"],"RECHECK_DUE")
+                self.assertEqual(old["review_round_fingerprint"],_fingerprint(journal["rounds"][0]))
+                missing=out["source_routing"][1]["association_reviews"][1]
+                self.assertEqual(missing["scope_status"],"UNREVIEWED")
+                self.assertIsNone(missing["reviewed_at"])
+                self.assertIsNone(missing["review_round_fingerprint"])
+                # Competent separate V2 routes independently validate chronology,
+                # then combine exact question reference contexts by original qid.
+                expected={}
+                for r in journal["rounds"]:
+                    part=route(b,req,r)
+                    for q in part["questions"]:
+                        expected.setdefault(q["id"],[]).extend({**x,"reviewed_at":r["reviewed_at"],
+                            "review_round_fingerprint":_fingerprint(r)} for x in q["references"])
+                self.assertEqual({q["id"]:q["references"] for q in out["questions"]},expected)
+                statuses={q["id"]:q["status"] for q in out["questions"]}
+                self.assertEqual(statuses["old_root"],"CONFLICTING_CONTEXT")
+                self.assertEqual(statuses["new_root"],"COUNTEREVIDENCE_CONTEXT_ONLY")
+                downstream=next(q for q in out["questions"] if q["id"]=="old_downstream")
+                self.assertEqual(downstream["next_action"],"RECHECK_EXPIRED_CONTEXT")
+                self.assertEqual(downstream["dependencies_unverified"],["old_root"])
+                self.assertTrue(all(not q["proven"] for q in out["questions"]))
+                self.assertFalse(out["execution_authorized"])
+                self.assertFalse(out["source_admission_authenticated"])
+                # Flattening under latest timestamp falsely dates earlier judgment.
+                flattened=dict(journal["rounds"][1],decisions=journal["rounds"][0]["decisions"]+journal["rounds"][1]["decisions"])
+                with self.assertRaises(ValueError):route(b,req,flattened)
+
+    def test_history_overlap_wrong_request_and_chronology_refused(self):
+        b,req,journal,_=journal_fixture(CASES[0])
+        first,second=journal["rounds"]
+        wrong=copy.deepcopy(second);wrong["request_fingerprint"]="0"*64
+        overlapping=copy.deepcopy(second);overlapping["decisions"].append(first["decisions"][0])
+        late=copy.deepcopy(second);late["reviewed_at"]="2026-12-27T00:00:00Z"
+        same=copy.deepcopy(second);same["reviewed_at"]=first["reviewed_at"]
+        malformed=copy.deepcopy(second);malformed["protocol"]="unknown"
+        empty=copy.deepcopy(second);empty["decisions"]=[]
+        invalid=[[],[second,first],[first,wrong],[first,overlapping],[first,late],
+                 [first,same],[first,malformed],[first,empty],[first,first]]
+        for rounds in invalid:
+            with self.subTest(rounds=len(rounds)),self.assertRaises(ValueError):
+                route(b,req,dict(journal,rounds=rounds))
+        with self.assertRaises(ValueError):route(b,req,dict(journal,source_admission_authenticated=True))
+        with self.assertRaises(ValueError):route(b,req,dict(journal,request_fingerprint="0"*64))
+        prior=copy.deepcopy(journal)
+        out=route(b,req,journal)
+        saved_routing=copy.deepcopy(out["source_routing"])
+        out["review_rounds"][0]["decisions"][0]["links"][0]["relation"]="PARTIAL"
+        self.assertEqual(out["source_routing"],saved_routing)
+        out["review_rounds"][0]["decisions"].clear()
+        self.assertEqual(journal,prior)
+        self.assertEqual(len(out["source_routing"][0]["association_reviews"]),2)
+
+    def test_partial_round_and_handoff_preserve_unknowns_and_scope(self):
+        for case in CASES:
+            b,req,journal,scope=journal_fixture(case)
+            early=route(b,req,dict(journal,rounds=journal["rounds"][:1]))
+            full=route(b,req,journal)
+            def slots(r):return [a for s in r["source_routing"] for a in s["association_reviews"]]
+            self.assertEqual(sum(a["scope_status"]=="UNREVIEWED" for a in slots(early)),3)
+            self.assertEqual(sum(a["scope_status"]=="UNREVIEWED" for a in slots(full)),1)
+            result=evidence.prepare_workbench_handoff(b,req,journal,expected_ledger_sha256=sha(b),
+                scope=scope,origin="FIXTURE",as_of=AS_OF)
+            self.assertEqual(result["routing"],full)
+            self.assertEqual(result["workbench_request"]["findings"],[])
+            self.assertFalse(result["execution_authorized"])
+            self.assertFalse(result["qualification_authenticated"])
+            self.assertEqual(len(result["question_links"]),5)
+
+    def test_append_checked_against_pinned_prior_history(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,_=journal_fixture(CASES[0])
+        prior=dict(journal,rounds=journal["rounds"][:1])
+        pin=_fingerprint(prior)
+        result=evidence.append_association_review_round(b,req,prior,journal["rounds"][1],
+            expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        self.assertEqual(result["journal"],journal)
+        self.assertEqual(result["routing"],route(b,req,journal))
+        self.assertEqual(result["prior_journal_fingerprint"],pin)
+        self.assertFalse(result["journal_history_authenticated"])
+        self.assertFalse(result["execution_authorized"])
+        changed=copy.deepcopy(prior);changed["rounds"][0]["decisions"][0]["reason"]="changed history"
+        with self.assertRaises(ValueError):
+            evidence.append_association_review_round(b,req,changed,journal["rounds"][1],
+                expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        with self.assertRaises(ValueError):
+            evidence.append_association_review_round(b,req,prior,journal["rounds"][0],
+                expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        result["journal"]["rounds"][0]["decisions"].clear()
+        self.assertEqual(_fingerprint(prior),pin)
+        self.assertEqual(result["routing"]["review_rounds"],journal["rounds"])
