@@ -1,0 +1,59 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -168,7 +168,7 @@
+ }
+ 
+ type ExecutionFragmentWitness = {
+-  id: string | null; orchestrationId: string | null; projectId: string | null;
++  id: string | null; orchestrationId: string | null; projectId: string | null; status: string | null;
+   geography?: string | null; timeframe?: string | null; population?: string | null; definitions?: string | null;
+ };
+ 
+@@ -180,6 +180,10 @@
+  */
+ export function executionFragmentAttested(claim: ExecutionClaimStatus, fragment: ExecutionFragmentWitness | null, projectId: string): boolean {
+   if (!executionSourceAttested(claim) || !fragment || !claim.orchestrationId ||
++      // Match the repository's citableClaims lifecycle. An accepted bit alone
++      // does not authorize a claim on a non-citable fragment. BLOCKED can
++      // retain a per-claim result; it does not close the packet's missing lane.
++      (fragment.status !== 'ACCEPTED' && fragment.status !== 'BLOCKED') ||
+       fragment.id !== claim.fragmentId || fragment.orchestrationId !== claim.orchestrationId ||
+       !projectId || fragment.projectId !== projectId || fragment.geography === ANY_NAMED_MARKET) return false;
+   const basis = (claim.scopeMatch as { basis: Record<string, string> }).basis;
+@@ -503,7 +507,8 @@
+           (r.needId !== null && !need)) return null;
+     const fragment = r.fragmentId ? byFragment.get(r.fragmentId) : null;
+     if (!fragment || fragment.id !== r.fragmentId || fragment.orchestrationId !== r.orchestrationId ||
+-        fragment.projectId !== projectId || !executionQuestionMatchesFragment(original.statement, fragment)) return null;
++        fragment.projectId !== projectId || (fragment.status !== 'ACCEPTED' && fragment.status !== 'BLOCKED') ||
++        !executionQuestionMatchesFragment(original.statement, fragment)) return null;
+     const bound = { ...match, questionDigest: executionQuestionDigest(original.statement) };
+     if (mode !== 'DIFFERENT_OPENING') {
+       if (!executionAskScopeMatches(original.statement, opening, r.field, need ?? null)) return null;
+@@ -774,7 +779,7 @@
+       population: x.population, definition: x.definition, scopeMatch: parseExecutionScope(x.scope_match),
+     };
+     return executionClaimEligible(claim, now) && executionFragmentAttested(claim, {
+-      id: x.witness_id, orchestrationId: x.witness_orchestration_id, projectId: x.witness_project_id,
++      id: x.witness_id, orchestrationId: x.witness_orchestration_id, projectId: x.witness_project_id, status: x.witness_status,
+       geography: x.witness_geography, timeframe: x.witness_timeframe, population: x.witness_population, definitions: x.witness_definitions,
+     }, target.projectId);
+   }).map((x) => [x.id, x.claim]));
+@@ -947,7 +952,7 @@
+   retrieval_state: string | null; evidence_excerpt: string | null; fragment_id: string | null;
+   geography: string | null; timeframe: string | null; population: string | null; definition: string | null;
+   scope_match: string | null; orchestration_id: string | null;
+-  witness_id: string | null; witness_orchestration_id: string | null; witness_project_id: string | null;
++  witness_id: string | null; witness_orchestration_id: string | null; witness_project_id: string | null; witness_status: string | null;
+   witness_geography: string | null; witness_timeframe: string | null; witness_population: string | null; witness_definitions: string | null;
+ };
+ 
+@@ -959,7 +964,7 @@
+     const batch = unique.slice(at, at + 200);
+     rows.push(...await getDb().all<ClaimStateRow>(`SELECT c.id, c.accepted, c.sourced, c.claim, c.derived, c.claim_type, c.validation_state, c.contradiction_state,
+       c.retrieval_state, c.evidence_excerpt, c.fragment_id, c.orchestration_id, c.geography, c.timeframe, c.population, c.definition, c.scope_match,
+-      f.id AS witness_id, f.orchestration_id AS witness_orchestration_id, f.project_id AS witness_project_id, f.geography AS witness_geography,
++      f.id AS witness_id, f.orchestration_id AS witness_orchestration_id, f.project_id AS witness_project_id, f.status AS witness_status, f.geography AS witness_geography,
+       f.timeframe AS witness_timeframe, f.population AS witness_population, f.definitions AS witness_definitions
+       FROM research_claims c LEFT JOIN research_fragments f ON f.id = c.fragment_id WHERE c.id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
