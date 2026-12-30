@@ -361,7 +361,7 @@ def _prepare_recovery_next(state,checkpoint,pin,choices):
     return _native_next_from_replay(state,_replay_checkpoint(state,checkpoint,pin),choices)
 
 
-def _native_next_from_replay(state,replay,choices,*,chain=None):
+def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,retained_chain=None):
     from execution_workbench_round import preview
     review,plan,capture=replay["review"],replay["plan"],replay["capture"]
     pin=replay["checkpoint"]["recovery_checkpoint_fingerprint"]
@@ -380,14 +380,20 @@ def _native_next_from_replay(state,replay,choices,*,chain=None):
     rows=[]
     for result in review["cases"]:
         cid=result["case_id"];sub=result["source_intake"]
+        overlay=(overlays or {}).get(cid)
+        waves=overlay["waves"] if overlay else result["waves"]
+        request=overlay["next_request"] if overlay else source_cases.get(cid,{}).get("request")
+        merged=merge_context(request,waves) if overlay else result["merged"]
         row=dict(case_id=cid,original_status=result["original_status"],original_error=result["original_error"],
             recovery_status=result["status"],recovery_error=result["error"],
             pending_question_ids=deepcopy(result["pending_question_ids"]),
             original_links=deepcopy(original[cid]["links"]),original_prior_wave_status=original[cid]["prior_wave_status"],
-            history_fingerprint=_fingerprint(result["waves"]),
+            history_fingerprint=_fingerprint(waves),
             recovery_pending=deepcopy(sub["pending"] if sub is not None else capture_rows[cid]["pending_source_obligations"]),
-            retained_unresolved=deepcopy(result["merged"]["unresolved"] if result["merged"] else []),
+            retained_unresolved=deepcopy(merged["unresolved"] if merged else []),
             status="RECOVERY_NEXT_NOT_REQUESTED",error=None,preview=None)
+        if retained_chain is not None:
+            row["recovery_pending_is_historical"]=bool(overlay)
         if cid in requested:
             if result["status"]!="PROVISIONAL_RECOVERY_CONTEXT":
                 # Do not plan around omitted/invalid intake or an unselected
@@ -400,8 +406,8 @@ def _native_next_from_replay(state,replay,choices,*,chain=None):
                     if (not isinstance(options,dict) or not set(_NEXT_REQUIRED)<=options.keys()
                             or not options.keys()<=set(_NEXT_REQUIRED+_NEXT_OPTIONAL)):
                         raise ValueError("explicit bounded native round options required")
-                    planned=preview(source_cases[cid]["request"],result["waves"],choice["directives"],**options)
-                    if planned["active_request"]!=result["merged"]["next_request"]:
+                    planned=preview(request,waves,choice["directives"],**options)
+                    if planned["active_request"]!=merged["next_request"]:
                         raise ValueError("native next preview changed recovered active request")
                     row.update(status="RECOVERY_NEXT_PREVIEW",preview=planned)
                 except (KeyError,TypeError):
@@ -428,6 +434,12 @@ def _native_next_from_replay(state,replay,choices,*,chain=None):
     if chain is not None:
         out.update(review_delta_chain_fingerprint=chain["review_delta_chain_fingerprint"],
             root_checkpoint_fingerprint=chain["root_checkpoint_fingerprint"],review_delta_event_count=chain["event_count"])
+    if retained_chain is not None:
+        from execution_research_pipeline import MAX_RESUMES
+        capacity=MAX_RESUMES-retained_chain["event_count"]
+        out.update(retained_chain_fingerprint=retained_chain["retained_chain_fingerprint"],
+            retained_event_count=retained_chain["event_count"],retained_chain_remaining_capacity=capacity,
+            retained_append_allowed=bool(capacity),root_checkpoint_fingerprint=retained_chain["root_checkpoint_fingerprint"])
     return dict(out,recovery_next_fingerprint=_fingerprint(out))
 
 
@@ -630,14 +642,21 @@ def prepare_pipeline_recovery_pending_review(ledger_bytes,cases,journal,prior,*,
 
 def _prepare_retained_batch(state,prior,pin,selection):
     """Rebuild the exact chosen native retained review round, no source transport."""
+    if isinstance(prior,dict) and prior.get("protocol")==_RETAINED_CHAIN_PROTOCOL:
+        exact,current,chain,overlays=_restore_retained_chain(state,prior,pin)
+        return _prepare_retained_from_current(state,current,chain,pin,selection,overlays=overlays,retained_chain=exact)
+    current,chain=_restore_retained_base(state,prior,pin)
+    return _prepare_retained_from_current(state,current,chain,pin,selection)
+
+
+def _prepare_retained_from_current(state,current,chain,pin,selection,*,overlays=None,retained_chain=None):
     from execution_workbench_round import start_retained_review_round
+    from execution_research_pipeline import MAX_RESUMES
     _exact_fields(selection,("case_id","choices","expected_next_fingerprint","batch_fingerprint"))
-    if isinstance(prior,dict) and prior.get("protocol")==_DELTA_PROTOCOL:
-        chain,current=_restore_review_delta_chain(state,prior,pin)
-        root=chain["root_checkpoint_fingerprint"]
-    else:
-        chain=None;current=_replay_checkpoint(state,prior,pin);root=pin
-    next_view=_native_next_from_replay(state,current,selection["choices"],chain=chain)
+    if retained_chain is not None and retained_chain["event_count"]>=MAX_RESUMES:
+        raise ValueError("bounded retained completion chain capacity exhausted")
+    root=chain["root_checkpoint_fingerprint"] if chain else current["checkpoint"]["recovery_checkpoint_fingerprint"]
+    next_view=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=retained_chain)
     if next_view["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]:
         raise ValueError("changed or out-of-scope exact recovery next preview")
     cid=selection["case_id"]
@@ -646,8 +665,11 @@ def _prepare_retained_batch(state,prior,pin,selection):
         raise ValueError("explicit ready case with exact retained review worksheet required")
     original=next(x for x in current["plan"]["source_cases"] if x["case_id"]==cid)
     reviewed=next(x for x in current["review"]["cases"] if x["case_id"]==cid)
-    round_=start_retained_review_round(original["request"],reviewed["waves"],
-        matched[0]["preview"]["retained_review_plan"],selection["batch_fingerprint"],projection_at=original["request"]["as_of"])
+    overlay=(overlays or {}).get(cid)
+    request=overlay["next_request"] if overlay else original["request"]
+    waves=overlay["waves"] if overlay else reviewed["waves"]
+    round_=start_retained_review_round(request,waves,
+        matched[0]["preview"]["retained_review_plan"],selection["batch_fingerprint"],projection_at=request["as_of"])
     rows=[dict(case_id=x["case_id"],original_status=x["original_status"],original_error=x["original_error"],
         recovery_status=x["recovery_status"],recovery_error=x["recovery_error"],next_status=x["status"],
         next_error=x["error"],selected=x["case_id"]==cid,pending_question_ids=deepcopy(x["pending_question_ids"]),
@@ -666,6 +688,8 @@ def _prepare_retained_batch(state,prior,pin,selection):
         source_reads=0,source_context_authenticated=False,qualification_authenticated=False,
         independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit selected retained original body only. Other native preview work and original obligations remain bound by the exact prior/next pins. No transport, independent evidence or action permission.")
+    if retained_chain is not None:
+        out.update(retained_chain_fingerprint=retained_chain["retained_chain_fingerprint"],retained_event_count=retained_chain["event_count"])
     return dict(out,retained_batch_fingerprint=_fingerprint(out))
 
 
@@ -677,27 +701,33 @@ def prepare_pipeline_recovery_retained_batch(ledger_bytes,cases,journal,prior,se
 
 
 def _complete_retained_batch(state,prior,pin,selection,notes,expected_batch):
-    from execution_workbench_round import complete
     prepared=_prepare_retained_batch(state,prior,pin,selection)
+    return _complete_prepared_retained(prepared,notes,expected_batch)
+
+
+def _complete_prepared_retained(prepared,notes,expected_batch):
+    from execution_workbench_round import complete
     if prepared["retained_batch_fingerprint"]!=expected_batch:
         raise ValueError("exact previously prepared retained review batch required")
     # The native retained-review path inherits the exact original cutoff;
     # never accept a later caller-supplied deadline.
     result=complete(prepared["round"],notes)
     out=dict(protocol="goal5_pinned_recovery_retained_completion_v1",
-        journal_fingerprint=prepared["journal_fingerprint"],prior_fingerprint=pin,
+        journal_fingerprint=prepared["journal_fingerprint"],prior_fingerprint=prepared["prior_fingerprint"],
         root_checkpoint_fingerprint=prepared["root_checkpoint_fingerprint"],
         recovery_checkpoint_fingerprint=prepared["recovery_checkpoint_fingerprint"],
         review_delta_chain_fingerprint=prepared["review_delta_chain_fingerprint"],
         review_delta_event_count=prepared["review_delta_event_count"],
         recovery_next_fingerprint=prepared["recovery_next_fingerprint"],retained_batch_fingerprint=expected_batch,
-        selection=deepcopy(selection),notes=deepcopy(notes),completed=deepcopy(result),
+        selection=deepcopy(prepared["selection"]),notes=deepcopy(notes),completed=deepcopy(result),
         cases=deepcopy(prepared["cases"]),case_count=prepared["case_count"],context_count=1,
         intake_error_count=prepared["intake_error_count"],missing_group_count=prepared["missing_group_count"],
         provisional_case_count=prepared["provisional_case_count"],awaiting_review_count=prepared["awaiting_review_count"],
         source_reads=0,source_context_authenticated=False,qualification_authenticated=False,
         independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Native caller-note completion of one exact retained batch. The original journal and root/chain remain separately necessary immutable lineage. Replan current native waves; no claim of qualification or independent proof.")
+    if "retained_chain_fingerprint" in prepared:
+        out.update(retained_chain_fingerprint=prepared["retained_chain_fingerprint"],retained_event_count=prepared["retained_event_count"])
     return dict(out,retained_completion_fingerprint=_fingerprint(out))
 
 
@@ -706,3 +736,128 @@ def complete_pipeline_recovery_retained_batch(ledger_bytes,cases,journal,prior,s
     """Reconstruct the exact batch and ingest only supplied scoped notes."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _complete_retained_batch(state,prior,expected_prior_fingerprint,selection,notes,expected_retained_batch_fingerprint)
+
+
+_RETAINED_CHAIN_PROTOCOL="goal5_pinned_recovery_retained_chain_v1"
+_RETAINED_EVENT_FIELDS=("parent_event_fingerprint","prior_fingerprint","selection","notes",
+    "retained_batch_fingerprint","retained_completion_fingerprint","prior_history_fingerprint",
+    "current_history_fingerprint","event_fingerprint")
+
+
+def _restore_retained_base(state,prior,pin):
+    if isinstance(prior,dict) and prior.get("protocol")==_DELTA_PROTOCOL:
+        chain,current=_restore_review_delta_chain(state,prior,pin)
+        return current,chain
+    return _replay_checkpoint(state,prior,pin),None
+
+
+def _retained_chain_receipt(state,base,base_pin,current,chain,events,overlays):
+    review=current["review"]
+    histories=[dict(case_id=x["case_id"],history_fingerprint=_fingerprint(
+        overlays[x["case_id"]]["waves"] if x["case_id"] in overlays else x["waves"])) for x in review["cases"]]
+    out=dict(protocol=_RETAINED_CHAIN_PROTOCOL,journal_fingerprint=state["journal"]["journal_fingerprint"],
+        base_prior=deepcopy(base),base_prior_fingerprint=base_pin,
+        root_checkpoint_fingerprint=chain["root_checkpoint_fingerprint"] if chain else base_pin,
+        recovery_checkpoint_fingerprint=current["checkpoint"]["recovery_checkpoint_fingerprint"],
+        review_delta_chain_fingerprint=chain["review_delta_chain_fingerprint"] if chain else None,
+        events=deepcopy(events),event_count=len(events),case_histories=histories,
+        case_count=review["case_count"],context_count=len(overlays),intake_error_count=review["intake_error_count"],
+        missing_group_count=review["missing_group_count"],provisional_case_count=review["provisional_case_count"],
+        awaiting_review_count=review["awaiting_review_count"],
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,retained_chain_fingerprint=_fingerprint(out))
+
+
+def _append_retained_event(state,current,chain,prior_pin,events,overlays,retained_chain,selection,notes,expected_batch,expected_completion):
+    if not isinstance(notes,list) or not notes:
+        raise ValueError("explicit nonempty retained review notes required before append")
+    prepared=_prepare_retained_from_current(state,current,chain,prior_pin,selection,overlays=overlays,retained_chain=retained_chain)
+    done=_complete_prepared_retained(prepared,notes,expected_batch)
+    if done["retained_completion_fingerprint"]!=expected_completion:
+        raise ValueError("exact pinned native retained completion required")
+    result=done["completed"];prior_waves=prepared["round"]["prior_waves"]
+    if len(result["waves"])!=len(prior_waves)+1 or result["waves"][:-1]!=prior_waves:
+        raise ValueError("retained completion must append exactly one native wave")
+    updated=dict(overlays);updated[selection["case_id"]]=deepcopy(result)
+    event=dict(parent_event_fingerprint=events[-1]["event_fingerprint"] if events else None,
+        prior_fingerprint=prior_pin,selection=deepcopy(selection),notes=deepcopy(notes),
+        retained_batch_fingerprint=expected_batch,retained_completion_fingerprint=expected_completion,
+        prior_history_fingerprint=_fingerprint(prior_waves),current_history_fingerprint=_fingerprint(result["waves"]))
+    return updated,dict(event,event_fingerprint=_fingerprint(event))
+
+
+def _restore_retained_chain(state,receipt,pin):
+    from execution_research_pipeline import MAX_RESUMES
+    if (not isinstance(receipt,dict) or receipt.get("protocol")!=_RETAINED_CHAIN_PROTOCOL
+            or receipt.get("retained_chain_fingerprint")!=pin
+            or _fingerprint({k:v for k,v in receipt.items() if k!="retained_chain_fingerprint"})!=pin
+            or receipt.get("journal_fingerprint")!=state["journal"]["journal_fingerprint"]):
+        raise ValueError("exact pinned retained completion chain required")
+    events=receipt.get("events")
+    if not isinstance(events,list) or not 1<=len(events)<=MAX_RESUMES:
+        raise ValueError("bounded nonempty retained completion event sequence required")
+    base=receipt.get("base_prior");base_pin=receipt.get("base_prior_fingerprint")
+    current,chain=_restore_retained_base(state,base,base_pin)
+    rebuilt=[];overlays={};prefix=None;prior_pin=base_pin
+    for event in events:
+        _exact_fields(event,_RETAINED_EVENT_FIELDS)
+        overlays,new=_append_retained_event(state,current,chain,prior_pin,rebuilt,overlays,prefix,event["selection"],event["notes"],
+            event["retained_batch_fingerprint"],event["retained_completion_fingerprint"])
+        if new!=event:
+            raise ValueError("retained completion event replay mismatch")
+        rebuilt.append(new)
+        prefix=_retained_chain_receipt(state,base,base_pin,current,chain,rebuilt,overlays)
+        prior_pin=prefix["retained_chain_fingerprint"]
+    if prefix!=receipt or prior_pin!=pin:
+        raise ValueError("retained completion chain replay mismatch")
+    return prefix,current,chain,overlays
+
+
+def _append_retained_completion(state,prior,pin,selection,notes,expected_batch,expected_completion):
+    from execution_research_pipeline import MAX_RESUMES
+    if isinstance(prior,dict) and prior.get("protocol")==_RETAINED_CHAIN_PROTOCOL:
+        exact,current,chain,overlays=_restore_retained_chain(state,prior,pin)
+        base=exact["base_prior"];base_pin=exact["base_prior_fingerprint"];events=exact["events"]
+    else:
+        exact=None;current,chain=_restore_retained_base(state,prior,pin)
+        base=prior;base_pin=pin;events=[];overlays={}
+    if len(events)>=MAX_RESUMES:
+        raise ValueError("bounded retained completion capacity exhausted")
+    updated,event=_append_retained_event(state,current,chain,pin,events,overlays,exact,selection,notes,expected_batch,expected_completion)
+    return _retained_chain_receipt(state,base,base_pin,current,chain,[*events,event],updated)
+
+
+def append_pipeline_recovery_retained_completion(ledger_bytes,cases,journal,prior,selection,notes,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint,expected_retained_batch_fingerprint,expected_retained_completion_fingerprint):
+    """Persist explicit native retained review completion as one compact event."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _append_retained_completion(state,prior,expected_prior_fingerprint,selection,notes,
+        expected_retained_batch_fingerprint,expected_retained_completion_fingerprint)
+
+
+def _replay_retained_chain(state,receipt,pin):
+    exact,current,chain,overlays=_restore_retained_chain(state,receipt,pin)
+    return dict(protocol="goal5_pinned_recovery_retained_chain_replay_v1",chain=exact,
+        completed_cases=[dict(case_id=x["case_id"],completed=deepcopy(overlays[x["case_id"]])) for x in current["review"]["cases"] if x["case_id"] in overlays],
+        journal_fingerprint=exact["journal_fingerprint"],case_count=exact["case_count"],context_count=exact["context_count"],
+        intake_error_count=exact["intake_error_count"],missing_group_count=exact["missing_group_count"],
+        provisional_case_count=exact["provisional_case_count"],awaiting_review_count=exact["awaiting_review_count"],
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+
+
+def replay_pipeline_recovery_retained_chain(ledger_bytes,cases,journal,chain,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_chain_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _replay_retained_chain(state,chain,expected_chain_fingerprint)
+
+
+def _prepare_retained_next(state,receipt,pin,choices):
+    exact,current,chain,overlays=_restore_retained_chain(state,receipt,pin)
+    return _native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
+
+
+def prepare_pipeline_recovery_retained_next(ledger_bytes,cases,journal,chain,choices,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_chain_fingerprint):
+    """Continue native research from all exact completed waves, not the old root."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_retained_next(state,chain,expected_chain_fingerprint,choices)
