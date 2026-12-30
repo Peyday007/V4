@@ -240,20 +240,83 @@ def evaluate_clearance(sources,parent=None):
         production_database_tested=False,real_world_improvement_proven=False)
 
 
+REFERENCE_CASES=(None,"","fixture-exact-reference")
+
+
+def evaluate_missing_reference(sources,parent=None):
+    """Exact native optional provider references, not authenticated receipts."""
+    p,e,_,d,g3=setup();_,_,_,rows=fixture()
+    records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+    results=[]
+    for revision,source in sources.items():
+        scope=dict(g3,source_revision=revision)
+        for kind in ("CUSTOMER_PAYMENT","SETTLEMENT"):
+            for reference in REFERENCE_CASES:
+                inputs=inputs_for(None,e["closes_at"])
+                inputs["scoped"]["opportunityId"]="opp-two"
+                for row in inputs["writes"]:
+                    if row["opportunityId"]=="opp-one":row["opportunityId"]="opp-two"
+                    if row["kind"]==kind:
+                        row["verifiedReference"]=reference;row["amountCents"]=5000
+                expected,keys=oracle(inputs)
+                native=native_replay(source,revision,inputs)
+                assert expected==native["totals"] and keys==sorted(r["idempotencyKey"] for r in native["rows"])
+                source_row=next(r for r in native["rows"] if r["kind"]==kind)
+                assert source_row["verifiedReference"]==reference
+                cost=next(r for r in native["rows"] if r["idempotencyKey"]=="all-COST")
+                allocations=[dict(row_id=source_row["id"],unit_id="v1",amount_cents=5000,allocation_receipt_id="fixture-receipt"),
+                             dict(row_id=cost["id"],unit_id="v1",amount_cents=100,allocation_receipt_id="fixture-cost")]
+                def run(module):
+                    return joined(module,p,e,d,scope,records,native,opportunity="opp-two",allocations=allocations)
+                report=run(candidate)
+                assert report["project_cost_total_review"]["supplied_totals_by_kind"]==expected
+                assert report["money_review"]["row_count"]==len(keys)
+                money=report["money_review"];u=next(u for u in money["units"] if u["unit_id"]=="v1")
+                assert u["context_allocated_cents"]["COST"]==100
+                r=next(r for r in money["row_reviews"] if r["row_id"]==source_row["id"])
+                tasks=[t for t in report["review_tasks"] if t["action"]=="RECONCILE_MONEY_RECEIPT_IDENTITY"
+                       and t["scope"]["row_ids"]==[source_row["id"]]]
+                missing=reference is None or reference==""
+                if missing:
+                    flag="VERIFIED_REFERENCE_MISSING" if reference is None else "VERIFIED_REFERENCE_EMPTY"
+                    assert flag in r["flags"] and u["held_allocated_cents"][kind]==5000
+                    assert u["context_allocated_cents"][kind] is None
+                    assert len(tasks)==1 and report["conditional_comparison"] is None
+                    assert tasks[0]["scope"]["identity_sha256"]==(None if reference is None else hashlib.sha256(b"").hexdigest())
+                    assert tasks[0]["scope"]["rows"][0]["row_fingerprint"]==r["row_fingerprint"]
+                else:
+                    assert u["context_allocated_cents"][kind]==5000 and not tasks
+                assert not report["actual_receipts_authenticated"] and not report["execution_authorized"]
+                before=None;parity=None
+                if parent is not None:
+                    prior=run(parent);before=prior["conditional_comparison"] is None;parity=prior==report
+                    if missing:assert not before
+                    else:assert parity
+                results.append(dict(revision=revision,kind=kind,case="null" if reference is None else "empty" if missing else "valid_control",
+                    native_scoped_rows=len(keys),oracle_exact=True,native_sql_reads=native["sqlReadCount"],
+                    native_local_fixture_writes=native["sqlWriteCount"],missing_reference=missing,
+                    parent_comparison_held=before,current_comparison_held=report["conditional_comparison"] is None,
+                    held_cents=u["held_allocated_cents"][kind],identity_tasks=len(tasks),control_exact=parity))
+    return dict(protocol="goal5_exact_native_ledger_missing_reference_fixture_v1",results=results,
+        actual_provider_calls=0,actual_receipts_authenticated=False,execution_authorized=False,
+        production_database_tested=False,real_world_improvement_proven=False)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old-native",required=True);parser.add_argument("--new-native",required=True)
     parser.add_argument("--parent-module",help="Optional exact pre-change adapter file")
-    parser.add_argument("--mode",choices=("zero","clearance"),default="zero")
+    parser.add_argument("--mode",choices=("zero","clearance","missing-reference"),default="zero")
     args=parser.parse_args()
     parent=None
     if args.parent_module:
         # Only the inspected immediate parent can be executed here.
         expected_parent={"zero":"4594482bd43dd0ac236477cfed175f297a2d257d",
-                         "clearance":"60ae72afba10fca64a128fb580fe2c9ac9d6ee7a"}[args.mode]
+                         "clearance":"60ae72afba10fca64a128fb580fe2c9ac9d6ee7a",
+                         "missing-reference":"33dc2da84f84b86600af4c31635a51009ce0f783"}[args.mode]
         if blob(Path(args.parent_module).read_bytes())!=expected_parent:
             raise ValueError("exact inspected parent adapter required")
         spec=importlib.util.spec_from_file_location("g5_native_parent",args.parent_module)
         parent=importlib.util.module_from_spec(spec);spec.loader.exec_module(parent)
-    evaluate_mode=evaluate if args.mode=="zero" else evaluate_clearance
+    evaluate_mode={"zero":evaluate,"clearance":evaluate_clearance,"missing-reference":evaluate_missing_reference}[args.mode]
     print(json.dumps(evaluate_mode(dict(zip(PINS,[args.old_native,args.new_native])),parent),indent=2))

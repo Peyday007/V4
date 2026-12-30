@@ -70,6 +70,15 @@ _RECEIPT_WINDOW_FLAGS={"RECEIPT_EVENT_BEFORE_EXPERIMENT_START","CLEARANCE_BEFORE
 # Exact native identity collisions are not proof of duplicates or split receipts.
 _RECEIPT_IDENTITY_FLAGS={"DUPLICATE_IDEMPOTENCY_KEY","DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",
     "SHARED_SETTLEMENT_REFERENCE_RECONCILIATION_REQUIRED"}
+# The raw owner digest of an empty string is known exactly. Other opaque
+# digests cannot reveal whitespace or provider-specific normalization.
+_EMPTY_NATIVE_REFERENCE_SHA256=sha256(b"").hexdigest()
+_MISSING_NATIVE_REFERENCE_FLAGS={"VERIFIED_REFERENCE_MISSING","VERIFIED_REFERENCE_EMPTY"}
+
+
+def _receipt_reference_identity(value,revision):
+    return None if revision in G3_ASOF_CONTRACT_REVISIONS and value==_EMPTY_NATIVE_REFERENCE_SHA256 else value
+
 # Each requirement has actual source readers where available, plus the
 # necessary evidence that those readers alone cannot establish.
 REQUIREMENTS={
@@ -318,7 +327,7 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
     if not isinstance(exports,list) or len(exports)>len(requests):
         raise ValueError("bounded exact G3 money exports required")
     seen={};rows={};by_key=defaultdict(list);by_payment=defaultdict(list);by_settlement=defaultdict(list)
-    source_reviews=[]
+    source_reviews=[];identity_groups=[]
     for ex in exports:
         q,captured,summary=_export_summary(ex,requests,seen,len(rows),cutoff)
         source_reviews.append(summary);seen[q["request_id"]]=summary
@@ -348,9 +357,17 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
                 elif available<start:flags.append("CLEARANCE_BEFORE_EXPERIMENT_START")
                 elif available>cutoff:flags.append("CLEARANCE_AFTER_CUTOFF")
                 if available is not None and available>captured:flags.append("CLEARANCE_AFTER_CAPTURE")
-            reference=row["verifiedReferenceSha256"];key=row["idempotencyKeySha256"]
-            if row["kind"] in ("CUSTOMER_PAYMENT","SETTLEMENT") and reference is None:
-                flags.append("VERIFIED_REFERENCE_MISSING")
+            raw_reference=row["verifiedReferenceSha256"];key=row["idempotencyKeySha256"]
+            reference=_receipt_reference_identity(raw_reference,q["revision"])
+            if row["kind"] in _RECEIPT_KINDS and reference is None:
+                flag="VERIFIED_REFERENCE_MISSING" if raw_reference is None else "VERIFIED_REFERENCE_EMPTY"
+                flags.append(flag)
+                # No identity exists to group two such source rows. For the
+                # inspected writer, retain one exact owner task per positive
+                # row instead of treating a blank digest as a shared receipt.
+                if amount>0 and q["revision"] in G3_ASOF_CONTRACT_REVISIONS:
+                    identity_groups.append(dict(flag=flag,identity_sha256=raw_reference,row_ids=[rid],
+                        consumer_unit_ids=sorted(q["consumer_unit_ids"])))
             if key is None or row["payloadFingerprint"] is None:flags.append("LEGACY_IDEMPOTENCY_REVIEW_REQUIRED")
             if key is not None:by_key[key].append(rid)
             if reference is not None and row["kind"]=="CUSTOMER_PAYMENT":by_payment[reference].append(rid)
@@ -359,7 +376,6 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
                 export_fingerprint=ex["export_fingerprint"],opportunity_id=row["opportunityId"],kind=row["kind"],amount_cents=amount,
                 occurred_at=row["occurredAt"],created_at=row["createdAt"],funds_available_at=row["fundsAvailableAt"],
                 candidate_unit_ids=q["consumer_unit_ids"],flags=flags,allocations=[],allocated_cents=0,unallocated_cents=amount)
-    identity_groups=[]
     for groups,flag in ((by_key,"DUPLICATE_IDEMPOTENCY_KEY"),(by_payment,"DUPLICATE_CUSTOMER_PAYMENT_REFERENCE"),
                         (by_settlement,"SHARED_SETTLEMENT_REFERENCE_RECONCILIATION_REQUIRED")):
         for digest,ids in sorted(groups.items()):
@@ -497,7 +513,9 @@ def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,inc
                     timing_ids=[rid for rid in dict.fromkeys(unit["allocated_row_ids"]+related)
                         if indexed[rid]["kind"]==kind and _RECEIPT_WINDOW_FLAGS.intersection(indexed[rid]["flags"])]
                 identity_ids=[rid for rid in dict.fromkeys(unit["allocated_row_ids"]+related)
-                    if indexed[rid]["kind"]==kind and _RECEIPT_IDENTITY_FLAGS.intersection(indexed[rid]["flags"])]
+                    if indexed[rid]["kind"]==kind and (_RECEIPT_IDENTITY_FLAGS.intersection(indexed[rid]["flags"])
+                        or (money["g3_revision"] in G3_ASOF_CONTRACT_REVISIONS and indexed[rid]["amount_cents"]>0
+                            and _MISSING_NATIVE_REFERENCE_FLAGS.intersection(indexed[rid]["flags"])))]
                 if context is not None and context>declared:
                     status="CONTEXT_EXCEEDS_DECLARATION";mismatch=True
                 elif timing_ids and declared>(context or 0):
@@ -1323,8 +1341,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                     "flags","candidate_unit_ids","allocations","unallocated_cents")} for rid in group["row_ids"]]
         task("RECONCILE_MONEY_RECEIPT_IDENTITY",dict(flag=group["flag"],identity_sha256=group["identity_sha256"],
             row_ids=group["row_ids"],rows=original),group["consumer_unit_ids"],
-            "G3 owner reconcile exact original identities, any legitimate split amounts and per-unit allocations; "
-            "do not deduplicate, discard or count held money without independent evidence.")
+            ("G3 owner recover the original provider receipt identity and exact unit attribution for this row. "
+             "A missing or empty reference is not a receipt or evidence of a shared identity; retain the amount held."
+             if group["flag"] in _MISSING_NATIVE_REFERENCE_FLAGS else
+             "G3 owner reconcile exact original identities, any legitimate split amounts and per-unit allocations; "
+             "do not deduplicate, discard or count held money without independent evidence."))
     def reference(source_function,source,target_function,target_id,target,expected_kind=None):
         nonlocal contradictions
         if target is None:status="TARGET_SOURCE_ROW_MISSING"
@@ -1371,7 +1392,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     raw_money={p["id"]:p for ex in money_exports for p in ex["rows"]}
     settlements_by_key=defaultdict(list);fees_by_key=defaultdict(list);fees_by_ref=defaultdict(list)
     for rid,p in raw_money.items():
-        opp=p["opportunityId"];key=p["idempotencyKeySha256"];ref=p["verifiedReferenceSha256"]
+        opp=p["opportunityId"];key=p["idempotencyKeySha256"];ref=_receipt_reference_identity(p["verifiedReferenceSha256"],plan["g3_revision"])
         if p["kind"]=="SETTLEMENT" and key is not None:settlements_by_key[(opp,key)].append(rid)
         if p["kind"]=="COST":
             if key is not None:fees_by_key[(opp,key)].append(rid)
@@ -1496,11 +1517,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             else "INVOICE_LINK_ONLY" if rid==link else "NATIVE_KEY_ONLY") for rid in settlement_ids]
         matching_refs=defaultdict(list)
         for rid in settlement_ids:
-            ref=raw_money[rid]["verifiedReferenceSha256"]
+            ref=_receipt_reference_identity(raw_money[rid]["verifiedReferenceSha256"],plan["g3_revision"])
             if ref is not None:matching_refs[ref].append(rid)
         fees=[];keyed_by_ref=defaultdict(int)
         for rid in keyed_fees:
-            ref=raw_money[rid]["verifiedReferenceSha256"]
+            ref=_receipt_reference_identity(raw_money[rid]["verifiedReferenceSha256"],plan["g3_revision"])
             matched=ref in matching_refs
             if matched:keyed_by_ref[ref]+=1
             fees.append(money_context(rid,"NATIVE_KEY_AND_BALANCE_REFERENCE" if matched else "NATIVE_KEY_ONLY"))
