@@ -73,11 +73,101 @@ _RECEIPT_IDENTITY_FLAGS={"DUPLICATE_IDEMPOTENCY_KEY","DUPLICATE_CUSTOMER_PAYMENT
 # The raw owner digest of an empty string is known exactly. Other opaque
 # digests cannot reveal whitespace or provider-specific normalization.
 _EMPTY_NATIVE_REFERENCE_SHA256=sha256(b"").hexdigest()
-_MISSING_NATIVE_REFERENCE_FLAGS={"VERIFIED_REFERENCE_MISSING","VERIFIED_REFERENCE_EMPTY"}
+_MISSING_NATIVE_REFERENCE_FLAGS={"VERIFIED_REFERENCE_MISSING","VERIFIED_REFERENCE_EMPTY","VERIFIED_REFERENCE_NORMALIZED_EMPTY"}
+REFERENCE_IDENTITY_PROJECTION="ECMASCRIPT_TRIM_SHA256_NULL_IF_EMPTY_V1"
+_REFERENCE_IDENTITY_FIELD="verifiedReferenceIdentitySha256"
+# ECMAScript WhiteSpace + LineTerminator, deliberately not Python str.strip's
+# larger set (for example U+0085 is not trimmed by native String.trim()).
+_ECMASCRIPT_TRIM="\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680"+''.join(chr(i) for i in range(0x2000,0x200b))+"\u2028\u2029\u202f\u205f\u3000\ufeff"
 
 
 def _receipt_reference_identity(value,revision):
     return None if revision in G3_ASOF_CONTRACT_REVISIONS and value==_EMPTY_NATIVE_REFERENCE_SHA256 else value
+
+
+def _projected_reference_identity(row,revision):
+    raw=row["verifiedReferenceSha256"]
+    if _REFERENCE_IDENTITY_FIELD not in row:return _receipt_reference_identity(raw,revision)
+    identity=row[_REFERENCE_IDENTITY_FIELD]
+    _sha256(identity,nullable=True)
+    if (revision not in G3_ASOF_CONTRACT_REVISIONS or identity==_EMPTY_NATIVE_REFERENCE_SHA256
+        or (raw is None or raw==_EMPTY_NATIVE_REFERENCE_SHA256) and identity is not None):
+        raise ValueError("inconsistent owner reference identity projection")
+    # Exact original raw digest stays in the source row. A supplied normalized
+    # digest is an owner assertion, never authentication of original receipts.
+    return identity
+
+
+def _identity_projection_context(row):
+    if _REFERENCE_IDENTITY_FIELD not in row:return {}
+    return dict(raw_reference_sha256=row["verifiedReferenceSha256"],reference_identity_sha256=row[_REFERENCE_IDENTITY_FIELD])
+
+
+def _validate_reference_identity_consistency(rows):
+    # A deterministic trim cannot map the same exact raw hash to two
+    # identities, or map its already-trimmed output to a different value.
+    # Reject inconsistent owner projection before arithmetic; don't silently
+    # erase a known raw collision. Original raw-only scope remains replayable.
+    mapping={}
+    for row in rows:
+        if "raw_reference_sha256" not in row:continue
+        raw=row["raw_reference_sha256"];identity=row["reference_identity_sha256"]
+        if raw in mapping and mapping[raw]!=identity:
+            raise ValueError("conflicting owner reference identity for exact raw digest")
+        mapping[raw]=identity
+    for identity in mapping.values():
+        if identity is not None and identity in mapping and mapping[identity]!=identity:
+            raise ValueError("conflicting owner reference identity for already-normalized digest")
+
+
+def project_g3_owner_money_row(request,native_row):
+    """Owner-local minimal projection of a supplied exact native money row.
+
+    No reading, sending, access, or verification of a real receipt occurs.
+    Retain raw hash and compute a separate trimmed identity hash, null if
+    empty. The caller keeps all original private values with the owner.
+    """
+    revision=request.get("revision")
+    if (revision not in G3_ASOF_CONTRACT_REVISIONS or request.get("function") not in ("entriesOfKinds","listMoneyEntries")
+        or request.get("owner_side_reference_identity_projection")!=REFERENCE_IDENTITY_PROJECTION):
+        raise ValueError("exact inspected opt-in owner money projection required")
+    expected=_source_spec("entriesOfKinds",[],request.get("project_id"),request.get("currency"),
+        request.get("cutoff"),None,None,revision=revision)
+    fields=expected["minimum_projection_fields"]+[_REFERENCE_IDENTITY_FIELD]
+    if (request.get("repository")!=expected["repository"] or request.get("path")!=expected["path"]
+        or request.get("blob")!=expected["blob"] or request.get("minimum_projection_fields")!=fields
+        or request.get("owner_side_sha256_fields")!=expected["owner_side_sha256_fields"]):
+        raise ValueError("exact owner money source contract required")
+    function=request["function"]
+    args=request.get("args")
+    if not isinstance(args,list) or len(args)!=1 or not isinstance(args[0],dict):
+        raise ValueError("exact owner money reader arguments required")
+    args=args[0]
+    keys=("projectId","currency","opportunityId","kinds") if function=="entriesOfKinds" else ("projectId","currency","limit")
+    _fields(args,keys)
+    if (args["projectId"]!=request.get("project_id") or args["currency"]!=request.get("currency")
+        or function=="entriesOfKinds" and args["kinds"]!=list(KINDS)
+        or function=="listMoneyEntries" and (type(args["limit"]) is not int or args["limit"]!=2000)):
+        raise ValueError("exact owner money reader scope required")
+    if function=="entriesOfKinds":_ids([args["opportunityId"]])
+    if (not isinstance(native_row,dict) or native_row.get("projectId")!=args["projectId"]
+        or native_row.get("currency")!=args["currency"]
+        or function=="entriesOfKinds" and
+            (native_row.get("opportunityId")!=args["opportunityId"] or native_row.get("kind") not in args["kinds"])
+        or function=="listMoneyEntries" and native_row.get("kind") not in _PROJECT_COST_KINDS):
+        raise ValueError("owner money projection outside exact requested scope")
+    hashed=expected["owner_side_sha256_fields"]
+    try:
+        result={field:native_row[field] for field in fields if field not in hashed.values() and field!=_REFERENCE_IDENTITY_FIELD}
+        for raw,digest in hashed.items():
+            value=native_row[raw]
+            if value is not None and not isinstance(value,str):raise ValueError("native private reference must be text or null")
+            result[digest]=None if value is None else sha256(value.encode("utf-8")).hexdigest()
+        reference=native_row["verifiedReference"]
+        trimmed=None if reference is None else reference.strip(_ECMASCRIPT_TRIM)
+        result[_REFERENCE_IDENTITY_FIELD]=None if not trimmed else sha256(trimmed.encode("utf-8")).hexdigest()
+    except (KeyError,TypeError):raise ValueError("exact native money projection fields required") from None
+    return result
 
 # Each requirement has actual source readers where available, plus the
 # necessary evidence that those readers alone cannot establish.
@@ -133,9 +223,14 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     validate_design(packet,experiment,cohort)
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
         raise ValueError("actual review requires predeclared gross-paid conversion; legacy proxy is diagnostic only")
-    _fields(g3_scope,("project_id","bindings")+(("source_revision",) if isinstance(g3_scope,dict) and "source_revision" in g3_scope else ()))
+    optional=tuple(k for k in ("source_revision","reference_identity_projection") if isinstance(g3_scope,dict) and k in g3_scope)
+    _fields(g3_scope,("project_id","bindings")+optional)
     revision=g3_scope.get("source_revision",G3_REVISION)
     if revision not in G3_REVISIONS:raise ValueError("inspected G3 source revision required")
+    normalized="reference_identity_projection" in g3_scope
+    if normalized and (revision not in G3_ASOF_CONTRACT_REVISIONS or
+                       g3_scope["reference_identity_projection"]!=REFERENCE_IDENTITY_PROJECTION):
+        raise ValueError("exact inspected opt-in owner reference identity projection required")
     project=_ids([g3_scope["project_id"]])[0]
     bindings=g3_scope["bindings"]
     expected={a["unit_id"]:a for a in cohort["assignments"]}
@@ -163,6 +258,9 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     cutoff=experiment["closes_at"]
     def request(function,args,units,*,owner_filter=None,temporal="APPEND_HISTORY_AND_CUTOFF_REVIEW"):
         spec=_source_spec(function,args,project,cohort["currency"],cutoff,owner_filter,temporal,revision=revision)
+        if normalized and function=="entriesOfKinds":
+            spec["minimum_projection_fields"].append(_REFERENCE_IDENTITY_FIELD)
+            spec["owner_side_reference_identity_projection"]=REFERENCE_IDENTITY_PROJECTION
         q=dict(spec,request_id=_fingerprint({"design":cohort["design_fingerprint"],"source_request":spec}),
                consumer_unit_ids=units,execution="READ_ONLY_EXPORT_REQUEST_NOT_EXECUTED")
         requests.append(q)
@@ -201,6 +299,7 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
         privacy="Owner-side minimum projection only; no messages, notes, customer names, addresses or credentials. Sensitive references remain with source owner; no reader called.",
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    if normalized:out["reference_identity_projection"]=REFERENCE_IDENTITY_PROJECTION
     return dict(out,review_request_fingerprint=_fingerprint(out))
 
 
@@ -358,9 +457,11 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
                 elif available>cutoff:flags.append("CLEARANCE_AFTER_CUTOFF")
                 if available is not None and available>captured:flags.append("CLEARANCE_AFTER_CAPTURE")
             raw_reference=row["verifiedReferenceSha256"];key=row["idempotencyKeySha256"]
-            reference=_receipt_reference_identity(raw_reference,q["revision"])
+            reference=_projected_reference_identity(row,q["revision"])
             if row["kind"] in _RECEIPT_KINDS and reference is None:
-                flag="VERIFIED_REFERENCE_MISSING" if raw_reference is None else "VERIFIED_REFERENCE_EMPTY"
+                flag=("VERIFIED_REFERENCE_MISSING" if raw_reference is None else
+                      "VERIFIED_REFERENCE_EMPTY" if raw_reference==_EMPTY_NATIVE_REFERENCE_SHA256 else
+                      "VERIFIED_REFERENCE_NORMALIZED_EMPTY")
                 flags.append(flag)
                 # No identity exists to group two such source rows. For the
                 # inspected writer, retain one exact owner task per positive
@@ -375,7 +476,9 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
             rows[rid]=dict(row_id=rid,row_fingerprint=_fingerprint(row),request_id=q["request_id"],
                 export_fingerprint=ex["export_fingerprint"],opportunity_id=row["opportunityId"],kind=row["kind"],amount_cents=amount,
                 occurred_at=row["occurredAt"],created_at=row["createdAt"],funds_available_at=row["fundsAvailableAt"],
-                candidate_unit_ids=q["consumer_unit_ids"],flags=flags,allocations=[],allocated_cents=0,unallocated_cents=amount)
+                candidate_unit_ids=q["consumer_unit_ids"],flags=flags,allocations=[],allocated_cents=0,unallocated_cents=amount,
+                **_identity_projection_context(row))
+    if "reference_identity_projection" in plan:_validate_reference_identity_consistency(rows.values())
     for groups,flag in ((by_key,"DUPLICATE_IDEMPOTENCY_KEY"),(by_payment,"DUPLICATE_CUSTOMER_PAYMENT_REFERENCE"),
                         (by_settlement,"SHARED_SETTLEMENT_REFERENCE_RECONCILIATION_REQUIRED")):
         for digest,ids in sorted(groups.items()):
@@ -425,7 +528,12 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Raw allocated cents by kind are incomplete context, not cost closure, settlement proof, a zero for missing rows, or actual per-unit records. G3 must independently authenticate underlying receipts, cutoff, all costs/refunds, allocation and full observation.")
-    if identity_groups:out["receipt_identity_review_groups"]=identity_groups
+    if identity_groups:
+        if "reference_identity_projection" in plan:
+            for group in identity_groups:
+                if group["flag"]!="DUPLICATE_IDEMPOTENCY_KEY":
+                    group["reference_identity_projection"]=REFERENCE_IDENTITY_PROJECTION
+        out["receipt_identity_review_groups"]=identity_groups
     return dict(out,money_review_fingerprint=_fingerprint(out))
 
 
@@ -771,7 +879,9 @@ def _project_cost_owner_coverage(plan):
     result["bounded_row_context"]=request("listMoneyEntries",[dict(projectId=project,currency=currency,limit=2000)],
         minimum_projection_fields=moneyq["minimum_projection_fields"],owner_side_sha256_fields=moneyq["owner_side_sha256_fields"],
         execute_by_default=False,complete_history_proven=False,historical_owner_archive_required=True,
-        owner_projection_requirement="ONLY_DECISION_RELEVANT_OR_UNRESOLVED_COST_SCOPE_NO_UNNECESSARY_PRIVATE_DATA")
+        owner_projection_requirement="ONLY_DECISION_RELEVANT_OR_UNRESOLVED_COST_SCOPE_NO_UNNECESSARY_PRIVATE_DATA",
+        **({"owner_side_reference_identity_projection":REFERENCE_IDENTITY_PROJECTION} if
+            "owner_side_reference_identity_projection" in moneyq else {}))
     result["commitment_owner_projection"]=dict(existing_request_id=commitq["request_id"],
         repository=commitq["repository"],revision=commitq["revision"],path=commitq["path"],blob=commitq["blob"],
         function=commitq["function"],args=commitq["args"],minimum_projection_fields=commitq["minimum_projection_fields"],
@@ -904,6 +1014,7 @@ def _review_project_cost_rows(plan,coverage,money,export):
         for field in ("idempotencyKeySha256","payloadFingerprint","verifiedReferenceSha256"):
             _sha256(row[field],nullable=True)
         _sha256(row["recordedBySha256"])
+        _projected_reference_identity(row,q["revision"])
         amount=_native_row_cents(row["amountCents"],q["revision"]);occurred=_native_ledger_time(row["occurredAt"],q["revision"])
         created=_native_ledger_time(row["createdAt"],q["revision"])
         if row["fundsAvailableAt"] is not None:_native_ledger_time(row["fundsAvailableAt"],q["revision"])
@@ -935,7 +1046,11 @@ def _review_project_cost_rows(plan,coverage,money,export):
             amount_cents=amount,commitment_id=row["commitmentId"],occurred_at=row["occurredAt"],
             created_at=row["createdAt"],included_at_cutoff=at_cutoff,flags=flags,status=status,
             prior_scoped_row_fingerprint=None if prior is None else prior["row_fingerprint"],
-            candidate_mapped_unit_ids=[] if opp not in scoped else scoped[opp]["consumer_unit_ids"]))
+            candidate_mapped_unit_ids=[] if opp not in scoped else scoped[opp]["consumer_unit_ids"],
+            **_identity_projection_context(row)))
+    if "reference_identity_projection" in plan:
+        from itertools import chain
+        _validate_reference_identity_consistency(chain(money["row_reviews"],reviews))
     out=dict(protocol="goal5_g3_project_cost_rows_review_v1",design_fingerprint=plan["design_fingerprint"],
         source_request_id=q["request_id"],source_revision=q["revision"],source_blob=q["blob"],
         export_fingerprint=export["export_fingerprint"],project_id=plan["project_id"],currency=plan["currency"],
@@ -1338,9 +1453,12 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         # settlement reference may be valid split context, not a duplicate.
         original=[{k:mrows[rid][k] for k in ("row_id","row_fingerprint","request_id","export_fingerprint",
                     "opportunity_id","kind","amount_cents","occurred_at","created_at","funds_available_at",
-                    "flags","candidate_unit_ids","allocations","unallocated_cents")} for rid in group["row_ids"]]
+                    "flags","candidate_unit_ids","allocations","unallocated_cents","raw_reference_sha256",
+                    "reference_identity_sha256") if k in mrows[rid]} for rid in group["row_ids"]]
         task("RECONCILE_MONEY_RECEIPT_IDENTITY",dict(flag=group["flag"],identity_sha256=group["identity_sha256"],
-            row_ids=group["row_ids"],rows=original),group["consumer_unit_ids"],
+            row_ids=group["row_ids"],rows=original,
+            **({"reference_identity_projection":group["reference_identity_projection"]} if
+                "reference_identity_projection" in group else {})),group["consumer_unit_ids"],
             ("G3 owner recover the original provider receipt identity and exact unit attribution for this row. "
              "A missing or empty reference is not a receipt or evidence of a shared identity; retain the amount held."
              if group["flag"] in _MISSING_NATIVE_REFERENCE_FLAGS else
@@ -1392,7 +1510,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     raw_money={p["id"]:p for ex in money_exports for p in ex["rows"]}
     settlements_by_key=defaultdict(list);fees_by_key=defaultdict(list);fees_by_ref=defaultdict(list)
     for rid,p in raw_money.items():
-        opp=p["opportunityId"];key=p["idempotencyKeySha256"];ref=_receipt_reference_identity(p["verifiedReferenceSha256"],plan["g3_revision"])
+        opp=p["opportunityId"];key=p["idempotencyKeySha256"];ref=_projected_reference_identity(p,plan["g3_revision"])
         if p["kind"]=="SETTLEMENT" and key is not None:settlements_by_key[(opp,key)].append(rid)
         if p["kind"]=="COST":
             if key is not None:fees_by_key[(opp,key)].append(rid)
@@ -1405,7 +1523,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             association=association,kind=r["kind"],amount_cents=r["amount_cents"],
             occurred_at=r["occurred_at"],created_at=r["created_at"],funds_available_at=r["funds_available_at"],
             balance_reference_sha256=p["verifiedReferenceSha256"],flags=r["flags"],
-            allocation_status=r["allocation_status"],unallocated_cents=r["unallocated_cents"])
+            allocation_status=r["allocation_status"],unallocated_cents=r["unallocated_cents"],**_identity_projection_context(p))
     cutoff_flags={"EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE","LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF","CLEARANCE_TIME_INVALID"}
     # At both inspected revisions, native settleSpend writes a positive
     # spent amount as one COST with key settle:<commitment ID> within the
@@ -1498,7 +1616,9 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             rows=[money_context(rid,"BALANCE_REFERENCE_CONTEXT_UNAUTHENTICATED") for rid in fees_by_ref[group_key]]
             spec=dict(project_id=plan["project_id"],opportunity_id=opp,currency=plan["currency"],
                 cutoff=plan["cutoff"],balance_reference_sha256=ref,fee_rows=rows,
-                cutoff_review_required=any(cutoff_flags.intersection(r["flags"]) for r in rows))
+                cutoff_review_required=any(cutoff_flags.intersection(r["flags"]) for r in rows),
+                **({"reference_identity_projection":REFERENCE_IDENTITY_PROJECTION} if
+                    "reference_identity_projection" in plan else {}))
             balance_fee_groups[group_key]=dict(spec,group_id=_fingerprint(
                 {"design":cohort["design_fingerprint"],"group":spec}))
         return balance_fee_groups[group_key]
@@ -1517,11 +1637,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             else "INVOICE_LINK_ONLY" if rid==link else "NATIVE_KEY_ONLY") for rid in settlement_ids]
         matching_refs=defaultdict(list)
         for rid in settlement_ids:
-            ref=_receipt_reference_identity(raw_money[rid]["verifiedReferenceSha256"],plan["g3_revision"])
+            ref=_projected_reference_identity(raw_money[rid],plan["g3_revision"])
             if ref is not None:matching_refs[ref].append(rid)
         fees=[];keyed_by_ref=defaultdict(int)
         for rid in keyed_fees:
-            ref=_receipt_reference_identity(raw_money[rid]["verifiedReferenceSha256"],plan["g3_revision"])
+            ref=_projected_reference_identity(raw_money[rid],plan["g3_revision"])
             matched=ref in matching_refs
             if matched:keyed_by_ref[ref]+=1
             fees.append(money_context(rid,"NATIVE_KEY_AND_BALANCE_REFERENCE" if matched else "NATIVE_KEY_ONLY"))
