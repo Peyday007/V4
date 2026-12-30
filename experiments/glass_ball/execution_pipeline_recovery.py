@@ -2026,6 +2026,32 @@ def replay_pipeline_recovery_catalog_window_completion(ledger_bytes,cases,journa
         artifact,expected_catalog_window_completion_fingerprint)
 
 
+def verify_pipeline_recovery_catalog_window_descendant(ledger_bytes,cases,journal,prior,compact,artifact,descendant,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,
+        expected_compact_catalog_review_fingerprint,expected_catalog_window_completion_fingerprint,expected_descendant_chain_fingerprint):
+    """Verify the original companion scope and a later ordinary native chain without losing history."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    original=_replay_catalog_window_completion(state,prior,expected_prior_fingerprint,compact,
+        expected_compact_catalog_review_fingerprint,artifact,expected_catalog_window_completion_fingerprint)
+    prefix=original["catalog_completion"]["chain"]
+    if (not isinstance(descendant,dict) or not isinstance(descendant.get("events"),list)
+            or len(descendant["events"])<=len(prefix["events"])
+            or descendant["events"][:len(prefix["events"])]!=prefix["events"]
+            or descendant.get("base_prior")!=prefix["base_prior"]
+            or descendant.get("base_prior_fingerprint")!=prefix["base_prior_fingerprint"]):
+        raise ValueError("exact original native chain prefix and strictly later descendant required")
+    replayed=_replay_retained_chain(state,descendant,expected_descendant_chain_fingerprint)
+    out=dict(protocol="goal5_verified_catalog_window_descendant_v1",
+        original_catalog_window_completion_fingerprint=expected_catalog_window_completion_fingerprint,
+        original_chain_fingerprint=prefix["retained_chain_fingerprint"],original_event_count=len(prefix["events"]),
+        original_companion_count=len(original["window_companions"]),
+        descendant_event_count=len(replayed["chain"]["events"]),descendant_chain_fingerprint=expected_descendant_chain_fingerprint,
+        retained_chain_replay=replayed,source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Full original combined replay and full native descendant replay; only the original companion history is verified. Later events retain ordinary native history, not independent source authentication or later window companions. Retain original combined receipt separately.")
+    return dict(out,catalog_window_descendant_fingerprint=_fingerprint(out))
+
+
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
     _require_compact_catalog_pin(compact,compact_pin)
     plan=compact.get("catalog_plan")

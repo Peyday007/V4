@@ -2103,6 +2103,62 @@ class RecoveryObservationCatalog(unittest.TestCase):
             expected_chain_fingerprint=second["chain"]["retained_chain_fingerprint"])
         self.assertEqual(len(replay["completed_cases"]),3)
 
+    def test_verified_window_companions_survive_later_native_chain(self):
+        b,c,v,_,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
+        pin=prior["recovery_checkpoint_fingerprint"];selected=sels[0]
+        row=next(x for x in opts if x["case_id"]==selected["case_id"])
+        compact=r.prepare_pipeline_recovery_compact_catalog_review(b,c,journal,prior,opts,[selected],
+            [o for o in obs if o["url"] in row["directives"][0]["urls"]],**kw,expected_prior_fingerprint=pin)
+        cp=compact["compact_catalog_review_fingerprint"]
+        worksheet=r.plan_catalog_current_review_windows(compact,[dict(case_id=selected["case_id"],start_window=0,max_windows=2)],
+            expected_compact_catalog_review_fingerprint=cp,max_chars=512,overlap_chars=64)["case_worksheets"][0]
+        ws=worksheet["worksheet"];win=ws["windows"][0];quote=win["text"]
+        raw_result=dict(window_index=win["index"],window_id=win["window_id"],review_id=win["review_ids"][0],
+            disposition="OBSERVED",reason="Synthetic explicit",observations=[dict(start=win["start"],end=win["end"],
+                quote=quote,classification="UNKNOWN",claim="Synthetic",decision_effect="Unknown")])
+        wrapper=r.update_catalog_current_window_checkpoints(compact,[dict(operation="START",case_id=selected["case_id"],
+            expected_round_fingerprint=worksheet["expected_round_fingerprint"],options=dict(expected_fingerprint=ws["collection_fingerprint"],
+            max_chars=512,overlap_chars=64,max_next_windows=2,max_transient_attempts=2),
+            batch=dict(results=[raw_result],failure_attempts=[],context_resolutions=[]))],
+            expected_compact_catalog_review_fingerprint=cp)["case_checkpoints"][0]
+        o=wrapper["native_checkpoint"]["recovery"]["canonical_progress"]["observations"][0]
+        first=r.append_pipeline_recovery_catalog_window_completions(b,c,journal,prior,compact,[dict(case_id=selected["case_id"],
+            expected_round_fingerprint=wrapper["expected_round_fingerprint"],case_window_checkpoint=wrapper,
+            expected_case_window_checkpoint_fingerprint=wrapper["case_window_checkpoint_fingerprint"],
+            selections=[dict(review_id=o["review_id"],observation_id=o["observation_id"])],
+            recheck_by="2026-12-30T00:00:00Z",separate_deadlines=False)],**kw,expected_prior_fingerprint=pin,
+            expected_compact_catalog_review_fingerprint=cp)
+        chain=first["catalog_completion"]["chain"];choices=first["catalog_completion"]["remaining_choices"]
+        next_batch=r.prepare_pipeline_recovery_catalog_batches(b,c,journal,chain,choices,sels[1:],obs,**kw,
+            expected_prior_fingerprint=chain["retained_chain_fingerprint"])
+        notes=[]
+        for row in next_batch["review_batches"]:
+            col=row["round"]["collection"]
+            notes.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                notes=[dict(review_id=i["review_id"],quote=next(p["text"] for p in col["pages"] if p["url"]==i["url"]),
+                    classification="UNKNOWN",claim="Synthetic",decision_effect="Unknown") for i in col["review_items"]],
+                recheck_by="2026-12-30T00:00:00Z",separate_deadlines=False))
+        next_chain=r.append_pipeline_recovery_catalog_completions(b,c,journal,chain,next_batch["catalog_plan"],notes,**kw,
+            expected_prior_fingerprint=chain["retained_chain_fingerprint"],
+            expected_catalog_plan_fingerprint=next_batch["catalog_plan"]["catalog_plan_fingerprint"])["chain"]
+        def verify(descendant,artifact=first):
+            return r.verify_pipeline_recovery_catalog_window_descendant(b,c,journal,prior,compact,artifact,descendant,**kw,
+                expected_prior_fingerprint=pin,expected_compact_catalog_review_fingerprint=cp,
+                expected_catalog_window_completion_fingerprint=artifact["catalog_window_completion_fingerprint"],
+                expected_descendant_chain_fingerprint=descendant["retained_chain_fingerprint"])
+        result=verify(next_chain)
+        self.assertEqual((result["original_event_count"],result["descendant_event_count"],result["original_companion_count"]),(1,3,1))
+        self.assertFalse(result["execution_authorized"]);self.assertEqual(result["retained_chain_replay"]["chain"],next_chain)
+        with self.assertRaises(ValueError):verify(chain)
+        for index in (0,2):
+            bad=copy.deepcopy(next_chain);event=bad["events"][index];event["recheck_by"]="2027-01-01T00:00:00Z"
+            event["event_fingerprint"]=r._fingerprint({k:v for k,v in event.items() if k!="event_fingerprint"})
+            bad["retained_chain_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="retained_chain_fingerprint"})
+            with self.assertRaises(ValueError):verify(bad)
+        bad=copy.deepcopy(first);bad["window_companions"]=[]
+        bad["catalog_window_completion_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="catalog_window_completion_fingerprint"})
+        with self.assertRaises(ValueError):verify(next_chain,bad)
+
     def test_unselected_native_error_not_silently_cleared_by_successful_catalog_append(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]
