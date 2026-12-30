@@ -106,6 +106,30 @@ SOURCE_COLLECTION_PENDING is not a completed round. Retain exact capture,
 its search_result, original operation and input_sha256. Inspect the private
 reason and capture.round_preview.fresh_source_urls; correct source
 configuration and resume the same operation with a new output path.
+To recover directly without editing or reconstructing the original command,
+retain the exact original input, the private pending file and a separate
+corrected URL-to-text-or-null JSON snapshot map. All three files must be
+owner-private regular files (0600 or stricter). Their byte SHA-256 pins bind
+the supplied contents, not commercial authenticity.
+
+```sh
+umask 077
+python -B execution_workbench_cli.py --input request.json \
+  --sha256 "$(sha256sum request.json | cut -d' ' -f1)" \
+  --pending-search-file pending.json \
+  --pending-search-sha256 "$(sha256sum pending.json | cut -d' ' -f1)" \
+  --source-snapshots-file corrected.json \
+  --source-snapshots-sha256 "$(sha256sum corrected.json | cut -d' ' -f1)" \
+  --output recovered.json
+```
+
+The exact original operation and input SHA remain in the output; the
+resume_provenance records the parent pending file digest, corrected map
+digest and effective command fingerprint. The existing native scoped
+replay still validates the receipt, original query plan and page keys.
+A second exit 1 pending receipt can serve as the next parent with the same
+original input; no search is repeated. This is offline recovery only.
+
 Other exit 1 operations may report partial population results; inspect the
 protocol. Exit 2 denotes validation/publication failure. If publication is
 uncertain, inspect the exact output before retrying; do not overwrite receipts.

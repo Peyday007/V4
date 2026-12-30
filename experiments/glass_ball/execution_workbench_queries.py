@@ -506,6 +506,19 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
     return _search_checked_plan(request,query_plan,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids)
 
 
+def _normalized_search_row(q,raw,error=None):
+    """Deterministic bounded receipt row from the exact raw search response."""
+    if not isinstance(raw,list):raise ValueError("unusable search response")
+    hits=[];invalid=0
+    for item in raw[:64]:
+        if (not isinstance(item,dict) or not all(isinstance(item.get(k,""),str) for k in ("url","kind","title","snippet"))
+                or any(len(item.get(k,""))>4000 for k in ("url","kind","title","snippet"))):
+            invalid+=1;continue
+        hits.append({k:item.get(k,"") for k in ("url","kind","title","snippet")})
+    return {"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
+            "overflow_count":max(0,len(raw)-64),"error":error}
+
+
 def _search_checked_plan(request,query_plan,*,reader,capture_origin,refresh_query_ids=()):
     """Private transport after full external check or exact internal preparation."""
     if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
@@ -532,18 +545,9 @@ def _search_checked_plan(request,query_plan,*,reader,capture_origin,refresh_quer
         try:
             item={"kind":q["kind"],"phrase":q["phrase"]}
             raw,error,lineage=_read_search_capture(reader,item,refresh=q["query_id"] in refresh_query_ids)
-            if not isinstance(raw,list):
-                raise ValueError("unusable search response")
-            hits=[];invalid=0
-            # Existing G1 web search/index are bounded; retain up to 64 leads
-            # with explicit overflow instead of letting an input explode.
-            for item in raw[:64]:
-                if (not isinstance(item,dict) or not all(isinstance(item.get(k,""),str) for k in ("url","kind","title","snippet"))
-                        or any(len(item.get(k,""))>4000 for k in ("url","kind","title","snippet"))):
-                    invalid+=1;continue
-                hits.append({k:item.get(k,"") for k in ("url","kind","title","snippet")})
-            row={"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
-                 "overflow_count":max(0,len(raw)-64),"error":error}
+            # Existing G1 web search/index are bounded; normalize at most 64
+            # leads, preserving malformed and overflow counts.
+            row=_normalized_search_row(q,raw,error)
             if lineage is not None:
                 row["acquisition"]={**lineage,"result_fingerprint":_search_body_fingerprint(row)}
             results.append(row)

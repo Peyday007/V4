@@ -836,25 +836,116 @@ def dispatch(envelope):
     raise ValueError("unsupported offline workbench operation")
 
 
-def _load_local_joint_checkpoint_file(path,expected_sha256):
-    """Read only an explicitly named private canonical local checkpoint file."""
+# Snapshot operations with an existing native checked search-receipt import.
+_PENDING_SEARCH_EXCLUSIVE_OPS=("query_progress_round_snapshot","scope_research_round_snapshot")
+_PENDING_SEARCH_SHARED_OPS=("research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot",
+    "tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot",
+    "gb1_check_round_snapshot","gb1_resolution_round_snapshot","gb1_held_work_round_snapshot")
+
+
+def _resume_pending_search_envelope(original,original_sha,pending,sources):
+    """Rebuild only the deterministic transport fields; native replay still owns evidence gates."""
+    from execution_intelligence import _fingerprint,NOT_AUTHORIZED
+    op=original.get("operation")
+    if op not in _PENDING_SEARCH_EXCLUSIVE_OPS+_PENDING_SEARCH_SHARED_OPS:
+        raise ValueError("operation has no explicit checked pending search recovery")
+    parent_fields=("protocol","operation","input_sha256","status","reason","capture","execution_authorized")
+    if "resume_provenance" in pending:parent_fields+=("resume_provenance",)
+    _fields(pending,parent_fields)
+    if (pending["protocol"]!="goal5_offline_pending_search_receipt_v1" or pending["operation"]!=op
+            or pending["input_sha256"]!=original_sha or pending["status"]!="SOURCE_COLLECTION_PENDING"
+            or pending["execution_authorized"] is not False or not isinstance(pending["reason"],str)
+            or not pending["reason"].strip()):
+        raise ValueError("pending receipt must match the exact original input and operation")
+    if "resume_provenance" in pending:
+        lineage=pending["resume_provenance"]
+        _fields(lineage,("parent_pending_sha256","corrected_source_snapshots_sha256","effective_command_fingerprint"))
+        if any(not isinstance(v,str) or len(v)!=64 or any(c not in "0123456789abcdef" for c in v)
+               for v in lineage.values()):
+            raise ValueError("malformed pending receipt recovery provenance")
+    capture=pending["capture"]
+    bound=op=="query_progress_round_snapshot"
+    pin="progress_fingerprint" if bound else "query_plan_fingerprint"
+    _fields(capture,("protocol",pin,"search_result","round_preview","source_context_authenticated",
+                    "execution_authorized","authority","checkpoint_fingerprint"))
+    if (capture["protocol"]!=("goal5_bound_query_search_checkpoint_v1" if bound else "goal5_round_search_checkpoint_v1")
+            or capture["execution_authorized"] is not False or capture["source_context_authenticated"] is not False
+            or capture["authority"]!=NOT_AUTHORIZED
+            or capture["checkpoint_fingerprint"]!=_fingerprint({k:v for k,v in capture.items() if k!="checkpoint_fingerprint"})):
+        raise ValueError("invalid checked pending search capture")
+    preview,search=capture["round_preview"],capture["search_result"]
+    if not isinstance(preview,dict) or not isinstance(search,dict):
+        raise ValueError("explicit pending preview and search receipt required")
+    qp=preview.get("query_plan")
+    if (not isinstance(qp,dict) or preview.get("preview_fingerprint")!=_fingerprint({k:v for k,v in preview.items() if k!="preview_fingerprint"})
+            or search.get("search_fingerprint")!=_fingerprint({k:v for k,v in search.items() if k!="search_fingerprint"})
+            or preview.get("execution_authorized") is not False or preview.get("source_context_authenticated") is not False
+            or preview.get("search_result_fingerprint")!=search.get("search_fingerprint")
+            or qp.get("query_plan_fingerprint")!=search.get("query_plan_fingerprint")
+            or (bound and capture[pin]!=original.get("expected_fingerprint"))
+            or (not bound and capture[pin]!=search.get("query_plan_fingerprint"))):
+        raise ValueError("pending search capture and original scope pins must agree")
+    if original.get("capture_search_only",False) is not False:
+        raise ValueError("pending source recovery requires original collection operation")
+    if not isinstance(original.get("options"),dict) or "source_snapshots" not in original:
+        raise ValueError("original explicit snapshot operation required")
+    if any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values()):
+        raise ValueError("corrected source snapshots require text or explicit unavailable null")
+    recovered=dict(original,source_snapshots=sources)
+    options=dict(original["options"])
+    prior=[]
+    if "search_result" in original:prior.append(original["search_result"])
+    if op in ("priority_round_snapshot","literal_priority_round_snapshot") and "search_result" in options:
+        prior.append(options.pop("search_result"))
+        recovered["options"]=options
+    if len(prior)>1 or (prior and prior[0]!=search):
+        raise ValueError("pending receipt differs from original imported search")
+    raw=original.get("search_snapshots")
+    if prior:
+        if (op in _PENDING_SEARCH_EXCLUSIVE_OPS and "search_snapshots" in original) or (op in _PENDING_SEARCH_SHARED_OPS and raw!={}):
+            raise ValueError("original receipt import cannot also contain raw search snapshots")
+    else:
+        planned=qp.get("queries")
+        if (not isinstance(raw,dict) or any(not isinstance(v,list) for v in raw.values())
+                or not isinstance(planned,list) or not planned or any(not isinstance(q,dict) or not isinstance(q.get("phrase"),str) for q in planned)
+                or set(raw)!={q["phrase"] for q in planned}):
+            raise ValueError("original exact raw search snapshot keys required")
+        # A matching query plan alone is insufficient: independently pinned
+        # pending bytes must also preserve the original offline hit values.
+        # Reuse the native pure normalization, not the search adapter/clock.
+        from execution_workbench_queries import _normalized_search_row
+        if (search.get("capture_origin")!="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT" or
+                search.get("queries")!=[_normalized_search_row(q,raw[q["phrase"]]) for q in planned]):
+            raise ValueError("pending search differs from exact original raw snapshots")
+    if op in _PENDING_SEARCH_EXCLUSIVE_OPS:
+        recovered.pop("search_snapshots",None)
+    else:
+        recovered["search_snapshots"]={}
+    recovered["search_result"]=search
+    return recovered
+
+
+def _load_local_private_json_file(path,expected_sha256,*,label):
+    """Read explicitly named owner-private regular bounded bytes without following links."""
     from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
-    from execution_workbench_gb1_resolution import _canonical
-    # The checkpoint body has the native 90 MiB bound; allow only the small
-    # pinned fingerprint field overhead. Reject symlinks/nonregular inputs
-    # before reading, and do not block on a named pipe.
     limit=MAX_MANIFEST_BYTES+256
     if not all(hasattr(os,k) for k in ("O_NOFOLLOW","O_NONBLOCK","geteuid")):
-        raise ValueError("private checkpoint file mode requires POSIX no-follow ownership controls")
+        raise ValueError(f"private {label} file mode requires POSIX no-follow ownership controls")
     fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
     with os.fdopen(fd,"rb") as handle:
         info=os.fstat(handle.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or stat.S_IMODE(info.st_mode)&0o077:
-            raise ValueError("checkpoint input must be a private owner-held regular file")
-        if info.st_size>limit:raise ValueError("checkpoint file exceeds byte bound")
+            raise ValueError(f"{label} input must be a private owner-held regular file")
+        if info.st_size>limit:raise ValueError(f"{label} file exceeds byte bound")
         raw=handle.read(limit+1)
-        if len(raw)>limit:raise ValueError("checkpoint file exceeds byte bound")
-    checkpoint=_exact_json(raw,expected_sha256)
+        if len(raw)>limit:raise ValueError(f"{label} file exceeds byte bound")
+    return raw,_exact_json(raw,expected_sha256)
+
+
+def _load_local_joint_checkpoint_file(path,expected_sha256):
+    """Read only an explicitly named private canonical local checkpoint file."""
+    from execution_workbench_gb1_resolution import _canonical
+    raw,checkpoint=_load_local_private_json_file(path,expected_sha256,label="checkpoint")
     if raw!=_canonical(checkpoint):
         raise ValueError("expected standalone canonical checkpoint file")
     return checkpoint
@@ -872,6 +963,10 @@ def main():
     parser.add_argument("--checkpoint-file",type=Path,
                         help="Explicit private canonical joint checkpoint file for a delta append or native export.")
     parser.add_argument("--checkpoint-sha256",help="Exact SHA-256 of the separately supplied checkpoint file.")
+    parser.add_argument("--pending-search-file",type=Path,help="Private exact pending search receipt; original input remains --input.")
+    parser.add_argument("--pending-search-sha256",help="Exact bytes SHA-256 of the pending receipt.")
+    parser.add_argument("--source-snapshots-file",type=Path,help="Private corrected URL-to-text-or-null snapshot map.")
+    parser.add_argument("--source-snapshots-sha256",help="Exact bytes SHA-256 of the corrected snapshot map.")
     args = parser.parse_args()
     try:
         # Reject deterministically unusable destinations before loading private
@@ -881,7 +976,21 @@ def main():
             raise FileExistsError("unused private receipt output path required")
         if not args.output.parent.is_dir():
             raise FileNotFoundError("private receipt output parent directory must exist")
-        envelope = _exact_json(args.input.read_bytes(), args.sha256)
+        attached=(args.pending_search_file,args.pending_search_sha256,args.source_snapshots_file,args.source_snapshots_sha256)
+        resume=any(v is not None for v in attached)
+        resume_provenance=None
+        if resume:
+            if not all(v is not None for v in attached) or args.checkpoint_only or args.recovery_manifest_only or args.checkpoint_file is not None or args.checkpoint_sha256 is not None:
+                raise ValueError("pending search recovery requires both private file/digest pairs and normal receipt mode")
+            _,original=_load_local_private_json_file(args.input,args.sha256,label="original command")
+            _,pending=_load_local_private_json_file(args.pending_search_file,args.pending_search_sha256,label="pending receipt")
+            _,sources=_load_local_private_json_file(args.source_snapshots_file,args.source_snapshots_sha256,label="corrected snapshots")
+            envelope=_resume_pending_search_envelope(original,args.sha256,pending,sources)
+            from execution_intelligence import _fingerprint
+            resume_provenance=dict(parent_pending_sha256=args.pending_search_sha256,
+                corrected_source_snapshots_sha256=args.source_snapshots_sha256,effective_command_fingerprint=_fingerprint(envelope))
+        else:
+            envelope = _exact_json(args.input.read_bytes(), args.sha256)
         op=envelope.get("operation")
         if args.checkpoint_only and (args.recovery_manifest_only or op not in
                 ("start_gb1_joint_receipt_checkpoint","append_gb1_joint_receipt_checkpoint")):
@@ -948,6 +1057,8 @@ def main():
                       "input_sha256": args.sha256, "result": result}
         if args.checkpoint_file is not None:
             output["attached_checkpoint_file_sha256"]=args.checkpoint_sha256
+        if resume_provenance is not None:
+            output["resume_provenance"]=resume_provenance
         if args.checkpoint_only:
             from execution_workbench_gb1_resolution import _canonical
             from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES

@@ -372,4 +372,117 @@ cli.main()
                         self.assertFalse(output.parent.exists())
 
 
+def resume_pending_file(root,name,original,pending,snapshots,*,setup="",parent_hash=None,map_hash=None):
+    correction=root/(name+".sources");output=root/(name+".out")
+    raw=json.dumps(snapshots).encode();correction.write_bytes(raw);correction.chmod(0o600)
+    original.chmod(0o600)
+    p=subprocess.run([sys.executable,"-c",setup+PATCHES["normal"],
+        "--input",str(original),"--sha256",hashlib.sha256(original.read_bytes()).hexdigest(),
+        "--pending-search-file",str(pending),"--pending-search-sha256",parent_hash or hashlib.sha256(pending.read_bytes()).hexdigest(),
+        "--source-snapshots-file",str(correction),"--source-snapshots-sha256",map_hash or hashlib.sha256(raw).hexdigest(),
+        "--output",str(output)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    return p,output,correction
+
+
+class OneCommandPendingRecoveryCLI(unittest.TestCase):
+    def test_original_import_is_preserved_and_foreign_receipt_is_refused(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        variants=list(pending_cases());_,valid=variants[0];_,foreign=variants[1]
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);p,first=invoke(root,"first",dict(valid,source_snapshots={}),setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr)
+            search=json.loads(first.read_bytes())["capture"]["search_result"]
+            imported=dict(valid,search_snapshots={},search_result=search,source_snapshots={})
+            p,pending=invoke(root,"imported",imported,setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr)
+            original=root/"imported.json"
+            p,out,_=resume_pending_file(root,"fixed",original,pending,valid["source_snapshots"],setup=FIXED_CLOCK+NO_SEARCH)
+            self.assertEqual(p.returncode,0,p.stderr)
+            with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                expected=dispatch(dict(imported,source_snapshots=valid["source_snapshots"]))
+            self.assertEqual(json.loads(out.read_bytes())["result"],expected)
+            p,other=invoke(root,"other",dict(foreign,source_snapshots={}),setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr)
+            forged=json.loads(other.read_bytes());forged["input_sha256"]=hashlib.sha256(original.read_bytes()).hexdigest()
+            other=root/"foreign-rebound";other.write_text(json.dumps(forged));other.chmod(0o600)
+            p,out,_=resume_pending_file(root,"reject",original,other,valid["source_snapshots"],setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE)
+            self.assertEqual(p.returncode,2,p.stderr);self.assertFalse(out.exists())
+
+    def test_actual_private_pending_to_complete_without_manual_envelope_edit(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        from execution_intelligence import _fingerprint
+        for index,(route,valid) in enumerate(pending_cases()):
+            with self.subTest(route=route,index=index),TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                broken=dict(valid,source_snapshots={})
+                p,pending=invoke(root,"original",broken,setup=FIXED_CLOCK+NO_PAGE)
+                self.assertEqual(p.returncode,1,p.stderr)
+                original=root/"original.json";original_bytes=original.read_bytes();pending_bytes=pending.read_bytes()
+                parent=json.loads(pending_bytes);search=parent["capture"]["search_result"]
+                manual=dict(valid,search_result=search)
+                if route in ("ordinary","selected"):manual["search_snapshots"]={}
+                else:manual.pop("search_snapshots")
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    expected=dispatch(manual)
+                # A second valid pending result is not a completed round or an
+                # invitation to repeat search. Its parent is replaceable, the
+                # original exact input remains the same.
+                p,again,correction=resume_pending_file(root,"again",original,pending,{},setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE)
+                self.assertEqual(p.returncode,1,p.stderr)
+                second=json.loads(again.read_bytes())
+                self.assertEqual(second["capture"],parent["capture"])
+                self.assertEqual(second["input_sha256"],parent["input_sha256"])
+                self.assertEqual(second["resume_provenance"]["parent_pending_sha256"],hashlib.sha256(pending_bytes).hexdigest())
+                self.assertEqual(second["resume_provenance"]["corrected_source_snapshots_sha256"],hashlib.sha256(correction.read_bytes()).hexdigest())
+                p,out,correction=resume_pending_file(root,"fixed",original,again,valid["source_snapshots"],setup=FIXED_CLOCK+NO_SEARCH)
+                self.assertEqual(p.returncode,0,p.stderr)
+                receipt=json.loads(out.read_bytes())
+                self.assertEqual(receipt["result"],expected)
+                self.assertEqual(receipt["operation"],parent["operation"])
+                self.assertEqual(receipt["input_sha256"],parent["input_sha256"])
+                self.assertEqual(receipt["resume_provenance"],dict(parent_pending_sha256=hashlib.sha256(again.read_bytes()).hexdigest(),
+                    corrected_source_snapshots_sha256=hashlib.sha256(correction.read_bytes()).hexdigest(),effective_command_fingerprint=_fingerprint(manual)))
+                self.assertEqual(out.stat().st_mode&0o777,0o600)
+                self.assertEqual(original.read_bytes(),original_bytes);self.assertEqual(pending.read_bytes(),pending_bytes)
+
+    def test_pending_resume_rejects_foreign_or_modified_pins_and_unsafe_files(self):
+        from copy import deepcopy
+        from execution_intelligence import _fingerprint
+        _,valid=next(pending_cases())
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);p,pending=invoke(root,"original",dict(valid,source_snapshots={}),setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr)
+            original=root/"original.json";parent=json.loads(pending.read_bytes());setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE
+            # Same checked query plan, different raw snapshot hits. A caller
+            # can repin outer bytes; custody still requires original values.
+            different="https://fixture.example/different-original-hits"
+            alternate=dict(valid,search_snapshots={k:[dict(kind="web",url=different)] for k in valid["search_snapshots"]},source_snapshots={})
+            p,alternate_file=invoke(root,"alternate",alternate,setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr)
+            swapped=json.loads(alternate_file.read_bytes());swapped["input_sha256"]=parent["input_sha256"]
+            alternate_file=root/"swapped";alternate_file.write_text(json.dumps(swapped));alternate_file.chmod(0o600)
+            p,out,_=resume_pending_file(root,"swapped-result",original,alternate_file,{different:"Other fixture"},setup=setup)
+            self.assertEqual(p.returncode,2,p.stderr);self.assertFalse(out.exists())
+            variants=[dict(parent,input_sha256="0"*64),dict(parent,operation="build"),dict(parent,execution_authorized=True),
+                      dict(parent,capture=dict(parent["capture"],checkpoint_fingerprint="0"*64))]
+            for i,bad in enumerate(variants):
+                path=root/("bad"+str(i));path.write_text(json.dumps(bad));path.chmod(0o600)
+                p,out,_=resume_pending_file(root,"bad-result"+str(i),original,path,valid["source_snapshots"],setup=setup)
+                self.assertEqual(p.returncode,2,p.stderr);self.assertFalse(out.exists())
+            for kind in ("wrong_hash","world_readable","symlink","fifo","map_hash"):
+                path=pending;kwargs={}
+                if kind=="wrong_hash":kwargs["parent_hash"]="0"*64
+                elif kind=="map_hash":kwargs["map_hash"]="0"*64
+                elif kind=="world_readable":
+                    path=root/"public";path.write_bytes(pending.read_bytes());path.chmod(0o644)
+                elif kind=="symlink":path=root/"link";path.symlink_to(pending)
+                else:path=root/"fifo";os.mkfifo(path,0o600)
+                if kind=="fifo":kwargs["parent_hash"]=hashlib.sha256(pending.read_bytes()).hexdigest()
+                p,out,_=resume_pending_file(root,kind,original,path,valid["source_snapshots"],setup=setup,**kwargs)
+                self.assertEqual(p.returncode,2,p.stderr);self.assertFalse(out.exists())
+
 if __name__=="__main__":unittest.main()
