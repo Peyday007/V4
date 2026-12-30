@@ -121,3 +121,15 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertGreater(s["unassigned_tasks"],0)
             self.assertLess(s["direct_checkpoint_envelope_bytes"],s["baseline_intermediate_projection_bytes"])
         self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])
+
+    def test_catalog_original_window_completion_benchmark_exact_chain_and_companions(self):
+        x=evaluate_catalog_materialization(repeats=1,root_completion=True)
+        self.assertEqual([s["exact_ordinary_events"] for s in x["scenarios"]],[3,8])
+        for s in x["scenarios"]:
+            n=s["exact_ordinary_events"]
+            self.assertEqual(s["exact_native_window_companions"],n)
+            self.assertEqual(s["call_counts"]["two_stage"],dict(root_restores=2,native_next_views=n+1,native_completions=2*n))
+            self.assertEqual(s["call_counts"]["direct"],dict(root_restores=1,native_next_views=n,native_completions=n))
+            self.assertEqual(s["known_contrary_notes"]+s["unknown_notes"],n)
+            self.assertGreater(s["known_contrary_notes"],0)
+        self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])

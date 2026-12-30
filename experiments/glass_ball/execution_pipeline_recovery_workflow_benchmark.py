@@ -486,7 +486,7 @@ def evaluate_catalog(repeats=3,*,reference_payloads=False):
 
 
 
-def evaluate_catalog_materialization(repeats=5,*,window_planning=False,checkpoint_updates=False):
+def evaluate_catalog_materialization(repeats=5,*,window_planning=False,checkpoint_updates=False,root_completion=False):
     """Exact selected current projection, repeated public single vs one invocation."""
     if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
     from execution_workbench_sources import review as native_review
@@ -533,7 +533,72 @@ def evaluate_catalog_materialization(repeats=5,*,window_planning=False,checkpoin
         compact_pin=compact["compact_catalog_review_fingerprint"]
         choices=[s["case_id"] for s in selections]
         # Scaled case explicitly leaves one case unrequested, not completed.
-        if scale:choices.pop(1)
+        if scale and not root_completion:choices.pop(1)
+        if root_completion:
+            from execution_workbench_review_recovery_checkpoint import _assemble,_verify_checkpoint
+            from execution_workbench_round import complete_window_review_round,complete as native_complete
+            from execution_workbench_review_recovery_completion import _receipt
+            planned=recovery.plan_catalog_current_review_windows(compact,[dict(case_id=cid,start_window=0,max_windows=1) for cid in choices],
+                expected_compact_catalog_review_fingerprint=compact_pin,max_chars=512,overlap_chars=64)
+            updates=[]
+            for i,row in enumerate(planned["case_worksheets"]):
+                ws=row["worksheet"];w=ws["windows"][0];rid=w["review_ids"][0];quote=w["text"][:40]
+                record=dict(window_index=w["index"],window_id=w["window_id"],review_id=rid,disposition="OBSERVED",reason="Synthetic source context",
+                    observations=[dict(start=w["start"],end=w["start"]+len(quote),quote=quote,classification="CONTRADICTS" if i%3==1 else "UNKNOWN",
+                        claim="Synthetic bounded observation",decision_effect="Remains unresolved")])
+                updates.append(dict(operation="START",case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                    options=dict(expected_fingerprint=ws["collection_fingerprint"],max_chars=512,overlap_chars=64,max_next_windows=1,max_transient_attempts=2),
+                    batch=dict(results=[record],failure_attempts=[],context_resolutions=[])))
+            checkpoints=recovery.update_catalog_current_window_checkpoints(compact,updates,expected_compact_catalog_review_fingerprint=compact_pin)
+            completions=[]
+            for i,case in enumerate(checkpoints["case_checkpoints"]):
+                obs=case["native_checkpoint"]["recovery"]["canonical_progress"]["observations"][0]
+                completions.append(dict(case_id=case["case_id"],expected_round_fingerprint=case["expected_round_fingerprint"],case_window_checkpoint=case,
+                    expected_case_window_checkpoint_fingerprint=case["case_window_checkpoint_fingerprint"],
+                    selections=[dict(review_id=obs["review_id"],observation_id=obs["observation_id"])],recheck_by="2026-12-30T00:00:00Z",separate_deadlines=i%2==0))
+            def two_stage():
+                full=recovery.expand_pipeline_recovery_compact_catalog_review(b,c,journal,prior,compact,**kw,expected_prior_fingerprint=pin,
+                    expected_compact_catalog_review_fingerprint=compact_pin)
+                notes=[];receipts=[]
+                for row,selection in zip(full["review_batches"],completions,strict=True):
+                    rnd=row["round"];native=selection["case_window_checkpoint"]["native_checkpoint"]
+                    native=_verify_checkpoint(rnd["active_request"],rnd["directives"],rnd["collection"],native,native["checkpoint_fingerprint"])
+                    delta,_=_assemble(native["batches"]);options=native["options"];progress=native["recovery"]["canonical_progress"]
+                    done=complete_window_review_round(rnd,delta["results"],selection["selections"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                        expected_progress_fingerprint=progress["progress_fingerprint"],max_chars=options["max_chars"],overlap_chars=options["overlap_chars"],
+                        max_next_windows=options["max_next_windows"],context_resolutions=delta["context_resolutions"],
+                        recheck_by=selection["recheck_by"],separate_deadlines=selection["separate_deadlines"])
+                    rec=done["window_review_receipt"];receipts.append((rec,_receipt(native,rnd,rec)))
+                    notes.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],notes=rec["notes"],
+                        recheck_by=selection["recheck_by"],separate_deadlines=selection["separate_deadlines"]))
+                ordinary=recovery.append_pipeline_recovery_catalog_completions(b,c,journal,prior,full["catalog_plan"],notes,**kw,expected_prior_fingerprint=pin,
+                    expected_catalog_plan_fingerprint=full["catalog_plan"]["catalog_plan_fingerprint"])
+                return ordinary,receipts,_size(full)
+            def direct():
+                return recovery.append_pipeline_recovery_catalog_window_completions(b,c,journal,prior,compact,completions,**kw,
+                    expected_prior_fingerprint=pin,expected_compact_catalog_review_fingerprint=compact_pin)
+            expected=two_stage();actual=direct()
+            assert expected[0]==actual["catalog_completion"]
+            assert expected[1]==[(x["window_review_receipt"],x["window_recovery_receipt"]) for x in actual["window_companions"]]
+            counts={};stats={"two_stage":[],"direct":[]}
+            for i in range(repeats):
+                for fn in (two_stage,direct) if i%2==0 else (direct,two_stage):
+                    t=perf_counter_ns();value=fn();stats[fn.__name__].append(perf_counter_ns()-t)
+                    assert value==(expected if fn is two_stage else actual)
+            for fn in (two_stage,direct):
+                with patch.object(recovery,"_fresh_prior",wraps=recovery._fresh_prior) as restores,patch.object(recovery,"_native_next_from_replay",wraps=recovery._native_next_from_replay) as views,patch("execution_workbench_round.complete",wraps=native_complete) as completes:
+                    assert fn()==(expected if fn is two_stage else actual)
+                counts[fn.__name__]=dict(root_restores=restores.call_count,native_next_views=views.call_count,native_completions=completes.call_count)
+            n=len(choices)
+            assert counts["two_stage"]==dict(root_restores=2,native_next_views=n+1,native_completions=2*n)
+            assert counts["direct"]==dict(root_restores=1,native_next_views=n,native_completions=n)
+            reports.append(dict(scenario="SMALL_MIXED" if not scale else "SCALED_MIXED",exact_ordinary_events=n,exact_native_window_companions=n,
+                known_contrary_notes=sum(x["window_review_receipt"]["notes"][0]["classification"]=="CONTRADICTS" for x in actual["window_companions"]),
+                unknown_notes=sum(x["window_review_receipt"]["notes"][0]["classification"]=="UNKNOWN" for x in actual["window_companions"]),
+                baseline_expanded_intermediate_bytes=expected[2],ordinary_catalog_completion_bytes=_size(expected[0]),native_window_receipt_pairs_bytes=_size(expected[1]),
+                direct_catalog_completion_with_companions_bytes=_size(actual),call_counts=counts,
+                median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+            continue
         if checkpoint_updates:
             from execution_workbench_review_recovery_checkpoint import start_window_recovery_checkpoint,append_window_recovery_checkpoint
             from test_execution_workbench_review_recovery import result,failure
@@ -668,6 +733,10 @@ def evaluate_catalog_materialization(repeats=5,*,window_planning=False,checkpoin
             current_body_reference_count=compact["current_body_reference_count"],distinct_observation_count=len(observations),
             catalog_fixture_bytes=_size(compact),single_artifact_bytes=_size(a),batch_artifact_bytes=_size(z),call_counts=counts,
             median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+    if root_completion:
+        return dict(protocol="goal5_heldout_catalog_original_window_completion_comparison_v1",scenarios=reports,
+            real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+            limitation="Synthetic exact full-root window selection, ordinary native event chain and auxiliary receipt parity against competent separate expand, native completion and ordinary append. Local timing and deterministic operation counts only; no independent source/claim authentication, human or cash gain.")
     if checkpoint_updates:
         return dict(protocol="goal5_heldout_catalog_current_window_checkpoint_comparison_v1",scenarios=reports,
             real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
@@ -691,5 +760,6 @@ if __name__=="__main__":
     mode.add_argument("--catalog-materialization",action="store_true")
     mode.add_argument("--catalog-current-windows",action="store_true")
     mode.add_argument("--catalog-window-checkpoints",action="store_true")
+    mode.add_argument("--catalog-window-completion",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_catalog_materialization(checkpoint_updates=True) if args.catalog_window_checkpoints else evaluate_catalog_materialization(window_planning=True) if args.catalog_current_windows else evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog_materialization(root_completion=True) if args.catalog_window_completion else evaluate_catalog_materialization(checkpoint_updates=True) if args.catalog_window_checkpoints else evaluate_catalog_materialization(window_planning=True) if args.catalog_current_windows else evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

@@ -1940,6 +1940,119 @@ class RecoveryObservationCatalog(unittest.TestCase):
             badcmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(badout)]
             self.assertEqual(subprocess.run(badcmd,capture_output=True).returncode,2);self.assertFalse(badout.exists())
 
+    def test_catalog_window_completion_exact_root_native_chain_and_companions(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest
+        from execution_workbench_review_recovery_checkpoint import _assemble,_verify_checkpoint
+        from execution_workbench_round import complete_window_review_round
+        from execution_workbench_review_recovery_completion import _receipt
+        from test_execution_workbench_review_recovery import failure
+        b,c,v,rv,prior,kw,opts,sels,obs=self.inputs()
+        text="Synthetic bounded source context. "*250;obs[0]=dict(obs[0],text=text,text_sha256=_page_digest(text))
+        pins=dict(kw,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"]);args=(b,c,v["journal"],prior)
+        ids=[s["case_id"] for s in sels];results=[]
+        for refs in (False,True):
+            compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=refs)
+            pin=compact["compact_catalog_review_fingerprint"]
+            def run(completions,artifact=compact,pin_=pin,prior_=prior,pins_=pins):
+                return r.append_pipeline_recovery_catalog_window_completions(b,c,v["journal"],prior_,artifact,completions,
+                    **pins_,expected_compact_catalog_review_fingerprint=pin_)
+            w=r.plan_catalog_current_review_windows(compact,[dict(case_id=cid,start_window=0,max_windows=2) for cid in ids],
+                expected_compact_catalog_review_fingerprint=pin,max_chars=512,overlap_chars=64)
+            updates=[]
+            for i,row in enumerate(w["case_worksheets"]):
+                ws=row["worksheet"];win=ws["windows"][0];rid=win["review_ids"][0];quote=win["text"][:40]
+                result=dict(window_index=win["index"],window_id=win["window_id"],review_id=rid,disposition="OBSERVED",reason="Synthetic explicit",
+                    observations=[dict(start=win["start"],end=win["start"]+len(quote),quote=quote,classification="CONTRADICTS" if i==1 else "UNKNOWN",
+                        claim="Synthetic bounded observation",decision_effect="Remains unresolved")])
+                delta=dict(results=[result],failure_attempts=[],context_resolutions=[])
+                # Distinct held failed window on same selected association.
+                if i==0:
+                    w2=ws["windows"][1]
+                    delta["failure_attempts"]=[failure(w2,[w2["review_ids"][0]],row["case_id"],"ACCESS_OR_POLICY")]
+                updates.append(dict(operation="START",case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                    options=dict(expected_fingerprint=ws["collection_fingerprint"],max_chars=512,overlap_chars=64,max_next_windows=2,max_transient_attempts=2),batch=delta))
+            checkpoints=r.update_catalog_current_window_checkpoints(compact,updates,expected_compact_catalog_review_fingerprint=pin)
+            completions=[]
+            for i,case in enumerate(checkpoints["case_checkpoints"]):
+                progress=case["native_checkpoint"]["recovery"]["canonical_progress"];o=progress["observations"][0]
+                completions.append(dict(case_id=case["case_id"],expected_round_fingerprint=case["expected_round_fingerprint"],
+                    case_window_checkpoint=case,expected_case_window_checkpoint_fingerprint=case["case_window_checkpoint_fingerprint"],
+                    selections=[dict(review_id=o["review_id"],observation_id=o["observation_id"])],recheck_by="2026-12-30T00:00:00Z",separate_deadlines=i==2))
+            # Competent full-root baseline: exact expand, native checkpoint
+            # replay + native window completion, then ordinary catalog append.
+            with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as views:
+                expanded=r.expand_pipeline_recovery_compact_catalog_review(*args,compact,**pins,expected_compact_catalog_review_fingerprint=pin)
+                baseline_notes=[];baseline_companions=[]
+                for row,selection in zip(expanded["review_batches"],completions,strict=True):
+                    rnd=row["round"];native=selection["case_window_checkpoint"]["native_checkpoint"]
+                    native=_verify_checkpoint(rnd["active_request"],rnd["directives"],rnd["collection"],native,native["checkpoint_fingerprint"])
+                    raw_delta,_=_assemble(native["batches"]);options=native["options"];progress=native["recovery"]["canonical_progress"]
+                    done=complete_window_review_round(rnd,raw_delta["results"],selection["selections"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                        expected_progress_fingerprint=progress["progress_fingerprint"],max_chars=options["max_chars"],overlap_chars=options["overlap_chars"],
+                        max_next_windows=options["max_next_windows"],context_resolutions=raw_delta["context_resolutions"],
+                        recheck_by=selection["recheck_by"],separate_deadlines=selection["separate_deadlines"])
+                    rec=done["window_review_receipt"];baseline_companions.append((rec,_receipt(native,rnd,rec)))
+                    baseline_notes.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],notes=rec["notes"],
+                        recheck_by=selection["recheck_by"],separate_deadlines=selection["separate_deadlines"]))
+                ordinary=r.append_pipeline_recovery_catalog_completions(*args,expanded["catalog_plan"],baseline_notes,**pins,
+                    expected_catalog_plan_fingerprint=expanded["catalog_plan"]["catalog_plan_fingerprint"])
+            self.assertEqual((restore.call_count,views.call_count),(2,4))
+            retained=copy.deepcopy(checkpoints)
+            with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as views:
+                direct=run(completions)
+            self.assertEqual((restore.call_count,views.call_count),(1,3))
+            self.assertEqual(direct["catalog_completion"],ordinary);self.assertEqual(checkpoints,retained)
+            self.assertEqual([x["case_id"] for x in direct["window_companions"]],ids)
+            self.assertFalse(direct["execution_authorized"]);self.assertFalse(direct["independent_review_authenticated"])
+            for i,companion in enumerate(direct["window_companions"]):
+                self.assertEqual((companion["window_review_receipt"],companion["window_recovery_receipt"]),baseline_companions[i])
+                self.assertEqual(companion["event_fingerprint"],ordinary["completed_rounds"][i]["event_fingerprint"])
+                self.assertEqual(companion["companion_fingerprint"],r._fingerprint({k:v for k,v in companion.items() if k!="companion_fingerprint"}))
+            self.assertTrue(direct["window_companions"][0]["window_recovery_receipt"]["checkpoint"]["recovery"]["holds"])
+            self.assertTrue(direct["window_companions"][2]["window_review_receipt"]["wave_fingerprints"])
+            self.assertEqual([x["notes"][0]["classification"] for x in baseline_notes],["UNKNOWN","CONTRADICTS","UNKNOWN"])
+            chain=ordinary["chain"];restored=r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],chain,**kw,expected_chain_fingerprint=chain["retained_chain_fingerprint"])
+            self.assertEqual(len(restored["completed_cases"]),3)
+            results.append(ordinary)
+            # No adverse selection omission, stale root, partial supportive
+            # assertion or cross-case prior can produce ordinary completion.
+            with self.assertRaisesRegex(ValueError,"known contrary"):
+                run([completions[0],dict(completions[1],selections=[]),completions[2]])
+            with self.assertRaises(ValueError):run(completions[:-1])
+            with self.assertRaises(ValueError):run(completions[::-1])
+            with self.assertRaises(ValueError):run(completions,pin_="0"*64)
+            with self.assertRaises(ValueError):run([dict(completions[0],case_window_checkpoint=checkpoints["case_checkpoints"][1],
+                expected_case_window_checkpoint_fingerprint=checkpoints["case_checkpoints"][1]["case_window_checkpoint_fingerprint"]),*completions[1:]])
+            stale=copy.deepcopy(compact);stale["review_batches"][0]["prior_waves_reference"]["wave_count"]+=1
+            stale["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in stale.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaisesRegex(ValueError,"exact compact catalog review replay mismatch"):
+                run(completions,artifact=stale,pin_=stale["compact_catalog_review_fingerprint"])
+            supportive=copy.deepcopy(updates[0]);supportive["batch"]["results"][0]["observations"][0]["classification"]="SUPPORTS_CONTEXT"
+            new=r.update_catalog_current_window_checkpoints(compact,[supportive],expected_compact_catalog_review_fingerprint=pin)["case_checkpoints"][0]
+            obs0=new["native_checkpoint"]["recovery"]["canonical_progress"]["observations"][0]
+            bad=dict(completions[0],case_window_checkpoint=new,expected_case_window_checkpoint_fingerprint=new["case_window_checkpoint_fingerprint"],
+                selections=[dict(review_id=obs0["review_id"],observation_id=obs0["observation_id"])])
+            with self.assertRaisesRegex(ValueError,"unresolved window context"):run([bad,*completions[1:]])
+            manifest=dict(operation="recovery_catalog_window_append",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],prior=prior,
+                expected_prior_fingerprint=pins["expected_prior_fingerprint"],compact_review=compact,expected_compact_catalog_review_fingerprint=pin,completions=completions)
+            self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],direct)
+        self.assertEqual(results[0],results[1])
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b);journal=d/"journal.json";journal.write_bytes(raw(v["journal"]))
+            ip=d/"input.json";ip.write_bytes(raw(manifest));output=d/"receipt.json"
+            cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),"--ledger-sha256",sha(b),"--case",str(ip),
+                "--case-sha256",sha(ip.read_bytes()),"--as-of",v["journal"]["as_of"],"--workbench-pipeline","--pipeline-journal",str(journal),
+                "--pipeline-journal-sha256",sha(journal.read_bytes()),"--output",str(output)]
+            proc=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(proc.returncode,1,proc.stderr);self.assertEqual(stat.S_IMODE(output.stat().st_mode),0o600)
+            self.assertEqual(json.loads(output.read_bytes()),direct);self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+            badout=d/"bad.json";badcmd=[*cmd[:-1],str(badout),"--pipeline-journal-only"]
+            self.assertEqual(subprocess.run(badcmd,capture_output=True).returncode,2);self.assertFalse(badout.exists())
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]

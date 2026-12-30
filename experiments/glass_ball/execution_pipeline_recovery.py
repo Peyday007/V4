@@ -907,13 +907,27 @@ def _append_prepared_fresh_event(prepared,prior_pin,events,overlays,selection,sn
         expected_batch,notes,recheck_by,separate_deadlines):
     """Internal only: a native batch already reconstructed from exact current history."""
     from execution_workbench_round import complete
+    _verify_fresh_append_scope(prepared,prior_pin,selection,expected_batch,notes)
+    done=complete(prepared["round"],notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+    return _record_verified_prepared_fresh_completion(prepared,prior_pin,events,overlays,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines,done)
+
+
+def _verify_fresh_append_scope(prepared,prior_pin,selection,expected_batch,notes):
     if (prepared["fresh_batch_fingerprint"]!=expected_batch or prepared["prior_fingerprint"]!=prior_pin
             or prepared["selection"]!=selection):
         raise ValueError("exact pinned native fresh snapshot batch required")
-    reused=prepared.get("source_batch_kind")=="REUSED_ASSOCIATIONS_ONLY"
-    if reused and (not isinstance(notes,list) or not notes):
+    if prepared.get("source_batch_kind")=="REUSED_ASSOCIATIONS_ONLY" and (not isinstance(notes,list) or not notes):
         raise ValueError("explicit nonempty cached-association review notes required before append")
-    done=complete(prepared["round"],notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+
+
+def _record_verified_prepared_fresh_completion(prepared,prior_pin,events,overlays,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines,done):
+    """Internal only: exact native completion computed in this invocation."""
+    _verify_fresh_append_scope(prepared,prior_pin,selection,expected_batch,notes)
+    reused=prepared.get("source_batch_kind")=="REUSED_ASSOCIATIONS_ONLY"
+    if done.get("round_fingerprint")!=prepared["round"]["round_fingerprint"] or done.get("execution_authorized") is not False:
+        raise ValueError("exact native fresh completed round required")
     prior_waves=prepared["round"]["prior_waves"];waves=done["waves"]
     if len(waves)<=len(prior_waves) or waves[:len(prior_waves)]!=prior_waves:
         raise ValueError("fresh completion must append native waves without rewriting history")
@@ -1479,9 +1493,14 @@ def _catalog_native_batch(current,pin,choices,assignment,shots,nxt,worksheet,ove
 def _prepare_catalog_batches(state,prior,pin,choices,selections,observations):
     exact,current,chain,overlays,nxt,worksheet=_catalog_context(state,prior,pin,choices)
     plan,_,shots=_catalog_plan_from_worksheet(worksheet,choices,selections,observations,exact)
-    rounds=[]
+    return _catalog_batches_from_verified_context(current,pin,choices,plan,shots,nxt,worksheet,overlays,exact)[0]
+
+
+def _catalog_batches_from_verified_context(current,pin,choices,plan,shots,nxt,worksheet,overlays,exact):
+    rounds=[];first_grouped=None
     for assignment in plan["assignments"]:
         grouped=_catalog_native_batch(current,pin,choices,assignment,shots[assignment["case_id"]],nxt,worksheet,overlays,exact)
+        if first_grouped is None:first_grouped=grouped
         batch=grouped["native_fresh_batch"]
         rounds.append(dict(case_id=assignment["case_id"],round=deepcopy(batch["round"]),
             expected_round_fingerprint=batch["round"]["round_fingerprint"],initial_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"]))
@@ -1494,7 +1513,7 @@ def _prepare_catalog_batches(state,prior,pin,choices,selections,observations):
         source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
         qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Exact per-case native collected rounds; supply distinct caller notes and each round fingerprint before ordered append. Initial native batch pin changes as the chain advances; no case review, source access, or execution authorized.")
-    return dict(out,catalog_review_batches_fingerprint=_fingerprint(out))
+    return dict(out,catalog_review_batches_fingerprint=_fingerprint(out)),first_grouped
 
 
 def prepare_pipeline_recovery_catalog_batches(ledger_bytes,cases,journal,prior,choices,selections,observations,*,
@@ -1503,7 +1522,7 @@ def prepare_pipeline_recovery_catalog_batches(ledger_bytes,cases,journal,prior,c
     return _prepare_catalog_batches(state,prior,expected_prior_fingerprint,choices,selections,observations)
 
 
-def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completions):
+def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completions,*,compact=None,compact_pin=None):
     """One local exact restoration; append caller-reviewed distinct cases in order."""
     if (not isinstance(catalog_plan,dict) or catalog_plan.get("protocol")!="goal5_pinned_recovery_observation_catalog_v1" or
             catalog_plan.get("catalog_plan_fingerprint")!=plan_pin or
@@ -1514,15 +1533,27 @@ def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completion
         raise ValueError("exact catalog plan inputs required")
     choices=deepcopy(catalog_plan["choices"])
     exact,current,chain,overlays,nxt,worksheet=_catalog_context(state,prior,pin,choices)
-    plan,indexed,_=_catalog_plan_from_worksheet(worksheet,choices,catalog_plan["selections"],catalog_plan["observations"],exact)
+    plan,indexed,shots_by_case=_catalog_plan_from_worksheet(worksheet,choices,catalog_plan["selections"],catalog_plan["observations"],exact)
     if plan!=catalog_plan:raise ValueError("exact catalog plan replay mismatch")
+    initial_grouped=None;compact_rows=None;companions=[]
+    if compact is not None:
+        _require_compact_catalog_pin(compact,compact_pin)
+        # Exact full original compact reproduction in the same restored
+        # context. Do not use a caller-pinned current projection as a round.
+        full,initial_grouped=_catalog_batches_from_verified_context(current,pin,choices,plan,shots_by_case,nxt,worksheet,overlays,exact)
+        if _compact_catalog_review(full,reference_fresh_bodies=compact["protocol"]==_COMPACT_CATALOG_V2)!=compact:
+            raise ValueError("exact compact catalog review replay mismatch")
+        compact_rows={row["case_id"]:row for row in compact["review_batches"]}
     assignments=plan["assignments"]
     if not isinstance(completions,list) or len(completions)!=len(assignments):
         raise ValueError("explicit separate review completion for every selected catalog case required")
     for assignment,completion in zip(assignments,completions,strict=True):
-        _exact_fields(completion,("case_id","expected_round_fingerprint","notes","recheck_by","separate_deadlines"))
-        if completion["case_id"]!=assignment["case_id"] or not isinstance(completion["notes"],list) or type(completion["separate_deadlines"]) is not bool:
-            raise ValueError("exact ordered case completion and separate explicit notes required")
+        common=("case_id","expected_round_fingerprint","recheck_by","separate_deadlines")
+        _exact_fields(completion,common+(("notes",) if compact is None else
+            ("case_window_checkpoint","expected_case_window_checkpoint_fingerprint","selections")))
+        if (completion["case_id"]!=assignment["case_id"] or type(completion["separate_deadlines"]) is not bool
+                or not isinstance(completion["notes" if compact is None else "selections"],list)):
+            raise ValueError("exact ordered case completion and separate explicit review inputs required")
     base=exact["base_prior"] if exact else prior;base_pin=exact["base_prior_fingerprint"] if exact else pin
     events=list(exact["events"]) if exact else []
     original_event_count=len(events);prefix=exact;new_rounds=[]
@@ -1532,12 +1563,19 @@ def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completion
             worksheet=_action_worksheet_from_verified_next(current,pin,nxt,overlays)
         assignment,shots=_catalog_case_assignment(worksheet,selection,indexed)
         if assignment!=original:raise ValueError("selected catalog case scope changed; explicit replan required")
-        grouped=_catalog_native_batch(current,pin,choices,assignment,shots,nxt,worksheet,overlays,prefix)
+        grouped=initial_grouped if i==0 and initial_grouped is not None else _catalog_native_batch(current,pin,choices,assignment,shots,nxt,worksheet,overlays,prefix)
         batch=grouped["native_fresh_batch"];payload=grouped["append_payload"]
         if batch["round"]["round_fingerprint"]!=completion["expected_round_fingerprint"]:
             raise ValueError("exact selected case collected round fingerprint required")
-        overlays,event=_append_prepared_fresh_event(batch,pin,events,overlays,payload["selection"],payload["snapshots"],
-            payload["captured_at"],payload["expected_fresh_batch_fingerprint"],completion["notes"],completion["recheck_by"],completion["separate_deadlines"])
+        if compact is None:
+            overlays,event=_append_prepared_fresh_event(batch,pin,events,overlays,payload["selection"],payload["snapshots"],
+                payload["captured_at"],payload["expected_fresh_batch_fingerprint"],completion["notes"],completion["recheck_by"],completion["separate_deadlines"])
+        else:
+            done,notes,companion=_complete_catalog_window_checkpoint(compact_pin,compact_rows[assignment["case_id"]],batch["round"],completion)
+            overlays,event=_record_verified_prepared_fresh_completion(batch,pin,events,overlays,payload["selection"],payload["snapshots"],
+                payload["captured_at"],payload["expected_fresh_batch_fingerprint"],notes,completion["recheck_by"],completion["separate_deadlines"],done)
+            companion.update(event_fingerprint=event["event_fingerprint"])
+            companions.append(dict(companion,companion_fingerprint=_fingerprint(companion)))
         events.append(event);prefix=_retained_chain_receipt(state,base,base_pin,current,chain,events,overlays)
         pin=prefix["retained_chain_fingerprint"]
         new_rounds.append(dict(case_id=assignment["case_id"],round_fingerprint=batch["round"]["round_fingerprint"],
@@ -1557,7 +1595,15 @@ def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completion
         source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
         qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="All-or-nothing local replay and completion of explicitly reviewed distinct case rounds; no partial output or transport. Existing native event chain remains exact, each case retains separate notes and unknowns. No authorization or independent evidence.")
-    return dict(out,catalog_completion_fingerprint=_fingerprint(out))
+    ordinary=dict(out,catalog_completion_fingerprint=_fingerprint(out))
+    if compact is None:return ordinary
+    # Preserve ordinary chain schema exactly; window histories are explicit
+    # companions, not silently substituted for native event replay.
+    wrapped={k:v for k,v in ordinary.items() if k not in ("protocol","catalog_completion_fingerprint","limitation","chain","completed_rounds","remaining_choices")}
+    wrapped.update(protocol="goal5_pinned_recovery_catalog_window_completion_v1",
+        compact_catalog_review_fingerprint=compact_pin,catalog_completion=ordinary,window_companions=companions,
+        limitation="Exact full original-root compact replay and native ordered catalog completion. Retain this companion artifact alongside the ordinary chain; ordinary event replay alone does not retain caller-declared window result/failure/context journals. Both original scope and native selection gates enforced; no independent evidence or authorization.")
+    return dict(wrapped,catalog_window_completion_fingerprint=_fingerprint(wrapped))
 
 
 def append_pipeline_recovery_catalog_completions(ledger_bytes,cases,journal,prior,catalog_plan,completions,*,
@@ -1890,6 +1936,45 @@ def update_catalog_current_window_checkpoints(compact,case_updates,*,expected_co
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="All-or-nothing local selected-case updates; each native checkpoint uses original exact collection scope and retained raw history. Unrequested case checkpoints are not projected; retain them separately. Original full-root and independent evidence gates unchanged.")
     return dict(out,catalog_window_checkpoints_fingerprint=_fingerprint(out))
+
+
+def _complete_catalog_window_checkpoint(compact_pin,row,round_,completion):
+    from execution_workbench_review_recovery_checkpoint import _assemble,_verify_checkpoint
+    from execution_workbench_review_recovery_completion import _receipt
+    from execution_workbench_round import complete_window_review_round
+    wrapper=completion["case_window_checkpoint"]
+    if (not isinstance(wrapper,dict) or not isinstance(wrapper.get("native_checkpoint"),dict)
+            or wrapper.get("case_window_checkpoint_fingerprint")!=completion["expected_case_window_checkpoint_fingerprint"]
+            or _catalog_case_window_checkpoint(compact_pin,row,wrapper["native_checkpoint"])!=wrapper):
+        raise ValueError("exact case-bound window checkpoint required for original completion")
+    old=wrapper["native_checkpoint"]
+    native=_verify_checkpoint(round_["active_request"],round_["directives"],round_["collection"],old,old["checkpoint_fingerprint"])
+    raw,_=_assemble(native["batches"]);options=native["options"];progress=native["recovery"]["canonical_progress"]
+    done=complete_window_review_round(round_,raw["results"],completion["selections"],
+        expected_round_fingerprint=completion["expected_round_fingerprint"],expected_progress_fingerprint=progress["progress_fingerprint"],
+        max_chars=options["max_chars"],overlap_chars=options["overlap_chars"],max_next_windows=options["max_next_windows"],
+        next_policy=options.get("next_policy","ORDERED"),context_resolutions=raw["context_resolutions"],
+        recheck_by=completion["recheck_by"],separate_deadlines=completion["separate_deadlines"])
+    window_receipt=done.pop("window_review_receipt")
+    companion=dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+        compact_catalog_review_fingerprint=compact_pin,case_window_checkpoint_fingerprint=wrapper["case_window_checkpoint_fingerprint"],
+        window_review_receipt=window_receipt,window_recovery_receipt=_receipt(native,round_,window_receipt))
+    return done,window_receipt["notes"],companion
+
+
+def _append_catalog_window_completions(state,prior,pin,compact,compact_pin,completions):
+    _require_compact_catalog_pin(compact,compact_pin)
+    plan=compact.get("catalog_plan")
+    if not isinstance(plan,dict):raise ValueError("exact compact catalog plan required")
+    return _append_catalog_completions(state,prior,pin,plan,plan.get("catalog_plan_fingerprint"),completions,
+        compact=compact,compact_pin=compact_pin)
+
+
+def append_pipeline_recovery_catalog_window_completions(ledger_bytes,cases,journal,prior,compact,completions,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_compact_catalog_review_fingerprint):
+    """Replay the full original compact and safe native window selection into the ordinary chain."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _append_catalog_window_completions(state,prior,expected_prior_fingerprint,compact,expected_compact_catalog_review_fingerprint,completions)
 
 
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
