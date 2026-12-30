@@ -351,6 +351,70 @@ def _spent_failed_searches(work,capture_index,excluded,*,include_refresh_candida
     return holds
 
 
+def _retry_rotation_proposal(work,query_plan,retryable):
+    """At most one bounded local rotation proposal, no provider invocation.
+
+    Only already-selected all-retry literal groups with more *observed*
+    nonconflicting invocations than a budget-deferred same-tier retry peer
+    are candidates. Never rotate a mixed group containing untouched work,
+    legacy/no-ID uncertainty, READY checks or unresolved identity collisions.
+    The caller independently compares the resulting exact planner coverage.
+    """
+    if not query_plan:return None
+    tasks={t["task_id"]:t for t in work["next_tasks"]}
+    rows={(h["task_id"],h["alternative"]):h for h in retryable
+        if h["task_id"] in tasks and h.get("hold_reason") in (
+            "DISTINCT_NO_LEAD_ACQUISITIONS_EXHAUSTED","CACHE_REPEATED_NEEDS_REFRESH","EXPLICIT_RETRY_AVAILABLE")
+        and h.get("observed_route_invocations",0)>0
+        and all(a.get("acquisition_id") and a.get("acquisition_modes")
+                and set(a["acquisition_modes"])<={"ACQUIRED","CACHE_REPLAY"} for a in h["attempts"])}
+    if len(rows)<2:return None
+    counts={k:r["observed_route_invocations"] for k,r in rows.items()}
+    def tier(key):return tasks[key[0]].get("priority","MATERIAL")
+    peers={(a["task_id"],a["alternative"]) for a in query_plan["deferred_associations"]
+           if a["reason"]=="QUERY_BUDGET_DEFERRED" and (a["task_id"],a["alternative"]) in rows}
+    choices=[]
+    for q in query_plan["queries"]:
+        keys=[(a["task_id"],a["alternative"]) for a in q["associations"]]
+        if not keys or any(k not in counts for k in keys):continue
+        lower={p for p in peers if any(tier(k)==tier(p) and counts[p]<counts[k] for k in keys)}
+        if not lower or not all(any(tier(k)==tier(p) and counts[p]<counts[k] for p in lower) for k in keys):continue
+        choices.append((max(counts[k] for k in keys),sum(counts[k] for k in keys),keys,lower))
+    if not choices:return None
+    _,_,keys,lower=max(choices,key=lambda c:c[:2])
+    return dict(holds=[dict(task_id=k[0],alternative=k[1]) for k in keys],
+        records=[rows[k] for k in keys],counts=counts,lower=lower)
+
+
+def _rotation_comparison(work,before,after,proposal):
+    """Accept only coverage nonreduction and less repeated eligible work."""
+    if not after or before["query_policy"]!=after["query_policy"]:return None
+    by_id={t["task_id"]:t for t in work["tasks"]}
+    tiers=("BLOCKING","MATERIAL","LATER")
+    def selected(qp):
+        return {(a["task_id"],a["alternative"]) for q in qp["queries"] for a in q["associations"]}
+    def score(keys):
+        return [v for t in tiers for v in (len({k[0] for k in keys if by_id[k[0]].get("priority","MATERIAL")==t}),
+                     sum(by_id[k[0]].get("priority","MATERIAL")==t for k in keys))]
+    b,a=selected(before),selected(after)
+    bscore,ascore=score(b),score(a)
+    before_work=sum(proposal["counts"].get(k,0) for k in b)
+    after_work=sum(proposal["counts"].get(k,0) for k in a)
+    if (len(after["queries"])<len(before["queries"]) or
+            any(new<old for new,old in zip(ascore,bscore)) or
+            not (a-b)&proposal["lower"] or after_work>=before_work):return None
+    if before["query_policy"]==_RESIDUAL_POLICY:
+        if before["residual_context"]["credited_associations"]!=after["residual_context"]["credited_associations"]:return None
+        bc=before["query_allocation"]["priority_complete_score"];ac=after["query_allocation"]["priority_complete_score"]
+        if any(new<old for new,old in zip(ac,bc)):return None
+    return dict(temporary_deferred_retry_attempts=proposal["records"],
+        baseline_selected_association_observed_invocation_sum=before_work,selected_association_observed_invocation_sum=after_work,
+        baseline_priority_task_and_association_counts=bscore,priority_task_and_association_counts=ascore,
+        newly_selected_less_attempted_associations=[dict(task_id=t,alternative=x) for t,x in
+            sorted((a-b)&proposal["lower"],key=lambda k:(k[0],str(k[1])))],
+        limitation="Invocation-local rotation of selected exact no-lead retry groups; summed per-association observed caller-recorded acquisition counts are scheduling inputs, not unique provider invocations, provider proof or decision quality. All original unknowns and independent review requirements remain.")
+
+
 def _recorded_anchor_rows(prior_rounds,current_ids):
     """Separate actual recorded choices from bound automatic copies.
 
@@ -643,6 +707,16 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches
                              if x not in ready_failures]
         prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,exclusion_holds,**options)
+        rotation=None
+        if retry_failed_searches:
+            proposal=_retry_rotation_proposal(work,prepared["query_plan"],retryable_failed_searches)
+            if proposal:
+                candidate=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,
+                    anchor_holds,lineage_holds,failed_search_holds+proposal["holds"],exclusion_holds,**options)
+                rotation=_rotation_comparison(work,prepared["query_plan"],candidate["query_plan"],proposal)
+                if rotation:
+                    prepared=candidate
+                    result["retry_rotation"]=rotation
         preview=_preview_prepared(prepared,validated)
         action=preview["next_action"]
         if temporary:
@@ -692,7 +766,7 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
                 action=("SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH" if
                         all(x in recovered_no_lead_holds for x in failed_searches)
                         else "RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY");prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or exclusion_holds else options,
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or exclusion_holds or rotation else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
         qp=preview["query_plan"]
         if retry_failed_searches and action=="IMPORT_EXACT_SEARCH_RESULT" and qp:

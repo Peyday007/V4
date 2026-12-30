@@ -1,0 +1,539 @@
+{
+  "protocol": "goal5_offline_coverage_preserving_retry_rotation_v1",
+  "baseline_commit": "ffa6b71afaae57e495ecad819d301ed66594ce45",
+  "baseline_blob": "c0e480730c063a2b27726f566ca914d653317a1d",
+  "candidate_blob": "35648c5319d37b162aa437193f76be2f204fa4e7",
+  "case_count": 12,
+  "before": {
+    "actual_fixture_refresh_calls": 48,
+    "distinct_expected_queries": 12,
+    "both_covered_by_two": 0,
+    "both_covered_by_four": 0,
+    "repeats_before_both_covered": 36,
+    "rotation_proposals_accepted": 0,
+    "no_authority": 12
+  },
+  "after": {
+    "actual_fixture_refresh_calls": 48,
+    "distinct_expected_queries": 24,
+    "both_covered_by_two": 12,
+    "both_covered_by_four": 12,
+    "repeats_before_both_covered": 0,
+    "rotation_proposals_accepted": 24,
+    "no_authority": 12
+  },
+  "root_unaffected_exact_manifests": 24,
+  "root_unaffected_cases": 24,
+  "root_local_planning_median_ms": {
+    "before": 4.648,
+    "after": 5.075
+  },
+  "root_full_tests": 674,
+  "root_full_seconds": 37.757,
+  "independent_final_focused_tests": 65,
+  "independent_seconds": 4.583,
+  "independent_unaffected_exact_manifest_parity": 24,
+  "independent_rotation_controls": 12,
+  "independent_mixed_untracked_guard": "Proposed intermediate rotation wrongly ranked mixed acquired+untracked failure; final all-attempt known-tag requirement prevents rotation, parent A retained",
+  "limitations": "Synthetic local fixture transport callbacks and exact caller-recorded acquisition receipts only. One conservative rotation proposal, not global optimality. Sum per association is not unique provider invocation count. Added local planning work; no actual provider time, commercial outcomes, source authenticity or execution authority established.",
+  "rows": [
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 1,
+        "both_covered_by_two": false,
+        "both_covered_by_four": false,
+        "repeats_before_both_covered": 3,
+        "rotation_proposals_accepted": 0,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "actual_fixture_refresh_calls": 4,
+        "distinct_expected_queries": 2,
+        "both_covered_by_two": true,
+        "both_covered_by_four": true,
+        "repeats_before_both_covered": 0,
+        "rotation_proposals_accepted": 2,
+        "no_authority": true
+      }
+    }
+  ],
+  "parity_and_timing_rows": {
+    "parity": [
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "equal_attempts",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "default",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "recovered",
+        "exact": true
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "case": "enough_budget",
+        "exact": true
+      }
+    ],
+    "timings": [
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "before_ms": 4.513933999987785,
+        "after_ms": 4.97060199995758
+      },
+      {
+        "fixture": "Synthetic rental",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "before_ms": 4.703670005255844,
+        "after_ms": 5.088931000500452
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "before_ms": 4.634575998352375,
+        "after_ms": 5.061598996690009
+      },
+      {
+        "fixture": "Synthetic reimbursement processing",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "before_ms": 4.664421001507435,
+        "after_ms": 5.132546000822913
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_COVERAGE",
+        "before_ms": 4.576498999085743,
+        "after_ms": 5.010061999200843
+      },
+      {
+        "fixture": "Synthetic licensing service",
+        "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "before_ms": 4.661856997699942,
+        "after_ms": 5.1606990018626675
+      }
+    ]
+  }
+}
