@@ -130,6 +130,18 @@ replay still validates the receipt, original query plan and page keys.
 A second exit 1 pending receipt can serve as the next parent with the same
 original input; no search is repeated. This is offline recovery only.
 
+For an intentional successful staged capture (exit 0), the same command accepts
+its untouched normal result file instead of a pending file. Use the clearer
+aliases `--search-receipt-file` and `--search-receipt-sha256` (do not supply both
+names for either argument). Supply the original capture input and a private
+URL-to-text-or-null map; the native collection operation is derived only from
+that explicit capture, including bound-query and scope capture. The receipt
+records the original capture operation, parent receipt protocol and byte digest,
+corrected map digest, and effective collection command fingerprint. A later
+pending result can be resumed using the same original capture input. A receipt
+from an unrelated input or modified original raw hit set is rejected. The
+SHA pins and local replay do not establish independent commercial evidence.
+
 Other exit 1 operations may report partial population results; inspect the
 protocol. Exit 2 denotes validation/publication failure. If publication is
 uncertain, inspect the exact output before retrying; do not overwrite receipts.

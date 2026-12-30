@@ -843,36 +843,78 @@ _PENDING_SEARCH_SHARED_OPS=("research_round_snapshot","priority_round_snapshot",
     "gb1_check_round_snapshot","gb1_resolution_round_snapshot","gb1_held_work_round_snapshot")
 
 
-def _resume_pending_search_envelope(original,original_sha,pending,sources):
-    """Rebuild only the deterministic transport fields; native replay still owns evidence gates."""
-    from execution_intelligence import _fingerprint,NOT_AUTHORIZED
+_STAGED_SEARCH_COLLECTION_OPS={"capture_query_progress_search_snapshot":"query_progress_round_snapshot",
+                               "capture_scope_research_search_snapshot":"scope_research_round_snapshot"}
+
+
+def _capture_collection_operation(original):
     op=original.get("operation")
-    if op not in _PENDING_SEARCH_EXCLUSIVE_OPS+_PENDING_SEARCH_SHARED_OPS:
-        raise ValueError("operation has no explicit checked pending search recovery")
-    parent_fields=("protocol","operation","input_sha256","status","reason","capture","execution_authorized")
-    if "resume_provenance" in pending:parent_fields+=("resume_provenance",)
-    _fields(pending,parent_fields)
-    if (pending["protocol"]!="goal5_offline_pending_search_receipt_v1" or pending["operation"]!=op
-            or pending["input_sha256"]!=original_sha or pending["status"]!="SOURCE_COLLECTION_PENDING"
-            or pending["execution_authorized"] is not False or not isinstance(pending["reason"],str)
-            or not pending["reason"].strip()):
-        raise ValueError("pending receipt must match the exact original input and operation")
-    if "resume_provenance" in pending:
-        lineage=pending["resume_provenance"]
-        _fields(lineage,("parent_pending_sha256","corrected_source_snapshots_sha256","effective_command_fingerprint"))
-        if any(not isinstance(v,str) or len(v)!=64 or any(c not in "0123456789abcdef" for c in v)
-               for v in lineage.values()):
-            raise ValueError("malformed pending receipt recovery provenance")
-    capture=pending["capture"]
+    if op in _STAGED_SEARCH_COLLECTION_OPS:
+        if "capture_search_only" in original:raise ValueError("exclusive staged search has no capture flag")
+        return _STAGED_SEARCH_COLLECTION_OPS[op],True
+    flag=original.get("capture_search_only",False)
+    if type(flag) is not bool:raise ValueError("explicit boolean capture flag required")
+    if flag and (op not in _PENDING_SEARCH_SHARED_OPS or op in ("priority_round_snapshot","literal_priority_round_snapshot")):
+        raise ValueError("operation has no explicit intentional search capture")
+    return op,flag
+
+
+def _resume_pending_search_envelope(original,original_sha,pending,sources):
+    """Rebuild only deterministic transport fields; native replay still owns evidence gates."""
+    from execution_intelligence import _fingerprint,NOT_AUTHORIZED
+    op,staged=_capture_collection_operation(original)
+    original_op=original.get("operation")
+    if op not in _PENDING_SEARCH_EXCLUSIVE_OPS+_PENDING_SEARCH_SHARED_OPS or "journal_path" in original:
+        raise ValueError("operation has no explicit checked search recovery")
+    successful=pending.get("protocol")=="goal5_offline_command_result_v1"
+    if successful:
+        _fields(pending,("protocol","operation","input_sha256","result"))
+        if not staged or pending["operation"]!=original_op or pending["input_sha256"]!=original_sha:
+            raise ValueError("intentional capture receipt must match exact original staged input")
+        capture=pending["result"]
+    else:
+        parent_fields=("protocol","operation","input_sha256","status","reason","capture","execution_authorized")
+        if "resume_provenance" in pending:parent_fields+=("resume_provenance",)
+        _fields(pending,parent_fields)
+        if (pending["protocol"]!="goal5_offline_pending_search_receipt_v1" or pending["operation"]!=op
+                or pending["input_sha256"]!=original_sha or pending["status"]!="SOURCE_COLLECTION_PENDING"
+                or pending["execution_authorized"] is not False or not isinstance(pending["reason"],str)
+                or not pending["reason"].strip()):
+            raise ValueError("pending receipt must match the exact original input and operation")
+        if staged and "resume_provenance" not in pending:
+            raise ValueError("pending staged collection requires original capture lineage")
+        if "resume_provenance" in pending:
+            lineage=pending["resume_provenance"]
+            if staged:
+                _fields(lineage,("original_operation","parent_search_receipt_sha256","parent_receipt_protocol",
+                                "corrected_source_snapshots_sha256","effective_command_fingerprint"))
+                if lineage["original_operation"]!=original_op or lineage["parent_receipt_protocol"] not in (
+                        "goal5_offline_command_result_v1","goal5_offline_pending_search_receipt_v1"):
+                    raise ValueError("pending staged collection lineage differs")
+                digests=(lineage[k] for k in ("parent_search_receipt_sha256","corrected_source_snapshots_sha256","effective_command_fingerprint"))
+            else:
+                _fields(lineage,("parent_pending_sha256","corrected_source_snapshots_sha256","effective_command_fingerprint"))
+                digests=lineage.values()
+            if any(not isinstance(v,str) or len(v)!=64 or any(c not in "0123456789abcdef" for c in v)
+                   for v in digests):
+                raise ValueError("malformed pending receipt recovery provenance")
+        capture=pending["capture"]
     bound=op=="query_progress_round_snapshot"
-    pin="progress_fingerprint" if bound else "query_plan_fingerprint"
+    scoped_capture=successful and original_op=="capture_scope_research_search_snapshot"
+    pin="preparation" if scoped_capture else "progress_fingerprint" if bound else "query_plan_fingerprint"
     _fields(capture,("protocol",pin,"search_result","round_preview","source_context_authenticated",
                     "execution_authorized","authority","checkpoint_fingerprint"))
-    if (capture["protocol"]!=("goal5_bound_query_search_checkpoint_v1" if bound else "goal5_round_search_checkpoint_v1")
-            or capture["execution_authorized"] is not False or capture["source_context_authenticated"] is not False
-            or capture["authority"]!=NOT_AUTHORIZED
+    protocol=("goal5_scope_research_search_receipt_v1" if scoped_capture else
+              "goal5_bound_query_search_checkpoint_v1" if bound else "goal5_round_search_checkpoint_v1")
+    if (capture["protocol"]!=protocol or capture["execution_authorized"] is not False
+            or capture["source_context_authenticated"] is not False or capture["authority"]!=NOT_AUTHORIZED
             or capture["checkpoint_fingerprint"]!=_fingerprint({k:v for k,v in capture.items() if k!="checkpoint_fingerprint"})):
-        raise ValueError("invalid checked pending search capture")
+        raise ValueError("invalid checked search capture")
+    if scoped_capture:
+        prep=capture["preparation"]
+        if (not isinstance(prep,dict) or prep.get("scope_research_fingerprint")!=original.get("expected_fingerprint")
+                or prep.get("scope_research_fingerprint")!=_fingerprint({k:v for k,v in prep.items() if k!="scope_research_fingerprint"})):
+            raise ValueError("scope capture preparation differs from exact original")
     preview,search=capture["round_preview"],capture["search_result"]
     if not isinstance(preview,dict) or not isinstance(search,dict):
         raise ValueError("explicit pending preview and search receipt required")
@@ -883,15 +925,19 @@ def _resume_pending_search_envelope(original,original_sha,pending,sources):
             or preview.get("search_result_fingerprint")!=search.get("search_fingerprint")
             or qp.get("query_plan_fingerprint")!=search.get("query_plan_fingerprint")
             or (bound and capture[pin]!=original.get("expected_fingerprint"))
-            or (not bound and capture[pin]!=search.get("query_plan_fingerprint"))):
+            or (not bound and not scoped_capture and capture[pin]!=search.get("query_plan_fingerprint"))):
         raise ValueError("pending search capture and original scope pins must agree")
-    if original.get("capture_search_only",False) is not False:
-        raise ValueError("pending source recovery requires original collection operation")
-    if not isinstance(original.get("options"),dict) or "source_snapshots" not in original:
+    exclusive_stage=original_op in _STAGED_SEARCH_COLLECTION_OPS
+    if not isinstance(original.get("options"),dict):raise ValueError("original explicit snapshot operation required")
+    if exclusive_stage:
+        if "source_snapshots" in original or "search_result" in original:
+            raise ValueError("exclusive staged capture accepts only raw search snapshots")
+    elif "source_snapshots" not in original or (staged and original["source_snapshots"]!={}):
         raise ValueError("original explicit snapshot operation required")
     if any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values()):
         raise ValueError("corrected source snapshots require text or explicit unavailable null")
-    recovered=dict(original,source_snapshots=sources)
+    recovered=dict(original,operation=op,source_snapshots=sources)
+    if staged:recovered.pop("capture_search_only",None)
     options=dict(original["options"])
     prior=[]
     if "search_result" in original:prior.append(original["search_result"])
@@ -910,9 +956,6 @@ def _resume_pending_search_envelope(original,original_sha,pending,sources):
                 or not isinstance(planned,list) or not planned or any(not isinstance(q,dict) or not isinstance(q.get("phrase"),str) for q in planned)
                 or set(raw)!={q["phrase"] for q in planned}):
             raise ValueError("original exact raw search snapshot keys required")
-        # A matching query plan alone is insufficient: independently pinned
-        # pending bytes must also preserve the original offline hit values.
-        # Reuse the native pure normalization, not the search adapter/clock.
         from execution_workbench_queries import _normalized_search_row
         if (search.get("capture_origin")!="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT" or
                 search.get("queries")!=[_normalized_search_row(q,raw[q["phrase"]]) for q in planned]):
@@ -963,8 +1006,12 @@ def main():
     parser.add_argument("--checkpoint-file",type=Path,
                         help="Explicit private canonical joint checkpoint file for a delta append or native export.")
     parser.add_argument("--checkpoint-sha256",help="Exact SHA-256 of the separately supplied checkpoint file.")
-    parser.add_argument("--pending-search-file",type=Path,help="Private exact pending search receipt; original input remains --input.")
-    parser.add_argument("--pending-search-sha256",help="Exact bytes SHA-256 of the pending receipt.")
+    receipt_file=parser.add_mutually_exclusive_group()
+    receipt_file.add_argument("--pending-search-file",type=Path,help="Private exact pending or staged search receipt.")
+    receipt_file.add_argument("--search-receipt-file",dest="pending_search_file",type=Path,help="Private exact staged or pending search receipt.")
+    receipt_sha=parser.add_mutually_exclusive_group()
+    receipt_sha.add_argument("--pending-search-sha256",help="Exact bytes SHA-256 of the pending or staged receipt.")
+    receipt_sha.add_argument("--search-receipt-sha256",dest="pending_search_sha256",help="Exact bytes SHA-256 of the staged or pending search receipt.")
     parser.add_argument("--source-snapshots-file",type=Path,help="Private corrected URL-to-text-or-null snapshot map.")
     parser.add_argument("--source-snapshots-sha256",help="Exact bytes SHA-256 of the corrected snapshot map.")
     args = parser.parse_args()
@@ -987,8 +1034,14 @@ def main():
             _,sources=_load_local_private_json_file(args.source_snapshots_file,args.source_snapshots_sha256,label="corrected snapshots")
             envelope=_resume_pending_search_envelope(original,args.sha256,pending,sources)
             from execution_intelligence import _fingerprint
-            resume_provenance=dict(parent_pending_sha256=args.pending_search_sha256,
-                corrected_source_snapshots_sha256=args.source_snapshots_sha256,effective_command_fingerprint=_fingerprint(envelope))
+            _,staged=_capture_collection_operation(original)
+            if staged:
+                resume_provenance=dict(original_operation=original["operation"],parent_search_receipt_sha256=args.pending_search_sha256,
+                    parent_receipt_protocol=pending["protocol"],corrected_source_snapshots_sha256=args.source_snapshots_sha256,
+                    effective_command_fingerprint=_fingerprint(envelope))
+            else:
+                resume_provenance=dict(parent_pending_sha256=args.pending_search_sha256,
+                    corrected_source_snapshots_sha256=args.source_snapshots_sha256,effective_command_fingerprint=_fingerprint(envelope))
         else:
             envelope = _exact_json(args.input.read_bytes(), args.sha256)
         op=envelope.get("operation")

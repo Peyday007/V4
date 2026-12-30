@@ -385,6 +385,51 @@ def resume_pending_file(root,name,original,pending,snapshots,*,setup="",parent_h
 
 
 class OneCommandPendingRecoveryCLI(unittest.TestCase):
+    def test_intentional_staged_capture_file_collects_without_envelope_edit(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        from execution_intelligence import _fingerprint
+        for index,(route,core,preview,cached,modes) in enumerate(staged_cases()):
+            for mode in modes:
+                with self.subTest(route=route,index=index,mode=mode),TemporaryDirectory() as tmp:
+                    root=Path(tmp)
+                    hits=[] if mode=="empty" else [dict(kind="web",url=cached if mode=="cached" else PENDING_URL)]
+                    snapshots={p:hits for p in preview["search_phrases"]}
+                    ordinary=route=="ordinary"
+                    capture=(dict(core,operation="research_round_snapshot",capture_search_only=True,search_snapshots=snapshots,source_snapshots={}) if ordinary else
+                             dict(core,operation="capture_query_progress_search_snapshot",search_snapshots=snapshots))
+                    p,parent=invoke(root,"intentional",capture,setup=FIXED_CLOCK+NO_PAGE)
+                    self.assertEqual(p.returncode,0,p.stderr)
+                    original=root/"intentional.json";parent_bytes=parent.read_bytes();original_bytes=original.read_bytes()
+                    wrapper=json.loads(parent_bytes);cap=wrapper["result"]
+                    sources={u:PENDING_BODY for u in cap["round_preview"]["fresh_source_urls"]}
+                    manual=(dict(core,operation="research_round_snapshot",search_result=cap["search_result"],search_snapshots={},source_snapshots=sources) if ordinary else
+                            dict(core,operation="query_progress_round_snapshot",search_result=cap["search_result"],source_snapshots=sources))
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        expected=dispatch(manual)
+                    previous=parent
+                    if mode=="fresh" and index in (0,3,7):
+                        p,previous,_=resume_pending_file(root,"again",original,parent,{},setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE)
+                        self.assertEqual(p.returncode,1,p.stderr)
+                        second=json.loads(previous.read_bytes())
+                        self.assertEqual(second["operation"],manual["operation"])
+                        self.assertEqual(second["input_sha256"],wrapper["input_sha256"])
+                        self.assertEqual(second["resume_provenance"]["original_operation"],capture["operation"])
+                    p,out,correction=resume_pending_file(root,"collect",original,previous,sources,setup=FIXED_CLOCK+NO_SEARCH)
+                    self.assertEqual(p.returncode,0,p.stderr)
+                    result=json.loads(out.read_bytes())
+                    self.assertEqual(result["result"],expected)
+                    self.assertEqual(result["operation"],manual["operation"])
+                    self.assertEqual(result["input_sha256"],wrapper["input_sha256"])
+                    self.assertEqual(result["resume_provenance"],dict(original_operation=capture["operation"],
+                        parent_search_receipt_sha256=hashlib.sha256(previous.read_bytes()).hexdigest(),
+                        parent_receipt_protocol=json.loads(previous.read_bytes())["protocol"],
+                        corrected_source_snapshots_sha256=hashlib.sha256(correction.read_bytes()).hexdigest(),
+                        effective_command_fingerprint=_fingerprint(manual)))
+                    self.assertEqual(original.read_bytes(),original_bytes);self.assertEqual(parent.read_bytes(),parent_bytes)
+                    self.assertEqual(out.stat().st_mode&0o777,0o600)
+
     def test_original_import_is_preserved_and_foreign_receipt_is_refused(self):
         from unittest.mock import patch
         from execution_workbench_cli import dispatch
