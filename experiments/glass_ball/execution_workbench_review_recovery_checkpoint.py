@@ -89,14 +89,8 @@ def start_window_recovery_checkpoint(request,directives,collection,*,options,bat
     return _checkpoint(request,directives,collection,options,[_batch_entry(batch)],None)
 
 
-def append_window_recovery_checkpoint(request,directives,collection,*,checkpoint,
-                                      expected_checkpoint_fingerprint,batch):
-    """Resume from the pinned prior journal with only a new caller-supplied delta.
-
-    Recompute the exact prior receipt before making any change, even for an
-    idempotent replay. Do not accept a rehashed inconsistent derived view.
-    This does not prove the caller retained a truthful prior receipt.
-    """
+def _verify_checkpoint(request,directives,collection,checkpoint,expected_checkpoint_fingerprint):
+    """Private exact prior replay; useful when completing as well as appending."""
     _fields(checkpoint,("protocol","options","batches","parent_checkpoint_fingerprint",
         "recovery","metrics","independent_review_authenticated","source_context_authenticated",
         "best_proven","execution_authorized","authority","limitation","checkpoint_fingerprint"))
@@ -105,11 +99,23 @@ def append_window_recovery_checkpoint(request,directives,collection,*,checkpoint
             or _fingerprint({k:v for k,v in checkpoint.items() if k!="checkpoint_fingerprint"})
                !=expected_checkpoint_fingerprint):
         raise ValueError("exact retained recovery checkpoint digest required")
-    entry=_batch_entry(batch)
     prior=_checkpoint(request,directives,collection,checkpoint["options"],checkpoint["batches"],
                       checkpoint["parent_checkpoint_fingerprint"])
     if prior!=checkpoint:
         raise ValueError("retained recovery checkpoint does not reproduce exact prior receipt")
+    return prior
+
+
+def append_window_recovery_checkpoint(request,directives,collection,*,checkpoint,
+                                      expected_checkpoint_fingerprint,batch):
+    """Resume from the pinned prior journal with only a new caller-supplied delta.
+
+    Recompute the exact prior receipt before making any change, even for an
+    idempotent replay. Do not accept a rehashed inconsistent derived view.
+    This does not prove the caller retained a truthful prior receipt.
+    """
+    entry=_batch_entry(batch)
+    prior=_verify_checkpoint(request,directives,collection,checkpoint,expected_checkpoint_fingerprint)
     for old in prior["batches"]:
         if old["batch_fingerprint"]==entry["batch_fingerprint"]:
             if old!=entry:

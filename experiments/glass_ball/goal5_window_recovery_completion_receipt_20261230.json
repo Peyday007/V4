@@ -1,0 +1,45 @@
+{
+  "protocol": "goal5_offline_window_recovery_completion_receipt_v1",
+  "parent": "04acfbdf63e26edb7665e125c9af2a4861d4440d",
+  "claim": 8206397059,
+  "capability": "Complete original window round and ordinary V3 archive directly from pinned exact recovery checkpoint with explicit selections; auxiliary sidecar preserves all failed-attempt batches and replays against exact historical archived window receipt and original wave even after later append.",
+  "files_sha256": {
+    "execution_workbench_review_recovery_completion.py": "30f850e742ca18b7f27704f3070b2c49548c04d35cf82ea0fb2b1f446dd53d5c",
+    "execution_workbench_review_recovery_checkpoint.py": "fe6ba6080e3049832dbc0cbd381b17e9fb4a53f118a81a1394c2482d9803d51b",
+    "execution_workbench_cli.py": "8ffc31a6ac63c995651153fe275efe6377af3699188a999134074ca51b28d89e",
+    "test_execution_workbench_review_recovery_completion.py": "0e8522929b6b95cd27f6cd2e6ce5b059e6a50a88bfefd54a2effe6fb58f018f2"
+  },
+  "root": {
+    "parent_missing_callable_red": 4,
+    "focused_pass": 6,
+    "reconstructed_pass": 510,
+    "reconstructed_seconds": 8.984,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 92,
+    "focused_seconds": 1.469,
+    "distinct_geometries": 3,
+    "windows": [
+      2,
+      3,
+      8
+    ],
+    "raw_result_submissions": 15,
+    "failure_submissions": 6,
+    "context_resolutions": 2,
+    "missing_reads": 1,
+    "ordinary_archive_and_wave_exact_manual_parity": 3,
+    "exact_sidecar_replay": 3,
+    "checkpoint_parent_parity": true,
+    "new_source_reads": 0,
+    "joined_ms": 18.157,
+    "manual_cumulative_ms": 15.459,
+    "sidecar_recovery_ms": 19.296,
+    "remaining_material_defects": 0
+  },
+  "sidecar_required": "Retain sidecar and independent expected fingerprint alongside ordinary V3 archive; V3 alone retains semantic review, not invocation failure batches.",
+  "real_world_gain_demonstrated": false,
+  "independent_source_authentication": false,
+  "execution_authorized": false
+}

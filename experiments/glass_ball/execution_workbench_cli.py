@@ -543,6 +543,19 @@ def dispatch(envelope):
         _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint"))
         return complete_and_archive(envelope["archive"],envelope["round"],envelope["notes"],
             expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
+    if op == "complete_window_recovery_checkpoint_and_archive":
+        from execution_workbench_review_recovery_completion import complete_window_recovery_checkpoint_and_archive
+        options=("expected_archive_fingerprint","expected_round_fingerprint",
+                 "expected_checkpoint_fingerprint","recheck_by")
+        _fields(envelope,("operation","archive","round","checkpoint","selections")+options)
+        return complete_window_recovery_checkpoint_and_archive(*(envelope[k] for k in
+            ("archive","round","checkpoint","selections")),**{k:envelope[k] for k in options})
+    if op == "recover_window_recovery_receipt":
+        from execution_workbench_review_recovery_completion import recover_window_recovery_receipt
+        options=("expected_archive_fingerprint","expected_receipt_fingerprint")
+        _fields(envelope,("operation","archive","receipt")+options)
+        return recover_window_recovery_receipt(envelope["archive"],envelope["receipt"],
+                                              **{k:envelope[k] for k in options})
     if op == "complete_window_review_and_archive":
         from execution_workbench_archive import complete_window_review_and_archive
         options=("expected_fingerprint","expected_round_fingerprint","expected_progress_fingerprint",
