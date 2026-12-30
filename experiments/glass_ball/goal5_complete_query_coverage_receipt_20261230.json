@@ -1,0 +1,230 @@
+{
+  "classification": "synthetic controlled offline; no commercial performance or actual authorization",
+  "parent": "947386a7ab11fe3c8de7ae823bd8d1db7d1d6b35",
+  "policy": "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE",
+  "root": {
+    "tests": 539,
+    "new_tests": 4,
+    "fixture_rows": [
+      {
+        "shape": "repair-access",
+        "queries": [
+          2,
+          2
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "reviews": [
+          6,
+          4
+        ],
+        "context_ready": [
+          1,
+          2
+        ],
+        "unknown": [
+          6,
+          5
+        ],
+        "complete": [
+          1,
+          2
+        ],
+        "median_ms": [
+          6.1076,
+          6.199
+        ]
+      },
+      {
+        "shape": "surplus-shipment",
+        "queries": [
+          3,
+          3
+        ],
+        "source_reads": [
+          3,
+          3
+        ],
+        "reviews": [
+          8,
+          6
+        ],
+        "context_ready": [
+          0,
+          2
+        ],
+        "unknown": [
+          8,
+          6
+        ],
+        "complete": [
+          0,
+          2
+        ],
+        "median_ms": [
+          8.9609,
+          11.3405
+        ]
+      },
+      {
+        "shape": "compliance-export",
+        "queries": [
+          2,
+          2
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "reviews": [
+          5,
+          4
+        ],
+        "context_ready": [
+          0,
+          2
+        ],
+        "unknown": [
+          6,
+          4
+        ],
+        "complete": [
+          0,
+          2
+        ],
+        "median_ms": [
+          5.4306,
+          5.607
+        ]
+      }
+    ]
+  },
+  "independent": {
+    "agent": "existing scope_review (read only)",
+    "focused_passed": 50,
+    "fixture_rows": [
+      {
+        "shape": "disjoint pairs",
+        "complete": [
+          0,
+          1
+        ],
+        "touched": [
+          2,
+          1
+        ],
+        "associations": [
+          2,
+          2
+        ],
+        "queries": [
+          2,
+          2
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "context_ready": [
+          0,
+          1
+        ],
+        "held": [
+          3,
+          2
+        ]
+      },
+      {
+        "shape": "shared hub",
+        "complete": [
+          0,
+          3
+        ],
+        "touched": [
+          5,
+          3
+        ],
+        "associations": [
+          5,
+          6
+        ],
+        "queries": [
+          2,
+          2
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "context_ready": [
+          0,
+          3
+        ],
+        "held": [
+          7,
+          4
+        ]
+      },
+      {
+        "shape": "mixed triple-chain",
+        "complete": [
+          0,
+          3
+        ],
+        "touched": [
+          8,
+          4
+        ],
+        "associations": [
+          8,
+          10
+        ],
+        "queries": [
+          3,
+          3
+        ],
+        "source_reads": [
+          3,
+          3
+        ],
+        "context_ready": [
+          0,
+          3
+        ],
+        "held": [
+          8,
+          5
+        ]
+      }
+    ],
+    "large_set": {
+      "complete": [
+        0,
+        1
+      ],
+      "touched": [
+        8,
+        6
+      ],
+      "associations": [
+        8,
+        8
+      ],
+      "basis": "GREEDY_FALLBACK"
+    },
+    "ready_subset_recheck": {
+      "selected": 1,
+      "complete": 0,
+      "eligible_complete": 0
+    },
+    "exact_oracle_parity": true,
+    "material_blocker": false
+  },
+  "limitations": [
+    "Complete coverage means selected transport associations for every named alternative, not sufficient evidence or a commercial decision.",
+    "Reduced breadth of partial coverage is the explicit policy tradeoff; root timings were slower, not a speed improvement.",
+    "Controlled labels are synthetic; no real commercial superiority or live actions."
+  ]
+}

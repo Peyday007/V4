@@ -42,7 +42,8 @@ def _anchor(value, candidates):
     return text
 
 
-_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE")
+_COMPLETE_QUERY_POLICY="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE"
+_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY)
 _QUERY_SUBSET_CAP=4096
 
 
@@ -77,6 +78,75 @@ def _exact_query_selection(groups,priorities,greedy,max_queries):
         if value>best_score:best,best_score=group,value
     return {k:groups[k] for k in best},dict(mode="EXACT_BOUNDED",subsets_evaluated=count,
         subset_cap=_QUERY_SUBSET_CAP,exact_priority_coverage=True,priority_score=list(best_score))
+
+
+def _complete_query_selection(groups,current,priorities,greedy,max_queries):
+    """Bounded complete named-association transport coverage, then breadth/depth.
+
+    The denominator is every named alternative of each active task, even if
+    an alternative is explicitly deferred, needs a shorter anchor, or is not
+    part of a narrowly requested recheck. This counts transport requests
+    only; it cannot establish source relevance or decision completeness.
+    """
+    tasks={tid:t for (tid,_),t in current.items()}
+    required={tid:{(tid,a) for a in t["alternatives"] or [None]} for tid,t in tasks.items()}
+    pair_bits={pair:1<<i for i,pair in enumerate(pair for tid in tasks
+               for pair in ((tid,a) for a in tasks[tid]["alternatives"] or [None]))}
+    masks={tid:sum(pair_bits[pair] for pair in pairs) for tid,pairs in required.items()}
+    tier_masks=[[] for _ in range(3)];tier_pairs=[0,0,0]
+    for tid,mask in masks.items():
+        tier=priorities[tid];tier_masks[tier].append(mask);tier_pairs[tier]|=mask
+    group_masks={};pair_group={}
+    for k,q in groups.items():
+        bit=0
+        for a in q["associations"]:
+            pair=(a["task_id"],a["alternative"]);bit|=pair_bits[pair];pair_group[pair]=k
+        group_masks[k]=bit
+    bundles={tid:frozenset(pair_group[p] for p in pairs)
+             for tid,pairs in required.items() if pairs<=pair_group.keys()}
+    def score(bits):
+        return tuple(v for i,ms in enumerate(tier_masks) for v in
+            (sum((bits&m)==m for m in ms),sum(bool(bits&m) for m in ms),(bits&tier_pairs[i]).bit_count()))
+    def union(keys):
+        bits=0
+        for k in keys:bits|=group_masks[k]
+        return bits
+    keys=list(groups);size=min(len(keys),max_queries);count=comb(len(keys),size)
+    best=tuple(greedy);best_bits=union(best);best_score=score(best_bits)
+    if count<=_QUERY_SUBSET_CAP:
+        for group in combinations(keys,size):
+            bits=union(group);value=score(bits)
+            if value>best_score:best,best_bits,best_score=group,bits,value
+        mode="EXACT_BOUNDED";evaluated=count
+    else:
+        # Large incidence sets: bounded greedy closure over individual phrases
+        # and whole feasible named-task bundles. Score the result against the
+        # existing breadth-greedy choice, retain the stronger one. This is
+        # explicitly heuristic (not an exact optimum).
+        selected=[];selected_set=set();bits=0
+        while len(selected)<size:
+            remaining=size-len(selected)
+            options=[(k,) for k in keys if k not in selected_set]
+            options.extend(tuple(k for k in keys if k in bundle and k not in selected_set)
+                           for bundle in bundles.values() if 0<len(bundle-selected_set)<=remaining)
+            winner=None;winner_value=None;winner_bits=None
+            for option in options:
+                new_bits=bits|union(option);rank=(*score(new_bits),-len(option))
+                if winner_value is None or rank>winner_value:
+                    winner,winner_value,winner_bits=option,rank,new_bits
+            if not winner:break
+            selected.extend(winner);selected_set.update(winner);bits=winner_bits
+        value=score(bits)
+        if value>best_score:best,best_bits,best_score=tuple(selected),bits,value
+        mode="GREEDY_FALLBACK";evaluated=0
+    complete=[tid for tid in tasks if (best_bits&masks[tid])==masks[tid]]
+    tiers=("BLOCKING","MATERIAL","LATER")
+    return {k:groups[k] for k in best},dict(mode=mode,subsets_evaluated=evaluated,subset_cap=_QUERY_SUBSET_CAP,
+        exact_priority_complete_coverage=mode=="EXACT_BOUNDED",priority_complete_score=list(best_score),
+        complete_tasks_covered=len(complete),complete_task_ids=complete,
+        distinct_tasks_eligible_for_complete_coverage=len(bundles),
+        priority_complete_tasks={t:best_score[3*i] for i,t in enumerate(tiers)},
+        complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_TRANSPORT_ASSOCIATIONS_NOT_EVIDENCE")
 
 
 def _query_associations(work,recheck_associations=None):
@@ -173,7 +243,7 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
         groups[key]["associations"].append(assoc)
     allocation=None
-    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE"):
+    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY):
         # Select exact shared phrases before provider calls, prioritizing
         # distinct task coverage then alternative depth within each explicit
         # priority tier. Never collapse the underlying associations.
@@ -196,6 +266,9 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
         exact=None
         if query_policy=="BOUNDED_PRIORITY_TASK_COVERAGE":
             selected,exact=_exact_query_selection(groups,priorities,selected,max_queries)
+            covered={a["task_id"] for q in selected.values() for a in q["associations"]}
+        elif query_policy==_COMPLETE_QUERY_POLICY:
+            selected,exact=_complete_query_selection(groups,current,priorities,selected,max_queries)
             covered={a["task_id"] for q in selected.values() for a in q["associations"]}
         for k,q in groups.items():
             if k not in selected:
@@ -223,7 +296,7 @@ def _check(request, query_plan, *, allow_legacy=True):
     work=build(request)
     rebuilt=_plan_from_work(request,work,**options)
     if query_plan==rebuilt:return rebuilt
-    if allow_legacy:
+    if allow_legacy and options["query_policy"]!=_COMPLETE_QUERY_POLICY:
         # Preserve old exact immutable receipts. A legacy plan can be
         # validated/routed, but must not initiate transport with a different
         # normalization or merge provider-distinct queries again.
