@@ -1,0 +1,23 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -764,7 +764,19 @@
+     for (const [id, source] of await claimSources(missingClaims)) evidenceSources.set(id, source);
+   }
+   const profileClaims = await claimStates([...evidenceSources.keys()]);
+-  const acceptedProfiles = new Set(profileClaims.filter((x) => Number(x.accepted) === 1 && Number(x.sourced) === 1).map((x) => x.id));
++  // The eight ordinary economic inputs and every inferred/arrangement leaf
++  // must also respect the current research verdict. A retained accepted bit
++  // alone is not enough: claim reconciliation and fragment lifecycle can
++  // change independently of the card. Keep citable BLOCKED per-claim evidence
++  // and legitimate comparables; this is not the stricter exact-ask transport
++  // gate used for execution records, nor does it establish scope transfer.
++  const acceptedProfiles = new Set(profileClaims.filter((x) =>
++    Number(x.accepted) === 1 && Number(x.sourced) === 1 && x.validation_state === 'SOURCED' &&
++    (x.contradiction_state === 'UNCHALLENGED' || x.contradiction_state === 'SUPPORTED') &&
++    Boolean(x.fragment_id) && x.witness_id === x.fragment_id &&
++    Boolean(x.orchestration_id) && x.witness_orchestration_id === x.orchestration_id &&
++    (x.witness_status === 'ACCEPTED' || x.witness_status === 'BLOCKED')
++  ).map((x) => x.id));
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+     !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
