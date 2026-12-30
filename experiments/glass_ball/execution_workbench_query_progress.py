@@ -857,10 +857,10 @@ def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprin
     return manifest,prepared,validated,search_result
 
 
-def _bound_search_checkpoint(manifest,prepared,validated,search_result):
+def _bound_search_checkpoint(manifest,prepared,validated,search_result,cache=None):
     result=dict(protocol="goal5_bound_query_search_checkpoint_v1",
         progress_fingerprint=manifest["progress_fingerprint"],search_result=search_result,
-        round_preview=_preview_prepared(prepared,validated),
+        round_preview=_preview_prepared(prepared,validated,cache),
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(result,checkpoint_fingerprint=_fingerprint(result))
 
@@ -886,14 +886,15 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
         anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
         continuation_allocation_policy=continuation_allocation_policy,fresh_allocation_policy=fresh_allocation_policy,search_reader=search_reader,
         search_result=search_result,search_capture_origin=search_capture_origin)
-    if source_reader is None and prepared["picked"]:
+    if source_reader is None and prepared["picked"] and search_result is None:
         checkpoint=_bound_search_checkpoint(manifest,prepared,validated,search_result)
         if checkpoint["round_preview"]["fresh_source_urls"]:
             raise SearchReceiptPending(checkpoint)
     # Carry exact lineage verbatim, never synthesize a new choice.
     lineage=manifest.get("bound_query_anchor_lineage")
     round_=_finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
-                         search_reader,source_reader,search_capture_origin,source_capture_origin)
+                         search_reader,source_reader,search_capture_origin,source_capture_origin,
+                         search_checkpoint=lambda p,v,c:_bound_search_checkpoint(manifest,p,v,p["search_result"],c))
     if lineage:
         round_["query_anchor_lineage"]=dict(lineage,bound_progress_fingerprint=manifest["progress_fingerprint"])
         round_["round_fingerprint"]=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})

@@ -27,9 +27,14 @@ _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
 
 class SearchReceiptPending(ValueError):
     """A completed search whose original receipt can resume page collection."""
-    def __init__(self,capture):
-        super().__init__("explicit fresh source reader required; preserve captured search receipt")
+    def __init__(self,capture,reason="explicit fresh source reader required"):
+        super().__init__(reason+"; preserve captured search receipt")
         self.capture=capture
+        self.reason=reason
+
+
+class _SourceConfigurationError(ValueError):
+    """Deterministic pre-collection source configuration, never callback failure."""
 
 
 def _exact_local_conflict(task, active, now):
@@ -672,7 +677,7 @@ def _start_with_projection(retained,request,validated,directives,/,*,max_queries
 
 
 def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
-                  search_capture_origin,source_capture_origin,*,cache=None):
+                  search_capture_origin,source_capture_origin,*,cache=None,search_checkpoint=None):
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
@@ -681,17 +686,23 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
         # Search routing may choose different associations or URLs. Never
         # reuse a pre-attachment source plan for that changed selection.
         cache=None
-    if source_reader is None and p["picked"] and p["search_result"] is not None:
-        # The post-attachment route is now exact. A retained-only result
-        # can collect without a fresh reader using the very same plan
-        # that proves there is no fresh source prerequisite.
+    if p["picked"] and p["search_result"] is not None:
+        # A completed exact search must not be repeated on a correctable
+        # source configuration error. Only the native deterministic preflight
+        # can produce this checkpoint: never catch an actual reader attempt.
         if cache is None and p["waves"]:cache=_cache_plan(p,validated)
-        preview=_preview_prepared(p,validated,cache)
-        if preview["fresh_source_urls"]:
-            captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
-                query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=preview,
-                source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
-            raise SearchReceiptPending(dict(captured,checkpoint_fingerprint=_fingerprint(captured)))
+        try:
+            cache=_source_attempt_prerequisites(p,validated,source_reader,source_capture_origin,cache)
+        except _SourceConfigurationError as exc:
+            if search_checkpoint is None:
+                captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
+                    query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=_preview_prepared(p,validated,cache),
+                    source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+                captured=dict(captured,checkpoint_fingerprint=_fingerprint(captured))
+            else:captured=search_checkpoint(p,validated,cache)
+            reason="explicit fresh source reader required" if str(exc)=="explicit source reader required" else str(exc)
+            raise SearchReceiptPending(captured,reason) from exc
+        return _collect_ready(p,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
     return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
 
 
@@ -745,17 +756,17 @@ def _collection_prerequisites(p,validated,source_reader,cache=None):
                 _assert_prepared_request(p)
                 if p["max_fresh_reads"] is not None and len(cache["fresh_urls"])>p["max_fresh_reads"]:
                     raise ValueError("fresh read budget exceeded after exact retained-body validation")
-            if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
+            if cache["fresh_urls"] and source_reader is None:raise _SourceConfigurationError("explicit fresh source reader required")
         else:
             _cache_plan(p,validated)
-            if source_reader is None:raise ValueError("explicit source reader required")
+            if source_reader is None:raise _SourceConfigurationError("explicit source reader required")
     return cache
 
 
-def _session_collection_prerequisites(p,validated,source_reader,source_capture_origin,cache=None):
+def _source_attempt_prerequisites(p,validated,source_reader,source_capture_origin,cache=None):
     """Reject deterministic configuration errors without spending the one attempt.
 
-    Preserve ordinary stateless capture behavior. A cache-only collection has
+    Preserve ordinary direct/no-search stateless capture behavior. A cache-only collection has
     no need for a fresh adapter. Do not evaluate a caller's descriptor or
     dynamic lookup before the claim: indeterminate reader behavior belongs to
     the real collection attempt, not validation.
@@ -763,16 +774,16 @@ def _session_collection_prerequisites(p,validated,source_reader,source_capture_o
     cache=_collection_prerequisites(p,validated,source_reader,cache)
     if not p["picked"]:return cache
     if type(source_capture_origin) is not str or source_capture_origin not in ("CALLER_SUPPLIED_READER","IMPORTED_EXPLICIT_SNAPSHOT"):
-        raise ValueError("unrecognized caller-declared source acquisition")
+        raise _SourceConfigurationError("unrecognized caller-declared source acquisition")
     if p["current"]["origin"]=="FIXTURE" and issubclass(type(source_reader),Sources):
-        raise ValueError("fixture may not use live research transport")
+        raise _SourceConfigurationError("fixture may not use live research transport")
     if not p["waves"] or cache["fresh_urls"]:
         cls=type(source_reader)
         dynamic=(getattr_static(cls,"__getattr__",None) is not None or
                  getattr_static(cls,"__getattribute__",None) is not object.__getattribute__)
         method=getattr_static(source_reader,"read",None)
         if not dynamic and not callable(method) and getattr_static(type(method),"__get__",None) is None:
-            raise ValueError("explicit source adapter with read method required")
+            raise _SourceConfigurationError("explicit source adapter with read method required")
     return cache
 
 
@@ -918,7 +929,7 @@ class ResearchRoundSession:
                 p=_preview_prepared(self.__p,self.__validated,cache)
                 if p["preview_fingerprint"]!=expected_preview_fingerprint:
                     raise ValueError("exact current research preview required before reads")
-            cache=_session_collection_prerequisites(self.__p,self.__validated,source_reader,source_capture_origin,cache)
+            cache=_source_attempt_prerequisites(self.__p,self.__validated,source_reader,source_capture_origin,cache)
             # Claim only after deterministic prerequisites. Release the lock
             # before transport, but prohibit another collection or attachment
             # even if the reader or construction raises after a real read.

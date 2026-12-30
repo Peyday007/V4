@@ -436,7 +436,7 @@ def _pending_fresh_priority_gate(inner,p,worklist):
 def _dispatch_bound_priority_pending_fresh(manifest,p,validated,*,expected_fingerprint,fresh_work_fingerprints,options,
                                            source_reader,source_capture_origin,claim=None):
     from execution_workbench_decisions import _pending_fresh_directives
-    from execution_workbench_round import _prepare_with_projection,_collection_prerequisites,_session_collection_prerequisites,_collect_ready,_isolate
+    from execution_workbench_round import _prepare_with_projection,_collection_prerequisites,_source_attempt_prerequisites,_collect_ready,_isolate
     fresh_work_fingerprints,options=_isolate([fresh_work_fingerprints,options])
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before fresh recovery")
@@ -457,7 +457,7 @@ def _dispatch_bound_priority_pending_fresh(manifest,p,validated,*,expected_finge
     if not prepared["picked"]:
         raise ValueError("selected fresh recovery has no currently collectible association")
     cache=(_collection_prerequisites(prepared,validated,source_reader) if claim is None else
-           _session_collection_prerequisites(prepared,validated,source_reader,source_capture_origin))
+           _source_attempt_prerequisites(prepared,validated,source_reader,source_capture_origin))
     if cache is not None and limits.get("max_fresh_reads") is not None and len(cache["fresh_urls"])>limits["max_fresh_reads"]:
         raise ValueError("fresh recovery exceeds current continuation fresh read budget")
     if claim is not None:claim()

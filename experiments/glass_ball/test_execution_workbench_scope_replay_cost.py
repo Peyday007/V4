@@ -212,6 +212,41 @@ class ScopeReplayCost(unittest.TestCase):
                     self.assertEqual(pending.exception.capture["round_preview"]["fresh_source_urls"],[URL])
                     self.assertEqual(len(fresh_search.calls),1)
 
+    def test_scope_search_config_errors_keep_exact_original_query_and_scope(self):
+        from market_sources import Sources
+        from execution_workbench_scope_adjudication import preview_scope_research_search_receipt
+        for case in CASES:
+            for mode in ("origin","absent","fixture_native"):
+                with self.subTest(case=case[0],mode=mode):
+                    args,a=inputs(case,"retrieve")
+                    base=prepare_scope_research_round(*args,a,**OPTIONS);link=base["criterion_links"][0]
+                    question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                    opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,anchors=[dict(
+                        task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+                        alternative_anchor=link["alternative"],intent=question)])
+                    p=prepare_scope_research_round(*args,a,**opts);fp=p["scope_research_fingerprint"]
+                    search=Search([dict(kind="web",url=URL)]);page=Reader({URL:BODY})
+                    bad=dict(source_reader={"origin":page,"absent":object(),"fixture_native":object.__new__(Sources)}[mode])
+                    if mode=="origin":bad["source_capture_origin"]="BAD"
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        with self.assertRaises(round_impl.SearchReceiptPending) as caught:
+                            start_scope_research_round(*args,a,expected_fingerprint=fp,search_reader=search,**bad,**opts)
+                        cp=caught.exception.capture
+                        # Legacy scope exception still yields ordinary exact
+                        # receipt; the public scoped preview independently pins it.
+                        self.assertEqual(cp["protocol"],"goal5_round_search_checkpoint_v1")
+                        scoped=preview_scope_research_search_receipt(*args,a,expected_fingerprint=fp,search_result=cp["search_result"],**opts)
+                        self.assertEqual(scoped["preparation"],p)
+                        self.assertEqual(scoped["round_preview"],cp["round_preview"])
+                        self.assertEqual(scoped["search_result"],cp["search_result"])
+                        self.assertEqual(len(search.calls),1);self.assertEqual(page.reads,[])
+                        got=start_scope_research_round(*args,a,expected_fingerprint=fp,search_result=cp["search_result"],source_reader=page,**opts)
+                        self.assertEqual(len(search.calls),1);self.assertEqual(page.reads,[URL])
+                        self.assertEqual(got["preparation"],p)
+                        self.assertEqual(got["round"],start(p["request"],args[1],p["directives"],search_result=cp["search_result"],
+                            source_reader=Reader({URL:BODY}),**p["round_options"]))
+                        self.assertFalse(got["execution_authorized"])
+
     def test_exact_scope_search_receipt_resume_without_repeating_search(self):
         for case in CASES:
             with self.subTest(case=case[0]):
