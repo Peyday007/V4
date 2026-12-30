@@ -91,7 +91,56 @@ def _grouped_dp(weights,observed):
             sum(count for value,count in dp.items() if abs(value)>=abs(observed)),meta())
 
 
-def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experiment,cohort,records,*,observed_through):
+def _format_micro_units(value):
+    # Exact serialization, independent of caller's Decimal context.
+    whole,fraction=divmod(abs(value),_SCALE)
+    return ("-" if value<0 else "")+str(whole)+("." + f"{fraction:06d}".rstrip("0") if fraction else "")
+
+
+def _margin_diagnostic(deltas,cohort,assignment):
+    """Exact sharp constant additive margin null, never an average-effect bound."""
+    margin=_micro_units(cohort["minimum_effect"])
+    if margin<=0:
+        raise ValueError("positive declared practical margin required")
+    shifted=[d-margin for d in deltas]
+    observed=sum(shifted);weights=[abs(d) for d in shifted if d]
+    distribution=None;computation=None
+    if not assignment["recorded_design_exact"]:
+        status="RECORDED_ASSIGNMENT_REVIEW_REQUIRED"
+    else:
+        upper,two,computation=(_mitm(weights,observed) if len(weights)<=_MITM_NONZERO_CAP else
+                               _grouped_dp(weights,observed))
+        if upper is None:
+            status="EXACT_DISTRIBUTION_CAPACITY_HELD"
+        else:
+            count=1<<len(weights)
+            if not 0<upper<=count or not 0<two<=count:
+                raise ValueError("conditional margin tail count outside exact distribution")
+            distribution=dict(
+                variant_greater_or_equal=dict(numerator=str(upper),denominator=str(count)),
+                two_sided_at_least_as_extreme=dict(numerator=str(two),denominator=str(count)),
+                denominator_basis="ZERO_SHIFTED_DELTAS_CANCEL_IN_BOTH_NUMERATOR_AND_DENOMINATOR_ONLY_ALL_ELIGIBLE_UNITS_RETAINED")
+            status="CONDITIONAL_EXACT_FAIR_SIGN_FLIP_DIAGNOSTIC"
+    return dict(protocol="goal5_untrusted_paired_cash_practical_margin_diagnostic_v1",status=status,
+        outcome="OBLIGATION_ADJUSTED_NET_CASH_VARIANT_MINUS_CONTROL",
+        null_model="SHARP_CONSTANT_ADDITIVE_DECLARED_MARGIN_INDEPENDENT_FAIR_WITHIN_PAIR_FLIPS",
+        currency=cohort["currency"],declared_minimum_effect=cohort["minimum_effect"],pair_count=len(deltas),
+        nonzero_shifted_pair_count=len(weights),zero_shifted_pair_count=len(deltas)-len(weights),
+        observed_total_difference_above_margin=_format_micro_units(observed),
+        observed_per_preassigned_eligible_unit_above_margin=dict(numerator=_format_micro_units(observed),denominator=len(deltas)),
+        conditional_randomization_distribution=distribution,exact_computation=computation,
+        randomization_authenticated=False,actual_receipts_authenticated=False,
+        statistical_superiority_proven=False,commercial_superiority_proven=False,execution_authorized=False,
+        limitations="Hypothetical sharp constant additive effect equal to the predeclared amount on every eligible unit. "
+        "Subtract that amount from each observed matched variant-control cash difference before fair independent sign flips. "
+        "This is NOT a general test of a composite average-effect null, a minimum-effect confidence bound, "
+        "actual causal inference, statistical significance, commercial superiority or authority. "
+        "Assignment/seed, exposure, interference, outcomes and costs still require independent evidence. "
+        "No alpha or automatic practical-effect decision; all cohort guardrails and the full eligible denominator remain unchanged.")
+
+
+def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experiment,cohort,records,*,observed_through,
+             include_practical_margin_diagnostic=False):
     """Replay the original comparison and separately compute conditional tails.
 
     No p-value threshold, success rule, inference acceptance or substitution of
@@ -100,6 +149,8 @@ def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experime
     paid costs/refunds and outstanding commitments/refund obligations for ALL
     originally assigned eligible units. Other guardrails remain in comparison.
     """
+    if type(include_practical_margin_diagnostic) is not bool:
+        raise ValueError("explicit boolean practical margin diagnostic option required")
     assignment=review_recorded_assignment(packet,commitment,seed_hex,
         expected_commitment_fingerprint,experiment,cohort)
     comparison=compare(packet,experiment,cohort,records,observed_through=observed_through,
@@ -145,4 +196,6 @@ def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experime
         "The test is not a minimum-effect confidence bound, generalization, actual causal inference, significance gate or authority. "
         "No alpha or decision threshold is inferred; conditional tail counts cannot override practical effect, all guardrails, "
         "compliance, independent review or original all-eligible denominators. Capacity hold emits no approximate tail count.")
+    if include_practical_margin_diagnostic:
+        result["practical_margin_diagnostic"]=_margin_diagnostic(deltas,cohort,assignment)
     return dict(result,diagnostic_fingerprint=_fingerprint(result))

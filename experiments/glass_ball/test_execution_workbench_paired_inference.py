@@ -10,8 +10,9 @@ from execution_workbench_allocation import prepare,reveal
 from execution_workbench_cohort import GUARDRAIL_METRICS
 
 
-def case(deltas):
+def case(deltas,*,margin=None):
     p,e,o,r=inputs(len(deltas))
+    if margin is not None:o["minimum_effect"]=margin
     o["conversion_basis"]="GROSS_CUSTOMER_PAYMENT"
     o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]
     c=prepare(p,e,o,r,DIGEST);a=reveal(p,c,SEED,c["commitment_fingerprint"])
@@ -104,11 +105,68 @@ class PairedInferenceTests(unittest.TestCase):
         self.assertFalse(comparison["conditional_compliance_met"])
         self.assertFalse(out["commercial_superiority_proven"])
 
+    def test_practical_margin_conditional_exact_heterogeneous_and_stable(self):
+        from execution_workbench_paired_inference import diagnose
+        from execution_intelligence import _fingerprint
+        for ds,margin in (([300,300,300,1,1,1],"100"),([101]*6,"100"),([100,100],"100"),
+                          ([99,100,101,-1],"100"),(["0.000001","0.000002","-0.000001"],"0.000001"),
+                          ([0,-3,-6,2],"1")):
+            args=case(ds,margin=margin)
+            default=diagnose(*args,observed_through=END)
+            self.assertEqual(default,diagnose(*args,observed_through=END,include_practical_margin_diagnostic=False))
+            actual=diagnose(*args,observed_through=END,include_practical_margin_diagnostic=True)
+            m=actual["practical_margin_diagnostic"];dist=m["conditional_randomization_distribution"]
+            shifted=[Decimal(str(x))-Decimal(margin) for x in ds]
+            upper,two,total=exhaustive(shifted)
+            self.assertEqual(dist["variant_greater_or_equal"],dict(numerator=str(upper),denominator=str(total)))
+            self.assertEqual(dist["two_sided_at_least_as_extreme"],dict(numerator=str(two),denominator=str(total)))
+            self.assertEqual(m["pair_count"],len(ds));self.assertEqual(m["zero_shifted_pair_count"],shifted.count(Decimal(0)))
+            self.assertEqual(Decimal(m["observed_total_difference_above_margin"]),sum(shifted))
+            self.assertEqual(m["observed_per_preassigned_eligible_unit_above_margin"]["denominator"],len(ds))
+            self.assertEqual(m["declared_minimum_effect"],margin)
+            self.assertFalse(m["statistical_superiority_proven"]);self.assertFalse(m["execution_authorized"])
+            self.assertFalse(actual["commercial_superiority_proven"])
+            # Every old field, guardrail and outcome remains identical.
+            old={k:v for k,v in actual.items() if k not in ("practical_margin_diagnostic","diagnostic_fingerprint")}
+            self.assertEqual(dict(old,diagnostic_fingerprint=_fingerprint(old)),default)
+            if ds==[300,300,300,1,1,1]:
+                self.assertEqual(dist["variant_greater_or_equal"],dict(numerator="11",denominator="64"))
+            if ds==[101]*6:
+                self.assertEqual(dist["variant_greater_or_equal"],dict(numerator="1",denominator="64"))
+
+    def test_practical_margin_capacity_and_assignment_hold(self):
+        from execution_workbench_paired_inference import diagnose
+        a=diagnose(*case([101]*80,margin="100"),observed_through=END,include_practical_margin_diagnostic=True)
+        self.assertEqual(a["practical_margin_diagnostic"]["conditional_randomization_distribution"]["variant_greater_or_equal"],
+            dict(numerator="1",denominator=str(2**80)))
+        a=diagnose(*case([100]*80,margin="100"),observed_through=END,include_practical_margin_diagnostic=True)
+        self.assertEqual(a["practical_margin_diagnostic"]["conditional_randomization_distribution"]["variant_greater_or_equal"],
+            dict(numerator="1",denominator="1"))
+        a=diagnose(*case([100+2**i for i in range(38)],margin="100"),observed_through=END,include_practical_margin_diagnostic=True)
+        m=a["practical_margin_diagnostic"];self.assertEqual(m["status"],"EXACT_DISTRIBUTION_CAPACITY_HELD")
+        self.assertIsNone(m["conditional_randomization_distribution"]);self.assertEqual(m["pair_count"],38)
+        p,c,seed,fp,e,co,rows=case([101,102,103],margin="100")
+        rev=recorded(p,dict(experiment=e,design=co),reverse=True)
+        a=diagnose(p,c,seed,fp,*rev,rows,observed_through=END,include_practical_margin_diagnostic=True)
+        self.assertEqual(a["practical_margin_diagnostic"]["status"],"RECORDED_ASSIGNMENT_REVIEW_REQUIRED")
+        self.assertIsNone(a["practical_margin_diagnostic"]["conditional_randomization_distribution"])
+        for bad in (None,0,1,"true",[]):
+            with self.assertRaises(ValueError):
+                diagnose(p,c,seed,fp,e,co,rows,observed_through=END,include_practical_margin_diagnostic=bad)
+        for bad in (rows[:-1],[dict(rows[0],complete=False),*rows[1:]]):
+            with self.assertRaises(ValueError):
+                diagnose(p,c,seed,fp,e,co,bad,observed_through=END,include_practical_margin_diagnostic=True)
+
     def test_cli_exact_binding(self):
         from execution_workbench_paired_inference import diagnose
         from execution_workbench_cli import dispatch
         args=case([2,-1,0,3]);keys=("packet","commitment","seed_hex","expected_commitment_fingerprint","experiment","design","records")
         self.assertEqual(diagnose(*args,observed_through=END),dispatch(dict(operation="diagnose_paired_cash_randomization",**dict(zip(keys,args)),observed_through=END)))
+        envelope=dict(operation="diagnose_paired_cash_randomization",**dict(zip(keys,args)),observed_through=END,include_practical_margin_diagnostic=True)
+        self.assertEqual(diagnose(*args,observed_through=END,include_practical_margin_diagnostic=True),dispatch(envelope))
+        with self.assertRaises(ValueError):dispatch(dict(envelope,include_practical_margin_diagnostic="true"))
+        with self.assertRaises(ValueError):dispatch(dict(envelope,minimum_effect="1"))
+
 
 
 if __name__=="__main__":unittest.main()

@@ -457,8 +457,10 @@ def dispatch(envelope):
     if op == "diagnose_paired_cash_randomization":
         from execution_workbench_paired_inference import diagnose
         keys=("packet","commitment","seed_hex","expected_commitment_fingerprint","experiment","design","records","observed_through")
-        _fields(envelope,("operation",*keys))
-        return diagnose(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"])
+        optional=("include_practical_margin_diagnostic",) if "include_practical_margin_diagnostic" in envelope else ()
+        _fields(envelope,("operation",*keys,*optional))
+        return diagnose(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"],
+                        include_practical_margin_diagnostic=envelope.get("include_practical_margin_diagnostic",False))
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
