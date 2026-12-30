@@ -289,6 +289,81 @@ def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_assoc
         retry_failed=retry_failed,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
+def _source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,metrics,complete_groups,
+                           cached,max_urls_per_association,max_unique_urls,max_fresh_reads):
+    """One bounded allocation tie-break over active exact failed collections.
+
+    Distinct caller-recorded collection hashes are scheduling inputs, not
+    independently verified network invocations. Count a physical URL once
+    per collection, never once per link or repeated review of that receipt.
+    """
+    selected={u for urls in picked for u in urls}
+    if not merged or not selected:return None
+    active={h["wave_fingerprint"] for h in merged["history"] if h["status"]=="ACTIVE"}
+    failures=defaultdict(set)
+    for wave,wid,receipt,*_ in validated[1]:
+        if wid in active:
+            for row in receipt["missing_reads"]:
+                failures[row["url"]].add(wave["collection"]["collection_fingerprint"])
+    count=lambda u:len(failures.get(u,()))
+    tiers=("BLOCKING","MATERIAL","LATER")
+    rank=[tiers.index(tasks[k[0]].get("priority","MATERIAL")) for k in keys]
+    tier_candidates=defaultdict(set)
+    for k,t in zip(keys,rank):
+        tier_candidates[t].update(eligible[k])
+    # Do not re-run allocation unless an equally urgent fresh URL really
+    # has fewer recorded failures than a currently selected fresh URL.
+    if not any(count(u)>count(v) for i,urls in enumerate(picked) for u in urls if u not in cached and count(u)
+        for v in tier_candidates[rank[i]]-selected-cached):return None
+    # Even without an explicit fresh budget, the collection owner reuses
+    # eligible retained bodies. Never swap away a free retained body for
+    # a new actual read merely because allocation did not count caching.
+    reusable=(cached if max_fresh_reads is not None else
+              frozenset(_retained_body_index(validated,merged,urls=set().union(*tier_candidates.values()))[0]))
+    order=sorted(range(len(keys)),key=lambda i:min(count(u) for u in eligible[keys[i]]))
+    if complete_groups is None:groups=None
+    else:
+        # Reindex exactly the same named group masks; no eligibility or
+        # residual context credit is removed to manufacture a better score.
+        groups=[(tid,t,sum(1<<j for j,i in enumerate(order) if mask&(1<<i)),required)
+                for tid,t,mask,required in complete_groups]
+    lists=[sorted(eligible[keys[i]],key=count) for i in order]
+    alternative,am,ao=_allocate_priority_coverage(lists,[rank[i] for i in order],max_urls_per_association,
+        max_unique_urls,bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=groups)
+    candidate=[[] for _ in keys]
+    for i,urls in zip(order,alternative):
+        # Retain original exact association/link output order; only the
+        # previously tied selected subset changes.
+        candidate[i]=[u for u in eligible[keys[i]] if u in urls]
+    new={u for urls in candidate for u in urls}
+    if (len(new)!=len(selected) or new&reusable!=selected&reusable or
+            sum(map(count,new))>=sum(map(count,selected))):return None
+    # Preserve distinct tasks, covered associations and selected links per
+    # tier and pending/READY route. Do not trade a known coverage objective
+    # for balancing attempts, even under a capped allocator fallback.
+    def coverage(rows):
+        return [v for t in range(3) for is_pending in (True,False)
+            for ixs in [[i for i,k in enumerate(keys) if rank[i]==t and (k[0] in pending)==is_pending and rows[i]]]
+            for v in (len({keys[i][0] for i in ixs}),len(ixs),sum(len(rows[i]) for i in ixs))]
+    old,newscore=coverage(picked),coverage(candidate)
+    if any(a<b for a,b in zip(newscore,old)):return None
+    if complete_groups is not None and any(a<b for a,b in zip(am["priority_complete_score"],metrics["priority_complete_score"])):
+        return None
+    # Require the actual new selection to contain a lower-attempt peer
+    # within the same priority tier and route, not a cross-tier substitution.
+    if not any(count(v)<count(u) for i,urls in enumerate(picked) for u in urls if u in selected-new
+               for j,other in enumerate(candidate) if rank[j]==rank[i] and
+               ((keys[i][0] in pending)==(keys[j][0] in pending)) for v in other if v in new-selected):
+        return None
+    return candidate,am,ao,dict(
+        baseline_selected_failure_receipt_count=sum(map(count,selected)),
+        selected_failure_receipt_count=sum(map(count,new)),
+        baseline_priority_route_task_association_link_counts=old,priority_route_task_association_link_counts=newscore,
+        earlier_failed_sources=[dict(url=u,collection_fingerprints=sorted(failures[u])) for u in sorted(selected-new) if count(u)],
+        newly_selected_sources=[dict(url=u,recorded_failure_collection_count=count(u)) for u in sorted(new-selected)],
+        limitation="One invocation-local exact retained-lead allocation tie-break; counts distinct caller-recorded active missing-body collections per URL, not authenticated network calls, evidence, or commercial outcomes.")
+
+
 def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,max_urls_per_association,max_unique_urls,
                        retry_failed,max_fresh_reads,allocation_policy):
     records=validated[0]
@@ -402,6 +477,11 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
     picked,metrics,optimization=_allocate_priority_coverage([eligible[k] for k in keys],
         [tiers.index(tasks[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
         bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups)
+    rotation=None
+    if retry_failed:
+        proposed=_source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,metrics,complete_groups,
+            cached,max_urls_per_association,max_unique_urls,max_fresh_reads)
+        if proposed:picked,metrics,optimization,rotation=proposed
     if residual:
         metrics.update(complete_coverage_basis=_RESIDUAL_BASIS,
             retained_context_credited_association_count=len(credits),
@@ -423,6 +503,7 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
     if residual:result["allocation_policy"]=_RESIDUAL_POLICY
+    if rotation:result["source_retry_rotation"]=rotation
     if retained_plan is not None:
         result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))

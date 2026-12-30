@@ -1,0 +1,465 @@
+{
+  "protocol": "goal5_offline_retained_source_retry_rotation_v1",
+  "baseline_commit": "cfae6015ed17325a6d66f794e46f7d1ba3858e1a",
+  "baseline_blob": "7ab137c81810b73fd4431df02e3c1a1c0bd52af5",
+  "candidate_blobs": {
+    "execution_workbench_continuation.py": "5c96f42475dbf49eef0dca770cc98a18d5119b11",
+    "test_execution_workbench_source_retry_rotation.py": "c2c0df51e7982f1828e095622df35890ecbb614b"
+  },
+  "case_count": 12,
+  "before": {
+    "distinct_including_original": 12,
+    "both_by_one_retry": 0,
+    "premature_repeats": 36,
+    "callbacks": 36,
+    "rotation_accepts": 0,
+    "one_retry_available_body_count": 0,
+    "one_retry_independent_review_item_count": 0
+  },
+  "after": {
+    "distinct_including_original": 24,
+    "both_by_one_retry": 12,
+    "premature_repeats": 0,
+    "callbacks": 36,
+    "rotation_accepts": 24,
+    "one_retry_available_body_count": 12,
+    "one_retry_independent_review_item_count": 12
+  },
+  "root_unaffected_exact_manifests": 36,
+  "root_unaffected_cases": 36,
+  "clock": "deterministic stepped fixture source capture timestamps reset per case; no real source time claimed",
+  "root_local_planning_median_ms": {
+    "before": 3.542,
+    "after": 3.622
+  },
+  "root_full_tests": 681,
+  "root_full_seconds": 40.255,
+  "independent_focused_tests": 47,
+  "independent_seconds": 1.429,
+  "independent_unaffected_exact_manifest_parity": 24,
+  "independent_actual_rotation_cases": 24,
+  "independent_actual_rotation_callbacks_each": 72,
+  "independent_first_two_distinct_coverage_before": 24,
+  "independent_first_two_distinct_coverage_after": 48,
+  "independent_negative_guards": [
+    "4 exact cached-body parent/candidate manifests under both policies and explicit/implicit fresh cap",
+    "expired, future and foreign scope failed receipt excluded from active failure count",
+    "shared physical URL, higher priority, bound multi-origin and duplicate collection receipts"
+  ],
+  "broad_heldout_controls": {
+    "context": "4/4 exact vs competent indexed baseline; 14/14 reads and 25/25 associations unchanged",
+    "query_reuse": "4/4 matched; 13 prior search calls vs 11 workbench calls unchanged",
+    "integrated_search_review": "4/4 exact; 4/4 reads and 9/9 reviews unchanged"
+  },
+  "limitations": "All source reads and bodies are controlled synthetic callbacks; scheduling tie-break counts distinct caller-recorded collection hashes, not verified network calls. Available-body review item is only a candidate for independent semantic evaluation, not research quality, factual support, commercial qualification or superiority. One bounded rerun, not global optimality.",
+  "rows": [
+    {
+      "before": {
+        "case": "Synthetic rental/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/alternatives/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/alternatives/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/same_association/BOUNDED_PRIORITY_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 1,
+        "both_by_one_retry": false,
+        "premature_repeats": 3,
+        "callbacks": 3,
+        "rotation_accepts": 0,
+        "one_retry_available_body_count": 0,
+        "one_retry_independent_review_item_count": 0,
+        "selection": [
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms",
+          "https://one.example/terms"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/same_association/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct_including_original": 2,
+        "both_by_one_retry": true,
+        "premature_repeats": 0,
+        "callbacks": 3,
+        "rotation_accepts": 2,
+        "one_retry_available_body_count": 1,
+        "one_retry_independent_review_item_count": 1,
+        "selection": [
+          "https://one.example/terms",
+          "https://two.example/terms",
+          "https://one.example/terms",
+          "https://two.example/terms"
+        ]
+      }
+    }
+  ]
+}
