@@ -1,0 +1,103 @@
+diff --git a/scripts/packet-report.ts b/scripts/packet-report.ts
+index ec44f1ad36d27b3aeddd2fbcc7ef2905320729a0..f57404d10abe2b302a4f9b67f866e72b1e8c5b2c 100644
+--- a/scripts/packet-report.ts
++++ b/scripts/packet-report.ts
+@@ -47,7 +47,7 @@ import { listDocuments } from '../server/repos/documents.ts';
+ import { authorityNow } from '../server/repos/russellAuthority.ts';
+ import { getActiveSystemCommercialDiscoveryGrant } from '../server/services/industry/systemCommercialAuthority.ts';
+ import { readStandingVerificationRecovery } from '../server/services/research/packetRunner.ts';
+-import { standingProducerMetadata, standingProducerLeaseWitnessQuery, standingProducerLeaseKey, STANDING_PRODUCER_METADATA_SQL, STANDING_PRODUCER_LEASES_SQL } from './standing-completion-summary.ts';
++import { standingProducerMetadata, standingProducerFailureSummary, standingProducerLeaseWitnessQuery, standingProducerLeaseKey, STANDING_PRODUCER_METADATA_SQL, STANDING_PRODUCER_LEASES_SQL } from './standing-completion-summary.ts';
+ 
+ function flag(name: string): string | null {
+   const argv = process.argv.slice(2);
+@@ -153,7 +153,7 @@ async function reportStandingProducerQueue(packet: ResearchOrchestration): Promi
+ /** Scope to this standing packet's exact producer rows; never print event reasons or full measures. */
+ async function reportStandingProducerMetadata(packet: ResearchOrchestration, binId: string): Promise<void> {
+   const rows = await getDb().all<{
+-    id: string; at: string; work_item_id: string; measures: unknown; total: number | string;
++    id: string; at: string; work_item_id: string; measures: unknown; outcome: unknown; reason: unknown; worker_id: string | null; evidence_class: unknown; workload_class: unknown; total: number | string;
+   }>(STANDING_PRODUCER_METADATA_SQL, [binId, packet.projectId, packet.id, 64]);
+   const leases = await getDb().all<{
+     work_item_id: string; attempt_number: number; lease_generation: number; claimed_at: string;
+@@ -177,12 +177,31 @@ async function reportStandingProducerMetadata(packet: ResearchOrchestration, bin
+   const query = standingProducerLeaseWitnessQuery(parsed.map(({ row, safe }) => ({
+     workItemId: row.work_item_id, generation: safe.route.leaseGeneration,
+   })), packet.projectId, packet.id);
+-  const matches = query ? await getDb().all<{work_item_id: string; lease_generation: number}>(query.sql, query.params) : [];
+-  const witnessed = new Set(matches.map(l => standingProducerLeaseKey(l.work_item_id, l.lease_generation)));
++  const matches = query ? await getDb().all<{work_item_id: string; lease_generation: number; worker_id: string | null; ended_at: string | null; outcome: string | null}>(query.sql, query.params) : [];
++  const witnessed = new Map(matches.map(l => [standingProducerLeaseKey(l.work_item_id, l.lease_generation), l]));
++  const eventCounts = new Map<string, number>();
++  for (const { row, safe } of parsed) {
++    const key = standingProducerLeaseKey(row.work_item_id, safe.route.leaseGeneration);
++    eventCounts.set(key, (eventCounts.get(key) ?? 0) + 1);
++  }
+   let printed = 0;
+   for (const { row, safe } of parsed) {
+-    if (!witnessed.has(standingProducerLeaseKey(row.work_item_id, safe.route.leaseGeneration))) continue;
+-    console.log(`      producer metadata ${row.work_item_id} event=${row.id} at=${row.at} ${JSON.stringify(safe)}`);
++    const key = standingProducerLeaseKey(row.work_item_id, safe.route.leaseGeneration);
++    const lease = witnessed.get(key);
++    if (!lease) continue;
++    const endedAt = lease.ended_at ? Date.parse(lease.ended_at) : NaN;
++    const eventAt = Date.parse(row.at);
++    // Bind the terminal failure only to an unambiguous measured event on its worker's
++    // exact ended lease, matching outcome and event-after-end window. Older summaries
++    // remain available even when this additional reason witness is absent.
++    const exactFailure = eventCounts.get(key) === 1 && row.evidence_class === 'MEASURED' &&
++      row.workload_class === 'RESEARCH_FRAGMENT' && !!row.worker_id && row.worker_id === lease.worker_id &&
++      Number.isFinite(endedAt) && Number.isFinite(eventAt) && eventAt >= endedAt && eventAt <= endedAt + 120_000 &&
++      ((lease.outcome === 'RELEASED' && row.outcome === 'RELEASED_TRANSIENT') ||
++        (lease.outcome === 'FAILED' && row.outcome === 'FAILED_RETRYABLE'));
++    const itemFailure = exactFailure ? standingProducerFailureSummary(row.reason, row.outcome, safe.route.selected) : undefined;
++    // Failure belongs to this event. Never assign the item's final reason to individual completions.
++    console.log(`      producer metadata ${row.work_item_id} event=${row.id} at=${row.at} ${JSON.stringify(itemFailure ? { ...safe, itemFailure } : safe)}`);
+     printed++;
+   }
+   console.log(`      producer metadata (current bin only): ${printed} ledger-generation matched, ${parsed.length - printed} unmatched lease, ${rows.length - parsed.length} unavailable/malformed, ${Number(rows[0]!.total) - rows.length} older omitted; other bins not inspected`);
+diff --git a/scripts/standing-completion-summary.ts b/scripts/standing-completion-summary.ts
+index c8717726e45e622cf7f8d25e16134c5a97f5cc02..6b6337cc8cc80828a980f505367f9da83f2f1176 100644
+--- a/scripts/standing-completion-summary.ts
++++ b/scripts/standing-completion-summary.ts
+@@ -33,9 +33,30 @@ export function standingCompletionSummary(value: unknown): unknown {
+   return { total: trace.total, calls };
+ }
+ 
++/** The worker already records a bounded item-final reason. Keep only the exact model-call
++ * tag and the cheap adapter's own numeric HTTP rejection, never its words.
++ * This describes the terminal ITEM event, not each thrown completion or upstream provider.
++ * Legacy/missing/unrecognized reasons remain unknown, never inferred from a release or empty trace. */
++export function standingProducerFailureSummary(reason: unknown, outcome: unknown, selected: string):
++  { itemOutcome: 'RELEASED_TRANSIENT' | 'FAILED_RETRYABLE'; routeCause: string; cheapLaneHttpStatus?: number } | undefined {
++  if (outcome !== 'RELEASED_TRANSIENT' && outcome !== 'FAILED_RETRYABLE') return undefined;
++  if (typeof reason !== 'string' || !/^[A-Za-z0-9._:/-]{1,96}$/.test(selected) || selected.includes('://')) return undefined;
++  const prefix = `model ${selected}: model call failed [`;
++  if (!reason.startsWith(prefix)) return undefined;
++  const tagEnd = reason.indexOf(']: ', prefix.length);
++  if (tagEnd === -1) return undefined;
++  const routeCause = reason.slice(prefix.length, tagEnd);
++  if (!['credentials', 'task routing', 'broken GPU', 'provider availability', 'database', 'unclassified'].includes(routeCause)) return undefined;
++  // Only the adapter's exact status string at the start of its recorded words.
++  // Never extract an arbitrary embedded HTTP number from an unrelated error.
++  const words = reason.slice(tagEnd + 3);
++  const status = /^cheap lane HTTP ([45][0-9]{2})(?:$| \(standing (?:source discovery|claims extraction)(?:\)|; [0-9]+ input characters; 8000 requested completion tokens before fitting\))$)/.exec(words);
++  return { itemOutcome: outcome, routeCause, ...(status ? { cheapLaneHttpStatus: Number(status[1]) } : {}) };
++}
++
+ /** Exact packet producer events only; output never includes raw measures or reasons. */
+ export const STANDING_PRODUCER_METADATA_SQL = `
+-SELECT e.id, e.at, e.work_item_id, e.measures, COUNT(*) OVER () AS total
++SELECT e.id, e.at, e.work_item_id, e.measures, e.outcome, e.reason, e.worker_id, e.evidence_class, e.workload_class, COUNT(*) OVER () AS total
+   FROM bin_events e JOIN work_items w ON w.id=e.work_item_id AND w.project_id=e.project_id
+  WHERE e.bin_id=? AND e.project_id=? AND w.orchestration_id=?
+    AND e.event_type='FREE_LANE_ITEM' AND w.work_type='RESEARCH_FRAGMENT'
+@@ -85,7 +106,7 @@ export function standingProducerLeaseWitnessQuery(
+     throw new Error('Invalid producer metadata lease key');
+   }
+   return {
+-    sql: `SELECT DISTINCT l.work_item_id, l.lease_generation
++    sql: `SELECT DISTINCT l.work_item_id, l.lease_generation, l.worker_id, l.ended_at, l.outcome
+       FROM work_leases l JOIN work_items w ON w.id=l.work_item_id AND w.project_id=l.project_id
+       WHERE l.project_id=? AND w.orchestration_id=? AND w.work_type='RESEARCH_FRAGMENT'
+         AND (${pairs.map(() => '(l.work_item_id=? AND l.lease_generation=?)').join(' OR ')})`,

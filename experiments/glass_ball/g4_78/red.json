@@ -1,0 +1,77 @@
+{
+  "fixtureHash": "5575e039a30adce4a00f4ba191fcb162234bff79c6070a1967083d76d4abc871",
+  "actualEventRows": 9,
+  "actualLeaseRows": 12,
+  "checks": 33,
+  "passed": 16,
+  "failed": [
+    {
+      "name": "exact current actual event controlled status 429",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 429,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "exact current actual event controlled status 401",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 401,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'credentials'\n- }\n"
+    },
+    {
+      "name": "exact current actual event controlled status 404",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 404,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'task routing'\n- }\n"
+    },
+    {
+      "name": "exact current actual event controlled status 413",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 413,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'unclassified'\n- }\n"
+    },
+    {
+      "name": "exact current actual event controlled status 503",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 503,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "exact current actual event controlled status 422",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   cheapLaneHttpStatus: 422,\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'unclassified'\n- }\n"
+    },
+    {
+      "name": "exact existing 413 bounded phase wording",
+      "error": "Cannot read properties of undefined (reading 'cheapLaneHttpStatus')"
+    },
+    {
+      "name": "only safe tag timeout",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "only safe tag secret embedded status",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "only safe tag fake prefix",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "only safe tag non HTTP range",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "only safe tag status suffix injection",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "only safe tag fallback words",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   itemOutcome: 'RELEASED_TRANSIENT',\n-   routeCause: 'provider availability'\n- }\n"
+    },
+    {
+      "name": "irrelevant event does not contaminate exact scope wrong project",
+      "error": "Cannot read properties of undefined (reading 'cheapLaneHttpStatus')"
+    },
+    {
+      "name": "irrelevant event does not contaminate exact scope other bin",
+      "error": "Cannot read properties of undefined (reading 'cheapLaneHttpStatus')"
+    },
+    {
+      "name": "irrelevant event does not contaminate exact scope wrong eventType",
+      "error": "Cannot read properties of undefined (reading 'cheapLaneHttpStatus')"
+    },
+    {
+      "name": "failed lease exact outcome",
+      "error": "Cannot read properties of undefined (reading 'itemOutcome')"
+    }
+  ]
+}

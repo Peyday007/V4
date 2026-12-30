@@ -1,0 +1,8 @@
+{
+  "fixtureHash": "5575e039a30adce4a00f4ba191fcb162234bff79c6070a1967083d76d4abc871",
+  "actualEventRows": 9,
+  "actualLeaseRows": 12,
+  "checks": 33,
+  "passed": 33,
+  "failed": []
+}
