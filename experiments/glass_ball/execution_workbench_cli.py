@@ -282,6 +282,12 @@ def dispatch(envelope):
         optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()
         _fields(envelope,("operation",)+keys+optional)
         return extract_numeric_observations(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
+    if op == "diagnose_quoted_bound_constraints":
+        from execution_workbench_bound_constraints import diagnose
+        keys=("request","waves","task_id","criteria","mappings","measures","observations","policy")
+        optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()
+        _fields(envelope,("operation",)+keys+optional)
+        return diagnose(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
     if op == "compare_numeric":
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()

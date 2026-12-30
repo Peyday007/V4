@@ -1,0 +1,642 @@
+{
+  "actual_provider_calls": 0,
+  "baseline_median_case_cpu_ms": 1.549,
+  "baseline_median_case_wall_ms": 1.548,
+  "bound_median_case_cpu_ms": 1.953,
+  "bound_median_case_wall_ms": 1.952,
+  "cases": [
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.513,
+      "baseline_median_wall_ms": 1.511,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.853,
+      "bound_median_wall_ms": 1.851,
+      "case": 0,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 15
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.551,
+      "baseline_median_wall_ms": 1.55,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.913,
+      "bound_median_wall_ms": 1.911,
+      "case": 1,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 11
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.578,
+      "baseline_median_wall_ms": 1.576,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.938,
+      "bound_median_wall_ms": 1.936,
+      "case": 2,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 8
+    },
+    {
+      "actual": [
+        "CONDITIONAL_BOUND_SATISFACTION",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.566,
+      "baseline_median_wall_ms": 1.565,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 2.066,
+      "bound_median_wall_ms": 2.065,
+      "case": 3,
+      "expected": [
+        "CONDITIONAL_BOUND_SATISFACTION",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 1,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 13
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.486,
+      "baseline_median_wall_ms": 1.485,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.916,
+      "bound_median_wall_ms": 1.914,
+      "case": 4,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 14
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.396,
+      "baseline_median_wall_ms": 1.395,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.816,
+      "bound_median_wall_ms": 1.815,
+      "case": 5,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 3
+    },
+    {
+      "actual": [
+        "CONDITIONAL_BOUND_SATISFACTION",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.498,
+      "baseline_median_wall_ms": 1.497,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.852,
+      "bound_median_wall_ms": 1.851,
+      "case": 6,
+      "expected": [
+        "CONDITIONAL_BOUND_SATISFACTION",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 1,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 19
+    },
+    {
+      "actual": [
+        "CONDITIONAL_BOUND_BREACH",
+        "CONDITIONAL_BOUND_SATISFACTION"
+      ],
+      "baseline_median_cpu_ms": 1.525,
+      "baseline_median_wall_ms": 1.523,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 2.095,
+      "bound_median_wall_ms": 2.093,
+      "case": 7,
+      "expected": [
+        "CONDITIONAL_BOUND_BREACH",
+        "CONDITIONAL_BOUND_SATISFACTION"
+      ],
+      "new_decisive_count": 2,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 16
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.605,
+      "baseline_median_wall_ms": 1.603,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.997,
+      "bound_median_wall_ms": 1.995,
+      "case": 8,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 6
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.566,
+      "baseline_median_wall_ms": 1.564,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 2.119,
+      "bound_median_wall_ms": 2.117,
+      "case": 9,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 5
+    },
+    {
+      "actual": [
+        "CONDITIONAL_BOUND_BREACH",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.488,
+      "baseline_median_wall_ms": 1.486,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.966,
+      "bound_median_wall_ms": 1.965,
+      "case": 10,
+      "expected": [
+        "CONDITIONAL_BOUND_BREACH",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 1,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 5
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.516,
+      "baseline_median_wall_ms": 1.515,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.823,
+      "bound_median_wall_ms": 1.821,
+      "case": 11,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 19
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.552,
+      "baseline_median_wall_ms": 1.55,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.965,
+      "bound_median_wall_ms": 1.963,
+      "case": 12,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 7
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.558,
+      "baseline_median_wall_ms": 1.556,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.951,
+      "bound_median_wall_ms": 1.95,
+      "case": 13,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 7
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.58,
+      "baseline_median_wall_ms": 1.578,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 2.014,
+      "bound_median_wall_ms": 2.013,
+      "case": 14,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 7
+    },
+    {
+      "actual": [
+        "CONDITIONAL_BOUND_BREACH",
+        "CONDITIONAL_BOUND_BREACH"
+      ],
+      "baseline_median_cpu_ms": 1.617,
+      "baseline_median_wall_ms": 1.615,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.955,
+      "bound_median_wall_ms": 1.953,
+      "case": 15,
+      "expected": [
+        "CONDITIONAL_BOUND_BREACH",
+        "CONDITIONAL_BOUND_BREACH"
+      ],
+      "new_decisive_count": 2,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 11
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.533,
+      "baseline_median_wall_ms": 1.532,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.748,
+      "bound_median_wall_ms": 1.747,
+      "case": 16,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 13
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.442,
+      "baseline_median_wall_ms": 1.44,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.742,
+      "bound_median_wall_ms": 1.74,
+      "case": 17,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 18
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.609,
+      "baseline_median_wall_ms": 1.607,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.977,
+      "bound_median_wall_ms": 1.975,
+      "case": 18,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 14
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "CONDITIONAL_BOUND_SATISFACTION"
+      ],
+      "baseline_median_cpu_ms": 1.547,
+      "baseline_median_wall_ms": 1.546,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.865,
+      "bound_median_wall_ms": 1.864,
+      "case": 19,
+      "expected": [
+        "UNKNOWN",
+        "CONDITIONAL_BOUND_SATISFACTION"
+      ],
+      "new_decisive_count": 1,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 17
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.472,
+      "baseline_median_wall_ms": 1.471,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 1.972,
+      "bound_median_wall_ms": 1.97,
+      "case": 20,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 10
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 1.514,
+      "baseline_median_wall_ms": 1.512,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "bound_median_cpu_ms": 1.991,
+      "bound_median_wall_ms": 1.989,
+      "case": 21,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic recurring charge",
+      "threshold": 13
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "CONDITIONAL_BOUND_BREACH"
+      ],
+      "baseline_median_cpu_ms": 1.631,
+      "baseline_median_wall_ms": 1.629,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "bound_median_cpu_ms": 1.796,
+      "bound_median_wall_ms": 1.794,
+      "case": 22,
+      "expected": [
+        "UNKNOWN",
+        "CONDITIONAL_BOUND_BREACH"
+      ],
+      "new_decisive_count": 1,
+      "old_decisive_count": 0,
+      "operator": "AT_MOST",
+      "synthetic_scope": "Synthetic human time",
+      "threshold": 11
+    },
+    {
+      "actual": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "baseline_median_cpu_ms": 2.953,
+      "baseline_median_wall_ms": 2.95,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "bound_median_cpu_ms": 3.388,
+      "bound_median_wall_ms": 3.386,
+      "case": 23,
+      "expected": [
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "new_decisive_count": 0,
+      "old_decisive_count": 0,
+      "operator": "AT_LEAST",
+      "synthetic_scope": "Synthetic fulfillment lead time",
+      "threshold": 18
+    }
+  ],
+  "exact_expected_cell_matches": 48,
+  "expected_unknowns": 39,
+  "fixture_cases": 24,
+  "limitation": "Synthetic captured/reviewed bodies and conditional lexical bounds only. Exact scalar path intentionally does not reinterpret bounds; its full worklist is preserved. No source relevance, semantic applicability, actual costs, avoided external research, cash or commercial improvement established.",
+  "new_decisive_count": 9,
+  "old_decisive_count": 0,
+  "protocol": "goal5_bound_constraint_offline_benchmark_v1",
+  "repeats": 5,
+  "seed": 61217
+}
