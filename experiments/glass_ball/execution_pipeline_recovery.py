@@ -1977,6 +1977,55 @@ def append_pipeline_recovery_catalog_window_completions(ledger_bytes,cases,journ
     return _append_catalog_window_completions(state,prior,expected_prior_fingerprint,compact,expected_compact_catalog_review_fingerprint,completions)
 
 
+def _replay_catalog_window_completion(state,prior,pin,compact,compact_pin,artifact,artifact_pin):
+    """Reconstruct completion inputs from retained native companions and replay the exact root."""
+    _require_compact_catalog_pin(compact,compact_pin)
+    try:
+        if (not isinstance(artifact,dict) or artifact.get("protocol")!="goal5_pinned_recovery_catalog_window_completion_v1"
+                or artifact.get("compact_catalog_review_fingerprint")!=compact_pin
+                or artifact.get("catalog_window_completion_fingerprint")!=artifact_pin
+                or _fingerprint({k:v for k,v in artifact.items() if k!="catalog_window_completion_fingerprint"})!=artifact_pin):
+            raise ValueError("exact pinned combined catalog window completion required")
+        rows=compact["review_batches"];companions=artifact["window_companions"]
+        ordinary=artifact["catalog_completion"];rounds=ordinary["completed_rounds"];events=ordinary["chain"]["events"]
+        start=ordinary["prior_event_count"];count=ordinary["added_event_count"]
+        if (not all(isinstance(x,list) for x in (rows,companions,rounds,events))
+                or type(start) is not int or type(count) is not int or start<0
+                or not 1<=count<=sp.MAX_CASES or len(rows)!=count or len(companions)!=count
+                or len(rounds)!=count or len(events)!=start+count):
+            raise ValueError("bounded exact retained catalog window event scope required")
+        completions=[]
+        for row,companion,completed,event in zip(rows,companions,rounds,events[start:],strict=True):
+            if (companion["case_id"]!=row["case_id"] or completed["case_id"]!=row["case_id"]
+                    or companion["event_fingerprint"]!=event["event_fingerprint"]
+                    or completed["event_fingerprint"]!=event["event_fingerprint"]
+                    or companion["expected_round_fingerprint"]!=row["expected_round_fingerprint"]
+                    or completed["round_fingerprint"]!=row["expected_round_fingerprint"]):
+                raise ValueError("exact retained case round event binding required")
+            native=companion["window_recovery_receipt"]["checkpoint"]
+            wrapper=_catalog_case_window_checkpoint(compact_pin,row,native)
+            if wrapper["case_window_checkpoint_fingerprint"]!=companion["case_window_checkpoint_fingerprint"]:
+                raise ValueError("exact retained case window checkpoint binding required")
+            completions.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                case_window_checkpoint=wrapper,expected_case_window_checkpoint_fingerprint=wrapper["case_window_checkpoint_fingerprint"],
+                selections=companion["window_review_receipt"]["selections"],recheck_by=event["recheck_by"],separate_deadlines=event["separate_deadlines"]))
+        replayed=_append_catalog_window_completions(state,prior,pin,compact,compact_pin,completions)
+        if replayed!=artifact:
+            raise ValueError("exact combined catalog window completion replay mismatch")
+        return replayed
+    except (TypeError,KeyError,IndexError,AttributeError) as exc:
+        raise ValueError("malformed retained catalog window completion") from exc
+
+
+def replay_pipeline_recovery_catalog_window_completion(ledger_bytes,cases,journal,prior,compact,artifact,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,
+        expected_compact_catalog_review_fingerprint,expected_catalog_window_completion_fingerprint):
+    """Independently replay the retained combined artifact, not merely its ordinary event chain."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _replay_catalog_window_completion(state,prior,expected_prior_fingerprint,compact,expected_compact_catalog_review_fingerprint,
+        artifact,expected_catalog_window_completion_fingerprint)
+
+
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
     _require_compact_catalog_pin(compact,compact_pin)
     plan=compact.get("catalog_plan")

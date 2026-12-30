@@ -2003,6 +2003,25 @@ class RecoveryObservationCatalog(unittest.TestCase):
                 direct=run(completions)
             self.assertEqual((restore.call_count,views.call_count),(1,3))
             self.assertEqual(direct["catalog_completion"],ordinary);self.assertEqual(checkpoints,retained)
+            def replay(receipt,**overrides):
+                args2=dict(pins,expected_compact_catalog_review_fingerprint=pin,
+                    expected_catalog_window_completion_fingerprint=receipt["catalog_window_completion_fingerprint"])
+                args2.update(overrides)
+                return r.replay_pipeline_recovery_catalog_window_completion(*args,compact,receipt,**args2)
+            self.assertEqual(replay(direct),direct)
+            with self.assertRaises(ValueError):replay(direct,expected_prior_fingerprint="0"*64)
+            with self.assertRaises(ValueError):replay(direct,expected_catalog_window_completion_fingerprint="0"*64)
+            for mutation in ("missing","swap","authority","selection","event","native"):
+                bad=copy.deepcopy(direct);companions=bad["window_companions"]
+                if mutation=="missing":companions.pop()
+                elif mutation=="swap":companions.reverse()
+                elif mutation=="authority":bad["execution_authorized"]=True
+                elif mutation=="selection":companions[1]["window_review_receipt"]["selections"]=[]
+                elif mutation=="event":companions[0]["event_fingerprint"]="0"*64
+                elif mutation=="native":companions[0]["window_recovery_receipt"]["checkpoint"]["batches"]=[]
+                bad["catalog_window_completion_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="catalog_window_completion_fingerprint"})
+                with self.assertRaises(ValueError):replay(bad)
+
             self.assertEqual([x["case_id"] for x in direct["window_companions"]],ids)
             self.assertFalse(direct["execution_authorized"]);self.assertFalse(direct["independent_review_authenticated"])
             for i,companion in enumerate(direct["window_companions"]):
@@ -2037,6 +2056,11 @@ class RecoveryObservationCatalog(unittest.TestCase):
             manifest=dict(operation="recovery_catalog_window_append",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],prior=prior,
                 expected_prior_fingerprint=pins["expected_prior_fingerprint"],compact_review=compact,expected_compact_catalog_review_fingerprint=pin,completions=completions)
             self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],direct)
+            replay_manifest={k:v for k,v in manifest.items() if k not in ("operation","completions")}
+            replay_manifest.update(operation="recovery_catalog_window_replay",catalog_window_completion=direct,
+                expected_catalog_window_completion_fingerprint=direct["catalog_window_completion_fingerprint"])
+            self.assertEqual(p.dispatch_pipeline(b,replay_manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],direct)
+
         self.assertEqual(results[0],results[1])
         import json,pathlib,stat,subprocess,sys,tempfile
         import execution_evidence as evidence
