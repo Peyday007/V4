@@ -266,10 +266,12 @@ def dispatch(envelope):
         return review_reply_aggregate(envelope["request"],envelope["source"],expected_request_fingerprint=envelope["expected_request_fingerprint"])
     if op == "complete_scope_research_round":
         keys=("request","waves","task_id","criteria","mappings","assessments")
-        _fields(envelope,("operation","options","expected_fingerprint","expected_round_fingerprint","round","notes","recheck_by")+keys)
+        optional=("separate_deadlines",) if "separate_deadlines" in envelope else ()
+        _fields(envelope,("operation","options","expected_fingerprint","expected_round_fingerprint","round","notes","recheck_by")+keys+optional)
         return complete_scope_research_round(*(envelope[k] for k in keys),
             expected_fingerprint=envelope["expected_fingerprint"],expected_round_fingerprint=envelope["expected_round_fingerprint"],
-            round_=envelope["round"],notes=envelope["notes"],recheck_by=envelope["recheck_by"],**envelope["options"])
+            round_=envelope["round"],notes=envelope["notes"],recheck_by=envelope["recheck_by"],
+            separate_deadlines=envelope.get("separate_deadlines",False),**envelope["options"])
     if op == "prepare_scope_adjudication":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         optional=tuple(k for k in ("parent_candidate_reviews","numeric_measures") if k in envelope)
