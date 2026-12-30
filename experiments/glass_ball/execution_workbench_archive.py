@@ -201,7 +201,7 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
                                  _window_receipts(archive))
 
 
-def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=None):
+def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=None,separate_deadlines=False):
     """Complete explicit review and retain the exact original in one snapshot.
 
     Requires the complete current archive, not a historical prefix. An exact
@@ -210,7 +210,7 @@ def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=
     """
     from execution_workbench_round import complete
     archive,originals=_archive_completion_base(archive,round_,expected_fingerprint)
-    result=complete(round_,notes,recheck_by=recheck_by)
+    result=complete(round_,notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
     updated=_with_window_receipts(pack(result["waves"],rounds=[*originals,round_]),
                                   _window_receipts(archive))
     return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}

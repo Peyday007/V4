@@ -207,7 +207,8 @@ def _checked_origin(request,records,prior_round):
         # if review was partial or all reads failed. No implied successful read.
         if len(records)<=len(old) or any(records[len(old)][k]!=v for k,v in (
                 ("request",prior),("directives",prior_round["directives"]),("collection",prior_round["collection"]))):
-            raise ValueError("complete original collection into exact retained history before continuation")
+            from execution_workbench_round_deadlines import _assert_partition_closes_round
+            _assert_partition_closes_round(records,prior_round)
     if (build(request)["scope_fingerprint"]!=build(prior)["scope_fingerprint"]
             or request["origin"]!=prior["origin"] or _time(request["as_of"])<_time(prior["as_of"])):
         raise ValueError("continuation requires current original opportunity scope")
@@ -687,19 +688,19 @@ class ContinuationRoundSession:
         if self.__collected["round_fingerprint"]!=expected_round_fingerprint:
             raise ValueError("exact collected session round fingerprint required")
 
-    def __completion(self,notes,recheck_by):
+    def __completion(self,notes,recheck_by,separate_deadlines=False):
         return _complete(self.__collected,_isolate(notes),recheck_by=recheck_by,
-                         validated=self.__validated)
+                         validated=self.__validated,separate_deadlines=separate_deadlines)
 
-    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None):
+    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None,separate_deadlines=False):
         """Complete one exact collected round with explicit review notes."""
         with self.__claim_lock:
             self.__check_completion(expected_round_fingerprint)
-            result=_isolate(self.__completion(notes,recheck_by))
+            result=_isolate(self.__completion(notes,recheck_by,separate_deadlines))
             self.__completed=True
             return result
 
-    def complete_and_archive(self,notes,*,expected_round_fingerprint,expected_archive_fingerprint,recheck_by=None):
+    def complete_and_archive(self,notes,*,expected_round_fingerprint,expected_archive_fingerprint,recheck_by=None,separate_deadlines=False):
         """Complete and append to the exact in-memory archive bound at preparation.
 
         Explicitly pin both immutable inputs. Preserve every old original
@@ -716,7 +717,7 @@ class ContinuationRoundSession:
                 raise ValueError("round must use exact current archive history")
             _bounded([*old,None])
             all_originals=_bounded_rounds([*(originals or []),self.__collected])
-            result=self.__completion(notes,recheck_by)
+            result=self.__completion(notes,recheck_by,separate_deadlines)
             updated=_with_window_receipts(pack(result["waves"],rounds=all_originals),window_receipts)
             detached=_isolate(result)
             self.__completed=True

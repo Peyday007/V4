@@ -679,9 +679,11 @@ def dispatch(envelope):
             envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],envelope["resolution_round"],envelope["notes"],
             expected_resolution_round_fingerprint=envelope["expected_resolution_round_fingerprint"],recheck_by=envelope["recheck_by"])
     if op == "complete_archived_round":
-        _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint"))
+        _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint")+
+                (("separate_deadlines",) if "separate_deadlines" in envelope else ()))
         return complete_and_archive(envelope["archive"],envelope["round"],envelope["notes"],
-            expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
+            expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"],
+            separate_deadlines=envelope.get("separate_deadlines",False))
     if op == "complete_window_recovery_checkpoint_and_archive":
         from execution_workbench_review_recovery_completion import complete_window_recovery_checkpoint_and_archive
         options=("expected_archive_fingerprint","expected_round_fingerprint",
@@ -727,8 +729,10 @@ def dispatch(envelope):
         return complete_window_review_round(envelope["round"],envelope["results"],envelope["selections"],
                                             **{k:envelope[k] for k in options})
     if op == "complete_round":
-        _fields(envelope, ("operation", "round", "notes", "recheck_by"))
-        return complete_round(envelope["round"],envelope["notes"],recheck_by=envelope["recheck_by"])
+        _fields(envelope, ("operation", "round", "notes", "recheck_by")+
+                (("separate_deadlines",) if "separate_deadlines" in envelope else ()))
+        return complete_round(envelope["round"],envelope["notes"],recheck_by=envelope["recheck_by"],
+                              separate_deadlines=envelope.get("separate_deadlines",False))
     raise ValueError("unsupported offline workbench operation")
 
 

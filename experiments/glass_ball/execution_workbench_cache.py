@@ -303,6 +303,24 @@ def plan_reuse_deadline_groups(request,directives,waves,*,recheck_by):
     return _prepare_deadline_groups(request,directives,waves,recheck_by)[0]
 
 
+def _deadline_directive_groups(work_items,lineage_by_url,recheck_by):
+    """Shared exact cutoff partition for prepared and already collected work."""
+    grouped=defaultdict(list);representative={}
+    for item in work_items:
+        by_cutoff=defaultdict(list)
+        for url in item["urls"]:
+            root=lineage_by_url.get(url)
+            cutoff=min(recheck_by,root["original_recheck_by"],key=_time) if root else recheck_by
+            instant=_time(cutoff)
+            representative[instant]=min(representative.get(instant,cutoff),cutoff)
+            by_cutoff[instant].append(url)
+        for instant,urls in by_cutoff.items():
+            grouped[instant].append(dict(task_id=item["task_id"],alternative=item["alternative"],urls=urls))
+    # Equivalent UTC spellings have one deadline; keep an exact supplied
+    # spelling and deterministic grouping for later closure replay.
+    return {representative[instant]:ds for instant,ds in grouped.items()}
+
+
 def _prepare_deadline_groups(request,directives,waves,recheck_by):
     """Invocation-local validated history; never accept a caller validation receipt."""
     from execution_workbench_archive import MAX_RETAINED_WAVES
@@ -310,15 +328,8 @@ def _prepare_deadline_groups(request,directives,waves,recheck_by):
     validated=_validate_history(waves);merged=_project_history(request,validated)
     current=build(request);original=_plan_reuse(request,directives,validated,merged,current_work=current)
     hits={h["page"]["url"]:h for h in original["hits"]}
-    grouped=defaultdict(list)
-    for item in original["work"]["work_items"]:
-        by_cutoff=defaultdict(list)
-        for url in item["urls"]:
-            root=hits.get(url)
-            cutoff=min(recheck_by,root["lineage"]["original_recheck_by"],key=_time) if root else recheck_by
-            by_cutoff[cutoff].append(url)
-        for cutoff,urls in by_cutoff.items():
-            grouped[cutoff].append(dict(task_id=item["task_id"],alternative=item["alternative"],urls=urls))
+    grouped=_deadline_directive_groups(original["work"]["work_items"],
+        {url:hit["lineage"] for url,hit in hits.items()},recheck_by)
     if len(validated[0])+len(grouped)>MAX_RETAINED_WAVES:
         raise ValueError("bounded archive capacity required for all exact deadline groups")
     groups=[]

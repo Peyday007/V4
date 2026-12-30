@@ -813,7 +813,7 @@ class ResearchRoundSession:
             self.__result=result
         return _isolate(result)
 
-    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None):
+    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None,separate_deadlines=False):
         """Bind explicit notes to this session's exact collected private round."""
         with self.__lock:
             if self.__result is None or self.__completed:
@@ -821,7 +821,7 @@ class ResearchRoundSession:
             if self.__result["round_fingerprint"]!=expected_round_fingerprint:
                 raise ValueError("exact collected research session round fingerprint required")
             result=_isolate(_complete(self.__result,_isolate(notes),recheck_by=recheck_by,
-                                     validated=self.__validated))
+                                     validated=self.__validated,separate_deadlines=separate_deadlines))
             self.__completed=True
             return result
 
@@ -927,8 +927,8 @@ def _continuation_references(round_):
     return result
 
 
-def complete(round_,notes,*,recheck_by=None):
-    return _complete(round_,notes,recheck_by=recheck_by)
+def complete(round_,notes,*,recheck_by=None,separate_deadlines=False):
+    return _complete(round_,notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
 
 
 def _validate_collected_round(round_):
@@ -1006,7 +1006,8 @@ def complete_window_review_round(round_,results,selections,*,expected_round_fing
     return {**done,"window_review_receipt":receipt}
 
 
-def _complete(round_,notes,*,recheck_by=None,validated=None):
+def _complete(round_,notes,*,recheck_by=None,validated=None,separate_deadlines=False):
+    if type(separate_deadlines) is not bool:raise ValueError("explicit boolean deadline separation required")
     _validate_collected_round(round_)
     continuation=_continuation_references(round_)
     c=round_["collection"]
@@ -1019,6 +1020,22 @@ def _complete(round_,notes,*,recheck_by=None,validated=None):
         recheck_by=roots[0]["original_recheck_by"]
         if round_.get("retained_review_selection",{}).get("recheck_by")!=recheck_by:
             raise ValueError("selected worksheet cutoff mismatch")
+    if separate_deadlines:
+        from execution_workbench_round_deadlines import _partition_round_waves
+        added,mappings=_partition_round_waves(round_,notes,recheck_by)
+        if len(round_["prior_waves"])+len(added)>MAX_RETAINED_WAVES:
+            raise ValueError("bounded retained waves; all exact deadline groups required")
+        if validated is None:validated=_validate_history(round_["prior_waves"])
+        elif round_["prior_waves"]!=validated[0]:raise ValueError("exact session prior history required")
+        for item in added:validated=_extend_validated_wave(validated,item)
+        merged=_project_history(round_["active_request"],validated)
+        result={**merged,"waves":validated[0],"round_fingerprint":round_["round_fingerprint"],
+            "original_unresolved":round_["unresolved"],"execution_authorized":False,**continuation}
+        partition=dict(original_collection_fingerprint=c["collection_fingerprint"],
+            requested_recheck_by=recheck_by,original_notes=deepcopy(notes),review_mappings=mappings,
+            group_collection_fingerprints=[x["collection"]["collection_fingerprint"] for x in added],
+            no_additional_reader_calls=True,execution_authorized=False)
+        return dict(result,deadline_partition=dict(partition,partition_fingerprint=_fingerprint(partition)))
     wave={"request":round_["active_request"],"directives":round_["directives"],"collection":c,
           "notes":notes,"expected_fingerprint":c["collection_fingerprint"],"recheck_by":recheck_by}
     waves=[*round_["prior_waves"],wave]
