@@ -1,0 +1,233 @@
+{
+  "sourceSha256": "5eeeaf66bca907abd356f69ebfdfa97ca5802ac7dabe2726833303a05f8ecd14",
+  "checks": 240,
+  "passed": 217,
+  "failed": [
+    {
+      "label": "INITIAL cheap lane HTTP 429 gpu=false one outage request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 429 gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 429 gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "INITIAL cheap lane HTTP 503 gpu=false one outage request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 503 gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 503 gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "INITIAL cheap lane timeout after 180000ms gpu=false one outage request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane timeout after 180000ms gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "REFUSED cheap lane timeout after 180000ms gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "INITIAL cheap lane ECONNRESET gpu=false one outage request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane ECONNRESET gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "REFUSED cheap lane ECONNRESET gpu=false one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "INITIAL cheap lane HTTP 503 gpu=true one outage request",
+      "actual": 2,
+      "expected": 1
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 503 gpu=true one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 503 gpu=true one outage request",
+      "actual": 3,
+      "expected": 2
+    },
+    {
+      "label": "INITIAL targeted revision",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "INITIAL whole-packet instruction",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "DROPPED targeted revision",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "DROPPED whole-packet instruction",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "REFUSED targeted revision",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "REFUSED whole-packet instruction",
+      "actual": false,
+      "expected": true
+    },
+    {
+      "label": "immediate recovery explicitly deferred",
+      "actual": true,
+      "expected": false
+    },
+    {
+      "label": "one request then release",
+      "actual": 2,
+      "expected": 1
+    }
+  ],
+  "pairs": [
+    {
+      "label": "INITIAL cheap lane HTTP 429 gpu=false",
+      "modelRequests": 2,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 429 gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 429 gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "INITIAL cheap lane HTTP 503 gpu=false",
+      "modelRequests": 2,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 503 gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 503 gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "INITIAL cheap lane timeout after 180000ms gpu=false",
+      "modelRequests": 2,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "DROPPED cheap lane timeout after 180000ms gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "REFUSED cheap lane timeout after 180000ms gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "INITIAL cheap lane ECONNRESET gpu=false",
+      "modelRequests": 2,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "DROPPED cheap lane ECONNRESET gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "REFUSED cheap lane ECONNRESET gpu=false",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "INITIAL cheap lane HTTP 503 gpu=true",
+      "modelRequests": 2,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "DROPPED cheap lane HTTP 503 gpu=true",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "REFUSED cheap lane HTTP 503 gpu=true",
+      "modelRequests": 3,
+      "accepted": false,
+      "providerRefund": true
+    },
+    {
+      "label": "INITIAL blank",
+      "modelRequests": 2,
+      "acceptedControlled": true,
+      "secondIdentical": true
+    },
+    {
+      "label": "DROPPED blank",
+      "modelRequests": 3,
+      "acceptedControlled": true,
+      "secondIdentical": true
+    },
+    {
+      "label": "REFUSED blank",
+      "modelRequests": 3,
+      "acceptedControlled": true,
+      "secondIdentical": true
+    }
+  ],
+  "limitations": "Actual aggregate reason cohorts; controlled provider statuses, prompts, responses, source and tool IO. No physical provider calls, genuine verifier outcome, price, queue latency, or native full integration typecheck."
+}

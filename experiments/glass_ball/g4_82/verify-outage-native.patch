@@ -1,0 +1,50 @@
+diff --git a/server/services/freeLane/worker.ts b/server/services/freeLane/worker.ts
+index fc0eda2..f9f8c90 100644
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -1059,6 +1059,8 @@ function boundedCompletionMetadata(value: CompletionMetadata): CompletionMetadat
+ 
+ interface AskOptions {
+   json?: boolean;
++  /** Verify the whole packet; only provider availability can release an unanswered ask early. */
++  verificationAsk?: boolean;
+   standingResearchPhase?: StandingResearchPhase;
+   onStandingAttempt?: (attempt: StandingCompletionAttempt) => void;
+   shape?: { miss: (parsed: Record<string, unknown>) => string | null; repair: (why: string) => string };
+@@ -1131,6 +1133,14 @@ export async function ask(
+         onFail(modelCallFailure(`${message} (${options.standingResearchPhase})`, gpuDown(model)));
+         return null;
+       }
++      // A verifier's route outage is already refunded/cooled by the item loop.
++      // Do not issue the same unavailable request again before that guard sees
++      // it. Scope this to the actual provider's cause, not a broken GPU slot's
++      // alias label, a refused/invalid answer, or any other work type.
++      if (options.verificationAsk && providerOwnCause(failure) === 'provider availability') {
++        onFail(failure);
++        return null;
++      }
+       onFail(failure);
+       continue;
+     }
+@@ -1164,6 +1174,12 @@ export async function ask(
+         ? ' For this bounded retry, return at most ONE claim. Prefer a credible claim in a required unresolved lane if a numbered sentence supports it; otherwise one other material supported claim is allowed. If none is supported, return {"claims":[]}. This is a partial extraction, not proof that omitted claims or other lanes are absent or satisfied.'
+         : '';
+       asked = `${prompt}\n\nReturn the JSON object directly without commentary. Prioritize material claims supported by the original sources; omit unsupported claims and keep all original scope, citation and schema requirements.${scope}`;
++    } else if (attempt === 0 && options.verificationAsk) {
++      // A zero-character answer has no JSON to repair, but reasking the same
++      // temperature-zero prompt does not address the known blank response.
++      // Keep every source, original schema, and all-claims sufficiency check;
++      // do not extract a partial verification or weaken the independent gate.
++      asked = noJsonRepair(prompt, shape) + ' Include every requested claim_id, all required verdicts and scope bases. Keep optional notes concise; do not omit a claim or assume support.';
+     }
+   }
+   return null;
+@@ -1870,7 +1886,7 @@ async function askFor(ctx: Ctx, prompt: string, options: AskOptions = {}): Promi
+     (why) => {
+       ctx.why = why;
+     },
+-    options,
++    ctx.claimed?.workType === 'RESEARCH_VERIFY' ? { ...options, verificationAsk: true } : options,
+   );
+ }
+ 

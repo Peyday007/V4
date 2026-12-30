@@ -1,0 +1,3 @@
+native patch apply/reverse OK
+standalone patch apply/reverse OK
+composed patch apply/reverse OK
