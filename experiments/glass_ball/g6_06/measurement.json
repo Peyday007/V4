@@ -1,0 +1,152 @@
+{
+  "scope": "G6-06 authenticated read-only triage. UTC 2026-12-30. No dispatch or native authority.",
+  "prior": [
+    {
+      "issue": "https://github.com/Peyday007/V4/issues/2",
+      "count": 920,
+      "updated_at": "2026-12-30T00:36:59Z"
+    },
+    {
+      "issue": "https://github.com/Peyday007/V5/issues/2024",
+      "count": 746,
+      "updated_at": "2026-12-30T00:33:48Z"
+    }
+  ],
+  "independentFull": {
+    "requests": 4,
+    "elapsedMs": 8420,
+    "issueBodyBytes": 36225,
+    "commentBodyBytes": 2068325,
+    "sources": [
+      {
+        "issue": "https://github.com/Peyday007/V4/issues/2",
+        "through": "2026-12-30T00:51:50Z",
+        "count": 928,
+        "added": [
+          8205106150,
+          8205136997,
+          8205137386,
+          8205174383,
+          8205227840,
+          8205303550,
+          8205303798,
+          8205313247
+        ],
+        "priorEdits": [],
+        "sha256": "70a3cdc968b1ac0621482e30b28f728e98b261a4d26db4cefd526612bdaecd98"
+      },
+      {
+        "issue": "https://github.com/Peyday007/V5/issues/2024",
+        "through": "2026-12-30T00:51:37Z",
+        "count": 750,
+        "added": [
+          8205097683,
+          8205105799,
+          8205213779,
+          8205308532
+        ],
+        "priorEdits": [],
+        "sha256": "3daad660b89ca3bd5507997d12b04dcf00d1e3f4b3ab63799dc035d5c096644a"
+      }
+    ]
+  },
+  "incremental": {
+    "requests": 6,
+    "elapsedMs": 1298,
+    "issueBodyBytes": 72450,
+    "commentBodyBytes": 13129,
+    "distinctNewBodyBytes": 10590,
+    "sources": [
+      {
+        "repo": 4,
+        "through": "2026-12-30T00:51:50Z",
+        "rowsFetched": 9,
+        "triageRows": 10,
+        "added": [
+          8205106150,
+          8205136997,
+          8205137386,
+          8205174383,
+          8205227840,
+          8205303550,
+          8205303798,
+          8205313247
+        ],
+        "edited": [],
+        "sha256": "70a3cdc968b1ac0621482e30b28f728e98b261a4d26db4cefd526612bdaecd98",
+        "orderedIdMatch": true,
+        "hashMatch": true
+      },
+      {
+        "repo": 5,
+        "through": "2026-12-30T00:51:37Z",
+        "rowsFetched": 5,
+        "triageRows": 13,
+        "added": [
+          8205097683,
+          8205105799,
+          8205213779,
+          8205308532
+        ],
+        "edited": [],
+        "sha256": "3daad660b89ca3bd5507997d12b04dcf00d1e3f4b3ab63799dc035d5c096644a",
+        "orderedIdMatch": true,
+        "hashMatch": true
+      }
+    ]
+  },
+  "independentFollowUp": {
+    "changed": false,
+    "rows": 2,
+    "calls": 6,
+    "elapsedMs": 1263,
+    "issueBodyBytes": 72450,
+    "commentBodyBytes": 1158,
+    "fullFallbacks": 0,
+    "canonicalRowsMatched": 1678
+  },
+  "unverified": [
+    "wire bytes",
+    "billing effect",
+    "pilot acceptance",
+    "sustained throughput",
+    "absence of unseen history changes"
+  ],
+  "sideEffects": {
+    "paidJobs": 0,
+    "launches": 0,
+    "publicationsInTrial": 0
+  },
+  "rollback": {
+    "method": "In a private test, removed the one returned V5 overlap record before reconciliation. The complete V5 reread used the real connector. No GitHub record was changed.",
+    "wallMs": 9789,
+    "requests": 9,
+    "oldFalseAdditions": 750,
+    "allRowsVerified": 750,
+    "correctedAdded": 0,
+    "correctedEdited": 0,
+    "correctedMissing": 0,
+    "correctedReplay": "same captured failure and recovered rows",
+    "assertions": "10 reader tests passed"
+  },
+  "newHandoff": {
+    "v4Prior": 928,
+    "v4After": 930,
+    "v5Unchanged": 750,
+    "added": [
+      8205456952,
+      8205457233
+    ],
+    "newRows": 2,
+    "totalFetched": 4,
+    "firstReaderMs": 1681,
+    "independentReaderMs": 1174,
+    "callsPerReader": 6,
+    "independentDirectChecksMs": 498,
+    "directCalls": 4,
+    "root": "c9d9049726505e21aedd52d911d2c8162bd26926",
+    "checkpointBlob": "84624775486681037e04db2cb765e4f9b725ae1e",
+    "action": "Retain the joined outcome review handoff and recognize the close at 00:58:15Z. No duplicate execution.",
+    "readerSha256": "f60040c781f7679e40e44975afdda949fa77e0b521eafe30de2cf011aa96cc0e"
+  }
+}
