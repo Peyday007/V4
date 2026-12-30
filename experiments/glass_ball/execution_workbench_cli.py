@@ -137,6 +137,14 @@ def dispatch(envelope):
     if op == "build":
         _fields(envelope, ("operation", "request"))
         return build(envelope["request"])
+    if op in ("prepare_source_population","import_source_population_snapshots"):
+        from execution_workbench_source_population import prepare_source_population,import_source_population_snapshots
+        if op=="prepare_source_population":
+            _fields(envelope,("operation","cases"))
+            return prepare_source_population(envelope["cases"])
+        _fields(envelope,("operation","cases","plan","snapshots","expected_plan_fingerprint","captured_at"))
+        return import_source_population_snapshots(envelope["cases"],envelope["plan"],envelope["snapshots"],
+            expected_plan_fingerprint=envelope["expected_plan_fingerprint"],captured_at=envelope["captured_at"])
     if op == "prepare":
         _fields(envelope, ("operation", "request", "directives"))
         return prepare(envelope["request"], envelope["directives"])
@@ -879,6 +887,10 @@ def main():
                     raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
                 raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
             raise
+        if op in ("prepare_source_population","import_source_population_snapshots") and (
+                result["intake_error_count"] or result.get("missing_group_count",0)):
+            # All case and source errors are already in the complete private receipt.
+            raise SystemExit(1)
     except (ValueError, TypeError, KeyError, OSError) as exc:
         parser.error(str(exc))
 
