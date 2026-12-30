@@ -400,6 +400,11 @@ def dispatch(envelope):
         keys=("packet","commitment","seed_hex","expected_commitment_fingerprint","experiment","design")
         _fields(envelope,("operation",*keys))
         return review_recorded_assignment(*(envelope[k] for k in keys))
+    if op == "diagnose_paired_cash_randomization":
+        from execution_workbench_paired_inference import diagnose
+        keys=("packet","commitment","seed_hex","expected_commitment_fingerprint","experiment","design","records","observed_through")
+        _fields(envelope,("operation",*keys))
+        return diagnose(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"])
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
