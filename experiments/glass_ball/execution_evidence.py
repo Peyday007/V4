@@ -573,6 +573,9 @@ def prepare_association_review_resume(ledger_bytes, request, review, *,
 
 
 def _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of):
+    if (not isinstance(review, dict)
+            or review.get("protocol") not in (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1, ASSOCIATION_RECONCILED_JOURNAL_V1)):
+        raise ValueError("exact explicit V2 association or journal review required")
     routing = _route_review_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
     worksheet = _review_worksheet_from_rebuild(rebuilt, association_review=True)
     by_pair = {(a["reference_key"], a["alternative_id"]): a
@@ -647,6 +650,19 @@ def apply_association_review_resume(ledger_bytes, request, review, resume, resul
     the actual prior resume, and derive the next resume. Never invent a
     scope/evidence judgment or independently admit evidence.
     """
+    _validate_resume_intake_header(request, review, resume, expected_resume_fingerprint, reviewed_at, as_of)
+    try:
+        rebuilt = prepare_review(ledger_bytes, request["candidate"],
+                                 expected_ledger_sha256=expected_ledger_sha256,
+                                 alternatives=request["alternatives"], questions=request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    return _apply_association_resume_from_rebuild(request, review, resume, results, rebuilt,
+        expected_resume_fingerprint=expected_resume_fingerprint, expected_ledger_sha256=expected_ledger_sha256,
+        reviewed_at=reviewed_at, as_of=as_of)
+
+
+def _validate_resume_intake_header(request, review, resume, expected_resume_fingerprint, reviewed_at, as_of):
     protocols = (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1, ASSOCIATION_RECONCILED_JOURNAL_V1)
     if (not isinstance(request, dict) or not isinstance(review, dict) or review.get("protocol") not in protocols
             or not isinstance(resume, dict) or resume.get("protocol") != "goal5_alternative_source_review_resume_v1"
@@ -656,12 +672,12 @@ def apply_association_review_resume(ledger_bytes, request, review, resume, resul
     judged_at, now = _time(reviewed_at), _time(as_of)
     if not prepared_at <= judged_at <= now:
         raise ValueError("submitted judgment must follow resume preparation and not be in future")
-    try:
-        rebuilt = prepare_review(ledger_bytes, request["candidate"],
-                                 expected_ledger_sha256=expected_ledger_sha256,
-                                 alternatives=request["alternatives"], questions=request["questions"])
-    except KeyError as exc:
-        raise ValueError("incomplete request") from exc
+
+
+def _apply_association_resume_from_rebuild(request, review, resume, results, rebuilt, *,
+                                           expected_resume_fingerprint, expected_ledger_sha256, reviewed_at, as_of):
+    """Private exact-invocation projection; never accept an external rebuild token."""
+    _validate_resume_intake_header(request, review, resume, expected_resume_fingerprint, reviewed_at, as_of)
     prior = _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, resume["as_of"])
     if prior != resume:
         raise ValueError("stale or altered exact resume projection")
@@ -832,9 +848,14 @@ def main():
     p.add_argument("--candidate", required=True)
     p.add_argument("--case", type=Path, required=True, help="Alternative and question definitions, optional review")
     p.add_argument("--as-of", help="Explicit UTC assessment cutoff, required when applying a review")
-    p.add_argument("--workbench-handoff",action="store_true",
-                   help="Explicit reviewed local ledger scope to generic workbench; no reads")
-    p.add_argument("--case-sha256",help="Exact case file SHA-256, required for workbench handoff")
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument("--workbench-handoff",action="store_true",
+                       help="Explicit reviewed local ledger scope to generic workbench; no reads")
+    modes.add_argument("--association-resume",action="store_true",
+                       help="Prepare an exact V2/journal pending review receipt; no reads")
+    modes.add_argument("--association-resume-intake",action="store_true",
+                       help="Ingest explicitly supplied pending results into pinned resume; no reads")
+    p.add_argument("--case-sha256",help="Exact case file SHA-256, required for handoff and resume modes")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     for path in (args.ledger, args.case):
@@ -842,11 +863,16 @@ def main():
             p.error("output must not overwrite inputs")
     b = args.ledger.read_bytes()
     case_bytes = args.case.read_bytes()
-    if args.workbench_handoff and (args.case_sha256 is None or args.as_of is None):
-        p.error("workbench handoff requires exact case digest and assessment time")
+    if (args.workbench_handoff or args.association_resume or args.association_resume_intake) and (
+            args.case_sha256 is None or args.as_of is None):
+        p.error("explicit handoff/resume modes require exact case digest and assessment time")
     case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
     if args.workbench_handoff:
         _exact_fields(case,("alternatives","questions","review","scope","origin"))
+    elif args.association_resume:
+        _exact_fields(case,("alternatives","questions","review"))
+    elif args.association_resume_intake:
+        _exact_fields(case,("alternatives","questions","review","resume","results","expected_resume_fingerprint","reviewed_at"))
     if args.workbench_handoff:
         intake,request=_prepare_review_exact(b,args.candidate,args.ledger_sha256,case["alternatives"],case["questions"])
         result=_workbench_handoff_from_rebuild(request,case["review"],request,intake,args.ledger_sha256,
@@ -857,8 +883,15 @@ def main():
         # This request was just created from the pinned original bytes in
         # this invocation. Only reuse that exact internal rebuild; external
         # route_review still independently reconstructs caller requests.
-        result=(_route_review_from_rebuild(request,case["review"],request,args.ledger_sha256,
-                                           args.as_of) if "review" in case else request)
+        if args.association_resume:
+            result=_association_resume_from_rebuild(request,case["review"],request,args.ledger_sha256,args.as_of)
+        elif args.association_resume_intake:
+            result=_apply_association_resume_from_rebuild(request,case["review"],case["resume"],case["results"],request,
+                expected_resume_fingerprint=case["expected_resume_fingerprint"],
+                expected_ledger_sha256=args.ledger_sha256,reviewed_at=case["reviewed_at"],as_of=args.as_of)
+        else:
+            result=(_route_review_from_rebuild(request,case["review"],request,args.ledger_sha256,
+                                               args.as_of) if "review" in case else request)
     try:
         _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:

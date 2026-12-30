@@ -147,3 +147,73 @@ class ResumeIntake(unittest.TestCase):
         rows=[a for r in out["source_routing"] for a in r["association_reviews"] if a["alternative_id"]=="old"]
         saved=copy.deepcopy(rows[1]);rows[0]["links"][0]["relation"]="PARTIAL"
         self.assertEqual(rows[1],saved)
+
+class ResumeIntakeCLI(unittest.TestCase):
+    def test_cli_prepare_and_apply_exact_pinned_private_receipts(self):
+        import json,stat,subprocess,sys,tempfile
+        from pathlib import Path
+        from test_execution_intake import raw
+        for case in CASES:
+            with self.subTest(case=case[0]),tempfile.TemporaryDirectory() as tmp:
+                b,req,journal,resume,results=results_fixture(case)
+                root=Path(tmp);lp=root/"ledger.json";cp=root/"prepare.json";rp=root/"resume.json"
+                ip=root/"intake.json";op=root/"result.json"
+                lp.write_bytes(b)
+                prepared_case=dict(alternatives=req["alternatives"],questions=req["questions"],review=journal)
+                cp.write_bytes(raw(prepared_case))
+                p=[sys.executable,e.__file__,"--ledger",str(lp),"--ledger-sha256",sha(b),"--candidate","venue",
+                   "--case",str(cp),"--as-of",AS_OF,"--association-resume","--output",str(rp)]
+                no_pin=subprocess.run(p,capture_output=True,text=True)
+                self.assertNotEqual(no_pin.returncode,0);self.assertFalse(rp.exists())
+                good=subprocess.run(p+["--case-sha256",sha(cp.read_bytes())],capture_output=True,text=True)
+                self.assertEqual(good.returncode,0,good.stderr)
+                self.assertEqual(json.loads(rp.read_bytes()),resume)
+                self.assertEqual(stat.S_IMODE(rp.stat().st_mode),0o600)
+                intake_case=dict(prepared_case,resume=json.loads(rp.read_bytes()),results=results,
+                    expected_resume_fingerprint=resume["resume_fingerprint"],reviewed_at=REVIEWED)
+                ip.write_bytes(raw(intake_case))
+                a=[sys.executable,e.__file__,"--ledger",str(lp),"--ledger-sha256",sha(b),"--candidate","venue",
+                   "--case",str(ip),"--as-of",NOW,"--association-resume-intake","--output",str(op)]
+                wrong=subprocess.run(a+["--case-sha256","0"*64],capture_output=True,text=True)
+                self.assertNotEqual(wrong.returncode,0);self.assertFalse(op.exists())
+                good=subprocess.run(a+["--case-sha256",sha(ip.read_bytes())],capture_output=True,text=True)
+                self.assertEqual(good.returncode,0,good.stderr)
+                expected=apply(b,req,journal,resume,results)
+                self.assertEqual(json.loads(op.read_bytes()),expected)
+                self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                saved=op.read_bytes()
+                repeated=subprocess.run(a+["--case-sha256",sha(ip.read_bytes())],capture_output=True,text=True)
+                self.assertNotEqual(repeated.returncode,0);self.assertEqual(op.read_bytes(),saved)
+                self.assertEqual(lp.read_bytes(),b);self.assertEqual(cp.read_bytes(),raw(prepared_case))
+                self.assertEqual(ip.read_bytes(),raw(intake_case))
+                self.assertEqual(json.loads(good.stdout)["execution_authorized"],False)
+
+    def test_actual_cli_main_one_parse_each_and_rejects_changed_scope(self):
+        import json,subprocess,sys,tempfile
+        from pathlib import Path
+        from test_execution_intake import raw
+        b,req,journal,resume,results=results_fixture(CASES[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);lp=root/"ledger.json";lp.write_bytes(b);cp=root/"case.json"
+            data=dict(alternatives=req["alternatives"],questions=req["questions"],review=journal)
+            for mode,case,at,expected in (
+                ("--association-resume",data,AS_OF,resume),
+                ("--association-resume-intake",dict(data,resume=resume,results=results,
+                    expected_resume_fingerprint=resume["resume_fingerprint"],reviewed_at=REVIEWED),NOW,
+                    apply(b,req,journal,resume,results))):
+                cp.write_bytes(raw(case));op=root/(mode[2:]+".json")
+                argv=[e.__file__,"--ledger",str(lp),"--ledger-sha256",sha(b),"--candidate","venue",
+                       "--case",str(cp),"--case-sha256",sha(cp.read_bytes()),"--as-of",at,mode,"--output",str(op)]
+                with patch.object(sys,"argv",argv),patch.object(e.json,"loads",wraps=e.json.loads) as calls,patch("builtins.print"):
+                    e.main()
+                self.assertEqual(sum(c.args[0]==b for c in calls.call_args_list),1)
+                self.assertEqual(json.loads(op.read_bytes()),expected)
+                # Exact supplied input can't route a different alternative/case.
+                bad_case=copy.deepcopy(case);bad_case["alternatives"][0]["offer"]="Changed"
+                cp.write_bytes(raw(bad_case));out=root/"bad.json"
+                argv[argv.index("--case-sha256")+1]=sha(cp.read_bytes());argv[argv.index("--output")+1]=str(out)
+                bad=subprocess.run([sys.executable,*argv],capture_output=True,text=True)
+                self.assertNotEqual(bad.returncode,0);self.assertFalse(out.exists())
+                self.assertNotEqual(subprocess.run([sys.executable,*argv,"--workbench-handoff"],capture_output=True).returncode,0)
+                without_asof=argv.copy();i=without_asof.index("--as-of");del without_asof[i:i+2]
+                self.assertNotEqual(subprocess.run([sys.executable,*without_asof],capture_output=True).returncode,0)
