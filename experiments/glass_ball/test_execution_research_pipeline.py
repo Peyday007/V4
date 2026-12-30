@@ -277,3 +277,40 @@ class PipelineJournal(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.resume_pipeline_reviews(b,cases,fourth["journal"],subs[2:3],expected_ledger_sha256=sha(b),
                     expected_journal_fingerprint=fourth["journal_fingerprint"],expected_intake_fingerprint=fourth["intake"]["intake_fingerprint"])
+
+    def test_replay_reuses_only_internally_verified_population_and_untouched_case_intakes(self):
+        b,cases,handoff,selections=setup()
+        first=start(b,cases,handoff,selections)
+        second=append_snap(b,cases,first,snapshot_rows(first,Reader({g["url"]:BODY for g in first["bridge"]["source_plan"]["groups"]})))
+        initial=submissions(second["population"])
+        view=p.append_pipeline_reviews(b,cases,second["journal"],initial,expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=second["journal_fingerprint"])
+        merged=[]
+        for sub in initial:
+            r=next(r for r in view["intake"]["cases"] if r["case_id"]==sub["case_id"])
+            extra=[dict(sub["notes"][0],review_id=i["review_id"]) for i in r["result"]["source_review"]["unreviewed"]]
+            self.assertTrue(extra)
+            merged.append(dict(sub,notes=sub["notes"]+extra))
+            view=p.resume_pipeline_reviews(b,cases,view["journal"],[dict(sub,notes=extra)],
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=view["journal_fingerprint"],
+                expected_intake_fingerprint=view["intake"]["intake_fingerprint"])
+        self.assertEqual(len(view["journal"]["events"]),7)
+        bridge=second["bridge"];pop=second["population"];ws=second["worksheet"]
+        manual=sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],pop,ws,merged,
+            expected_population_fingerprint=pop["population_fingerprint"],expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
+        self.assertEqual(view["intake"],manual)
+        with patch.object(sp,"import_source_population_snapshots",wraps=sp.import_source_population_snapshots) as imports, \
+                patch.object(s,"ingest_context",wraps=s.ingest_context) as ingests:
+            replay=p.inspect_research_pipeline(b,cases,view["journal"],expected_ledger_sha256=sha(b),
+                                              expected_journal_fingerprint=view["journal_fingerprint"])
+        self.assertEqual(replay,view)
+        self.assertEqual(imports.call_count,1)
+        self.assertEqual(ingests.call_count,8)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in replay["cases"]),20)
+        # Public surface must independently reconstruct the supplied exact
+        # receipts, not reuse a prior pipeline's internal state.
+        forged=copy.deepcopy(pop);forged["cases"][0]["collection"]["pages"][0]["text"]="Changed"
+        forged["population_fingerprint"]=p._fingerprint({k:v for k,v in forged.items() if k!="population_fingerprint"})
+        with self.assertRaises(ValueError):
+            sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],forged,ws,merged,
+                expected_population_fingerprint=forged["population_fingerprint"],expected_worksheet_fingerprint=ws["worksheet_fingerprint"])

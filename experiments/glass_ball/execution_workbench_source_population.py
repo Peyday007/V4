@@ -147,6 +147,12 @@ def _rebuild_population_review(cases,plan,population,expected_population_fingerp
         raise ValueError("incomplete original source population receipt") from exc
     if verified!=population or verified["population_fingerprint"]!=expected_population_fingerprint:
         raise ValueError("changed or out-of-scope source population receipt")
+    return verified,_worksheet_from_verified_population(plan,verified)
+
+
+def _worksheet_from_verified_population(plan,verified):
+    """Only an internally constructed or independently rebuilt exact population."""
+    expected_population_fingerprint=verified["population_fingerprint"]
     snapshots={r["group_id"]:r for r in verified["snapshot_results"]}
     groups={}
     for g in plan["groups"]:
@@ -187,7 +193,7 @@ def _rebuild_population_review(cases,plan,population,expected_population_fingerp
         missing_group_count=verified["missing_group_count"],source_reads=0,selection=None,
         independent_review_authenticated=False,source_context_authenticated=False,
         source_freshness_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
-    return verified,dict(worksheet,worksheet_fingerprint=_fingerprint(worksheet))
+    return dict(worksheet,worksheet_fingerprint=_fingerprint(worksheet))
 
 
 def prepare_source_population_review(cases,plan,population,*,expected_population_fingerprint):
@@ -202,10 +208,15 @@ def apply_source_population_review(cases,plan,population,worksheet,submissions,*
     A result is provisional context only. An omitted or invalid note set can
     never be inferred from another case sharing the same source group.
     """
-    from execution_workbench_sources import ingest_context
     verified,rebuilt=_rebuild_population_review(cases,plan,population,expected_population_fingerprint)
     if worksheet!=rebuilt or expected_worksheet_fingerprint!=rebuilt["worksheet_fingerprint"]:
         raise ValueError("changed or out-of-scope source population review worksheet")
+    return _apply_review_from_verified_population(cases,verified,rebuilt,submissions)
+
+
+def _apply_review_from_verified_population(cases,verified,rebuilt,submissions):
+    """Private exact replay intermediate, never a caller-provided receipt cache."""
+    from execution_workbench_sources import ingest_context
     source_cases={r["case_id"]:r for r in verified["cases"]}
     input_cases={r["case_id"]:r for r in cases}
     if not isinstance(submissions,list) or len(submissions)>verified["context_count"]:
@@ -245,9 +256,14 @@ def apply_source_population_review(cases,plan,population,worksheet,submissions,*
                         missing_obligation_count=len(routed["missing_reads"]),
                         unassigned_pending_tasks=deepcopy(routed["unassigned_pending_tasks"])))
         rows.append(row)
+    return _intake_from_verified_rows(verified,rebuilt,rows)
+
+
+def _intake_from_verified_rows(verified,rebuilt,rows):
+    """Aggregate already canonically produced ordered per-case receipts."""
     count=lambda status:sum(r["status"]==status for r in rows)
     out=dict(protocol="goal5_source_population_provisional_intake_v1",
-        population_fingerprint=expected_population_fingerprint,worksheet_fingerprint=expected_worksheet_fingerprint,
+        population_fingerprint=verified["population_fingerprint"],worksheet_fingerprint=rebuilt["worksheet_fingerprint"],
         case_count=len(rows),provisional_case_count=count("PROVISIONAL_CONTEXT"),
         awaiting_case_count=count("AWAITING_REVIEW"),review_error_count=count("REVIEW_ERROR"),
         intake_error_count=count("INTAKE_ERROR"),missing_group_count=verified["missing_group_count"],

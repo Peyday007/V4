@@ -54,8 +54,7 @@ def _snapshot(state,snapshots,captured_at):
     cases,plan=bridge["source_cases"],bridge["source_plan"]
     pop=sp.import_source_population_snapshots(cases,plan,snapshots,
         expected_plan_fingerprint=plan["plan_fingerprint"],captured_at=captured_at)
-    ws=sp.prepare_source_population_review(cases,plan,pop,
-        expected_population_fingerprint=pop["population_fingerprint"])
+    ws=sp._worksheet_from_verified_population(plan,pop)
     state.update(population=pop,worksheet=ws)
     _append(state,STAGES[1],dict(snapshots=deepcopy(snapshots),captured_at=captured_at),
             dict(population_fingerprint=pop["population_fingerprint"],
@@ -66,9 +65,7 @@ def _review(state,submissions):
     if len(state["journal"]["events"])!=2:
         raise ValueError("review requires one exact prior snapshot import with no prior intake")
     bridge,pop,ws=state["bridge"],state["population"],state["worksheet"]
-    intake=sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],pop,ws,submissions,
-        expected_population_fingerprint=pop["population_fingerprint"],
-        expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
+    intake=sp._apply_review_from_verified_population(bridge["source_cases"],pop,ws,submissions)
     state["intake"]=intake
     state["_submissions"]=deepcopy(submissions)
     _append(state,STAGES[2],dict(submissions=deepcopy(submissions)),
@@ -123,20 +120,26 @@ def _resume_review(state,submissions,expected_intake_fingerprint):
             raise ValueError("case has no pending scoped source review")
     bridge,pop,ws=state["bridge"],state["population"],state["worksheet"]
     cumulative=[combined[r["case_id"]] for r in prior["cases"] if r["case_id"] in combined]
-    result=sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],pop,ws,cumulative,
-        expected_population_fingerprint=pop["population_fingerprint"],
-        expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
-    for r in result["cases"]:
+    # Every canonical prior row was rebuilt in this invocation. Only touched
+    # cases need a new exact ingest; untouched rows cannot change without a
+    # new selection, source population or explicit note, all prohibited here.
+    partial=sp._apply_review_from_verified_population(bridge["source_cases"],pop,ws,
+        [sub for sub in cumulative if sub["case_id"] in touched])
+    rows=[]
+    for r in partial["cases"]:
         old=by_case[r["case_id"]]
         if r["case_id"] not in touched:
-            if old!=r:raise ValueError("untouched original scope changed during resume")
-        elif old["status"]=="PROVISIONAL_CONTEXT":
+            rows.append(deepcopy(old))
+            continue
+        if old["status"]=="PROVISIONAL_CONTEXT":
             if r["status"]!="PROVISIONAL_CONTEXT":
                 raise ValueError("invalid pending extension would erase accepted context")
             old_review=old["result"]["source_review"]
             new_review=r["result"]["source_review"]
             if new_review["reviewed"][:len(old_review["reviewed"])]!=old_review["reviewed"]:
                 raise ValueError("accepted prior review notes must remain identical")
+        rows.append(r)
+    result=sp._intake_from_verified_rows(pop,ws,rows)
     state["intake"]=result
     state["_submissions"]=cumulative
     _append(state,RESUME_STAGE,dict(submissions=deepcopy(submissions),
