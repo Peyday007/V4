@@ -168,11 +168,34 @@ test('capture opens the assigned checkout and ignores the target tuple in stdin'
   env.ENGINEERING_TRIAL_CORRECTION_PR='12';
   fs.symlinkSync(spawnSync('which',['git'],{encoding:'utf8'}).stdout.trim(),path.join(dir,'git'));
   const stub=path.join(dir,'gh');
-  fs.writeFileSync(stub,'#!'+process.execPath+'\nconst data='+JSON.stringify(responses)+
-    ';console.log(JSON.stringify(data[process.argv.at(-1).slice("repos/Peyday007/V5/".length)]??{}))',{mode:0o700});
+  // The first branch response belongs to review verification. Change only the
+  // later branch reading to simulate a production move while capturing evidence.
+  const counter=path.join(dir,'branch-read');
+  const installStub=(later)=>{
+    fs.rmSync(counter,{force:true});
+    fs.writeFileSync(stub,'#!'+process.execPath+'\n'+
+      'const fs=require("node:fs"), data='+JSON.stringify(responses)+', counter='+JSON.stringify(counter)+';'+
+      'const key=process.argv.at(-1).slice("repos/Peyday007/V5/".length);'+
+      'if(key==="branches/production"){'+
+        'if(fs.existsSync(counter)) data[key]='+JSON.stringify(later)+';'+
+        'else fs.writeFileSync(counter,"read");}'+
+      'console.log(JSON.stringify(data[key]??{}))',{mode:0o700});
+  };
+  const tip=responses['branches/production'];
+  installStub(tip);
   assert.equal(capture(null,returned).status,1);
   assert.deepEqual(store.list('claims'),[prior]);
   store.put('claims/'+prior+'/verdict.json',JSON.stringify(verdict),'fixture');
+  const before=store.get(key);
+  for(const later of [{...tip,commit:{sha:feature}},{...tip,protected:false},{...tip,name:'other'},{}]){
+    installStub(later);
+    const failed=capture(null,returned);
+    assert.equal(failed.status,1,failed.stdout+failed.stderr);
+    assert.match(failed.stdout,/protected production tip/);
+    assert.equal(store.get(key),before);
+    assert.deepEqual(store.list('claims'),[prior]);
+  }
+  installStub(tip);
   const corrected=capture(null,returned);
   assert.equal(corrected.status,0,corrected.stdout+corrected.stderr);
   const published=store.get(key);

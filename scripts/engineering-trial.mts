@@ -293,9 +293,10 @@ export function takeReadings(c: ClaimRecord, root: string, now = () => new Date(
       const prs = Array.isArray(r.json) ? (r.json as Record<string, unknown>[]).map((p) => ({ number: p['number'], state: p['state'], merged_at: p['merged_at'], merge_commit_sha: p['merge_commit_sha'], base: (p['base'] as { ref?: string })?.ref, head_sha: (p['head'] as { sha?: string })?.sha, title: p['title'] })) : null;
       add('github', req, r.ok, prs);
     }
-    const head = ghApi([`repos/${repo}/branches/${canonical}`]);
-    const headSha = (head.json as { commit?: { sha?: string } } | null)?.commit?.sha ?? null;
-    add('github', `repos/${repo}/branches/${canonical}`, head.ok, { sha: headSha });
+    const head = ghApi(['--hostname', 'github.com', `repos/${repo}/branches/${canonical}`]);
+    const branch = head.json as { name?: string; protected?: boolean; commit?: { sha?: string } } | null;
+    const headSha = branch?.commit?.sha ?? null;
+    add('github', `repos/${repo}/branches/${canonical}`, head.ok, { sha: headSha, name: branch?.name, protected: branch?.protected });
     if (c.headSha && headSha) {
       const req = `repos/${repo}/compare/${c.headSha}...${headSha}`;
       const cmp = ghApi([req]);
@@ -836,11 +837,18 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
         ? correctionEvidence(target, verified.checkout.head) : null;
       if (!verified.correction) return { code: 1, out: 'claim refused: missing reviewed corrective merge' };
     }
+    const reviewedAt = now();
     const fpId = fp && !source ? `${l.sessionId}-${fp.slice(0, 12)}` : null;
     const readings = argv.includes('--no-readings') || process.env['ENGINEERING_TRIAL_OFFLINE'] === '1' ? [] : takeReadings(made, verified?.checkout.cwd ?? root, now, verified?.correction ? 26000 : 45000);
-    if (verified?.correction) readings.push({id:`T${readings.length + 1}`, source:'github',
-      request:`repos/${made.repo}/pulls/${verified.correction.number} reviewed merge`,
-      observedAt:made.claimedAt, ok:true, value:verified.correction});
+    if (verified?.correction) {
+      const tip = readings.find(r => r.source === 'github' && r.request === `repos/${made.repo}/branches/production`);
+      if (!tip?.ok || !isDeepStrictEqual(tip.value, { sha: verified.correction.head, name: 'production', protected: true })) {
+        return { code: 1, out: 'claim refused: readings do not confirm the protected production tip' };
+      }
+      readings.push({id:`T${readings.length + 1}`, source:'github',
+        request:`repos/${made.repo}/pulls/${verified.correction.number} reviewed merge`,
+        observedAt:reviewedAt, ok:true, value:verified.correction});
+    }
     const claim = publishClaim(s, made, readings, fpId, now, checkpointRequired,
       checkpointRequired || assignment?.checkpoint ? recordVersion(assignment) : undefined, recordAuthorized, verified);
     if (!claim) return { code: 1, out: 'claim refused: assignment lease or verdict changed before atomic admission' };
