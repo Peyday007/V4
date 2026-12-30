@@ -1,0 +1,151 @@
+"""Offline recovery from explicitly supplied source-window invocation failures.
+
+A failed invocation is not a source review or an adverse commercial observation.
+No provider client, implicit retry, new source read, or commercial admission.
+Keep the auxiliary receipt with the canonical caller-declared progress journal.
+"""
+from collections import defaultdict
+from copy import deepcopy
+import re
+
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text
+from execution_workbench import _fields, build
+from execution_workbench_sources import (
+    _review_window_layout, _review_window_row, reconcile_review_windows,
+)
+
+_FAILURE_ROUTES = {
+    "ACCESS_OR_POLICY": "WAIT_FOR_AUTHORIZED_ACCESS_OR_POLICY",
+    "BUDGET_OR_QUOTA": "WAIT_FOR_AUTHORIZED_BUDGET_OR_QUOTA",
+    "EMPTY_RESPONSE": "REPAIR_REVIEW_INPUT_OR_ROUTE",
+    "TRUNCATED_RESPONSE": "REPAIR_REVIEW_INPUT_OR_ROUTE",
+    "MALFORMED_RESPONSE": "REPAIR_REVIEW_INPUT_OR_ROUTE",
+    "UNKNOWN_FAILURE": "DIAGNOSE_EXACT_FAILED_INVOCATION",
+    "TRANSIENT_TRANSPORT": "RETRY_SAME_WINDOW",
+}
+_HARD_CLASSES = tuple(k for k in _FAILURE_ROUTES if k != "TRANSIENT_TRANSPORT")
+
+
+def prepare_window_review_recovery(request, directives, collection, *,
+        expected_fingerprint, expected_progress_fingerprint, max_chars, overlap_chars,
+        results, max_next_windows, failure_attempts, max_transient_attempts,
+        next_policy="ORDERED", context_resolutions=None):
+    """Recompute exact prior progress, then plan only still-unseen runnable scope.
+
+    Each supplied SHA-256 names a caller-retained, per-window failed invocation
+    receipt. Identical receipt replays are free of additional attempt counts;
+    divergent contents for the same receipt are refused. The digest does not
+    authenticate the receipt or prove the mechanism causing failure.
+    A nontransient failure is held even if another transient failure follows;
+    an explicit valid semantic result still goes through the unchanged review
+    progress gate. Hold clearance is not inferred from retries or missing data.
+    """
+    if (type(max_transient_attempts) is not int or not 1 <= max_transient_attempts <= 10
+            or not isinstance(failure_attempts, list) or len(failure_attempts) > 8192):
+        raise ValueError("bounded explicit failure journal and transient attempt ceiling required")
+    progress = reconcile_review_windows(request, directives, collection,
+        expected_fingerprint=expected_fingerprint, max_chars=max_chars,
+        overlap_chars=overlap_chars, results=results, max_next_windows=max_next_windows,
+        next_policy=next_policy, context_resolutions=context_resolutions)
+    if progress["progress_fingerprint"] != expected_progress_fingerprint:
+        raise ValueError("exact current review progress fingerprint required")
+
+    stride, layout, total = _review_window_layout(collection, progress, max_chars, overlap_chars)
+    by_index = {index:(first,page,ids) for first,count,page,ids in layout
+                for index in range(first,first+count)}
+    recorded = {(r["window_index"],r["review_id"]) for r in progress["results"]}
+    journal, per_pair, windows, duplicates = {}, defaultdict(list), {}, 0
+    count_associations = 0
+    for attempt in failure_attempts:
+        _fields(attempt,("window_index","window_id","review_ids","attempt_receipt_sha256",
+                         "failure_class","reason"))
+        index, ids, sha, cls = (attempt[k] for k in
+            ("window_index","review_ids","attempt_receipt_sha256","failure_class"))
+        if (type(index) is not int or not 0 <= index < total
+                or not isinstance(ids,list) or not ids or any(not isinstance(r,str) for r in ids)
+                or len(set(ids)) != len(ids)
+                or not isinstance(sha,str) or re.fullmatch(r"[0-9a-f]{64}",sha) is None
+                or not isinstance(cls,str) or cls not in _FAILURE_ROUTES
+                or len(_text(attempt["reason"])) > 2048):
+            raise ValueError("exact bounded failed window invocation receipt required")
+        first,page,scope = by_index[index]
+        if index not in windows:
+            # Cache identity only; held rows do not retain copied source text.
+            window = _review_window_row(first,page,scope,index,expected_fingerprint,max_chars,stride)
+            windows[index] = window["window_id"]
+        if attempt["window_id"] != windows[index] or not set(ids).issubset(scope):
+            raise ValueError("failed invocation outside exact original window association")
+        normalized = deepcopy(attempt)
+        normalized["review_ids"] = [rid for rid in scope if rid in ids]
+        if sha in journal:
+            if journal[sha] != normalized:
+                raise ValueError("competing scope or failure facts for one invocation receipt")
+            duplicates += 1
+            continue
+        count_associations += len(ids)
+        if count_associations > 32768:
+            raise ValueError("failure journal exceeds 32768 attempted associations")
+        journal[sha] = normalized
+        for rid in ids:
+            per_pair[index,rid].append(sha)
+
+    holds, retryable, resolved_failed = {}, set(), 0
+    for (index,rid), receipts in per_pair.items():
+        if (index,rid) in recorded:
+            resolved_failed += 1
+            continue
+        classes = {journal[sha]["failure_class"] for sha in receipts}
+        route = next((_FAILURE_ROUTES[cls] for cls in _HARD_CLASSES if cls in classes),None)
+        if route is None and len(receipts) < max_transient_attempts:
+            retryable.add((index,rid))
+            continue
+        holds[index,rid] = dict(window_index=index,window_id=windows[index],review_id=rid,
+            route=route or "RETRY_LIMIT_REACHED", attempt_receipt_sha256s=list(receipts),
+            failure_classes=[cls for cls in _FAILURE_ROUTES if cls in classes])
+
+    # Enumerate the exact unseen denominator without materializing its text.
+    # Runnable siblings need not wait for a blocked association sharing a page.
+    candidates = []
+    for index,(first,page,ids) in by_index.items():
+        ready = [rid for rid in ids if (index,rid) not in recorded and (index,rid) not in holds]
+        if ready:
+            candidates.append((index,first,page,ids,ready))
+    if next_policy == "PRIORITY_SHORTEST_SCOPE" and candidates:
+        tiers = {"BLOCKING":0,"MATERIAL":1,"LATER":2}
+        tier = {t["task_id"]:tiers[t.get("priority","MATERIAL")] for t in build(request)["tasks"]}
+        task = {r["review_id"]:r["task_id"] for r in progress["unreviewed"]}
+        scopes = defaultdict(set)
+        for index,_,_,_,ready in candidates:
+            for rid in ready:scopes[task[rid]].add(index)
+        def priority(row):
+            index,_,_,_,ready = row
+            tasks = {task[rid] for rid in ready}
+            best = min((tier[t],len(scopes[t])) for t in tasks)
+            return (*best,-sum((tier[t],len(scopes[t]))==best for t in tasks),
+                    -sum((tier[task[rid]],len(scopes[task[rid]]))==best for rid in ready),index)
+        candidates.sort(key=priority)
+    pending = []
+    for index,first,page,ids,ready in candidates[:max_next_windows]:
+        window = _review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
+        pending.append(dict(**window, pending_review_ids=list(ready),
+            retry_review_ids=[rid for rid in ready if (index,rid) in retryable]))
+
+    ready_count = sum(len(row[-1]) for row in candidates)
+    assert ready_count+len(holds) == progress["metrics"]["unseen_associations"]
+    result = dict(protocol="goal5_untrusted_source_window_recovery_v1",
+        collection_fingerprint=expected_fingerprint, canonical_progress=progress,
+        max_transient_attempts=max_transient_attempts,
+        failure_attempts=list(journal.values()), holds=[holds[key] for key in sorted(holds)],
+        next_ready_windows=pending,
+        metrics=dict(unique_failed_attempts=len(journal),duplicate_failed_attempts=duplicates,
+                     unique_failed_associations=len(per_pair),failed_with_recorded_associations=resolved_failed,
+                     held_unseen_associations=len(holds),ready_unseen_associations=ready_count,
+                     retryable_unseen_associations=len(retryable),
+                     runnable_windows=len(candidates),returned_runnable_windows=len(pending)),
+        findings=[],independent_review_authenticated=False,source_context_authenticated=False,
+        best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller-declared invocation receipts only; no authenticated failure cause, "
+                   "negative source finding, authorization or semantic completion. Use next_ready_windows "
+                   "for the bounded recovery queue. Preserve all attempts beside canonical progress; "
+                   "normal review/lineage gates remain mandatory. No retries executed.")
+    return dict(result,recovery_fingerprint=_fingerprint(result))

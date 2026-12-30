@@ -1,0 +1,40 @@
+{
+  "protocol": "goal5_offline_window_review_recovery_receipt_v1",
+  "parent": "ad2fe5592299b698b77dc96a47e5440dccbf6439",
+  "claim": 8206114935,
+  "capability": "Exact source-window failure receipt recovery; bounded transient retry and hard failure hold; canonical semantic progress unchanged. Will not classify failed invocation as source evidence. No provider calls or actual retries.",
+  "files_sha256": {
+    "execution_workbench_review_recovery.py": "e4ff5a92d051b269cba410cb11484b167afefc8d653050c18f3fb4e95fcacdd8",
+    "execution_workbench_cli.py": "d6c4f06555c836083f938793e03a961bc41c193efffc3ef8e9798f8f87ff5e5a",
+    "test_execution_workbench_review_recovery.py": "151c17c00f13c063076a47d6fe89ca4add6884303593ef514ca38399ffb9a78a"
+  },
+  "root": {
+    "parent_fails_missing_callable": 5,
+    "focused_pass": 7,
+    "reconstructed_pass": 498,
+    "reconstructed_seconds": 8.838,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 80,
+    "focused_seconds": 1.257,
+    "mechanisms": 3,
+    "distinct_multi_url_topologies": true,
+    "windows": 17,
+    "unseen_associations": 21,
+    "held_associations": 8,
+    "runnable_associations": 13,
+    "duplicate_receipts": 3,
+    "returned_windows": 7,
+    "exact_manual_checklist_parity": 3,
+    "canonical_progress_parity": true,
+    "additional_source_reads": 0,
+    "tool_ms": 3.528,
+    "manual_coded_routing_ms": 0.613,
+    "timing_note": "Tool includes canonical revalidation; timing not a speed-superiority result.",
+    "remaining_material_defects": 0
+  },
+  "real_world_gain_demonstrated": false,
+  "independent_source_authentication": false,
+  "execution_authorized": false
+}
