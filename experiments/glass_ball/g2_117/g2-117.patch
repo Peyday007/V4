@@ -1,0 +1,128 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -2773,42 +2773,32 @@
+       : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
+ 
+-  const costFact = fact('directCosts');
+-  /*
+-   * A cost stated as paid once (a setup, a template review, a licence fee "as a
+-   * one-time cost") is money tied up before the first deal, never a cost of
+-   * every deal (decisive-10 d07, 2026-11-25: a $1,500 one-time contract review
+-   * read as each $400 deal losing money). It is read as the capital when no
+-   * capital is published, and the per-deal cost stays what research says.
+-   */
+-  const oneTimeCost = !!costFact && isOneTimeCost(costFact.value);
+-  const costFigures = costFact && !oneTimeCost ? perDealCostFigures(costFact.value, currency) : [];
+-  if (oneTimeCost && opportunity.peakFundingCents === null && capitalFigures.length === 0) {
+-    const setup = readMoneyFigures(costFact.value, currency).filter((one) => !one.perUnit);
+-    if (setup.length > 0) capital = known(Math.max(...setup.map((one) => one.cents)) / 100, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'a one-time setup cost paid before the first deal');
+-  }
+-  const statedFree = !!costFact && costFact.kind !== 'RECOMMENDATION' && costFigures.length === 0 && statesNoCost(costFact.value);
+-  const statedCost =
+-    costFigures.length > 0
+-      ? known(Math.max(...costFigures.map((one) => one.cents)) / 100, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'the highest published direct cost')
+-      : statedFree
+-        ? known(0, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'the source states no fee or cost to take part')
+-      : inferOr(knowledge, 'costShare', opportunity, now, unknown(0, Math.max(1, top * 0.6), 'nobody has established the direct cost; swept from nothing to 60% of the price'), top, ' as a share of the top price');
+-  // The named supplier's own price is the least its work costs (glass balls N1): a cost below it is read at it, and contested.
+-  const directCost =
+-    supplierFloor !== null && (statedCost.high ?? statedCost.value ?? 0) < supplierFloor
+-      ? known(supplierFloor, 'ASSUMPTION', ref, `contested: the named supplier's own price starts at ${supplierFloor}, above the ${statedCost.provenance === 'UNKNOWN' ? 'swept' : 'stated'} cost; read at the supplier's price until somebody settles it`)
+-      : statedCost;
+-  /*
+-   * Nothing goes out before the buyer pays when a source states taking part
+-   * costs nothing and nothing else is published as money tied up (decisive-10,
+-   * 2026-11-25: "Lugg charges fleets no lead fees and no bidding"). Brain's own
+-   * reading of the money tied up is "at most the direct costs above", so a
+-   * stated zero cost settles it at zero; a published capital figure or a person's
+-   * exposure still decides first.
+-   */
+-  if (statedFree && opportunity.peakFundingCents === null && capitalFigures.length === 0 && (!capitalFact || capitalFact.kind === 'RECOMMENDATION')) {
+-    capital = known(0, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'nothing goes out before the buyer pays: the source states no fee or cost to take part');
+-  }
+-
++  const costFact = fact('directCosts');
++  /*
++   * A cost stated as paid once (a setup, a template review, a licence fee "as a
++   * one-time cost") is money tied up before the first deal, never a cost of
++   * every deal (decisive-10 d07, 2026-11-25: a $1,500 one-time contract review
++   * read as each $400 deal losing money). It is read as the capital when no
++   * capital is published, and the per-deal cost stays what research says.
++   */
++  const oneTimeCost = !!costFact && isOneTimeCost(costFact.value);
++  const costFigures = costFact && !oneTimeCost ? perDealCostFigures(costFact.value, currency) : [];
++  if (oneTimeCost && opportunity.peakFundingCents === null && capitalFigures.length === 0) {
++    const setup = readMoneyFigures(costFact.value, currency).filter((one) => !one.perUnit);
++    if (setup.some((one) => one.cents > 0)) capital = known(Math.max(...setup.map((one) => one.cents)) / 100, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'a one-time setup cost paid before the first deal');
++  }
++  const statedZero = !!costFact && !oneTimeCost && statesZeroDirectCost(costFact.value, currency);
++  const statedCost =
++    costFigures.some((one) => one.cents > 0)
++      ? known(Math.max(...costFigures.map((one) => one.cents)) / 100, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'the highest published direct cost')
++      : statedZero && (costFigures.length > 0 || costFact?.kind !== 'RECOMMENDATION')
++        ? known(0, kindToProvenance(costFact).provenance, kindToProvenance(costFact).source, 'the source explicitly states zero total direct cost')
++      : inferOr(knowledge, 'costShare', opportunity, now, unknown(0, Math.max(1, top * 0.6), 'nobody has established the direct cost; swept from nothing to 60% of the price'), top, ' as a share of the top price');
++  // The named supplier's own price is the least its work costs (glass balls N1): a cost below it is read at it, and contested.
++  const directCost =
++    supplierFloor !== null && (statedCost.high ?? statedCost.value ?? 0) < supplierFloor
++      ? known(supplierFloor, 'ASSUMPTION', ref, `contested: the named supplier's own price starts at ${supplierFloor}, above the ${statedCost.provenance === 'UNKNOWN' ? 'swept' : 'stated'} cost; read at the supplier's price until somebody settles it`)
++      : statedCost;
++  // Direct cost alone cannot establish pre-collection capital. Keep the separately read exposure/setup evidence or the scoped inference/range.
++
+   const agreements = (await agreementsFor(opportunity.id, opportunity.projectId ?? undefined)).filter((one) => !one.releasedAt);
+   const lesson = lessons.find((one) => one.mechanism === opportunity.mechanism && one.contacts >= LESSON_MIN_SAMPLE);
+@@ -3874,9 +3864,23 @@
+  * reader handles that sentence. Pure.
+  */
+-export function statesNoCost(text: string): boolean {
+-  const t = text.replace(/\s+/g, ' ');
+-  if (/\b(?:paid|premium|upgrade|tiers?|plans? (?:start|from))\b/i.test(t)) return false;
+-  return /\b(?:no|zero|without)\s+(?:[\w-]+\s+){0,2}?(?:fees?|costs?|charges?|commissions?|subscriptions?|investment|upfront payment)\b|\bfree (?:to (?:join|sign up|register|apply|list|use)|of charge)\b|\b(?:costs?|charges?) nothing\b|\bis free\b/i.test(t);
+-}
++export function statesNoCost(text: string): boolean {
++  const t = text.replace(/\s+/g, ' ');
++  if (/\b(?:paid|premium|upgrade|tiers?|plans? (?:start|from))\b/i.test(t)) return false;
++  return /\b(?:no|zero|without)\s+(?:[\w-]+\s+){0,2}?(?:fees?|costs?|charges?|commissions?|subscriptions?|investment|upfront payment)\b|\bfree (?:to (?:join|sign up|register|apply|list|use)|of charge)\b|\b(?:costs?|charges?) nothing\b|\bis free\b/i.test(t);
++}
++
++/** Only a whole direct-cost figure or statement can supply zero, not a participation fee. */
++export function statesZeroDirectCost(text: string, currency: string): boolean {
++  let t = text.trim().replace(/\s+/g, ' ').replace(/[.!]$/, '');
++  const figures = readMoneyFigures(t, currency);
++  if (figures.length === 1 && figures[0]!.cents === 0) {
++    // A bare amount on the already scoped directCosts field is a whole direct-cost figure.
++    if (t === figures[0]!.text && !figures[0]!.perUnit) return true;
++    t = t.replace(figures[0]!.text, 'zero');
++  }
++  const zero = '(?:zero|nothing|0)';
++  const scope = '(?:(?:total |all )?direct (?:operating )?costs?(?: (?:per|for each) (?:deal|order|job|sale|transaction|project|purchase))?|total costs? (?:per|for each) (?:deal|order|job|sale|transaction|project|purchase))';
++  return new RegExp('^(?:(?:there (?:is|are) )?(?:no|zero) ' + scope + '|' + scope + '(?::\\s*| (?:is|are|totals?|equals?) )' + zero + '(?: (?:per|for each) (?:deal|order|job|sale|transaction|project|purchase))?|' + zero + ' ' + scope + ')$', 'i').test(t);
++}
+ 
+ 
+--- a/tests/decisiveReaders.test.ts
++++ b/tests/decisiveReaders.test.ts
+@@ -2,5 +2,5 @@
+ import { readPriceEvidence } from '../server/domain/paymentNature.ts';
+ import { readSettlementDays } from '../server/services/cash/figures.ts';
+-import { isCompetitiveAward, statesNoCost } from '../server/services/cash/goalScenario.ts';
++import { isCompetitiveAward, statesNoCost, statesZeroDirectCost } from '../server/services/cash/goalScenario.ts';
+ import { payerNounWords, readVolume } from '../server/services/cash/volume.ts';
+ 
+@@ -37,5 +37,15 @@
+   });
+ 
+-  it('reads a service sold to award seekers as a sale, and an award or solicitation as an award', () => {
++  it('keeps no participation fee distinct from whole direct cost', () => {
++    expect(statesNoCost('Lugg charges fleets no lead fees and no bidding; jobs are first come, first served.')).toBe(true);
++    for (const text of ['Lugg charges fleets no lead fees and no bidding; jobs are first come, first served.', '$0 lead fee', '$0 one-time setup fee', 'free to join', 'No direct costs are disclosed.', 'No direct costs except fuel.', 'Total direct costs are €0']) {
++      expect(statesZeroDirectCost(text, 'USD'), text).toBe(false);
++    }
++    for (const text of ['$0', 'All direct costs are zero.', 'Total direct costs: $0.', '$0 total direct operating costs per deal', 'Direct costs are $0 per deal']) {
++      expect(statesZeroDirectCost(text, 'USD'), text).toBe(true);
++    }
++  });
++
++  it('reads a service sold to award seekers as a sale, and an award or solicitation as an award', () => {
+     expect(isCompetitiveAward({ title: 'Recurring outsourced work: US nonprofits · outsourced grant prospect research and proposal drafting', source: null, buyingSignal: null })).toBe(false);
+     expect(isCompetitiveAward({ title: 'City RFP for janitorial services', source: null, buyingSignal: null })).toBe(true);

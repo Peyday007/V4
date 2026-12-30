@@ -1,0 +1,785 @@
+[
+  {
+    "name": "actual historical Lugg literal",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "controlled $0 lead fee",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "free join",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "no upfront payment is not operating cost",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "partial zero direct statement",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "unknown other currency",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "genuine bare zero",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit total direct zero",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit total numeric cost zero",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit total zero per deal",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "direct zero is no capital proof",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit independent zero cash",
+    "actual": [
+      null,
+      "UNKNOWN",
+      0,
+      "EVIDENCE"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      0,
+      "EVIDENCE"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      0
+    ],
+    "fit": [
+      1,
+      1,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit independent positive cash",
+    "actual": [
+      null,
+      "UNKNOWN",
+      100,
+      "EVIDENCE"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      100,
+      "EVIDENCE"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      100,
+      100
+    ],
+    "fit": [
+      0,
+      1,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "raw exposure preserved",
+    "actual": [
+      null,
+      "UNKNOWN",
+      100,
+      "EVIDENCE"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      100,
+      "EVIDENCE"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      100,
+      100
+    ],
+    "fit": [
+      0,
+      1,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "positive direct costs",
+    "actual": [
+      150,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      150,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "zero setup fee",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "explicit total operating zero",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "explicit per-deal total zero",
+    "actual": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "EVIDENCE",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "disclosed is not zero",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "zero fee with per-mile obligation",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "explicit zero total plus per-mile",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "one-time setup cost",
+    "actual": [
+      null,
+      "UNKNOWN",
+      1500,
+      "EVIDENCE"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      1500,
+      "EVIDENCE"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      1500,
+      1500
+    ],
+    "fit": [
+      0,
+      0,
+      0
+    ],
+    "supportedCostFundingCount": 1
+  },
+  {
+    "name": "supplier floor over zero",
+    "actual": [
+      400,
+      "ASSUMPTION",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      400,
+      "ASSUMPTION",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "unknown registration",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "paid tier beside free",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "word-only recommendation",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "bare zero recommendation",
+    "actual": [
+      0,
+      "ASSUMPTION",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      0,
+      "ASSUMPTION",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": false,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "inferred own capital retained",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "ASSUMPTION"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "ASSUMPTION"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      45,
+      180
+    ],
+    "fit": [
+      0,
+      0.4074074074074074,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  },
+  {
+    "name": "foreign inference stays unknown",
+    "actual": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "expected": [
+      null,
+      "UNKNOWN",
+      null,
+      "UNKNOWN"
+    ],
+    "pass": true,
+    "participation": true,
+    "capitalBounds": [
+      0,
+      590
+    ],
+    "fit": [
+      0,
+      0.1694915254237288,
+      1
+    ],
+    "supportedCostFundingCount": 0
+  }
+]
