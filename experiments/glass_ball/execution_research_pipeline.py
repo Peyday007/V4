@@ -355,6 +355,18 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
+    if operation in ("recovery_grouped_search_manifest","recovery_grouped_search_intake"):
+        from execution_pipeline_recovery import _prepare_grouped_search_manifest,_apply_grouped_search_snapshots
+        fields=(*common,"prior","expected_prior_fingerprint","choices")
+        if operation=="recovery_grouped_search_intake":fields+=("manifest","observations","expected_manifest_fingerprint","captured_at")
+        _exact_fields(case,fields)
+        state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
+        if operation=="recovery_grouped_search_manifest":
+            artifact=_prepare_grouped_search_manifest(state,case["prior"],case["choices"],expected_prior_fingerprint=case["expected_prior_fingerprint"])
+        else:
+            artifact=_apply_grouped_search_snapshots(state,case["prior"],case["choices"],case["manifest"],case["observations"],
+                expected_prior_fingerprint=case["expected_prior_fingerprint"],expected_manifest_fingerprint=case["expected_manifest_fingerprint"],captured_at=case["captured_at"])
+        return dict(_view(state),recovery_artifact=artifact)
     if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
             _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next,_prepare_retained_batch,_complete_retained_batch,_append_retained_completion,_replay_retained_chain,_prepare_retained_next,_prepare_fresh_batch,_append_fresh_completion,_prepare_recovery_action_worksheet,_prepare_grouped_fresh_batch,_prepare_capture_windows,_prepare_window_fresh_batch,_prepare_catalog_batches,_append_catalog_completions,_prepare_compact_catalog_review,_expand_compact_catalog_review,_append_catalog_window_completions,_replay_catalog_window_completion)

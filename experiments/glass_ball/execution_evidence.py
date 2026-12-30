@@ -1087,7 +1087,7 @@ def main():
         from execution_research_pipeline import dispatch_pipeline
         journal=(_exact_json(args.pipeline_journal.read_bytes(),args.pipeline_journal_sha256)
                  if args.pipeline_journal is not None else None)
-        if args.pipeline_journal_only and isinstance(case,dict) and case.get("operation") in ("pending_review","recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay"):
+        if args.pipeline_journal_only and isinstance(case,dict) and case.get("operation") in ("pending_review","recovery_grouped_search_manifest","recovery_grouped_search_intake","recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay"):
             p.error("projection mode publishes its exact artifact, not a new journal")
         result=dispatch_pipeline(b,case,journal,expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
     elif args.workbench_handoff_source_population:
@@ -1119,11 +1119,32 @@ def main():
                                                args.as_of) if "review" in case else request)
     try:
         receipt=(result["pending_review"] if args.workbench_pipeline and case.get("operation")=="pending_review"
-                 else result["recovery_artifact"] if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay")
+                 else result["recovery_artifact"] if args.workbench_pipeline and case.get("operation") in ("recovery_grouped_search_manifest","recovery_grouped_search_intake","recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay")
                  else result["journal"] if args.pipeline_journal_only else result)
         _publish_private_receipt(args.output,(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))
+    if args.workbench_pipeline and case.get("operation") in ("recovery_grouped_search_manifest","recovery_grouped_search_intake"):
+        artifact=result["recovery_artifact"]
+        if case["operation"]=="recovery_grouped_search_manifest":
+            rows=artifact["case_dispositions"]
+            held=sum(x["status"]=="RECOVERY_NEXT_HELD" for x in rows);errors=sum(x["status"]=="RECOVERY_NEXT_ERROR" for x in rows)
+            capacity_hold=not artifact["groups"] and any(x["next_action"]=="IMPORT_EXACT_SEARCH_RESULT" for x in rows)
+            partial=bool(held or errors or capacity_hold)
+            status="PARTIAL_OR_HELD" if partial else "SEARCH_SNAPSHOTS_REQUIRED" if artifact["groups"] else "NO_SEARCH_REQUIRED"
+            summary=dict(protocol=artifact["protocol"],journal_fingerprint=artifact["journal_fingerprint"],case_count=len(rows),
+                held_case_count=held,next_error_count=errors,capacity_hold=capacity_hold,status=status)
+        else:
+            worksheet=artifact["worksheet"]
+            partial=any(worksheet.get(k) for k in ("intake_error_count","missing_group_count","held_case_count","next_error_count"))
+            summary=dict(protocol=artifact["protocol"],journal_fingerprint=worksheet["journal_fingerprint"],
+                case_count=worksheet["case_count"],native_receipt_count=len(artifact["native_receipts"]),
+                status="PARTIAL_OR_HELD" if partial else "SCOPED_SEARCH_RECEIPTS_READY",
+                **{k:worksheet[k] for k in ("intake_error_count","missing_group_count","held_case_count","next_error_count")})
+        summary.update(physical_group_count=artifact["physical_group_count"],consumer_query_count=artifact["consumer_query_count"],source_reads=0,execution_authorized=False)
+        print(json.dumps(summary))
+        if partial:raise SystemExit(1)
+        return
     if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append","recovery_catalog_window_append","recovery_catalog_window_replay"):
         artifact=result["recovery_artifact"]
         summary=dict(protocol=artifact["protocol"],journal_fingerprint=artifact["journal_fingerprint"],

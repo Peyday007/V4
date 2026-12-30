@@ -2263,3 +2263,30 @@ class RecoveryGroupedSearchSnapshots(unittest.TestCase):
         partial=r.prepare_pipeline_recovery_grouped_search_manifest(b,c,j,prior,held,**kw)
         self.assertEqual((partial["consumer_query_count"],partial["physical_group_count"]),(4,2))
         self.assertEqual(partial["case_dispositions"][0]["status"],"RECOVERY_NEXT_ERROR")
+
+    def test_grouped_search_existing_pipeline_file_cli(self):
+        import json,pathlib,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        b,c,j,prior,choices,kw=self.fixture();common=dict(cases=c,expected_journal_fingerprint=kw["expected_journal_fingerprint"],prior=prior,expected_prior_fingerprint=kw["expected_prior_fingerprint"],choices=choices)
+        manifest=r.prepare_pipeline_recovery_grouped_search_manifest(b,c,j,prior,choices,**kw)
+        observations={g["group_id"]:[dict(kind="web",url=f"https://fixture.example/group/{i}")] for i,g in enumerate(manifest["groups"])}
+        expected=r.apply_pipeline_recovery_grouped_search_snapshots(b,c,j,prior,choices,manifest,observations,**kw,expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+        case_a=dict(common,operation="recovery_grouped_search_manifest")
+        case_b=dict(common,operation="recovery_grouped_search_intake",manifest=manifest,observations=observations,expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp);ledger=root/"ledger";journal=root/"journal";ledger.write_bytes(b);journal.write_text(json.dumps(j));ledger.chmod(0o600);journal.chmod(0o600);prior_bytes=journal.read_bytes()
+            def invoke(name,obj,extra=()):
+                f=root/(name+".input");out=root/(name+".output");f.write_text(json.dumps(obj));f.chmod(0o600)
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),"--ledger-sha256",sha(b),"--case",str(f),"--case-sha256",sha(f.read_bytes()),"--as-of",j["as_of"],"--workbench-pipeline","--pipeline-journal",str(journal),"--pipeline-journal-sha256",sha(prior_bytes),"--output",str(out),*extra]
+                return subprocess.run(cmd,capture_output=True,text=True,timeout=30),out
+            for name,case,wanted in (("manifest",case_a,manifest),("intake",case_b,expected)):
+                with self.subTest(name=name):
+                    pr,out=invoke(name,case);self.assertTrue(out.exists(),pr.stderr);self.assertEqual(json.loads(out.read_text()),wanted);self.assertEqual(out.stat().st_mode&0o777,0o600)
+                    summary=json.loads(pr.stdout);self.assertEqual((summary["physical_group_count"],summary["consumer_query_count"]),(2,6));self.assertFalse(summary["execution_authorized"])
+                    self.assertEqual(pr.returncode,0 if name=="manifest" else int(any(expected["worksheet"].get(k) for k in ("intake_error_count","missing_group_count","held_case_count","next_error_count"))),pr.stderr)
+                    pr,no=invoke(name+"-journal",case,("--pipeline-journal-only",));self.assertEqual(pr.returncode,2);self.assertFalse(no.exists())
+            pr,out=invoke("no-work",dict(case_a,choices=expected["choices"]));self.assertEqual(pr.returncode,0,pr.stderr);self.assertEqual(json.loads(pr.stdout)["status"],"NO_SEARCH_REQUIRED")
+            held=copy.deepcopy(case_a);held["choices"][0]["round_options"]["max_queries"]=-1
+            pr,out=invoke("partial",held);self.assertEqual(pr.returncode,1,pr.stderr);self.assertTrue(out.exists());self.assertEqual(json.loads(pr.stdout)["next_error_count"],1)
+            pr,out=invoke("bad-pin",dict(case_b,expected_manifest_fingerprint="0"*64));self.assertNotEqual(pr.returncode,0);self.assertFalse(out.exists())
+            self.assertEqual(journal.read_bytes(),prior_bytes);self.assertEqual(ledger.read_bytes(),b)

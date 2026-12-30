@@ -192,3 +192,31 @@ remain native. No automatic source collection, review, evidence authentication,
 commercial selection or execution authorization. A competent manual cache already
 shares the physical observations; this workflow removes repeated raw-map and
 receipt assembly, not an independently demonstrated reduction in real searches.
+
+The existing private pinned file pipeline also exposes these operations:
+
+- `recovery_grouped_search_manifest` — exact case object fields `operation`,
+  `cases`, `expected_journal_fingerprint`, `prior`,
+  `expected_prior_fingerprint`, `choices`.
+- `recovery_grouped_search_intake` — the same fields plus `manifest`,
+  `expected_manifest_fingerprint`, `observations`, `captured_at`.
+
+Use the existing ledger and exact case/journal byte SHA pins, original journal
+assessment cutoff, `--workbench-pipeline` and an unused output from
+`execution_evidence.py`:
+
+```sh
+umask 077
+python -B execution_evidence.py --workbench-pipeline \
+  --ledger ledger.json --ledger-sha256 "$(sha256sum ledger.json | cut -d' ' -f1)" \
+  --case grouped-case.json --case-sha256 "$(sha256sum grouped-case.json | cut -d' ' -f1)" \
+  --pipeline-journal journal.json --pipeline-journal-sha256 "$(sha256sum journal.json | cut -d' ' -f1)" \
+  --as-of "$ORIGINAL_JOURNAL_AS_OF" --output grouped-receipt.json
+```
+
+Use the exact private manifest result as the intake's `manifest`. Both projections
+publish the exact native artifact, not a new journal; `--pipeline-journal-only`
+is refused. A zero-group manifest with no search demand is normal completion;
+zero groups with outstanding search demand is a capacity hold. Partial or held
+cases publish diagnostic receipts and exit 1; inspect the status, counts and
+case dispositions. No live searches or source reads.

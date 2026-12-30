@@ -2100,6 +2100,10 @@ def prepare_pipeline_recovery_grouped_search_manifest(ledger_bytes,cases,journal
         expected_journal_fingerprint,expected_prior_fingerprint):
     """Group only explicit identical origin/cutoff/kind/phrase native demands."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_grouped_search_manifest(state,prior,choices,expected_prior_fingerprint=expected_prior_fingerprint)
+
+
+def _prepare_grouped_search_manifest(state,prior,choices,*,expected_prior_fingerprint):
     exact,current,chain,overlays=_fresh_prior(state,prior,expected_prior_fingerprint)
     nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
     return _grouped_search_manifest_from_next(expected_prior_fingerprint,nxt)
@@ -2108,8 +2112,14 @@ def prepare_pipeline_recovery_grouped_search_manifest(ledger_bytes,cases,journal
 def apply_pipeline_recovery_grouped_search_snapshots(ledger_bytes,cases,journal,prior,choices,manifest,observations,*,
         expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_manifest_fingerprint,captured_at):
     """Fan asserted literal observations into exact native untrusted search receipts and reroute."""
-    from execution_workbench_queries import _normalized_search_row,_search_result_from_rows
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,expected_prior_fingerprint=expected_prior_fingerprint,
+            expected_manifest_fingerprint=expected_manifest_fingerprint,captured_at=captured_at)
+
+
+def _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,*,expected_prior_fingerprint,
+        expected_manifest_fingerprint,captured_at):
+    from execution_workbench_queries import _normalized_search_row,_search_result_from_rows
     exact,current,chain,overlays=_fresh_prior(state,prior,expected_prior_fingerprint)
     nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
     rebuilt=_grouped_search_manifest_from_next(expected_prior_fingerprint,nxt)
