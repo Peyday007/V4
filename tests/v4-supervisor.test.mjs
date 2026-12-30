@@ -108,9 +108,9 @@ test('capture opens the assigned checkout and ignores the target tuple in stdin'
   s.put(key,JSON.stringify({origin:'fixture-origin',checkpoint,leases:[{session:'fixture-worker',at,
     until:new Date(Date.now()+3600000).toISOString(),checkpointId:'saved',
     checkpointVersion:createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex')}]}),'fixture');
-  const capture=gitInfo=>spawnSync(process.execPath,['scripts/engineering-trial.mts','capture','--ledger','-','--no-readings'],
+  const capture=(gitInfo,returned=null)=>spawnSync(process.execPath,['scripts/engineering-trial.mts','capture','--ledger','-',...(returned?[]:['--no-readings'])],
     {cwd:root,env,encoding:'utf8',input:JSON.stringify({sessionId:'fixture-worker',owner,requirements,
-      continuation:{origin:'fixture-origin',claimId:'saved'},lastCheck:{word:'DONE',rows:[]},git:gitInfo})});
+      continuation:{origin:'fixture-origin',claimId:'saved'},trial:{returned},lastCheck:{word:'DONE',rows:[]},git:gitInfo})});
   const spoof={...target,head};
   const refused=()=>{const r=capture(spoof);assert.equal(r.status,1);assert.match(r.stdout,/claim refused:/);assert.deepEqual(s.list('claims'),[])};
   refused();
@@ -129,6 +129,60 @@ test('capture opens the assigned checkout and ignores the target tuple in stdin'
   const [id]=s.list('claims');
   assert.equal(JSON.parse(s.get('claims/'+id+'/claim.json')).repo,target.repo);
   assert.equal(JSON.parse(s.get(key)).checkpoint.headSha,head);
+  assert.equal(capture(null).status,0);
+  assert.deepEqual(s.list('claims'),[id]);
+  const readings=spawnSync(process.execPath,['scripts/engineering-trial.mts','readings',id],
+    {cwd:root,encoding:'utf8',env:{...env,CODEX_THREAD_ID:'fixture-reader',ENGINEERING_TRIAL_TARGET_ROOT:dir}});
+  assert.match(readings.stdout,/readings refused: claim checkout mismatch/);
+  assert.deepEqual(JSON.parse(s.get('claims/'+id+'/readings.json')),[]);
+
+  // Separate temporary registered fixture. Neither git nor gh contacts a remote.
+  env.ENGINEERING_TRIAL_STORE=path.join(dir,'correction');
+  const store=dirStore(env.ENGINEERING_TRIAL_STORE);
+  const repo={full_name:'Peyday007/V5'};
+  git('remote','set-url','origin','https://github.com/'+repo.full_name+'.git');
+  const registered={...checkpoint,repo:repo.full_name};
+  const lease={session:'fixture-worker',at,until:new Date(Date.now()+3600000).toISOString(),checkpointId:'saved',
+    checkpointVersion:createHash('sha256').update(JSON.stringify(registered)).digest('hex')};
+  store.put(key,JSON.stringify({origin:'fixture-origin',checkpoint:registered,leases:[lease]}),'fixture');
+  assert.equal(capture(null).status,0);
+  const [prior]=store.list('claims');
+  const returned={claimId:prior};
+  const verdict={...returned,word:'REJECT',judgeSession:'fixture-reader',at:new Date().toISOString()};
+  const commit=(...args)=>git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid',...args);
+  git('switch','-c','correction');
+  commit('commit','--allow-empty','-m','correction');
+  const feature=git('rev-parse','HEAD');
+  git('switch','production');
+  commit('merge','--no-ff','-m','merge','correction');
+  const merge=git('rev-parse','HEAD');
+  const merged_at=new Date().toISOString();
+  const responses={
+    ['compare/'+head+'...'+merge]:{status:'ahead',base_commit:{sha:head},merge_base_commit:{sha:head}},
+    ['commits/'+merge]:{sha:merge,parents:[{sha:head},{sha:feature}]},
+    'pulls/12':{number:12,merged:true,merged_at,merge_commit_sha:merge,user:{login:'fixture'},
+      base:{repo,ref:'production'},head:{repo,sha:feature}},
+    'pulls/12/reviews?per_page=100':[{id:1,user:{login:'tonycapecod'},commit_id:feature,state:'APPROVED',submitted_at:merged_at}],
+    'branches/production':{name:'production',protected:true,commit:{sha:merge}}};
+  env.PATH=dir;
+  env.ENGINEERING_TRIAL_CORRECTION_PR='12';
+  fs.symlinkSync(spawnSync('which',['git'],{encoding:'utf8'}).stdout.trim(),path.join(dir,'git'));
+  const stub=path.join(dir,'gh');
+  fs.writeFileSync(stub,'#!'+process.execPath+'\nconst data='+JSON.stringify(responses)+
+    ';console.log(JSON.stringify(data[process.argv.at(-1).slice("repos/Peyday007/V5/".length)]??{}))',{mode:0o700});
+  assert.equal(capture(null,returned).status,1);
+  assert.deepEqual(store.list('claims'),[prior]);
+  store.put('claims/'+prior+'/verdict.json',JSON.stringify(verdict),'fixture');
+  const corrected=capture(null,returned);
+  assert.equal(corrected.status,0,corrected.stdout+corrected.stderr);
+  const published=store.get(key);
+  const next=JSON.parse(published).terminalClaim.id;
+  assert.equal(JSON.parse(store.get('claims/'+next+'/claim.json')).headSha,merge);
+  assert.equal(JSON.parse(store.get('claims/'+next+'/readings.json')).at(-1).value.reviewedHead,feature);
+  fs.unlinkSync(stub);
+  assert.equal(capture(null,returned).status,0);
+  assert.equal(store.get(key),published);
+  assert.equal(store.list('claims').length,2);
 });
 
 test('review must cover the actual second parent of the protected production merge',async()=>{

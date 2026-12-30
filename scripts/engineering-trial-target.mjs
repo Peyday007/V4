@@ -6,7 +6,8 @@ import { spawnSync } from 'node:child_process';
 export function inspectCheckout(directory, target) {
   if (!directory || !path.isAbsolute(directory) || !target?.repo || !target.branch ||
       !/^[0-9a-f]{40}$/.test(target.headSha ?? '')) return null;
-  const cwd = fs.realpathSync(directory);
+  let cwd;
+  try { cwd = fs.realpathSync(directory); } catch { return null; }
   const git = (...args) => {
     const result = spawnSync('git', ['-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null',...args],
       {cwd, encoding:'utf8', timeout:3000, env:{PATH:process.env.PATH, GIT_NO_REPLACE_OBJECTS:'1',

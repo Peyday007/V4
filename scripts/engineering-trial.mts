@@ -798,12 +798,9 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
       const checkout = inspectCheckout(process.env['ENGINEERING_TRIAL_TARGET_ROOT'] ?? root, target);
       if (!checkout) return { code: 1, out: 'claim refused: clean saved target checkout required' };
       const changed = checkout.head !== target.headSha;
-      const correction = changed && assignment?.terminalClaim && target.sourceRecord && !argv.includes('--no-readings')
-        ? correctionEvidence(target, checkout.head) : null;
-      if (changed && !correction) return { code: 1, out: 'claim refused: missing reviewed corrective merge' };
-      verified = {checkout, correction};
+      verified = {checkout, correction:null};
       git = {repo:checkout.repo, branch:checkout.branch, head:checkout.head,
-        canonical:target.sourceRecord ? target.branch : null, canonicalHead:correction ? checkout.head : null};
+        canonical:target.sourceRecord ? target.branch : null, canonicalHead:changed ? checkout.head : null};
     }
     const made = claimFrom(l, owner, git ?? { repo: null, branch: null, head: null, canonical: null, canonicalHead: null }, now());
     // Readings use the exact claim's scope, not a later claim's. Neither the claim nor its evidence
@@ -832,6 +829,13 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
       }
       if (returned !== prior?.id) return { code: 1, out: 'claim refused: registered correction does not match the latest claim' };
     }
+    // A read-only acknowledgment above must survive later production advances.
+    // Only new publications need fresh review and production-tip evidence.
+    if (verified && target && verified.checkout.head !== target.headSha) {
+      verified.correction = assignment?.terminalClaim && source && !argv.includes('--no-readings')
+        ? correctionEvidence(target, verified.checkout.head) : null;
+      if (!verified.correction) return { code: 1, out: 'claim refused: missing reviewed corrective merge' };
+    }
     const fpId = fp && !source ? `${l.sessionId}-${fp.slice(0, 12)}` : null;
     const readings = argv.includes('--no-readings') || process.env['ENGINEERING_TRIAL_OFFLINE'] === '1' ? [] : takeReadings(made, verified?.checkout.cwd ?? root, now, verified?.correction ? 26000 : 45000);
     if (verified?.correction) readings.push({id:`T${readings.length + 1}`, source:'github',
@@ -850,7 +854,13 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     if (read(s, `claims/${c.id}/verdict.json`)) return { code: 1, out: `${c.id} already has a verdict; readings taken after it would not be the ones it rests on` };
     const refused = notClaimant(c);
     if (refused) return { code: 1, out: refused };
-    const r = takeReadings(c, root, now);
+    let readingRoot = root;
+    if (c.continuation && c.repo) {
+      const checkout = inspectCheckout(process.env['ENGINEERING_TRIAL_TARGET_ROOT'] ?? root, c);
+      if (!checkout || checkout.head !== c.headSha) return { code: 1, out: 'readings refused: claim checkout mismatch' };
+      readingRoot = checkout.cwd;
+    }
+    const r = takeReadings(c, readingRoot, now);
     put(s, `claims/${c.id}/readings.json`, r, `engineering trial: readings for ${c.id}`);
     return { code: 0, out: JSON.stringify(r, null, 2) };
   }
