@@ -247,11 +247,8 @@ def dispatch(envelope):
             if not isinstance(searches,dict) or any(not isinstance(v,list) for v in searches.values()):
                 raise ValueError("explicit exact scope search snapshots required")
             used=set()
-            class CaptureScopeSearchSnapshots:
-                def search(self,item):
-                    used.add(item["phrase"]);return searches[item["phrase"]]
             result=capture_scope_research_search(*(envelope[k] for k in keys),
-                expected_fingerprint=envelope["expected_fingerprint"],search_reader=CaptureScopeSearchSnapshots(),
+                expected_fingerprint=envelope["expected_fingerprint"],search_reader=ExactRoundSearchSnapshotReader(searches,used),
                 search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",**envelope["options"])
             if set(searches)!=used:raise ValueError("snapshots must match requested scope search keys")
             return result
@@ -269,17 +266,11 @@ def dispatch(envelope):
                 or (imported and not isinstance(envelope["search_result"],dict))):
             raise ValueError("explicit exact scope search/page snapshots or captured receipt required")
         used_search=set();used_read=set()
-        class ScopeSearchSnapshots:
-            def search(self,item):
-                used_search.add(item["phrase"]);return searches[item["phrase"]]
-        class ScopePageSnapshots(SnapshotReader):
-            def read(self,item,parse):
-                used_read.add(item["url"]);return super().read(item,parse)
-        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":ScopeSearchSnapshots()}
-        # Every callback here reads only explicit local data. Missing or
-        # surplus keys fail closed even if the round records a missing page.
+        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":ExactRoundSearchSnapshotReader(searches,used_search)}
+        # Known offline adapter keys are checked by the existing exact plan
+        # and retained-body cache before any query/page callback.
         result=start_scope_research_round(*(envelope[k] for k in keys),expected_fingerprint=envelope["expected_fingerprint"],
-            **transport,source_reader=ScopePageSnapshots(sources),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
+            **transport,source_reader=ExactRoundSnapshotReader(sources,used_read),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
             source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match requested scope search/read keys")
@@ -627,21 +618,12 @@ def dispatch(envelope):
                 or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
             raise ValueError("explicit bounded search/page snapshots required")
         used_search=set();used_read=set()
-        class SearchSnapshots:
-            def search(self,item):
-                used_search.add(item["phrase"]);return searches[item["phrase"]]
-        class PageSnapshots(SnapshotReader):
-            def read(self,item,parse):
-                used_read.add(item["url"]);return super().read(item,parse)
-        if imported:
-            checkpoint=capture_query_progress_search(envelope["request"],envelope["waves"],envelope["prior_rounds"],
-                expected_fingerprint=envelope["expected_fingerprint"],search_result=envelope["search_result"],**envelope["options"])
-            if set(sources)!=set(checkpoint["round_preview"]["fresh_source_urls"]):
-                raise ValueError("provide exact fresh source snapshots for captured search receipt")
-        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":SearchSnapshots()}
+        # The bound callable checks the progress pin and receipt once, then
+        # checks exact fresh page keys on that same invocation-local plan.
+        transport={"search_result":envelope["search_result"]} if imported else {"search_reader":ExactRoundSearchSnapshotReader(searches,used_search)}
         result=start_query_progress(envelope["request"],envelope["waves"],envelope["prior_rounds"],
             expected_fingerprint=envelope["expected_fingerprint"],**transport,
-            source_reader=PageSnapshots(sources),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
+            source_reader=ExactRoundSnapshotReader(sources,used_read),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
             source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match requested query progression keys")

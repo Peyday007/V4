@@ -37,6 +37,58 @@ class BoundProgressTests(unittest.TestCase):
         with self.assertRaises(ValueError):start_query_progress(q,h,[r],expected_fingerprint=p["progress_fingerprint"],
             search_reader=t,source_reader=t,**BUDGETS)
         self.assertEqual(t.searches,[]);self.assertEqual(t.reads,[])
+    def test_offline_exact_keys_and_single_import_preparation(self):
+        from unittest.mock import patch
+        from execution_workbench_query_progress import capture_query_progress_search
+        import execution_workbench_query_progress as progress
+        from execution_workbench_cli import dispatch
+        from execution_workbench_round import SearchReceiptPending
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        from test_execution_workbench_queries import Search
+        fresh_url="https://fixture.example/new-bound-page"
+        for case in CASES:
+            q,h,r,_,_=first(case)
+            p=prepare_query_progress(q,h,[r],**BUDGETS)
+            for mode in ("fresh","cached","empty"):
+                with self.subTest(case=case[0],mode=mode):
+                    hits=[] if mode=="empty" else [dict(kind="web",url=fresh_url if mode=="fresh" else PAGE)]
+                    search_snapshots={phrase:hits for phrase in p["round_preview"]["search_phrases"]}
+                    source_snapshots={fresh_url:"Synthetic exact next-page context"} if mode=="fresh" else {}
+                    env=dict(operation="query_progress_round_snapshot",request=q,waves=h,prior_rounds=[r],options=BUDGETS,
+                             expected_fingerprint=p["progress_fingerprint"],search_snapshots=search_snapshots,source_snapshots=source_snapshots)
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        capture=capture_query_progress_search(q,h,[r],expected_fingerprint=p["progress_fingerprint"],
+                            search_reader=Search(hits),search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",**BUDGETS)
+                        self.assertEqual(capture["round_preview"]["fresh_source_urls"],list(source_snapshots))
+                        imported={k:v for k,v in env.items() if k!="search_snapshots"}
+                        imported["search_result"]=capture["search_result"]
+                        actual=dispatch(env)
+                        with patch.object(progress,"_prepare_query_progress",wraps=progress._prepare_query_progress) as calls:
+                            self.assertEqual(dispatch(imported),actual)
+                            self.assertEqual(calls.call_count,1)
+                        self.assertEqual(actual["search_result"],capture["search_result"])
+                        self.assertFalse(actual["execution_authorized"])
+                        for wrong in ({},{**search_snapshots,"unrequested":[]}):
+                            with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected query callback")) as queried, \
+                                 patch("execution_workbench_sources.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as read:
+                                with self.assertRaises(ValueError) as bad:dispatch(dict(env,search_snapshots=wrong))
+                                self.assertNotIsInstance(bad.exception,SearchReceiptPending)
+                                queried.assert_not_called();read.assert_not_called()
+                        for route in (env,imported):
+                            invalid=[{**source_snapshots,"https://fixture.example/unused":"Unrequested fixture body"}]
+                            if source_snapshots:invalid.append({})
+                            for wrong in invalid:
+                                with patch("execution_workbench_sources.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as read:
+                                    with self.assertRaises(SearchReceiptPending) as bad:dispatch(dict(route,source_snapshots=wrong))
+                                    read.assert_not_called();self.assertEqual(bad.exception.capture,capture)
+                        if mode=="fresh":
+                            unavailable=dispatch(dict(imported,source_snapshots={fresh_url:None}))
+                            self.assertEqual(unavailable["collection"]["retrieval_errors"][0]["url"],fresh_url)
+                        elif mode=="empty":
+                            self.assertIsNone(actual["collection"])
+                        else:
+                            self.assertEqual(actual["collection"]["metrics"]["reader_calls"],0)
+
     def test_imported_receipt_and_cli_snapshots(self):
         from execution_workbench_query_progress import start_query_progress
         from execution_workbench_queries import search

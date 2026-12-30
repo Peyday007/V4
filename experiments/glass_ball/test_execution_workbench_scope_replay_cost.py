@@ -325,7 +325,9 @@ class ScopeReplayCost(unittest.TestCase):
         for changed in (dict(source_snapshots={}),dict(source_snapshots={URL:BODY,"https://fixture.example/extra":"Extra"}),
                         dict(expected_fingerprint="0"*64),dict(search_snapshots={"unrequested":[]}),
                         dict(source_snapshots={URL:" "})):
-            with self.assertRaises(ValueError):dispatch(dict(env,**changed))
+            with patch("execution_workbench_sources.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as attempted:
+                with self.assertRaises(ValueError):dispatch(dict(env,**changed))
+                attempted.assert_not_called()
         args,a=inputs(CASES[0],"review")
         p=prepare_scope_research_round(*args,a,**OPTIONS)
         hold=dict(operation="scope_research_round_snapshot",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
@@ -383,6 +385,25 @@ class ScopeReplayCost(unittest.TestCase):
                             resumed=dispatch(dict(env,operation="scope_research_round_snapshot",search_result=receipt["search_result"],source_snapshots=snapshots2))
                         self.assertEqual(resumed["round"]["search_result"],receipt["search_result"])
                         self.assertEqual(resumed["round"]["collection"] is None,mode=="empty")
+                        full_env=dict(env,operation="scope_research_round_snapshot",search_snapshots=snapshots,source_snapshots=snapshots2)
+                        self.assertEqual(dispatch(full_env),resumed)
+                        for route in (capture_env,full_env):
+                            for invalid in ({},{**snapshots,"Unrequested":[]}):
+                                with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected query callback")) as search_attempt, \
+                                     patch("execution_workbench_sources.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as page_attempt:
+                                    with self.assertRaises(ValueError) as bad:dispatch(dict(route,search_snapshots=invalid))
+                                    self.assertNotIsInstance(bad.exception,round_impl.SearchReceiptPending)
+                                    search_attempt.assert_not_called();page_attempt.assert_not_called()
+                        imported_env=dict(env,operation="scope_research_round_snapshot",search_result=receipt["search_result"],source_snapshots=snapshots2)
+                        for route in (full_env,imported_env):
+                            wrong=[{**snapshots2,"https://fixture.example/unused":"Unrequested fixture body"}]
+                            if snapshots2:wrong.append({})
+                            for invalid in wrong:
+                                with patch("execution_workbench_sources.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as page_attempt:
+                                    with self.assertRaises(round_impl.SearchReceiptPending) as pending:dispatch(dict(route,source_snapshots=invalid))
+                                    page_attempt.assert_not_called()
+                                    self.assertEqual(pending.exception.capture["search_result"],receipt["search_result"])
+                                    self.assertEqual(pending.exception.capture["round_preview"],receipt["round_preview"])
                         for changed in (dict(expected_fingerprint="0"*64),dict(search_snapshots={}),
                                         dict(search_snapshots={**snapshots,"Unrequested":[]}),dict(search_snapshots={next(iter(snapshots)):None})):
                             with self.assertRaises(ValueError):dispatch(dict(capture_env,**changed))

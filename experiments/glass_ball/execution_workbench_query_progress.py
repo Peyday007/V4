@@ -892,8 +892,10 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
             raise SearchReceiptPending(checkpoint)
     # Carry exact lineage verbatim, never synthesize a new choice.
     lineage=manifest.get("bound_query_anchor_lineage")
+    # The bound search above is already completed and attached. The second
+    # stage is collection-only, not another acquisition using consumed keys.
     round_=_finish_start(prepared,validated,search_result,max_urls_per_association,max_unique_urls,
-                         search_reader,source_reader,search_capture_origin,source_capture_origin,
+                         None,source_reader,search_capture_origin,source_capture_origin,
                          search_checkpoint=lambda p,v,c:_bound_search_checkpoint(manifest,p,v,p["search_result"],c))
     if lineage:
         round_["query_anchor_lineage"]=dict(lineage,bound_progress_fingerprint=manifest["progress_fingerprint"])
