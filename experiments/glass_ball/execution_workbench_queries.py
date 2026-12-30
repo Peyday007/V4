@@ -385,7 +385,12 @@ def _acquisition_metadata(meta,item,*,bound=False):
                 (not isinstance(identity,str) or len(identity)!=32 or any(c not in "0123456789abcdef" for c in identity)))
             or (mode in ("CACHE_UNOBSERVED","NO_ROUTE") and identity is not None)):
         raise ValueError("invalid untrusted search acquisition lineage")
-    return meta
+    # The adapter may reuse a mutable provider-key dict across calls.
+    # Keep only the exact validated scalar fields and our own provider key,
+    # so later callbacks cannot retroactively change captured acquisition.
+    result=dict(id=identity,mode=mode,provider_key=expected)
+    if bound:result["result_fingerprint"]=meta["result_fingerprint"]
+    return result
 
 
 def _search_body_fingerprint(row):
@@ -403,6 +408,12 @@ def _reader_refresh(reader):
 
 
 def _read_search_capture(reader,item,*,refresh=False):
+    # Preserve the exact invocation before handing its mutable mapping to
+    # caller-supplied transport. A rewritten request cannot be attributed
+    # to the original query, even if its returned metadata agrees with it.
+    declared=dict(item)
+    def require_exact_request():
+        if item!=declared:raise ValueError("search adapter changed exact search request")
     legacy=reader.search
     diagnostic=getattr(reader,"search_with_diagnostics",None)
     acquisition=getattr(reader,"search_with_acquisition",None)
@@ -421,15 +432,20 @@ def _read_search_capture(reader,item,*,refresh=False):
         method=_reader_refresh(reader)
         if method is None:raise ValueError("explicit search refresh transport required")
         raw,error,lineage=method(item)
-        lineage=_acquisition_metadata(lineage,item)
+        require_exact_request()
+        lineage=_acquisition_metadata(lineage,declared)
         if lineage["mode"]!="ACQUIRED":raise ValueError("refresh did not report a route invocation")
     elif callable(acquisition):
         raw,error,lineage=acquisition(item)
-        lineage=_acquisition_metadata(lineage,item)
+        require_exact_request()
+        lineage=_acquisition_metadata(lineage,declared)
     elif callable(diagnostic):
         raw,error=diagnostic(item)
+        require_exact_request()
     else:
-        return legacy(item),None,None
+        raw=legacy(item)
+        require_exact_request()
+        return raw,None,None
     if error is not None and (not isinstance(error,str) or not error.strip() or len(error)>180):
         raise ValueError("unusable search failure diagnostic")
     return raw,error,lineage
