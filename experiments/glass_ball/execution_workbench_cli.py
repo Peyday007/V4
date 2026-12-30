@@ -698,7 +698,10 @@ def dispatch(envelope):
         gb1_fields=("gb1_request_json","gb1_request_sha256","check_ids")
         resolution_fields=("protected_request_json","protected_request_sha256","resolution_json","resolution_sha256","origin","as_of","focus","check_ids")
         held_fields=("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256","origin","as_of","check_ids")
-        extra=("terms",) if op in ("tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else ("search_result",) if op=="research_round_snapshot" and "search_result" in envelope else ()
+        tool_ops=("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot")
+        extra=("terms",) if op in tool_ops[1:] else ()
+        if (op=="research_round_snapshot" or op in tool_ops) and "search_result" in envelope:
+            extra+=("search_result",)
         if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             extra+=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
         _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else held_fields if op=="gb1_held_work_round_snapshot" else ()) + extra)
@@ -709,6 +712,9 @@ def dispatch(envelope):
             raise ValueError("explicit bounded search/page snapshots required")
         if op=="pending_decision_fresh_round_snapshot" and searches:
             raise ValueError("fresh recovery does not search")
+        tool_search_import=op in tool_ops and envelope.get("search_result") is not None
+        if tool_search_import and searches:
+            raise ValueError("exact captured implementation search requires empty fresh search snapshots")
         used_search=set();used_read=set()
         class SearchSnapshots:
             def search(self,item):
@@ -718,6 +724,7 @@ def dispatch(envelope):
                 used_read.add(item["url"]);return super().read(item,parse)
         readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        if tool_search_import:readers["search_reader"]=None
         if op=="pending_decision_fresh_round_snapshot":
             result=start_pending_decision_fresh_round(envelope["request"],envelope["waves"],
                 *(envelope[k] for k in fresh_fields[:3]),**{k:envelope[k] for k in fresh_fields[3:]},

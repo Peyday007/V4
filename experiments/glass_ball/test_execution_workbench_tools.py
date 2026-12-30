@@ -21,6 +21,82 @@ def inputs():
 
 
 class ToolChoiceTests(unittest.TestCase):
+    def test_exact_completed_search_replays_native_choice_and_snapshot_variants(self):
+        from unittest.mock import patch
+        import execution_workbench_queries as queries
+        import execution_workbench_sources as sources
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,start_tool_choice_compact,expand_tool_receipt
+        from execution_workbench_round import SearchReceiptPending
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_sources import Reader,A
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_pending_recovery import Clock,SCOPES
+        from test_execution_workbench_numeric import BASIS
+        hit=dict(kind="web",url=A);body={A:"Synthetic provider public context"}
+        origin=dict(search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        with patch.object(queries,"datetime",Clock),patch.object(sources,"datetime",Clock):
+            for scope in SCOPES:
+                req=request(*scope);_,p,impls=inputs()
+                choice=prepare_tool_choice(req,[],p,impls,[])
+                anchor=dict(task_id=choice["criterion_links"]["capability"],alternative="Provider X",
+                            scope_anchor=scope[0],alternative_anchor="Provider X",intent="Supported operations")
+                opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[anchor])
+                terms=dict(measures=[dict(criterion="quoted_pricing",basis=BASIS,baseline="Manual checklist")],
+                           observations=[],policy=dict(objective=req["scope"]["objective"],constraints=[
+                               dict(criterion="quoted_pricing",basis=BASIS,operator="AT_MOST",threshold="10")]))
+                for op,fn,extra,compact in (
+                    ("tool_choice_round_snapshot",start_tool_choice,{},False),
+                    ("tool_choice_priority_round_snapshot",start_tool_choice,dict(terms=terms),False),
+                    ("tool_choice_priority_compact_round_snapshot",start_tool_choice_compact,dict(terms=terms),True),
+                ):
+                    with self.subTest(scope=scope,op=op):
+                        initial=Search([hit]);bad_reader=Reader(body)
+                        bad_source={} if not extra else dict(source_reader=object()) if not compact else dict(source_reader=bad_reader)
+                        bad_origin=dict(origin,source_capture_origin="BAD") if compact else origin
+                        with self.assertRaises(SearchReceiptPending) as caught:
+                            fn(req,[],p,impls,[],directives=[],options=opts,search_reader=initial,**extra,**bad_origin,**bad_source)
+                        receipt=caught.exception.capture["search_result"]
+                        self.assertEqual(len(initial.calls),1)
+                        self.assertEqual(caught.exception.capture["round_preview"]["fresh_source_urls"],[A])
+                        self.assertEqual(bad_reader.reads,[])
+                        reader=Reader(body)
+                        replay=fn(req,[],p,impls,[],directives=[],options=opts,search_result=receipt,
+                                  source_reader=reader,**extra,**origin)
+                        self.assertEqual(reader.reads,[A]);self.assertEqual(len(initial.calls),1)
+                        fresh=Search([hit]);fresh_reader=Reader(body)
+                        expected=fn(req,[],p,impls,[],directives=[],options=opts,search_reader=fresh,
+                                    source_reader=fresh_reader,**extra,**origin)
+                        self.assertEqual((len(fresh.calls),fresh_reader.reads),(1,[A]))
+                        self.assertEqual(replay,expected)
+                        full=expand_tool_receipt(replay) if compact else replay
+                        self.assertEqual(full["round"]["search_result"],receipt)
+                        self.assertEqual(full["round"]["directives"],caught.exception.capture["round_preview"]["directives"])
+                        self.assertEqual(len(full["choice"]["routes"]),33)
+                        self.assertFalse(full["execution_authorized"])
+                        env=dict(operation=op,request=req,waves=[],profile=p,implementations=impls,mappings=[],
+                                 directives=[],options=opts,search_snapshots={},source_snapshots=body,search_result=receipt,**extra)
+                        self.assertEqual(dispatch(env),expected)
+                        with self.assertRaises(ValueError):dispatch(dict(env,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
+                        for changed in (dict(opts,max_queries=0),
+                                        dict(opts,anchors=[dict(anchor,intent="Different exact question")])):
+                            held=Reader(body)
+                            with self.assertRaises(ValueError):
+                                fn(req,[],p,impls,[],directives=[],options=changed,search_result=receipt,source_reader=held,**extra)
+                            self.assertEqual(held.reads,[])
+                        foreign_profile=dict(p,workload="Different explicit fixture workload")
+                        foreign=prepare_tool_choice(req,[],foreign_profile,impls,[])
+                        foreign_opts=dict(opts,anchors=[dict(anchor,task_id=foreign["criterion_links"]["capability"])])
+                        held=Reader(body)
+                        with self.assertRaises(ValueError):
+                            fn(req,[],foreign_profile,impls,[],directives=[],options=foreign_opts,search_result=receipt,source_reader=held,**extra)
+                        self.assertEqual(held.reads,[])
+                        held=Reader(body);redundant=Search([hit]);bad=copy.deepcopy(receipt)
+                        bad["queries"][0]["phrase"]="Tampered fixture question"
+                        for change in (dict(search_result=bad),dict(search_result=receipt,search_reader=redundant)):
+                            with self.assertRaises(ValueError):
+                                fn(req,[],p,impls,[],directives=[],options=opts,source_reader=held,**extra,**change)
+                        self.assertEqual((held.reads,redundant.calls),([],[]))
+
     def test_exact_material_check_matrix_preserves_all_and_no_automatic_provider_bias(self):
         from execution_workbench_tools import prepare_tool_choice
         req,p,impls=inputs();r=prepare_tool_choice(req,[],p,impls,[])
@@ -286,6 +362,25 @@ class ToolChoiceTests(unittest.TestCase):
         resumed=go(changed)
         self.assertEqual(resumed["deferred_directives"],[])
         self.assertEqual(resumed["round"]["directives"],[direct])
+        # The exact formerly allowed search receipt is not permission to
+        # collect a newly conditionally deferred cell.
+        from execution_workbench_round import SearchReceiptPending
+        captured_search=Search([{"kind":"web","url":B}])
+        with self.assertRaises(SearchReceiptPending) as captured:
+            start_tool_choice(req,waves,p,impls,mappings,directives=[],options=dict(opts,anchors=[anchor]),
+                              terms=changed,search_reader=captured_search)
+        receipt=captured.exception.capture["search_result"]
+        self.assertEqual(len(captured_search.calls),1)
+        held_reader=Reader({B:"Fixture capacity"})
+        with self.assertRaises(ValueError):
+            start_tool_choice(req,waves,p,impls,mappings,directives=[],options=dict(opts,anchors=[anchor]),
+                              terms=terms,search_result=receipt,source_reader=held_reader)
+        self.assertEqual(held_reader.reads,[])
+        replay=start_tool_choice(req,waves,p,impls,mappings,directives=[],options=dict(opts,anchors=[anchor]),
+                                 terms=changed,search_result=receipt,source_reader=held_reader)
+        self.assertEqual(replay["round"]["search_result"],receipt)
+        self.assertEqual(replay["round"]["directives"],[direct])
+        self.assertEqual((len(captured_search.calls),held_reader.reads),(1,[B]))
         expired=go(terms,req=dict(req,as_of="2027-01-01T00:00:00Z"))
         self.assertEqual(expired["round"]["directives"],[direct])
         env=dict(operation="tool_choice_priority_round_snapshot",request=req,waves=waves,profile=p,implementations=impls,mappings=mappings,

@@ -165,13 +165,17 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings,*,_p
 
 def start_tool_choice(request,waves,profile,implementations,mappings,*,directives,options,terms=None,
                       search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                      source_capture_origin="CALLER_SUPPLIED_READER"):
+                      source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
     """Only exact pending public context cells and explicitly public anchors/leads.
 
     General workbench questions, private workload details, actual outcome
     checks and other tool-choice profiles must not implicitly reach a reader.
+    An exact prior search receipt replays the current scoped query plan,
+    not a new search or permission to bypass the current public-cell gates.
     """
     from execution_workbench_round import _start_with_projection
+    if search_result is not None and search_reader is not None:
+        raise ValueError("choose exact captured search receipt or search reader, not both")
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
             tuple(k for k in ("query_policy","lead_policy","max_fresh_reads") if k in options))
     validated=_validate_history(waves)
@@ -227,7 +231,7 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     round_=_start_with_projection(retained,choice["request"],validated,directives,**options,defer_associations=defer,
         recheck_associations=rechecks or None,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin)
+        source_capture_origin=source_capture_origin,search_result=search_result)
     out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,
         conditional_terms=conditional,deferred_directives=deferred_directives,deferred_anchors=deferred_anchors,
         unanchored_public_associations=[r for r in choice["public_associations"]
