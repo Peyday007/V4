@@ -1,0 +1,459 @@
+diff --git a/server/services/cash/operate.ts b/server/services/cash/operate.ts
+index 9081997bcadd1ba5deeabf1452a86515dab10dec..6b6babcf60feaa5950bef489ab7e312d9e59663d 100644
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -2108,7 +2108,10 @@ export async function advanceWithinAuthority(projectId: string): Promise<Authori
+         one.occurrence === occurrence &&
+         one.retry === retry &&
+         one.operation.state === 'RESERVED' &&
+-        one.operation.failureCategory !== null,
++        one.operation.failureCategory !== null &&
++        // A plan/authority hold made before any provider attempt can be
++        // re-evaluated after re-planning; provider failures still need a person.
++        !(one.operation.failureCategory === 'NOT_AUTHORIZED' && one.operation.attemptCount === 0),
+     );
+     if (retry > 0 || refusedHere) {
+       out.withheld.push({
+@@ -2148,6 +2151,15 @@ export async function advanceWithinAuthority(projectId: string): Promise<Authori
+      * buyers behind them (S-0486). A send that throws still counts: a throw
+      * is not evidence nothing left (§20).
+      */
++    // Avoid creating/releasing a reservation for every stale plan on every tick.
++    // The shared provider boundary rechecks this after reserving, including
++    // manual sends, experiments and retries.
++    const { publishedPlanContactHold } = await import('../planning/contactAdmission.ts');
++    const planHeld = await publishedPlanContactHold({ projectId, opportunityId: opportunity.id });
++    if (planHeld) {
++      out.withheld.push({ opportunityId: opportunity.id, because: planHeld });
++      continue;
++    }
+     sentThisPass += 1;
+     let outcome: ExternalOutcome;
+     try {
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index 49da244903b40b1592d309f3fe907edc183edef7..38822a0225f8a300b539067f959a2364df9ee883 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -1664,15 +1664,27 @@ export async function measuredPlanChance(): Promise<PlanReading['measuredChance'
+    * ones was a deadlock — they exist only after an accepted plan, and this
+    * record is one of the ways a plan is accepted.
+    */
++  // The same goal may be read repeatedly as evidence and the clock change;
++  // these are not independent business trials. Count at most one outcome per
++  // workstream. Read every label before the adoption filter so a conflicting
++  // candidate reading, late receipt or invalid link cannot disappear.
++  // Without a verified distinct objective/receipt identity, a retargeted goal
++  // with a changed amount or contradictory history is held for reconciliation.
+   const rows = await getDb().all<{ kind: string }>(
+-    `SELECT o.kind FROM goal_outcomes o JOIN goal_plan_readings r ON r.id = o.reading_id
+-      WHERE r.verdict = 'RECOMMENDABLE' OR r.forecast LIKE ?`,
++    `SELECT MIN(o.kind) AS kind FROM goal_outcomes o
++      LEFT JOIN goal_plan_readings r ON r.id = o.reading_id AND r.workstream_id = o.workstream_id
++      WHERE o.workstream_id IS NOT NULL
++      GROUP BY o.workstream_id
++      HAVING COUNT(r.id) = COUNT(*) AND COUNT(o.kind) = COUNT(*)
++        AND COUNT(DISTINCT o.kind) = 1 AND MIN(o.kind) IN ('ACHIEVED','MISSED')
++        AND COUNT(o.target_cents) = COUNT(*) AND COUNT(DISTINCT o.target_cents) = 1
++        AND MAX(CASE WHEN r.verdict = 'RECOMMENDABLE' OR r.forecast LIKE ? THEN 1 ELSE 0 END) = 1`,
+     ['%"verdict":"QUANTITATIVELY_CONSTRUCTED"%'],
+   );
+   if (rows.length < RECOMMENDATION_POLICY.minPlanOutcomes) return null;
+   const achieved = rows.filter((one) => one.kind === 'ACHIEVED').length;
+   const bounds = wilson(achieved, rows.length);
+-  return { estimate: achieved / rows.length, lowerBound: bounds.low, upperBound: bounds.high, sampleSize: rows.length, cohort: 'goal plans this Brain recommended or adopted on evidence, and how they ended' };
++  return { estimate: achieved / rows.length, lowerBound: bounds.low, upperBound: bounds.high, sampleSize: rows.length, cohort: 'distinct goals with a nonconflicting recorded outcome and a recommended or evidence-adopted reading' };
+ }
+ 
+ /**
+@@ -5054,8 +5066,10 @@ export function continuationOf(input: { achieved: boolean; daysLeft: number | nu
+       ? { continues: true, reason: 'the target is collected, and it is a minimum, not a stop: discovery, constructed rounds and portfolio needs continue while the window is open, and what is collected above it finances successors', surplusForSuccessors }
+       : { continues: false, reason: 'the target is collected and the goal\'s window has closed; surplus finances successor goals', surplusForSuccessors };
+   }
+-  if (input.outcomeRecorded) return { continues: false, reason: 'the goal\'s outcome is already on the record', surplusForSuccessors };
+-  if (!open) return { continues: false, reason: 'the goal\'s deadline has passed', surplusForSuccessors };
++  // A historic achievement is not a current balance. A refund can reverse
++  // it before the window closes; resume the ordinary current-goal decision
++  // without deleting the outcome or treating a stale success as authority.
++  if (!open) return { continues: false, reason: input.outcomeRecorded ? 'the goal\'s outcome is already on the record' : 'the goal\'s deadline has passed', surplusForSuccessors };
+   if (input.acceptance === 'NOT_SUPPORTED') {
+     return input.instantOnly === true
+       ? { continues: true, reason: 'only an instantly settling opening could still reach the goal, so the search for one continues', surplusForSuccessors }
+@@ -5124,17 +5138,14 @@ const replyPctOf = (x: number) => `${x < 0.01 ? Math.round(x * 10_000) / 100 : M
+  * compares replies with replies: the plan's required reply rate, else the
+  * measured record's low end, else it says it is an assumption.
+  */
+-export function replyKill(r: Reconstruction | null, measured: MeasuredReply | null = null): string {
+-  const record = measured ? `the measured record is ${replyPctOf(measured.low)}–${replyPctOf(measured.high)} over ${measured.sent.toLocaleString('en-US')} sends` : 'no reply rate has been measured for this outreach';
++export function replyKill(r: Reconstruction | null, _measured: MeasuredReply | null = null): string {
++  // The calculated threshold is an objective requirement, not a measured buyer rate.
++  // Unscoped analytics or sends (including follow-ups and bounces) do not count as trials.
+   if (r?.requiredReply) {
+-    const sends = Math.min(5_000, Math.max(50, Math.ceil(10 / r.requiredReply)));
+-    return `reply rate under ${replyPctOf(r.requiredReply)} after ${sends.toLocaleString('en-US')} sends → stop and re-plan (the plan needs ${replyPctOf(r.requiredReply)} to reach ${pctOf(r.required)}; ${record})`;
++    const buyers = Math.min(5_000, Math.max(50, Math.ceil(10 / r.requiredReply)));
++    return `review the reply assumption after ${buyers.toLocaleString('en-US')} unique eligible buyers with a completed response window (plan needs ${replyPctOf(r.requiredReply)} to reach ${pctOf(r.required)}); separate delivery failures and revisit the plan if the matched cohort supports a material shortfall`;
+   }
+-  if (measured && measured.low > 0) {
+-    const sends = Math.min(5_000, Math.max(500, Math.ceil(10 / measured.low)));
+-    return `reply rate under ${replyPctOf(measured.low)} after ${sends.toLocaleString('en-US')} sends, the low end of the measured record (${record}) → stop and re-plan`;
+-  }
+-  return `no interested reply in the first 200 sends → stop and re-plan (an assumption: ${record})`;
++  return 'review after the first 200 unique eligible buyers with a completed response window; no interested reply is a signal to investigate offer, delivery and targeting before re-planning, not proof of zero demand';
+ }
+ 
+ function killFor(change: { dimension: string; label: string; detail: string; cost: number; startDay?: { low: number; high: number }; supplier?: string }, r: Reconstruction | null, measured: MeasuredReply | null): string {
+@@ -6816,20 +6827,30 @@ export function openingsToPursue(reading: Pick<PlanReading, 'acceptance'>, chose
+ export async function recordGoalOutcome(goalId: string, now: Date = new Date()): Promise<'ACHIEVED' | 'MISSED' | null> {
+   const goal = await getWorkstream(goalId);
+   if (!goal?.target) return null;
+-  const target = await readTarget(goal, now);
+-  if (!target) return null;
+   const due = goal.dueAt ? Date.parse(goal.dueAt) : null;
+-  const kind = target.achieved && (due === null || now.getTime() <= due) ? 'ACHIEVED' : due !== null && now.getTime() > due ? (target.achieved ? 'ACHIEVED' : 'MISSED') : null;
++  if (!Number.isFinite(now.getTime()) || due !== null && !Number.isFinite(due)) return null;
++  // Goal-plan learning is about collecting in time. On a later receipt pass,
++  // attribute only occurrences inside the objective window, but retain the
++  // current knowledge cutoff. A delayed timely receipt can change the known
++  // result; cash actually occurring after the deadline cannot.
++  const occurrenceThrough = new Date(due === null ? now.getTime() : Math.min(now.getTime(), due)).toISOString();
++  const target = await readTarget(goal, now, { occurrenceThrough });
++  // A deduction-only recurring reading is a spending/progress hold, not a
++  // measured recurring outcome. A passed deadline does not resolve missing
++  // attribution, and recording MISSED here would teach subsequent plans a
++  // fabricated failure. The ordinary deadline/continuation gate stays in force.
++  if (!target || target.recurringAttribution?.status === 'UNRESOLVED') return null;
++  const kind = target.achieved ? 'ACHIEVED' : due !== null && now.getTime() > due ? 'MISSED' : null;
+   if (!kind) return null;
+   const reading = (await getDb().get<{ id: string }>(
+     'SELECT id FROM goal_plan_readings WHERE workstream_id = ? AND created_at <= ? ORDER BY created_at DESC, id DESC LIMIT 1',
+-    [goal.id, now.toISOString()],
++    [goal.id, occurrenceThrough],
+   )) ?? null;
+   if (!reading) return null;
+   const result = await getDb().run(
+     `INSERT INTO goal_outcomes (id, workstream_id, reading_id, kind, achieved_cents, target_cents, detail, observed_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (reading_id, kind) DO NOTHING`,
+-    [newId('gou'), goal.id, reading.id, kind, target.achievedCents, target.targetCents, JSON.stringify({ metric: target.metric, notCounted: target.notCounted }), now.toISOString()],
++    [newId('gou'), goal.id, reading.id, kind, target.achievedCents, target.targetCents, JSON.stringify({ metric: target.metric, notCounted: target.notCounted, occurrenceThrough, knowledgeAsOf: now.toISOString() }), now.toISOString()],
+   );
+   return (result.changes ?? 0) > 0 ? kind : null;
+ }
+@@ -7534,10 +7555,10 @@ export function unestimatedLead(lead: Pick<ConstructedArrangement, 'key'>, const
+     : 'Not an estimated plan: this arrangement holds no estimate, so these steps are the research that would make it estimable.';
+ }
+ 
+-/** The measured outreach reply interval the portfolio was read with, or null when nothing is measured. */
+-export function measuredReplyOf(portfolio: Pick<GoalPortfolio, 'measuredRates'> | null | undefined): MeasuredReply | null {
+-  const m = portfolio?.measuredRates;
+-  return m && m.sent > 0 ? { sent: m.sent, low: m.low, high: m.high } : null;
++/** Legacy portfolio intervals counted email sends, not eligible mature buyers.
++ * No current or cached raw aggregate may authorize a reply kill criterion. */
++export function measuredReplyOf(_portfolio: Pick<GoalPortfolio, 'measuredRates'> | null | undefined): MeasuredReply | null {
++  return null;
+ }
+ 
+ /** What the goal allows to be spent, major units, as the steps report it: the ceiling, else the before-proof limit. */
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+index be10717d404daeefebbb64f6d27e16b613cb1653..cd4b842d3ff24e8fbfb82fce6cfd8d641f661f27 100644
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -36,6 +36,8 @@ export interface RevisionModel {
+   identity: string;
+   daysAvailable?: number | null;
+   permissionsMissing?: string[];
++  /** Server-read ledger feedback; deployable is null before commercial execution starts. */
++  actualFinancial?: { projectId: string; currency: string; remainingCents: number; deployableCents: number | null };
+ }
+ export interface RevisionEvaluation {
+   financial: FinancialAcceptance;
+@@ -95,7 +97,21 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+   if (!['COLLECTED_CASH', 'SETTLED_CASH', 'PROFIT', 'NET_CASH'].includes(t.metric)) gap('SOFTWARE_LIMITATION', `unsupported target metric ${t.metric}; do not silently substitute gross receipts or profit`);
+   const selected = new Set(r.strategy.opportunityIds);
+   if (new Set(legs.map((l) => l.opportunityId)).size !== legs.length || selected.size !== legs.length || legs.some((l) => !selected.has(l.opportunityId))) gap('MISSING_EVIDENCE', 'execution legs must name each selected opening exactly once');
+-  if (t.targetCents !== null && sum(legs.map((l) => l.targetCents)) < t.targetCents) gap('OWNER_CONSTRAINT', 'execution target allocations do not carry the goal');
++  const actual = model.actualFinancial;
++  if (actual && (actual.currency !== t.currency || !integer(actual.remainingCents) || (actual.deployableCents !== null && !Number.isSafeInteger(actual.deployableCents)))) {
++    gap('SOFTWARE_LIMITATION', 'the actual financial position is unreadable or in a different currency');
++    return refuse();
++  }
++  // A realized loss or refund can make the remaining objective larger than
++  // its original value. The original contract remains an independent floor:
++  // the current revision/check schema cannot yet safely credit partial
++  // progress as completed execution steps.
++  const targetToCarry = Math.max(t.targetCents ?? 0, actual?.remainingCents ?? 0);
++  if (sum(legs.map((l) => l.targetCents)) < targetToCarry) {
++    gap('OWNER_CONSTRAINT', actual && actual.remainingCents > (t.targetCents ?? 0)
++      ? `execution allocations do not carry the ledger's remaining target of ${targetToCarry} cents after realized losses/refunds`
++      : 'execution target allocations do not carry the goal');
++  }
+   const covered = legs.flatMap((l) => l.stepIds);
+   if (new Set(covered).size !== covered.length) gap('MISSING_EVIDENCE', 'execution legs double-count a step');
+   if (r.steps.some((s) => s.performer !== 'OWNER' && !covered.includes(s.id))) gap('MISSING_EVIDENCE', 'an operational step is not represented in execution.legs');
+@@ -124,6 +140,9 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+   // so disjoint assignment remains possible even if populations overlap completely.
+   if (legs.length > 1 && model.legs.some((x) => x.model.prospects == null || x.model.prospects < totalContacts)) gap('MISSING_EVIDENCE', 'multiple legs need an evidenced disjoint contact allocation or pools each large enough for the entire scheduled allocation');
+   const trace = cashTrace(r, t);
++  if (actual && actual.deployableCents !== null && trace.maxExposureCents > Math.max(0, actual.deployableCents)) {
++    gap('ADVERSE_EVIDENCE', `the plan needs ${trace.maxExposureCents} cents of new working cash, but the current deployable position is ${actual.deployableCents} cents; reduce exposure or establish verified funding before execution`, [`cash-position:${actual.projectId}:${actual.currency}`]);
++  }
+   if (trace.totalSpentCents + trace.committedOpenCents > (t.totalSpendCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds total spending');
+   if (trace.preProofCents > (t.preProofSpendCapCents ?? Infinity) || (t.preProofSpendCapCents !== null && r.proofDay === null)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule does not satisfy the pre-proof limit');
+   if (trace.maxExposureCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds exposure');
+@@ -220,7 +239,7 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+   if (!accepted) gap('ADVERSE_EVIDENCE', `the conservative whole-plan lower bound of this exact schedule is ${(lowerBound * 100).toFixed(1)}%, below ${((input.required ?? 0) * 100).toFixed(1)}% (a finding about this plan's inputs, not that the goal cannot be reached)`, results.flatMap((x) => x.sources));
+   const financial: FinancialAcceptance = { status: accepted ? 'ACCEPTED' : 'CANDIDATE_ONLY', required: input.required, probability: { value: lowerBound, lowerBound, basis: 'EVIDENCED_PORTFOLIO', sample: Math.min(...results.map((x) => x.sample)) }, acceptedIds: accepted ? [...selected] : null, revisionForecast: { revisionDigest: input.digest, contractDigest: contract.digest, scope: 'WHOLE_PLAN', engine: { worlds, basis: 'PROBABILITY', reach: lowerBound, members: [...selected] } } };
+   const committeeInput: CommitteeInput = {
+-    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: t.targetCents === null ? 0 : t.targetCents / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
++    evidence: { revisionDigest: input.digest, forecastEvidenceIdentity: model.identity, execution: { plan: r.execution, steps: r.steps, cash: r.cash, operatingInputs: model.legs.map((b) => ({ opportunityId: b.model.opportunity.id, capacity: b.capacity, fees: b.fees, fixedCosts: b.fixedCosts, reliability: b.executionSuccess ? { label: b.executionSuccess.label, tier: b.executionSuccess.tier, p05: b.executionSuccess.p05, p50: b.executionSuccess.p50, p95: b.executionSuccess.p95, events: b.executionSuccess.events, sources: b.executionSuccess.sources, trace: b.executionSuccess.trace } : null })) }, metric: ['PROFIT', 'NET_CASH'].includes(t.metric) ? 'NET_CASH' : 'GROSS_RECEIPTS', goalId: r.goalId, objective: contract.words, remaining: targetToCarry / 100, daysLeft: t.windowDays, capitalCeiling: t.exposureCapCents === null ? null : t.exposureCapCents / 100, currency: t.currency,
+       legs: legs.map((l) => {
+         const one = model.legs.find((x) => x.model.opportunity.id === l.opportunityId)!.model;
+         const bounded = { ...one, volume: { ...one.volume, value: Math.min(l.maxOrders, one.volume.value ?? l.maxOrders), low: Math.min(l.maxOrders, one.volume.low ?? l.maxOrders), high: Math.min(l.maxOrders, one.volume.high ?? l.maxOrders), note: `${one.volume.note}; bounded by the actual order cap` }, daysToCash: { ...one.daysToCash, value: l.settlesDay, low: l.settlesDay, high: l.settlesDay, note: `${one.daysToCash.note}; scheduled bank date, delay risk evaluated separately` } };
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index 1301f3226d70cced5a48c278b0dc1f49fb7b246c..4586c62a0cba083b59389cc00321427edbabfba2 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -7,6 +7,7 @@ import { reconstruct } from '../quant/reconstruct.ts';
+ import { ageOf } from '../quant/pool.ts';
+ import type { ModelInput } from '../cash/goalScenario.ts';
+ import { ANY_NAMED_MARKET } from '../research/approvalEnvelope.ts';
++import { OUTREACH_EVIDENCE_POLICY } from '../goals/evidenceAuthority.ts';
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ 
+ /** The execution evidence fields the revision forecast reads as structured JSON card facts (and raises questions for). */
+@@ -741,6 +742,15 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const goal = await getWorkstream(revision.goalId);
+   const target = goal ? await readTarget(goal) : null;
+   if (!goal || !target) { const g = grounded('SOFTWARE_LIMITATION', 'the goal or target could not be read'); return { legs: [], contactsPerDay: null, identity: 'unavailable', gaps: [g.detail], grounds: [g] }; }
++  // The owner's prospective limit is not an account balance. Once execution
++  // has started the proposed next schedule must fit the existing reconciled
++  // project cash position including holds, unpaid obligations and reserves.
++  const actualFinancial = {
++    projectId: target.projectId, currency: target.currency, remainingCents: target.remainingCents,
++    deployableCents: goal.executionStartedAt
++      ? (await (await import('../cash/money.ts')).cashPosition({ projectId: target.projectId, currency: target.currency })).deployableCents
++      : null,
++  };
+   const ids = revision.strategy.opportunityIds;
+   forgetKnowledge(target.projectId);
+   const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date(), null, true) : [];
+@@ -807,25 +817,25 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+     recordWitnessByFact.get(f.id) === true
+   ));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+-  const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+-  const [measured, rates] = await Promise.all([instantlyCapacity().catch(() => null), instantlyMeasuredRates().catch(() => null)]);
+-  const { measuredReplyInterval, withMeasuredReply } = await import('../goals/portfolio.ts');
+-  const { assessOutreachRecord } = await import('../goals/evidenceAuthority.ts');
+-  // Apply the counts the authority was judged on (Brain's own subset when that is what cleared the thresholds), not
+-  // the workspace aggregate: a subset's COMPARABLE authority on the owner's defective aggregate is a mislabelled floor.
+-  const assessment = rates ? assessOutreachRecord({ ...rates, bounced: rates.bounced ?? 0, campaigns: rates.campaigns ?? [] }) : null;
+-  const authority = assessment?.authority ?? null;
+-  const judged = assessment?.judged ?? null;
+-  const interval = judged ? measuredReplyInterval(judged) : null;
++  // Workspace analytics count email events, not a mature offer-specific buyer cohort.
++  // They cannot replace or lift revision conversion inputs. Still read sending capacity.
++  const { instantlyCapacity } = await import('../cash/providers/instantly.ts');
++  const measured = await instantlyCapacity().catch(() => null);
+   const grounds: GroundedGap[] = [];
+   const gap = (one: GroundedGap) => grounds.push(one);
++  // A finite one-off execution schedule cannot establish a monthly run-rate
++  // while actual collections and service periods remain unattributed. Keep
++  // candidate research available, but do not certify this objective's forecast.
++  if (target.recurringAttribution?.status === 'UNRESOLVED') {
++    gap(grounded('SOFTWARE_LIMITATION', 'Monthly recurring objective: payment and settlement attribution to recurring contracts and earned service periods is unresolved; this fixed-execution forecast cannot establish recurring run-rate.'));
++  }
+   const json = <T>(id: string, field: string, valid: (v: any) => boolean): T | null => {
+     const f = admittedFacts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
+     if (!f || !validSource(f.claimId)) return null;
+     try { const v = JSON.parse(f.value); return valid(v) ? v as T : null; } catch { return null; }
+   };
+   const legs = ids.flatMap((id): RevisionModelLeg[] => {
+-    let one = composed.find((x) => x.opportunity.id === id);
++    const one = composed.find((x) => x.opportunity.id === id);
+     if (!one) { gap(grounded('SOFTWARE_LIMITATION', `${id}: the server could not compose this opening`)); return []; }
+     for (const field of numericFields) {
+       const input = one[field];
+@@ -847,7 +857,6 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+         gap(grounded('MISSING_EVIDENCE', `${id}: ${field} arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt`));
+       }
+     }
+-    if (judged && interval && (authority === 'TRANSFERABLE' || authority === 'COMPARABLE')) one = withMeasuredReply(one, { ...judged, ...interval }, authority === 'TRANSFERABLE' ? 'BINDS' : 'FLOOR_OF_RANGE');
+     const l = revision.execution?.legs.find((x) => x.opportunityId === id);
+     const operationalScope = l ? executionOutcomeScope(l, contract.terms.windowDays) : null;
+     return [{ model: one,
+@@ -863,7 +872,7 @@ export async function loadRevisionModel(revision: PlanRevisionInput, contract: G
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, actualFinancial, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, goal: goal.intent, contract: contract.digest, actualFinancial, ...(target.recurringAttribution ? { recurringAttribution: target.recurringAttribution } : {}), facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -935,7 +944,7 @@ export async function revisionEvidenceFingerprint(projectId: string): Promise<st
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {
+diff --git a/server/services/planning/sessionPlanning.ts b/server/services/planning/sessionPlanning.ts
+index e082c90b02da15fb849cac9c942d10055488895f..d7789a1c30db180d1ce053393560fc12ef05e1b2 100644
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -23,11 +23,16 @@
+ import { createHash, randomBytes } from 'node:crypto';
+ import { getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, workstreamEventsOfKind } from '../../repos/register.ts';
+ import { readTarget } from '../goals/target.ts';
++import { PUBLISHED_PLAN_EVENT, weighedBy } from './contactAdmission.ts';
++import { goalFundingBasis } from '../goals/spending.ts';
+ import type { CommitteeReading } from '../goals/committee.ts';
+ import type { ChainLink } from '../goals/plan.ts';
+ import type { CashCardFact, CashOpportunity } from '../../domain/types.ts';
+ import type { CashAgreement } from '../../domain/cashJourney.ts';
+ import { cardFactsFor, cardFactsForMany } from '../../repos/cashCardFacts.ts';
++import { cashPlanningBasis } from '../../repos/cashLedger.ts';
++import { heldCentsForProject } from '../../repos/cashAuthority.ts';
++import { cashPosition } from '../cash/money.ts';
+ import { getOpportunitiesByIds, getOpportunity, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
+ import { routeRecordId } from '../../domain/routeOrigin.ts';
+ import { CORE_CHAIN_LINK, unestablishedChainLinks, type OpeningReadiness } from '../../domain/openingReadiness.ts';
+@@ -81,7 +86,7 @@ export const PLANNING_EVENTS = {
+   revision: 'PLANNING_REVISION',
+   check: 'PLANNING_CHECK',
+   review: 'PLANNING_REVIEW',
+-  final: 'PLANNING_FINAL',
++  final: PUBLISHED_PLAN_EVENT,
+   research: 'PLANNING_RESEARCH',
+   /** What the goal's continuation queued, and each change of its state (`continuePlanning`). */
+   continuation: 'PLANNING_CONTINUATION',
+@@ -242,7 +247,7 @@ async function liveGoal(goalId: string) {
+ }
+ 
+ /** The stored record's terms, read through Brain's own target reader. */
+-export async function storedTerms(goalId: string, now: Date = new Date()): Promise<StoredGoalTerms & { proven: boolean; projectId: string | null }> {
++export async function storedTerms(goalId: string, now: Date = new Date()): Promise<StoredGoalTerms & { proven: boolean; projectId: string | null; actualProgressCents: number | null }> {
+   const goal = await liveGoal(goalId);
+   const t = await readTarget(goal, now);
+   const { goalExclusions } = await import('../cash/exclusions.ts');
+@@ -270,6 +275,7 @@ export async function storedTerms(goalId: string, now: Date = new Date()): Promi
+     ownerPhysicalWork: readOwnerPhysicalWork(words),
+     requiredProbability: await requiredProbabilityFor(goalId, null, now),
+     proven: t?.proven ?? false,
++    actualProgressCents: t?.achievedCents ?? null,
+     projectId: t?.projectId ?? goal.projectId ?? null,
+   };
+ }
+@@ -2039,7 +2045,7 @@ async function conditionsOn(goalId: string, revisionId: string): Promise<ReviewC
+ 
+ // ------------------------------------------------------------------------------------- state
+ 
+-export async function planningState(goalId: string) {
++export async function planningState(goalId: string, options: { resumePending?: boolean } = {}) {
+   const contract = await currentContract(goalId);
+   const revs = await revisions(goalId);
+   const checks = (await events(goalId, PLANNING_EVENTS.check)).map((e) => e.detail as { revisionId: string; digest: string; contractDigest: string; problems: CheckProblem[]; trace: CashTrace | null; brain: BrainRunSummary; basis?: PlanBasis });
+@@ -2048,7 +2054,7 @@ export async function planningState(goalId: string) {
+   const current = revs[revs.length - 1] ?? null;
+   const currentCheck = current ? (checks.filter((c) => c.revisionId === current.revisionId).pop() ?? null) : null;
+   const final = finals[finals.length - 1] ?? null;
+-  if (current && currentCheck?.brain?.financial?.status === 'EVALUATION_PENDING' && currentCheck.basis && contract) {
++  if (options.resumePending !== false && current && currentCheck?.brain?.financial?.status === 'EVALUATION_PENDING' && currentCheck.basis && contract) {
+     // On a process restart the in-memory task is gone; the next state/context read resumes
+     // the same saved revision instead of generating another revision or asking the owner.
+     void completeRevisionCheck({ revision: current, contract, problems: currentCheck.problems, trace: currentCheck.trace ?? cashTrace(current, contract.terms), brainRun: currentCheck.brain, basis: currentCheck.basis }).catch(() => undefined);
+@@ -2058,7 +2064,7 @@ export async function planningState(goalId: string) {
+   // an objective narrowed to one industry, a cut capital limit and new contradicting evidence each left the old plan
+   // reported as current, so no session knew to re-plan).
+   const finalCheck = final ? checks.filter((c) => c.revisionId === final.revisionId && c.digest === final.digest).pop() : null;
+-  const changed = final?.basis ? await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast) : [];
++  const changed = final?.basis ? await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast) : final ? ['the published revision has no recorded evidence basis; recheck it'] : [];
+   if (final) {
+     if (final.qualification?.qualifies && final.plan.execution?.legs.length) {
+       const live = await withExecutors(final.plan.steps, final.plan.strategy.opportunityIds, await fulfilmentOf(final.plan.strategy.opportunityIds), final.plan.execution);
+@@ -2080,7 +2086,7 @@ export async function planningState(goalId: string) {
+       final.qualification = financialQualification({ revision: current, check: currentCheck, targetCents: contract.terms.targetCents, required: await requiredProbabilityFor(goalId, contract) });
+     }
+   }
+-  const current_ = final && current && final.revisionId === current.revisionId && contract && final.contractDigest === contract.digest && changed.length === 0;
++  const current_ = final && current && final.revisionId === current.revisionId && final.digest === current.digest && contract && final.contractDigest === contract.digest && changed.length === 0;
+   return {
+     contract,
+     revisions: revs,
+@@ -2133,15 +2139,16 @@ async function discoveredIds(goalId: string, ids: readonly string[]): Promise<st
+   return out;
+ }
+ 
+-/** What a published plan rests on, fingerprinted: the goal's words, its stored terms, and each weighed opening's record. */
+-interface PlanBasis { intent: string; terms: string; openings: Record<string, string>; quantProjectId?: string; quantEvidence?: string }
++/** What a published plan rests on: the goal, weighed openings, and its material actual financial feedback. */
++interface PlanBasis { intent: string; terms: string; openings: Record<string, string>; financialFeedback?: string; quantProjectId?: string; quantEvidence?: string }
+ 
+ const fingerprint = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+ 
+ async function planBasis(goalId: string, opportunityIds: readonly string[]): Promise<PlanBasis> {
+   const goal = await liveGoal(goalId);
++  const now = new Date();
+   // The figures the record holds; the words-derived readings (exclusions, physical work, requirement) follow `intent`.
+-  const { proven: _proven, projectId: _project, exclusions: _x, ownerPhysicalWork: _w, requiredProbability: _q, ...terms } = await storedTerms(goalId);
++  const { proven, projectId, actualProgressCents, exclusions: _x, ownerPhysicalWork: _w, requiredProbability: _q, ...terms } = await storedTerms(goalId, now);
+   const openings: Record<string, string> = {};
+   const ids = [...new Set(opportunityIds)].sort();
+   const records = await openingRecords(ids);
+@@ -2149,12 +2156,35 @@ async function planBasis(goalId: string, opportunityIds: readonly string[]): Pro
+     const { card, agreements, facts } = records.get(id)!;
+     openings[id] = fingerprint({ card, agreements, facts });
+   }
+-  return { intent: (goal.intent ?? '').replace(/\s+/g, ' ').trim(), terms: fingerprint(terms), openings };
+-}
+-
+-/** The openings a revision weighs (its strategy and chain): the only openings its basis rests on. */
+-function weighedBy(plan: Pick<PlanRevision, 'strategy' | 'chain'>): string[] {
+-  return [...new Set([...plan.strategy.opportunityIds, ...(plan.chain ?? []).map((c) => c.opportunityId)])];
++  // Actual money and obligations can change while every card and the owner's
++  // stated terms remain identical. A fresh check/review is required even for
++  // a conditional plan with no exact-plan forecast. Unknown scope is not
++  // assigned an invented currency; nonfinancial goals need no ledger query.
++  let financialFeedback: string | undefined;
++  if (projectId && terms.currency) {
++    const ledger = await cashPlanningBasis({ projectId, currency: terms.currency });
++    // The live position also incorporates liabilities derived from invoice
++    // and agreement state. A changed obligation need not append money yet.
++    const position = goal.executionStartedAt ? await cashPosition({ projectId, currency: terms.currency }) : null;
++    // An existing expense can become attributable to the goal by a changed
++    // pursuit link, even if the ledger, forecast cards and owner words are
++    // untouched. Bind the exact material scope used by the spending guard.
++    const currentTarget = goal.target ? await readTarget(goal, now) : null;
++    const scopedFunding = goal.target ? await goalFundingBasis(goal, currentTarget, now, ids) : null;
++    financialFeedback = createHash('sha256').update(JSON.stringify({
++      ledger, held: position?.heldCommitmentsCents ?? await heldCentsForProject(projectId, terms.currency),
++      deployable: position?.deployableCents ?? null,
++      proven, actualProgressCents, metric: goal.target?.metric ?? null, setAt: goal.target?.setAt ?? null,
++      executionStartedAt: goal.executionStartedAt ?? null,
++      weeklyCapital: goal.target?.capitalPerWeekCents ?? null,
++      ...(scopedFunding ? { scopedFunding } : {}),
++      // The trailing run-rate window can lose unclassified receipts with
++      // no new money row and unchanged conservative progress. Bind the exact
++      // attribution state, not the wall clock, so a held review goes stale.
++      ...(currentTarget?.recurringAttribution ? { recurringAttribution: currentTarget.recurringAttribution } : {}),
++    })).digest('hex');
++  }
++  return { intent: (goal.intent ?? '').replace(/\s+/g, ' ').trim(), terms: fingerprint(terms), openings, ...(financialFeedback ? { financialFeedback } : {}) };
+ }
+ 
+ /**
+@@ -2171,10 +2201,11 @@ async function basisChanges(goalId: string, basis: PlanBasis, plan?: Pick<PlanRe
+     basis = { ...basis, openings: Object.fromEntries(Object.entries(basis.openings).filter(([id]) => keep.has(id))) };
+   }
+   const now = await planBasis(goalId, Object.keys(basis.openings)).catch(() => null);
+-  if (!now) return ['the goal could not be read'];
++  if (!now) return ['the goal could not be read with its current financial/evidence basis'];
+   const out: string[] = [];
+   if (now.intent !== basis.intent) out.push("the owner's objective changed since publication");
+   if (now.terms !== basis.terms) out.push("the goal's stored terms (target, window, capital or hours) changed since publication");
++  if (now.financialFeedback !== basis.financialFeedback) out.push('the actual project cash, goal-scoped financial commitments, or target proof basis changed since the plan was checked');
+   for (const [id, fp] of Object.entries(basis.openings)) if (now.openings[id] !== fp) out.push(`the record of opening ${id} (its card, facts or agreements) changed since publication`);
+   if (basis.quantProjectId && basis.quantEvidence) {
+     const { revisionEvidenceFingerprint } = await import('./revisionModel.ts');

@@ -1,0 +1,57 @@
+{
+  "v5_canonical": "0c902a05d1070aa0a0303f077faac36d2cbff28d",
+  "v5_goal3": "a42b361c6706a5b502907cf77c43eaf1e39b0e7f",
+  "v5_merge_base": "172823046435e6cb2e75787d22bda7169e10d1e0",
+  "v4_goal2": "140e801b1df485d75cee595b9485df2f935e77bb",
+  "g2_patch": "experiments/glass_ball/goal2_native_execution_direct_handoff/g2-91-direct.patch",
+  "g2_sha256": "a169748a3acd11e641b7c8e260627cc2b32605f69430851e7a22a85b64465195",
+  "resolution_sha256": "a965ab4c0d9d878f43eecd8da34220ecfbd8f2f69a5ab86b887a87e52bb490fc",
+  "overlap": {
+    "server/services/cash/operate.ts": {
+      "can": "bdc2d2e9f686d7ec96d61a58f7fe5e5698cdab3a",
+      "base": "bdc2d2e9f686d7ec96d61a58f7fe5e5698cdab3a",
+      "g2": "9081997bcadd1ba5deeabf1452a86515dab10dec",
+      "g3": "5203e385d42c8bc508e84563a255587acb00b9a1",
+      "merged": "6b6babcf60feaa5950bef489ab7e312d9e59663d"
+    },
+    "server/services/goals/plan.ts": {
+      "can": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+      "base": "196e4ba699914f2f54bf5bb7edda1a2dd2ca7952",
+      "g2": "49da244903b40b1592d309f3fe907edc183edef7",
+      "g3": "c73f80b37e74121feb03f4eb71490f9ee85742ec",
+      "merged": "38822a0225f8a300b539067f959a2364df9ee883"
+    },
+    "server/services/planning/revisionForecast.ts": {
+      "can": "4d52d28510b63071d6eb284b66a74173db767773",
+      "base": "4d52d28510b63071d6eb284b66a74173db767773",
+      "g2": "be10717d404daeefebbb64f6d27e16b613cb1653",
+      "g3": "8ae0457afeb020958b619b50f97162efc4899a55",
+      "merged": "cd4b842d3ff24e8fbfb82fce6cfd8d641f661f27"
+    },
+    "server/services/planning/revisionModel.ts": {
+      "can": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+      "base": "fd359cf0ee95c5fb514b7f1acaa5b41918c1d71a",
+      "g2": "1301f3226d70cced5a48c278b0dc1f49fb7b246c",
+      "g3": "a9bde79e5d5e0c53f188825282e56127ef1117db",
+      "merged": "4586c62a0cba083b59389cc00321427edbabfba2"
+    },
+    "server/services/planning/sessionPlanning.ts": {
+      "can": "1b5fa042b85cd60324be0eb87667b4704caa89a6",
+      "base": "1b5fa042b85cd60324be0eb87667b4704caa89a6",
+      "g2": "e082c90b02da15fb849cac9c942d10055488895f",
+      "g3": "f1d8fa1d792ba0211b0cbdb50a4f6b58936a5da3",
+      "merged": "d7789a1c30db180d1ce053393560fc12ef05e1b2"
+    }
+  },
+  "domain_before": {
+    "server/domain/sessionPlanning.ts": "306fbb2ceaa20cee87a5fd5073d023b35d119f4c"
+  },
+  "domain_after": {
+    "server/domain/sessionPlanning.ts": "9f82d5eb402eef24f519a87da88f7a4f68cbd59b",
+    "server/domain/executionAskTransport.ts": "fc1dcbb62d7c0e2ab531cac26d3e4f1e2e1825ee"
+  },
+  "policy": {
+    "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22"
+  },
+  "harness_sha256": "1732cfcd845f28246123264b0c4a3db2ae641f1b8962f10f7c9ff746f06bf2b3"
+}

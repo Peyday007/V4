@@ -1,0 +1,134 @@
+{
+  "pairs": [
+    {
+      "issue": "https://github.com/Peyday007/V4/issues/2",
+      "priorIssueUpdated": "2026-12-30T00:15:00Z",
+      "nextIssueUpdated": "2026-12-30T00:18:54Z",
+      "firstRows": 908,
+      "secondRows": 910,
+      "pins": [
+        8204431763,
+        8204068543
+      ],
+      "selectedRows": 9,
+      "fullRead": false,
+      "added": [
+        8204521463,
+        8204521720
+      ],
+      "edited": [],
+      "disappeared": [],
+      "changedCount": 2,
+      "htmlOnly": [],
+      "changedMisses": [],
+      "tailOnlyChangedMisses": [],
+      "tailOnlyPinMisses": [
+        8204068543
+      ],
+      "fullCommentCodeUnits": 963493,
+      "selectedCommentCodeUnits": 6035,
+      "priorDayWindowReplay": {
+        "minutes": 60,
+        "windows": 24,
+        "fullRows": 18094,
+        "createOnly": 222,
+        "withFinalEdits": 224,
+        "missedIds": [
+          8196475991,
+          8198047875
+        ],
+        "tail": 8,
+        "tailRows": 192,
+        "tailMisses": 90,
+        "changedPlusTail": 282
+      }
+    },
+    {
+      "issue": "https://github.com/Peyday007/V5/issues/2024",
+      "priorIssueUpdated": "2026-12-30T00:13:03Z",
+      "nextIssueUpdated": "2026-12-30T00:19:08Z",
+      "firstRows": 737,
+      "secondRows": 738,
+      "pins": [
+        8195208138,
+        8203252684
+      ],
+      "selectedRows": 10,
+      "fullRead": false,
+      "added": [
+        8204526999
+      ],
+      "edited": [],
+      "disappeared": [],
+      "changedCount": 1,
+      "htmlOnly": [],
+      "changedMisses": [],
+      "tailOnlyChangedMisses": [],
+      "tailOnlyPinMisses": [
+        8195208138,
+        8203252684
+      ],
+      "fullCommentCodeUnits": 1073284,
+      "selectedCommentCodeUnits": 10408,
+      "priorDayWindowReplay": {
+        "minutes": 10,
+        "windows": 144,
+        "fullRows": 84256,
+        "createOnly": 329,
+        "withFinalEdits": 330,
+        "missedIds": [
+          8179732823
+        ],
+        "tail": 8,
+        "tailRows": 1152,
+        "tailMisses": 1,
+        "changedPlusTail": 1153
+      }
+    }
+  ],
+  "rejection": {
+    "issue": "https://github.com/Peyday007/V5/issues/2024",
+    "advertisedRows": 738,
+    "fetchedRows": 739,
+    "issueUpdated": "2026-12-30T00:19:08Z",
+    "latestCommentUpdated": "2026-12-30T00:21:03Z",
+    "result": "Incomplete input. Refresh the full issue and all pages."
+  },
+  "reconciled": {
+    "issue": "https://github.com/Peyday007/V5/issues/2024",
+    "priorIssueUpdated": "2026-12-30T00:19:08Z",
+    "nextIssueUpdated": "2026-12-30T00:21:03Z",
+    "firstRows": 738,
+    "secondRows": 739,
+    "pins": [
+      8195208138,
+      8203252684
+    ],
+    "selectedRows": 12,
+    "fullRead": false,
+    "added": [
+      8204571741
+    ],
+    "edited": [
+      8185321834,
+      8193797573
+    ],
+    "disappeared": [],
+    "changedCount": 3,
+    "htmlOnly": [
+      8185321834,
+      8193797573
+    ],
+    "changedMisses": [],
+    "tailOnlyChangedMisses": [
+      8185321834,
+      8193797573
+    ],
+    "tailOnlyPinMisses": [
+      8195208138,
+      8203252684
+    ],
+    "fullCommentCodeUnits": 1074798,
+    "selectedCommentCodeUnits": 12187
+  }
+}
