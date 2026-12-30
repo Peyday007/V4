@@ -374,6 +374,93 @@ def run_priority_pending_retained(repeats=5):
                    "Neither pathway performs independent quote review or real-world action.")
 
 
+def run_priority_pending_fresh(repeats=5):
+    """Twelve fixed missing-source cases against competent scoped native dispatch."""
+    from unittest.mock import patch
+    import execution_workbench_decisions as dec
+    import execution_workbench_priority_round as pr
+    import execution_workbench_continuation as co
+    from execution_workbench_round import start
+    from execution_workbench_sources import collect
+    from test_execution_workbench_bound_constraints import continuation_fixture,BoundPriorityContinuationTests
+    from test_execution_workbench_bound_priority_session import Clock
+    from test_execution_workbench_sources import Reader
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeats")
+    methods=("scoped_native","checked_session")
+    opts=BoundPriorityContinuationTests.opts;read_opts=dict(max_urls_per_association=1,max_unique_urls=1)
+    zero={k:v for k,v in BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+    cutoff="2027-01-01T00:00:00Z";rows=[]
+    with patch("execution_workbench_sources.datetime",Clock):
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("eligible","mixed_held","all_held","exact_resume"):
+                a,first,urls,_=continuation_fixture(basis);origins=[first["round"]]
+                tid=first["criterion_links"]["second"]["task_id"];url=urls["Authorized brokerage"]
+                ds=[dict(task_id=tid,alternative=x,urls=[url]) for x in
+                    (("Owned","Authorized brokerage") if mode in ("mixed_held","exact_resume") else ("Authorized brokerage",))]
+                original_waves=list(a[1])
+                col=collect(first["request"],ds,reader=Reader({url:None}))
+                a[1].append(dict(request=first["request"],directives=ds,collection=col,notes=[],
+                    expected_fingerprint=col["collection_fingerprint"],recheck_by=cutoff))
+                budget=dict(opts)
+                if mode!="eligible":
+                    assoc={k:ds[0][k] for k in ("task_id","alternative")}
+                    held=start(first["request"],original_waves,[ds[0]],**zero,defer_associations=[assoc])
+                    origins.append(held)
+                    if mode=="exact_resume":budget["resume_origins"]=[dict(assoc,origin_round_fingerprint=held["round_fingerprint"])]
+                def invoke(method):
+                    if method=="scoped_native":
+                        p=pr.prepare_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=budget)
+                    else:
+                        session=co.ContinuationRoundSession.for_bound_priority(*a,prior_rounds=origins,continuation_options=budget)
+                        p=session.preview()
+                    scoped=p["pending_fresh_worklist"];r=None;reader=Reader({url:"Recovered exact fixture"})
+                    original=p["priority_preparation"]["pending_recovery"]["receipt"]
+                    if scoped:
+                        if method=="scoped_native":
+                            # A competent caller maps filtered exact worksheet associations
+                            # back to original decision receipt IDs, not its entire worklist.
+                            keys={(x["task_id"],x["alternative"],x["url"]) for x in scoped}
+                            ids=[x["fresh_work_fingerprint"] for x in original["fresh_worklist"]
+                                 if (x["task_id"],x["alternative"],x["url"]) in keys]
+                            r=dec.start_pending_decision_fresh_round(*a[:5],cell_ids=None,max_batches=36,
+                                expected_recovery_fingerprint=original["pending_recovery_fingerprint"],fresh_work_fingerprints=ids,
+                                options=read_opts,source_reader=reader)["round"]
+                        else:
+                            r=session.collect_pending_fresh(expected_fingerprint=p["manifest_fingerprint"],
+                                fresh_work_fingerprints=[x["fresh_work_fingerprint"] for x in scoped],options=read_opts,source_reader=reader)
+                        assert r["search_result"] is None and not r["execution_authorized"]
+                    assert len(reader.reads)==(0 if mode=="all_held" else 1)
+                    return p,r,reader.reads
+                results={};timings={m:[] for m in methods}
+                for i in range(repeats):
+                    for m in (methods if i%2==0 else methods[::-1]):
+                        before=perf_counter();results[m]=invoke(m);timings[m].append((perf_counter()-before)*1000)
+                native,checked=(results[m] for m in methods);assert native[0]==checked[0] and native[2]==checked[2]
+                if native[1] is not None:
+                    assert {k:v for k,v in native[1].items() if k!="round_fingerprint"}=={
+                        k:v for k,v in checked[1].items() if k not in ("priority_continuation_derived_round",
+                            "priority_pending_fresh_work_fingerprints","round_fingerprint")}
+                counts={}
+                for m in methods:
+                    with patch.object(co,"_validate_history",wraps=co._validate_history) as cv,patch.object(dec,"_validate_history",wraps=dec._validate_history) as dv:
+                        invoke(m)
+                    counts[m]=cv.call_count+dv.call_count
+                assert counts==dict(scoped_native=1 if mode=="all_held" else 2,checked_session=1)
+                rows.append(dict(scope=a[0]["scope"]["business"],mode=mode,original_groups=len(native[0]["priority_preparation"]["pending_recovery"]["receipt"]["fresh_worklist"]),
+                    allowed_groups=len(checked[0]["pending_fresh_worklist"]),held_associations=len(checked[0]["pending_original_deferrals"]),
+                    exact_result_parity=True,source_callbacks={m:len(results[m][2]) for m in methods},history_validations=counts,
+                    local_median_wall_ms={m:round(median(timings[m]),3) for m in methods}))
+    return dict(protocol="goal5_scoped_pending_fresh_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,cases=rows,
+        exact_plan_result_matches=len(rows),original_groups=sum(r["original_groups"] for r in rows),allowed_groups=sum(r["allowed_groups"] for r in rows),
+        held_associations=sum(r["held_associations"] for r in rows),
+        source_callbacks={m:sum(r["source_callbacks"][m] for r in rows) for m in methods},
+        history_validations={m:sum(r["history_validations"][m] for r in rows) for m in methods},
+        median_case_wall_ms={m:round(median(r["local_median_wall_ms"][m] for r in rows),3) for m in methods},
+        continuation_search_callbacks=0,actual_provider_calls=0,actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Offline same exact source/association work as competent explicitly scoped native caller. "
+                   "Held scope stays uncollected; no implicit transport. No real research, human time or outcome proof.")
+
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
@@ -382,6 +469,7 @@ if __name__=="__main__":
     mode.add_argument("--priority-continuation",action="store_true")
     mode.add_argument("--priority-session",action="store_true")
     mode.add_argument("--priority-pending-retained",action="store_true")
+    mode.add_argument("--priority-pending-fresh",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(run_priority_pending_retained() if args.priority_pending_retained else run_priority_session() if args.priority_session else run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
+    print(json.dumps(run_priority_pending_fresh() if args.priority_pending_fresh else run_priority_pending_retained() if args.priority_pending_retained else run_priority_session() if args.priority_session else run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
 

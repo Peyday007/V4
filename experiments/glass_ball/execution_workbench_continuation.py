@@ -725,6 +725,15 @@ class ContinuationRoundSession:
         return self.__run_collection(_dispatch_bound_retained,self.__manifest,self.__prepared,self.__validated,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
 
+    def collect_pending_fresh(self,*,expected_fingerprint,fresh_work_fingerprints,options,source_reader=None,
+                              source_capture_origin="CALLER_SUPPLIED_READER"):
+        """Explicit bounded fresh recovery in the currently scoped priority worksheet."""
+        if not self.__priority:raise ValueError("bound priority continuation session required")
+        from execution_workbench_priority_round import _dispatch_bound_priority_pending_fresh
+        return self.__run_collection(_dispatch_bound_priority_pending_fresh,self.__manifest,self.__prepared,self.__validated,
+            expected_fingerprint=expected_fingerprint,fresh_work_fingerprints=fresh_work_fingerprints,options=options,
+            source_reader=source_reader,source_capture_origin=source_capture_origin)
+
     def __retain(self,round_):
         with self.__claim_lock:
             self.__collected=round_

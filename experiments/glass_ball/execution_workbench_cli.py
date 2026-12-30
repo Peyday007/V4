@@ -563,15 +563,19 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return (route_refined_complete_coverage if op=="route_leads_refined_complete_coverage" else route_bounded_complete_coverage if op=="route_leads_bounded_complete_coverage" else route_bounded_coverage if op=="route_leads_bounded_coverage" else route_coverage if op=="route_leads_coverage" else route_leads)(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
-    if op in ("prepare_bound_priority_continuation","bound_priority_continuation_snapshot","start_bound_priority_continuation_retained_review"):
-        from execution_workbench_priority_round import prepare_bound_priority_continuation,start_bound_priority_continuation,start_bound_priority_continuation_retained_review
+    if op in ("prepare_bound_priority_continuation","bound_priority_continuation_snapshot","start_bound_priority_continuation_retained_review",
+              "bound_priority_continuation_pending_fresh_snapshot"):
+        from execution_workbench_priority_round import (prepare_bound_priority_continuation,start_bound_priority_continuation,
+            start_bound_priority_continuation_retained_review,start_bound_priority_continuation_pending_fresh)
         keys=("request","waves","task_id","criteria","mappings","measures","observations","policy")
         rest=("prior_rounds","continuation_options")
         extras=tuple(k for k in ("parent_candidate_reviews",) if k in envelope)
-        snapshot=op=="bound_priority_continuation_snapshot"
+        fresh=op=="bound_priority_continuation_pending_fresh_snapshot"
+        snapshot=op=="bound_priority_continuation_snapshot" or fresh
         retained=op=="start_bound_priority_continuation_retained_review"
         _fields(envelope,("operation",)+keys+rest+extras+
-            (("expected_fingerprint","source_snapshots") if snapshot else ("expected_fingerprint","batch_fingerprint") if retained else ()))
+            (("expected_fingerprint","source_snapshots") if snapshot else ("expected_fingerprint","batch_fingerprint") if retained else ())+
+            (("fresh_work_fingerprints","options") if fresh else ()))
         args=[envelope[k] for k in keys];kwargs={k:envelope[k] for k in rest+extras}
         if retained:
             return start_bound_priority_continuation_retained_review(*args,**kwargs,
@@ -584,7 +588,9 @@ def dispatch(envelope):
         class PriorityContinuationSnapshots(SnapshotReader):
             def read(self,item,parse):
                 used.add(item["url"]);return super().read(item,parse)
-        result=start_bound_priority_continuation(*args,**kwargs,expected_fingerprint=envelope["expected_fingerprint"],
+        if fresh:kwargs.update(fresh_work_fingerprints=envelope["fresh_work_fingerprints"],options=envelope["options"])
+        result=(start_bound_priority_continuation_pending_fresh if fresh else start_bound_priority_continuation)(
+            *args,**kwargs,expected_fingerprint=envelope["expected_fingerprint"],
             source_reader=PriorityContinuationSnapshots(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         if used!=set(sources):raise ValueError("snapshots must exactly match requested fresh continuation URLs")
         return result

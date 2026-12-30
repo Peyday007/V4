@@ -268,6 +268,142 @@ class BoundPrioritySessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
         self.assertEqual((s.status()["state"],reader.reads),("PREPARED",[]))
 
+    def test_dedicated_pending_fresh_exact_native_session_stateless_and_cli(self):
+        import execution_workbench_decisions as dec
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_round import notes
+        opts=dict(max_urls_per_association=1,max_unique_urls=1)
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            with self.subTest(basis=basis):
+                args,origins,urls=self.pending_case(basis,missing=True)
+                archive=pack(args[1],rounds=origins);root=archive["archive_fingerprint"]
+                selector=dict(archive_fingerprint=root,round_fingerprints=archive["round_order"])
+                archived=[args[0],archive,*args[2:]]
+                pages={urls["Authorized brokerage"]:"Exact fresh fixture recovery"}
+                with patch.object(co,"_validate_history",wraps=co._validate_history) as check:
+                    s=co.ContinuationRoundSession.for_bound_priority(*archived,prior_rounds=selector,continuation_options=self.opts)
+                    p=s.preview();fp=p["manifest_fingerprint"]
+                    original=p["priority_preparation"]["pending_recovery"]["receipt"]
+                    self.assertEqual(p["pending_fresh_worklist"],original["fresh_worklist"])
+                    ids=[r["fresh_work_fingerprint"] for r in p["pending_fresh_worklist"]]
+                    reader=Reader(pages)
+                    got=s.collect_pending_fresh(expected_fingerprint=fp,fresh_work_fingerprints=ids,options=opts,source_reader=reader)
+                    self.assertEqual(check.call_count,1)
+                    self.assertEqual(reader.reads,[urls["Authorized brokerage"]])
+                    self.assertEqual(got["priority_pending_fresh_work_fingerprints"],ids)
+                    self.assertEqual(got["priority_continuation_derived_round"],fp)
+                    self.assertNotIn("continuation_manifest_fingerprint",got)
+                    fid=got["round_fingerprint"];review=notes(got)
+                    final=s.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint=root,recheck_by=self.cutoff)
+                native_reader=Reader(pages)
+                native=dec.start_pending_decision_fresh_round(*args[:5],cell_ids=None,max_batches=36,
+                    expected_recovery_fingerprint=original["pending_recovery_fingerprint"],fresh_work_fingerprints=ids,
+                    options=opts,source_reader=native_reader)["round"]
+                self.assertEqual(native_reader.reads,reader.reads)
+                self.assertEqual({k:v for k,v in got.items() if k not in (
+                    "round_fingerprint","priority_continuation_derived_round","priority_pending_fresh_work_fingerprints")},
+                    {k:v for k,v in native.items() if k!="round_fingerprint"})
+                stateless=pr.start_bound_priority_continuation_pending_fresh(*archived,prior_rounds=selector,continuation_options=self.opts,
+                    expected_fingerprint=fp,fresh_work_fingerprints=ids,options=opts,source_reader=Reader(pages))
+                self.assertEqual(stateless["round"],got)
+                self.assertEqual(final,complete_and_archive(archive,got,review,expected_fingerprint=root,recheck_by=self.cutoff))
+                env=dict(zip(("request","waves","task_id","criteria","mappings","measures","observations","policy"),archived))
+                env.update(operation="bound_priority_continuation_pending_fresh_snapshot",prior_rounds=selector,
+                    continuation_options=self.opts,expected_fingerprint=fp,fresh_work_fingerprints=ids,options=opts,source_snapshots=pages)
+                imported=pr.start_bound_priority_continuation_pending_fresh(*archived,prior_rounds=selector,continuation_options=self.opts,
+                    expected_fingerprint=fp,fresh_work_fingerprints=ids,options=opts,source_reader=Reader(pages),
+                    source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+                self.assertEqual(dispatch(env),imported)
+                with self.assertRaises(ValueError):dispatch(dict(env,source_snapshots=dict(pages,foreign="unscoped")))
+
+    def test_pending_fresh_selection_fails_before_claim_or_transport(self):
+        args,origins,urls=self.pending_case(missing=True)
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        p=s.preview();fp=p["manifest_fingerprint"]
+        ids=[r["fresh_work_fingerprint"] for r in p["pending_fresh_worklist"]]
+        opts=dict(max_urls_per_association=1,max_unique_urls=1)
+        reader=Reader({urls["Authorized brokerage"]:"Exact fresh fixture recovery"})
+        kw=dict(expected_fingerprint=fp,fresh_work_fingerprints=ids,options=opts,source_reader=reader)
+        for changes in (dict(expected_fingerprint=p["continuation_manifest"]["manifest_fingerprint"]),
+            dict(fresh_work_fingerprints=[]),dict(fresh_work_fingerprints=ids*2),dict(fresh_work_fingerprints=["foreign"]),
+            dict(options=dict(opts,max_unique_urls=0)),dict(options=dict(opts,max_unique_urls=3)),
+            dict(options=dict(opts,max_urls_per_association=True)),dict(source_reader=None)):
+            with self.subTest(changes=changes),self.assertRaises(ValueError):s.collect_pending_fresh(**dict(kw,**changes))
+        self.assertEqual((reader.reads,s.status()["state"]),([],"PREPARED"))
+        zero=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,
+            continuation_options=dict(self.opts,max_fresh_reads=0))
+        with self.assertRaises(ValueError):zero.collect_pending_fresh(**dict(kw,expected_fingerprint=zero.preview()["manifest_fingerprint"]))
+        self.assertEqual((reader.reads,zero.status()["state"]),([],"PREPARED"))
+        s.collect_pending_fresh(**kw)
+        with self.assertRaises(ValueError):s.collect_pending_fresh(**kw)
+        self.assertEqual(len(reader.reads),1)
+        fresh,first,_,_=continuation_fixture()
+        direct=co.ContinuationRoundSession.for_bound_priority(*fresh,prior_rounds=[first["round"]],continuation_options=self.opts)
+        with self.assertRaises(ValueError):direct.collect_pending_fresh(**dict(kw,expected_fingerprint=direct.preview()["manifest_fingerprint"]))
+        self.assertEqual(direct.status()["state"],"PREPARED")
+
+    def test_shared_missing_body_scoped_groups_rebuild_and_hold_until_exact_resume(self):
+        from execution_workbench_sources import collect
+        from execution_workbench_round import start
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        tid=first["criterion_links"]["second"]["task_id"];url=urls["Authorized brokerage"]
+        ds=[dict(task_id=tid,alternative=a,urls=[url]) for a in ("Owned","Authorized brokerage")]
+        col=collect(first["request"],ds,reader=Reader({url:None}))
+        old=list(args[1]);args[1].append(dict(request=first["request"],directives=ds,collection=col,
+            notes=[],expected_fingerprint=col["collection_fingerprint"],recheck_by=self.cutoff))
+        zero={k:v for k,v in fixture.BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+        assoc=dict(task_id=tid,alternative="Owned")
+        hold=start(first["request"],old,[ds[0]],**zero,defer_associations=[assoc])
+        held_origins=[*origins,hold]
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=held_origins,continuation_options=self.opts)
+        p=s.preview();original=p["priority_preparation"]["pending_recovery"]["receipt"]["fresh_worklist"]
+        self.assertEqual(len(original),2)
+        self.assertEqual([r["alternative"] for r in p["pending_fresh_worklist"]],["Authorized brokerage"])
+        self.assertEqual(p["pending_fresh_worklist"][0]["worksheet_recheck_indices"],[0])
+        self.assertEqual(len(p["pending_retained_review_plan"]["fresh_rechecks"]),1)
+        heldid=next(r["fresh_work_fingerprint"] for r in original if r["alternative"]=="Owned")
+        reader=Reader({url:"Shared recovered fixture body"});opts=dict(max_urls_per_association=1,max_unique_urls=1)
+        with self.assertRaises(ValueError):s.collect_pending_fresh(expected_fingerprint=p["manifest_fingerprint"],
+            fresh_work_fingerprints=[heldid],options=opts,source_reader=reader)
+        self.assertEqual((reader.reads,s.status()["state"]),([],"PREPARED"))
+        got=s.collect_pending_fresh(expected_fingerprint=p["manifest_fingerprint"],
+            fresh_work_fingerprints=[r["fresh_work_fingerprint"] for r in p["pending_fresh_worklist"]],options=opts,source_reader=reader)
+        self.assertEqual(got["directives"],[ds[1]]);self.assertEqual(reader.reads,[url])
+        self.assertTrue(any(x.get("alternative")=="Owned" and x["reason"]=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED" for x in got["unresolved"]))
+        opts2=dict(self.opts,resume_origins=[dict(assoc,origin_round_fingerprint=hold["round_fingerprint"])])
+        resumed=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=held_origins,continuation_options=opts2)
+        new=resumed.preview();self.assertEqual(new["pending_fresh_worklist"],original)
+        reader=Reader({url:"Shared recovered fixture body"})
+        got=resumed.collect_pending_fresh(expected_fingerprint=new["manifest_fingerprint"],
+            fresh_work_fingerprints=[r["fresh_work_fingerprint"] for r in new["pending_fresh_worklist"]],options=opts,source_reader=reader)
+        self.assertEqual(set((d["alternative"],d["urls"][0]) for d in got["directives"]),set((d["alternative"],d["urls"][0]) for d in ds))
+        self.assertEqual(reader.reads,[url])
+
+    def test_pending_fresh_concurrent_one_attempt_and_caller_callback_mutation(self):
+        args,origins,urls=self.pending_case(missing=True)
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        p=s.preview();ids=[r["fresh_work_fingerprint"] for r in p["pending_fresh_worklist"]]
+        original=ids[:];opts=dict(max_urls_per_association=1,max_unique_urls=1)
+        class MutatingReader(Reader):
+            def read(self,item,parse):
+                ids.clear();opts.clear()
+                return super().read(item,parse)
+        reader=MutatingReader({urls["Authorized brokerage"]:"Recovered fixture"})
+        got=s.collect_pending_fresh(expected_fingerprint=p["manifest_fingerprint"],fresh_work_fingerprints=ids,options=opts,source_reader=reader)
+        self.assertEqual(got["priority_pending_fresh_work_fingerprints"],original)
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        fp=s.preview()["manifest_fingerprint"];barrier=Barrier(2)
+        readers=[Reader({urls["Authorized brokerage"]:"Recovered fixture"}) for _ in range(2)]
+        def run(reader):
+            barrier.wait(timeout=5)
+            try:return s.collect_pending_fresh(expected_fingerprint=fp,fresh_work_fingerprints=original,
+                options=dict(max_urls_per_association=1,max_unique_urls=1),source_reader=reader)
+            except ValueError:return None
+        with ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(run,readers))
+        self.assertEqual(sum(x is not None for x in results),1)
+        self.assertEqual(sorted(len(r.reads) for r in readers),[0,1])
+        self.assertEqual(s.status()["state"],"COLLECTED")
+
     def ordering_fixture(self,basis=BASIS,mode="lower"):
         from test_execution_workbench import scope
         from test_execution_workbench_bound_constraints import priority_fixture
@@ -370,6 +506,16 @@ class BoundPrioritySessionTests(unittest.TestCase):
             stateless=dict(history_validations=18,numeric_comparisons=18),
             checked_session=dict(history_validations=9,numeric_comparisons=9)))
         self.assertEqual((r["continuation_search_callbacks"],r["actual_provider_calls"]), (0,0))
+
+
+    def test_pending_fresh_benchmark_exact_scoped_native_parity(self):
+        from execution_workbench_bound_constraint_benchmark import run_priority_pending_fresh
+        r=run_priority_pending_fresh(repeats=1)
+        self.assertEqual((r["exact_plan_result_matches"],r["original_groups"],r["allowed_groups"],r["held_associations"]), (12,18,12,6))
+        self.assertEqual(r["history_validations"],dict(scoped_native=21,checked_session=12))
+        self.assertEqual(r["source_callbacks"],dict(scoped_native=9,checked_session=9))
+        self.assertEqual((r["continuation_search_callbacks"],r["actual_provider_calls"]), (0,0))
+        self.assertFalse(r["actual_commercial_improvement_proven"])
 
 
 if __name__=="__main__":unittest.main()

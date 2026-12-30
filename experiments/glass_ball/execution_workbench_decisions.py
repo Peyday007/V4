@@ -469,13 +469,7 @@ def _pending_recovery_from_challenge(request,validated,merged,packet,*,cell_ids,
         worksheet=_pending_review_plan(merged["next_request"] if merged else request,validated,merged,
                                        max_batches=max_batches,excluded=excluded)
         status="UNTRUSTED_PENDING_RECOVERY_PREPARED"
-        grouped={}
-        for i,row in enumerate(worksheet["fresh_rechecks"]):
-            k=key(row);link=links[k];identity=(*k,row["url"])
-            g=grouped.setdefault(identity,dict(**link,url=row["url"],worksheet_recheck_indices=[],route_codes=[]))
-            g["worksheet_recheck_indices"].append(i)
-            if row["route"] not in g["route_codes"]:g["route_codes"].append(row["route"])
-        fresh=[dict(g,fresh_work_fingerprint=_fingerprint(g)) for g in grouped.values()]
+        fresh=_pending_fresh_groups(worksheet,links)
         for admitted,batches in ((True,worksheet["batches"]),(False,worksheet["deferred_batches"])):
             for b in batches:
                 affected_ids=list(dict.fromkeys(cid for d in b["directives"] for cid in links[key(d)]["affected_cell_ids"]))
@@ -488,6 +482,46 @@ def _pending_recovery_from_challenge(request,validated,merged,packet,*,cell_ids,
     if worksheet is None:out["all_pending_observations"]=all_pending
     return dict(out,pending_recovery_fingerprint=_fingerprint(out))
 
+
+def _pending_fresh_groups(worksheet,links):
+    """Rebuild exact physical association/URL groups from a checked worksheet."""
+    grouped={}
+    for i,row in enumerate(worksheet["fresh_rechecks"]):
+        key=(row["task_id"],row["alternative"]);identity=(*key,row["url"])
+        g=grouped.setdefault(identity,dict(**links[key],url=row["url"],worksheet_recheck_indices=[],route_codes=[]))
+        g["worksheet_recheck_indices"].append(i)
+        if row["route"] not in g["route_codes"]:g["route_codes"].append(row["route"])
+    return [dict(g,fresh_work_fingerprint=_fingerprint(g)) for g in grouped.values()]
+
+
+def _pending_fresh_budget(options):
+    _fields(options,("max_urls_per_association","max_unique_urls"))
+    per=options["max_urls_per_association"];total=options["max_unique_urls"]
+    if type(per) is not int or not 1<=per<=4 or type(total) is not int or not 1<=total<=36:
+        raise ValueError("bounded fresh recovery read budgets required")
+    return per,total
+
+
+def _pending_fresh_directives(fresh_worklist,merged,fresh_work_fingerprints,options):
+    """Shared exact native selection/budget, without admitting caller leads."""
+    per,total=_pending_fresh_budget(options)
+    known={g["fresh_work_fingerprint"]:g for g in fresh_worklist}
+    if (not isinstance(fresh_work_fingerprints,list) or not 1<=len(fresh_work_fingerprints)<=144
+        or any(not isinstance(x,str) for x in fresh_work_fingerprints)
+        or len(set(fresh_work_fingerprints))!=len(fresh_work_fingerprints)
+        or not set(fresh_work_fingerprints)<=set(known)):
+        raise ValueError("explicit unique current fresh recovery groups required")
+    groups={}
+    for fid in fresh_work_fingerprints:
+        w=known[fid]
+        groups.setdefault((w["task_id"],w["alternative"]),[]).append(w["url"])
+    if len(groups)>36 or any(len(urls)>per for urls in groups.values()) or len({u for urls in groups.values() for u in urls})>total:
+        raise ValueError("selected recovery exceeds explicit read budget; select a smaller batch")
+    directives=[dict(task_id=t,alternative=a,urls=urls) for (t,a),urls in groups.items()]
+    work=merged["workbench"]
+    deferred=[dict(task_id=t["task_id"],alternative=a) for t in work["next_tasks"]+work["review_queue"]
+              for a in t["alternatives"] or [None] if (t["task_id"],a) not in groups]
+    return directives,deferred
 
 def _attached_pending_recovery(request,validated,merged,decision,*,location,dispatch_input):
     """Attach the shared exact receipt without copying its full challenge."""
@@ -508,10 +542,7 @@ def start_pending_decision_fresh_round(request,waves,task_id,criteria,mappings,*
     authority is granted.
     """
     from execution_workbench_round import _start
-    _fields(options,("max_urls_per_association","max_unique_urls"))
-    per=options["max_urls_per_association"]; total=options["max_unique_urls"]
-    if type(per) is not int or not 1<=per<=4 or type(total) is not int or not 1<=total<=36:
-        raise ValueError("bounded fresh recovery read budgets required")
+    _pending_fresh_budget(options)
     validated=_validate_history(waves)
     request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
@@ -519,22 +550,7 @@ def start_pending_decision_fresh_round(request,waves,task_id,criteria,mappings,*
                                                  cell_ids=cell_ids,max_batches=max_batches)
     if expected_recovery_fingerprint!=recovery["pending_recovery_fingerprint"]:
         raise ValueError("exact current pending recovery fingerprint required")
-    known={g["fresh_work_fingerprint"]:g for g in recovery["fresh_worklist"]}
-    if (not isinstance(fresh_work_fingerprints,list) or not 1<=len(fresh_work_fingerprints)<=144
-        or any(not isinstance(x,str) for x in fresh_work_fingerprints)
-        or len(set(fresh_work_fingerprints))!=len(fresh_work_fingerprints)
-        or not set(fresh_work_fingerprints)<=set(known)):
-        raise ValueError("explicit unique current fresh recovery groups required")
-    groups={}
-    for fid in fresh_work_fingerprints:
-        w=known[fid]
-        groups.setdefault((w["task_id"],w["alternative"]),[]).append(w["url"])
-    if len(groups)>36 or any(len(urls)>per for urls in groups.values()) or len({u for urls in groups.values() for u in urls})>total:
-        raise ValueError("selected recovery exceeds explicit read budget; select a smaller batch")
-    directives=[dict(task_id=t,alternative=a,urls=urls) for (t,a),urls in groups.items()]
-    work=merged["workbench"]
-    deferred=[dict(task_id=t["task_id"],alternative=a) for t in work["next_tasks"]+work["review_queue"]
-              for a in t["alternatives"] or [None] if (t["task_id"],a) not in groups]
+    directives,deferred=_pending_fresh_directives(recovery["fresh_worklist"],merged,fresh_work_fingerprints,options)
     result=_start(request,validated,directives,max_queries=0,anchors=[],defer_associations=deferred,
                   source_reader=source_reader,source_capture_origin=source_capture_origin,**options)
     out=dict(protocol="goal5_pending_decision_fresh_round_v1",recovery=recovery,

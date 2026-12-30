@@ -257,8 +257,11 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
         # Supply a scheduling barrier, never a generic retained worksheet.
         recovery=priority["pending_recovery"]["receipt"]
         worksheet=recovery["worksheet"]
-        if worksheet is None:return None
+        if worksheet is None:
+            pending_fields.update(pending_fresh_worklist=[],pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED")
+            return None
         from execution_workbench_cache import _pending_review_plan
+        from execution_workbench_decisions import _pending_fresh_groups
         if len(pending_handoff)!=1 or pending_handoff[0]["next_request"]!=worksheet["active_request"]:
             raise ValueError("exact current pending recovery projection required")
         projection=pending_handoff[0]
@@ -269,12 +272,13 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
         combined=excluded|{(r["task_id"],r["alternative"]) for r in held}
         if len(combined)>1024:
             pending_fields.update(pending_retained_review_plan=None,pending_original_deferrals=held,
-                pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED")
+                pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED",pending_fresh_worklist=[])
             return None
         plan=worksheet if combined==excluded else _pending_review_plan(worksheet["active_request"],validated,
             projection,max_batches=worksheet["max_batches"],excluded=combined)
+        links={(r["task_id"],r["alternative"]):r for r in recovery["association_links"]}
         pending_fields.update(pending_retained_review_plan=plan,pending_original_deferrals=held,
-            pending_retained_review_status="EXACT_PENDING_WORKSHEET")
+            pending_retained_review_status="EXACT_PENDING_WORKSHEET",pending_fresh_worklist=_pending_fresh_groups(plan,links))
         pending_projection.append(projection)
         if not plan["batches"]:return None
         tasks={t["task_id"]:t for t in projection["workbench"]["next_tasks"]+projection["workbench"]["review_queue"]}
@@ -371,6 +375,53 @@ def _dispatch_bound_priority_retained(manifest,p,validated,*,expected_fingerprin
         batch_fingerprint=batch_fingerprint,claim=claim)
     return _bind_priority_continuation_result(round_,manifest)
 
+
+
+def start_bound_priority_continuation_pending_fresh(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                                      prior_rounds,continuation_options,expected_fingerprint,fresh_work_fingerprints,options,
+                                      source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None):
+    """Collect explicitly selected fresh recovery groups in the scoped current priority worksheet."""
+    manifest,p,validated,_,_=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+        prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)
+    return _dispatch_bound_priority_pending_fresh(manifest,p,validated,expected_fingerprint=expected_fingerprint,
+        fresh_work_fingerprints=fresh_work_fingerprints,options=options,source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
+def _dispatch_bound_priority_pending_fresh(manifest,p,validated,*,expected_fingerprint,fresh_work_fingerprints,options,
+                                           source_reader,source_capture_origin,claim=None):
+    from execution_workbench_decisions import _pending_fresh_directives
+    from execution_workbench_round import _prepare_with_projection,_collection_prerequisites,_collect_ready,_isolate
+    fresh_work_fingerprints,options=_isolate([fresh_work_fingerprints,options])
+    if expected_fingerprint!=manifest["manifest_fingerprint"]:
+        raise ValueError("exact current bound priority continuation manifest required before fresh recovery")
+    plan=manifest.get("pending_retained_review_plan");projection=p.get("priority_pending_projection")
+    if manifest["next_action"]!="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT" or plan is None or projection is None:
+        raise ValueError("current manifest does not route to dedicated pending context")
+    directives,deferred=_pending_fresh_directives(manifest["pending_fresh_worklist"],projection,fresh_work_fingerprints,options)
+    # The separate explicit fresh budget cannot expand the pinned continuation
+    # budget. The native collector can still reuse exact retained originals.
+    limits=manifest["continuation_manifest"]["continuation"]["next_round_options"]
+    if any(options[k]>limits[k] for k in ("max_urls_per_association","max_unique_urls")):
+        raise ValueError("fresh recovery budget exceeds current continuation budget")
+    barrier=manifest["continuation_manifest"]["continuation"].get("additional_retained_review_barrier")
+    if barrier:
+        tiers=("BLOCKING","MATERIAL","LATER")
+        tasks={t["task_id"]:t for t in projection["workbench"]["next_tasks"]+projection["workbench"]["review_queue"]}
+        if any(tiers.index(tasks[d["task_id"]]["priority"])>tiers.index(barrier["best_priority"]) for d in directives):
+            raise ValueError("higher priority admitted retained context must be reviewed first")
+    prepared=_prepare_with_projection(projection,plan["active_request"],validated,directives,max_queries=0,anchors=[],
+        defer_associations=deferred,**options)
+    if not prepared["picked"]:
+        raise ValueError("selected fresh recovery has no currently collectible association")
+    cache=_collection_prerequisites(prepared,validated,source_reader)
+    if cache is not None and limits.get("max_fresh_reads") is not None and len(cache["fresh_urls"])>limits["max_fresh_reads"]:
+        raise ValueError("fresh recovery exceeds current continuation fresh read budget")
+    if claim is not None:claim()
+    round_=_collect_ready(prepared,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
+    # Pin explicit chosen groups in the exact round, not merely its wrapper.
+    body={k:v for k,v in round_.items() if k!="round_fingerprint"}
+    body["priority_pending_fresh_work_fingerprints"]=list(fresh_work_fingerprints)
+    return _bind_priority_continuation_result(dict(body,round_fingerprint=_fingerprint(body)),manifest)
 
 
 def _bind_priority_continuation_result(round_,manifest):
