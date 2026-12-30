@@ -123,3 +123,71 @@ class HandoffBatch(unittest.TestCase):
             objective="   "+first["scope"]["objective"]+"  "))
         with self.assertRaises(ValueError):
             e.prepare_workbench_handoff_batch(b,[first,normalized_duplicate],expected_ledger_sha256=sha(b),as_of=NOW)
+
+    def test_exact_handoff_selection_bridges_source_population_without_copying_scope(self):
+        from execution_workbench_source_population import prepare_source_population
+        b,cases=fixture()
+        handoff=e.prepare_workbench_handoff_batch(b,cases,expected_ledger_sha256=sha(b),as_of=NOW)
+        selections=[dict(case_id=row["case_id"],directives=[row["result"]["candidate_directives"][0]])
+                    for row in handoff["cases"][:2]]
+        out=e.prepare_handoff_source_population(b,cases,handoff,selections,
+            expected_ledger_sha256=sha(b),expected_handoff_batch_fingerprint=handoff["batch_fingerprint"],as_of=NOW)
+        manual=[dict(case_id=r["case_id"],request=r["result"]["workbench_request"],directives=sub["directives"])
+                for r,sub in zip(handoff["cases"][:2],selections,strict=True)]
+        self.assertEqual(out["source_cases"],manual)
+        self.assertEqual(out["source_plan"],prepare_source_population(manual))
+        self.assertEqual([r["status"] for r in out["cases"]],["CONTEXT_ONLY","CONTEXT_ONLY","AWAITING_EXPLICIT_SELECTION","AWAITING_EXPLICIT_SELECTION"])
+        self.assertEqual(out["context_count"],2)
+        self.assertEqual(out["awaiting_case_count"],2)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in out["cases"]),20)
+        self.assertEqual(sum(len(r["selected_question_ids"]) for r in out["cases"]),2)
+        self.assertEqual(out["source_reads"],0)
+        self.assertFalse(out["execution_authorized"])
+        none=e.prepare_handoff_source_population(b,cases,handoff,[],expected_ledger_sha256=sha(b),
+            expected_handoff_batch_fingerprint=handoff["batch_fingerprint"],as_of=NOW)
+        self.assertIsNone(none["source_plan"])
+        self.assertEqual(none["awaiting_case_count"],4)
+
+    def test_handoff_bridge_invalid_or_forged_selection_stays_out(self):
+        b,cases=fixture()
+        handoff=e.prepare_workbench_handoff_batch(b,cases,expected_ledger_sha256=sha(b),as_of=NOW)
+        rows=handoff["cases"]
+        selections=[dict(case_id=rows[0]["case_id"],directives=[dict(rows[0]["result"]["candidate_directives"][0],
+                                                                   urls=["https://new-unlinked.example/terms"])]),
+                    dict(case_id=rows[1]["case_id"],directives=[dict(task_id=next(q["task_id"] for q in rows[1]["result"]["question_links"]
+                        if q["lead_status"]=="PREREQUISITES_DEFERRED"),alternative=None,urls=["https://prior.example/terms"])]),
+                    dict(case_id=rows[2]["case_id"],directives=[rows[2]["result"]["candidate_directives"][0]])]
+        def run(receipt,sel):
+            return e.prepare_handoff_source_population(b,cases,receipt,sel,expected_ledger_sha256=sha(b),
+                expected_handoff_batch_fingerprint=receipt["batch_fingerprint"],as_of=NOW)
+        out=run(handoff,selections)
+        self.assertEqual([r["status"] for r in out["cases"]],["SELECTION_ERROR","SELECTION_ERROR","CONTEXT_ONLY","AWAITING_EXPLICIT_SELECTION"])
+        self.assertEqual(out["intake_error_count"],2)
+        self.assertEqual(len(out["source_cases"]),1)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in out["cases"]),20)
+        forged=copy.deepcopy(handoff);forged["cases"][0]["result"]["question_links"][0]["candidate_source_urls"].append("https://new-unlinked.example/terms")
+        forged["batch_fingerprint"]=e._fingerprint({k:v for k,v in forged.items() if k!="batch_fingerprint"})
+        with self.assertRaises(ValueError):run(forged,selections)
+        with self.assertRaises(ValueError):run(handoff,[selections[0],selections[0]])
+
+    def test_handoff_bridge_pinned_cli_and_exact_lead_subset(self):
+        b,cases=fixture();handoff=e.prepare_workbench_handoff_batch(b,cases,expected_ledger_sha256=sha(b),as_of=NOW)
+        row=handoff["cases"][1]
+        directive=next(d for d in row["result"]["candidate_directives"] if len(d["urls"])==2)
+        selections=[dict(case_id=row["case_id"],directives=[dict(directive,urls=directive["urls"][:1])])]
+        expected=e.prepare_handoff_source_population(b,cases,handoff,selections,
+            expected_ledger_sha256=sha(b),expected_handoff_batch_fingerprint=handoff["batch_fingerprint"],as_of=NOW)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);lp=root/"ledger.json";lp.write_bytes(b)
+            cp=root/"case.json";op=root/"out.json"
+            cp.write_bytes(raw(dict(cases=cases,handoff=handoff,selections=selections,
+                                    expected_handoff_batch_fingerprint=handoff["batch_fingerprint"])))
+            args=[sys.executable,e.__file__,"--ledger",str(lp),"--ledger-sha256",sha(b),"--case",str(cp),
+                  "--as-of",NOW,"--output",str(op),"--workbench-handoff-source-population"]
+            self.assertNotEqual(subprocess.run(args,capture_output=True).returncode,0)
+            self.assertFalse(op.exists())
+            result=subprocess.run(args+["--case-sha256",sha(cp.read_bytes())],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertEqual(json.loads(op.read_bytes()),expected)
+            self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+            self.assertEqual(json.loads(result.stdout)["awaiting_case_count"],3)

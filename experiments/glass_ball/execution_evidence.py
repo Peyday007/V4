@@ -933,6 +933,89 @@ def _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledge
     return dict(out,handoff_fingerprint=_fingerprint(out))
 
 
+def prepare_handoff_source_population(ledger_bytes,cases,handoff,selections,*,
+                                      expected_ledger_sha256,expected_handoff_batch_fingerprint,as_of):
+    """Bind explicit selected linked leads to their canonical source workbench.
+
+    No implicit selection, candidate enumeration, new leads or source calls.
+    Unselected questions remain pending, even when a lead is assigned.
+    """
+    from execution_workbench_source_population import prepare_source_population,MAX_CASES
+    from execution_dry_run import _public_urls
+    rebuilt=prepare_workbench_handoff_batch(ledger_bytes,cases,
+                                          expected_ledger_sha256=expected_ledger_sha256,as_of=as_of)
+    if handoff!=rebuilt or expected_handoff_batch_fingerprint!=rebuilt["batch_fingerprint"]:
+        raise ValueError("changed or out-of-scope exact handoff population")
+    by_case={r["case_id"]:r for r in rebuilt["cases"]}
+    if not isinstance(selections,list) or len(selections)>MAX_CASES:
+        raise ValueError("explicit bounded selection of at most 32 handoff cases required")
+    chosen={}
+    for row in selections:
+        if not isinstance(row,dict) or "case_id" not in row:
+            raise ValueError("each selection needs its original explicit case ID")
+        cid=_ids([row["case_id"]])[0]
+        if cid in chosen or cid not in by_case or by_case[cid]["status"]!="CONTEXT_ONLY":
+            raise ValueError("unknown, duplicate or invalid selected handoff case")
+        chosen[cid]=row
+    source_cases=[];rows=[]
+    for original in rebuilt["cases"]:
+        cid=original["case_id"]
+        row=dict(case_id=cid,status="AWAITING_EXPLICIT_SELECTION",error=None,
+                 handoff_fingerprint=None,pending_question_ids=[],selected_question_ids=[])
+        if original["status"]!="CONTEXT_ONLY":
+            row.update(status="INTAKE_ERROR",error=original["error"])
+        else:
+            result=original["result"];links=result["question_links"]
+            row.update(handoff_fingerprint=result["handoff_fingerprint"],
+                       pending_question_ids=[q["question_id"] for q in links])
+            if cid in chosen:
+                try:
+                    selection=chosen[cid]
+                    _exact_fields(selection,("case_id","directives"))
+                    ds=selection["directives"]
+                    if not isinstance(ds,list) or not 1<=len(ds)<=36:
+                        raise ValueError("explicit bounded handoff lead selection required")
+                    eligible={q["task_id"]:q for q in links if q["lead_status"] in
+                              ("EXPLICIT_PROPOSED_LEADS","EXPLICIT_BOUNDED_SELECTION_REQUIRED")}
+                    picked=set()
+                    for d in ds:
+                        _exact_fields(d,("task_id","alternative","urls"))
+                        task=d["task_id"]
+                        if not isinstance(task,str) or task in picked or task not in eligible or d["alternative"] is not None:
+                            raise ValueError("selection must bind one exact eligible handoff task")
+                        urls=d["urls"]
+                        if not isinstance(urls,list) or any(not isinstance(u,str) for u in urls):
+                            raise ValueError("explicit exact selected URL list required")
+                        urls=_public_urls(urls)
+                        if len(set(urls))!=len(urls) or not set(urls)<=set(eligible[task]["candidate_source_urls"]):
+                            raise ValueError("selected URL outside exact reviewed linked lead scope")
+                        picked.add(task)
+                    source_cases.append(dict(case_id=cid,request=deepcopy(result["workbench_request"]),
+                                             directives=deepcopy(ds)))
+                    row.update(status="CONTEXT_ONLY",selected_question_ids=[q["question_id"] for q in links
+                                                                          if q["task_id"] in picked])
+                except (KeyError,TypeError):
+                    row.update(status="SELECTION_ERROR",error="malformed explicit handoff selection")
+                except ValueError as exc:
+                    row.update(status="SELECTION_ERROR",error=str(exc))
+        rows.append(row)
+    source_plan=prepare_source_population(source_cases) if source_cases else None
+    if source_plan is not None:
+        errors={x["case_id"]:x["error"] for x in source_plan["cases"] if x["status"]!="CONTEXT_ONLY"}
+        for row in rows:
+            if row["case_id"] in errors:
+                row.update(status="SELECTION_ERROR",error=errors[row["case_id"]],selected_question_ids=[])
+    count=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
+    out=dict(protocol="goal5_explicit_handoff_source_population_v1",handoff_batch_fingerprint=expected_handoff_batch_fingerprint,
+             case_count=len(rows),context_count=count,
+             intake_error_count=sum(r["status"] in ("INTAKE_ERROR","SELECTION_ERROR") for r in rows),
+             awaiting_case_count=sum(r["status"]=="AWAITING_EXPLICIT_SELECTION" for r in rows),
+             cases=rows,source_cases=source_cases,source_plan=source_plan,selection=None,source_reads=0,
+             source_admission_authenticated=False,qualification_authenticated=False,execution_authorized=False,
+             authority=NOT_AUTHORIZED)
+    return dict(out,bridge_fingerprint=_fingerprint(out))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ledger", type=Path, required=True)
@@ -945,6 +1028,8 @@ def main():
                        help="Explicit reviewed local ledger scope to generic workbench; no reads")
     modes.add_argument("--workbench-handoff-batch",action="store_true",
                        help="Explicit reviewed local case population to generic workbenches; no reads")
+    modes.add_argument("--workbench-handoff-source-population",action="store_true",
+                       help="Explicit pinned selection of linked handoff leads; no reads")
     modes.add_argument("--association-resume",action="store_true",
                        help="Prepare an exact V2/journal pending review receipt; no reads")
     modes.add_argument("--association-resume-intake",action="store_true",
@@ -956,7 +1041,8 @@ def main():
     p.add_argument("--case-sha256",help="Exact case file SHA-256, required for handoff and resume modes")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    batch=args.workbench_handoff_batch or args.association_resume_batch or args.association_resume_intake_batch
+    batch=(args.workbench_handoff_source_population or args.workbench_handoff_batch
+           or args.association_resume_batch or args.association_resume_intake_batch)
     if batch and args.candidate is not None:
         p.error("batch population must come exclusively from the pinned case file")
     if not batch and args.candidate is None:
@@ -970,7 +1056,9 @@ def main():
             args.case_sha256 is None or args.as_of is None):
         p.error("explicit handoff/resume modes require exact case digest and assessment time")
     case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
-    if batch:
+    if args.workbench_handoff_source_population:
+        _exact_fields(case,("cases","handoff","selections","expected_handoff_batch_fingerprint"))
+    elif batch:
         _exact_fields(case,("cases",))
     elif args.workbench_handoff:
         _exact_fields(case,("alternatives","questions","review","scope","origin"))
@@ -978,7 +1066,10 @@ def main():
         _exact_fields(case,("alternatives","questions","review"))
     elif args.association_resume_intake:
         _exact_fields(case,("alternatives","questions","review","resume","results","expected_resume_fingerprint","reviewed_at"))
-    if batch:
+    if args.workbench_handoff_source_population:
+        result=prepare_handoff_source_population(b,case["cases"],case["handoff"],case["selections"],
+            expected_ledger_sha256=args.ledger_sha256,expected_handoff_batch_fingerprint=case["expected_handoff_batch_fingerprint"],as_of=args.as_of)
+    elif batch:
         runner=(prepare_workbench_handoff_batch if args.workbench_handoff_batch else
                 apply_association_review_resume_batch if args.association_resume_intake_batch
                 else prepare_association_review_resume_batch)
@@ -1007,7 +1098,9 @@ def main():
     except OSError as exc:
         p.error(str(exc))
     if batch:
-        print(json.dumps({k:result[k] for k in ("case_count","context_count","intake_error_count","execution_authorized")}))
+        fields=("case_count","context_count","intake_error_count","execution_authorized")
+        if args.workbench_handoff_source_population:fields+=("awaiting_case_count",)
+        print(json.dumps({k:result[k] for k in fields}))
         # Preserve the complete private receipt for recovery but do not signal
         # success to unattended callers when any explicit case failed intake.
         if result["intake_error_count"]:
