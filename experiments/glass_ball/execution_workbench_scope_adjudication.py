@@ -418,3 +418,40 @@ def start_scope_research_round(request,waves,task_id,criteria,mappings,assessmen
     r=_finish_start(prepared,validated,prepared["search_result"],o["max_urls_per_association"],o["max_unique_urls"],
                     search_reader,source_reader,search_capture_origin,source_capture_origin,cache=cache)
     return dict(preparation=p,round=r,execution_authorized=False)
+
+
+def complete_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
+                                  expected_fingerprint,expected_round_fingerprint,round_,notes,recheck_by,**options):
+    """Bind an original collected round to its exact scope, then review quotes.
+
+    No transport, new source, automatic scope match or independent admission.
+    Retain the original preparation/round and ordinary wave schema unchanged.
+    """
+    from execution_workbench_round import (_validate_collected_round,_collected_round_receipt,
+                                           _complete,_isolate)
+    _validate_collected_round(round_)
+    if round_["round_fingerprint"]!=expected_round_fingerprint:
+        raise ValueError("exact original collected round fingerprint required")
+    p,prepared,validated,_=_checked_scope_prepared(request,waves,task_id,criteria,mappings,assessments,
+                                                  expected_fingerprint,options)
+    if prepared is None:
+        raise ValueError("exact pending scope retrieval required")
+    r=_isolate(round_)
+    if r["search_result"] is not None:
+        _attach_scope_search_result(p,prepared,r["search_result"])
+    if (not prepared["picked"] or
+            (prepared["query_plan"] and prepared["query_plan"]["queries"] and prepared["search_result"] is None) or
+            _collected_round_receipt(prepared,r["collection"])!=r):
+        raise ValueError("collected round does not match exact scope preparation and route")
+    completed=_complete(r,_isolate(notes),recheck_by=recheck_by,validated=validated)
+    by_assoc={}
+    for row in r["collection"]["review_items"]:
+        by_assoc.setdefault((row["task_id"],row["alternative"]),[]).append(row["review_id"])
+    links=[dict(link,review_ids=by_assoc.get((link["task_id"],link["alternative"]),[]))
+           for link in p["criterion_links"]]
+    out=dict(protocol="goal5_scope_research_completion_v1",
+             scope_research_fingerprint=p["scope_research_fingerprint"],
+             round_fingerprint=expected_round_fingerprint,criterion_review_links=links,
+             completed=completed,scope_context_authenticated=False,
+             independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,completion_fingerprint=_fingerprint(out))

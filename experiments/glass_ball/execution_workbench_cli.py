@@ -14,7 +14,7 @@ from pathlib import Path
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
 from execution_workbench_scope_adjudication import (prepare_scope_adjudication,prepare_scope_research_round,
-    preview_scope_research_search_receipt,capture_scope_research_search,start_scope_research_round)
+    preview_scope_research_search_receipt,capture_scope_research_search,start_scope_research_round,complete_scope_research_round)
 from execution_workbench_decisions import challenge, map_criterion_context, map_parent_counterevidence_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
@@ -221,6 +221,12 @@ def dispatch(envelope):
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match requested scope search/read keys")
         return result
+    if op == "complete_scope_research_round":
+        keys=("request","waves","task_id","criteria","mappings","assessments")
+        _fields(envelope,("operation","options","expected_fingerprint","expected_round_fingerprint","round","notes","recheck_by")+keys)
+        return complete_scope_research_round(*(envelope[k] for k in keys),
+            expected_fingerprint=envelope["expected_fingerprint"],expected_round_fingerprint=envelope["expected_round_fingerprint"],
+            round_=envelope["round"],notes=envelope["notes"],recheck_by=envelope["recheck_by"],**envelope["options"])
     if op == "prepare_scope_adjudication":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         optional=tuple(k for k in ("parent_candidate_reviews","numeric_measures") if k in envelope)
@@ -726,7 +732,7 @@ def main():
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
             "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint",
-            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot")
+            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)

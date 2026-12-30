@@ -385,6 +385,120 @@ class ScopeReplayCost(unittest.TestCase):
         self.assertEqual(out["round_preview"]["fresh_source_urls"],[])
         self.assertIn("Controlled transport failure",out["search_result"]["queries"][0]["error"])
 
+    def test_exact_scoped_completion_matches_generic_and_retains_cell_context(self):
+        from execution_workbench_scope_adjudication import complete_scope_research_round
+        for case in CASES:
+            for mode in ("direct","query"):
+                with self.subTest(case=case[0],mode=mode):
+                    args,a=inputs(case,"retrieve");opts=retrieval(args,a)
+                    if mode=="query":
+                        base=prepare_scope_research_round(*args,a,**opts);link=base["criterion_links"][0]
+                        question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                        opts=dict(opts,directives=[],max_queries=1,anchors=[dict(task_id=link["task_id"],alternative=link["alternative"],
+                            scope_anchor=args[0]["scope"]["business"],alternative_anchor=link["alternative"],intent=question)])
+                    p=prepare_scope_research_round(*args,a,**opts)
+                    with patch("execution_workbench_sources.datetime",FixedCaptureTime),patch("execution_workbench_queries.datetime",FixedCaptureTime):
+                        r=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                            source_reader=Reader({URL:BODY}),search_reader=Search([dict(kind="web",url=URL)]),**opts)["round"]
+                    notes=[dict(review_id=x["review_id"],quote=BODY,classification="UNKNOWN",claim="Synthetic unresolved quote",
+                                decision_effect="Do not infer scope match") for x in r["collection"]["review_items"]]
+                    cutoff="2027-01-01T00:00:00Z"
+                    env=dict(**dict(zip(("request","waves","task_id","criteria","mappings"),args)),assessments=a,
+                        options=opts,expected_fingerprint=p["scope_research_fingerprint"],expected_round_fingerprint=r["round_fingerprint"],
+                        round=r,notes=notes,recheck_by=cutoff)
+                    baseline=round_impl.complete(r,notes,recheck_by=cutoff)
+                    with patch.object(round_impl,"_search_prepared",side_effect=AssertionError("no search")),patch.object(round_impl,"_collect_prepared",side_effect=AssertionError("no capture")):
+                        with patch.object(history,"_check_wave",wraps=history._check_wave) as check:
+                            out=complete_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                                expected_round_fingerprint=r["round_fingerprint"],round_=r,notes=notes,recheck_by=cutoff,**opts)
+                        self.assertEqual(check.call_count,len(args[1])+1)
+                        self.assertEqual(out,dispatch(dict(env,operation="complete_scope_research_round")))
+                    self.assertEqual(out["completed"],baseline)
+                    self.assertEqual(out["scope_research_fingerprint"],p["scope_research_fingerprint"])
+                    self.assertEqual(out["round_fingerprint"],r["round_fingerprint"])
+                    self.assertEqual(out["criterion_review_links"],[dict(**p["criterion_links"][0],review_ids=[notes[0]["review_id"]])])
+                    self.assertFalse(out["execution_authorized"])
+                    self.assertFalse(out["scope_context_authenticated"])
+
+    def test_scoped_completion_rejects_swapped_and_rehashed_rounds(self):
+        from execution_workbench_scope_adjudication import complete_scope_research_round
+        from execution_intelligence import _fingerprint
+        args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)
+        p=prepare_scope_research_round(*args,a,**opts)
+        r=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+            source_reader=Reader({URL:BODY}),**opts)["round"]
+        changed_opts=copy.deepcopy(opts);changed_opts["directives"][0]["urls"]=[PENDING]
+        p2=prepare_scope_research_round(*args,a,**changed_opts)
+        swapped=start_scope_research_round(*args,a,expected_fingerprint=p2["scope_research_fingerprint"],
+            source_reader=Reader({PENDING:BODY}),**changed_opts)["round"]
+        # Ordinary completion legitimately accepts the other reviewed round, but
+        # it must not be used as a completion of this exact preparation.
+        self.assertEqual(round_impl.complete(swapped,[],recheck_by="2027-01-01T00:00:00Z")["round_fingerprint"],swapped["round_fingerprint"])
+        for fake in (swapped,dict(r,unresolved=[]),dict(r,workbench=dict(r["workbench"],metrics={})),
+                     dict(r,prior_waves=[]),dict(r,search_result={})):
+            fake=dict(fake);fake["round_fingerprint"]=_fingerprint({k:v for k,v in fake.items() if k!="round_fingerprint"})
+            with self.assertRaises(ValueError):
+                complete_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                    expected_round_fingerprint=fake["round_fingerprint"],round_=fake,notes=[],recheck_by="2027-01-01T00:00:00Z",**opts)
+        for scope_fp,round_fp in (("0"*64,r["round_fingerprint"]),(p["scope_research_fingerprint"],"0"*64)):
+            with self.assertRaises(ValueError):
+                complete_scope_research_round(*args,a,expected_fingerprint=scope_fp,
+                    expected_round_fingerprint=round_fp,round_=r,notes=[],recheck_by="2027-01-01T00:00:00Z",**opts)
+
+    def test_scope_completion_retained_failed_and_absent_collection(self):
+        from execution_workbench_scope_adjudication import complete_scope_research_round
+        for case in CASES:
+            for mode in ("retained","failed"):
+                with self.subTest(case=case[0],mode=mode):
+                    args,a=inputs(case,"retrieve");opts=retrieval(args,a)
+                    if mode=="retained":
+                        opts["directives"][0]["urls"]=[args[1][0]["collection"]["pages"][0]["url"]]
+                    p=prepare_scope_research_round(*args,a,**opts)
+                    r=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                        source_reader=Reader({URL:None}) if mode=="failed" else None,**opts)["round"]
+                    cutoff="2027-01-01T00:00:00Z"
+                    orig=round_impl.complete(r,[],recheck_by=cutoff)
+                    out=complete_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                        expected_round_fingerprint=r["round_fingerprint"],round_=r,notes=[],recheck_by=cutoff,**opts)
+                    self.assertEqual(out["completed"],orig)
+                    self.assertEqual(out["criterion_review_links"][0]["review_ids"],
+                                     [x["review_id"] for x in r["collection"]["review_items"]])
+                    if mode=="retained":
+                        with self.assertRaises(ValueError):
+                            complete_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                                expected_round_fingerprint=r["round_fingerprint"],round_=r,notes=[],recheck_by="2027-01-02T00:00:00Z",**opts)
+                    else:self.assertEqual(out["criterion_review_links"][0]["review_ids"],[])
+                    self.assertFalse(out["scope_context_authenticated"])
+        args,a=inputs(CASES[0],"retrieve");p=prepare_scope_research_round(*args,a,**OPTIONS)
+        r=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],**OPTIONS)["round"]
+        with self.assertRaises(ValueError):
+            complete_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                expected_round_fingerprint=r["round_fingerprint"] if r else None,round_=r,notes=[],recheck_by="2027-01-01T00:00:00Z",**OPTIONS)
+
+    def test_scope_completion_cli_private_exclusive_output(self):
+        import hashlib,json,stat,subprocess,sys,tempfile
+        from pathlib import Path
+        args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)
+        p=prepare_scope_research_round(*args,a,**opts)
+        r=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+            source_reader=Reader({URL:BODY}),**opts)["round"]
+        env=dict(operation="complete_scope_research_round",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
+            assessments=a,options=opts,expected_fingerprint=p["scope_research_fingerprint"],
+            expected_round_fingerprint=r["round_fingerprint"],round=r,notes=[],recheck_by="2027-01-01T00:00:00Z")
+        expected=dispatch(env)
+        with tempfile.TemporaryDirectory() as tmp:
+            ip=Path(tmp)/"input.json";op=Path(tmp)/"output.json";raw=json.dumps(env).encode();ip.write_bytes(raw)
+            argv=[sys.executable,str(Path(__file__).with_name("execution_workbench_cli.py")),"--input",str(ip),
+                  "--sha256",hashlib.sha256(raw).hexdigest(),"--output",str(op)]
+            first=subprocess.run(argv,capture_output=True,text=True)
+            self.assertEqual(first.returncode,0,first.stderr)
+            original=op.read_bytes()
+            self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+            self.assertEqual(json.loads(original)["result"],expected)
+            second=subprocess.run(argv,capture_output=True,text=True)
+            self.assertNotEqual(second.returncode,0)
+            self.assertEqual(op.read_bytes(),original)
+
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")
         args[1]=[];args[4]=[]

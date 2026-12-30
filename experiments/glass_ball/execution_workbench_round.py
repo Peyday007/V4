@@ -668,8 +668,7 @@ def _collect_ready(p,*,source_reader,source_capture_origin,cache):
         p={**p,**_isolate({k:p[k] for k in keys},memo)}
         cache=_isolate(cache,memo)
     waves=p["waves"];current=p["current"];work=p["work"];picked=p["picked"]
-    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
-    search_result=p["search_result"]
+    collection=None
     if picked:
         if waves:
             collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
@@ -677,15 +676,20 @@ def _collect_ready(p,*,source_reader,source_capture_origin,cache):
             _assert_prepared_request(p)
             packet=_prepare_from_work(current,picked,work)
             collection=_collect_packet(current,packet,reader=source_reader,capture_origin=source_capture_origin)
-    result={"protocol":"goal5_bounded_research_round_v1","phase":phase,"active_request":current,
-            "prior_waves":waves,"workbench":work,"directives":picked,"query_plan":query_plan,
-            "search_result":search_result,"lead_routing":routed,"collection":collection,
-            "unresolved":unresolved,"source_context_authenticated":False,
+    return _collected_round_receipt(p,collection)
+
+
+def _collected_round_receipt(p,collection):
+    """Reconstruct the exact normal round envelope without transport."""
+    result={"protocol":"goal5_bounded_research_round_v1","phase":p["phase"],"active_request":p["current"],
+            "prior_waves":p["waves"],"workbench":p["work"],"directives":p["picked"],"query_plan":p["query_plan"],
+            "search_result":p["search_result"],"lead_routing":p["routed"],"collection":collection,
+            "unresolved":p["unresolved"],"source_context_authenticated":False,
             "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "next_step":"Bind exact quote notes to every new review receipt; use complete_round with original history. No inferred semantic review."}
     if p["retained_first"]:
         result["retained_review_plan"]=p["retained_plan"]
-        if not picked:result["next_step"]="Start a current exact retained review batch and replan; no fresh collection required yet."
+        if not p["picked"]:result["next_step"]="Start a current exact retained review batch and replan; no fresh collection required yet."
     if p["lead_policy"]!="ORDERED":result.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
     if p["max_fresh_reads"] is not None:result["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(result,round_fingerprint=_fingerprint(result))
