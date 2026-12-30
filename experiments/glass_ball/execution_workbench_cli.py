@@ -160,7 +160,7 @@ def dispatch(envelope):
         from execution_workbench_review_recovery import prepare_window_review_recovery
         options=("expected_fingerprint","expected_progress_fingerprint","max_chars","overlap_chars",
                  "results","max_next_windows","failure_attempts","max_transient_attempts")
-        options+=tuple(k for k in ("next_policy","context_resolutions") if k in envelope)
+        options+=tuple(k for k in ("next_policy","context_resolutions","failure_repairs") if k in envelope)
         _fields(envelope,("operation","request","directives","collection")+options)
         return prepare_window_review_recovery(*(envelope[k] for k in ("request","directives","collection")),
                                               **{k:envelope[k] for k in options})

@@ -24,12 +24,50 @@ _FAILURE_ROUTES = {
     "TRANSIENT_TRANSPORT": "RETRY_SAME_WINDOW",
 }
 _HARD_CLASSES = tuple(k for k in _FAILURE_ROUTES if k != "TRANSIENT_TRANSPORT")
+_REPAIRABLE_CLASSES = frozenset(("EMPTY_RESPONSE","TRUNCATED_RESPONSE","MALFORMED_RESPONSE"))
+_REPAIR_FIELDS=("window_index","window_id","review_id","failed_attempt_receipt_sha256",
+                "repair_receipt_sha256","corrected_input_sha256","reason")
+
+
+def _checked_failure_repairs(repairs,journal):
+    """Exact caller assertions only; never clear other failure classes or authorize retry.
+
+    Each receipt identifies one original failed invocation and review
+    association. Duplicate exact submissions are idempotent; competing
+    bindings or reusing one receipt for another association are refused.
+    """
+    if repairs is None:return {},{},0
+    if not isinstance(repairs,list) or len(repairs)>8192:
+        raise ValueError("bounded explicit failure repair journal required")
+    by_receipt={};by_failure={};duplicates=0
+    for row in repairs:
+        _fields(row,_REPAIR_FIELDS)
+        index,rid,failed,receipt,corrected=(row[k] for k in
+            ("window_index","review_id","failed_attempt_receipt_sha256","repair_receipt_sha256","corrected_input_sha256"))
+        if (type(index) is not int or not isinstance(rid,str) or
+            any(not isinstance(x,str) or re.fullmatch(r"[0-9a-f]{64}",x) is None for x in (failed,receipt,corrected))
+            or receipt in journal or len(_text(row["reason"]))>2048):
+            raise ValueError("exact scoped input repair receipt and corrected input digest required")
+        attempt=journal.get(failed)
+        if (attempt is None or attempt["failure_class"] not in _REPAIRABLE_CLASSES
+            or attempt["window_index"]!=index or attempt["window_id"]!=row["window_id"]
+            or rid not in attempt["review_ids"]):
+            raise ValueError("repair outside original repairable failed window association")
+        key=(index,rid,failed)
+        if receipt in by_receipt:
+            if by_receipt[receipt]!=row:
+                raise ValueError("competing repair data for one receipt")
+            duplicates+=1;continue
+        if key in by_failure:
+            raise ValueError("competing repair receipts for one failed association")
+        by_receipt[receipt]=deepcopy(row);by_failure[key]=receipt
+    return by_receipt,by_failure,duplicates
 
 
 def prepare_window_review_recovery(request, directives, collection, *,
         expected_fingerprint, expected_progress_fingerprint, max_chars, overlap_chars,
         results, max_next_windows, failure_attempts, max_transient_attempts,
-        next_policy="ORDERED", context_resolutions=None):
+        next_policy="ORDERED", context_resolutions=None, failure_repairs=None):
     """Recompute exact prior progress, then plan only still-unseen runnable scope.
 
     Each supplied SHA-256 names a caller-retained, per-window failed invocation
@@ -39,6 +77,9 @@ def prepare_window_review_recovery(request, directives, collection, *,
     A nontransient failure is held even if another transient failure follows;
     an explicit valid semantic result still goes through the unchanged review
     progress gate. Hold clearance is not inferred from retries or missing data.
+    Optional repair receipts only reopen exact input/route failures for
+    planning. They are not permission, a semantic result or a corrected-input
+    verification; the original failure journal and transport cap remain.
     """
     if (type(max_transient_attempts) is not int or not 1 <= max_transient_attempts <= 10
             or not isinstance(failure_attempts, list) or len(failure_attempts) > 8192):
@@ -51,12 +92,12 @@ def prepare_window_review_recovery(request, directives, collection, *,
         raise ValueError("exact current review progress fingerprint required")
     return _recover_from_progress(request, collection, progress, failure_attempts,
         max_transient_attempts, expected_fingerprint, max_chars, overlap_chars,
-        max_next_windows, next_policy)
+        max_next_windows, next_policy, failure_repairs=failure_repairs)
 
 
 def _recover_from_progress(request, collection, progress, failure_attempts,
         max_transient_attempts, expected_fingerprint, max_chars, overlap_chars,
-        max_next_windows, next_policy):
+        max_next_windows, next_policy, *, failure_repairs=None):
     """Private: only use freshly canonicalized progress in this invocation."""
     if (type(max_transient_attempts) is not int or not 1 <= max_transient_attempts <= 10
             or not isinstance(failure_attempts,list) or len(failure_attempts)>8192):
@@ -100,19 +141,31 @@ def _recover_from_progress(request, collection, progress, failure_attempts,
         for rid in ids:
             per_pair[index,rid].append(sha)
 
+    repair_receipts,repairs_by_failure,duplicate_repairs=_checked_failure_repairs(failure_repairs,journal)
     holds, retryable, resolved_failed = {}, set(), 0
+    repair_ready=set()
     for (index,rid), receipts in per_pair.items():
         if (index,rid) in recorded:
             resolved_failed += 1
             continue
-        classes = {journal[sha]["failure_class"] for sha in receipts}
+        unresolved=[sha for sha in receipts if (index,rid,sha) not in repairs_by_failure]
+        classes = {journal[sha]["failure_class"] for sha in unresolved}
         route = next((_FAILURE_ROUTES[cls] for cls in _HARD_CLASSES if cls in classes),None)
-        if route is None and len(receipts) < max_transient_attempts:
-            retryable.add((index,rid))
+        # A corrected input does not replenish transport retry budget. All
+        # original transient attempts remain charged, even across repairs.
+        transient_count=sum(journal[sha]["failure_class"]=="TRANSIENT_TRANSPORT" for sha in receipts)
+        if route is None and transient_count < max_transient_attempts:
+            if transient_count:retryable.add((index,rid))
+            if len(unresolved)!=len(receipts):repair_ready.add((index,rid))
             continue
-        holds[index,rid] = dict(window_index=index,window_id=windows[index],review_id=rid,
+        hold=dict(window_index=index,window_id=windows[index],review_id=rid,
             route=route or "RETRY_LIMIT_REACHED", attempt_receipt_sha256s=list(receipts),
-            failure_classes=[cls for cls in _FAILURE_ROUTES if cls in classes])
+            failure_classes=[cls for cls in _FAILURE_ROUTES if any(journal[sha]["failure_class"]==cls for sha in receipts)])
+        if failure_repairs is not None:
+            hold["unresolved_failure_attempt_receipt_sha256s"]=unresolved
+            hold["repair_receipt_sha256s"]=[repairs_by_failure[index,rid,sha] for sha in receipts
+                if (index,rid,sha) in repairs_by_failure]
+        holds[index,rid]=hold
 
     # Enumerate the exact unseen denominator without materializing its text.
     # Runnable siblings need not wait for a blocked association sharing a page.
@@ -138,8 +191,14 @@ def _recover_from_progress(request, collection, progress, failure_attempts,
     pending = []
     for index,first,page,ids,ready in candidates[:max_next_windows]:
         window = _review_window_row(first,page,ids,index,expected_fingerprint,max_chars,stride)
-        pending.append(dict(**window, pending_review_ids=list(ready),
-            retry_review_ids=[rid for rid in ready if (index,rid) in retryable]))
+        row=dict(**window, pending_review_ids=list(ready),
+            retry_review_ids=[rid for rid in ready if (index,rid) in retryable])
+        if failure_repairs is not None:
+            row["repair_review_ids"]=[rid for rid in ready if (index,rid) in repair_ready]
+            row["required_input_repairs"]=[deepcopy(repair_receipts[repairs_by_failure[index,rid,sha]])
+                for rid in row["repair_review_ids"] for sha in per_pair[index,rid]
+                if (index,rid,sha) in repairs_by_failure]
+        pending.append(row)
 
     ready_count = sum(len(row[-1]) for row in candidates)
     assert ready_count+len(holds) == progress["metrics"]["unseen_associations"]
@@ -159,4 +218,12 @@ def _recover_from_progress(request, collection, progress, failure_attempts,
                    "negative source finding, authorization or semantic completion. Use next_ready_windows "
                    "for the bounded recovery queue. Preserve all attempts beside canonical progress; "
                    "normal review/lineage gates remain mandatory. No retries executed.")
+    if failure_repairs is not None:
+        result["protocol"]="goal5_untrusted_source_window_recovery_v2"
+        result["failure_repairs"]=list(repair_receipts.values())
+        result["metrics"].update(unique_failure_repairs=len(repair_receipts),
+            duplicate_failure_repairs=duplicate_repairs,repair_ready_unseen_associations=len(repair_ready))
+        result["limitation"] += (" Explicit caller input/route repair receipts reopen only repairable invocation "
+            "associations for planning, never prove corrected input, actual review, permission or launch. "
+            "Retain all failed attempts; use required_input_repairs to verify the exact corrected input before any separately authorized retry.")
     return dict(result,recovery_fingerprint=_fingerprint(result))
