@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 from execution_intelligence import (RESEARCH, NOT_AUTHORIZED, _fingerprint, _ids,
-                                    _text, _time, _exact_json, ledger_research_intake, _publish_private_receipt)
+                                    _text, _time, _exact_json, _ledger_research_intake_from_state, _publish_private_receipt)
 
 ALT_FIELDS = ("provider", "buyer", "offer", "geography", "channel", "fulfillment", "payment")
 EVIDENCE_KINDS = {"ADVERTISED_TERMS", "PRIMARY_RULE_CONTEXT", "OBSERVATION_UNAUTHENTICATED",
@@ -44,7 +44,7 @@ def _definitions(alternatives, questions):
     for q in questions:
         _exact_fields(q, ("id", "alternative_id", "lever", "claim", "question", "decision", "depends_on"))
         qid, aid = _ids([q["id"], q["alternative_id"]])
-        deps = _ids(q["depends_on"])
+        deps = list(_ids(q["depends_on"]))
         if qid in qs or aid not in alts or not isinstance(q["lever"], str) or q["lever"] not in levers or len(deps) != len(set(deps)):
             raise ValueError("unknown alternative/lever or duplicate question/dependency")
         qs[qid] = {"id": qid, "alternative_id": aid, "lever": q["lever"],
@@ -65,16 +65,24 @@ def _definitions(alternatives, questions):
 
 def prepare_review(ledger_bytes, candidate, *, expected_ledger_sha256, alternatives, questions):
     """Recompute a read-only question/source packet on the exact retained ledger."""
-    intake = ledger_research_intake(ledger_bytes, candidate, expected_ledger_sha256=expected_ledger_sha256)
-    return _prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,alternatives,questions)
+    _,request=_prepare_review_exact(ledger_bytes,candidate,expected_ledger_sha256,alternatives,questions)
+    return request
 
 
-def _prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,alternatives,questions):
-    """Private invocation-local projection from freshly verified original bytes."""
+def _prepare_review_exact(ledger_bytes,candidate,expected_ledger_sha256,alternatives,questions):
+    state=_exact_json(ledger_bytes,expected_ledger_sha256)
+    return _prepare_review_from_state(state,candidate,expected_ledger_sha256,alternatives,questions)
+
+
+def _prepare_review_from_state(state,candidate,expected_ledger_sha256,alternatives,questions):
+    """Private invocation-local projection of the same verified parsed bytes."""
+    intake=_ledger_research_intake_from_state(state,candidate,
+                                             expected_ledger_sha256=expected_ledger_sha256)
     alts, qs = _definitions(alternatives, questions)
-    # Intake already checks exact bytes, malformed/duplicate JSON keys, dossier
-    # identity and finding fields. Recover exact retained quote, not a new page.
-    dossiers = json.loads(ledger_bytes)["investigations"]["dossiers"][candidate]
+    # Intake checked exact dossier identity and finding fields. Recover the
+    # exact quote from the same private parsed state, not a second ledger
+    # parse or a new page. Verify all quote/finding digests below.
+    dossiers = state["investigations"]["dossiers"][candidate]
     findings = [f for d in dossiers for f in d["findings"]]
     refs = intake["source_references"]
     if len(findings) != len(refs):
@@ -94,7 +102,45 @@ def _prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,in
                "all_levers": intake["packet"]["research"], "sources": sources,
                "authority": NOT_AUTHORIZED}
     request["request_fingerprint"] = _fingerprint(request)
-    return request
+    return intake,request
+
+
+def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256):
+    """Prepare exact source-review packets for explicitly supplied cases once.
+
+    Caller provides each candidate and its alternatives/questions; no
+    enumeration, ranking, semantic classification or admission. Missing
+    evidence and malformed individual cases remain explicit errors.
+    """
+    if not isinstance(cases,list) or not 1<=len(cases)<=128:
+        raise ValueError("explicit bounded batch of 1 to 128 review cases required")
+    for case in cases:
+        _exact_fields(case,("candidate","alternatives","questions"))
+    ids=_ids([case["candidate"] for case in cases])
+    if len(ids)!=len(set(ids)):
+        raise ValueError("unique explicit review case candidates required")
+    state=_exact_json(ledger_bytes,expected_ledger_sha256)
+    book=state.get("investigations")
+    if (not isinstance(book,dict) or not isinstance(book.get("candidates"),dict)
+            or not isinstance(book.get("dossiers"),dict)):
+        raise ValueError("malformed shared ledger investigation index")
+    rows=[]
+    for case in cases:
+        candidate=case["candidate"]
+        try:
+            _,request=_prepare_review_from_state(state,candidate,expected_ledger_sha256,
+                                                  case["alternatives"],case["questions"])
+        except ValueError as exc:
+            rows.append(dict(candidate=candidate,status="INTAKE_ERROR",request=None,error=str(exc)))
+        else:
+            rows.append(dict(candidate=candidate,status="CONTEXT_ONLY",request=request,error=None))
+    contexts=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
+    out=dict(protocol="goal5_explicit_quote_review_batch_v1",ledger_sha256=expected_ledger_sha256,
+             status=("CONTEXT_ONLY" if contexts==len(ids) else "PARTIAL_INTAKE" if contexts else "NO_CASE_CONTEXT"),
+             case_count=len(ids),context_count=contexts,intake_error_count=len(ids)-contexts,
+             cases=rows,selection=None,source_admission_authenticated=False,
+             execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,batch_fingerprint=_fingerprint(out))
 
 
 def route_review(ledger_bytes, request, review, *, expected_ledger_sha256, as_of):
@@ -224,9 +270,8 @@ def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha2
     if not isinstance(request,dict):raise ValueError("missing request")
     try:
         candidate=request["candidate"]
-        intake=ledger_research_intake(ledger_bytes,candidate,expected_ledger_sha256=expected_ledger_sha256)
-        rebuilt=_prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,
-                                            request["alternatives"],request["questions"])
+        intake,rebuilt=_prepare_review_exact(ledger_bytes,candidate,expected_ledger_sha256,
+                                              request["alternatives"],request["questions"])
     except KeyError as exc:
         raise ValueError("incomplete request") from exc
     return _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledger_sha256,scope,origin,as_of)
@@ -328,15 +373,17 @@ def main():
     if args.workbench_handoff:
         _exact_fields(case,("alternatives","questions","review","scope","origin"))
     if args.workbench_handoff:
-        intake=ledger_research_intake(b,args.candidate,expected_ledger_sha256=args.ledger_sha256)
-        request=_prepare_review_from_intake(b,args.candidate,args.ledger_sha256,intake,case["alternatives"],case["questions"])
+        intake,request=_prepare_review_exact(b,args.candidate,args.ledger_sha256,case["alternatives"],case["questions"])
         result=_workbench_handoff_from_rebuild(request,case["review"],request,intake,args.ledger_sha256,
                                                case["scope"],case["origin"],args.as_of)
     else:
         request=prepare_review(b,args.candidate,expected_ledger_sha256=args.ledger_sha256,
                                alternatives=case["alternatives"],questions=case["questions"])
-        result=(route_review(b,request,case["review"],expected_ledger_sha256=args.ledger_sha256,
-                             as_of=args.as_of) if "review" in case else request)
+        # This request was just created from the pinned original bytes in
+        # this invocation. Only reuse that exact internal rebuild; external
+        # route_review still independently reconstructs caller requests.
+        result=(_route_review_from_rebuild(request,case["review"],request,args.ledger_sha256,
+                                           args.as_of) if "review" in case else request)
     try:
         _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:

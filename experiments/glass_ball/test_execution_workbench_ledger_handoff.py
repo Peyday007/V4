@@ -53,10 +53,10 @@ class LedgerHandoffTests(unittest.TestCase):
         for case in CASES:
             with self.subTest(case=case[0]):
                 b,req,review,scope=fixture(case)
-                with patch.object(evidence,"ledger_research_intake",wraps=evidence.ledger_research_intake) as intake:
+                with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as intake:
                     out=evidence.prepare_workbench_handoff(b,req,review,expected_ledger_sha256=sha(b),
                         scope=scope,origin="FIXTURE",as_of=AS_OF)
-                self.assertEqual(intake.call_count,1)
+                self.assertEqual(sum(call.args[0] is b for call in intake.call_args_list),1)
                 routed=route_review(b,req,review,expected_ledger_sha256=sha(b),as_of=AS_OF)
                 self.assertEqual(out["routing"],routed)
                 self.assertEqual(out["workbench"],build(out["workbench_request"]))
@@ -173,9 +173,9 @@ class LedgerHandoffTests(unittest.TestCase):
             fresh=root/"in-process.json"
             in_process=argv[1:]+["--case-sha256",sha(cp.read_bytes())]
             in_process[in_process.index(str(op))]=str(fresh)
-            with patch.object(sys,"argv",in_process),patch.object(evidence,"ledger_research_intake",wraps=evidence.ledger_research_intake) as count:
+            with patch.object(sys,"argv",in_process),patch.object(evidence.json,"loads",wraps=evidence.json.loads) as count:
                 with patch("builtins.print"):evidence.main()
-            self.assertEqual(count.call_count,1)
+            self.assertEqual(sum(call.args[0]==b for call in count.call_args_list),1)
             self.assertEqual(json.loads(fresh.read_bytes()),expected)
 
 if __name__=="__main__":unittest.main()
