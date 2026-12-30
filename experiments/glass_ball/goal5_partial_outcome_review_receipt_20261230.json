@@ -1,0 +1,43 @@
+{
+  "actual_commercial_improvement_established": false,
+  "actual_receipts_authenticated": false,
+  "claim": 8204781281,
+  "execution_authorized": false,
+  "independent": {
+    "blocking_defects": 0,
+    "focused_passed": 51,
+    "manual_controls": [
+      "same-cutoff decimal conflict retained at precision 28,3,1 exact output parity",
+      "six simultaneous cross-field contradictions preserved",
+      "exact full comparator parent parity gross and legacy including paired diagnostics"
+    ]
+  },
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "dd1419a4c81542691919108017ba40f43a6261ec",
+  "protocol": "goal5_offline_partial_outcome_receipt_v1",
+  "root": {
+    "compile": "PASS",
+    "focused_passed": 6,
+    "independent_found_low_decimal_precision_regression_red": 1,
+    "parent_expected_missing_module_errors": 5,
+    "reconstructed_passed": 463
+  },
+  "source_files": {
+    "execution_workbench_cli.py": {
+      "git_blob": "e67a1edd3670b6f5a082e7910e0574cb4e3c89a6",
+      "sha256": "ea1ff6a53ed2c8a39135dcbbe7ec95268bd1202334f48c615cee143a62a9a944"
+    },
+    "execution_workbench_cohort.py": {
+      "git_blob": "5d3c5ffb01c63c4de4b9cab2b7ec915ba449fd14",
+      "sha256": "f0ce69a59f8ecd75adfab715c31fc3a278d7e612c46516f117c9a8d8d94de026"
+    },
+    "execution_workbench_partial_outcomes.py": {
+      "git_blob": "2b2f22d3d6b248726d3783f342c02e7ef91986f5",
+      "sha256": "37c7347173110f8c0348d5f007e01bfbca80717cef25cc25bd5d718074e79d4a"
+    },
+    "test_execution_workbench_partial_outcomes.py": {
+      "git_blob": "b4efa12868bb798fc8dbf3ebd5490e6cf8c9ba0e",
+      "sha256": "d3896f3901e24cf0427431472fe2f69fd7457cbb7b94b8180bab582d3261b15e"
+    }
+  }
+}

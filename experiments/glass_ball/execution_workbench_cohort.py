@@ -30,6 +30,16 @@ ROW_KEYS = ("unit_id", "arm", "complete", "sale_status", "fulfillment_status", "
             "compliance", "reliability", "complaints", "settled_receipts", "paid_refunds", "paid_costs",
             "unpaid_cost_commitments", "outstanding_refund_obligations", "human_minutes", "receipt_ids")
 
+# Shared vocabulary for complete records and untrusted partial assertions.
+MONEY_FIELDS = ("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
+OUTCOME_ENUMS = {
+    "sale_status": ("NO_SALE","UNPAID","PAID"),
+    "fulfillment_status": ("NOT_APPLICABLE","NOT_DELIVERED","DELIVERED_ACCEPTED","DELIVERED_REJECTED","DELIVERED_PENDING"),
+    "customer_outcome": ("NOT_APPLICABLE","MET","NOT_MET","UNKNOWN"),
+    "compliance": ("MET","BREACH","UNKNOWN"),
+    "reliability": ("MET","FAILED","UNKNOWN"),
+}
+
 
 def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, locked_at, assignment_receipt_id,
            assignments, minimum_units_per_arm, minimum_effect, guardrails=None, conversion_basis=None):
@@ -109,7 +119,7 @@ def validate_design(packet, experiment, cohort):
 
 def _validate_record(row, gross_conversion, initial_refs):
     """Shared complete-row validation; assignment and coverage checked by callers."""
-    money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
+    money=MONEY_FIELDS
     _fields(row,ROW_KEYS+(("customer_payments",) if gross_conversion else ()))
     if row["complete"] is not True:
         raise ValueError("incomplete observation is not a zero cash row")
@@ -118,10 +128,7 @@ def _validate_record(row, gross_conversion, initial_refs):
         raise ValueError("unknown arm")
     sale=row["sale_status"]; delivery=row["fulfillment_status"]; customer=row["customer_outcome"]
     compliance=row["compliance"]; reliability=row["reliability"]
-    if (sale not in ("NO_SALE","UNPAID","PAID") or
-        delivery not in ("NOT_APPLICABLE","NOT_DELIVERED","DELIVERED_ACCEPTED","DELIVERED_REJECTED","DELIVERED_PENDING") or
-        customer not in ("NOT_APPLICABLE","MET","NOT_MET","UNKNOWN") or
-        compliance not in ("MET","BREACH","UNKNOWN") or reliability not in ("MET","FAILED","UNKNOWN")):
+    if any(row[field] not in values for field,values in OUTCOME_ENUMS.items()):
         raise ValueError("explicit outcome classification required")
     m={k:_amount(row[k]) for k in money}
     paid=_amount(row["customer_payments"]) if gross_conversion else m["settled_receipts"]

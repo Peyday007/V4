@@ -27,6 +27,7 @@ from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prep
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_allocation import prepare as prepare_matched_allocation, reveal as reveal_matched_allocation, review_recorded_assignment
 from execution_workbench_exposure import review as review_matched_exposure
+from execution_workbench_partial_outcomes import review as review_partial_cohort_outcomes
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
@@ -278,6 +279,10 @@ def dispatch(envelope):
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
+    if op == "review_partial_cohort_outcomes":
+        keys=("packet","experiment","design","complete_records","partial_records","observed_through")
+        _fields(envelope,("operation",*keys))
+        return review_partial_cohort_outcomes(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"])
     if op == "review_matched_exposure":
         _fields(envelope,("operation","packet","experiment","design","records","observed_through"))
         return review_matched_exposure(envelope["packet"],envelope["experiment"],envelope["design"],
