@@ -897,10 +897,18 @@ def prepare_pipeline_recovery_fresh_batch(ledger_bytes,cases,journal,prior,selec
 
 def _append_fresh_event(state,current,chain,prior_pin,events,overlays,retained_chain,selection,snapshots,captured_at,
         expected_batch,notes,recheck_by,separate_deadlines):
-    from execution_workbench_round import complete
     prepared=_prepare_fresh_from_current(state,current,chain,prior_pin,selection,snapshots,captured_at,
         overlays=overlays,retained_chain=retained_chain)
-    if prepared["fresh_batch_fingerprint"]!=expected_batch:
+    return _append_prepared_fresh_event(prepared,prior_pin,events,overlays,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines)
+
+
+def _append_prepared_fresh_event(prepared,prior_pin,events,overlays,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines):
+    """Internal only: a native batch already reconstructed from exact current history."""
+    from execution_workbench_round import complete
+    if (prepared["fresh_batch_fingerprint"]!=expected_batch or prepared["prior_fingerprint"]!=prior_pin
+            or prepared["selection"]!=selection):
         raise ValueError("exact pinned native fresh snapshot batch required")
     reused=prepared.get("source_batch_kind")=="REUSED_ASSOCIATIONS_ONLY"
     if reused and (not isinstance(notes,list) or not notes):
@@ -1366,3 +1374,193 @@ def prepare_pipeline_recovery_window_fresh_batch(ledger_bytes,cases,journal,prio
         expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_capture_window_plan_fingerprint):
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_window_fresh_batch(state,prior,expected_prior_fingerprint,selection,window_snapshots,expected_capture_window_plan_fingerprint)
+
+
+
+def _catalog_observations(observations):
+    """One exact physical observation assertion per origin/URL/instant."""
+    from execution_workbench_sources import _page_digest
+    if not isinstance(observations,list) or not 1<=len(observations)<=sp.MAX_CASES*36:
+        raise ValueError("bounded explicit observation catalog required")
+    indexed={};physical=set();size=0
+    for shot in observations:
+        _exact_fields(shot,("origin","url","captured_at","text","text_sha256","error"))
+        if not isinstance(shot["origin"],str) or not isinstance(shot["url"],str):
+            raise ValueError("explicit observation origin and URL required")
+        identity=(shot["origin"],shot["url"],_time(shot["captured_at"]))
+        if identity in physical:raise ValueError("duplicate or conflicting catalog physical observation")
+        physical.add(identity)
+        body=shot["text"];err=shot["error"]
+        if body is None:
+            if shot["text_sha256"] is not None or not isinstance(err,str) or not err.strip() or len(err)>180:
+                raise ValueError("explicit bounded unavailable catalog disposition required")
+        else:
+            if not isinstance(body,str) or not body.strip() or err is not None or _page_digest(body)!=shot["text_sha256"]:
+                raise ValueError("exact caller catalog body digest required")
+            size+=len(body.encode("utf-8"))
+            if size>sp.MAX_PROJECTED_BODY_BYTES:raise ValueError("bounded distinct catalog snapshot bodies exceeded")
+        indexed[(shot["origin"],shot["url"],shot["captured_at"])]=dict(observation_id=_fingerprint(shot),**deepcopy(shot))
+    return indexed
+
+
+def _catalog_case_assignment(worksheet,selection,indexed):
+    """Derive only the exact eligible native case's required observations."""
+    _exact_fields(selection,("case_id","captured_at"))
+    cid=selection["case_id"]
+    if not isinstance(cid,str):raise ValueError("explicit catalog case ID required")
+    at=_time(selection["captured_at"])
+    row=next((r for r in worksheet["cases"] if r["case_id"]==cid),None)
+    native=row["native"] if row else None
+    action=next((a for a in native["actions"] if a["kind"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS"),None) if native else None
+    if not action or not action["append_allowed"]:raise ValueError("catalog requires explicit eligible exact fresh case")
+    groups={g["url"]:g for g in worksheet["fresh_capture_groups"] if
+        any(c["case_id"]==cid and c["eligible"] for c in g["consumers"])}
+    if set(groups)!=set(action["exact_snapshot_urls"]):raise ValueError("incomplete exact case observation groups")
+    shots=[];ids=[]
+    for url in action["exact_snapshot_urls"]:
+        g=groups[url]
+        if at>_time(g["capture_at_most"]) or (g["capture_after_exclusive"] is not None and at<=_time(g["capture_after_exclusive"])):
+            raise ValueError("catalog capture outside exact eligible consumer chronology")
+        item=indexed.get((g["origin"],url,selection["captured_at"]))
+        if item is None:raise ValueError("missing exact selected case observation at asserted origin/URL/time")
+        ids.append(item["observation_id"])
+        shots.append(dict(group_id=g["group_id"],**{k:item[k] for k in ("captured_at","text","text_sha256","error")}))
+    assignment=dict(case_id=cid,captured_at=selection["captured_at"],preview_fingerprint=native["preview_fingerprint"],
+        active_request_fingerprint=native["active_request_fingerprint"],exact_group_ids=[s["group_id"] for s in shots],
+        observation_ids=ids)
+    return assignment,shots
+
+
+def _catalog_plan_from_worksheet(worksheet,choices,selections,observations,exact):
+    from execution_research_pipeline import MAX_RESUMES
+    if not isinstance(selections,list) or not 1<=len(selections)<=min(sp.MAX_CASES,MAX_RESUMES-(exact["event_count"] if exact else 0)):
+        raise ValueError("bounded explicit catalog case sequence within remaining chain capacity required")
+    indexed=_catalog_observations(observations)
+    assignments=[];by_case={};used=set()
+    for selection in selections:
+        assignment,shots=_catalog_case_assignment(worksheet,selection,indexed)
+        cid=assignment["case_id"]
+        if cid in by_case:raise ValueError("catalog case sequence requires distinct explicit cases; replan same-case follow-up")
+        by_case[cid]=shots;assignments.append(assignment);used.update(assignment["observation_ids"])
+    if used!={i["observation_id"] for i in indexed.values()}:
+        raise ValueError("catalog requires exact selected observation coverage; unreferenced assertion")
+    rows=[]
+    for r in worksheet["cases"]:
+        n=r["native"]
+        actions=[dict(kind=a["kind"],status=a["status"],append_allowed=a["append_allowed"],
+            **({"batch_fingerprint":a["selection"]["batch_fingerprint"]} if "batch_fingerprint" in a.get("selection",{}) else {}))
+            for a in n["actions"]] if n else []
+        rows.append(dict(case_id=r["case_id"],selected=r["case_id"] in by_case,status=r["status"],error=r["error"],
+            pending_question_ids=deepcopy(r["pending_question_ids"]),next_action=n["next_action"] if n else None,actions=actions))
+    out=dict(protocol="goal5_pinned_recovery_observation_catalog_v1",journal_fingerprint=worksheet["journal_fingerprint"],
+        prior_fingerprint=worksheet["prior_fingerprint"],action_worksheet_fingerprint=worksheet["action_worksheet_fingerprint"],
+        recovery_next_fingerprint=worksheet["recovery_next_fingerprint"],choices=deepcopy(choices),selections=deepcopy(selections),
+        observations=deepcopy(observations),assignments=assignments,case_actions=rows,
+        distinct_observation_count=len(indexed),scoped_observation_reference_count=sum(len(a["observation_ids"]) for a in assignments),
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="One explicit untrusted observation catalog for distinct selected fresh cases; original worksheet and all native obligations remain pinned. Case order is caller supplied; no transport or semantic review. Each selected case requires one original asserted timestamp; no re-stamping.")
+    return dict(out,catalog_plan_fingerprint=_fingerprint(out)),indexed,by_case
+
+
+def _catalog_context(state,prior,pin,choices):
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
+    worksheet=_action_worksheet_from_verified_next(current,pin,nxt,overlays)
+    return exact,current,chain,overlays,nxt,worksheet
+
+
+def _catalog_native_batch(current,pin,choices,assignment,shots,nxt,worksheet,overlays,exact):
+    sel=dict(case_id=assignment["case_id"],choices=choices,expected_next_fingerprint=nxt["recovery_next_fingerprint"])
+    return _grouped_batch_from_verified_next(current,pin,sel,shots,worksheet["action_worksheet_fingerprint"],
+        nxt,worksheet,overlays,exact)
+
+
+def _prepare_catalog_batches(state,prior,pin,choices,selections,observations):
+    exact,current,chain,overlays,nxt,worksheet=_catalog_context(state,prior,pin,choices)
+    plan,_,shots=_catalog_plan_from_worksheet(worksheet,choices,selections,observations,exact)
+    rounds=[]
+    for assignment in plan["assignments"]:
+        grouped=_catalog_native_batch(current,pin,choices,assignment,shots[assignment["case_id"]],nxt,worksheet,overlays,exact)
+        batch=grouped["native_fresh_batch"]
+        rounds.append(dict(case_id=assignment["case_id"],round=deepcopy(batch["round"]),
+            expected_round_fingerprint=batch["round"]["round_fingerprint"],initial_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"]))
+    out=dict(protocol="goal5_pinned_recovery_catalog_review_batches_v1",catalog_plan=plan,review_batches=rounds,
+        journal_fingerprint=worksheet["journal_fingerprint"],case_count=worksheet["case_count"],context_count=len(rounds),
+        intake_error_count=worksheet["intake_error_count"],missing_group_count=worksheet["missing_group_count"],
+        provisional_case_count=worksheet["provisional_case_count"],awaiting_review_count=worksheet["awaiting_review_count"],
+        held_case_count=worksheet["held_case_count"],next_error_count=worksheet["next_error_count"],
+        fresh_unavailable_count=sum(len(x["round"]["collection"]["retrieval_errors"]) for x in rounds),
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact per-case native collected rounds; supply distinct caller notes and each round fingerprint before ordered append. Initial native batch pin changes as the chain advances; no case review, source access, or execution authorized.")
+    return dict(out,catalog_review_batches_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_catalog_batches(ledger_bytes,cases,journal,prior,choices,selections,observations,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_catalog_batches(state,prior,expected_prior_fingerprint,choices,selections,observations)
+
+
+def _append_catalog_completions(state,prior,pin,catalog_plan,plan_pin,completions):
+    """One local exact restoration; append caller-reviewed distinct cases in order."""
+    if (not isinstance(catalog_plan,dict) or catalog_plan.get("protocol")!="goal5_pinned_recovery_observation_catalog_v1" or
+            catalog_plan.get("catalog_plan_fingerprint")!=plan_pin or
+            _fingerprint({k:v for k,v in catalog_plan.items() if k!="catalog_plan_fingerprint"})!=plan_pin or
+            catalog_plan.get("prior_fingerprint")!=pin):
+        raise ValueError("exact pinned current observation catalog plan required")
+    if not all(k in catalog_plan for k in ("choices","selections","observations")):
+        raise ValueError("exact catalog plan inputs required")
+    choices=deepcopy(catalog_plan["choices"])
+    exact,current,chain,overlays,nxt,worksheet=_catalog_context(state,prior,pin,choices)
+    plan,indexed,_=_catalog_plan_from_worksheet(worksheet,choices,catalog_plan["selections"],catalog_plan["observations"],exact)
+    if plan!=catalog_plan:raise ValueError("exact catalog plan replay mismatch")
+    assignments=plan["assignments"]
+    if not isinstance(completions,list) or len(completions)!=len(assignments):
+        raise ValueError("explicit separate review completion for every selected catalog case required")
+    for assignment,completion in zip(assignments,completions,strict=True):
+        _exact_fields(completion,("case_id","expected_round_fingerprint","notes","recheck_by","separate_deadlines"))
+        if completion["case_id"]!=assignment["case_id"] or not isinstance(completion["notes"],list) or type(completion["separate_deadlines"]) is not bool:
+            raise ValueError("exact ordered case completion and separate explicit notes required")
+    base=exact["base_prior"] if exact else prior;base_pin=exact["base_prior_fingerprint"] if exact else pin
+    events=list(exact["events"]) if exact else []
+    original_event_count=len(events);prefix=exact;new_rounds=[]
+    for i,(original,selection,completion) in enumerate(zip(assignments,plan["selections"],completions,strict=True)):
+        if i:
+            nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=prefix)
+            worksheet=_action_worksheet_from_verified_next(current,pin,nxt,overlays)
+        assignment,shots=_catalog_case_assignment(worksheet,selection,indexed)
+        if assignment!=original:raise ValueError("selected catalog case scope changed; explicit replan required")
+        grouped=_catalog_native_batch(current,pin,choices,assignment,shots,nxt,worksheet,overlays,prefix)
+        batch=grouped["native_fresh_batch"];payload=grouped["append_payload"]
+        if batch["round"]["round_fingerprint"]!=completion["expected_round_fingerprint"]:
+            raise ValueError("exact selected case collected round fingerprint required")
+        overlays,event=_append_prepared_fresh_event(batch,pin,events,overlays,payload["selection"],payload["snapshots"],
+            payload["captured_at"],payload["expected_fresh_batch_fingerprint"],completion["notes"],completion["recheck_by"],completion["separate_deadlines"])
+        events.append(event);prefix=_retained_chain_receipt(state,base,base_pin,current,chain,events,overlays)
+        pin=prefix["retained_chain_fingerprint"]
+        new_rounds.append(dict(case_id=assignment["case_id"],round_fingerprint=batch["round"]["round_fingerprint"],
+            fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],event_fingerprint=event["event_fingerprint"],chain_fingerprint=pin))
+        # Only remove this completed case from the active choices. Its exact
+        # original obligations and retained waves remain in the native view.
+        choices=[c for c in choices if c["case_id"]!=assignment["case_id"]]
+    out=dict(protocol="goal5_pinned_recovery_catalog_completion_v1",catalog_plan_fingerprint=plan_pin,chain=prefix,
+        completed_rounds=new_rounds,remaining_choices=choices,prior_event_count=original_event_count,added_event_count=len(new_rounds),
+        journal_fingerprint=prefix["journal_fingerprint"],case_count=prefix["case_count"],context_count=prefix["context_count"],
+        intake_error_count=prefix["intake_error_count"]+sum(x["status"]=="RECOVERY_NEXT_ERROR" for x in plan["case_actions"]),
+        missing_group_count=prefix["missing_group_count"],
+        provisional_case_count=prefix["provisional_case_count"],awaiting_review_count=prefix["awaiting_review_count"],
+        held_case_count=sum(x["status"]=="RECOVERY_NEXT_HELD" for x in plan["case_actions"]),
+        next_error_count=sum(x["status"]=="RECOVERY_NEXT_ERROR" for x in plan["case_actions"]),
+        fresh_unavailable_count=sum(s["text"] is None for e in events[original_event_count:] for s in e["snapshots"]),
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="All-or-nothing local replay and completion of explicitly reviewed distinct case rounds; no partial output or transport. Existing native event chain remains exact, each case retains separate notes and unknowns. No authorization or independent evidence.")
+    return dict(out,catalog_completion_fingerprint=_fingerprint(out))
+
+
+def append_pipeline_recovery_catalog_completions(ledger_bytes,cases,journal,prior,catalog_plan,completions,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_catalog_plan_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _append_catalog_completions(state,prior,expected_prior_fingerprint,catalog_plan,expected_catalog_plan_fingerprint,completions)

@@ -1401,3 +1401,168 @@ class RecoveryCompatibleCaptureWindows(unittest.TestCase):
         self.assertEqual(len(z["windows"]),2);self.assertEqual(z["projected_capture_slot_count"],3)
         self.assertEqual(z["projected_avoided_capture_slots"],2)
         self.assertEqual({gid for wi in z["windows"] for sl in wi["source_slots"] for gid in sl["exact_group_ids"]},{"a","b","c","d","e"})
+
+
+class RecoveryObservationCatalog(unittest.TestCase):
+    @staticmethod
+    def inputs():
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+        opts=next_options(review,all_cases=True)
+        eligible=[o for o in opts if next(x for x in review["cases"] if x["case_id"]==o["case_id"])["status"]=="PROVISIONAL_RECOVERY_CONTEXT"]
+        shared="https://catalog.example/shared";extra="https://catalog.example/extra";missing="https://catalog.example/missing"
+        for i,o in enumerate(eligible):
+            rr=next(x for x in review["cases"] if x["case_id"]==o["case_id"])
+            t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            o.update(assessment_as_of=NEW_DEADLINE if i==0 else "2026-12-29T00:00:00Z",
+                directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=[shared,missing if i==1 else extra])])
+        # The caller's explicit order is intentionally not worksheet order.
+        sels=[dict(case_id=o["case_id"],captured_at=NEW_DEADLINE) for o in reversed(eligible)]
+        obs=[dict(origin="FIXTURE",url=u,captured_at=NEW_DEADLINE,text=body,
+            text_sha256=_page_digest(body) if body else None,error=None if body else "Synthetic unavailable")
+            for u,body in [(shared,BODY),(extra,"Synthetic extra body."),(missing,None)]]
+        return b,c,v,review,prior,kw,opts,sels,obs
+
+    def test_catalog_native_exact_sequence_and_single_restore(self):
+        from unittest.mock import patch
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        pin=prior["recovery_checkpoint_fingerprint"];journal=v["journal"]
+        def prep(o=obs,s=sels):
+            return r.prepare_pipeline_recovery_catalog_batches(b,c,journal,prior,opts,s,o,**kw,expected_prior_fingerprint=pin)
+        with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as view:
+            prepared=prep()
+        self.assertEqual(restore.call_count,1);self.assertEqual(view.call_count,1)
+        plan=prepared["catalog_plan"];plan_pin=plan["catalog_plan_fingerprint"]
+        self.assertEqual(plan["distinct_observation_count"],3);self.assertEqual(plan["scoped_observation_reference_count"],6)
+        self.assertEqual([x["case_id"] for x in plan["assignments"]],[x["case_id"] for x in sels])
+        self.assertEqual({x["case_id"]:x["pending_question_ids"] for x in plan["case_actions"]},
+            {x["case_id"]:x["pending_question_ids"] for x in review["cases"]})
+        self.assertTrue(any(x["status"]=="RECOVERY_NEXT_HELD" for x in plan["case_actions"]))
+        self.assertEqual(prepared["fresh_unavailable_count"],1);self.assertFalse(prepared["execution_authorized"])
+        def notes(row):
+            collection=row["round"]["collection"]
+            return [dict(review_id=x["review_id"],quote=next(p["text"] for p in collection["pages"] if p["url"]==x["url"]),
+                classification="UNKNOWN",claim="Synthetic exact scoped disposition",decision_effect="Remain unresolved")
+                for x in collection["review_items"]]
+        completions=[dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],notes=notes(row),
+            recheck_by="2026-12-30T00:00:00Z",separate_deadlines=False) for row in prepared["review_batches"]]
+        all_ids=[n["review_id"] for x in completions for n in x["notes"]]
+        self.assertEqual(len(all_ids),len(set(all_ids)))
+        def append(co=completions,cp=plan,pp=plan_pin,prior_=prior,pin_=pin):
+            return r.append_pipeline_recovery_catalog_completions(b,c,journal,prior_,cp,co,**kw,
+                expected_prior_fingerprint=pin_,expected_catalog_plan_fingerprint=pp)
+        with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as view:
+            out=append()
+        self.assertEqual(restore.call_count,1);self.assertEqual(view.call_count,3)
+        self.assertEqual(out["added_event_count"],3);self.assertEqual(out["fresh_unavailable_count"],1)
+        self.assertFalse(out["execution_authorized"]);self.assertEqual(out["source_reads"],0)
+        # Independent sequential competent native baseline, not reconstructed
+        # from returned catalog events. Same caller order and active choices.
+        native_prior=prior;native_pin=pin;choices=copy.deepcopy(opts)
+        index={(x["origin"],x["url"],x["captured_at"]):x for x in obs}
+        for selection,completion,initial in zip(sels,completions,prepared["review_batches"],strict=True):
+            sheet=r.prepare_pipeline_recovery_action_worksheet(b,c,journal,native_prior,choices,**kw,expected_prior_fingerprint=native_pin)
+            row=next(x["native"] for x in sheet["cases"] if x["case_id"]==selection["case_id"])
+            snapshots=[{k:index[(row["origin"],u,selection["captured_at"])][k] for k in ("url","text","text_sha256","error")}
+                for u in row["fresh_source_urls"]]
+            sel=dict(case_id=selection["case_id"],choices=choices,expected_next_fingerprint=sheet["recovery_next_fingerprint"])
+            batch=r.prepare_pipeline_recovery_fresh_batch(b,c,journal,native_prior,sel,snapshots,**kw,expected_prior_fingerprint=native_pin,
+                captured_at=selection["captured_at"])
+            self.assertEqual(batch["round"],initial["round"])
+            native_prior=r.append_pipeline_recovery_fresh_completion(b,c,journal,native_prior,sel,snapshots,completion["notes"],**kw,
+                expected_prior_fingerprint=native_pin,captured_at=selection["captured_at"],expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],
+                recheck_by=completion["recheck_by"],separate_deadlines=completion["separate_deadlines"])
+            native_pin=native_prior["retained_chain_fingerprint"]
+            choices=[x for x in choices if x["case_id"]!=selection["case_id"]]
+        self.assertEqual(out["chain"],native_prior);self.assertEqual(out["remaining_choices"],choices)
+        replay=r.replay_pipeline_recovery_retained_chain(b,c,journal,out["chain"],**kw,expected_chain_fingerprint=native_pin)
+        self.assertEqual(len(replay["completed_cases"]),3)
+        self.assertEqual([x["case_id"] for x in out["completed_rounds"]],[x["case_id"] for x in sels])
+        with self.assertRaisesRegex(ValueError,"ordered case"):append(list(reversed(completions)))
+        with self.assertRaisesRegex(ValueError,"every selected"):append(completions[:-1])
+        with self.assertRaisesRegex(ValueError,"exact selected case collected round"):
+            append([completions[0],dict(completions[1],expected_round_fingerprint=completions[0]["expected_round_fingerprint"]),completions[2]])
+        with self.assertRaises(ValueError):
+            append([completions[0],dict(completions[1],notes=completions[0]["notes"]),completions[2]])
+        self.assertEqual(prior["recovery_checkpoint_fingerprint"],pin)
+        with self.assertRaisesRegex(ValueError,"exact pinned current"):append(pp="0"*64)
+        altered=copy.deepcopy(plan);altered["assignments"][0]["observation_ids"].reverse()
+        altered["catalog_plan_fingerprint"]=r._fingerprint({k:v for k,v in altered.items() if k!="catalog_plan_fingerprint"})
+        with self.assertRaisesRegex(ValueError,"catalog plan replay mismatch"):append(cp=altered,pp=altered["catalog_plan_fingerprint"])
+        with self.assertRaisesRegex(ValueError,"exact pinned current"):append(prior_=native_prior,pin_=native_pin)
+        for bad in (obs+obs[:1],obs+[dict(obs[0],captured_at=NEW_DEADLINE.replace("Z",".000Z"))],obs[:-1],
+            obs+[dict(obs[0],url="https://catalog.example/unreferenced")],[dict(obs[0],text_sha256="0"*64),*obs[1:]],
+            [dict(obs[0],origin="OTHER"),*obs[1:]]):
+            with self.assertRaises(ValueError):prep(o=bad)
+        with self.assertRaisesRegex(ValueError,"distinct explicit cases"):prep(s=[*sels,sels[0]])
+        with self.assertRaises(ValueError):prep(s=[dict(sels[0],captured_at="2026-12-30T00:00:00Z"),*sels[1:]])
+        # New public operations also return exactly their private local CLI artifact.
+        base=dict(cases=c,expected_journal_fingerprint=v["journal_fingerprint"],prior=prior,expected_prior_fingerprint=pin)
+        man=dict(base,operation="recovery_catalog_batches",choices=opts,selections=sels,observations=obs)
+        man2=dict(base,operation="recovery_catalog_append",catalog_plan=plan,completions=completions,expected_catalog_plan_fingerprint=plan_pin)
+        for manifest,artifact in ((man,prepared),(man2,out)):
+            self.assertEqual(p.dispatch_pipeline(b,manifest,journal,expected_ledger_sha256=sha(b),as_of=journal["as_of"])["recovery_artifact"],artifact)
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b)
+            jf=d/"journal.json";jf.write_bytes(raw(journal))
+            for i,(manifest,artifact) in enumerate(((man,prepared),(man2,out))):
+                cp=d/f"input{i}.json";cp.write_bytes(raw(manifest));op=d/f"receipt{i}.json"
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),
+                    "--ledger-sha256",sha(b),"--case",str(cp),"--case-sha256",sha(cp.read_bytes()),"--as-of",journal["as_of"],
+                    "--workbench-pipeline","--pipeline-journal",str(jf),"--pipeline-journal-sha256",sha(jf.read_bytes()),"--output",str(op)]
+                proc=subprocess.run(cmd,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,1,proc.stderr);self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                self.assertEqual(json.loads(op.read_bytes()),artifact);self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
+                bad=subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True,text=True)
+                self.assertEqual(bad.returncode,2,bad.stderr)
+
+    def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
+        pin=prior["recovery_checkpoint_fingerprint"]
+        # First one-case staged catalog uses only the required two observations.
+        selected=sels[0];row=next(x for x in opts if x["case_id"]==selected["case_id"])
+        urls=row["directives"][0]["urls"]
+        def run(prior,pin,choices,selections,observations):
+            p0=r.prepare_pipeline_recovery_catalog_batches(b,c,journal,prior,choices,selections,observations,**kw,expected_prior_fingerprint=pin)
+            completions=[]
+            for x in p0["review_batches"]:
+                cs=x["round"]["collection"]
+                ns=[dict(review_id=i["review_id"],quote=next(p["text"] for p in cs["pages"] if p["url"]==i["url"]),
+                    classification="UNKNOWN",claim="Synthetic",decision_effect="Unknown") for i in cs["review_items"]]
+                completions.append(dict(case_id=x["case_id"],expected_round_fingerprint=x["expected_round_fingerprint"],notes=ns,
+                    recheck_by="2026-12-30T00:00:00Z",separate_deadlines=False))
+            return r.append_pipeline_recovery_catalog_completions(b,c,journal,prior,p0["catalog_plan"],completions,**kw,
+                expected_prior_fingerprint=pin,expected_catalog_plan_fingerprint=p0["catalog_plan"]["catalog_plan_fingerprint"])
+        first=run(prior,pin,opts,[selected],[o for o in obs if o["url"] in urls])
+        second=run(first["chain"],first["chain"]["retained_chain_fingerprint"],first["remaining_choices"],sels[1:],obs)
+        self.assertEqual(second["prior_event_count"],1);self.assertEqual(second["added_event_count"],2)
+        self.assertEqual(second["chain"]["events"][:1],first["chain"]["events"])
+        self.assertEqual(second["chain"]["event_count"],3)
+        replay=r.replay_pipeline_recovery_retained_chain(b,c,journal,second["chain"],**kw,
+            expected_chain_fingerprint=second["chain"]["retained_chain_fingerprint"])
+        self.assertEqual(len(replay["completed_cases"]),3)
+
+    def test_unselected_native_error_not_silently_cleared_by_successful_catalog_append(self):
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
+        pin=prior["recovery_checkpoint_fingerprint"]
+        cid=sels[1]["case_id"];selected=[sels[0],sels[2]]
+        choices=[copy.deepcopy(x) for x in opts if x["case_id"] in {s["case_id"] for s in sels}]
+        next(x for x in choices if x["case_id"]==cid)["round_options"]["max_queries"]=-1
+        obs=[x for x in obs if x["text"] is not None]
+        prepared=r.prepare_pipeline_recovery_catalog_batches(b,c,journal,prior,choices,selected,obs,**kw,expected_prior_fingerprint=pin)
+        self.assertEqual(prepared["next_error_count"],1);self.assertEqual(prepared["held_case_count"],0)
+        completions=[]
+        for x in prepared["review_batches"]:
+            cs=x["round"]["collection"];notes=[dict(review_id=i["review_id"],quote=next(p["text"] for p in cs["pages"] if p["url"]==i["url"]),
+                classification="UNKNOWN",claim="Synthetic",decision_effect="Unknown") for i in cs["review_items"]]
+            completions.append(dict(case_id=x["case_id"],expected_round_fingerprint=x["expected_round_fingerprint"],notes=notes,
+                recheck_by="2026-12-30T00:00:00Z",separate_deadlines=False))
+        plan=prepared["catalog_plan"]
+        out=r.append_pipeline_recovery_catalog_completions(b,c,journal,prior,plan,completions,**kw,
+            expected_prior_fingerprint=pin,expected_catalog_plan_fingerprint=plan["catalog_plan_fingerprint"])
+        self.assertEqual(out["next_error_count"],1);self.assertEqual(out["held_case_count"],0)
+        self.assertEqual(out["intake_error_count"],prepared["intake_error_count"]);self.assertGreater(out["intake_error_count"],0)
+        self.assertEqual(out["fresh_unavailable_count"],0);self.assertEqual(out["remaining_choices"],[next(x for x in choices if x["case_id"]==cid)])
+        self.assertFalse(out["independent_review_authenticated"])
