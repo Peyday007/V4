@@ -337,11 +337,13 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import"):
-        from execution_pipeline_recovery import _handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review"):
+        from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
+            _rebuild_recovery_capture,_apply_recovery_reviews)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
-            (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at"))
+            (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
+            (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","submissions"))
         _exact_fields(case,fields)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         if operation=="recovery_handoff":artifact=_handoff(state)
@@ -349,7 +351,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_recovery_population(state,case["handoff"],case["choices"],case["expected_recovery_fingerprint"],case["recovery_as_of"])
         else:
             plan=_rebuild_recovery_plan(state,case["recovery_plan"],case["expected_recovery_plan_fingerprint"])
-            artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])
+            if operation=="recovery_import":artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])
+            else:
+                capture=_rebuild_recovery_capture(state,plan,case["recovery_capture"],case["expected_recovery_capture_fingerprint"])
+                artifact=_apply_recovery_reviews(state,plan,capture,case["submissions"])
         return dict(_view(state),recovery_artifact=artifact)
     if operation=="import_snapshots":
         _exact_fields(case,(*common,"snapshots","captured_at"))

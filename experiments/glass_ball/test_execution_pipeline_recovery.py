@@ -150,6 +150,19 @@ class PipelineRecovery(unittest.TestCase):
                 expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
                 expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],captured_at=cap["captured_at"])
             self.assertEqual(run(cap,"capture.json"),artifact)
+            notes=submissions(artifact["population"])
+            notes=[dict(n,recheck_by=NEW_DEADLINE) for n in notes]
+            review=dict(common,operation="recovery_review",recovery_plan=expected,
+                expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],recovery_capture=artifact,
+                expected_recovery_capture_fingerprint=artifact["recovery_capture_fingerprint"],submissions=notes)
+            reviewed=r.apply_pipeline_recovery_reviews(b,c,v["journal"],expected,artifact,notes,
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+                expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],
+                expected_recovery_capture_fingerprint=artifact["recovery_capture_fingerprint"])
+            self.assertEqual(run(review,"review.json"),reviewed)
+            broken=copy.deepcopy(review);broken["submissions"][0]["notes"][0]["quote"]="Not in original source."
+            result=run(broken,"review_partial.json",code=1)
+            self.assertEqual(result["intake_error_count"],1)
             vals[expected["source_plan"]["groups"][-1]["url"]]=None
             partial=run(dict(cap,snapshots=captures(expected["source_plan"],Reader(vals))),"missing.json",code=1)
             self.assertEqual(partial["missing_group_count"],1)
@@ -202,3 +215,75 @@ class PipelineRecovery(unittest.TestCase):
         self.assertEqual(receipt["missing_group_count"],1)
         self.assertGreater(receipt["worksheet"]["missing_obligation_count"],0)
         self.assertEqual(receipt["case_count"],4)
+
+    def test_recovery_review_native_exact_history_and_no_qualification(self):
+        from test_execution_workbench_source_population import captures
+        b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+        at="2026-12-26T15:00:00Z"
+        rows=captures(pl["source_plan"],Reader({g["url"]:BODY for g in pl["source_plan"]["groups"]}))
+        cap=r.import_pipeline_recovery_snapshots(b,c,v["journal"],pl,rows,
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+            expected_recovery_plan_fingerprint=pl["recovery_plan_fingerprint"],captured_at=at)
+        subs=[]
+        for x in cap["population"]["cases"]:
+            subs.append(dict(case_id=x["case_id"],notes=[dict(review_id=i["review_id"],
+                quote="Synthetic operator terms.",classification="SUPPORTS_CONTEXT",claim="Fixture",decision_effect="Retain scope")
+                for i in x["collection"]["review_items"]],recheck_by=NEW_DEADLINE))
+        out=r.apply_pipeline_recovery_reviews(b,c,v["journal"],pl,cap,subs,
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+            expected_recovery_plan_fingerprint=pl["recovery_plan_fingerprint"],
+            expected_recovery_capture_fingerprint=cap["recovery_capture_fingerprint"])
+        self.assertEqual(out["provisional_case_count"],3)
+        by_sub={x["case_id"]:x for x in subs}
+        by_case={x["case_id"]:x for x in pl["source_cases"]}
+        by_plan={x["case_id"]:x for x in pl["cases"]}
+        by_cap={x["case_id"]:x["collection"] for x in cap["population"]["cases"]}
+        for row in out["cases"]:
+            cid=row["case_id"]
+            if cid not in by_case:
+                self.assertEqual(row["status"],"RECOVERY_NOT_SELECTED");continue
+            sc=by_case[cid];old=by_plan[cid]["prior_waves"];collection=by_cap[cid]
+            wave=dict(request=sc["request"],directives=sc["directives"],collection=collection,notes=by_sub[cid]["notes"],
+                expected_fingerprint=collection["collection_fingerprint"],recheck_by=NEW_DEADLINE)
+            self.assertEqual(row["waves"],old+[wave])
+            self.assertEqual(row["merged"],merge_context(sc["request"],old+[wave]))
+            if old:
+                historical=row["merged"]["history"][0]["review"]["reviewed"]
+                self.assertTrue(any(x["classification"]=="CONTRADICTS" for x in historical))
+                missing={(x["task_id"],x["url"]) for x in old[0]["collection"]["missing_reads"]}
+                pending={(x["task_id"],x["url"]) for d in row["merged"]["unresolved"] for x in d["pending"] if "url" in x}
+                self.assertFalse(missing.intersection(pending))
+        self.assertEqual(sum(len(row["pending_question_ids"]) for row in out["cases"]),20)
+        self.assertEqual(out["source_reads"],0)
+        self.assertFalse(out["independent_review_authenticated"])
+        self.assertFalse(out["qualification_authenticated"])
+        self.assertFalse(out["execution_authorized"])
+        self.assertEqual(v,p.inspect_research_pipeline(b,c,v["journal"],expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"]))
+
+    def test_recovery_review_partial_failure_tamper_and_prior_wave_retained(self):
+        from test_execution_workbench_source_population import captures
+        b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+        vals={g["url"]:BODY for g in pl["source_plan"]["groups"]};vals[pl["source_plan"]["groups"][-1]["url"]]=None
+        cap=r.import_pipeline_recovery_snapshots(b,c,v["journal"],pl,captures(pl["source_plan"],Reader(vals)),
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+            expected_recovery_plan_fingerprint=pl["recovery_plan_fingerprint"],captured_at="2026-12-26T15:00:00Z")
+        selected=cap["population"]["cases"][0];coll=selected["collection"]
+        bad=dict(case_id=selected["case_id"],notes=[dict(review_id=coll["review_items"][0]["review_id"],
+            quote="Not in page",classification="SUPPORTS_CONTEXT",claim="Fixture",decision_effect="Retain")],recheck_by=NEW_DEADLINE)
+        def apply(cap_=cap,subs=[bad],pin=None):
+            return r.apply_pipeline_recovery_reviews(b,c,v["journal"],pl,cap_,subs,
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+                expected_recovery_plan_fingerprint=pl["recovery_plan_fingerprint"],
+                expected_recovery_capture_fingerprint=pin or cap_["recovery_capture_fingerprint"])
+        actual=apply()
+        self.assertEqual(actual["missing_group_count"],1)
+        self.assertEqual(actual["provisional_case_count"],0)
+        row=next(x for x in actual["cases"] if x["case_id"]==selected["case_id"])
+        self.assertEqual(row["status"],"REVIEW_ERROR")
+        self.assertEqual(row["waves"],next(x["prior_waves"] for x in pl["cases"] if x["case_id"]==row["case_id"]))
+        self.assertEqual(actual["awaiting_review_count"],2)
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in actual["cases"]),20)
+        with self.assertRaises(ValueError):apply(pin="0"*64)
+        forged=copy.deepcopy(cap);forged["worksheet"]["groups"][0]["text"]="Changed body"
+        forged["recovery_capture_fingerprint"]=r._fingerprint({k:v for k,v in forged.items() if k!="recovery_capture_fingerprint"})
+        with self.assertRaises(ValueError):apply(cap_=forged)

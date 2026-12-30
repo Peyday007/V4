@@ -217,3 +217,69 @@ def import_pipeline_recovery_snapshots(ledger_bytes,cases,journal,plan,snapshots
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     rebuilt=_rebuild_recovery_plan(state,plan,expected_recovery_plan_fingerprint)
     return _import_recovery_snapshots(state,rebuilt,snapshots,captured_at)
+
+
+def _rebuild_recovery_capture(state,plan,capture,expected_recovery_capture_fingerprint):
+    if not isinstance(capture,dict):raise ValueError("exact original recovery capture required")
+    try:
+        rebuilt=_import_recovery_snapshots(state,plan,capture["population"]["snapshot_results"],capture["captured_at"])
+    except KeyError as exc:raise ValueError("incomplete original recovery capture") from exc
+    if rebuilt!=capture or rebuilt["recovery_capture_fingerprint"]!=expected_recovery_capture_fingerprint:
+        raise ValueError("changed or out-of-scope exact recovery capture")
+    return rebuilt
+
+
+def _apply_recovery_reviews(state,plan,capture,submissions):
+    """Complete explicitly reviewed later waves through native retained merge."""
+    pop,ws=capture["population"],capture["worksheet"]
+    intake=sp._apply_review_from_verified_population(plan["source_cases"],pop,ws,submissions)
+    by_plan={r["case_id"]:r for r in plan["cases"]}
+    by_case={r["case_id"]:r for r in plan["source_cases"]}
+    by_collection={r["case_id"]:r["collection"] for r in pop["cases"] if r["status"]=="CONTEXT_ONLY"}
+    by_intake={r["case_id"]:r for r in intake["cases"]}
+    by_sub={r["case_id"]:r for r in submissions}
+    rows=[]
+    for prior in capture["cases"]:
+        cid=prior["case_id"];original=by_plan[cid]
+        row=dict(case_id=cid,original_status=prior["original_status"],original_error=prior["original_error"],
+            pending_question_ids=deepcopy(prior["pending_question_ids"]),status=prior["status"],error=prior["error"],
+            waves=deepcopy(original["prior_waves"]),merged=None,source_intake=None)
+        if cid in by_intake:
+            current=by_intake[cid]
+            row.update(status=current["status"],error=current["error"],source_intake=deepcopy(current))
+            if current["status"]=="PROVISIONAL_CONTEXT":
+                sc,collection,sub=by_case[cid],by_collection[cid],by_sub[cid]
+                wave=dict(request=deepcopy(sc["request"]),directives=deepcopy(sc["directives"]),
+                    collection=deepcopy(collection),notes=deepcopy(sub["notes"]),
+                    expected_fingerprint=collection["collection_fingerprint"],recheck_by=sub["recheck_by"])
+                waves=[*row["waves"],wave]
+                try:
+                    # Identical to native round completion: validated original
+                    # roots + new exact source wave, current active request.
+                    merged=merge_context(sc["request"],waves)
+                except ValueError as exc:
+                    row.update(status="RECOVERY_MERGE_ERROR",error=str(exc))
+                else:
+                    row.update(status="PROVISIONAL_RECOVERY_CONTEXT",waves=deepcopy(waves),merged=deepcopy(merged))
+        rows.append(row)
+    out=dict(protocol="goal5_pinned_pipeline_recovery_review_v1",journal_fingerprint=state["journal"]["journal_fingerprint"],
+        recovery_plan_fingerprint=plan["recovery_plan_fingerprint"],recovery_capture_fingerprint=capture["recovery_capture_fingerprint"],
+        recovery_as_of=plan["recovery_as_of"],submissions=deepcopy(submissions),intake=intake,cases=rows,
+        case_count=len(rows),context_count=capture["context_count"],
+        provisional_case_count=sum(r["status"]=="PROVISIONAL_RECOVERY_CONTEXT" for r in rows),
+        awaiting_review_count=intake["awaiting_case_count"],
+        intake_error_count=capture["intake_error_count"]+intake["review_error_count"]+sum(r["status"]=="RECOVERY_MERGE_ERROR" for r in rows),
+        missing_group_count=capture["missing_group_count"],source_reads=0,selection=None,
+        source_context_authenticated=False,source_freshness_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller-reviewed provisional context only. Original journal, exact old waves, failed attempts, source capture and new submissions remain necessary lineage. Missing/contrary/uncertain information does not establish qualification.")
+    return dict(out,recovery_review_fingerprint=_fingerprint(out))
+
+
+def apply_pipeline_recovery_reviews(ledger_bytes,cases,journal,plan,capture,submissions,*,expected_ledger_sha256,
+                                    expected_journal_fingerprint,expected_recovery_plan_fingerprint,
+                                    expected_recovery_capture_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    rebuilt=_rebuild_recovery_plan(state,plan,expected_recovery_plan_fingerprint)
+    verified=_rebuild_recovery_capture(state,rebuilt,capture,expected_recovery_capture_fingerprint)
+    return _apply_recovery_reviews(state,rebuilt,verified,submissions)
