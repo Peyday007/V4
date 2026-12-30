@@ -57,7 +57,7 @@ _QUALIFIER_PREFIXES=(
     "maximum","maximum of","minimum","minimum of","max","max.","min","min.",
     "approximately","approx.","approx","about","around","roughly","circa","nearly",
     "est.","est","estimated","estimate","estimated at","estimated cost","estimated price","estimate of","projected","projected at",
-    "expected","expected at","indicative","indicative at","typical","average","on average",
+    "expected","expected at","indicative","indicative at","indicative price","indicative cost","typical","average","on average",
 )
 _QUALIFIER_SUFFIXES=(
     "maximum","minimum","max","max.","min","min.","estimate","estimated","approximate","approximately",
@@ -75,10 +75,88 @@ def _qualifiers(phrases):
 # every character of a potentially long original body. The initial optional
 # LF preserves the previous suffix-anchor behavior before terminal newline.
 _QUALIFIED_PREFIX_REVERSED=re.compile(r"^\n?(?:[:=]"+_HORIZONTAL+r"*)?(?:[\])])?"+
-                    _qualifiers([phrase[::-1] for phrase in _QUALIFIER_PREFIXES])+r"(?!\w)",re.IGNORECASE)
+                    _qualifiers([phrase[::-1] for phrase in _QUALIFIER_PREFIXES+("not","no","never","not necessarily","not guaranteed","no guarantee")])+r"(?!\w)",re.IGNORECASE)
 _QUALIFIED_SUFFIX=re.compile(r"^(?:,"+_HORIZONTAL+r"*)?(?:[\[(]"+_HORIZONTAL+r"*)?"+
-                            _qualifiers(_QUALIFIER_SUFFIXES)+r"(?!\w)",re.IGNORECASE)
+                            _qualifiers(_QUALIFIER_SUFFIXES+("if","unless","except","subject to","only if","not guaranteed"))+r"(?!\w)",re.IGNORECASE)
 
+
+# A directly wrapped qualification is not a standalone quoted term.
+_WRAPPED_PREFIX_REVERSED=re.compile(r"^(?:[:=][ \t]*)?"+_qualifiers([p[::-1] for p in _QUALIFIER_PREFIXES+(
+    "not","no","never","not necessarily","not guaranteed","no guarantee",
+    "or","and","to","through","if","unless","except","subject to","only if"
+)])+r"(?!\w)",re.IGNORECASE)
+_WRAPPED_CONDITIONAL_HEADER=re.compile(r"^[ \t]*"+_qualifiers((
+    "if","unless","except","subject to","only if","provided that","when"
+))+r"(?!\w)[^\r\n]*[:,]$",re.IGNORECASE)
+_WRAPPED_SUFFIX=re.compile(r"^[,;:([ \t]*"+_qualifiers(_QUALIFIER_SUFFIXES+(
+    "or","and","to","through","per","if","unless","except","subject to",
+    "only if","not guaranteed"
+))+r"(?!\w)",re.IGNORECASE)
+
+
+def _is_conditional_header(line):
+    # Preserve a directly leading condition (including comma continuations)
+    # or the final labeled condition segment, without an unanchored scan.
+    trimmed=line.rstrip(" \t")
+    if not trimmed.endswith((":",",")):return False
+    if _WRAPPED_CONDITIONAL_HEADER.match(trimmed):return True
+    label_start=max(trimmed.rfind(c,0,len(trimmed)-1) for c in ":;")+1
+    comma_start=trimmed.rfind(",",0,len(trimmed)-1)+1
+    return any(start and _WRAPPED_CONDITIONAL_HEADER.match(trimmed[start:])
+               for start in (label_start,comma_start))
+
+
+def _wrapped_left_connector(previous):
+    # Explicit dangling sign or a number ending in a range/arithmetic
+    # connector, not a solitary number, ordinary separator or heading.
+    if previous.rsplit(":",1)[-1].strip(" \t") in ("+","-","−"):return True
+    c=previous[-1:]
+    if not c or not (c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sm")):return False
+    preceding=previous[:-1].rstrip(" \t")
+    return bool(preceding and preceding[-1].isdigit())
+
+
+def _wrapped_right_connector(following):
+    c=following[:1]
+    if not c:return False
+    rest=following[1:].lstrip(" \t")
+    if c in "/\\⁄∕":return bool(rest and rest[0].isalnum())
+    return bool((c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sm"))
+                and rest and rest[0].isdigit())
+
+
+def _wrapped_qualifier(body,start_line,end_line,*,check_previous=True,check_following=True):
+    if check_previous:
+        left=start_line
+        while left and body[left-1] in " \t\r\n":left-=1
+        previous=body[max(body.rfind("\n",0,left),body.rfind("\r",0,left))+1:left]
+        if (_WRAPPED_PREFIX_REVERSED.match(previous[::-1]) or _is_conditional_header(previous)
+                or _wrapped_left_connector(previous)):
+            return True
+    if check_following:
+        right=end_line
+        while right<len(body) and body[right] in " \t\r\n":right+=1
+        breaks=[i for i in (body.find("\n",right),body.find("\r",right)) if i>=0]
+        following=body[right:min(breaks) if breaks else len(body)]
+        if _WRAPPED_SUFFIX.match(following) or _wrapped_right_connector(following):return True
+    return False
+
+
+def _direct_qualified_context(text,start,end):
+    start_line=max(text.rfind("\n",0,start),text.rfind("\r",0,start))+1
+    breaks=[i for i in (text.find("\n",end),text.find("\r",end)) if i>=0]
+    end_line=min(breaks) if breaks else len(text)
+    preceding=text[start_line:start]
+    following=text[end:end_line]
+    if _is_conditional_header(preceding):
+        return True
+    # A normal same-line label or separate sentence is not arbitrarily
+    # joined to an adjacent unrelated paragraph. Only direct lexical wraps
+    # at the expression boundary are reconsidered.
+    before=start_line>0 and not preceding.strip(" \t")
+    after=end_line<len(text) and not following.strip(" \t")
+    return (before or after) and _wrapped_qualifier(text,start_line,end_line,
+        check_previous=before,check_following=after)
 
 
 # Exact adjacent accounting annotations; no debit/credit sign conversion.
@@ -138,7 +216,8 @@ def _boundary_reason(text,start,end,*,currency=False):
                 or _ACCOUNTING_PREFIX_REVERSED.match(sign_left[::-1])
                 or _ACCOUNTING_SUFFIX.match(sign_right)):
             return "AMBIGUOUS_ACCOUNTING_SIGN_CONTEXT"
-    if _QUALIFIED_PREFIX_REVERSED.match(left[::-1]) or _QUALIFIED_SUFFIX.match(right):
+    if (_QUALIFIED_PREFIX_REVERSED.match(left[::-1]) or _QUALIFIED_SUFFIX.match(right)
+            or _direct_qualified_context(text,start,end)):
         return "AMBIGUOUS_QUALIFIED_NUMERIC_CONTEXT"
     return None
 

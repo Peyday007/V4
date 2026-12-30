@@ -1,0 +1,1562 @@
+{
+  "actual_provider_calls": 0,
+  "baseline_clean_correct": 12,
+  "baseline_cpu_ms": 2.715,
+  "baseline_exact": 12,
+  "baseline_false_deferrals": 24,
+  "baseline_wall_ms": 2.713,
+  "cases": [
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 3.074,
+      "baseline_exact": false,
+      "baseline_wall_ms": 3.071,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "negation",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.898,
+      "revised_exact": true,
+      "revised_wall_ms": 2.897,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 29,
+      "value": 27
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.931,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.93,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_negation",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.932,
+      "revised_exact": true,
+      "revised_wall_ms": 2.931,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 45,
+      "value": 46
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 3.006,
+      "baseline_exact": false,
+      "baseline_wall_ms": 3.006,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_estimate",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 3.008,
+      "revised_exact": true,
+      "revised_wall_ms": 3.007,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 66,
+      "value": 72
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.718,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.717,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_bound",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.921,
+      "revised_exact": true,
+      "revised_wall_ms": 2.918,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 15,
+      "value": 9
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.945,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.944,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "conditional_header",
+      "operator": "AT_MOST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.835,
+      "revised_exact": true,
+      "revised_wall_ms": 2.834,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 37,
+      "value": 40
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 3.015,
+      "baseline_exact": false,
+      "baseline_wall_ms": 3.014,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_suffix",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.879,
+      "revised_exact": true,
+      "revised_wall_ms": 2.877,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 56,
+      "value": 51
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.839,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.837,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_compound",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 3.292,
+      "revised_exact": true,
+      "revised_wall_ms": 3.291,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 28,
+      "value": 23
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.895,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.894,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "indented_condition",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 3.013,
+      "revised_exact": true,
+      "revised_wall_ms": 3.011,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 35,
+      "value": 30
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.927,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.926,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "actual_label",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.967,
+      "revised_exact": true,
+      "revised_wall_ms": 3.096,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 32,
+      "value": 26
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.784,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.782,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "ordinary_heading",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.934,
+      "revised_exact": true,
+      "revised_wall_ms": 2.932,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 69,
+      "value": 70
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 4.415,
+      "baseline_exact": true,
+      "baseline_wall_ms": 4.413,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "unrelated_estimate",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 4.534,
+      "revised_exact": true,
+      "revised_wall_ms": 4.532,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 70,
+      "value": 71
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.665,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.664,
+      "basis": {
+        "currency": "USD",
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "currency"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "standalone",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.717,
+      "revised_exact": true,
+      "revised_wall_ms": 2.716,
+      "synthetic_scope": "Equipment rental",
+      "threshold": 48,
+      "value": 51
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.711,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.71,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "negation",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.716,
+      "revised_exact": true,
+      "revised_wall_ms": 2.714,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 12,
+      "value": 9
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.714,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.713,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_negation",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.683,
+      "revised_exact": true,
+      "revised_wall_ms": 2.682,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 57,
+      "value": 56
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.69,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.691,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_estimate",
+      "operator": "AT_MOST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.689,
+      "revised_exact": true,
+      "revised_wall_ms": 2.687,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 64,
+      "value": 65
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.677,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.676,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_bound",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.655,
+      "revised_exact": true,
+      "revised_wall_ms": 2.654,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 33,
+      "value": 28
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.677,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.676,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "conditional_header",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.685,
+      "revised_exact": true,
+      "revised_wall_ms": 2.684,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 68,
+      "value": 65
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.677,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.676,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_suffix",
+      "operator": "AT_MOST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.692,
+      "revised_exact": true,
+      "revised_wall_ms": 2.691,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 42,
+      "value": 46
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.69,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.689,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_compound",
+      "operator": "AT_MOST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.712,
+      "revised_exact": true,
+      "revised_wall_ms": 2.71,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 66,
+      "value": 68
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.702,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.701,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "indented_condition",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.665,
+      "revised_exact": true,
+      "revised_wall_ms": 2.664,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 36,
+      "value": 40
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.693,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.692,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "actual_label",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.721,
+      "revised_exact": true,
+      "revised_wall_ms": 2.72,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 41,
+      "value": 38
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.719,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.718,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "ordinary_heading",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.731,
+      "revised_exact": true,
+      "revised_wall_ms": 2.729,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 68,
+      "value": 66
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.715,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.714,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "unrelated_estimate",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.727,
+      "revised_exact": true,
+      "revised_wall_ms": 2.726,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 66,
+      "value": 65
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.689,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.687,
+      "basis": {
+        "currency": null,
+        "denominator": "per eligible unit",
+        "period": "per month",
+        "unit": "minutes"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "standalone",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.754,
+      "revised_exact": true,
+      "revised_wall_ms": 2.753,
+      "synthetic_scope": "Subscription bookkeeping",
+      "threshold": 27,
+      "value": 24
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.795,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.794,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "negation",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.687,
+      "revised_exact": true,
+      "revised_wall_ms": 2.686,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 33,
+      "value": 34
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.675,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.674,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_negation",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.689,
+      "revised_exact": true,
+      "revised_wall_ms": 2.688,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 58,
+      "value": 52
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.699,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.697,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_estimate",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.718,
+      "revised_exact": true,
+      "revised_wall_ms": 2.716,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 57,
+      "value": 55
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.781,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.779,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_bound",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.695,
+      "revised_exact": true,
+      "revised_wall_ms": 2.694,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 21,
+      "value": 15
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.748,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.747,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "conditional_header",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.767,
+      "revised_exact": true,
+      "revised_wall_ms": 2.766,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 24,
+      "value": 20
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.688,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.687,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_suffix",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.688,
+      "revised_exact": true,
+      "revised_wall_ms": 2.687,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 28,
+      "value": 34
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.769,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.768,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "wrapped_compound",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.672,
+      "revised_exact": true,
+      "revised_wall_ms": 2.671,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 32,
+      "value": 29
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.741,
+      "baseline_exact": false,
+      "baseline_wall_ms": 2.74,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": false,
+      "expected": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "form": "indented_condition",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": false,
+        "other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "RESOLVE_DECISIVE_EVIDENCE"
+      },
+      "revised_cpu_ms": 2.703,
+      "revised_exact": true,
+      "revised_wall_ms": 2.701,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 27,
+      "value": 24
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.692,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.691,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "actual_label",
+      "operator": "AT_LEAST",
+      "quote_cropped": true,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.705,
+      "revised_exact": true,
+      "revised_wall_ms": 2.703,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 53,
+      "value": 51
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.698,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.697,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "ordinary_heading",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.72,
+      "revised_exact": true,
+      "revised_wall_ms": 2.719,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 29,
+      "value": 32
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.701,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.7,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "unrelated_estimate",
+      "operator": "AT_MOST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.721,
+      "revised_exact": true,
+      "revised_wall_ms": 2.719,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 58,
+      "value": 64
+    },
+    {
+      "baseline": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "baseline_cpu_ms": 2.706,
+      "baseline_exact": true,
+      "baseline_wall_ms": 2.705,
+      "basis": {
+        "currency": null,
+        "denominator": "per service unit",
+        "period": "per contract",
+        "unit": "days"
+      },
+      "exact_expected": true,
+      "expected": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "form": "standalone",
+      "operator": "AT_LEAST",
+      "quote_cropped": false,
+      "revised": {
+        "other_query_deferred": true,
+        "other_route": "DEFER_PENDING_BLOCKER_REVIEW",
+        "path_b_other_route": "RETRIEVE_DECISIVE_CONTEXT",
+        "path_b_term_route": "REVIEW_CONDITIONAL_SATISFACTION",
+        "term_route": "VERIFY_CONDITIONAL_BLOCKER"
+      },
+      "revised_cpu_ms": 2.68,
+      "revised_exact": true,
+      "revised_wall_ms": 2.679,
+      "synthetic_scope": "Digital asset licenses",
+      "threshold": 33,
+      "value": 27
+    }
+  ],
+  "fixtures": 36,
+  "limitation": "Synthetic source bodies and caller mappings, exact parent lexical guard versus revised public prepared worklist. Restored decisive research is not a demonstrated result or lower external research time. No source authenticity, actual cost, actual suitability or commercial gain established.",
+  "long_body_controls": [
+    {
+      "baseline_wall_ms": 0.485,
+      "body_chars": 100055,
+      "both_clean": true,
+      "calls_per_repeat": 20,
+      "case": "100k_unrelated_previous_heading",
+      "repeats": 5,
+      "revised_wall_ms": 0.576
+    },
+    {
+      "baseline_wall_ms": 0.502,
+      "body_chars": 100052,
+      "both_clean": true,
+      "calls_per_repeat": 20,
+      "case": "100k_internal_same_line",
+      "repeats": 5,
+      "revised_wall_ms": 0.615
+    },
+    {
+      "baseline_wall_ms": 0.589,
+      "body_chars": 115042,
+      "both_clean": true,
+      "calls_per_repeat": 20,
+      "case": "100k_prose_same_line",
+      "repeats": 5,
+      "revised_wall_ms": 0.602
+    }
+  ],
+  "parent_blob": "68bece894ac74b715b0ce55369aa44d6e16ccb04",
+  "protocol": "goal5_scalar_qualifier_repair_offline_benchmark_v1",
+  "repeats": 5,
+  "revised_clean_correct": 12,
+  "revised_cpu_ms": 2.719,
+  "revised_exact": 36,
+  "revised_false_deferrals": 0,
+  "revised_wall_ms": 2.718,
+  "seed": 73429
+}

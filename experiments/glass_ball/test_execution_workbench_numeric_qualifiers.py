@@ -48,6 +48,47 @@ class NumericQualifiers(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertEqual(compare(*case(a=body))["comparisons"][0]["status"],"CONDITIONAL_ARITHMETIC")
 
+    def test_direct_negated_and_wrapped_qualifiers_use_original_body(self):
+        for body in ("not "+TERM,"no "+TERM,"not\n"+TERM,"never\r\n"+TERM,
+                     "estimated\r\n"+TERM,"indicative price\n\n"+TERM,"at most\n\n"+TERM,
+                     "estimated\n\n"+TERM,"if approved:\n"+TERM,
+                     "unless waived,\r\n"+TERM,"if approved: "+TERM,
+                     "if approved, otherwise restricted:\n"+TERM,
+                     "General terms, if approved:\n"+TERM,"10–\n"+TERM,"10 /\r\n"+TERM,"-\n"+TERM,
+                     TERM+"\n or more",TERM+"\r\n (estimated)",
+                     TERM+"\n unless approved",TERM+" unless approved",TERM+" if approved",
+                     TERM+" subject to approval",TERM+"\n and another 20 USD",TERM+"\n/year",TERM+"\n– 15 units"):
+            for crop in (False,True):
+                with self.subTest(body=body,crop=crop):self.held(body,crop=crop)
+
+    def test_unrelated_adjacent_heading_retains_exact_term(self):
+        for body in ("Fee:\n"+TERM,"Terms\r\n"+TERM+"\r\nEnd of fixture",
+                     "Estimated pricing for another area.\n"+TERM,
+                     TERM+"\nIndependent notes",TERM+"\nOther terms: applicable separately",
+                     "No fee in another region. Actual charge: "+TERM,
+                     "---\n"+TERM,TERM+"\n- Separate note"):
+            for crop in (False,True):
+                with self.subTest(body=body,crop=crop):
+                    args=case(a=body)
+                    if crop:args[1][0]["notes"][0]["quote"]=TERM
+                    self.assertEqual(compare(*args)["comparisons"][0]["status"],"CONDITIONAL_ARITHMETIC")
+
+    def test_long_unrelated_preceding_line_is_not_a_qualifier(self):
+        from execution_workbench_numeric import _boundary_reason
+        prefix="Unrelated "+" "*100000+"Heading\n"
+        self.assertIsNone(_boundary_reason(prefix+TERM,len(prefix),len(prefix+TERM),currency=True))
+
+    def test_wrapped_quote_cannot_create_conditional_deferral(self):
+        for body in ("not "+TERM,"estimated\r\n"+TERM,
+                     "if approved:\n"+TERM,TERM+"\n or more"):
+            with self.subTest(body=body):
+                args,policy=fixture();replace_owned(args,body)
+                p=prepare_literal_priority(*args[:-1],policy)["preparation"]
+                r=rows(p["priority"])
+                self.assertEqual(r["charge","Owned"]["route"],"RESOLVE_DECISIVE_EVIDENCE")
+                self.assertEqual(r["time","Owned"]["route"],"RETRIEVE_DECISIVE_CONTEXT")
+                self.assertFalse(r["time","Owned"]["conditionally_nondecisive"])
+
     def test_qualified_quote_cannot_defer_missing_conjunctive_constraint(self):
         args,policy=fixture();replace_owned(args,"up to "+TERM)
         p=prepare_literal_priority(*args[:-1],policy)["preparation"]

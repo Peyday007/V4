@@ -66,6 +66,8 @@ class BoundConstraintTests(unittest.TestCase):
             (a,"not\n"+a),(a,"not\r\n"+a),(a,"estimated\n"+a),
             (a,"not\n\n"+a),(a,"subject to\n"+a),
             (a,"if approved:\n"+a),(a,"unless waived,\r\n"+a),
+            (a,"if approved, subject to final review:\n"+a),(a,"if approved, otherwise restricted:\n"+a),
+            (a,"General terms, if approved:\n"+a),(a,"10–\n"+a),(a,a+"\n/year"),
             (a,a+"\n or more"),(a,a+"\r\n or less"),(a,a+"\n unless approved"),
             ("approximately 5 "+suffix,"approximately 5 "+suffix),
             ("at most 5 "+suffix+" or 6 "+suffix,"at most 5 "+suffix+" or 6 "+suffix),

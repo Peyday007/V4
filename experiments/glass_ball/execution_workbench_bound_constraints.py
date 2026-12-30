@@ -10,8 +10,7 @@ from execution_intelligence import _fingerprint,_text,NOT_AUTHORIZED
 from execution_workbench_decisions import (_challenge,_parent_candidate_id,
     _parent_candidate_reviews,_parent_candidate_state,MAX_PARENT_CANDIDATE_REVIEWS)
 from execution_workbench_numeric import (_compare,_source_bodies,_measure_definitions,
-    _scan_literal_amounts,_AMOUNT,_amount,_QUALIFIER_PREFIXES,_QUALIFIER_SUFFIXES,
-    _qualifiers)
+    _scan_literal_amounts,_AMOUNT,_amount,_wrapped_qualifier)
 from execution_workbench_priority_value import _prioritize
 from execution_workbench_retention import _validate_history
 
@@ -19,30 +18,6 @@ _RELATION={"at most":"UPPER_INCLUSIVE","no more than":"UPPER_INCLUSIVE",
            "at least":"LOWER_INCLUSIVE","no less than":"LOWER_INCLUSIVE"}
 _ALLOWED_SCALAR_HOLDS={"MISSING_ACTIVE_NUMERIC_CONTEXT","AMBIGUOUS_NUMERIC_LITERAL"}
 _OCCURRENCE_CAP=128
-# A directly wrapped qualification is not a standalone quoted term.
-_WRAPPED_PREFIX=re.compile(r"(?<!\w)"+_qualifiers(_QUALIFIER_PREFIXES+(
-    "not","no","never","not necessarily","not guaranteed","no guarantee",
-    "or","and","to","through","if","unless","except","subject to","only if"
-))+r"[ \t]*[:=]?[ \t]*$",re.IGNORECASE)
-_WRAPPED_CONDITIONAL_HEADER=re.compile(r"^[ \t]*"+_qualifiers((
-    "if","unless","except","subject to","only if","provided that","when"
-))+r"(?!\w)[^\r\n]*[:,][ \t]*$",re.IGNORECASE)
-_WRAPPED_SUFFIX=re.compile(r"^[,;:([ \t]*"+_qualifiers(_QUALIFIER_SUFFIXES+(
-    "or","and","to","through","per","if","unless","except","subject to",
-    "only if","not guaranteed"
-))+r"(?!\w)",re.IGNORECASE)
-
-
-def _wrapped_qualifier(body,start_line,end_line):
-    left=start_line
-    while left and body[left-1] in " \t\r\n":left-=1
-    previous=body[max(body.rfind("\n",0,left),body.rfind("\r",0,left))+1:left]
-    right=end_line
-    while right<len(body) and body[right] in " \t\r\n":right+=1
-    breaks=[i for i in (body.find("\n",right),body.find("\r",right)) if i>=0]
-    following=body[right:min(breaks) if breaks else len(body)]
-    return bool(_WRAPPED_PREFIX.search(previous) or _WRAPPED_CONDITIONAL_HEADER.match(previous)
-                or _WRAPPED_SUFFIX.match(following))
 
 
 def _literal_bound(note,basis,bodies):
