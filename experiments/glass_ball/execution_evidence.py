@@ -6,6 +6,7 @@ admit evidence, establish current terms, qualify opportunities or authorize any
 real action. Authenticated review remains owned by G1/G2/G3 boundaries.
 """
 import argparse
+from copy import deepcopy
 from datetime import datetime
 import hashlib
 import json
@@ -107,13 +108,64 @@ def _prepare_review_from_state(state,candidate,expected_ledger_sha256,alternativ
     return intake,request
 
 
-def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256):
+def _review_worksheet_from_rebuild(request):
+    """Private layout of an already rebuilt exact request, not a new gate.
+
+    A sole recorded page hash permits shared page context presentation only.
+    Every quote, original timestamp, scope, occurrence ID and potential
+    alternative remains independent. Unknown/ambiguous hashes never coalesce.
+    """
+    groups={}
+    for ordinal,source in enumerate(request["sources"]):
+        ref=source["reference"];url=ref["url"];versions=ref["page_sha256"]
+        if len(versions)==1:
+            key=("EXACT_RECORDED_PAGE_CONTEXT",url,versions[0])
+        else:
+            key=("AMBIGUOUS_PAGE_VERSION" if versions else "UNVERSIONED_PAGE_CONTEXT",
+                 url,source["reference_key"])
+        if key not in groups:
+            groups[key]=dict(group_id=_fingerprint({"request":request["request_fingerprint"],"key":key}),
+                context_status=key[0],url=url,recorded_page_sha256=list(versions),
+                candidate_alternative_ids=[a["id"] for a in request["alternatives"]
+                                           if url in a["source_urls"]],
+                occurrences=[])
+        groups[key]["occurrences"].append(dict(ordinal=ordinal,source=deepcopy(source)))
+    out=dict(protocol="goal5_retained_quote_page_context_worksheet_v1",
+             candidate=request["candidate"],ledger_sha256=request["ledger_sha256"],
+             request_fingerprint=request["request_fingerprint"],
+             alternatives=deepcopy(request["alternatives"]),questions=deepcopy(request["questions"]),
+             all_levers=deepcopy(request["all_levers"]),groups=list(groups.values()),
+             page_context_group_count=len(groups),quote_judgment_count=len(request["sources"]),
+             source_admission_authenticated=False,page_bodies_loaded=False,
+             quote_judgment_reuse_authorized=False,execution_authorized=False,
+             source_reads=0,authority=NOT_AUTHORIZED,
+             limitation="Recorded URL/hash grouping is presentation only. Each quote occurrence and each criterion must receive its own review; no source content, current terms, independence, human savings or qualification inferred.")
+    return dict(out,worksheet_fingerprint=_fingerprint(out))
+
+
+def prepare_review_worksheet(ledger_bytes,request,*,expected_ledger_sha256):
+    """Build an exact page-context worksheet from a caller's pinned request."""
+    if not isinstance(request,dict):
+        raise ValueError("missing request")
+    try:
+        rebuilt=prepare_review(ledger_bytes,request["candidate"],expected_ledger_sha256=expected_ledger_sha256,
+                               alternatives=request["alternatives"],questions=request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    if request!=rebuilt:
+        raise ValueError("stale or changed exact review request")
+    return _review_worksheet_from_rebuild(rebuilt)
+
+
+def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256,include_worksheets=False):
     """Prepare exact source-review packets for explicitly supplied cases once.
 
     Caller provides each candidate and its alternatives/questions; no
     enumeration, ranking, semantic classification or admission. Missing
     evidence and malformed individual cases remain explicit errors.
     """
+    if type(include_worksheets) is not bool:
+        raise ValueError("explicit boolean worksheet option required")
     if not isinstance(cases,list) or not 1<=len(cases)<=128:
         raise ValueError("explicit bounded batch of 1 to 128 review cases required")
     for case in cases:
@@ -135,7 +187,9 @@ def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256):
         except ValueError as exc:
             rows.append(dict(candidate=candidate,status="INTAKE_ERROR",request=None,error=str(exc)))
         else:
-            rows.append(dict(candidate=candidate,status="CONTEXT_ONLY",request=request,error=None))
+            row=dict(candidate=candidate,status="CONTEXT_ONLY",request=request,error=None)
+            if include_worksheets:row["worksheet"]=_review_worksheet_from_rebuild(request)
+            rows.append(row)
     contexts=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
     out=dict(protocol="goal5_explicit_quote_review_batch_v1",ledger_sha256=expected_ledger_sha256,
              status=("CONTEXT_ONLY" if contexts==len(ids) else "PARTIAL_INTAKE" if contexts else "NO_CASE_CONTEXT"),
