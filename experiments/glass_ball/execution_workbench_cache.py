@@ -291,11 +291,16 @@ def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
             if item["url"] in cache:return cache[item["url"]]
             return reader.read(item,parse,require_complete=True) if native else reader.read(item,parse)
     result=_collect_packet(request,work,reader=CacheReader() if cache else reader,capture_origin=capture_origin)
-    if cache:
+    return _collection_with_reuse(result,plan,capture_origin)
+
+
+def _collection_with_reuse(result,plan,capture_origin):
+    """Attach native cache accounting only to locally validated plan hits."""
+    if plan["hits"]:
         result["capture_origin"]="REUSED_RETAINED_SOURCE"
         result["fresh_capture_origin"]=capture_origin
         result["reused_pages"]=[h["lineage"] for h in plan["hits"]]
-    result["metrics"]["retained_page_reuses"]=len(cache)
+    result["metrics"]["retained_page_reuses"]=len(plan["hits"])
     result["metrics"]["reader_calls"]=len(plan["fresh_urls"])
     result["collection_fingerprint"]=_fingerprint({k:v for k,v in result.items() if k!="collection_fingerprint"})
     return result

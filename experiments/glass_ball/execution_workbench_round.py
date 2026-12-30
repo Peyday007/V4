@@ -412,6 +412,78 @@ def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_
     return _preview_prepared(p,validated)
 
 
+def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview_fingerprint,captured_at,
+        max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,search_result=None,
+        lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
+    """Import exact caller-declared fresh page/error dispositions without transport.
+
+    Native preview and cache policy decide the exact fresh URLs. Capture dates,
+    bodies and errors are assertions, not source authenticity. Reused originals
+    retain their own capture times and review deadlines.
+    """
+    from execution_workbench_sources import _assemble_collection,_page_digest
+    from execution_workbench_cache import _collection_with_reuse
+    from execution_workbench_source_population import MAX_PROJECTED_BODY_BYTES
+    validated=_validate_history(waves)
+    p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,
+        lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
+    cache=_cache_plan(p,validated) if p["picked"] else None
+    exact=_preview_prepared(p,validated,cache=cache)
+    if exact["preview_fingerprint"]!=expected_preview_fingerprint:
+        raise ValueError("exact native round preview fingerprint required")
+    fresh=exact["fresh_source_urls"]
+    if not fresh or exact["next_action"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
+        raise ValueError("exact pending fresh source snapshot work required; search and retained-only work use their own routes")
+    captured=_time(captured_at)
+    current=p["current"]
+    if captured>_time(current["as_of"]):
+        raise ValueError("snapshot cannot postdate active assessment cutoff")
+    packet=cache["work"] if cache is not None else _prepare_from_work(current,p["picked"],p["work"])
+    # A retry must be a new observation, not a silently relabeled older
+    # original or missing result. Ignore local retained projection timestamps.
+    for wave in validated[0]:
+        prior=wave["collection"]
+        if prior["scope_fingerprint"]!=packet["scope_fingerprint"] or wave["request"]["origin"]!=current["origin"]:
+            continue
+        reused={x["url"] for x in prior.get("reused_pages",[])}
+        physical={x["url"] for x in prior["pages"] if x["url"] not in reused}
+        physical.update(x["url"] for x in prior["retrieval_errors"])
+        if physical.intersection(fresh) and captured<=_time(prior["captured_at"]):
+            raise ValueError("fresh retry capture must postdate exact earlier physical observation")
+    if not isinstance(snapshots,list) or len(snapshots)!=len(fresh):
+        raise ValueError("one exact snapshot or unavailable disposition per planned fresh URL required")
+    by_url={};size=0
+    for row in snapshots:
+        _fields(row,("url","text","text_sha256","error"))
+        url=row["url"];body=row["text"];err=row["error"]
+        if not isinstance(url,str) or url not in fresh or url in by_url:
+            raise ValueError("unknown or duplicate exact fresh URL")
+        if body is None:
+            if row["text_sha256"] is not None or not isinstance(err,str) or not err.strip() or len(err)>180:
+                raise ValueError("explicit bounded unavailable source disposition required")
+        else:
+            if not isinstance(body,str) or not body.strip() or err is not None or _page_digest(body)!=row["text_sha256"]:
+                raise ValueError("exact caller snapshot body digest required")
+            size+=len(body.encode("utf-8"))
+            if size>MAX_PROJECTED_BODY_BYTES:
+                raise ValueError("bounded fresh snapshot bodies exceeded")
+        by_url[url]=deepcopy(row)
+    hits={h["page"]["url"]:deepcopy(h["page"]) for h in cache["hits"]} if cache is not None else {}
+    pages=[];errors=[]
+    for url in dict.fromkeys(u for w in packet["work_items"] for u in w["urls"]):
+        if url in hits:
+            pages.append(hits[url])
+        elif by_url[url]["text"] is None:
+            errors.append(dict(url=url,error=by_url[url]["error"]))
+        else:
+            pages.append({k:by_url[url][k] for k in ("url","text","text_sha256")})
+    if p.get("prepared_residual_plan_fingerprint") is not None:_assert_prepared_residual_plan(p)
+    result=_assemble_collection(packet,pages,errors,captured_at=captured_at,capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+    if cache is not None:result=_collection_with_reuse(result,cache,"IMPORTED_EXPLICIT_SNAPSHOT")
+    return deepcopy(_collected_round_receipt(p,result))
+
+
 def _prepare_active_source_refresh(request,waves,directives,*,max_urls_per_association,max_unique_urls):
     validated=_validate_history(waves)
     # All exact directives must fit the caller's budget. An explicit early

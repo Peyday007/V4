@@ -785,6 +785,12 @@ def _retained_chain_receipt(state,base,base_pin,current,chain,events,overlays):
         missing_group_count=review["missing_group_count"],provisional_case_count=review["provisional_case_count"],
         awaiting_review_count=review["awaiting_review_count"],
         source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+    fresh_events=[e for e in events if e.get("event_kind")=="FRESH_SNAPSHOT_COMPLETION"]
+    if fresh_events:
+        out.update(fresh_event_count=len(fresh_events),
+            fresh_snapshot_observation_count=sum(len(e["snapshots"]) for e in fresh_events),
+            fresh_unavailable_observation_count=sum(x["text"] is None for e in fresh_events for x in e["snapshots"]),
+            last_fresh_unavailable_count=sum(x["text"] is None for x in fresh_events[-1]["snapshots"]))
     return dict(out,retained_chain_fingerprint=_fingerprint(out))
 
 
@@ -806,6 +812,106 @@ def _append_retained_event(state,current,chain,prior_pin,events,overlays,retaine
     return updated,dict(event,event_fingerprint=_fingerprint(event))
 
 
+_FRESH_EVENT_FIELDS=("event_kind","parent_event_fingerprint","prior_fingerprint","selection","snapshots","captured_at",
+    "fresh_batch_fingerprint","notes","recheck_by","separate_deadlines","completion_fingerprint",
+    "prior_history_fingerprint","current_history_fingerprint","event_fingerprint")
+
+
+def _prepare_fresh_from_current(state,current,chain,pin,selection,snapshots,captured_at,*,overlays=None,retained_chain=None):
+    from execution_workbench_round import import_round_snapshots
+    from execution_research_pipeline import MAX_RESUMES
+    _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
+    if retained_chain is not None and retained_chain["event_count"]>=MAX_RESUMES:
+        raise ValueError("bounded completion chain capacity exhausted")
+    nxt=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=retained_chain)
+    if nxt["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]:
+        raise ValueError("changed or out-of-scope exact recovery next preview")
+    cid=selection["case_id"]
+    rows=[x for x in nxt["cases"] if x["case_id"]==cid and x["status"]=="RECOVERY_NEXT_PREVIEW"]
+    if len(rows)!=1 or rows[0]["preview"]["next_action"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
+        raise ValueError("explicit selected case with exact fresh source preview required")
+    original=next(x for x in current["plan"]["source_cases"] if x["case_id"]==cid)
+    reviewed=next(x for x in current["review"]["cases"] if x["case_id"]==cid)
+    overlay=(overlays or {}).get(cid)
+    request=overlay["next_request"] if overlay else original["request"]
+    waves=overlay["waves"] if overlay else reviewed["waves"]
+    choice=next(x for x in selection["choices"] if x["case_id"]==cid)
+    request=_next_assessment(request,choice)
+    round_=import_round_snapshots(request,waves,choice["directives"],snapshots,**choice["round_options"],
+        expected_preview_fingerprint=rows[0]["preview"]["preview_fingerprint"],captured_at=captured_at)
+    out=dict(protocol="goal5_pinned_recovery_fresh_batch_v1",journal_fingerprint=nxt["journal_fingerprint"],
+        prior_fingerprint=pin,recovery_next_fingerprint=nxt["recovery_next_fingerprint"],selection=deepcopy(selection),
+        round=round_,snapshot_count=len(snapshots),fresh_unavailable_count=sum(x["text"] is None for x in snapshots),
+        case_count=nxt["case_count"],context_count=1,intake_error_count=nxt["intake_error_count"],
+        missing_group_count=nxt["missing_group_count"],provisional_case_count=nxt["provisional_case_count"],
+        awaiting_review_count=nxt["awaiting_review_count"],source_reads=0,
+        source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact caller-supplied fresh source dispositions and asserted timestamp only; no reader, proof or permission. Original recovery counters describe pinned historical recovery.")
+    return dict(out,fresh_batch_fingerprint=_fingerprint(out))
+
+
+def _fresh_prior(state,prior,pin):
+    if isinstance(prior,dict) and prior.get("protocol")==_RETAINED_CHAIN_PROTOCOL:
+        exact,current,chain,overlays=_restore_retained_chain(state,prior,pin)
+        return exact,current,chain,overlays
+    current,chain=_restore_retained_base(state,prior,pin)
+    return None,current,chain,{}
+
+
+def _prepare_fresh_batch(state,prior,pin,selection,snapshots,captured_at):
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    return _prepare_fresh_from_current(state,current,chain,pin,selection,snapshots,captured_at,overlays=overlays,retained_chain=exact)
+
+
+def prepare_pipeline_recovery_fresh_batch(ledger_bytes,cases,journal,prior,selection,snapshots,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint,captured_at):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_fresh_batch(state,prior,expected_prior_fingerprint,selection,snapshots,captured_at)
+
+
+def _append_fresh_event(state,current,chain,prior_pin,events,overlays,retained_chain,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines):
+    from execution_workbench_round import complete
+    prepared=_prepare_fresh_from_current(state,current,chain,prior_pin,selection,snapshots,captured_at,
+        overlays=overlays,retained_chain=retained_chain)
+    if prepared["fresh_batch_fingerprint"]!=expected_batch:
+        raise ValueError("exact pinned native fresh snapshot batch required")
+    done=complete(prepared["round"],notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+    prior_waves=prepared["round"]["prior_waves"];waves=done["waves"]
+    if len(waves)<=len(prior_waves) or waves[:len(prior_waves)]!=prior_waves:
+        raise ValueError("fresh completion must append native waves without rewriting history")
+    updated=dict(overlays);updated[selection["case_id"]]=deepcopy(done)
+    event=dict(event_kind="FRESH_SNAPSHOT_COMPLETION",
+        parent_event_fingerprint=events[-1]["event_fingerprint"] if events else None,prior_fingerprint=prior_pin,
+        selection=deepcopy(selection),snapshots=deepcopy(snapshots),captured_at=captured_at,
+        fresh_batch_fingerprint=expected_batch,notes=deepcopy(notes),recheck_by=recheck_by,separate_deadlines=separate_deadlines,
+        completion_fingerprint=_fingerprint(done),prior_history_fingerprint=_fingerprint(prior_waves),
+        current_history_fingerprint=_fingerprint(waves))
+    return updated,dict(event,event_fingerprint=_fingerprint(event))
+
+
+def _append_fresh_completion(state,prior,pin,selection,snapshots,captured_at,expected_batch,notes,recheck_by,separate_deadlines):
+    from execution_research_pipeline import MAX_RESUMES
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    base=exact["base_prior"] if exact else prior;base_pin=exact["base_prior_fingerprint"] if exact else pin
+    events=exact["events"] if exact else []
+    if len(events)>=MAX_RESUMES:
+        raise ValueError("bounded completion capacity exhausted")
+    updated,event=_append_fresh_event(state,current,chain,pin,events,overlays,exact,selection,snapshots,captured_at,
+        expected_batch,notes,recheck_by,separate_deadlines)
+    return _retained_chain_receipt(state,base,base_pin,current,chain,[*events,event],updated)
+
+
+def append_pipeline_recovery_fresh_completion(ledger_bytes,cases,journal,prior,selection,snapshots,notes,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint,captured_at,expected_fresh_batch_fingerprint,
+        recheck_by,separate_deadlines=False):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _append_fresh_completion(state,prior,expected_prior_fingerprint,selection,snapshots,captured_at,
+        expected_fresh_batch_fingerprint,notes,recheck_by,separate_deadlines)
+
+
 def _restore_retained_chain(state,receipt,pin):
     from execution_research_pipeline import MAX_RESUMES
     if (not isinstance(receipt,dict) or receipt.get("protocol")!=_RETAINED_CHAIN_PROTOCOL
@@ -820,9 +926,14 @@ def _restore_retained_chain(state,receipt,pin):
     current,chain=_restore_retained_base(state,base,base_pin)
     rebuilt=[];overlays={};prefix=None;prior_pin=base_pin
     for event in events:
-        _exact_fields(event,_RETAINED_EVENT_FIELDS)
-        overlays,new=_append_retained_event(state,current,chain,prior_pin,rebuilt,overlays,prefix,event["selection"],event["notes"],
-            event["retained_batch_fingerprint"],event["retained_completion_fingerprint"])
+        if isinstance(event,dict) and event.get("event_kind")=="FRESH_SNAPSHOT_COMPLETION":
+            _exact_fields(event,_FRESH_EVENT_FIELDS)
+            overlays,new=_append_fresh_event(state,current,chain,prior_pin,rebuilt,overlays,prefix,event["selection"],event["snapshots"],
+                event["captured_at"],event["fresh_batch_fingerprint"],event["notes"],event["recheck_by"],event["separate_deadlines"])
+        else:
+            _exact_fields(event,_RETAINED_EVENT_FIELDS)
+            overlays,new=_append_retained_event(state,current,chain,prior_pin,rebuilt,overlays,prefix,event["selection"],event["notes"],
+                event["retained_batch_fingerprint"],event["retained_completion_fingerprint"])
         if new!=event:
             raise ValueError("retained completion event replay mismatch")
         rebuilt.append(new)

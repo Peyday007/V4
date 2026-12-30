@@ -858,3 +858,70 @@ class RecoveryLaterAssessment(unittest.TestCase):
         self.assertTrue(all(i["status"]=="EXPIRED" for i in latest["assessment_history"]))
         self.assertEqual(latest["history_fingerprint"],r._fingerprint(done["completed"]["waves"]))
         self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+
+
+class RecoveryFreshCompletion(unittest.TestCase):
+    def test_fresh_failure_retry_and_mixed_retained_chain(self):
+        from execution_workbench_round import complete,preview
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        rootpin=ch["recovery_checkpoint_fingerprint"]
+        opts=next_options(review,all_cases=True)
+        view=r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,opts,**common,expected_recovery_checkpoint_fingerprint=rootpin)
+        row=next(x for x in view["cases"] if x["preview"] and x["preview"].get("retained_review_plan",{}).get("batches"))
+        cid=row["case_id"]
+        # First preserve an already-available native retained completion.
+        sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=view["recovery_next_fingerprint"],
+            batch_fingerprint=row["preview"]["retained_review_plan"]["batches"][0]["batch_fingerprint"])
+        prepared=r.prepare_pipeline_recovery_retained_batch(b,c,v["journal"],ch,sel,**common,expected_prior_fingerprint=rootpin)
+        notes=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Keep unknown") for i in prepared["round"]["collection"]["review_items"]]
+        done=r.complete_pipeline_recovery_retained_batch(b,c,v["journal"],ch,sel,notes,**common,expected_prior_fingerprint=rootpin,expected_retained_batch_fingerprint=prepared["retained_batch_fingerprint"])
+        chain=r.append_pipeline_recovery_retained_completion(b,c,v["journal"],ch,sel,notes,**common,expected_prior_fingerprint=rootpin,expected_retained_batch_fingerprint=prepared["retained_batch_fingerprint"],expected_retained_completion_fingerprint=done["retained_completion_fingerprint"])
+        prior_waves=done["completed"]["waves"]
+        # The expired source must be explicitly recaptured rather than reusing its old reviewed body.
+        dirs=prior_waves[-1]["directives"]
+        base=chain;pin=chain["retained_chain_fingerprint"]
+        for at,body,deadline in [(NEW_DEADLINE,None,"2026-12-30T00:00:00Z"),("2026-12-29T00:00:00Z",BODY,"2026-12-31T00:00:00Z")]:
+            opts=[dict(x,directives=dirs,assessment_as_of=at) if x["case_id"]==cid else x for x in next_options(review,all_cases=True)]
+            view=r.prepare_pipeline_recovery_retained_next(b,c,v["journal"],base,opts,**common,expected_chain_fingerprint=pin)
+            row=next(x for x in view["cases"] if x["case_id"]==cid)
+            self.assertTrue(row["preview"]["fresh_source_urls"])
+            self.assertEqual(row["preview"]["active_request"]["as_of"],at)
+            snapshots=[dict(url=u,text=body,text_sha256=_page_digest(body) if body else None,error=None if body else "fixture unavailable") for u in row["preview"]["fresh_source_urls"]]
+            selected=dict(case_id=cid,choices=opts,expected_next_fingerprint=view["recovery_next_fingerprint"])
+            def prepare(sn=snapshots,when=at):return r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],base,selected,sn,**common,expected_prior_fingerprint=pin,captured_at=when)
+            fresh=prepare()
+            self.assertEqual(fresh,prepare())
+            manifest=dict(operation="recovery_fresh_batch",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+                prior=base,expected_prior_fingerprint=pin,selection=selected,snapshots=snapshots,captured_at=at)
+            self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],fresh)
+            self.assertEqual(fresh["round"]["prior_waves"],prior_waves)
+            self.assertEqual(fresh["round"]["collection"]["captured_at"],at)
+            self.assertEqual(fresh["source_reads"],0)
+            self.assertFalse(fresh["execution_authorized"])
+            bn=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Keep unknown") for i in fresh["round"]["collection"]["review_items"]]
+            native=complete(fresh["round"],bn,recheck_by=deadline)
+            def append(bp=fresh["fresh_batch_fingerprint"]):
+                return r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],base,selected,snapshots,bn,**common,
+                    expected_prior_fingerprint=pin,captured_at=at,expected_fresh_batch_fingerprint=bp,recheck_by=deadline)
+            with self.assertRaises(ValueError):append("0"*64)
+            new=append()
+            append_manifest=dict(manifest,operation="recovery_fresh_append",expected_fresh_batch_fingerprint=fresh["fresh_batch_fingerprint"],
+                notes=bn,recheck_by=deadline,separate_deadlines=False)
+            self.assertEqual(p.dispatch_pipeline(b,append_manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],new)
+            self.assertEqual(new["last_fresh_unavailable_count"],len(snapshots) if body is None else 0)
+            self.assertEqual(new["events"][:-1],base["events"])
+            self.assertEqual(new["events"][-1]["snapshots"],snapshots)
+            self.assertEqual(new["events"][-1]["completion_fingerprint"],r._fingerprint(native))
+            self.assertEqual(new["source_reads"],0)
+            pin=new["retained_chain_fingerprint"];base=new
+            restored=r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],new,**common,expected_chain_fingerprint=pin)
+            self.assertEqual(restored["completed_cases"][0]["completed"],native)
+            prior_waves=native["waves"]
+            self.assertEqual(bool(native["waves"][-1]["collection"]["missing_reads"]),body is None)
+        self.assertEqual(base["event_count"],3)
+        forged=copy.deepcopy(base);event=forged["events"][-1];event["completion_fingerprint"]="0"*64
+        event["event_fingerprint"]=r._fingerprint({k:w for k,w in event.items() if k!="event_fingerprint"})
+        forged["retained_chain_fingerprint"]=r._fingerprint({k:w for k,w in forged.items() if k!="retained_chain_fingerprint"})
+        with self.assertRaises(ValueError):r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],forged,**common,expected_chain_fingerprint=forged["retained_chain_fingerprint"])
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)

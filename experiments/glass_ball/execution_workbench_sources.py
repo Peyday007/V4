@@ -151,10 +151,17 @@ def _collect_packet(request, packet, *, reader, capture_origin):
         results = list(pool.map(read, urls))
     pages = [page for page, _ in results if page is not None]
     errors = [error for _, error in results if error is not None]
+    return _assemble_collection(packet,pages,errors,
+        captured_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),capture_origin=capture_origin)
+
+
+def _assemble_collection(packet,pages,errors,*,captured_at,capture_origin):
+    """Canonical native receipt for a locally built exact packet and page dispositions."""
+    urls = list(dict.fromkeys(u for j in packet["work_items"] for u in j["urls"]))
     items, missing = _route(packet, pages)
     requested = sum(len(j["urls"]) for j in packet["work_items"])
     result = {**packet, "protocol": "goal5_untrusted_source_collection_v1",
-              "captured_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+              "captured_at": captured_at,
               "source_freshness_authenticated": False, "capture_origin": capture_origin,
               "pages": pages, "review_items": items, "missing_reads": missing,
               "retrieval_errors": errors,

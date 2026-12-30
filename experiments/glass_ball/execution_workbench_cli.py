@@ -628,6 +628,12 @@ def dispatch(envelope):
             raise ValueError("exact active refresh snapshots required")
         return start_active_source_refresh(*args,expected_fingerprint=envelope["expected_fingerprint"],
             source_reader=SnapshotReader(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**options)
+    if op=="import_exact_round_snapshots":
+        from execution_workbench_round import import_round_snapshots
+        _fields(envelope,("operation","request","waves","directives","options","search_result","expected_preview_fingerprint","captured_at","snapshots"))
+        return import_round_snapshots(envelope["request"],envelope["waves"],envelope["directives"],envelope["snapshots"],
+            **envelope["options"],search_result=envelope["search_result"],
+            expected_preview_fingerprint=envelope["expected_preview_fingerprint"],captured_at=envelope["captured_at"])
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])

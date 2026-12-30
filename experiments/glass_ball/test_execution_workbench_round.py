@@ -492,3 +492,53 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]),r)
         with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint=r["round_fingerprint"],recheck_by="2027-01-01T00:00:00Z")
         self.assertEqual(s.status(),status)
+
+
+class ExactSnapshotImportTests(unittest.TestCase):
+    def test_native_parity_mixed_reuse_and_fresh_failure_no_reader(self):
+        from unittest.mock import patch
+        from datetime import datetime,timezone
+        from execution_workbench_round import preview,start,complete,import_round_snapshots
+        from execution_workbench_sources import _page_digest
+        from execution_workbench_cli import dispatch
+        from execution_workbench import build
+        req,ds=inputs();options=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=3,anchors=[])
+        at=req["as_of"];deadline="2027-01-01T00:00:00Z"
+        def snapshot(url,body):return dict(url=url,text=body,text_sha256=_page_digest(body) if body else None,error=None if body else "fixture retrieval failed")
+        def collected(request,waves,directives,sn,captured,**kw):
+            pv=preview(request,waves,directives,**options)
+            with patch("execution_workbench_sources._collect_packet",side_effect=AssertionError("transport forbidden")),patch("execution_workbench_round._collect_packet",side_effect=AssertionError("transport forbidden")),patch("execution_workbench_cache._collect_packet",side_effect=AssertionError("transport forbidden")):
+                return import_round_snapshots(request,waves,directives,sn,**options,
+                    expected_preview_fingerprint=kw.get("pin",pv["preview_fingerprint"]),captured_at=captured)
+        first=collected(req,[],ds[:1],[snapshot(A,"Fixture A")],at)
+        with patch("execution_workbench_sources.datetime") as clock:
+            clock.now.return_value=datetime.fromisoformat(at.replace("Z","+00:00"))
+            native=start(req,[],ds[:1],**options,source_reader=Reader({A:"Fixture A"}),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        self.assertEqual(first,native)
+        done=complete(first,notes(first),recheck_by=deadline)
+        current=dict(done["next_request"],as_of="2026-12-26T13:00:00Z")
+        pv=preview(current,done["waves"],ds[1:],**options)
+        self.assertEqual(pv["fresh_source_urls"],[B]);self.assertEqual(pv["reused_source_urls"],[A])
+        mixed=collected(current,done["waves"],ds[1:],[snapshot(B,None)],current["as_of"])
+        self.assertEqual(mixed["collection"]["retrieval_errors"],[dict(url=B,error="fixture retrieval failed")])
+        self.assertEqual(mixed["collection"]["reused_pages"][0]["original_captured_at"],at)
+        self.assertEqual(mixed["collection"]["reused_pages"][0]["original_recheck_by"],deadline)
+        self.assertEqual(mixed["collection"]["metrics"]["reader_calls"],1)
+        self.assertEqual(mixed["collection"]["metrics"]["retained_page_reuses"],1)
+        self.assertFalse(mixed["execution_authorized"])
+        result=complete(mixed,notes(mixed),recheck_by=deadline)
+        self.assertEqual(result["waves"][:-1],done["waves"])
+        self.assertTrue(result["waves"][-1]["collection"]["missing_reads"])
+        self.assertFalse(result["source_context_authenticated"])
+        for wrong in ([],[snapshot(A,"Fixture A")],[snapshot(B,"Fixture B"),snapshot(B,"Fixture B")],
+            [dict(snapshot(B,"Fixture B"),text_sha256="0"*64)]):
+            with self.assertRaises(ValueError):collected(current,done["waves"],ds[1:],wrong,current["as_of"])
+        with self.assertRaises(ValueError):collected(current,done["waves"],ds[1:],[snapshot(B,None)],"2026-12-27T00:00:00Z")
+        with self.assertRaises(ValueError):collected(current,done["waves"],ds[1:],[snapshot(B,None)],current["as_of"],pin="0"*64)
+        env=dict(operation="import_exact_round_snapshots",request=current,waves=done["waves"],directives=ds[1:],options=options,
+                 search_result=None,expected_preview_fingerprint=pv["preview_fingerprint"],captured_at=current["as_of"],snapshots=[snapshot(B,None)])
+        self.assertEqual(dispatch(env),mixed)
+        again=dict(result["next_request"],as_of="2026-12-27T13:00:00Z")
+        with self.assertRaises(ValueError):collected(again,result["waves"],ds[1:2],[snapshot(B,"Fixture B")],current["as_of"])
+        recovered=collected(again,result["waves"],ds[1:2],[snapshot(B,"Fixture B")],again["as_of"])
+        self.assertEqual(recovered["collection"]["pages"][0]["text"],"Fixture B")
