@@ -1,0 +1,47 @@
+{
+  "protocol": "g5_search_callback_scope_snapshot_controlled_v1",
+  "parent": "4585c937f52c70a2842c19a060cb078470c3f119",
+  "claim": 8208537142,
+  "scope": "synthetic query transport; no real searches or commercial evidence",
+  "reproduced_parent": {
+    "planned_queries": 5,
+    "callbacks": 5,
+    "first_returned_phrase_changed": true,
+    "second_sent_phrase_changed": true,
+    "original_route_error": "search receipt query mismatch"
+  },
+  "fix": "Freeze validated ordered scalar query ID/kind/phrase triples, original plan fingerprint and refresh IDs before any reader callback; do not copy full workbench/history or relax external plan validation.",
+  "root": {
+    "full_reconstructed_pass": 566,
+    "focused_new": 1,
+    "focused_combined": 8,
+    "actual_cases": [
+      "legacy",
+      "residual"
+    ],
+    "callbacks_per_case": 5,
+    "exact_original_order": true,
+    "original_plan_fingerprint": true,
+    "full_original_route_replay": true
+  },
+  "independent": {
+    "focused_pass": 24,
+    "actual_cases": [
+      "legacy",
+      "residual"
+    ],
+    "callbacks_per_case": 5,
+    "mutations": [
+      "append and reverse caller query rows",
+      "change plan fingerprint",
+      "replace selected refresh ID"
+    ],
+    "observed": "exact five original ordered phrases; only originally selected second-query refresh; original plan fingerprint and full route replay; no extra search"
+  },
+  "limitations": [
+    "caller-controlled reader cannot independently prove actual provider action/authenticity",
+    "scope snapshot prevents caller mutation changing agent-routed transport, no commercial outcome proof",
+    "ordinary collection callback fix already separate"
+  ],
+  "execution_authorized": false
+}
