@@ -191,3 +191,69 @@ def project_owner_journey_exports(packet,experiment,cohort,g3_scope,captures,*,d
         limitation="Owner-supplied context only; no sources read, no authentication or completeness inferred.")
     if project_export is not None:out["project_commitment_export"]=project_export
     return dict(out,batch_projection_fingerprint=_fingerprint(out))
+
+
+def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,project_cost_capture=None):
+    """Build normalized exact native money exports from supplied owner captures.
+
+    Scoped captures correspond to entriesOfKinds, without filtering malformed
+    or foreign rows. A separate project-wide listMoneyEntries sample may
+    supply explicitly selected cost/commitment IDs, never complete history.
+    Separate captures remain distinct even when row IDs overlap; the existing
+    intake reconciles contradictions rather than silently replacing history.
+    This function asserts no allocations, payment authentication or outcomes.
+    """
+    from execution_workbench_g3 import (REFERENCE_IDENTITY_PROJECTION,project_g3_owner_money_row,
+        _review_money_exports,_review_project_cost_rows,_PROJECT_COST_KINDS,_PROJECT_TOTAL_KINDS)
+    plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    if plan["g3_revision"] not in G3_ASOF_CONTRACT_REVISIONS or plan.get("reference_identity_projection")!=REFERENCE_IDENTITY_PROJECTION:
+        raise ValueError("exact inspected opt-in native money projection required")
+    requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
+    if not isinstance(captures,list) or len(captures)>len(requests):
+        raise ValueError("bounded exact owner money captures required")
+    seen=set();exports=[];raw_total=0;summary=[]
+    for capture in captures:
+        _fields(capture,("request_id","native_rows","captured_at","claimed_complete_history"))
+        rid=_ids([capture["request_id"]])[0];q=requests.get(rid);rows=capture["native_rows"]
+        if q is None or rid in seen or not isinstance(rows,list) or type(capture["claimed_complete_history"]) is not bool:
+            raise ValueError("unique exact scoped money capture required")
+        seen.add(rid);_time(capture["captured_at"]);raw_total+=len(rows)
+        if raw_total>20000:raise ValueError("bounded combined native money rows required")
+        projected=[project_g3_owner_money_row(q,row) for row in rows]
+        export=_export(q,projected,capture["captured_at"],capture["claimed_complete_history"])
+        exports.append(export)
+        summary.append(dict(request_id=rid,export_fingerprint=export["export_fingerprint"],native_rows_supplied=len(rows),
+                            projected_rows=len(projected)))
+    money=_review_money_exports(plan,cohort,g3_scope,exports,[],experiment)
+    out=dict(protocol="goal5_owner_money_projection_batch_v1",money_exports=exports,capture_receipts=summary,
+        actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Owner-supplied evidence only. Bounded samples, missing rows, and completeness assertions do not prove actual costs, allocation, or receipts.")
+    if project_cost_capture is not None:
+        _fields(project_cost_capture,("request_id","native_rows","captured_at","selected_cost_ids"))
+        coverage=_project_cost_owner_coverage(plan);q=coverage["bounded_row_context"]
+        rows=project_cost_capture["native_rows"];selected_ids=_ids(project_cost_capture["selected_cost_ids"])
+        if (q is None or project_cost_capture["request_id"]!=q["request_id"] or not isinstance(rows,list)
+            or len(rows)>q["args"][0]["limit"] or len(selected_ids)>len(rows) or len(selected_ids)!=len(set(selected_ids))):
+            raise ValueError("exact bounded native project cost selection required")
+        raw_total+=len(rows)
+        if raw_total>20000:raise ValueError("bounded combined native money rows required")
+        _time(project_cost_capture["captured_at"])
+        selected=set(selected_ids);found=set();row_ids=set();projected=[]
+        for row in rows:
+            if (not isinstance(row,dict) or row.get("projectId")!=plan["project_id"] or row.get("currency")!=plan["currency"]
+                or "opportunityId" not in row or row.get("kind") not in _PROJECT_TOTAL_KINDS):
+                raise ValueError("exact native project, currency, opportunity discriminator and kind required before selection")
+            rid=_ids([row.get("id")])[0]
+            if row["opportunityId"] is not None:_ids([row["opportunityId"]])
+            if rid in row_ids:raise ValueError("duplicate native project sample row")
+            row_ids.add(rid)
+            if rid in selected:
+                if row["kind"] not in _PROJECT_COST_KINDS:raise ValueError("selected project row is not a cost/commitment")
+                projected.append(project_g3_owner_money_row(q,row));found.add(rid)
+        if found!=selected:raise ValueError("selected cost row absent from exact native capture")
+        export=_export(q,projected,project_cost_capture["captured_at"],False)
+        _review_project_cost_rows(plan,coverage,money,export)
+        out.update(project_row_export=export,project_unselected_rows=len(rows)-len(projected),
+                   project_native_rows_supplied=len(rows))
+    out["native_rows_supplied"]=raw_total
+    return dict(out,batch_projection_fingerprint=_fingerprint(out))

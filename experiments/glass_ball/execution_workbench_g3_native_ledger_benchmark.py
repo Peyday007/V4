@@ -376,14 +376,78 @@ def evaluate_trimmed_reference(sources,parent=None):
         production_database_tested=False,real_world_improvement_proven=False)
 
 
+def evaluate_owner_money(sources,parent=None):
+    """Actual pinned native-reader capture to owner money batch/file parity."""
+    from execution_workbench_g3_owner_exports import project_owner_money_exports
+    from execution_workbench_g3_owner_cli import project_file
+    from unittest.mock import patch
+    import execution_workbench_g3_owner_exports as owner
+    import stat
+    if parent is not None:raise ValueError("owner money benchmark requires current exact adapter only")
+    p,e,_,d,g3=setup();_,_,_,rows=fixture()
+    records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+    results=[]
+    for revision,source in sources.items():
+        scope=dict(g3,source_revision=revision,reference_identity_projection=candidate.REFERENCE_IDENTITY_PROJECTION)
+        plan=candidate.prepare_g3_cohort_review(p,e,d,scope)
+        q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        coverage=candidate._project_cost_owner_coverage(plan);project=coverage["bounded_row_context"];total=coverage["project_total_request"]
+        for case in CASES:
+            inputs=inputs_for(case,e["closes_at"]);native=native_replay(source,revision,inputs)
+            expected,keys=oracle(inputs)
+            assert expected==native["totals"] and keys==sorted(r["idempotencyKey"] for r in native["rows"])
+            selected=[r for r in native["projectRows"] if r["kind"] in COST_KINDS]
+            captures=[dict(request_id=q["request_id"],native_rows=native["rows"],captured_at="2027-01-02T12:00:00Z",claimed_complete_history=True)]
+            pc=dict(request_id=project["request_id"],native_rows=native["projectRows"],captured_at="2027-01-02T12:00:00Z",
+                    selected_cost_ids=[r["id"] for r in selected])
+            def direct(spec,row):
+                hashes=spec["owner_side_sha256_fields"];identity="verifiedReferenceIdentitySha256"
+                result={k:row[k] for k in spec["minimum_projection_fields"] if k not in hashes.values() and k!=identity}
+                for k,v in hashes.items():
+                    result[v]=None if row[k] is None else hashlib.sha256(row[k].encode()).hexdigest()
+                norm=None if row["verifiedReference"] is None else row["verifiedReference"].strip(candidate._ECMASCRIPT_TRIM)
+                result[identity]=None if not norm else hashlib.sha256(norm.encode()).hexdigest()
+                return result
+            with patch.object(owner,"prepare_g3_cohort_review",wraps=owner.prepare_g3_cohort_review) as prep:
+                out=project_owner_money_exports(p,e,d,scope,captures,project_cost_capture=pc)
+                assert prep.call_count==1
+            assert out["money_exports"]==[money_export(q,[direct(q,r) for r in native["rows"]])]
+            assert out["project_row_export"]==money_export(project,[direct(project,r) for r in selected],complete=False)
+            payload=dict(request_id=total["request_id"],source_revision=total["revision"],source_blob=total["blob"],
+                project_id=total["project_id"],currency=total["currency"],cutoff=total["cutoff"],
+                captured_at="2027-01-02T12:00:00Z",claimed_complete_as_of=True,totals_by_kind=native["totals"])
+            report=candidate.review_g3_cohort_evidence(p,e,d,scope,out["money_exports"],[],[],[],records,
+                project_total_export=dict(payload,export_fingerprint=_fingerprint(payload)),project_row_export=out["project_row_export"])
+            baseline=joined(candidate,p,e,d,scope,records,native)
+            assert report==baseline and not report["actual_receipts_authenticated"] and not report["execution_authorized"]
+            with tempfile.TemporaryDirectory(prefix="goal5-money-owner-fixture-") as directory:
+                root=Path(directory);source_path=root/"owner.json";dest=root/"projection.json"
+                body=dict(operation="project_owner_money_exports",packet=p,experiment=e,design=d,g3_scope=scope,
+                    captures=captures,project_cost_capture=pc)
+                raw=json.dumps(body,separators=(",",":"),allow_nan=False).encode();source_path.write_bytes(raw);source_path.chmod(0o600)
+                pin=hashlib.sha256(raw).hexdigest()
+                receipt=project_file(source_path,pin,dest)
+                assert receipt["result"]==out and json.loads(dest.read_bytes())==receipt
+                assert stat.S_IMODE(dest.stat().st_mode)==0o600 and source_path.read_bytes()==raw
+            results.append(dict(revision=revision,case=case,oracle_exact=True,scoped_rows=len(native["rows"]),
+                project_sample_rows=len(native["projectRows"]),project_selected_cost_rows=len(selected),
+                project_unselected_rows=out["project_unselected_rows"],canonical_preparations=1,native_sql_reads=native["sqlReadCount"],
+                native_local_fixture_writes=native["sqlWriteCount"],exact_direct_export_full_join_file_parity=True,
+                project_history_claimed_complete=False,actual_receipts_authenticated=False))
+    return dict(protocol="goal5_exact_native_money_owner_batch_fixture_v1",results=results,
+        actual_provider_calls=0,actual_receipts_authenticated=False,execution_authorized=False,
+        production_database_tested=False,real_world_improvement_proven=False)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old-native",required=True);parser.add_argument("--new-native",required=True)
     parser.add_argument("--parent-module",help="Optional exact pre-change adapter file")
-    parser.add_argument("--mode",choices=("zero","clearance","missing-reference","trimmed-reference"),default="zero")
+    parser.add_argument("--mode",choices=("zero","clearance","missing-reference","trimmed-reference","owner-money"),default="zero")
     args=parser.parse_args()
     parent=None
     if args.parent_module:
+        if args.mode=="owner-money":raise ValueError("owner money mode uses current exact adapter")
         # Only the inspected immediate parent can be executed here.
         expected_parent={"zero":"4594482bd43dd0ac236477cfed175f297a2d257d",
                          "clearance":"60ae72afba10fca64a128fb580fe2c9ac9d6ee7a",
@@ -393,5 +457,5 @@ if __name__=="__main__":
             raise ValueError("exact inspected parent adapter required")
         spec=importlib.util.spec_from_file_location("g5_native_parent",args.parent_module)
         parent=importlib.util.module_from_spec(spec);spec.loader.exec_module(parent)
-    evaluate_mode={"zero":evaluate,"clearance":evaluate_clearance,"missing-reference":evaluate_missing_reference,"trimmed-reference":evaluate_trimmed_reference}[args.mode]
+    evaluate_mode={"zero":evaluate,"clearance":evaluate_clearance,"missing-reference":evaluate_missing_reference,"trimmed-reference":evaluate_trimmed_reference,"owner-money":evaluate_owner_money}[args.mode]
     print(json.dumps(evaluate_mode(dict(zip(PINS,[args.old_native,args.new_native])),parent),indent=2))

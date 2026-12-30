@@ -2,7 +2,9 @@
 
 In the authorized source owner's local filesystem, supply a private regular
 JSON file containing operation=project_owner_journey_exports, packet,
-experiment, design, g3_scope, captures, dependent_captures. Pass its exact
+experiment, design, g3_scope, captures, dependent_captures; or the exact
+opt-in money operation project_owner_money_exports with project_cost_capture
+(in place of dependent_captures; null for no project sample). Pass its exact
 SHA-256 and an unused output path:
     python execution_workbench_g3_owner_cli.py --input owner.json --sha256 DIGEST --output projected.json
 Only the minimized result may be shared, subject to source-owner authorization.
@@ -16,11 +18,12 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json, _publish_private_receipt
 from execution_workbench import _fields
-from execution_workbench_g3_owner_exports import project_owner_journey_exports
+from execution_workbench_g3_owner_exports import project_owner_journey_exports,project_owner_money_exports
 
 MAX_INPUT_BYTES=64*1024*1024
 MAX_OUTPUT_BYTES=64*1024*1024
 OPERATION="project_owner_journey_exports"
+MONEY_OPERATION="project_owner_money_exports"
 
 
 def load_owner_input(path,expected_sha256):
@@ -50,10 +53,15 @@ def project_file(input_path,expected_sha256,output_path):
         raise FileExistsError("unused owner output path required")
     envelope=load_owner_input(input_path,expected_sha256)
     keys=("packet","experiment","design","g3_scope","captures")
-    _fields(envelope,("operation",)+keys+("dependent_captures",))
-    if envelope["operation"]!=OPERATION:raise ValueError("exact owner-local projection operation required")
-    result=project_owner_journey_exports(*(envelope[k] for k in keys),dependent_captures=envelope["dependent_captures"])
-    receipt=dict(protocol="goal5_owner_local_projection_file_v1",operation=OPERATION,
+    operation=envelope.get("operation")
+    if operation==OPERATION:
+        _fields(envelope,("operation",)+keys+("dependent_captures",))
+        result=project_owner_journey_exports(*(envelope[k] for k in keys),dependent_captures=envelope["dependent_captures"])
+    elif operation==MONEY_OPERATION:
+        _fields(envelope,("operation",)+keys+("project_cost_capture",))
+        result=project_owner_money_exports(*(envelope[k] for k in keys),project_cost_capture=envelope["project_cost_capture"])
+    else:raise ValueError("exact owner-local projection operation required")
+    receipt=dict(protocol="goal5_owner_local_projection_file_v1",operation=operation,
                  input_sha256=expected_sha256,result=result)
     raw=(json.dumps(receipt,indent=2,ensure_ascii=False,allow_nan=False)+"\n").encode("utf-8")
     if len(raw)>MAX_OUTPUT_BYTES:raise ValueError("owner output exceeds byte bound")
