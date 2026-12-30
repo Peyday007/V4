@@ -27,7 +27,61 @@ def _current_query_match(query,work,tasks,key,anchor):
     return len(expected)<=80 and _provider_phrase_key(query["phrase"])==_provider_phrase_key(expected)
 
 
-def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,explicit):
+def _exact_query_captures(work,anchors,prior_rounds):
+    """One exact matching capture index; include global identity collisions."""
+    tasks={t["task_id"]:t for t in work["tasks"]}
+    captures=defaultdict(list);identities=defaultdict(set);first_seen={}
+    for r in prior_rounds:
+        qp,sr=r["query_plan"],r["search_result"]
+        if qp is None or sr is None:continue
+        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
+        # Routing was independently replayed by _prior_leads. A syntactically
+        # nonempty response with only unsafe/rejected links is not a usable
+        # clean recovery for this exact association.
+        routes={(x["query_id"],x["task_id"],x["alternative"]):x
+                for x in r["lead_routing"]["lead_routing"]}
+        for query,row in zip(qp["queries"],sr["queries"]):
+            meta=row.get("acquisition") or {}
+            if meta.get("id"):
+                identity=meta["id"];body=meta["result_fingerprint"]
+                identities[identity].add((_fingerprint(meta["provider_key"]),body))
+                k=(identity,body);at=_time(sr["captured_at"])
+                first_seen[k]=min(first_seen.get(k,at),at)
+            for a in query["associations"]:
+                key=(a["task_id"],a["alternative"])
+                if bound.get(key)==anchors.get(key) and _current_query_match(query,work,tasks,key,bound.get(key)):
+                    route=routes[query["query_id"],*key]
+                    usable=any(route.get(k) for k in ("selected_urls","remaining_urls","already_reviewed_urls"))
+                    captures[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
+                        search_fingerprint=sr["search_fingerprint"],query_id=query["query_id"],
+                        phrase=query["phrase"],captured_at=sr["captured_at"],error=row["error"],
+                        invalid_row_count=row["invalid_row_count"],overflow_count=row["overflow_count"],
+                        returned_hits=len(row["hits"]),_usable_hit=usable, acquisition_id=meta.get("id"),
+                        acquisition_mode=meta.get("mode"),result_fingerprint=meta.get("result_fingerprint")))
+    return captures,identities,first_seen
+
+
+def _incomplete_captures(history,identities,first_seen):
+    """Keep partial-result attempts until distinct later usable clean acquisition.
+
+    Caller-recorded chronology only. Cached replays, legacy unverified
+    refreshes and globally conflicting acquisition identities cannot clear.
+    """
+    partial=[x for x in history if x["error"] is not None or x["invalid_row_count"] or x["overflow_count"]]
+    if not partial:return []
+    def observed_at(row):
+        identity=row["acquisition_id"];at=_time(row["captured_at"])
+        return first_seen.get((identity,row["result_fingerprint"]),at) if identity and len(identities[identity])==1 else at
+    partial_ids={x["acquisition_id"] for x in partial}
+    cutoff=max(observed_at(x) for x in partial)
+    clean=any(x["acquisition_mode"]=="ACQUIRED" and x["acquisition_id"] not in partial_ids
+              and len(identities[x["acquisition_id"]])==1 and x["_usable_hit"]
+              and x["error"] is None and not x["invalid_row_count"] and not x["overflow_count"]
+              and observed_at(x)>cutoff for x in history)
+    return [] if clean else [{k:v for k,v in x.items() if k!="_usable_hit"} for x in partial]
+
+
+def _spent_disputed_queries(merged,work,anchors,capture_index,leads,changed_urls,explicit):
     """Stop only automatic repetition of exact, already-reviewed disputed leads.
 
     An active unresolved conflict remains a conflict. A fresh explicit anchor
@@ -40,32 +94,12 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
     """
     if not merged or work.get("conflict_policy")!="FOCUS_NEW_CONFLICT_EVIDENCE":return [],[]
     active=_active_review_rows(merged)
-    tasks={t["task_id"]:t for t in work["tasks"]}
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
     # Only previously executed queries carrying the same exact literal anchor
     # qualify. Original rounds have already passed exact receipt replay.
-    queried=defaultdict(set);captures=defaultdict(list);identities=defaultdict(set);first_seen={}
-    for r in prior_rounds:
-        qp,sr=r["query_plan"],r["search_result"]
-        if qp is None or sr is None:continue
-        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
-        for query,row in zip(qp["queries"],sr["queries"]):
-            meta=row.get("acquisition") or {}
-            if meta.get("id"):
-                identity=meta["id"];body=meta["result_fingerprint"]
-                identities[identity].add((_fingerprint(meta["provider_key"]),body))
-                k=(identity,body);at=_time(sr["captured_at"])
-                first_seen[k]=min(first_seen.get(k,at),at)
-            for a in query["associations"]:
-                key=(a["task_id"],a["alternative"])
-                if key in bound and bound[key]==anchors.get(key) and _current_query_match(query,work,tasks,key,bound[key]):
-                    queried[key].add((r["round_fingerprint"],query["query_id"]))
-                    captures[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
-                        search_fingerprint=sr["search_fingerprint"],query_id=query["query_id"],
-                        phrase=query["phrase"],captured_at=sr["captured_at"],error=row["error"],
-                        invalid_row_count=row["invalid_row_count"],overflow_count=row["overflow_count"],
-                        returned_hits=len(row["hits"]), acquisition_id=meta.get("id"),
-                        acquisition_mode=meta.get("mode"),result_fingerprint=meta.get("result_fingerprint")))
+    captures,identities,first_seen=capture_index
+    queried={key:{(x["origin_round_fingerprint"],x["query_id"]) for x in history}
+             for key,history in captures.items() if key in anchors}
     by_assoc=defaultdict(list)
     for row in leads:by_assoc[row["task_id"],row["alternative"]].append(row)
     result=[];incomplete=[]
@@ -73,7 +107,7 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
         if task["route"]!="RESOLVE_CONFLICT" or not _exact_local_conflict(task,active,_time(work["as_of"])):continue
         for alt in task["alternatives"]:
             key=(task["task_id"],alt);rows=active[key];known=by_assoc[key]
-            if key in explicit or key in pending or not queried[key] or not rows or not known:continue
+            if key in explicit or key in pending or not queried.get(key) or not rows or not known:continue
             states={n["classification"] for n in rows}
             if "CONTRADICTS" not in states or not states<={"SUPPORTS_CONTEXT","CONTRADICTS"}:continue
             versions=defaultdict(set)
@@ -87,68 +121,59 @@ def _spent_disputed_queries(merged,work,anchors,prior_rounds,leads,changed_urls,
             # A later distinct acquired clean result can supersede that
             # transport problem for scheduling only; cached recaptures and
             # globally conflicting acquisition IDs cannot establish a retry occurred.
-            history=captures[key]
-            partial=[x for x in history if x["error"] is not None or x["invalid_row_count"] or x["overflow_count"]]
+            partial=_incomplete_captures(captures[key],identities,first_seen)
             if partial:
-                def observed_at(row):
-                    identity=row["acquisition_id"];at=_time(row["captured_at"])
-                    return first_seen.get((identity,row["result_fingerprint"]),at) if identity and len(identities[identity])==1 else at
-                partial_ids={x["acquisition_id"] for x in partial}
-                cutoff=max(observed_at(x) for x in partial)
-                clean=any(x["acquisition_mode"]=="ACQUIRED" and x["acquisition_id"] not in partial_ids
-                      and len(identities[x["acquisition_id"]])==1 and x["returned_hits"]
-                      and x["error"] is None and not x["invalid_row_count"] and not x["overflow_count"]
-                      and observed_at(x)>cutoff for x in history)
-                if not clean:
-                    incomplete.append(dict(task_id=key[0],alternative=alt,attempts=partial,
-                        hold_reason="INCOMPLETE_CONFLICT_SEARCH_REQUIRES_EXPLICIT_REFRESH_OR_NEW_QUERY"))
-                    continue
+                incomplete.append(dict(task_id=key[0],alternative=alt,attempts=partial,
+                    hold_reason="INCOMPLETE_CONFLICT_SEARCH_REQUIRES_EXPLICIT_REFRESH_OR_NEW_QUERY"))
+                continue
             result.append(dict(task_id=key[0],alternative=alt))
     return result,incomplete
 
 
-def _spent_excluded_queries(merged,work,anchors,prior_rounds,leads,changed_urls,excluded):
-    """Hold a repeated literal only after its exact returned leads were reviewed
-    outside the supplied scope. No conclusion about the unanswered question.
+def _spent_excluded_queries(merged,work,capture_index,leads,changed_urls,excluded):
+    """Hold exact reviewed-out-of-scope leads; incomplete captures require
+    explicit recovery rather than repeated automatic identical searches.
     """
-    if not merged:return []
+    if not merged:return [],[]
     active=_active_review_rows(merged)
-    tasks={t["task_id"]:t for t in work["tasks"]}
     pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
-    queried=defaultdict(list);uncertain=set()
-    for r in prior_rounds:
-        qp,sr=r["query_plan"],r["search_result"]
-        if qp is None or sr is None:continue
-        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
-        for query,row in zip(qp["queries"],sr["queries"]):
-            for assoc in query["associations"]:
-                key=(assoc["task_id"],assoc["alternative"])
-                if key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
-                if (row.get("error",False) is not None or type(row.get("invalid_row_count")) is not int
-                        or row["invalid_row_count"]!=0 or type(row.get("overflow_count")) is not int
-                        or row["overflow_count"]!=0 or not row["hits"]):
-                    uncertain.add(key);continue
-                queried[key].append(dict(origin_round_fingerprint=r["round_fingerprint"],
-                    query_id=query["query_id"],search_fingerprint=sr["search_fingerprint"]))
+    captures,identities,first_seen=capture_index
     by_assoc=defaultdict(list)
     for row in leads:by_assoc[row["task_id"],row["alternative"]].append(row)
-    result=[]
+    result=[];incomplete=[]
     for task in work["next_tasks"]:
         if task["route"]=="RESOLVE_CONFLICT":continue
         for a in task["alternatives"] or [None]:
             key=(task["task_id"],a);rows=active[key];known=by_assoc[key]
-            if key in excluded or key in pending or key in uncertain or not queried[key] or not rows or not known:continue
+            history=captures[key]
+            if key in excluded or key in pending or not history or not rows or not known:continue
             if {n["classification"] for n in rows}!={"OUT_OF_SCOPE"}:continue
             versions=defaultdict(set)
             for n in rows:versions[n["url"]].add(n["text_sha256"])
             if any(len(v)!=1 for v in versions.values()) or set(versions).intersection(changed_urls):continue
             if not all(l["status"]=="BODY_ALREADY_REVIEWED" and l["url"] in versions for l in known):continue
-            identities={(x["origin_round_fingerprint"],x["query_id"]) for x in queried[key]}
-            if not any((src.get("origin_round_fingerprint"),src.get("query_id")) in identities
+            # Require provenance from a visible returned hit of this exact
+            # query, even if the original capture was partial.
+            hit_origins={(x["origin_round_fingerprint"],x["query_id"]) for x in history if x["returned_hits"]}
+            if not any((src.get("origin_round_fingerprint"),src.get("query_id")) in hit_origins
                        and src.get("kind")=="RETAINED_SEARCH_LEAD" for l in known for src in l["sources"]):continue
-            result.append(dict(task_id=key[0],alternative=key[1],attempts=queried[key],
-                reviewed_exclusion_ids=sorted({n["review_id"] for n in rows})))
-    return result
+            reviewed_ids=sorted({n["review_id"] for n in rows})
+            partial=_incomplete_captures(history,identities,first_seen)
+            if partial:
+                incomplete.append(dict(task_id=key[0],alternative=a,attempts=partial,
+                    reviewed_exclusion_ids=reviewed_ids,
+                    hold_reason="INCOMPLETE_EXCLUDED_SEARCH_REQUIRES_EXPLICIT_REFRESH_OR_NEW_QUERY"))
+                continue
+            # Preserve legacy mixed clean-empty behavior; do not infer
+            # exhausted scope where a complete receipt returned no hits.
+            if any(not x["returned_hits"] and x["error"] is None and not x["invalid_row_count"]
+                   and not x["overflow_count"] for x in history):continue
+            queried=[{k:x[k] for k in ("origin_round_fingerprint","query_id","search_fingerprint")}
+                     for x in history if x["returned_hits"] and x["error"] is None
+                     and not x["invalid_row_count"] and not x["overflow_count"]]
+            if not queried:continue
+            result.append(dict(task_id=key[0],alternative=a,attempts=queried,reviewed_exclusion_ids=reviewed_ids))
+    return result,incomplete
 
 
 def _spent_empty_queries(work,anchors,prior_rounds,excluded):
@@ -574,15 +599,17 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         if failed_only:
             keys={(r["task_id"],r["alternative"]) for r in pending_prior}
             temporary=[dict(task_id=t,alternative=a) for t,a in sorted(keys,key=lambda k:(k[0],str(k[1])))]
-        clean_conflict_holds,incomplete_conflicts=_spent_disputed_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],explicit)
+        capture_index=_exact_query_captures(work,anchors,prior_rounds) if merged else ({},{},{})
+        clean_conflict_holds,incomplete_conflicts=_spent_disputed_queries(merged,work,anchors,capture_index,plan["leads"],body_index[1],explicit)
         incomplete_conflict_holds=[] if retry_failed_searches else incomplete_conflicts
         conflict_holds=clean_conflict_holds+[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in incomplete_conflict_holds]
         excluded=set(explicit)|covered|{(x["task_id"],x["alternative"]) for x in temporary+conflict_holds}
         anchor_keys=ambiguous-excluded
         anchor_holds=[dict(task_id=t,alternative=a) for t,a in sorted(anchor_keys,key=lambda k:(k[0],str(k[1]))) if t in pending]
         lineage_holds=[dict(task_id=t,alternative=a) for t,a in sorted(missing_keys-excluded,key=lambda k:(k[0],str(k[1]))) if t in pending]
-        excluded_queries=_spent_excluded_queries(merged,work,anchors,prior_rounds,plan["leads"],body_index[1],excluded|ambiguous|missing_keys)
-        exclusion_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in excluded_queries]
+        excluded_queries,incomplete_excluded=_spent_excluded_queries(merged,work,capture_index,plan["leads"],body_index[1],excluded|ambiguous|missing_keys)
+        incomplete_exclusion_holds=[] if retry_failed_searches else incomplete_excluded
+        exclusion_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in excluded_queries+incomplete_exclusion_holds]
         excluded|={(x["task_id"],x["alternative"]) for x in exclusion_holds}
         empty=_spent_empty_queries(work,anchors,prior_rounds,excluded|ambiguous|missing_keys)
         empty_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in empty]
@@ -639,20 +666,26 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             result["temporary_excluded_query_holds"]=excluded_queries
             if action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
                 action="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH";prepared=None
+        if incomplete_exclusion_holds:
+            result["temporary_incomplete_excluded_query_holds"]=incomplete_exclusion_holds
+            if not preview["search_phrases"] and action in ("REVIEW_DEFERRED_TASKS_AND_CONTEXT","SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH"):
+                action="RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY";prepared=None
+        if retry_failed_searches and incomplete_excluded:
+            result["explicit_incomplete_excluded_retry_candidates"]=incomplete_excluded
         if failed_searches:
             result["temporary_failed_search_query_holds"]=failed_searches
             if (action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" or
                     (ready_failures and action=="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH"
                      and not preview["search_phrases"])):
                 action="RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY";prepared=None
-        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or excluded_queries else options,
+        result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or exclusion_holds else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
         qp=preview["query_plan"]
         if retry_failed_searches and action=="IMPORT_EXACT_SEARCH_RESULT" and qp:
             # Only the exact selected previously held association/query can
             # bypass cache. Legacy no-lead holds keep their prior behavior;
-            # incomplete conflict capture requires a distinct fresh receipt.
-            held={(h["task_id"],h["alternative"],_provider_phrase_key(row["phrase"])) for h in prior_failed_searches+incomplete_conflicts
+            # incomplete conflict/exclusion captures require a distinct fresh receipt.
+            held={(h["task_id"],h["alternative"],_provider_phrase_key(row["phrase"])) for h in prior_failed_searches+incomplete_conflicts+incomplete_excluded
                   if "hold_reason" in h for row in h["attempts"]}
             refresh_ids=[q["query_id"] for q in qp["queries"] if any(
                 (a["task_id"],a["alternative"],_provider_phrase_key(q["phrase"])) in held for a in q["associations"])]
