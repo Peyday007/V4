@@ -79,6 +79,20 @@ class SearchCheckpoint(unittest.TestCase):
                     self.assertFalse(replay["execution_authorized"])
                     cli=dict(env,directives=[],options=opts,search_snapshots={},source_snapshots=body,search_result=receipt)
                     self.assertEqual(dispatch(cli),expected)
+                    staged=Search([hit])
+                    with patch("execution_workbench_round._collect_ready",side_effect=AssertionError("collection during capture")):
+                        capture=fn(*args,**kw,search_reader=staged,capture_search_only=True)
+                        self.assertEqual(capture,caught.exception.capture)
+                        self.assertEqual(len(staged.calls),1)
+                        self.assertEqual(fn(*args,**kw,search_result=receipt,capture_search_only=True),capture)
+                        cli_capture=dict(cli,source_snapshots={},capture_search_only=True)
+                        self.assertEqual(dispatch(cli_capture),capture)
+                        fresh_capture={k:v for k,v in cli_capture.items() if k!="search_result"}
+                        fresh_capture["search_snapshots"]={initial.calls[0]["phrase"]:[hit]}
+                        self.assertEqual(dispatch(fresh_capture),capture)
+                        with self.assertRaises(ValueError):dispatch(dict(fresh_capture,search_snapshots={**fresh_capture["search_snapshots"],"unused":[]}))
+                        with self.assertRaises(ValueError):dispatch(dict(cli_capture,source_snapshots=body))
+                    self.assertEqual(dispatch(dict(cli,search_result=capture["search_result"])),expected)
                     with self.assertRaises(ValueError):dispatch(dict(cli,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
                     bad=copy.deepcopy(receipt);bad["queries"][0]["phrase"]="Tampered exact question"
                     read=Reader(body);dupe=Search([hit])
@@ -92,6 +106,70 @@ class SearchCheckpoint(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         fn(args[0],"0"*64,*args[2:],**kw,search_result=receipt,source_reader=read)
                     self.assertEqual((read.reads,dupe.calls),([],[]))
+
+    def test_capture_checkpoints_detach_original_receipt_and_input(self):
+        from copy import deepcopy
+        from execution_workbench_round import SearchReceiptPending
+        from execution_intelligence import _fingerprint
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_sources import inputs,A
+        from test_execution_workbench_round import OPTIONS
+        req,ds=inputs()
+        opt=deepcopy(OPTIONS)
+        opt["anchors"]=[dict(task_id=ds[0]["task_id"],alternative=ds[0]["alternative"],
+            scope_anchor=req["scope"]["business"],alternative_anchor=ds[0]["alternative"],intent=req["focus"]["permissions"]["question"])]
+        initial=start(req,[],[],**opt,search_reader=Search([dict(kind="web",url=A)]),capture_search_only=True)
+        receipt=deepcopy(initial["search_result"])
+        got=start(req,[],[],**opt,search_result=receipt,capture_search_only=True)
+        with self.assertRaises(SearchReceiptPending) as exc:
+            start(req,[],[],**opt,search_result=receipt)
+        pending=exc.exception.capture
+        self.assertEqual(got,initial)
+        self.assertEqual(pending,initial)
+        receipt["queries"][0]["phrase"]="Changed caller-owned query"
+        req["scope"]["objective"]="Changed caller-owned objective"
+        opt["anchors"][0]["intent"]="Changed caller-owned intent"
+        for result in (got,pending):
+            self.assertEqual(result,initial)
+            self.assertEqual(result["checkpoint_fingerprint"],_fingerprint({k:v for k,v in result.items()
+                if k!="checkpoint_fingerprint"}))
+            self.assertEqual(result["round_preview"]["preview_fingerprint"],_fingerprint({k:v for k,v in result["round_preview"].items()
+                if k!="preview_fingerprint"}))
+
+    def test_capture_only_no_hits_cache_only_and_reject_no_query(self):
+        from execution_workbench_round import complete
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_sources import inputs,A
+        from test_execution_workbench_round import OPTIONS,notes
+        req,ds=inputs()
+        first=start(req,[],ds[:1],**OPTIONS,source_reader=Reader({A:"Retained exact fixture body"}))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        with patch("execution_workbench_round._collect_ready",side_effect=AssertionError("collection during capture")):
+            empty=Search([])
+            captured=start(req,[],[],**OPTIONS,search_reader=empty,capture_search_only=True)
+            self.assertEqual(captured["protocol"],"goal5_round_search_checkpoint_v1")
+            self.assertGreater(len(empty.calls),0)
+            self.assertEqual(captured["round_preview"]["fresh_source_urls"],[])
+            self.assertEqual(captured["round_preview"]["directives"],[])
+            self.assertEqual(start(req,[],[],**OPTIONS,search_result=captured["search_result"],capture_search_only=True),captured)
+            cache_search=Search([dict(kind="web",url=A)])
+            cached=start(done["next_request"],done["waves"],[],**OPTIONS,search_reader=cache_search,capture_search_only=True)
+            self.assertGreater(len(cache_search.calls),0)
+            self.assertEqual(cached["round_preview"]["fresh_source_urls"],[])
+            self.assertEqual(cached["round_preview"]["reused_source_urls"],[A])
+            self.assertTrue(cached["round_preview"]["directives"])
+            unused_search=Search([]);unused_reader=Reader({})
+            for kwargs in (
+                dict(search_reader=unused_search,source_reader=unused_reader,capture_search_only=True),
+                dict(search_reader=unused_search,search_result=captured["search_result"],capture_search_only=True),
+                dict(search_reader=unused_search,capture_search_only=1),
+                dict(search_reader=unused_search,capture_search_only=None),
+            ):
+                with self.assertRaises(ValueError):start(req,[],[],**OPTIONS,**kwargs)
+            for direct in ([],ds[:1]):
+                with self.assertRaises(ValueError):start(req,[],direct,**dict(OPTIONS,max_queries=0),
+                    search_reader=unused_search,capture_search_only=True)
+            self.assertEqual((unused_search.calls,unused_reader.reads),([],[]))
 
     def test_ordinary_round_missing_page_reader_preserves_exact_capture(self):
         for mechanism in ("Fixture ordinary device","Fixture ordinary service","Fixture ordinary license"):

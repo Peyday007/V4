@@ -147,11 +147,11 @@ def _active_reviewed_links(merged,validated=None,*,changed_urls=()):
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None,capture_search_only=False):
     return _start(request,_validate_history(waves),directives,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
+        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations,capture_search_only=capture_search_only)
 
 
 def _prepare(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
@@ -659,26 +659,45 @@ def _preview_prepared(p,validated,cache=None):
 
 def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None,capture_search_only=False):
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
                max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
-                         search_capture_origin,source_capture_origin)
+                         search_capture_origin,source_capture_origin,capture_search_only=capture_search_only)
 
 
 def _start_with_projection(retained,request,validated,directives,/,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None,capture_search_only=False):
     p=_prepare_with_projection(retained,request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,
         lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy,recheck_associations=recheck_associations)
     return _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
-                         search_capture_origin,source_capture_origin)
+                         search_capture_origin,source_capture_origin,capture_search_only=capture_search_only)
+
+
+def _round_search_checkpoint(p,validated,cache=None):
+    captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
+        query_plan_fingerprint=p["query_plan"]["query_plan_fingerprint"],round_preview=_preview_prepared(p,validated,cache),
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    # Checkpoint custody must not alias mutable caller-owned receipt or
+    # prepared preview fields after validated capture has returned.
+    captured=_isolate(captured)
+    return dict(captured,checkpoint_fingerprint=_fingerprint(captured))
 
 
 def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
-                  search_capture_origin,source_capture_origin,*,cache=None,search_checkpoint=None):
+                  search_capture_origin,source_capture_origin,*,cache=None,search_checkpoint=None,capture_search_only=False):
     query_plan=p["query_plan"]
+    if type(capture_search_only) is not bool:
+        raise ValueError("explicit boolean capture_search_only required")
+    if capture_search_only:
+        if not query_plan or not query_plan["queries"]:
+            raise ValueError("capture only requires a current nonempty query plan")
+        if source_reader is not None:
+            raise ValueError("capture only does not accept a source reader")
+        if search_result is not None and search_reader is not None:
+            raise ValueError("choose exact captured search receipt or search reader, not both")
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
         result=_search_prepared(p,reader=search_reader,capture_origin=search_capture_origin)
@@ -686,6 +705,8 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
         # Search routing may choose different associations or URLs. Never
         # reuse a pre-attachment source plan for that changed selection.
         cache=None
+    if capture_search_only:
+        return _round_search_checkpoint(p,validated,cache)
     if p["picked"] and p["search_result"] is not None:
         # A completed exact search must not be repeated on a correctable
         # source configuration error. Only the native deterministic preflight
@@ -695,10 +716,7 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
             cache=_source_attempt_prerequisites(p,validated,source_reader,source_capture_origin,cache)
         except _SourceConfigurationError as exc:
             if search_checkpoint is None:
-                captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
-                    query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=_preview_prepared(p,validated,cache),
-                    source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
-                captured=dict(captured,checkpoint_fingerprint=_fingerprint(captured))
+                captured=_round_search_checkpoint(p,validated,cache)
             else:captured=search_checkpoint(p,validated,cache)
             reason="explicit fresh source reader required" if str(exc)=="explicit source reader required" else str(exc)
             raise SearchReceiptPending(captured,reason) from exc

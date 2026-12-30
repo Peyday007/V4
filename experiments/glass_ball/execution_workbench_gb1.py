@@ -621,7 +621,7 @@ def _prepare_checks(raw,digest,request,waves,check_ids):
 def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
                      search_reader=None,source_reader=None,
                      search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                     source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
+                     source_capture_origin="CALLER_SUPPLIED_READER",search_result=None,capture_search_only=False):
     """Collect only explicitly anchored or supplied unresolved G2 public checks.
 
     Reuse the bounded round and exact retained evidence history. By default
@@ -635,11 +635,11 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     current,handoff=_prepare_checks(raw,digest,request,waves,check_ids)
     return _start_prepared_gb1_checks(current,waves,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,_handoff=handoff,search_result=search_result)
+        source_capture_origin=source_capture_origin,_handoff=handoff,search_result=search_result,capture_search_only=capture_search_only)
 
 
 def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,source_reader,
-                              search_capture_origin,source_capture_origin,_handoff=None,search_result=None):
+                              search_capture_origin,source_capture_origin,_handoff=None,search_result=None,capture_search_only=False):
     """Internal transport path using freshly prepared exact check associations."""
     from execution_workbench_archive import normalize
     from execution_workbench_round import start,_start,_start_with_projection
@@ -690,13 +690,14 @@ def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,
               if (t["task_id"],a) not in supplied]
     dispatch_options=dict(options,defer_associations=deferred,search_reader=search_reader,source_reader=source_reader,
               search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
-              search_result=search_result)
+              search_result=search_result,capture_search_only=capture_search_only)
     if _handoff is None:
         rnd=start(current["request"],normalize(waves),directives,**dispatch_options)
     else:
         validated,exact=_handoff
         if exact is None:rnd=_start(current["request"],validated,directives,**dispatch_options)
         else:rnd=_start_with_projection(exact,current["request"],validated,directives,**dispatch_options)
+    if capture_search_only:return rnd
     return {**current,"protocol":"goal5_scoped_gb1_check_round_v1","round":rnd,
             "unanchored_public_checks":[cid for key,cid in allowed.items() if key not in supplied],
             "execution_authorized":False,"authority":NOT_AUTHORIZED}

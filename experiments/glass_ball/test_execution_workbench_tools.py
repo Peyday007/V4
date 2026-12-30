@@ -76,6 +76,24 @@ class ToolChoiceTests(unittest.TestCase):
                         env=dict(operation=op,request=req,waves=[],profile=p,implementations=impls,mappings=[],
                                  directives=[],options=opts,search_snapshots={},source_snapshots=body,search_result=receipt,**extra)
                         self.assertEqual(dispatch(env),expected)
+                        staged=Search([hit])
+                        with patch("execution_workbench_round._collect_ready",side_effect=AssertionError("collection during capture")):
+                            capture=fn(req,[],p,impls,[],directives=[],options=opts,search_reader=staged,
+                                       capture_search_only=True,**extra,**origin)
+                            self.assertEqual(capture,caught.exception.capture)
+                            self.assertEqual(len(staged.calls),1)
+                            self.assertEqual(fn(req,[],p,impls,[],directives=[],options=opts,search_result=receipt,
+                                capture_search_only=True,**extra,**origin),capture)
+                            cli_capture=dict(env,source_snapshots={},capture_search_only=True)
+                            self.assertEqual(dispatch(cli_capture),capture)
+                            fresh_capture={k:v for k,v in cli_capture.items() if k!="search_result"}
+                            fresh_capture["search_snapshots"]={initial.calls[0]["phrase"]:[hit]}
+                            self.assertEqual(dispatch(fresh_capture),capture)
+                            with self.assertRaises(ValueError):
+                                dispatch(dict(fresh_capture,search_snapshots={**fresh_capture["search_snapshots"],"unused":[]}))
+                            with self.assertRaises(ValueError):
+                                dispatch(dict(cli_capture,source_snapshots=body))
+                        self.assertEqual(dispatch(dict(env,search_result=capture["search_result"])),expected)
                         with self.assertRaises(ValueError):dispatch(dict(env,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
                         for changed in (dict(opts,max_queries=0),
                                         dict(opts,anchors=[dict(anchor,intent="Different exact question")])):

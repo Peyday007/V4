@@ -165,7 +165,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings,*,_p
 
 def start_tool_choice(request,waves,profile,implementations,mappings,*,directives,options,terms=None,
                       search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                      source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
+                      source_capture_origin="CALLER_SUPPLIED_READER",search_result=None,capture_search_only=False):
     """Only exact pending public context cells and explicitly public anchors/leads.
 
     General workbench questions, private workload details, actual outcome
@@ -231,7 +231,8 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     round_=_start_with_projection(retained,choice["request"],validated,directives,**options,defer_associations=defer,
         recheck_associations=rechecks or None,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,search_result=search_result)
+        source_capture_origin=source_capture_origin,search_result=search_result,capture_search_only=capture_search_only)
+    if capture_search_only:return round_
     out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,
         conditional_terms=conditional,deferred_directives=deferred_directives,deferred_anchors=deferred_anchors,
         unanchored_public_associations=[r for r in choice["public_associations"]
@@ -368,7 +369,9 @@ def start_tool_choice_compact(*args,**kwargs):
     """Opt-in priority round; same exact authorization and dispatch gates."""
     if kwargs.get("terms") is None:
         raise ValueError("compact priority round requires explicit terms")
-    return _compact_tool_receipt(start_tool_choice(*args,**kwargs),is_round=True)
+    result=start_tool_choice(*args,**kwargs)
+    if kwargs.get("capture_search_only",False):return result
+    return _compact_tool_receipt(result,is_round=True)
 
 
 def expand_tool_receipt(compact):

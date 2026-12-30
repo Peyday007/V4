@@ -325,7 +325,7 @@ def _prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution
 def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolution_sha256,*,origin,as_of,focus,
                             check_ids,waves,directives,options,search_reader=None,source_reader=None,
                             search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                            source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
+                            source_capture_origin="CALLER_SUPPLIED_READER",search_result=None,capture_search_only=False):
     """One exact selected-check round, scoped by the supplied current resolution.
 
     No second preparation, no caller task ID translation, no implicit public
@@ -343,7 +343,8 @@ def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolu
     result=_start_prepared_gb1_checks(current,waves,directives=directives,
         options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,source_reader=source_reader,
         search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,_handoff=handoff,
-        search_result=search_result)
+        search_result=search_result,capture_search_only=capture_search_only)
+    if capture_search_only:return result
     body={**context,"protocol":"goal5_gb1_resolution_scoped_round_v1","round":result["round"],
           "unanchored_public_checks":result["unanchored_public_checks"]}
     return dict(body,resolution_round_fingerprint=_gb1_digest(body))

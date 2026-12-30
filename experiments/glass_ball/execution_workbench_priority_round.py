@@ -173,6 +173,8 @@ def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,option
     if not isinstance(options,dict):
         raise ValueError("explicit round options required")
     opts=dict(options)
+    if "capture_search_only" in opts:
+        raise ValueError("capture only is not a priority dispatch option")
     scope=opts.pop("dispatch_scope","GENERAL_WORKBENCH")
     if scope not in ("GENERAL_WORKBENCH","EXACT_PRIORITY_CRITERIA"):
         raise ValueError("unknown priority dispatch scope")

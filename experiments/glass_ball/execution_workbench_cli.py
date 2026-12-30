@@ -703,6 +703,8 @@ def dispatch(envelope):
         extra=("terms",) if op in tool_ops[1:] else ()
         if (op=="research_round_snapshot" or op in tool_ops+gb1_ops) and "search_result" in envelope:
             extra+=("search_result",)
+        if op in tool_ops+gb1_ops and "capture_search_only" in envelope:
+            extra+=("capture_search_only",)
         if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             extra+=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
         _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else held_fields if op=="gb1_held_work_round_snapshot" else ()) + extra)
@@ -713,6 +715,9 @@ def dispatch(envelope):
             raise ValueError("explicit bounded search/page snapshots required")
         if op=="pending_decision_fresh_round_snapshot" and searches:
             raise ValueError("fresh recovery does not search")
+        capture_search_only=envelope.get("capture_search_only",False)
+        if type(capture_search_only) is not bool or (capture_search_only and sources):
+            raise ValueError("capture only requires a boolean flag and empty source snapshots")
         scoped_search_import=op in tool_ops+gb1_ops and envelope.get("search_result") is not None
         if scoped_search_import and searches:
             raise ValueError("exact captured scoped search requires empty fresh search snapshots")
@@ -726,6 +731,7 @@ def dispatch(envelope):
         readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         if scoped_search_import:readers["search_reader"]=None
+        if capture_search_only:readers["source_reader"]=None
         if op=="pending_decision_fresh_round_snapshot":
             result=start_pending_decision_fresh_round(envelope["request"],envelope["waves"],
                 *(envelope[k] for k in fresh_fields[:3]),**{k:envelope[k] for k in fresh_fields[3:]},
@@ -742,16 +748,16 @@ def dispatch(envelope):
             result=start_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
                 envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
                 **{k:envelope[k] for k in ("origin","as_of","check_ids","waves","directives","options")},**readers,
-                search_result=envelope.get("search_result"))
+                search_result=envelope.get("search_result"),capture_search_only=capture_search_only)
         elif op=="gb1_resolution_round_snapshot":
             result=start_resolution_checks(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
                 envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],
                 **{k:envelope[k] for k in ("origin","as_of","focus","check_ids","waves","directives","options")},**readers,
-                search_result=envelope.get("search_result"))
+                search_result=envelope.get("search_result"),capture_search_only=capture_search_only)
         elif op=="gb1_check_round_snapshot":
             result=start_gb1_checks(envelope["gb1_request_json"].encode("utf-8"),envelope["gb1_request_sha256"],
                 envelope["request"],envelope["waves"],envelope["check_ids"],directives=envelope["directives"],
-                options=envelope["options"],**readers,search_result=envelope.get("search_result"))
+                options=envelope["options"],**readers,search_result=envelope.get("search_result"),capture_search_only=capture_search_only)
         else:
             result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers,search_result=envelope.get("search_result"))
         if set(searches)!=used_search or set(sources)!=used_read:
