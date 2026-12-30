@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import stat
+import sys
 import tempfile
 from time import perf_counter_ns
 
@@ -167,7 +169,30 @@ def case_scope(g3,revision,case):
     return dict(g3,bindings=bindings,source_revision=revision)
 
 
-def evaluate(sources):
+def file_projection(packet,experiment,design,scope,captures,dependent_captures,expected):
+    """Exercise the actual owner-local subprocess, with synthetic data only."""
+    with tempfile.TemporaryDirectory(prefix="goal5-owner-file-fixture-") as folder:
+        root=Path(folder);source=root/"owner-input.json";target=root/"owner-output.json"
+        envelope=dict(operation="project_owner_journey_exports",packet=packet,experiment=experiment,design=design,
+                      g3_scope=scope,captures=captures,dependent_captures=dependent_captures)
+        raw=json.dumps(envelope,separators=(",",":"),allow_nan=False).encode()
+        source.write_bytes(raw);source.chmod(0o600)
+        pin=sha256(raw).hexdigest()
+        cli=Path(__file__).resolve().parent/"execution_workbench_g3_owner_cli.py"
+        start=perf_counter_ns()
+        proc=subprocess.run([sys.executable,str(cli),"--input",str(source),"--sha256",pin,"--output",str(target)],
+                            capture_output=True,timeout=20,check=True)
+        elapsed=perf_counter_ns()-start
+        output=target.read_bytes();receipt=json.loads(output)
+        assert not proc.stdout and not proc.stderr and stat.S_IMODE(target.stat().st_mode)==0o600
+        assert source.read_bytes()==raw and b"PRIVATE-" not in output
+        assert receipt==dict(protocol="goal5_owner_local_projection_file_v1",operation=envelope["operation"],
+                             input_sha256=pin,result=expected)
+        return dict(owner_cli_exact_parity=True,owner_cli_input_bytes=len(raw),owner_cli_output_bytes=len(output),
+                    owner_cli_local_subprocess_ns=elapsed,owner_cli_private_file=True)
+
+
+def evaluate(sources,*,owner_cli=False):
     p,e,_,d,g3=setup();_,_,_,rs=fixture();records=[dict(r,customer_payments=r["settled_receipts"]) for r in rs]
     results=[]
     for rev,source in sources.items():
@@ -249,6 +274,7 @@ def evaluate(sources):
             assert baseline==result and not result["actual_receipts_authenticated"] and not result["execution_authorized"]
             assert set(native["exports"])=={q["request_id"] for q in requests}
             assert set(native["events"])=={q["args"][0] for q in prior["dependent_event_requests"]}
+            file_metrics=file_projection(p,e,d,scope,captures,dependent_captures,batch) if owner_cli else {}
             results.append(dict(revision=rev,case=case,base_requests=len(requests),dependent_event_requests=len(events),
                 source_sql_reads=native["sqlReads"],synthetic_seeded_rows=native["syntheticSeededRows"],raw_rows_supplied=peak_raw,
                 distinct_rows_projected=unique,projected_row_instances=rows_projected,shared_commitment_projection_reuse=reuse,
@@ -256,7 +282,7 @@ def evaluate(sources):
                 direct_projection_baseline_ns=baseline_ns,validated_single_callable_ns=candidate_ns,
                 validated_batch_callable_ns=batch_ns,standalone_canonical_preparations=single_prepare,
                 batch_canonical_preparations=batch_prepare,standalone_journey_validations=single_review,
-                batch_journey_validations=batch_review,batch_exact_parity=True))
+                batch_journey_validations=batch_review,batch_exact_parity=True,**file_metrics))
     return dict(protocol="goal5_exact_native_journey_projection_fixture_v1",results=results,
         timing_limitation="Direct baseline projection only; timings are local fixture observations, not a comparable real-world labor measure. Single/batch call counts compare equivalent validated outputs.",
         actual_receipts_authenticated=False,production_database_tested=False,real_world_improvement_proven=False,
@@ -266,5 +292,6 @@ def evaluate(sources):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old-native-dir",required=True);parser.add_argument("--new-native-dir",required=True)
+    parser.add_argument("--owner-cli",action="store_true",help="Also exercise the exact private file-bound CLI on each synthetic native capture")
     args=parser.parse_args()
-    print(json.dumps(evaluate(dict(zip(PINS,[args.old_native_dir,args.new_native_dir]))),indent=2))
+    print(json.dumps(evaluate(dict(zip(PINS,[args.old_native_dir,args.new_native_dir])),owner_cli=args.owner_cli),indent=2))
