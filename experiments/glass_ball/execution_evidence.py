@@ -744,6 +744,73 @@ def _apply_association_resume_from_rebuild(request, review, resume, results, reb
     return dict(out, intake_fingerprint=_fingerprint(out))
 
 
+def prepare_association_review_resume_batch(ledger_bytes, cases, *, expected_ledger_sha256, as_of):
+    """Bounded caller-selected exact resume requests; share only parsed ledger bytes."""
+    return _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, apply_results=False)
+
+
+def apply_association_review_resume_batch(ledger_bytes, cases, *, expected_ledger_sha256, as_of):
+    """Bounded caller-selected explicit results; preserve all per-case outcomes."""
+    return _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, apply_results=True)
+
+
+def _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, *, apply_results):
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 128:
+        raise ValueError("explicit bounded batch of 1 to 128 association cases required")
+    # A stable explicit population is required even for malformed case bodies.
+    if any(not isinstance(c, dict) or "case_id" not in c for c in cases):
+        raise ValueError("every explicit association batch case requires an opaque case ID")
+    ids = _ids([c["case_id"] for c in cases])
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate explicit association batch case ID")
+    fingerprints = [c["request"].get("request_fingerprint") for c in cases
+                    if isinstance(c.get("request"), dict)
+                    and isinstance(c["request"].get("request_fingerprint"), str)
+                    and re.fullmatch(r"[0-9a-f]{64}", c["request"]["request_fingerprint"])]
+    if len(set(fingerprints)) != len(fingerprints):
+        raise ValueError("duplicate exact association request in batch")
+    _time(as_of)
+    state = _exact_json(ledger_bytes, expected_ledger_sha256)
+    book = state.get("investigations")
+    if (not isinstance(book, dict) or not isinstance(book.get("candidates"), dict)
+            or not isinstance(book.get("dossiers"), dict)):
+        raise ValueError("malformed shared ledger investigation index")
+    fields = ("case_id", "request", "review")
+    if apply_results:
+        fields += ("resume", "results", "expected_resume_fingerprint", "reviewed_at")
+    rows = []
+    for case in cases:
+        try:
+            _exact_fields(case, fields)
+            request, review = case["request"], case["review"]
+            if not isinstance(request, dict):
+                raise ValueError("missing request")
+            _, rebuilt = _prepare_review_from_state(state, request["candidate"], expected_ledger_sha256,
+                                                    request["alternatives"], request["questions"])
+            if apply_results:
+                result = _apply_association_resume_from_rebuild(request, review, case["resume"], case["results"], rebuilt,
+                    expected_resume_fingerprint=case["expected_resume_fingerprint"],
+                    expected_ledger_sha256=expected_ledger_sha256, reviewed_at=case["reviewed_at"], as_of=as_of)
+            else:
+                result = _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
+        except (KeyError, TypeError):
+            rows.append(dict(case_id=case["case_id"],status="INTAKE_ERROR",result=None,
+                             error="incomplete or malformed explicit association case"))
+        except ValueError as exc:
+            rows.append(dict(case_id=case["case_id"],status="INTAKE_ERROR",result=None,error=str(exc)))
+        else:
+            rows.append(dict(case_id=case["case_id"],status="CONTEXT_ONLY",result=result,error=None))
+    count = sum(r["status"] == "CONTEXT_ONLY" for r in rows)
+    out = dict(protocol=("goal5_explicit_association_resume_intake_batch_v1" if apply_results else
+                        "goal5_explicit_association_resume_batch_v1"),
+               ledger_sha256=expected_ledger_sha256, as_of=as_of,
+               status=("CONTEXT_ONLY" if count == len(cases) else "PARTIAL_INTAKE" if count else "NO_CASE_CONTEXT"),
+               case_count=len(cases), context_count=count, intake_error_count=len(cases)-count,
+               cases=rows, selection=None, source_reads=0, source_admission_authenticated=False,
+               execution_authorized=False, authority=NOT_AUTHORIZED)
+    return dict(out, batch_fingerprint=_fingerprint(out))
+
+
 def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):
     """Translate an exact caller-selected retained-source review into new workbench tasks.
 
