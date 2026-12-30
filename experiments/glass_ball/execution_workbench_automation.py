@@ -114,9 +114,23 @@ def prepare_persisted_fixture_resolution(path,request,waves,task_id,criteria,map
     return _prepare_fixture_resolution(b,history,selections)
 
 
-def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
-    """Exact generic blueprint and separate local synthetic journal per scope."""
+def _persist_generic(path,b,scenario,*,initialize=False):
     from execution_dry_state import _persist_fixture
-    b=prepare(request,waves,task_id,criteria,mappings,action)
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol=STATE_PROTOCOL,
         scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=_replay_generic)
+
+
+def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
+    """Exact generic blueprint and separate local synthetic journal per scope."""
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _persist_generic(path,b,scenario,initialize=initialize)
+
+
+def inspect_persisted(path,request,waves,task_id,criteria,mappings,action):
+    """Read the original journal after an interrupted caller, without a write.
+
+    Reconstruct the exact blueprint and its pending fixture recovery work.
+    No attempt is made, no state is initialized and no authority is implied.
+    """
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _persist_generic(path,b,dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=[]))

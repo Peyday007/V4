@@ -33,7 +33,9 @@ from execution_workbench_partial_outcomes import review as review_partial_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
-from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution, prepare_persisted_fixture_resolution
+from execution_workbench_automation import (prepare as prepare_automation, rehearse as rehearse_automation,
+    prepare_fixture_resolution, prepare_persisted_fixture_resolution, rehearse_persisted as rehearse_automation_persisted,
+    inspect_persisted as inspect_automation_persisted)
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
@@ -42,6 +44,9 @@ from execution_workbench_queries import plan as plan_queries, search as search_q
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
 from execution_workbench_query_progress import prepare_query_progress, start_query_progress, capture_query_progress_search
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
+
+
+AUTOMATION_JOURNAL_COMMANDS=("initialize_automation_journal","append_automation_journal","inspect_automation_journal")
 
 
 class SnapshotReader:
@@ -60,6 +65,20 @@ def dispatch(envelope):
     if not isinstance(envelope, dict):
         raise ValueError("expected exact command envelope")
     op = envelope.get("operation")
+    if op in AUTOMATION_JOURNAL_COMMANDS:
+        keys=("request","waves","task_id","criteria","mappings","action")
+        inspection=op=="inspect_automation_journal"
+        _fields(envelope,("operation","journal_path")+keys+(() if inspection else ("scenario",)))
+        path=envelope["journal_path"]
+        if not isinstance(path,str) or not path.strip():
+            raise ValueError("explicit local synthetic journal path required")
+        args=[envelope[k] for k in keys]
+        if inspection:
+            return inspect_automation_persisted(path,*args)
+        scenario=envelope["scenario"]
+        if op=="append_automation_journal" and (not isinstance(scenario,dict) or not scenario.get("events")):
+            raise ValueError("append requires a nonempty exact fixture batch; use inspect for read-only recovery")
+        return rehearse_automation_persisted(path,*args,scenario,initialize=op=="initialize_automation_journal")
     if op=="prepare_persisted_automation_resolution":
         keys=("request","waves","task_id","criteria","mappings","action","selections")
         _fields(envelope,("operation","journal_path")+keys)
@@ -739,6 +758,29 @@ def main():
             "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round","review_reply_aggregate")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
+        journal_command=op in AUTOMATION_JOURNAL_COMMANDS
+        if journal_command:
+            # An already occupied or aliased receipt path is a known failure,
+            # not a reason to mutate a fixture journal before refusing it.
+            journal_path=envelope.get("journal_path")
+            if not isinstance(journal_path,str) or not journal_path.strip():
+                raise ValueError("explicit local synthetic journal path required")
+            journal=Path(journal_path)
+            if args.output.exists() or args.output.is_symlink():
+                raise FileExistsError("new local fixture receipt path required")
+            canonical_journal=journal.resolve()
+            reserved={canonical_journal,*(Path(str(canonical_journal)+suffix)
+                                        for suffix in ("-journal","-wal","-shm"))}
+            if args.output.resolve() in reserved or args.input.resolve() in reserved:
+                raise ValueError("fixture command and receipt must not alias the journal or SQLite sidecars")
+            if not args.output.parent.is_dir():
+                raise FileNotFoundError("fixture receipt parent directory must exist")
+            if journal.exists():
+                info=journal.lstat()
+                if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode)&0o077 or (
+                    hasattr(os,"geteuid") and info.st_uid!=os.geteuid()):
+                    raise ValueError("existing fixture journal must be an owner-private regular file")
+            receipt_local=True
         result = dispatch(envelope)
         output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
                   "input_sha256": args.sha256, "result": result}
@@ -764,8 +806,13 @@ def main():
         if receipt_local:
             # Original data can be commercially sensitive. O_EXCL refuses
             # existing files and symlinks; never widen beyond owner access.
-            fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-            with os.fdopen(fd,"wb") as handle:handle.write(raw)
+            try:
+                fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+                with os.fdopen(fd,"wb") as handle:handle.write(raw)
+            except OSError as exc:
+                if journal_command:
+                    raise OSError("fixture journal may already be committed; inspect exact journal using a new receipt path, never reset") from exc
+                raise
         else:
             with args.output.open("xb") as handle:handle.write(raw)
     except (ValueError, TypeError, KeyError, OSError) as exc:
