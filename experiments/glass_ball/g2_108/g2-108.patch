@@ -1,0 +1,31 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1102,15 +1102,19 @@
+     id: n.id, parentId: n.parentId, kind: n.kind, name: n.name, description: n.description, claimId: n.sourceClaimId,
+     payer: n.payer, supplier: n.supplier, retired: !!n.retiredAt,
+   })).sort((a, b) => a.id.localeCompare(b.id));
+-  // heldEvidence uses both price and tied-up capital, and the buyer/industry and payment-
+-  // nature text determine what those figures mean. The quant reader can still use historical
+-  // comparables; keep their numeric rows, but bind any change in construction eligibility.
+-  const openingEvidence = openingRows.filter((o) => (o.priceCents ?? 0) > 0 || (o.peakFundingCents ?? 0) > 0)
+-    .map((o) => ({
+-      id: o.id, claimId: o.sourceClaimId, payer: o.payer, industry: o.industry, currency: o.currency,
+-      priceCents: o.priceCents, peakFundingCents: o.peakFundingCents, title: o.title, offerScope: o.offerScope,
+-      buyingSignal: o.buyingSignal, source: o.source, constructionEligible: !o.duplicateOfId && o.state !== 'DECLINED' && o.state !== 'ARCHIVED',
+-    })).sort((a, b) => a.id.localeCompare(b.id));
++  // A nonpriced opening can still supply a construction part, sameBuyer membership,
++  // mechanism/signal and scoped observations (including response, volume and cash timing).
++  // Bind that input even when price and tied-up capital are absent. This is a refresh
++  // witness, not admission of the opening or its claim as numeric evidence. Historical
++  // comparables remain available; duplicate and construction eligibility can change
++  // independently of the observed amounts or quantitative watermark.
++  const openingEvidence = openingRows.map((o) => ({
++    id: o.id, claimId: o.sourceClaimId, payer: o.payer, industry: o.industry, currency: o.currency,
++    priceCents: o.priceCents, peakFundingCents: o.peakFundingCents, title: o.title, offerScope: o.offerScope,
++    buyingSignal: o.buyingSignal, source: o.source, mechanism: o.mechanism, opportunitySignal: o.opportunitySignal,
++    deliveryMethod: o.deliveryMethod, paymentTerms: o.paymentTerms, duplicateOfId: o.duplicateOfId,
++    constructionEligible: !o.duplicateOfId && o.state !== 'DECLINED' && o.state !== 'ARCHIVED',
++  })).sort((a, b) => a.id.localeCompare(b.id));
+   const sourceIds = [...new Set([...facts.flatMap((f) => f.claimId ? [f.claimId] : []),
+     ...graphFacts.flatMap((f) => f.sourceClaimId ? [f.sourceClaimId] : []),
+     ...openingEvidence.flatMap((o) => o.claimId ? [o.claimId] : []),
