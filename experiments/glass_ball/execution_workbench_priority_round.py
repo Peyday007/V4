@@ -20,7 +20,7 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
     return _prepare_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
 
 
-def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
+def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,_pending_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
     if type(include_bound_priority) is not bool:raise ValueError("explicit boolean bound priority option required")
     request=_restore_criterion_request(request,validated,task_id,criteria)
     merged=_project_history(request,validated) if validated[0] else None
@@ -28,8 +28,15 @@ def _prepare_priority(request,validated,task_id,criteria,mappings,measures,obser
     bodies=_source_bodies(validated)
     numeric=_compare(decision,measures,observations,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
     priority=_checked_priority(numeric,policy,bodies,parent_candidate_reviews,include_bound_priority)
+    pending=_attached_pending_recovery(request,validated,merged,decision,
+        location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES")
+    if _pending_handoff is not None and pending is not None and pending["receipt"]["worksheet"] is not None:
+        # Retain the exact pre-materialization projection. The expanded
+        # priority request may contain new supplemental criteria; it is
+        # not the request that generated this pending worksheet.
+        _pending_handoff.append(merged)
     return _materialize_priority(request,validated,task_id,priority,
-        original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+        original_projection=merged,_handoff=_handoff,pending_recovery=pending)
 
 
 def _checked_priority(numeric,policy,bodies,parent_candidate_reviews,include_bound_priority):
@@ -220,9 +227,9 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
     if any(isinstance(r,dict) and any(k in r for k in (
         "priority_continuation_ephemeral_hold","priority_continuation_derived_round")) for r in origins):
         raise ValueError("retain original lead origins and closed source waves; derived priority continuation rounds are not new lead origins")
-    handoff=[]
+    handoff=[];pending_handoff=[]
     priority=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,
-        _handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=True)
+        _handoff=handoff,_pending_handoff=pending_handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=True)
     hold=_dispatch_prepared_priority(priority,validated,handoff,directives=[],
         options=dict(dispatch_scope="EXACT_PRIORITY_CRITERIA",max_queries=0,max_fresh_reads=0,
             max_urls_per_association=1,max_unique_urls=1,anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE"),
@@ -244,15 +251,42 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
     inner,p,validated,cache,_=_prepare_continuation_checked(priority["request"],validated,[*origins,hold],
         continuation_options,multi=True)
     next_action=inner["next_action"]
+    pending_fields={}
     if (next_action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and priority.get("pending_recovery") and
             any(row["route"]=="RECOVER_PENDING_SOURCE_CONTEXT" for row in priority["priority"]["queue"])):
         # Recovery cells have their own exact source-bound worksheet (and
         # explicit fresh rechecks). Do not reopen generic leads for them.
         next_action="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
+        recovery=priority["pending_recovery"]["receipt"]
+        worksheet=recovery["worksheet"]
+        if worksheet is not None:
+            from execution_workbench_cache import _pending_review_plan
+            if len(pending_handoff)!=1 or pending_handoff[0]["next_request"]!=worksheet["active_request"]:
+                raise ValueError("exact current pending recovery projection required")
+            projection=pending_handoff[0]
+            relevant={(r["task_id"],r["alternative"]) for r in recovery["association_links"]}
+            # The ephemeral hold deliberately routes recovery off generic
+            # lead collection. Only genuine unresumed old-origin deferrals
+            # remain binding on the dedicated pending review.
+            held=[r for r in inner["continuation"]["origin_deferrals"]
+                  if r["origin_round_fingerprint"]!=hold_id and not r["resumed"]
+                  and (r["task_id"],r["alternative"]) in relevant]
+            excluded={(r["task_id"],r["alternative"]) for r in worksheet["excluded_associations"]}
+            combined=excluded|{(r["task_id"],r["alternative"]) for r in held}
+            if len(combined)>1024:
+                pending_fields=dict(pending_retained_review_plan=None,pending_original_deferrals=held,
+                    pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED")
+            else:
+                plan=worksheet if combined==excluded else _pending_review_plan(worksheet["active_request"],validated,
+                    projection,max_batches=worksheet["max_batches"],excluded=combined)
+                pending_fields=dict(pending_retained_review_plan=plan,pending_original_deferrals=held,
+                    pending_retained_review_status="EXACT_PENDING_WORKSHEET")
+                p["priority_pending_projection"]=projection
     manifest=dict(protocol="goal5_bound_priority_prior_lead_continuation_v1",
         decision_inputs_fingerprint=_fingerprint([request,task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews]),
         priority_preparation=priority,priority_hold_round=hold,continuation_manifest=inner,
         next_action=next_action,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        **pending_fields,
         limitation="Current checked priority holds are recomputed, not persisted as original lead origins. "
                    "Continuation collections yield no new leads: close into exact waves and reuse original lead origins. "
                    "Original explicit deferrals still require exact origin resumption. No new search, source admission or authority.")
@@ -300,6 +334,18 @@ def _dispatch_bound_priority_retained(manifest,p,validated,*,expected_fingerprin
     from execution_workbench_continuation import _dispatch_bound_retained
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before retained review")
+    if manifest["next_action"]=="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT":
+        from execution_workbench_round import _collect_retained_review_batch
+        plan=manifest.get("pending_retained_review_plan")
+        projection=p.get("priority_pending_projection")
+        if plan is None or projection is None or sum(b["batch_fingerprint"]==batch_fingerprint for b in plan["batches"])!=1:
+            raise ValueError("one exact currently admitted priority pending retained batch required")
+        if claim is not None:claim()
+        round_=_collect_retained_review_batch(validated,projection,plan,batch_fingerprint)
+        # This is the dedicated decision worksheet, not a batch chosen by
+        # the inner generic lead continuation. Preserve its true provenance;
+        # the outer fingerprint binds the priority receipt and original holds.
+        return _bind_priority_continuation_result(round_,manifest)
     inner=manifest["continuation_manifest"]
     round_=_dispatch_bound_retained(inner,p,validated,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
         batch_fingerprint=batch_fingerprint,claim=claim)

@@ -297,6 +297,83 @@ def run_priority_session(repeats=5):
                    "Measured local wall time includes immutable copies; no real research or human time measured.")
 
 
+def run_priority_pending_retained(repeats=5):
+    """Twelve fixed pending-context fixtures, including exact old-hold controls."""
+    from unittest.mock import patch
+    import execution_workbench_priority_round as pr
+    import execution_workbench_continuation as co
+    import execution_workbench_round as ro
+    from execution_workbench_sources import collect
+    from test_execution_workbench_bound_constraints import continuation_fixture,BoundPriorityContinuationTests
+    from test_execution_workbench_bound_priority_session import Clock
+    from test_execution_workbench_sources import Reader
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeats")
+    methods=("standalone_native","checked_session")
+    opts=BoundPriorityContinuationTests.opts
+    zero={k:v for k,v in BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+    cutoff="2027-01-01T00:00:00Z";rows=[]
+    with patch("execution_workbench_sources.datetime",Clock):
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("eligible","mixed_original_hold","all_held","fresh_only"):
+                a,first,urls,_=continuation_fixture(basis);origins=[first["round"]]
+                tid=first["criterion_links"]["second"]["task_id"];url=urls["Authorized brokerage"]
+                ds=[dict(task_id=tid,alternative=x,urls=[url]) for x in
+                    (("Owned","Authorized brokerage") if mode=="mixed_original_hold" else ("Authorized brokerage",))]
+                original_waves=list(a[1])
+                col=collect(first["request"],ds,reader=Reader({url:None if mode=="fresh_only" else "Exact pending fixture body"}))
+                a[1].append(dict(request=first["request"],directives=ds,collection=col,notes=[],
+                    expected_fingerprint=col["collection_fingerprint"],recheck_by=cutoff))
+                if mode in ("mixed_original_hold","all_held"):
+                    assoc={k:ds[0][k] for k in ("task_id","alternative")}
+                    origins.append(ro.start(first["request"],original_waves,[ds[0]],**zero,defer_associations=[assoc]))
+                def invoke(method):
+                    if method=="standalone_native":
+                        p=pr.prepare_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=opts)
+                    else:
+                        session=co.ContinuationRoundSession.for_bound_priority(*a,prior_rounds=origins,continuation_options=opts)
+                        p=session.preview()
+                    assert p["next_action"]=="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
+                    plan=p["pending_retained_review_plan"];r=None
+                    if plan["batches"]:
+                        batch=plan["batches"][0]["batch_fingerprint"]
+                        r=(ro.start_retained_review_round(plan["active_request"],a[1],plan,batch) if method=="standalone_native" else
+                            session.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=batch))
+                        assert r["collection"]["metrics"]["reader_calls"]==0 and r["search_result"] is None and not r["execution_authorized"]
+                    assert bool(r)==(mode in ("eligible","mixed_original_hold"))
+                    return p,r
+                results={};timings={m:[] for m in methods}
+                for i in range(repeats):
+                    for m in (methods if i%2==0 else methods[::-1]):
+                        start=perf_counter();results[m]=invoke(m);timings[m].append((perf_counter()-start)*1000)
+                native,checked=(results[m] for m in methods)
+                assert native[0]==checked[0]
+                if native[1] is not None:
+                    assert {k:v for k,v in native[1].items() if k!="round_fingerprint"}=={
+                        k:v for k,v in checked[1].items() if k not in ("priority_continuation_derived_round","round_fingerprint")}
+                plan=checked[0]["pending_retained_review_plan"]
+                counts={}
+                for m in methods:
+                    with patch.object(co,"_validate_history",wraps=co._validate_history) as c,patch.object(ro,"_validate_history",wraps=ro._validate_history) as r:
+                        invoke(m)
+                    counts[m]=c.call_count+r.call_count
+                assert counts==dict(standalone_native=2 if native[1] is not None else 1,checked_session=1)
+                rows.append(dict(scope=a[0]["scope"]["business"],mode=mode,admitted_associations=sum(b["review_associations"] for b in plan["batches"]),
+                    held_associations=len(checked[0]["pending_original_deferrals"]),fresh_rechecks=len(plan["fresh_rechecks"]),
+                    exact_plan_and_result_parity=True,history_validations=counts,
+                    local_median_wall_ms={m:round(median(timings[m]),3) for m in methods}))
+    return dict(protocol="goal5_pending_retained_session_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,cases=rows,
+        exact_plan_result_matches=len(rows),admitted_associations=sum(r["admitted_associations"] for r in rows),
+        retained_collections=sum(bool(r["admitted_associations"]) for r in rows),
+        held_associations=sum(r["held_associations"] for r in rows),fresh_rechecks=sum(r["fresh_rechecks"] for r in rows),
+        history_validations={m:sum(r["history_validations"][m] for r in rows) for m in methods},
+        median_case_wall_ms={m:round(median(r["local_median_wall_ms"][m] for r in rows),3) for m in methods},
+        continuation_search_callbacks=0,continuation_source_callbacks=0,actual_provider_calls=0,
+        actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Offline exact fixture comparison with standalone native worksheet revalidation using the same scoped preview. "
+                   "Retained review consumes no source calls in either path; fresh-only cases remain explicit work, not collected. "
+                   "Neither pathway performs independent quote review or real-world action.")
+
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
@@ -304,6 +381,7 @@ if __name__=="__main__":
     mode.add_argument("--native-priority",action="store_true")
     mode.add_argument("--priority-continuation",action="store_true")
     mode.add_argument("--priority-session",action="store_true")
+    mode.add_argument("--priority-pending-retained",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(run_priority_session() if args.priority_session else run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
+    print(json.dumps(run_priority_pending_retained() if args.priority_pending_retained else run_priority_session() if args.priority_session else run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
 

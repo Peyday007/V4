@@ -141,6 +141,141 @@ class BoundPrioritySessionTests(unittest.TestCase):
         new.collect(expected_fingerprint=new.preview()["manifest_fingerprint"],source_reader=reader)
         self.assertEqual(len(reader.reads),2)
 
+    def pending_case(self,basis=BASIS,*,missing=False):
+        args,first,urls,_=continuation_fixture(basis);origins=[first["round"]]
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        r=s.collect(expected_fingerprint=s.preview()["manifest_fingerprint"],source_reader=Reader(
+            {urls["Authorized brokerage"]:None if missing else "Exact pending fixture body"}))
+        args[1]=s.complete([],expected_round_fingerprint=r["round_fingerprint"],recheck_by=self.cutoff)["waves"]
+        return args,origins,urls
+
+    def test_dedicated_pending_retained_session_and_stateless_match_native(self):
+        from execution_workbench_round import start_retained_review_round
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_round import notes
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            with self.subTest(basis=basis):
+                args,origins,urls=self.pending_case(basis)
+                archive=pack(args[1],rounds=origins)
+                root=archive["archive_fingerprint"]
+                selector=dict(archive_fingerprint=root,round_fingerprints=archive["round_order"])
+                archived=[args[0],archive,*args[2:]]
+                with patch.object(co,"_validate_history",wraps=co._validate_history) as check:
+                    session=co.ContinuationRoundSession.for_bound_priority(*archived,prior_rounds=selector,continuation_options=self.opts)
+                    p=session.preview();fp=p["manifest_fingerprint"]
+                    self.assertEqual(p["next_action"],"REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT")
+                    exact=p["pending_retained_review_plan"]
+                    self.assertEqual(exact,p["priority_preparation"]["pending_recovery"]["receipt"]["worksheet"])
+                    self.assertEqual(p["pending_original_deferrals"],[])
+                    batch=exact["batches"][0]["batch_fingerprint"]
+                    # Old pre-materialization request is the worksheet owner.
+                    self.assertNotEqual(exact["active_request"],p["priority_preparation"]["request"])
+                    with self.assertRaises(ValueError):session.collect_retained(expected_fingerprint="0"*64,batch_fingerprint=batch)
+                    with self.assertRaises(ValueError):session.collect_retained(expected_fingerprint=fp,batch_fingerprint="0"*64)
+                    reader=Reader({})
+                    with self.assertRaises(ValueError):session.collect(expected_fingerprint=fp,source_reader=reader)
+                    self.assertEqual((session.status()["state"],reader.reads),("PREPARED",[]))
+                    got=session.collect_retained(expected_fingerprint=fp,batch_fingerprint=batch)
+                    self.assertEqual(check.call_count,1)
+                    self.assertEqual(got["active_request"],exact["active_request"])
+                    self.assertEqual(got["collection"]["metrics"]["reader_calls"],0)
+                    self.assertEqual(got["priority_continuation_derived_round"],fp)
+                    self.assertNotIn("continuation_manifest_fingerprint",got)
+                    self.assertFalse(got["execution_authorized"])
+                    with self.assertRaises(ValueError):session.collect_retained(expected_fingerprint=fp,batch_fingerprint=batch)
+                    fid=got["round_fingerprint"];review=notes(got)
+                    final=session.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint=root)
+                native=start_retained_review_round(exact["active_request"],args[1],exact,batch)
+                self.assertEqual({k:v for k,v in got.items() if k not in ("round_fingerprint","priority_continuation_derived_round")},
+                                 {k:v for k,v in native.items() if k!="round_fingerprint"})
+                stateless=pr.start_bound_priority_continuation_retained_review(*archived,prior_rounds=selector,
+                    continuation_options=self.opts,expected_fingerprint=fp,batch_fingerprint=batch)
+                self.assertEqual(stateless["round"],got)
+                self.assertEqual(stateless["original_lead_round_fingerprints"],archive["round_order"])
+                env=dict(zip(("request","waves","task_id","criteria","mappings","measures","observations","policy"),archived))
+                self.assertEqual(dispatch(dict(env,operation="start_bound_priority_continuation_retained_review",
+                    prior_rounds=selector,continuation_options=self.opts,expected_fingerprint=fp,batch_fingerprint=batch)),stateless)
+                self.assertEqual(final,complete_and_archive(archive,got,review,expected_fingerprint=root))
+                self.assertEqual(final["archive"]["round_order"],[*archive["round_order"],fid])
+                self.assertEqual(got["retained_review_selection"]["recheck_by"],self.cutoff)
+
+    def test_original_hold_blocks_dedicated_batch_until_exact_resume(self):
+        from execution_workbench_round import start
+        args,origins,urls=self.pending_case()
+        p=pr.prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=self.opts)
+        original_batch=p["pending_retained_review_plan"]["batches"][0]
+        d=original_batch["directives"][0];assoc={k:d[k] for k in ("task_id","alternative")}
+        old=origins[0];zero={k:v for k,v in fixture.BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+        hold=start(old["active_request"],old["prior_waves"],[d],**zero,defer_associations=[assoc])
+        held_origins=[*origins,hold]
+        session=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=held_origins,continuation_options=self.opts)
+        held=session.preview();plan=held["pending_retained_review_plan"]
+        self.assertEqual(plan["batches"],[])
+        self.assertEqual(held["pending_original_deferrals"],[dict(assoc,origin_round_fingerprint=hold["round_fingerprint"],resumed=False)])
+        self.assertTrue(any((r["task_id"],r["alternative"],r["route"])==(assoc["task_id"],assoc["alternative"],
+                             "EXPLICIT_RESEARCH_DEFERRAL_RETAINED") for r in plan["deferred_observations"]))
+        with self.assertRaises(ValueError):session.collect_retained(expected_fingerprint=held["manifest_fingerprint"],
+            batch_fingerprint=original_batch["batch_fingerprint"])
+        self.assertEqual(session.status()["state"],"PREPARED")
+        opts=dict(self.opts,resume_origins=[dict(assoc,origin_round_fingerprint=hold["round_fingerprint"])])
+        resumed=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=held_origins,continuation_options=opts)
+        new=resumed.preview()
+        self.assertEqual(new["pending_original_deferrals"],[])
+        self.assertEqual(new["pending_retained_review_plan"]["batches"],[original_batch])
+        with self.assertRaises(ValueError):resumed.collect_retained(expected_fingerprint=held["manifest_fingerprint"],
+            batch_fingerprint=original_batch["batch_fingerprint"])
+        r=resumed.collect_retained(expected_fingerprint=new["manifest_fingerprint"],batch_fingerprint=original_batch["batch_fingerprint"])
+        self.assertEqual(r["collection"]["metrics"]["reader_calls"],0)
+
+    def test_shared_body_batch_replanned_association_by_association(self):
+        from execution_workbench_round import start,start_retained_review_round
+        from execution_workbench_sources import collect
+        args,first,urls,_=continuation_fixture();origins=[first["round"]]
+        tid=first["criterion_links"]["second"]["task_id"];url=urls["Authorized brokerage"]
+        ds=[dict(task_id=tid,alternative=a,urls=[url]) for a in ("Owned","Authorized brokerage")]
+        col=collect(first["request"],ds,reader=Reader({url:"Shared pending fixture body"}))
+        old_waves=list(args[1]);args[1].append(dict(request=first["request"],directives=ds,collection=col,
+            notes=[],expected_fingerprint=col["collection_fingerprint"],recheck_by=self.cutoff))
+        zero={k:v for k,v in fixture.BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+        assoc=dict(task_id=tid,alternative="Owned")
+        hold=start(first["request"],old_waves,[ds[0]],**zero,defer_associations=[assoc])
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=[*origins,hold],continuation_options=self.opts)
+        p=s.preview();original=p["priority_preparation"]["pending_recovery"]["receipt"]["worksheet"]
+        plan=p["pending_retained_review_plan"]
+        self.assertEqual(len(original["batches"]),1);self.assertEqual(len(original["batches"][0]["directives"]),2)
+        self.assertEqual(len(plan["batches"]),1);self.assertEqual(plan["batches"][0]["directives"],[ds[1]])
+        old=original["batches"][0]["batch_fingerprint"];new=plan["batches"][0]["batch_fingerprint"]
+        self.assertNotEqual(old,new)
+        with self.assertRaises(ValueError):s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=old)
+        r=s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=new)
+        self.assertEqual(r["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(r["directives"],[ds[1]])
+        self.assertTrue(any(x.get("alternative")=="Owned" and x["reason"]=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED"
+                            for x in r["unresolved"]))
+        native=start_retained_review_round(plan["active_request"],args[1],plan,new)
+        self.assertEqual({k:v for k,v in r.items() if k not in ("round_fingerprint","priority_continuation_derived_round")},
+                         {k:v for k,v in native.items() if k!="round_fingerprint"})
+
+    def test_fresh_only_recovery_cannot_be_implicitly_collected(self):
+        args,origins,urls=self.pending_case(missing=True)
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        p=s.preview()
+        self.assertEqual(p["next_action"],"REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT")
+        self.assertFalse(p["pending_retained_review_plan"]["batches"])
+        self.assertTrue(p["pending_retained_review_plan"]["fresh_rechecks"])
+        reader=Reader({u:"Unexpected transport" for u in urls.values()})
+        with self.assertRaises(ValueError):s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint="0"*64)
+        with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+        self.assertEqual((s.status()["state"],reader.reads),("PREPARED",[]))
+
+    def test_pending_retained_benchmark_exact_native_parity(self):
+        from execution_workbench_bound_constraint_benchmark import run_priority_pending_retained
+        r=run_priority_pending_retained(repeats=1)
+        self.assertEqual((r["exact_plan_result_matches"],r["retained_collections"],r["admitted_associations"]), (12,6,6))
+        self.assertEqual((r["held_associations"],r["fresh_rechecks"]), (6,3))
+        self.assertEqual(r["history_validations"],dict(standalone_native=18,checked_session=12))
+        self.assertEqual((r["continuation_search_callbacks"],r["continuation_source_callbacks"],r["actual_provider_calls"]),(0,0,0))
+
     def test_benchmark_counts_against_capable_manual_session(self):
         from execution_workbench_bound_constraint_benchmark import run_priority_session
         r=run_priority_session(repeats=1)
