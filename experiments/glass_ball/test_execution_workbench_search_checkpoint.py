@@ -13,6 +13,86 @@ from test_execution_workbench_sources import Reader
 
 
 class SearchCheckpoint(unittest.TestCase):
+    def test_exact_selected_gb1_wrappers_import_completed_search_without_repeat(self):
+        import execution_workbench_queries as queries
+        import execution_workbench_sources as sources
+        from execution_workbench_round import SearchReceiptPending
+        from execution_workbench_gb1 import start_gb1_checks
+        from execution_workbench_gb1_held_work import start_held_work
+        from execution_workbench_gb1_resolution import start_resolution_checks
+        from test_execution_workbench_gb1 import upstream,prepared,raw
+        from test_execution_workbench_gb1_resolution import bundle,raw as resolution_raw
+        from test_execution_workbench_gb1_held_work import HeldWork,raw as held_raw,AT
+        from test_execution_workbench_pending_recovery import Clock
+        from test_execution_workbench_sources import A
+        from test_execution_workbench_queries import Search
+        import copy
+        HeldWork.setUpClass()
+        original=upstream();b,d=raw(original);req=prepared(original)["workbench_request"]
+        held,hd=held_raw(HeldWork.cases["scoped"]);packet,pd=held_raw(HeldWork.packet)
+        res=bundle()["shared_counter_and_support"]
+        w,r=resolution_raw(res["protected_request"]),resolution_raw(res["resolution"])
+        common=dict(origin="FIXTURE",waves=[],directives=[])
+        variants=(
+            (start_gb1_checks,(b,d,req,[],["local:price"]),{},dict(operation="gb1_check_round_snapshot",
+              gb1_request_json=b.decode(),gb1_request_sha256=d,request=req,waves=[],check_ids=["local:price"]),
+              "local:price"),
+            (start_held_work,(held,hd,packet,pd),dict(common,as_of=AT,check_ids=["capacity"]),
+             dict(operation="gb1_held_work_round_snapshot",contract_json=held.decode(),contract_sha256=hd,
+                  candidate_packet_json=packet.decode(),candidate_packet_sha256=pd,**common,as_of=AT,check_ids=["capacity"]),
+             "capacity"),
+            (start_resolution_checks,(w,res["protected_request_sha256"],r,res["resolution_sha256"]),
+             dict(common,as_of="2026-12-25T23:00:00Z",focus={},check_ids=["local:fee_rate"]),
+             dict(operation="gb1_resolution_round_snapshot",protected_request_json=w.decode(),protected_request_sha256=res["protected_request_sha256"],
+                  resolution_json=r.decode(),resolution_sha256=res["resolution_sha256"],**common,
+                  as_of="2026-12-25T23:00:00Z",focus={},check_ids=["local:fee_rate"]),
+             "local:fee_rate"),
+        )
+        body={A:"Synthetic original public context"};hit=dict(kind="web",url=A)
+        origins=dict(search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        with patch.object(queries,"datetime",Clock),patch.object(sources,"datetime",Clock):
+            for fn,args,kwargs,env,cid in variants:
+                with self.subTest(wrapper=fn.__name__):
+                    empty=dict(max_queries=0,max_urls_per_association=1,max_unique_urls=1,anchors=[],association_key="GB1_CHECK_ID")
+                    blank=fn(*args,**{**kwargs,"directives":[],"options":empty})
+                    tid=blank["checks"][cid]["task_id"]
+                    current=blank["round"]["active_request"]
+                    from execution_workbench import build
+                    task=next(t for t in build(current)["tasks"] if t["task_id"]==tid)
+                    anchor=dict(check_id=cid,scope_anchor=current["scope"]["business"],intent=task["question"].split()[0])
+                    opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[anchor],association_key="GB1_CHECK_ID")
+                    kw={**kwargs,"directives":[],"options":opts,**origins}
+                    initial=Search([hit])
+                    with self.assertRaises(SearchReceiptPending) as caught:
+                        fn(*args,**kw,search_reader=initial)
+                    receipt=caught.exception.capture["search_result"]
+                    self.assertEqual(len(initial.calls),1)
+                    self.assertEqual(caught.exception.capture["round_preview"]["fresh_source_urls"],[A])
+                    reader=Reader(body)
+                    replay=fn(*args,**kw,search_result=receipt,source_reader=reader)
+                    self.assertEqual((len(initial.calls),reader.reads),(1,[A]))
+                    fresh=Search([hit]);fresh_reader=Reader(body)
+                    expected=fn(*args,**kw,search_reader=fresh,source_reader=fresh_reader)
+                    self.assertEqual((len(fresh.calls),fresh_reader.reads),(1,[A]))
+                    self.assertEqual(replay,expected)
+                    self.assertEqual(replay["round"]["search_result"],receipt)
+                    self.assertFalse(replay["execution_authorized"])
+                    cli=dict(env,directives=[],options=opts,search_snapshots={},source_snapshots=body,search_result=receipt)
+                    self.assertEqual(dispatch(cli),expected)
+                    with self.assertRaises(ValueError):dispatch(dict(cli,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
+                    bad=copy.deepcopy(receipt);bad["queries"][0]["phrase"]="Tampered exact question"
+                    read=Reader(body);dupe=Search([hit])
+                    for changes in (dict(options=dict(opts,anchors=[])),
+                                    dict(options=dict(opts,anchors=[dict(anchor,check_id="not-a-selected-check")])),
+                                    dict(options=dict(opts,anchors=[dict(anchor,intent="Different exact question")])),
+                                    dict(options=dict(opts,search_result=receipt)),
+                                    dict(search_result=bad),dict(search_reader=dupe)):
+                        with self.assertRaises(ValueError):
+                            fn(*args,**{**kw,"search_result":receipt,"source_reader":read,**changes})
+                    with self.assertRaises(ValueError):
+                        fn(args[0],"0"*64,*args[2:],**kw,search_result=receipt,source_reader=read)
+                    self.assertEqual((read.reads,dupe.calls),([],[]))
+
     def test_ordinary_round_missing_page_reader_preserves_exact_capture(self):
         for mechanism in ("Fixture ordinary device","Fixture ordinary service","Fixture ordinary license"):
             with self.subTest(mechanism=mechanism):

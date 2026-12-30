@@ -621,7 +621,7 @@ def _prepare_checks(raw,digest,request,waves,check_ids):
 def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
                      search_reader=None,source_reader=None,
                      search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                     source_capture_origin="CALLER_SUPPLIED_READER"):
+                     source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
     """Collect only explicitly anchored or supplied unresolved G2 public checks.
 
     Reuse the bounded round and exact retained evidence history. By default
@@ -635,14 +635,16 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     current,handoff=_prepare_checks(raw,digest,request,waves,check_ids)
     return _start_prepared_gb1_checks(current,waves,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,_handoff=handoff)
+        source_capture_origin=source_capture_origin,_handoff=handoff,search_result=search_result)
 
 
 def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,source_reader,
-                              search_capture_origin,source_capture_origin,_handoff=None):
+                              search_capture_origin,source_capture_origin,_handoff=None,search_result=None):
     """Internal transport path using freshly prepared exact check associations."""
     from execution_workbench_archive import normalize
     from execution_workbench_round import start,_start,_start_with_projection
+    if search_result is not None and search_reader is not None:
+        raise ValueError("choose exact captured search receipt or search reader, not both")
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
             tuple(k for k in ("query_policy","lead_policy","max_fresh_reads","association_key") if k in options))
     options=dict(options)
@@ -687,7 +689,8 @@ def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,
               for t in current["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
               if (t["task_id"],a) not in supplied]
     dispatch_options=dict(options,defer_associations=deferred,search_reader=search_reader,source_reader=source_reader,
-              search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
+              search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
+              search_result=search_result)
     if _handoff is None:
         rnd=start(current["request"],normalize(waves),directives,**dispatch_options)
     else:

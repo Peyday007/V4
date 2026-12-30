@@ -235,7 +235,7 @@ def _prepare_held_round(contract_bytes,contract_sha256,packet_bytes,packet_sha25
 def start_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,*,origin,as_of,check_ids,
                     waves,directives,options,search_reader=None,source_reader=None,
                     search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                    source_capture_origin="CALLER_SUPPLIED_READER"):
+                    source_capture_origin="CALLER_SUPPLIED_READER",search_result=None):
     """Use the existing bounded transport only for explicitly selected check IDs."""
     from execution_workbench_gb1 import _start_prepared_gb1_checks
     _require(isinstance(options,dict) and options.get("association_key","GB1_CHECK_ID")=="GB1_CHECK_ID",
@@ -245,7 +245,7 @@ def start_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,*,
     dispatch=_start_prepared_gb1_checks(current,waves,directives=directives,
                  options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,
                  source_reader=source_reader,search_capture_origin=search_capture_origin,
-                 source_capture_origin=source_capture_origin,_handoff=handoff)
+                 source_capture_origin=source_capture_origin,_handoff=handoff,search_result=search_result)
     result={**current,"protocol":"goal5_gb1_held_work_context_round_v1","round":dispatch["round"],
             "unanchored_public_checks":dispatch["unanchored_public_checks"],
             "authority":NOT_AUTHORIZED}
