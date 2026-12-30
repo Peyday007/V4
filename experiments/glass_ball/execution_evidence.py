@@ -35,10 +35,12 @@ def _definitions(alternatives, questions):
         _exact_fields(alt, ("id", *ALT_FIELDS, "source_urls"))
         aid = _ids([alt["id"]])[0]
         urls = alt["source_urls"]
-        if (aid in alts or not isinstance(urls, list) or not urls
+        # An explicitly empty list means no linked source; never infer one.
+        # Missing fields, malformed or duplicate URLs still fail closed.
+        if (aid in alts or not isinstance(urls, list)
                 or any(not isinstance(u, str) or not re.fullmatch(r"https?://[^/\s]+(?:/[^\s]*)?", u)
                        for u in urls) or len(set(urls)) != len(urls)):
-            raise ValueError("unique alternative identities and explicit exact source URLs required")
+            raise ValueError("unique alternative identities and explicit exact source URL list required (may be empty)")
         alts[aid] = {"id": aid, **{k: _text(alt[k]) for k in ALT_FIELDS}, "source_urls": list(urls)}
     levers = {r[0] for r in RESEARCH}
     for q in questions:

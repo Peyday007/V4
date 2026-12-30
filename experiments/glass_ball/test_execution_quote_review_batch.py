@@ -59,8 +59,8 @@ class QuoteReviewBatch(unittest.TestCase):
         b=fixture()
         missing=case("missing"); broken=case("broken")
         valid=case("venue")
-        empty=case("second");empty["alternatives"][0]["source_urls"]=[]
-        cases=[valid,empty,broken,missing]
+        invalid=case("second");invalid["alternatives"][0]["source_urls"]=["not-a-url"]
+        cases=[valid,invalid,broken,missing]
         result=e.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b))
         self.assertEqual(result["status"],"PARTIAL_INTAKE")
         self.assertEqual(result["context_count"],1)
