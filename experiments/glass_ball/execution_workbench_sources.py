@@ -137,6 +137,11 @@ def _collect_packet(request, packet, *, reader, capture_origin):
                       getattr(read_body, "__func__", None) is _NATIVE_SOURCE_READ)
             body = (read_body(item, parse_page, require_complete=True)
                     if native else read_body(item, parse_page))
+            # Caller adapters (including fresh cache misses) receive a
+            # mutable request. Do not bind a body to the original URL if
+            # the returned callback has changed its exact scope.
+            if item != {"kind": "web", "url": url}:
+                raise ValueError("source adapter changed exact source request")
             if not isinstance(body, str) or not body.strip():
                 raise ValueError("empty source body")
             return {"url": url, "text": body, "text_sha256": _page_digest(body)}, None

@@ -1,0 +1,72 @@
+{
+  "fixture_class": "SYNTHETIC_CONTROLLED_SOURCE_READ_ONLY",
+  "parent_sha": "373a61ff89d49fe875db7d4d4da30f4a71b1ca3f",
+  "parent_source_blob": "0124365cbef056239cffe2092b4c3fd818a2f491",
+  "claim_id": 8209302633,
+  "baseline": "Exact parent compared with competent scope-checking reader that rejects modified original request before body admission; output remains untrusted.",
+  "patterns": [
+    {
+      "label": "direct_url_mutation",
+      "callbacks": 2,
+      "parent_wrong_scope_associations": 2,
+      "current_wrong_scope_associations": 0,
+      "missing": 2,
+      "valid_siblings": 1
+    },
+    {
+      "label": "direct_kind_mutation",
+      "callbacks": 2,
+      "parent_wrong_scope_associations": 2,
+      "current_wrong_scope_associations": 0,
+      "missing": 2,
+      "valid_siblings": 1
+    },
+    {
+      "label": "retained_cache_fresh_mutation",
+      "callbacks": 1,
+      "parent_wrong_scope_associations": 1,
+      "current_wrong_scope_associations": 0,
+      "missing": 1,
+      "valid_siblings": 1
+    },
+    {
+      "label": "bounded_round_mutation",
+      "callbacks": 2,
+      "parent_wrong_scope_associations": 2,
+      "current_wrong_scope_associations": 0,
+      "missing": 2,
+      "valid_siblings": 1
+    }
+  ],
+  "controls": {
+    "ordinary_receipt_exact_excluding_time": true,
+    "ordinary_failure_receipt_exact_excluding_time": true,
+    "callbacks": 4
+  },
+  "total_fixture_callbacks_per_version": 11,
+  "wrong_scope_associations_parent": 7,
+  "wrong_scope_associations_current": 0,
+  "exact_missing_associations_preserved": 7,
+  "valid_sibling_associations_preserved": 4,
+  "retry": {
+    "callbacks": 1,
+    "review_items": 2,
+    "missing": 0,
+    "archived_waves": 2
+  },
+  "clean_collection_median_ms": {
+    "parent": 0.871248,
+    "current": 0.894924,
+    "alternating_repeats": 40
+  },
+  "verification": {
+    "new_tests": 4,
+    "expected_red_failures": 4,
+    "root_focused": 35,
+    "reconstructed_execution_passed": 587,
+    "reconstructed_seconds": 18.249,
+    "independent_focused": 54,
+    "independent_seconds": 0.396
+  },
+  "limitation": "No live network or adoption. Observed post-callback request mutation only; no authentication of adapter honesty/body identity or transient restored mutation. No real performance or commercial superiority proof."
+}
