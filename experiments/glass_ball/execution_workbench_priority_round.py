@@ -205,7 +205,7 @@ def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,option
 
 
 def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
-                                         prior_rounds,continuation_options,parent_candidate_reviews=None):
+                                         prior_rounds,continuation_options,parent_candidate_reviews=None,keep_archive=False):
     """Compose current exact priority with original lead continuation, no readers.
 
     The derived hold is an invocation-local scheduling origin, not a historical
@@ -214,7 +214,7 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
     """
     from execution_workbench_continuation import _continuation_inputs,_prepare_continuation_checked
     if not isinstance(continuation_options,dict):raise ValueError("explicit continuation options required")
-    validated,origins,_=_continuation_inputs(waves,prior_rounds,multi=True)
+    validated,origins,archive=_continuation_inputs(waves,prior_rounds,multi=True,keep_archive=keep_archive)
     if not isinstance(origins,list) or not 1<=len(origins)<=15:
         raise ValueError("one to fifteen explicit original rounds required; current priority uses one additional origin")
     if any(isinstance(r,dict) and any(k in r for k in (
@@ -256,7 +256,7 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
         limitation="Current checked priority holds are recomputed, not persisted as original lead origins. "
                    "Continuation collections yield no new leads: close into exact waves and reuse original lead origins. "
                    "Original explicit deferrals still require exact origin resumption. No new search, source admission or authority.")
-    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),p,validated,cache
+    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),p,validated,cache,archive
 
 
 def prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
@@ -270,14 +270,19 @@ def start_bound_priority_continuation(request,waves,task_id,criteria,mappings,me
                                       prior_rounds,continuation_options,expected_fingerprint,source_reader=None,
                                       source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None):
     """Collect only the exact current checked manifest's retained-lead selection."""
-    from execution_workbench_continuation import _dispatch_bound_direct
-    manifest,p,validated,cache=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+    manifest,p,validated,cache,_=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
         prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)
+    return _dispatch_bound_priority_direct(manifest,p,validated,cache,expected_fingerprint=expected_fingerprint,
+        source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
+def _dispatch_bound_priority_direct(manifest,p,validated,cache,*,expected_fingerprint,source_reader,source_capture_origin,claim=None):
+    from execution_workbench_continuation import _dispatch_bound_direct
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before reads")
     inner=manifest["continuation_manifest"]
     round_=_dispatch_bound_direct(inner,p,validated,cache,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
-        source_reader=source_reader,source_capture_origin=source_capture_origin)
+        source_reader=source_reader,source_capture_origin=source_capture_origin,claim=claim)
     return _bind_priority_continuation_result(round_,manifest)
 
 
@@ -285,14 +290,19 @@ def start_bound_priority_continuation_retained_review(request,waves,task_id,crit
                                       prior_rounds,continuation_options,expected_fingerprint,batch_fingerprint,
                                       parent_candidate_reviews=None):
     """Review one explicit current retained batch without initiating any source read."""
-    from execution_workbench_continuation import _dispatch_bound_retained
-    manifest,p,validated,_=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
+    manifest,p,validated,_,_=_prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings,measures,observations,policy,
         prior_rounds=prior_rounds,continuation_options=continuation_options,parent_candidate_reviews=parent_candidate_reviews)
+    return _dispatch_bound_priority_retained(manifest,p,validated,expected_fingerprint=expected_fingerprint,
+        batch_fingerprint=batch_fingerprint)
+
+
+def _dispatch_bound_priority_retained(manifest,p,validated,*,expected_fingerprint,batch_fingerprint,claim=None):
+    from execution_workbench_continuation import _dispatch_bound_retained
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before retained review")
     inner=manifest["continuation_manifest"]
     round_=_dispatch_bound_retained(inner,p,validated,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
-        batch_fingerprint=batch_fingerprint)
+        batch_fingerprint=batch_fingerprint,claim=claim)
     return _bind_priority_continuation_result(round_,manifest)
 
 

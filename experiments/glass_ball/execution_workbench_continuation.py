@@ -629,9 +629,35 @@ class ContinuationRoundSession:
         if isinstance(waves,dict) and "archive_path" in waves:
             raise ValueError("session requires an explicit in-memory archive snapshot")
         request,waves,prior_round,options=_isolate([request,waves,prior_round,options])
-        self.__manifest,self.__prepared,self.__validated,self.__cache,self.__archive=_prepare_continuation(
-            request,waves,prior_round,options,multi=multi,keep_archive=True)
+        self.__initialize(_prepare_continuation(request,waves,prior_round,options,multi=multi,keep_archive=True),
+            multi=multi,priority=False)
+
+    @classmethod
+    def for_bound_priority(cls,request,waves,task_id,criteria,mappings,measures,observations,policy,*,
+                           prior_rounds,continuation_options,parent_candidate_reviews=None):
+        """One exact checked-priority preview, then single collection/completion.
+
+        The outer manifest pins the current decision inputs and original leads.
+        Collect returns the same tagged raw round as the stateless result's
+        "round"; original lead IDs remain in preview's inner continuation
+        (excluding the final ephemeral priority hold). For changed inputs or
+        a fresh observation, open a new session with the original receipts.
+        """
+        from execution_workbench_priority_round import _prepare_bound_priority_continuation
+        if isinstance(waves,dict) and "archive_path" in waves:
+            raise ValueError("session requires an explicit in-memory archive snapshot")
+        args,origins,opts,reviews=_isolate([[request,waves,task_id,criteria,mappings,measures,observations,policy],
+            prior_rounds,continuation_options,parent_candidate_reviews])
+        prepared=_prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts,
+            parent_candidate_reviews=reviews,keep_archive=True)
+        session=cls.__new__(cls)
+        session.__initialize(prepared,multi=True,priority=True)
+        return session
+
+    def __initialize(self,prepared,*,multi,priority):
+        self.__manifest,self.__prepared,self.__validated,self.__cache,self.__archive=prepared
         self.__multi=multi
+        self.__priority=priority
         self.__attempted=False
         self.__failed=False
         self.__collected=None
@@ -671,14 +697,22 @@ class ContinuationRoundSession:
             if claimed:
                 with self.__claim_lock:self.__failed=True
             raise
-        return self.__retain(result)
+        return self.__retain(result["round"] if self.__priority else result)
 
     def collect(self,*,expected_fingerprint,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
+        if self.__priority:
+            from execution_workbench_priority_round import _dispatch_bound_priority_direct
+            return self.__run_collection(_dispatch_bound_priority_direct,self.__manifest,self.__prepared,self.__validated,self.__cache,
+                expected_fingerprint=expected_fingerprint,source_reader=source_reader,source_capture_origin=source_capture_origin)
         return self.__run_collection(_dispatch_bound_direct,self.__manifest,self.__prepared,self.__validated,self.__cache,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,source_reader=source_reader,
             source_capture_origin=source_capture_origin)
 
     def collect_retained(self,*,expected_fingerprint,batch_fingerprint):
+        if self.__priority:
+            from execution_workbench_priority_round import _dispatch_bound_priority_retained
+            return self.__run_collection(_dispatch_bound_priority_retained,self.__manifest,self.__prepared,self.__validated,
+                expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
         return self.__run_collection(_dispatch_bound_retained,self.__manifest,self.__prepared,self.__validated,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
 

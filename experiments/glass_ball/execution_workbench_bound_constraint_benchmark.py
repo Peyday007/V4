@@ -226,12 +226,84 @@ def run_priority_continuation(repeats=5):
                    "while recomputing current priority before collection; conditional deferrals are not opportunity rejection.")
 
 
+def run_priority_session(repeats=5):
+    """Same nine fixed cases against a capable manual immutable-session path."""
+    from unittest.mock import patch
+    import execution_workbench_priority_round as pr
+    import execution_workbench_continuation as co
+    from test_execution_workbench_bound_constraints import continuation_fixture,BoundPriorityContinuationTests
+    from test_execution_workbench_bound_priority_session import Clock
+    from test_execution_workbench_sources import Reader
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeats")
+    opts=BoundPriorityContinuationTests.opts;zero=BoundPriorityContinuationTests.zero
+    methods=("manual_session","stateless","checked_session")
+    rows=[]
+    with patch("execution_workbench_sources.datetime",Clock):
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("decisive","equality_control","protected_control"):
+                a,first,urls,searches=continuation_fixture(basis)
+                origins=[first["round"]];pages={u:"Exact retained fixture lead" for u in urls.values()}
+                if mode=="equality_control":a[7]["constraints"][0]["threshold"]="11"
+                if mode=="protected_control":a[7]["nondeferrable_criteria"]=["second"]
+                def invoke(method):
+                    reader=Reader(pages)
+                    if method=="manual_session":
+                        h=pr.start_priority(*a,include_bound_priority=True,directives=[],options=zero)
+                        session=co.ContinuationRoundSession(h["request"],a[1],[*origins,h["round"]],multi=True,**opts)
+                        inner=session.preview()
+                        r=session.collect(expected_fingerprint=inner["manifest_fingerprint"],source_reader=reader)
+                    elif method=="stateless":
+                        p=pr.prepare_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=opts)
+                        inner=p["continuation_manifest"]
+                        r=pr.start_bound_priority_continuation(*a,prior_rounds=origins,continuation_options=opts,
+                            expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)["round"]
+                    else:
+                        session=co.ContinuationRoundSession.for_bound_priority(*a,prior_rounds=origins,continuation_options=opts)
+                        p=session.preview();inner=p["continuation_manifest"]
+                        r=session.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+                    assert r["search_result"] is None and inner["continuation"]["search_calls"]==0
+                    assert len(inner["continuation"]["leads"])==2 and not r["execution_authorized"]
+                    return inner,r,reader.reads
+                timings={m:[] for m in methods};results={}
+                for rep in range(repeats):
+                    for m in (methods if rep%2==0 else methods[::-1]):
+                        start=perf_counter();results[m]=invoke(m);timings[m].append((perf_counter()-start)*1000)
+                manual,stateless,checked=(results[m] for m in methods)
+                assert checked==stateless
+                for k in ("directives","leads","active_request","next_round_options","allocation_metrics"):
+                    assert manual[0]["continuation"][k]==checked[0]["continuation"][k]
+                assert manual[1]["directives"]==checked[1]["directives"] and manual[2]==checked[2]
+                counts={}
+                for method in methods:
+                    with patch.object(pr,"_validate_history",wraps=pr._validate_history) as pv,patch.object(co,"_validate_history",wraps=co._validate_history) as cv,patch.object(pr,"_compare",wraps=pr._compare) as cmp:
+                        invoke(method)
+                    counts[method]=dict(history_validations=pv.call_count+cv.call_count,numeric_comparisons=cmp.call_count)
+                assert counts==dict(manual_session=dict(history_validations=2,numeric_comparisons=1),
+                    stateless=dict(history_validations=2,numeric_comparisons=2),
+                    checked_session=dict(history_validations=1,numeric_comparisons=1))
+                rows.append(dict(scope=a[0]["scope"]["business"],mode=mode,original_search_callbacks=searches,
+                    retained_leads=2,continuation_search_callbacks=0,exact_stateless_parity=True,manual_selection_parity=True,
+                    source_callbacks={m:len(results[m][2]) for m in methods},work=counts,
+                    local_median_wall_ms={m:round(median(timings[m]),3) for m in methods}))
+    return dict(protocol="goal5_bound_priority_session_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,cases=rows,
+        exact_stateless_matches=len(rows),manual_selection_matches=len(rows),
+        retained_leads=sum(r["retained_leads"] for r in rows),original_search_callbacks=sum(r["original_search_callbacks"] for r in rows),
+        continuation_search_callbacks=0,source_callbacks={m:sum(r["source_callbacks"][m] for r in rows) for m in methods},
+        work={m:{k:sum(r["work"][m][k] for r in rows) for k in ("history_validations","numeric_comparisons")} for m in methods},
+        median_case_wall_ms={m:round(median(r["local_median_wall_ms"][m] for r in rows),3) for m in methods},
+        actual_provider_calls=0,actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Offline fixed-clock fixtures. The capable manual session performs the same source work and one numeric comparison; "
+                   "checked session avoids a separate history validation. Stateless path remains necessary for changed inputs or cross-process restart. "
+                   "Measured local wall time includes immutable copies; no real research or human time measured.")
+
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--native-priority",action="store_true")
     mode.add_argument("--priority-continuation",action="store_true")
+    mode.add_argument("--priority-session",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
+    print(json.dumps(run_priority_session() if args.priority_session else run_priority_continuation() if args.priority_continuation else run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
 
