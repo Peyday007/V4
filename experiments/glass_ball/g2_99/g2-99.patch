@@ -1,0 +1,418 @@
+--- a/server/repos/cashCardFacts.ts
++++ b/server/repos/cashCardFacts.ts
+@@ -331,15 +331,26 @@
+ export async function withdrawRecommendationsResting(input: {
+   opportunityId: string;
+   claimId: string;
++  /** The correcting writer can retain the exact withdrawn facts in its event. */
++  receipts?: CashCardFact[];
++  /** Leave dependent columns to their own guarded projection owner. */
++  skipFields?: readonly string[];
+ }): Promise<string[]> {
+   const out: string[] = [];
+   for (const fact of await cardFactsFor(input.opportunityId)) {
+-    if (fact.kind !== 'RECOMMENDATION' || !(fact.basis ?? '').includes(input.claimId)) continue;
++    if (fact.kind !== 'RECOMMENDATION' || input.skipFields?.includes(fact.field) ||
++        !(fact.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(input.claimId)) continue;
+     const result = await getDb().run(
+-      `DELETE FROM cash_card_facts WHERE id = ? AND kind = 'RECOMMENDATION'`,
+-      [fact.id],
++      `DELETE FROM cash_card_facts WHERE id = ? AND project_id = ? AND opportunity_id = ? AND field = ?
++        AND kind = 'RECOMMENDATION' AND value = ? AND updated_at = ? AND decided_by = ?
++        AND basis IS NOT DISTINCT FROM ? AND assumptions IS NOT DISTINCT FROM ? AND uncertainty IS NOT DISTINCT FROM ?`,
++      [fact.id, fact.projectId, fact.opportunityId, fact.field, fact.value, fact.updatedAt, fact.decidedBy,
++        fact.basis, fact.assumptions, fact.uncertainty],
+     );
+-    if (result.changes > 0) out.push(fact.field);
++    if (result.changes > 0) {
++      out.push(fact.field);
++      input.receipts?.push(fact);
++    }
+   }
+   return out;
+ }
+--- a/server/repos/cashPortfolio.ts
++++ b/server/repos/cashPortfolio.ts
+@@ -1025,10 +1025,16 @@
+ export async function listNeeds(input: {
+   projectId: string;
+   states?: CashNeedState[];
++  /** Scope correction history reads to the exact indexed question. */
++  requestKey?: string;
+ }): Promise<CashNeed[]> {
+   if (input.states && input.states.length === 0) return [];
+   const where = ['project_id = ?'];
+   const params: SqlParam[] = [input.projectId];
++  if (input.requestKey !== undefined) {
++    where.push('request_key = ?');
++    params.push(input.requestKey);
++  }
+   if (input.states) {
+     where.push(`state IN (${input.states.map(() => '?').join(', ')})`);
+     params.push(...input.states);
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -67,22 +67,24 @@
+ import { getMission } from '../../repos/russellMissions.ts';
+ import { missionsForRounds } from '../russell/roundMissions.ts';
+ import { getOpportunity, listOpportunities, updateOpportunity } from '../../repos/cashPortfolio.ts';
+-import { listNeeds } from '../../repos/cashPortfolio.ts';
++import { getNeed, listNeeds } from '../../repos/cashPortfolio.ts';
+ import { cashEventsOfKind, cashEventsOfKindInProject, recordCashEvent } from '../../repos/cashMode.ts';
+ import {
+   cardFact,
+   cardFactMap,
++  cardFactsFor,
+   clearColumnIfStill,
+   mayReplace,
+   recordCardFact,
+   recordEvidenceFact,
+   replaceEvidenceFactIfStill,
+   withdrawRecommendationValue,
++  withdrawRecommendationsResting,
+ } from '../../repos/cashCardFacts.ts';
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, ordinaryNumericClaimCurrent, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, ordinaryNumericClaimCurrent, ordinaryNumericValueMatches, ordinaryNumericRefreshBoundary, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+ import { estimateQuestionField, ordinaryEconomicField, ordinaryEconomicQuestionField, questionKey } from './conditions.ts';
+ import { executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import { closeNeed } from './needs.ts';
+@@ -796,6 +798,45 @@
+   });
+ }
+ 
++/** Reuse the existing fact and correction authority. A dated explicit
++ * obsolete boundary can justify one new question, never a deletion or an
++ * automatic newer historical claim. A missing or disputed source stays held. */
++async function ordinaryEconomicRefreshOf(fact: CashCardFact, projectId: string, opportunityId: string, field: string,
++  now = Date.now()): Promise<{ claim: ResearchClaim; boundary: number; marker: string } | null> {
++  if (!ordinaryEconomicField(field) || fact.projectId !== projectId || fact.opportunityId !== opportunityId ||
++      fact.field !== field || fact.kind !== 'EVIDENCE' || fact.decidedBy !== BRAIN || !fact.claimId) return null;
++  const claim = await getClaim(fact.claimId);
++  const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
++  if (!claim || claim.id !== fact.claimId || !ordinaryNumericValueMatches(fact.value, claim.claim)) return null;
++  const boundary = ordinaryNumericRefreshBoundary(claim, fragment, projectId, now);
++  if (boundary === null) return null;
++  return { claim, boundary, marker: `[ordinary-refresh:${fact.id}:${fact.updatedAt}:${claim.id}:${boundary}]` };
++}
++
++/** A stable marker on the existing exact-key need bounds one correction
++ * occurrence to this obsolete fact revision. It is a request, not evidence. */
++export async function ordinaryEconomicRefreshQuestion(fact: CashCardFact, projectId: string, opportunityId: string,
++  field: string): Promise<{ marker: string; instruction: string } | null> {
++  const opening = await getOpportunity(opportunityId);
++  if (!opening || opening.projectId !== projectId || opening.duplicateOfId) return null;
++  const refresh = await ordinaryEconomicRefreshOf(fact, projectId, opportunityId, field);
++  if (!refresh) return null;
++  return { marker: refresh.marker, instruction: `${refresh.marker} The recorded claim ${refresh.claim.id} is explicitly obsolete. Research a dated successor after ${new Date(refresh.boundary).toISOString()} from the same named source, buyer, unit, geography and commercial scope. Retain the passage and the adjudicated stale-source relationship; otherwise report the unresolved gap.` };
++}
++
++/** The lane name may change from a deep dive to an exact ordinary need. It
++ * is the stable published source/buyer/unit/route and scope, not that queue
++ * label, that must agree. The incoming native reconciliation must identify
++ * the old claim as stale; an unresolved contradiction is never replaced. */
++function sameOrdinaryRefreshScope(old: ResearchClaim, incoming: ResearchClaim): boolean {
++  return old.sourceUrl === incoming.sourceUrl &&
++    [old.geography, old.population, old.definition, old.sourcePublisher].every(v => typeof v === 'string' && v.trim().length > 0) &&
++    old.geography === incoming.geography && old.population === incoming.population && old.definition === incoming.definition &&
++    (old.route ?? null) === (incoming.route ?? null) && (old.measurementMethod ?? null) === (incoming.measurementMethod ?? null) &&
++    old.sourcePublisher === incoming.sourcePublisher &&
++    incoming.reconciliation === 'UPDATES_STALE' && incoming.reconciledClaimId === old.id;
++}
++
+ /**
+  * The ordinary forecast numbers also receive historical deep-dive/pathway
+  * answers. A citable historical row can still have a revoked current verdict;
+@@ -806,14 +847,15 @@
+ async function writeOrdinaryEconomicAnswer(input: {
+   opportunity: CashOpportunity; field: string; claim: ResearchClaim; needId: string | null;
+ }): Promise<true | EvidenceRefusal> {
+-  // Historical dives replay many already-answered cards each tick. Preserve
+-  // the cheap existing authority skip; only a prospective write locks/reads
+-  // the live rows and repeats the check under the transaction.
++  // Historical dives still skip already-held EVIDENCE/PERSON without
++  // claim reads or row locks. A distinct, current need can propose a
++  // source correction, but has no authority until the full check below.
+   const prior = await cardFact(input.opportunity.id, input.field);
+-  if (prior && !mayReplace(prior, 'EVIDENCE')) return 'OUTRANKED';
++  const canConsiderRefresh = (f: CashCardFact | null) => Boolean(f?.kind === 'EVIDENCE' && input.needId &&
++    f.claimId && f.claimId !== input.claim.id);
++  if (prior && !mayReplace(prior, 'EVIDENCE') && !canConsiderRefresh(prior)) return 'OUTRANKED';
+   const db = getDb();
+   return db.transaction(async () => {
+-    // Match the existing execution writer's opening-before-claim lock order.
+     if (db.dialect === 'postgres') {
+       await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
+         [input.opportunity.id, input.opportunity.projectId]);
+@@ -822,23 +864,62 @@
+     if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency) return 'ECONOMIC_SOURCE_NOT_CURRENT';
+     const existing = await cardFact(input.opportunity.id, input.field);
+     if (existing && (existing.projectId !== opening.projectId || existing.opportunityId !== opening.id ||
+-        existing.field !== input.field || !mayReplace(existing, 'EVIDENCE'))) return 'OUTRANKED';
+-    if (db.dialect === 'postgres') await db.all('SELECT id FROM research_claims WHERE id = ? FOR UPDATE', [input.claim.id]);
++        existing.field !== input.field || (!mayReplace(existing, 'EVIDENCE') && !canConsiderRefresh(existing)))) return 'OUTRANKED';
++    const refresh = existing?.kind === 'EVIDENCE' ? existing : null;
++    if (refresh && (!input.needId || opening.duplicateOfId)) return 'OUTRANKED';
++    if (refresh && db.dialect === 'postgres') {
++      await db.all('SELECT id FROM cash_needs WHERE id = ? FOR UPDATE', [input.needId!]);
++    }
++    const claimIds = [...new Set([input.claim.id, ...(refresh?.claimId ? [refresh.claimId] : [])])].sort();
++    if (db.dialect === 'postgres') {
++      for (const id of claimIds) await db.all('SELECT id FROM research_claims WHERE id = ? FOR UPDATE', [id]);
++    }
+     const current = await getClaim(input.claim.id);
+     const fragment = current?.fragmentId ? await getFragment(current.fragmentId) : null;
+     if (!current || current.id !== input.claim.id || current.claim !== input.claim.claim ||
+         current.sourceUrl !== input.claim.sourceUrl || current.orchestrationId !== input.claim.orchestrationId ||
+-        !ordinaryNumericClaimCurrent(current, fragment)) return 'ECONOMIC_SOURCE_NOT_CURRENT';
++        fragment?.projectId !== opening.projectId || !ordinaryNumericClaimCurrent(current, fragment)) return 'ECONOMIC_SOURCE_NOT_CURRENT';
+     const value = clamp(current.claim, 600);
+     if (!value) return 'ECONOMIC_SOURCE_NOT_CURRENT';
+-    if (!(await recordEvidenceFact({ projectId: opening.projectId, opportunityId: opening.id,
++    const stated = input.field === 'hours' && current.claimType !== 'NEGATIVE_EXISTENCE' ? readHours(current.claim) : null;
++    if (refresh) {
++      const old = await ordinaryEconomicRefreshOf(refresh, opening.projectId, opening.id, input.field);
++      const need = await getNeed(input.needId!);
++      if (!old || !need || need.state !== 'OPEN' || need.projectId !== opening.projectId || need.opportunityId !== opening.id ||
++          ordinaryEconomicQuestionField(need) !== input.field || !need.candidateId || !need.nextStep.includes(old.marker) ||
++          !executionFragmentAttested(current, fragment, opening.projectId) ||
++          current.derived !== false || (current.claimType !== 'SOURCED_FACT' && current.claimType !== 'QUOTATION') ||
++          !sameOrdinaryRefreshScope(old.claim, current) || Date.parse(current.sourceDate!) <= old.boundary) return 'OUTRANKED';
++      const rounds = await missionsForRounds([need.candidateId]);
++      const mission = rounds.get(need.candidateId)?.latest;
++      if (!mission || mission.state !== 'DONE' || mission.orchestrationId !== current.orchestrationId) return 'OUTRANKED';
++      // A legacy non-null hours column may have been a person's separate
++      // decision: matching the old number is not proof Brain owns it.
++      // Hold a divergent replacement instead of clearing/overwriting it.
++      if (input.field === 'hours' && opening.humanHours !== null && (!stated || opening.humanHours !== stated.high)) return 'OUTRANKED';
++      // The original withdrawal owner clears projected columns separately.
++      // Do not orphan a dependent projected value or erase a person's column
++      // by guessing which proposal created it. This path can correct only
++      // card-only dependent recommendations; others require that owner.
++      const projectedFields = Object.keys(COLUMN);
++      if ((await cardFactsFor(opening.id)).some(f => f.kind === 'RECOMMENDATION' && projectedFields.includes(f.field) &&
++          (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(old.claim.id))) return 'OUTRANKED';
++      if (!(await replaceEvidenceFactIfStill({ previous: refresh, value, claimId: current.id, needId: input.needId }))) return 'OUTRANKED';
++      const withdrawnRecommendations: CashCardFact[] = [];
++      await withdrawRecommendationsResting({ opportunityId: opening.id, claimId: old.claim.id, receipts: withdrawnRecommendations,
++        skipFields: projectedFields });
++      await recordCashEvent({ projectId: opening.projectId, opportunityId: opening.id,
++        kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: BRAIN,
++        summary: `The earlier ${input.field} source is explicitly obsolete. Its record is retained in this correction.`,
++        detail: { field: input.field, claimId: old.claim.id, value: refresh.value, previousFactId: refresh.id,
++          previousFactUpdatedAt: refresh.updatedAt, previousNeedId: refresh.needId,
++          sourceUrl: old.claim.sourceUrl, sourceDate: old.claim.sourceDate, validUntil: old.claim.validUntil ?? null,
++          invalidationMetAt: old.claim.invalidationMetAt ?? null, replacingClaimId: current.id, replacingNeedId: input.needId,
++          replacingValue: value, boundary: old.boundary, authority: 'ORDINARY_EXPLICIT_TEMPORAL_REFRESH_NOT_PLAN_APPROVAL',
++          withdrawnRecommendations } });
++    } else if (!(await recordEvidenceFact({ projectId: opening.projectId, opportunityId: opening.id,
+       field: input.field, value, claimId: current.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
+-    // Only this winning card write can project hours into the opening. The
+-    // fresh opening's existing person/earlier hours remain untouched.
+-    if (input.field === 'hours' && current.claimType !== 'NEGATIVE_EXISTENCE' && opening.humanHours === null) {
+-      const stated = readHours(current.claim);
+-      if (stated) await updateOpportunity(opening.id, { human_hours: stated.high });
+-    }
++    if (stated && opening.humanHours === null) await updateOpportunity(opening.id, { human_hours: stated.high });
+     await recordCashEvent({ projectId: opening.projectId, opportunityId: opening.id,
+       kind: 'CASH_CARD_ANSWERED', actorRef: BRAIN,
+       summary: `The ${input.field} was established by research.`,
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -187,8 +187,9 @@
+     if (fact.kind === 'PERSON') return { holds: true, reading: `The ${economicField} is the person's recorded decision, not a research finding.` };
+     const claim = fact.kind === 'EVIDENCE' && fact.claimId ? await getClaim(fact.claimId) : null;
+     const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
+-    const { ordinaryNumericClaimCurrent } = await import('../planning/revisionModel.ts');
+-    const holds = Boolean(claim && claim.id === fact.claimId && ordinaryNumericClaimCurrent(claim, fragment));
++    const { ordinaryNumericClaimCurrent, ordinaryNumericValueMatches } = await import('../planning/revisionModel.ts');
++    const holds = Boolean(claim && claim.id === fact.claimId && fragment?.projectId === need.projectId &&
++      ordinaryNumericValueMatches(fact.value, claim.claim) && ordinaryNumericClaimCurrent(claim, fragment));
+     return { holds, reading: holds
+       ? `The ${economicField} has a current sourced card answer; exact plan fit is separate.`
+       : `The ${economicField} is not established by a current sourced claim on this card.` };
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -267,6 +267,42 @@
+   return `Exact proposed execution requirement (not an observed figure): ${JSON.stringify(requested)}.`;
+ }
+ 
++/** A held obsolete ordinary fact needs a strictly bounded correction
++ * question, not unconditional EVIDENCE skip or a new question namespace.
++ * Keep the row until the existing guarded writer has actual replacement
++ * evidence. Repeated evaluations and a terminal attempt for this fact
++ * revision never allocate another occurrence automatically. */
++async function raiseOrdinaryForecastNeed(input: Parameters<typeof import('../cash/needs.ts').raiseNeed>[0] &
++  { opportunityId: string; field: string; requestKey: string }): Promise<void> {
++  const { raiseNeed } = await import('../cash/needs.ts');
++  const { ordinaryEconomicField } = await import('../cash/conditions.ts');
++  const { cardFact } = await import('../../repos/cashCardFacts.ts');
++  const { field, ...request } = input;
++  const fact = await cardFact(input.opportunityId, field);
++  const ordinary = ordinaryEconomicField(field);
++  if (!ordinary || fact?.kind !== 'EVIDENCE') {
++    // A PERSON row cannot be replaced by this research route, and is not
++    // sourced economics. Keep the forecast hold rather than churn a need.
++    if (fact?.kind !== 'EVIDENCE' && !(ordinary && fact?.kind === 'PERSON')) await raiseNeed(request);
++    return;
++  }
++  const { getDb } = await import('../../db/database.ts');
++  const db = getDb();
++  await db.transaction(async () => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE', [input.opportunityId, input.projectId]);
++    const current = await cardFact(input.opportunityId, field);
++    if (!current || current.kind !== 'EVIDENCE' || current.id !== fact.id ||
++        current.updatedAt !== fact.updatedAt || current.claimId !== fact.claimId || current.value !== fact.value) return;
++    const { ordinaryEconomicRefreshQuestion } = await import('../cash/answers.ts');
++    const refresh = await ordinaryEconomicRefreshQuestion(current, input.projectId, input.opportunityId, field);
++    if (!refresh) return;
++    const { listNeeds } = await import('../../repos/cashPortfolio.ts');
++    const history = await listNeeds({ projectId: input.projectId, requestKey: input.requestKey });
++    if (history.some(n => n.state === 'OPEN' || n.nextStep.includes(refresh.marker))) return;
++    await raiseNeed({ ...request, nextStep: `${request.nextStep} ${refresh.instruction}` });
++  });
++}
++
+ export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; revisionId?: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
+   if (!input.revision.execution?.legs.length || input.revision.stance !== 'EXECUTABLE') return evaluateRevision({ ...input, model: { legs: [], contactsPerDay: null, gaps: [], identity: 'no-execution-model' } });
+   const { loadRevisionModel, executionResearchQuestion } = await import('./revisionModel.ts');
+@@ -276,7 +312,7 @@
+   try {
+     const result = await (evaluator.revision ? evaluator.revision(job) : inlineEvaluator().revision!(job));
+     const fields = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
+-    const { raiseNeed, raiseExecutionForecastNeed } = await import('../cash/needs.ts');
++    const { raiseExecutionForecastNeed } = await import('../cash/needs.ts');
+     const { questionKey } = await import('../cash/conditions.ts');
+     const { getWorkstream } = await import('../../repos/register.ts');
+     const goal = await getWorkstream(input.revision.goalId);
+@@ -304,7 +340,6 @@
+      */
+     const CARD_FIELD: Record<string, string> = { capital: 'requiredCapital', hours: 'hours', daysToCash: 'timeToFirstCash', directCost: 'directCosts', price: 'revenueRange', volume: 'buyerVolume', respond: 'conversionRates', close: 'conversionRates' };
+     if (projectId) {
+-      const { cardFact } = await import('../../repos/cashCardFacts.ts');
+       const selected = new Set(input.revision.strategy.opportunityIds);
+       const asked = new Set<string>();
+       for (const u of result.unestablished ?? []) {
+@@ -312,10 +347,7 @@
+         if (!field || !selected.has(u.opportunityId) || asked.has(`${u.opportunityId}:${field}`)) continue;
+         asked.add(`${u.opportunityId}:${field}`);
+         const detail = (result.gaps ?? []).find((g) => g.startsWith(`${u.opportunityId}:`) && /assumed|not established|unverif|unknown/i.test(g)) ?? `${u.opportunityId}: ${u.field} is not established`;
+-        // Already evidenced, and still not establishing it: what the evidence says is the finding, and asking the same
+-        // question again would be settled at once.
+-        if ((await cardFact(u.opportunityId, field))?.kind === 'EVIDENCE') continue;
+-        await raiseNeed({ projectId, opportunityId: u.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: detail, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field} for this opening: ${detail}. State the figure with its source, the exact passage and its date; never invent a missing figure. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(u.opportunityId, field) });
++        await raiseOrdinaryForecastNeed({ field, projectId, opportunityId: u.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: detail, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field} for this opening: ${detail}. State the figure with its source, the exact passage and its date; never invent a missing figure. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(u.opportunityId, field) });
+       }
+       /*
+        * The exact-plan committee's open questions (a role that could not settle a fact) are research questions about
+@@ -330,8 +362,7 @@
+           const field = FACT_FIELD[q.fact];
+           if (!field || !q.opportunityId || !selected.has(q.opportunityId) || asked.has(`${q.opportunityId}:${field}`)) continue;
+           asked.add(`${q.opportunityId}:${field}`);
+-          if ((await cardFact(q.opportunityId, field))?.kind === 'EVIDENCE') continue;
+-          await raiseNeed({ projectId, opportunityId: q.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: `${role.role} could not settle ${q.subject.replace(/^[A-Z_]+: /, '')}`, recommendedPath: 'RESEARCH', setupEffort: 'published evidence; no spending or contact', nextStep: `Research ${field} for this opening: ${q.question}`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(q.opportunityId, field) });
++          await raiseOrdinaryForecastNeed({ field, projectId, opportunityId: q.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: `${role.role} could not settle ${q.subject.replace(/^[A-Z_]+: /, '')}`, recommendedPath: 'RESEARCH', setupEffort: 'published evidence; no spending or contact', nextStep: `Research ${field} for this opening: ${q.question}`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(q.opportunityId, field) });
+         }
+       }
+     }
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -193,6 +193,32 @@
+ export function ordinaryNumericClaimCurrent(claim: ExecutionClaimStatus,
+   fragment: ExecutionFragmentWitness | null, now = Date.now()): boolean {
+   return numericResearchVerdictCurrent(claim, fragment) && sourceValidity(claim, now);
++}
++
++/** Stored ordinary facts carry the published sentence, normalized by one
++ * of the two existing card writers. A different amount/body is not the
++ * current claim, even if the ID remains accepted. */
++export function ordinaryNumericValueMatches(value: string, claimText: string): boolean {
++  if (typeof claimText !== 'string' || typeof value !== 'string') return false;
++  const tidy = claimText.replace(/\s+/g, ' ').trim();
++  if (!tidy || !value) return false;
++  if (tidy.length <= 600) return value === tidy;
++  const cut = tidy.slice(0, 600);
++  const space = cut.lastIndexOf(' ');
++  const modern = (space > 360 ? cut.slice(0, space) : cut).trim();
++  return value === modern || value === `${tidy.slice(0, 599)}…`;
++}
++
++/** General historical comparables do not become replaceable by age alone.
++ * An explicit elapsed source validity boundary, with intact provenance and
++ * unchallenged verdict, is the narrow automatic correction authority. */
++export function ordinaryNumericRefreshBoundary(claim: ExecutionClaimStatus,
++  fragment: ExecutionFragmentWitness | null, projectId: string, now = Date.now()): number | null {
++  if (!numericResearchVerdictCurrent(claim, fragment) || !executionFragmentAttested(claim, fragment, projectId)) return null;
++  const expiry = claim.validUntil == null ? NaN : Date.parse(claim.validUntil);
++  const invalidated = claim.invalidationMetAt == null ? NaN : Date.parse(claim.invalidationMetAt);
++  if (!(Number.isFinite(expiry) && expiry < now) && !(Number.isFinite(invalidated) && invalidated <= now)) return null;
++  return executionObsoleteAfter(claim, now);
+ }
+ 
+ /** Scope basis was judged against a real question, not an arbitrary attached
+@@ -793,7 +819,7 @@
+   // change independently of the card. Keep citable BLOCKED per-claim evidence
+   // and legitimate comparables; this is not the stricter exact-ask transport
+   // gate used for execution records, nor does it establish scope transfer.
+-  const acceptedProfiles = new Set(profileClaims.filter((x) => numericResearchVerdictCurrent({
++  const acceptedProfiles = new Set(profileClaims.filter((x) => x.witness_project_id === target.projectId && numericResearchVerdictCurrent({
+     accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
+     validationState: x.validation_state, contradictionState: x.contradiction_state,
+     fragmentId: x.fragment_id, orchestrationId: x.orchestration_id,
+@@ -819,6 +845,23 @@
+   const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
+   const executionFacts = knowledge.facts.filter((f) => isExecutionField(f.field) && f.kind === 'EVIDENCE');
+   const profileById = new Map(profileClaims.map((x) => [x.id, x]));
++  const { ordinaryEconomicField } = await import('../cash/conditions.ts');
++  // The quantitative reader parses CARD_FACT.value, not today's claim text.
++  // If a claim ID backs a mismatched ordinary card body, the model's claim-only
++  // lineage cannot distinguish that use from a legitimate one. Hold affected
++  // uses until the fact is corrected rather than silently trust the ID.
++  const ordinaryNumericFacts = knowledge.facts.filter(f => f.kind === 'EVIDENCE' && ordinaryEconomicField(f.field));
++  const mismatchedNumericFacts = new Set(ordinaryNumericFacts.filter(f =>
++    !f.claimId || f.projectId !== target.projectId ||
++      !ordinaryNumericValueMatches(f.value, profileById.get(f.claimId)?.claim ?? '')));
++  // The knowledge watermark is a maximum timestamp, not the identity of
++  // every fact. Bind body and project even if a correction has the same
++  // timestamp or another unrelated fact owns the later watermark.
++  const ordinaryNumericWitnesses = ordinaryNumericFacts.map(f => ({
++    id: f.id, opportunityId: f.opportunityId, projectId: f.projectId, field: f.field, claimId: f.claimId,
++    value: f.value, updatedAt: f.updatedAt, matches: !mismatchedNumericFacts.has(f),
++  })).sort((a, b) => a.id.localeCompare(b.id));
++  const mismatchedNumericClaims = new Set([...mismatchedNumericFacts].flatMap(f => f.claimId ? [f.claimId] : []));
+   const executionWitnesses = await executionAskWitnesses(target.projectId, executionFacts.map((f) => ({
+     projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
+     orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
+@@ -840,10 +883,10 @@
+       f.claimId ? profileById.get(f.claimId)?.evidence_excerpt : null, currency) };
+   }).sort((a, b) => a.id.localeCompare(b.id));
+   const recordWitnessByFact = new Map(recordQuoteWitnesses.map((w) => [w.id, w.matches]));
+-  const admittedFacts = knowledge.facts.filter((f) => !isExecutionField(f.field) || (
++  const admittedFacts = knowledge.facts.filter((f) => !mismatchedNumericFacts.has(f) && (!isExecutionField(f.field) || (
+     f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null) &&
+     recordWitnessByFact.get(f.id) === true
+-  ));
++  )));
+   const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   const { instantlyCapacity, instantlyMeasuredRates } = await import('../cash/providers/instantly.ts');
+   const [measured, rates] = await Promise.all([instantlyCapacity().catch(() => null), instantlyMeasuredRates().catch(() => null)]);
+@@ -872,7 +915,7 @@
+       // older inferred observations may still inform an estimate under the quant engine's
+       // own recency policy, but never if undated, future, expired or explicitly invalidated.
+       const invalidClaim = sources.some((s) => s?.kind === 'CLAIM' &&
+-        (!acceptedProfiles.has(s.ref) || !sourceValidity(evidenceSources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
++        (!acceptedProfiles.has(s.ref) || mismatchedNumericClaims.has(s.ref) || !sourceValidity(evidenceSources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
+       // EVIDENCE card rows must resolve to a research claim (cashCardFacts contract).
+       // A CARD_FACT source can be an assumption, but cannot itself establish verified numbers.
+       const unlinkedEvidence = input.provenance === 'EVIDENCE' && sources.some((s) => s?.kind === 'CARD_FACT');
+@@ -901,7 +944,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
