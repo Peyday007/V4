@@ -1,0 +1,91 @@
+{
+  "fixture_class": "SYNTHETIC_SCOPE_CONFLICT_REPLAY",
+  "parent_sha": "f65c43be9f4db0a50b21353ccc3fc97f6cc17a36",
+  "parent_source_blobs": {
+    "retention": "9ec6ae00d8dcf426fd82c8cab4295b5f77cd7dc3",
+    "decisions": "67f8f2f728a3367f66b89ba4d75edff8287dbaeb"
+  },
+  "claim_id": 8209484735,
+  "baseline": "Exact parent retention/decision modules; competent manual reviewer comparing boundary-trimmed already validated text while retaining raw originals and body/task/alternative scope. Conservative dispute only.",
+  "patterns": [
+    {
+      "label": "quote_boundary_padding",
+      "parent_disputes": 0,
+      "parent_differences": 2,
+      "parent_route": "CONDITIONAL_ARITHMETIC",
+      "current_disputes": 1,
+      "current_counterevidence": 2,
+      "current_differences": 0,
+      "current_route": "RESOLVE_CONFLICT",
+      "original_raw_variants_retained": 2
+    },
+    {
+      "label": "claim_boundary_padding",
+      "parent_disputes": 0,
+      "parent_differences": 2,
+      "parent_route": "CONDITIONAL_ARITHMETIC",
+      "current_disputes": 1,
+      "current_counterevidence": 2,
+      "current_differences": 0,
+      "current_route": "RESOLVE_CONFLICT",
+      "original_raw_variants_retained": 2
+    },
+    {
+      "label": "decision_effect_boundary_padding",
+      "parent_disputes": 0,
+      "parent_differences": 2,
+      "parent_route": "CONDITIONAL_ARITHMETIC",
+      "current_disputes": 1,
+      "current_counterevidence": 2,
+      "current_differences": 0,
+      "current_route": "RESOLVE_CONFLICT",
+      "original_raw_variants_retained": 2
+    },
+    {
+      "label": "combined",
+      "parent_disputes": 0,
+      "parent_differences": 2,
+      "parent_route": "CONDITIONAL_ARITHMETIC",
+      "current_disputes": 1,
+      "current_counterevidence": 2,
+      "current_differences": 0,
+      "current_route": "RESOLVE_CONFLICT",
+      "original_raw_variants_retained": 2
+    }
+  ],
+  "false_arithmetic_cases": {
+    "parent": 4,
+    "current": 0
+  },
+  "disputes_detected": {
+    "parent": 0,
+    "current": 4
+  },
+  "original_counterevidence_notes_retained": 8,
+  "exact_parent_parity_controls": [
+    "exact_conflict",
+    "different_claim",
+    "internal_whitespace",
+    "different_effect",
+    "different_quote",
+    "expired_padded",
+    "same_class"
+  ],
+  "exact_control_parity": "7/7",
+  "median_exact_conflict_replay_ms": {
+    "parent": 1.888381,
+    "current": 1.934396,
+    "alternating_repeats": 30
+  },
+  "verification": {
+    "new_tests": 3,
+    "expected_red_subtests": 3,
+    "root_focused": 35,
+    "reconstructed_execution_passed": 594,
+    "reconstructed_seconds": 18.487,
+    "independent_focused": 41,
+    "independent_seconds": 0.739,
+    "independent_cases": 11
+  },
+  "limitation": "Conservative same validated text core dispute, no semantic equivalence or resolution inferred. Raw whitespace can distinguish occurrences; raw variants and both original IDs remain for independent scope adjudication. No actual evidence, real improvement/adoption or superiority proof."
+}

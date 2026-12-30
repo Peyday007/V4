@@ -6,7 +6,7 @@ winner, market claim, plan selection or live action is produced.
 """
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
 from execution_workbench import _fields, build
-from execution_workbench_retention import _validate_history, _project_history, _exact_scope_disputes
+from execution_workbench_retention import _validate_history, _project_history, _exact_scope_disputes, _scope_proposition_key
 
 SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
 
@@ -106,14 +106,13 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
     # A disputed exact proposition is evidence requiring scope adjudication,
     # not an adverse substantive fact. Preserve both original verdict versions
     # even if a different supporting review was mapped to this criterion.
-    scope_fields=("task_id","alternative","url","text_sha256","quote","claim","decision_effect")
     scope_disputes=[dict(task_id=tid,**d) for tid,notes in active_by_task.items()
                     for d in _exact_scope_disputes(notes)]
-    disputed_keys={tuple(d[k] for k in scope_fields) for d in scope_disputes}
+    disputed_keys={(d["task_id"],*_scope_proposition_key(d)) for d in scope_disputes}
     counterevidence=[n for n in active_notes
         if n["classification"] in ("CONTRADICTS","PARTIAL","UNKNOWN")
         or (n["classification"] in ("SUPPORTS_CONTEXT","OUT_OF_SCOPE")
-            and tuple(n[k] for k in scope_fields) in disputed_keys)]
+            and (n["task_id"],*_scope_proposition_key(n)) in disputed_keys)]
     if not isinstance(mappings, list) or len(mappings) > len(defined) * len(task["alternatives"]):
         raise ValueError("bounded explicit criterion-to-alternative mappings")
     assigned = {}

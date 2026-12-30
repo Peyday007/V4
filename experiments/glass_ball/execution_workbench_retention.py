@@ -8,7 +8,7 @@ from collections import defaultdict
 from copy import deepcopy
 from itertools import groupby
 from execution_workbench_archive import normalize, WAVE_FIELDS
-from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time, _text
 from execution_workbench import _fields, build
 from execution_workbench_sources import review, validate_reused_pages, ingest_context, _SINGLE_PENDING_SUMMARY
 
@@ -259,20 +259,48 @@ def _undisputed_neutral_coverage(rows):
 
 
 
-def _exact_scope_disputes(rows):
-    """Conflicting scope verdicts on the same exact proposition, not merely one body.
+_SCOPE_PROPOSITION_FIELDS=("alternative","url","text_sha256","quote","claim","decision_effect")
 
-    Distinct quotes/claims/effects may validly receive different classifications.
+
+def _scope_proposition_key(row):
+    # Ordinary source review already validates _text on these three fields.
+    # Boundary padding cannot make conflicting verdicts disappear. This is a
+    # conservative dispute key, not an equivalence or scope admission.
+    return tuple(row[k] for k in _SCOPE_PROPOSITION_FIELDS[:3])+tuple(
+        _text(row[k]) for k in _SCOPE_PROPOSITION_FIELDS[3:])
+
+
+def _exact_scope_disputes(rows):
+    """Conflicting scope verdicts on one validated proposition, not merely one body.
+
+    Distinct internal content, body and alternative stay separate. Raw variants
+    remain accessible even when their validated boundary-trimmed cores agree.
     Only active, task-bound, replay-validated notes enter this comparison.
     """
-    fields=("alternative","url","text_sha256","quote","claim","decision_effect")
-    groups=defaultdict(lambda: defaultdict(set))
+    groups={}
     for row in rows:
-        if row["classification"] in {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}:
-            groups[tuple(row[k] for k in fields)][row["classification"]].add(row["review_id"])
-    return [{**dict(zip(fields,key)), "classifications":sorted(verdicts),
-             "review_ids_by_classification":{state:sorted(ids) for state,ids in sorted(verdicts.items())}}
-            for key,verdicts in groups.items() if len(verdicts)==2]
+        classification=row["classification"]
+        if classification not in {"SUPPORTS_CONTEXT","OUT_OF_SCOPE"}:continue
+        key=_scope_proposition_key(row)
+        verdicts,variants=groups.setdefault(key,(defaultdict(set),{}))
+        verdicts[classification].add(row["review_id"])
+        raw=tuple(row[k] for k in _SCOPE_PROPOSITION_FIELDS)
+        variants.setdefault(raw,defaultdict(set))[classification].add(row["review_id"])
+    def ids_by_verdict(verdicts):
+        return {state:sorted(ids) for state,ids in sorted(verdicts.items())}
+    disputes=[]
+    for key,(verdicts,variants) in groups.items():
+        if len(verdicts)!=2:continue
+        # Preserve the exact old report when every original used one raw
+        # proposition; mixed variants expose their original text and IDs.
+        item={**dict(zip(_SCOPE_PROPOSITION_FIELDS,next(iter(variants)) if len(variants)==1 else key)),
+              "classifications":sorted(verdicts),"review_ids_by_classification":ids_by_verdict(verdicts)}
+        if len(variants)>1:
+            item["raw_proposition_variants"]=[
+                dict(zip(_SCOPE_PROPOSITION_FIELDS[3:],raw[3:]),review_ids_by_classification=ids_by_verdict(states))
+                for raw,states in variants.items()]
+        disputes.append(item)
+    return disputes
 
 
 def _project_history(request, validated, *, allow_hold_recovery=True):
