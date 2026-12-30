@@ -235,4 +235,107 @@ def evaluate(repeats=3):
         actual_superiority_proven=False,execution_authorized=False,
         limitation="Offline synthetic exact parity only. Competent baseline caches exact physical keys and retains current state; no real research speed, economic improvement, source accuracy or independently reviewed commercial outcomes proven. Group counts are per projection, not executed reads; the supplied fixture observations are deduplicated separately. Both arms have the same three physical fixture observations; grouped fanout produces and consumes exact append payloads without caller-native snapshot assembly. Batch timing includes local pinned preparation only, not caller assembly or measured human effort. Selector field counts describe deterministic address assembly, not observed human effort. Chain and native history sizes are artifact-only; replay still needs pinned original ledger, cases and journal. New synthetic scope vector and composed path inherit the existing fixture topology; not independent market validation.")
 
-if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))
+WINDOW_CASES=(
+    ("Synthetic inventory reconciliation","Archive operator","Stock reconciliation","tooling"),
+    ("Synthetic sensor verification","Equipment custodian","Sensor calibration","fulfillment"),
+    ("Synthetic return inspection","Returns coordinator","Inspection workflow","failure_recovery"),
+    ("Synthetic reservation capacity","Capacity scheduler","Reservation allocation","price"),
+)
+
+def evaluate_compatible_windows(repeats=3):
+    """Separate held-out scenario: compatible distinct cutoffs, no transport."""
+    if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
+    from execution_workbench_retention import merge_context
+    with patch("test_execution_alternative_resume_batch.CASES",WINDOW_CASES):
+        b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+    journal=v["journal"];pin=prior["recovery_checkpoint_fingerprint"]
+    reqs={x["case_id"]:x["request"] for x in pl["source_cases"]}
+    waves={x["case_id"]:x["waves"] for x in review["cases"] if x["waves"]}
+    opts=next_options(review,all_cases=True)
+    shared="https://window.example/shared";a="https://window.example/a";z="https://window.example/z"
+    dispositions={shared:BODY,a:"Synthetic independent auxiliary source.",z:None}
+    selected=[o for o in opts if o["case_id"] in waves]
+    assert len(selected)==3
+    cutoff_keys=set();aware_keys=set();directives_by_case={};expected_by_case={}
+    for i,o in enumerate(selected):
+        cid=o["case_id"];urls=[shared,z if i==1 else a]
+        t=next(x for x in merge_context(reqs[cid],waves[cid])["workbench"]["next_tasks"] if x["lever"]=="buyer")
+        o.update(assessment_as_of=NEW_DEADLINE if i==0 else LATER,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=urls)])
+        request=dict(reqs[cid],as_of=o["assessment_as_of"])
+        pv=preview(request,waves[cid],o["directives"],**o["round_options"])
+        assert pv["next_action"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS" and set(pv["fresh_source_urls"])==set(urls)
+        for url in pv["fresh_source_urls"]:
+            cutoff_keys.add((request["origin"],request["as_of"],url))
+            # Competent overlap-aware baseline manually uses the predeclared
+            # common instant, verified by each native importer below.
+            aware_keys.add((request["origin"],NEW_DEADLINE,url))
+        expected_by_case[cid]=(request,pv)
+        directives_by_case[cid]=deepcopy(o)
+    shots=[dict(origin=origin,url=url,captured_at=at,text=dispositions[url],
+        text_sha256=_page_digest(dispositions[url]) if dispositions[url] else None,
+        error=None if dispositions[url] else "Predeclared unavailable fixture") for origin,at,url in sorted(aware_keys)]
+    original_plan=recovery.prepare_pipeline_recovery_capture_windows(b,c,journal,prior,opts,**kw,expected_prior_fingerprint=pin)
+    assert original_plan["exact_capture_group_count"]==len(cutoff_keys)==5
+    assert original_plan["projected_capture_slot_count"]==len(aware_keys)==len(shots)==3
+    assert len(original_plan["windows"])==1 and original_plan["windows"][0]["capture_at_most"]==NEW_DEADLINE
+    question_map={x["case_id"]:x["pending_question_ids"] for x in original_plan["unplanned_cases"]+original_plan["windows"][0]["case_assignments"]}
+    assert question_map=={x["case_id"]:x["pending_question_ids"] for x in review["cases"]}
+    direct_times=[];window_times=[];review_ids=set();records=[]
+    for o in selected:
+        cid=o["case_id"];request,pv=expected_by_case[cid];choice=directives_by_case[cid]
+        plan=recovery.prepare_pipeline_recovery_capture_windows(b,c,journal,prior,opts,**kw,expected_prior_fingerprint=pin)
+        window=next(w for w in plan["windows"] if cid in {a["case_id"] for a in w["case_assignments"]})
+        sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=plan["recovery_next_fingerprint"])
+        window_sel=dict(sel,window_fingerprint=window["window_fingerprint"])
+        # Native reference assembles its own URLs from the current exact
+        # fixture dispositions, independent of window group IDs.
+        snapshots=[dict(url=url,text=dispositions[url],text_sha256=_page_digest(dispositions[url]) if dispositions[url] else None,
+            error=None if dispositions[url] else "Predeclared unavailable fixture") for url in pv["fresh_source_urls"]]
+        supplied=[x for x in shots if x["origin"]==window["origin"] and x["url"] in {s["url"] for s in window["source_slots"]}]
+        def direct():return recovery.prepare_pipeline_recovery_fresh_batch(b,c,journal,prior,sel,snapshots,**kw,
+            expected_prior_fingerprint=pin,captured_at=NEW_DEADLINE)
+        def work():return recovery.prepare_pipeline_recovery_window_fresh_batch(b,c,journal,prior,window_sel,supplied,**kw,
+            expected_prior_fingerprint=pin,expected_capture_window_plan_fingerprint=plan["capture_window_plan_fingerprint"])
+        for i in range(repeats):
+            for fn,series in ((direct,direct_times),(work,window_times)) if i%2==0 else ((work,window_times),(direct,direct_times)):
+                t=perf_counter_ns();out=fn();series.append(perf_counter_ns()-t)
+                if fn is direct:ref=out
+                else:result=out
+        assert result["grouped_batch"]["native_fresh_batch"]==ref
+        payload=result["append_payload"]
+        assert payload==dict(selection=sel,snapshots=snapshots,captured_at=NEW_DEADLINE,expected_fresh_batch_fingerprint=ref["fresh_batch_fingerprint"])
+        ordinary=import_round_snapshots(request,waves[cid],choice["directives"],snapshots,**choice["round_options"],
+            expected_preview_fingerprint=pv["preview_fingerprint"],captured_at=NEW_DEADLINE)
+        assert ordinary==ref["round"]
+        collection=ordinary["collection"]
+        notes=[dict(review_id=i["review_id"],quote=next(s["text"] for s in collection["pages"] if s["url"]==i["url"]),
+            classification="UNKNOWN",claim="Predeclared fixture disposition",decision_effect="Independent scope remains unresolved") for i in collection["review_items"]]
+        ids={n["review_id"] for n in notes}
+        assert not review_ids&ids;review_ids.update(ids)
+        done=complete(ordinary,notes,recheck_by=UNTIL)
+        prior=recovery.append_pipeline_recovery_fresh_completion(b,c,journal,prior,notes=notes,**payload,**kw,
+            expected_prior_fingerprint=pin,recheck_by=UNTIL)
+        pin=prior["retained_chain_fingerprint"]
+        replay=recovery.replay_pipeline_recovery_retained_chain(b,c,journal,prior,**kw,expected_chain_fingerprint=pin)
+        assert next(x["completed"] for x in replay["completed_cases"] if x["case_id"]==cid)==done
+        assert done["waves"][:-1]==waves[cid] and not result["execution_authorized"] and result["source_reads"]==0
+        records.append(dict(case_id=cid,exact=True,native_snapshot_references=len(snapshots),window_supplied_references=len(supplied),
+            scoped_review_association_count=len(ids),unavailable_associations=len(collection["missing_reads"])))
+        o.update(directives=[]);o.pop("assessment_as_of")
+    assert prior["event_count"]==3
+    return dict(protocol="goal5_heldout_compatible_capture_windows_comparison_v1",fixture_mechanisms=[x[0] for x in WINDOW_CASES[1:]],
+        exact_cutoff_projected_groups=len(cutoff_keys),manual_overlap_aware_projected_slots=len(aware_keys),
+        workbench_projected_slots=original_plan["projected_capture_slot_count"],
+        avoided_slots_vs_exact_cutoff=len(cutoff_keys)-len(shots),avoided_slots_vs_overlap_aware=0,
+        distinct_fixture_observations=len(shots),matched_completions=len(records),distinct_scoped_review_associations=len(review_ids),
+        original_question_rows=sum(map(len,question_map.values())),stages=records,
+        native_median_batch_wall_ns=int(median(direct_times)),compatible_median_batch_wall_ns=int(median(window_times)),
+        real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+        limitation="Synthetic observations only, shared exact physical instant predeclared and native validated. Five cutoff-specific planned groups versus three compatible slots; competent overlap-aware reference already uses three. No actual reads saved or measured human/commercial gain. Median local batch preparation excludes input assembly and separate planning; not total workflow time. Distinct fixture scopes inherit existing topology.")
+
+if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser()
+    p.add_argument("--compatible-windows",action="store_true")
+    args=p.parse_args()
+    print(json.dumps(evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

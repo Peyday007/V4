@@ -1,5 +1,5 @@
 import unittest
-from execution_pipeline_recovery_workflow_benchmark import evaluate
+from execution_pipeline_recovery_workflow_benchmark import evaluate,evaluate_compatible_windows
 
 class HeldoutRecoveryWorkflow(unittest.TestCase):
     def test_exact_offline_parity_and_no_claimed_external_gain(self):
@@ -24,3 +24,20 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
         self.assertFalse(x["actual_superiority_proven"])
         self.assertEqual(x["real_source_reads"],0)
         self.assertIsNone(x["actual_cash"])
+
+
+    def test_compatible_window_comparison_exact_and_competent(self):
+        x=evaluate_compatible_windows(repeats=1)
+        self.assertEqual(x["matched_completions"],3)
+        self.assertEqual(x["original_question_rows"],20)
+        self.assertEqual(x["exact_cutoff_projected_groups"],5)
+        self.assertEqual(x["manual_overlap_aware_projected_slots"],3)
+        self.assertEqual(x["workbench_projected_slots"],3)
+        self.assertEqual(x["distinct_fixture_observations"],3)
+        self.assertEqual(x["avoided_slots_vs_exact_cutoff"],2)
+        self.assertEqual(x["avoided_slots_vs_overlap_aware"],0)
+        self.assertTrue(all(s["exact"] for s in x["stages"]))
+        self.assertEqual(x["distinct_scoped_review_associations"],5)
+        self.assertFalse(x["actual_superiority_proven"])
+        self.assertFalse(x["execution_authorized"])
+        self.assertEqual(x["real_source_reads"],0)
