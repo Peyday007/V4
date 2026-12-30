@@ -746,29 +746,37 @@ def _apply_association_resume_from_rebuild(request, review, resume, results, reb
 
 def prepare_association_review_resume_batch(ledger_bytes, cases, *, expected_ledger_sha256, as_of):
     """Bounded caller-selected exact resume requests; share only parsed ledger bytes."""
-    return _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, apply_results=False)
+    return _explicit_review_result_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, operation="resume")
 
 
 def apply_association_review_resume_batch(ledger_bytes, cases, *, expected_ledger_sha256, as_of):
     """Bounded caller-selected explicit results; preserve all per-case outcomes."""
-    return _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, apply_results=True)
+    return _explicit_review_result_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, operation="intake")
 
 
-def _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, *, apply_results):
+def prepare_workbench_handoff_batch(ledger_bytes, cases, *, expected_ledger_sha256, as_of):
+    """One exact shared ledger parse for an explicitly scoped handoff population."""
+    return _explicit_review_result_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, operation="handoff")
+
+
+def _explicit_review_result_batch(ledger_bytes, cases, expected_ledger_sha256, as_of, *, operation):
+    handoff=operation=="handoff"
+    apply_results=operation=="intake"
+    label="workbench handoff" if handoff else "association"
     if not isinstance(cases, list) or not 1 <= len(cases) <= 128:
-        raise ValueError("explicit bounded batch of 1 to 128 association cases required")
+        raise ValueError(f"explicit bounded batch of 1 to 128 {label} cases required")
     # A stable explicit population is required even for malformed case bodies.
     if any(not isinstance(c, dict) or "case_id" not in c for c in cases):
-        raise ValueError("every explicit association batch case requires an opaque case ID")
+        raise ValueError(f"every explicit {label} batch case requires an opaque case ID")
     ids = _ids([c["case_id"] for c in cases])
     if len(set(ids)) != len(ids):
-        raise ValueError("duplicate explicit association batch case ID")
+        raise ValueError(f"duplicate explicit {label} batch case ID")
     fingerprints = [c["request"].get("request_fingerprint") for c in cases
                     if isinstance(c.get("request"), dict)
                     and isinstance(c["request"].get("request_fingerprint"), str)
                     and re.fullmatch(r"[0-9a-f]{64}", c["request"]["request_fingerprint"])]
-    if len(set(fingerprints)) != len(fingerprints):
-        raise ValueError("duplicate exact association request in batch")
+    if not handoff and len(set(fingerprints)) != len(fingerprints):
+        raise ValueError(f"duplicate exact {label} request in batch")
     _time(as_of)
     state = _exact_json(ledger_bytes, expected_ledger_sha256)
     book = state.get("investigations")
@@ -778,16 +786,22 @@ def _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of
     fields = ("case_id", "request", "review")
     if apply_results:
         fields += ("resume", "results", "expected_resume_fingerprint", "reviewed_at")
+    elif handoff:
+        fields += ("scope", "origin")
     rows = []
+    handoff_fingerprints=set()
     for case in cases:
         try:
             _exact_fields(case, fields)
             request, review = case["request"], case["review"]
             if not isinstance(request, dict):
                 raise ValueError("missing request")
-            _, rebuilt = _prepare_review_from_state(state, request["candidate"], expected_ledger_sha256,
-                                                    request["alternatives"], request["questions"])
-            if apply_results:
+            intake, rebuilt = _prepare_review_from_state(state, request["candidate"], expected_ledger_sha256,
+                                                         request["alternatives"], request["questions"])
+            if handoff:
+                result = _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledger_sha256,
+                                                        case["scope"],case["origin"],as_of)
+            elif apply_results:
                 result = _apply_association_resume_from_rebuild(request, review, case["resume"], case["results"], rebuilt,
                     expected_resume_fingerprint=case["expected_resume_fingerprint"],
                     expected_ledger_sha256=expected_ledger_sha256, reviewed_at=case["reviewed_at"], as_of=as_of)
@@ -795,19 +809,30 @@ def _association_resume_batch(ledger_bytes, cases, expected_ledger_sha256, as_of
                 result = _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
         except (KeyError, TypeError):
             rows.append(dict(case_id=case["case_id"],status="INTAKE_ERROR",result=None,
-                             error="incomplete or malformed explicit association case"))
+                             error=f"incomplete or malformed explicit {label} case"))
         except ValueError as exc:
             rows.append(dict(case_id=case["case_id"],status="INTAKE_ERROR",result=None,error=str(exc)))
         else:
+            if handoff:
+                # A review can legitimately support distinct explicit objectives,
+                # scopes, origins or revisions. Deduplicate only the canonical
+                # handoff, which includes the exact validated review and scope.
+                key=result["handoff_fingerprint"]
+                if key in handoff_fingerprints:
+                    raise ValueError("duplicate equivalent workbench handoff in batch")
+                handoff_fingerprints.add(key)
             rows.append(dict(case_id=case["case_id"],status="CONTEXT_ONLY",result=result,error=None))
     count = sum(r["status"] == "CONTEXT_ONLY" for r in rows)
-    out = dict(protocol=("goal5_explicit_association_resume_intake_batch_v1" if apply_results else
+    out = dict(protocol=("goal5_explicit_retained_review_workbench_handoff_batch_v1" if handoff else
+                        "goal5_explicit_association_resume_intake_batch_v1" if apply_results else
                         "goal5_explicit_association_resume_batch_v1"),
                ledger_sha256=expected_ledger_sha256, as_of=as_of,
                status=("CONTEXT_ONLY" if count == len(cases) else "PARTIAL_INTAKE" if count else "NO_CASE_CONTEXT"),
                case_count=len(cases), context_count=count, intake_error_count=len(cases)-count,
                cases=rows, selection=None, source_reads=0, source_admission_authenticated=False,
                execution_authorized=False, authority=NOT_AUTHORIZED)
+    if handoff:
+        out.update(qualification_authenticated=False,independent_review_authenticated=False,best_proven=False)
     return dict(out, batch_fingerprint=_fingerprint(out))
 
 
@@ -918,6 +943,8 @@ def main():
     modes=p.add_mutually_exclusive_group()
     modes.add_argument("--workbench-handoff",action="store_true",
                        help="Explicit reviewed local ledger scope to generic workbench; no reads")
+    modes.add_argument("--workbench-handoff-batch",action="store_true",
+                       help="Explicit reviewed local case population to generic workbenches; no reads")
     modes.add_argument("--association-resume",action="store_true",
                        help="Prepare an exact V2/journal pending review receipt; no reads")
     modes.add_argument("--association-resume-intake",action="store_true",
@@ -929,7 +956,7 @@ def main():
     p.add_argument("--case-sha256",help="Exact case file SHA-256, required for handoff and resume modes")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    batch=args.association_resume_batch or args.association_resume_intake_batch
+    batch=args.workbench_handoff_batch or args.association_resume_batch or args.association_resume_intake_batch
     if batch and args.candidate is not None:
         p.error("batch population must come exclusively from the pinned case file")
     if not batch and args.candidate is None:
@@ -952,7 +979,8 @@ def main():
     elif args.association_resume_intake:
         _exact_fields(case,("alternatives","questions","review","resume","results","expected_resume_fingerprint","reviewed_at"))
     if batch:
-        runner=(apply_association_review_resume_batch if args.association_resume_intake_batch
+        runner=(prepare_workbench_handoff_batch if args.workbench_handoff_batch else
+                apply_association_review_resume_batch if args.association_resume_intake_batch
                 else prepare_association_review_resume_batch)
         result=runner(b,case["cases"],expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
     elif args.workbench_handoff:
