@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "label": "first legacy read",
+      "returned": 0,
+      "calls": [
+        "construct",
+        "remember",
+        "effects"
+      ],
+      "sqlUpdates": 1
+    },
+    {
+      "label": "expired after first read",
+      "returned": 0,
+      "calls": [
+        "construct",
+        "remember",
+        "effects"
+      ],
+      "sqlUpdates": 0
+    },
+    {
+      "label": "fresh outer cache",
+      "returned": 1,
+      "calls": [],
+      "sqlUpdates": 0
+    },
+    {
+      "label": "ordinary opening",
+      "returned": 0,
+      "calls": [],
+      "sqlUpdates": 0
+    },
+    {
+      "label": "past due",
+      "returned": 0,
+      "calls": [],
+      "sqlUpdates": 0
+    }
+  ],
+  "signatureChanged": true,
+  "updatedTimeChanged": true,
+  "graphSelects": 6,
+  "scope": "Exact caller expression, arrangements, constructor, library, graph and in-memory UPDATE. Controlled inputs, empty ranking, instrumented outer effects."
+}
