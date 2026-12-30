@@ -1,0 +1,54 @@
+PASS current distinct reviewer bound to exact complete check
+PASS missing authenticated check binding cannot publish qualifying plan
+PASS stale check ID with identical author revision cannot publish
+PASS review timestamp before current check cannot qualify
+PASS pending evaluation cannot qualify
+PASS incomplete brain check cannot qualify
+PASS author alias is still self-review
+PASS wrong recorded author cannot qualify
+PASS instruction-refused PASS cannot qualify
+PASS stale PASS cannot erase previous dissent from same reviewer
+PASS unavailable cannot erase previous dissent from same reviewer
+PASS valid current distinct PASS resolves that same reviewer objection
+PASS legacy conditional experiment is not forced into qualification
+PASS review submitted against stale saved check is refused rather than restamped
+PASS current review submission stores exact caller-read check binding
+PASS check changes while completion policies are awaiting: no qualifying final
+PASS prior final with unchanged current check remains current
+PASS new check invalidates previously qualifying final even at same revision digest
+PASS inconsistent event actor cannot certify a final
+PASS same saved check and reviewer, but live basis changes during awaited completion: no qualifying final
+PASS same saved check and reviewer, late source read fails: no qualifying final
+PASS read-side qualifying final changes after initial basis check: probability
+PASS read-side qualifying final changes after initial basis check: refused
+PASS read-side qualifying final changes after initial basis check: read_failure
+PASS read-side current qualifying final still returned
+PASS initial basis drift still marks stale
+PASS nonqualifying experiment keeps prior behavior and no extra basis call
+PASS read-side late planning event state: new current check, originally exact same revision digest
+PASS read-side late planning event state: new independent REVISE after initial review read
+PASS read-side late planning event state: new dissent from previously passing reviewer
+PASS read-side late planning event state: later review read fails
+PASS read-side late planning event state: new revision with same objective/evidence basis
+PASS read-side late planning event state: new contract with same source-basis adapter
+PASS new unrelated revision reviewer dissent does not invalidate current plan
+PASS late current exact PASS by additional independent reviewer preserves plan
+PASS late stale PASS cannot erase new independent dissent
+PASS late policy-refused PASS cannot erase new independent dissent
+FAIL late repeat exact PASS by original reviewer preserves original publication Expected values to be strictly equal:
+
+false !== true
+
+FAIL repeat exact PASS already present at initial read preserves original publication Expected values to be strictly equal:
+
+false !== true
+
+FAIL late authentic repeat exact PASS from same principal different session preserves original publication Expected values to be strictly equal:
+
+false !== true
+
+PASS late replacement PASS cannot replace missing original publication receipt
+PASS late repeat PASS cannot rehabilitate original event with inconsistent actor
+PASS late repeat PASS cannot restore independent original publication if original was policy refused
+PASS late repeat PASS does not clear another independent reviewer dissent
+{"pass":41,"fail":3}

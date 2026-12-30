@@ -1,0 +1,19 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2138,10 +2138,14 @@
+         const freshReviews = freshReviewRows.map(recordedReview);
+         const freshRefused = refusedPassesFrom(freshReviewRows);
+         const active = checkedIndependentReviews(freshReviews, current, freshCheck, freshRefused);
++        // A repeat valid PASS can supersede the active timestamp without erasing the
++        // exact publication receipt. Require that receipt separately, as above.
++        const publishedReviewExists = freshReviews.some((r) => r.revisionId === final.revisionId &&
++          r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId &&
++          !reviewCheckProblem(r, current, freshCheck) && !freshRefused.has(`${r.revisionId}|${r.at}`));
+         latePlanningStateUnverified = freshContract?.digest !== contract.digest || freshRevision?.revisionId !== current.revisionId ||
+           freshRevision?.digest !== current.digest || reviewCheckProblem(final.review, current, freshCheck) !== null ||
+-          !active.some((r) => r.verdict === 'PASS' && r.reviewer.id === final.review.reviewer.id && r.at === final.review.at) ||
+-          active.some((r) => r.verdict === 'REVISE');
++          !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE');
+       }
+       if (latePlanningStateUnverified) changed.push('the current contract, revision, exact check or independent review changed or could not be reread; refresh planning state');
+     }
