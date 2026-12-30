@@ -1,0 +1,41 @@
+--- a/server/services/cash/validation.ts
++++ b/server/services/cash/validation.ts
+@@ -37,6 +37,7 @@
+  * separately.
+  */
+ import { writeEvidenceAnswer } from './answers.ts';
++import { ordinaryEconomicField } from './conditions.ts';
+ import { latestScreens, laneConfig, screenOpening, type ScreenOutput } from '../cheap/lane.ts';
+ import { closedBy } from './closing.ts';
+ import {
+@@ -2525,6 +2526,19 @@
+           // `mayReplace` is the order, and it is about authority rather than
+           // recency. Asked here to skip the write, and again inside it.
+           if (!mayReplace(existing, 'EVIDENCE')) continue;
++          // Most dive numeric fields reach this plain-fact branch, not
++          // WRITER_FIELD_BY_LANE. Use the same fresh guarded writer as needs
++          // and pathway rounds; a citable historical snapshot is not a
++          // current numeric research verdict.
++          if (ordinaryEconomicField(field)) {
++            if (await writeEvidenceAnswer({ opportunity: (await getOpportunity(opportunity.id)) ?? opportunity,
++              field, claim, needId: null })) {
++              out.push({ opportunityId: opportunity.id, field, claimId: claim.id });
++            }
++            // Another writer may have won while the card was read.
++            card = null;
++            continue;
++          }
+           const value = clampText(claim.claim, 600);
+           /*
+            * Two fields whose answer is more than a sentence, decided before
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -835,7 +835,7 @@
+       field: input.field, value, claimId: current.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
+     // Only this winning card write can project hours into the opening. The
+     // fresh opening's existing person/earlier hours remain untouched.
+-    if (input.field === 'hours' && opening.humanHours === null) {
++    if (input.field === 'hours' && current.claimType !== 'NEGATIVE_EXISTENCE' && opening.humanHours === null) {
+       const stated = readHours(current.claim);
+       if (stated) await updateOpportunity(opening.id, { human_hours: stated.high });
+     }
