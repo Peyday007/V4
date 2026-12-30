@@ -42,6 +42,94 @@ def by_alt(report):
 
 
 class BoundConstraintTests(unittest.TestCase):
+    def test_exact_interval_envelopes_conditional_only(self):
+        from execution_workbench_bound_constraints import diagnose
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            suffix=terms(basis)
+            for op,threshold,limits,expected in (
+                ("AT_MOST","10",(("5","7"),("11","14")),("CONDITIONAL_BOUND_SATISFACTION","CONDITIONAL_BOUND_BREACH")),
+                ("AT_LEAST","10",(("5","7"),("11","14")),("CONDITIONAL_BOUND_BREACH","CONDITIONAL_BOUND_SATISFACTION")),
+                ("AT_MOST","10",(("9","11"),("5","10")),("UNKNOWN","CONDITIONAL_BOUND_SATISFACTION")),
+                ("AT_LEAST","-2.1",(("-5.5","-2.1"),("-2.1","0")),("UNKNOWN","CONDITIONAL_BOUND_SATISFACTION")),
+            ):
+                with self.subTest(basis=basis,operator=op,limits=limits):
+                    quotes=["between "+lo+" and "+hi+" "+suffix for lo,hi in limits]
+                    args=case(*quotes,basis,op,threshold)
+                    before=prioritize(*args);out=diagnose(*args);rows=by_alt(out)
+                    self.assertEqual(out["scalar_priority"],before)
+                    self.assertFalse(out["execution_authorized"])
+                    self.assertFalse(out["best_proven"])
+                    self.assertIsNone(out["selected_alternative"])
+                    for alt,ends,quote,status in zip(("Owned","Authorized brokerage"),limits,quotes,expected):
+                        row=rows[alt];test=row["constraint_tests"][0]
+                        self.assertEqual((test["lower_inclusive"],test["upper_inclusive"],test["status"]),(*ends,status))
+                        self.assertTrue(row["quoted_bounds_admitted_for_conditional_triage"])
+                        self.assertTrue(row["independent_review_required"])
+                        self.assertFalse(row["resolved"])
+                        bounds=row["quoted_bounds"]
+                        self.assertEqual([(b["relation"],b["value"]) for b in bounds],
+                                         [("LOWER_INCLUSIVE",ends[0]),("UPPER_INCLUSIVE",ends[1])])
+                        for b in bounds:
+                            self.assertEqual((b["quote"],b["basis"],b["exact_line_occurrences"]),(quote,basis,1))
+                            self.assertEqual(b["derivation"],"CONSERVATIVE_INTERVAL_ENVELOPE")
+                        for k in ("review_id","url","text_sha256","note_fingerprint"):
+                            self.assertEqual(bounds[0][k],bounds[1][k])
+                        self.assertIsNot(bounds[0]["basis"],bounds[1]["basis"])
+                    self.assertTrue(all(r["local_quote_value_for_triage"] is None
+                                        for r in before["numeric_comparison"]["comparisons"][0]["cells"]))
+
+    def test_interval_invalid_qualified_mixed_or_reversed_remain_held(self):
+        from execution_workbench_bound_constraints import diagnose
+        suffix=terms(BASIS);a="between 5 and 7 "+suffix;b="between 11 and 14 "+suffix
+        for quote,body in (
+            (a,"not "+a),(a,"estimated\n"+a),(a,"if approved:\n"+a),
+            (a,a+"\n"+a+" or more"),(a,a+"\n unless approved"),
+            (a,a+"\nnot "+a),(a,a+" or more"),
+            ("between 7 and 5 "+suffix,"between 7 and 5 "+suffix),
+            ("between 5 and 5 "+suffix,"between 5 and 5 "+suffix),
+            ("between 5 USD and 7 "+suffix,"between 5 USD and 7 "+suffix),
+            ("between 5 and 7 EUR per eligible unit per month","between 5 and 7 EUR per eligible unit per month"),
+            ("between about 5 and 7 "+suffix,"between about 5 and 7 "+suffix),
+            ("between 5 and 7 "+suffix+" or 8","between 5 and 7 "+suffix+" or 8"),
+            ("between 5 and 7 "+suffix+" + tax","between 5 and 7 "+suffix+" + tax"),
+        ):
+            with self.subTest(body=body):
+                row=by_alt(diagnose(*case(quote,b,raw_bodies={A:body,B:b})))["Owned"]
+                self.assertEqual(row["constraint_tests"][0]["status"],"UNKNOWN")
+                self.assertFalse(row["quoted_bounds_admitted_for_conditional_triage"])
+        for mode in ("stale","scope","contrary"):
+            args=case(a,b,classification="CONTRADICTS" if mode=="contrary" else "SUPPORTS_CONTEXT")
+            if mode=="stale":args[0]=dict(args[0],as_of="2027-02-01T00:00:00Z")
+            if mode=="scope":args[4][0]["scope_match"]="MISMATCH"
+            row=by_alt(diagnose(*args))["Owned"]
+            self.assertEqual(row["constraint_tests"][0]["status"],"UNKNOWN")
+            self.assertFalse(row["quoted_bounds_admitted_for_conditional_triage"])
+
+    def test_interval_competing_parent_and_conflicting_mapped_bound(self):
+        from execution_workbench_bound_constraints import diagnose
+        suffix=terms(BASIS);url="https://third.example/interval"
+        args=case("between 5 and 7 "+suffix,"between 11 and 14 "+suffix)
+        req,waves,tid=args[:3]
+        directives=[dict(task_id=tid,alternative="Owned",urls=[url])]
+        quote="between 8 and 9 "+suffix
+        col=collect(req,directives,reader=Reader({url:quote}));rid=col["review_items"][0]["review_id"]
+        waves.append(dict(request=req,directives=directives,collection=col,
+            notes=[dict(review_id=rid,quote=quote,classification="SUPPORTS_CONTEXT",
+                        claim="Separate synthetic interval",decision_effect="Review exact matched basis")],
+            expected_fingerprint=col["collection_fingerprint"],recheck_by="2027-01-01T00:00:00Z"))
+        row=by_alt(diagnose(*args))["Owned"]
+        self.assertIn("UNMAPPED_COMPETING_PARENT_BOUND_CONTEXT",row["holds"])
+        self.assertEqual(row["constraint_tests"][0]["status"],"UNKNOWN")
+        disposition=dict(candidate_id=row["competing_parent_candidates"][0]["candidate_id"],
+                         disposition="NOT_RELEVANT",reason="Synthetic explicit scope disposition")
+        cleared=by_alt(diagnose(*args,parent_candidate_reviews=[disposition]))["Owned"]
+        self.assertEqual(cleared["constraint_tests"][0]["status"],"CONDITIONAL_BOUND_SATISFACTION")
+        args[4][0]["review_ids"].append(rid)
+        mapped=by_alt(diagnose(*args))["Owned"]
+        self.assertIn("CONFLICTING_QUOTED_BOUNDS",mapped["holds"])
+        self.assertEqual(mapped["constraint_tests"][0]["status"],"UNKNOWN")
+        self.assertEqual(len(mapped["quoted_bounds"]),4)
+
     def test_concrete_new_decision_coverage_and_no_scalar_promotion(self):
         from execution_workbench_bound_constraints import diagnose
         for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
@@ -145,6 +233,39 @@ def priority_fixture(basis=BASIS,*,left=None,right=None,raw_bodies=None,classifi
 
 class BoundNativePriorityTests(unittest.TestCase):
     def rows(self,out):return {(r["criterion"]["key"],r["alternative"]):r for r in out["queue"]}
+
+    def test_exact_interval_native_priority_routes_only_remaining_questions(self):
+        from execution_workbench_priority_round import start_priority
+        from execution_workbench_bound_constraints import diagnose
+        from test_execution_workbench_queries import Search
+        url="https://fixture.example/interval-second"
+        opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],dispatch_scope="EXACT_PRIORITY_CRITERIA")
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            suffix=terms(basis)
+            args=priority_fixture(basis,left="between 11 and 14 "+suffix,right="between 5 and 7 "+suffix)
+            def call(flag):
+                search=Search([dict(kind="web",url=url)])
+                reader=Reader({url:"3 "+terms(args[5][1]["basis"])})
+                out=start_priority(*args,directives=[],options=opts,search_reader=search,
+                                   source_reader=reader,include_bound_priority=flag)
+                return out,len(search.calls),len(reader.reads)
+            base,bq,br=call(False);updated,uq,ur=call(True)
+            self.assertEqual((bq,br,uq,ur),(2,1,1,1))
+            old=self.rows(base["priority"]);new=self.rows(updated["priority"])
+            self.assertEqual(set(old),set(new))
+            self.assertEqual(base["priority"]["numeric_comparison"],updated["priority"]["numeric_comparison"])
+            self.assertEqual(new["term","Owned"]["route"],"VERIFY_CONDITIONAL_BOUND_BREACH")
+            self.assertEqual(new["term","Authorized brokerage"]["route"],"REVIEW_CONDITIONAL_BOUND_SATISFACTION")
+            self.assertEqual(new["second","Owned"]["route"],"DEFER_PENDING_BLOCKER_REVIEW")
+            self.assertEqual(new["second","Authorized brokerage"]["route"],"RETRIEVE_DECISIVE_CONTEXT")
+            self.assertEqual(updated["priority"],prioritize(*args,include_bound_priority=True))
+            bound_by_id={r["cell_id"]:r for r in diagnose(*args)["bound_cells"]}
+            for row in new.values():
+                self.assertEqual(row["quoted_bound_context"],bound_by_id[row["cell_id"]])
+                self.assertFalse(row["resolved"])
+                self.assertTrue(row["independent_review_required"])
+            self.assertFalse(updated["execution_authorized"])
+            self.assertFalse(updated["priority"]["opportunity_rejected"])
 
     def test_real_focused_callbacks_retained_tasks_and_same_checked_replay(self):
         from execution_workbench_priority_round import start_priority,prepare_priority,start_literal_priority

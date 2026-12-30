@@ -21,18 +21,25 @@ _OCCURRENCE_CAP=128
 
 
 def _literal_bound(note,basis,bodies):
-    """One exact standalone reviewed line in every original body occurrence.
+    """Exact source-linked endpoints from a standalone reviewed line.
 
-    Do not recover a bound from a clipped 'not at most', a range, estimate,
-    unsupported inequality, compound amount, different basis, or a mixed
-    quote. Cross-line/applicability semantics still require independent review.
+    Bare 'between' gives only a conservative closed envelope, not evidence
+    that either endpoint is actually attainable. No estimates, reversed or
+    degenerate intervals, clipped context, compound amounts or mixed basis.
+    Cross-line/applicability semantics still require independent review.
     """
     quote=_text(note["quote"])
     unit=basis["currency"] if basis["unit"]=="currency" else basis["unit"]
     suffix=" ".join((unit,basis["denominator"],basis["period"]))
     pattern=r"(?i:(at most|no more than|at least|no less than)) ("+_AMOUNT.pattern+r") "+re.escape(suffix)+r"\.?"
     m=re.fullmatch(pattern,quote)
-    if not m:return None,"NO_EXACT_SUPPORTED_WHOLE_LINE_BOUND"
+    interval=None
+    if not m:
+        interval=re.fullmatch(r"(?i:between) ("+_AMOUNT.pattern+r") (?i:and) ("+
+                              _AMOUNT.pattern+r") "+re.escape(suffix)+r"\.?",quote)
+        if not interval:return None,"NO_EXACT_SUPPORTED_WHOLE_LINE_BOUND"
+        if _amount(interval.group(1))>=_amount(interval.group(2)):
+            return None,"REVERSED_OR_DEGENERATE_QUOTED_INTERVAL"
     body=bodies.pages.get((note["url"],note["text_sha256"]))
     if body is None:raise ValueError("missing exact original source body")
     count=0;offset=0
@@ -52,9 +59,13 @@ def _literal_bound(note,basis,bodies):
             return None,"AMBIGUOUS_ORIGINAL_BOUND_LINE"
         offset=pos+1
     if not count:raise ValueError("reviewed bound quote absent from exact body")
-    return dict(review_id=note["review_id"],url=note["url"],text_sha256=note["text_sha256"],
-        note_fingerprint=_fingerprint(note),quote=note["quote"],basis=basis,
-        relation=_RELATION[m.group(1).lower()],value=m.group(2),exact_line_occurrences=count),None
+    common=dict(review_id=note["review_id"],url=note["url"],text_sha256=note["text_sha256"],
+        note_fingerprint=_fingerprint(note),quote=note["quote"],exact_line_occurrences=count)
+    if interval:
+        return [dict(common,basis=dict(basis),relation=relation,value=value,
+                     derivation="CONSERVATIVE_INTERVAL_ENVELOPE")
+                for relation,value in zip(("LOWER_INCLUSIVE","UPPER_INCLUSIVE"),interval.groups())],None
+    return [dict(common,basis=basis,relation=_RELATION[m.group(1).lower()],value=m.group(2))],None
 
 
 def _bounds_tests(lower,upper,tests):
@@ -78,14 +89,18 @@ def diagnose(request,waves,task_id,criteria,mappings,measures,observations,polic
     numeric=_compare(packet,measures,observations,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
     scalar=_prioritize(numeric,policy)
     result=_checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_reviews)
+    interval=any(b.get("derivation")=="CONSERVATIVE_INTERVAL_ENVELOPE"
+                 for row in result for b in row["quoted_bounds"])
     out=dict(protocol="goal5_untrusted_quoted_bound_constraint_diagnostic_v1",scalar_priority=scalar,bound_cells=result,
         selected_alternative=None,opportunity_rejected=False,best_proven=False,
         matched_scope_authenticated=False,source_context_authenticated=False,independent_review_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
-        limitation="Only explicit whole reviewed literal lines with at most/no more than or at least/no less than and exact supplied basis; "
+        limitation=("Only explicit whole reviewed literal lines with at most/no more than or at least/no less than "
+        +("or ordered nondegenerate between X and Y (conservative inclusive envelope, not attainable endpoints) " if interval else "")
+        +"and exact supplied basis; "
         "scope, applicability, completeness, qualifiers, original surrounding context and joint meaning remain independently reviewable. "
         "Compatible bounds intersect conditionally; never convert a bound to a scalar estimate or infer full cost, real feasibility or cash. "
-        "Existing scalar priority and every other unresolved task remain unchanged; no automatic search suppression, decision gate, recommendation or approval.")
+        "Existing scalar priority and every other unresolved task remain unchanged; no automatic search suppression, decision gate, recommendation or approval."))
     return dict(out,diagnostic_fingerprint=_fingerprint(out))
 
 
@@ -116,9 +131,9 @@ def _checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_revie
                 holds.append(cell["status"])
             holds.extend(r for r in row["numeric_reasons"] if r not in _ALLOWED_SCALAR_HOLDS and r not in holds)
             for n in cell["evidence"]:
-                bound,reason=_literal_bound(n,basis,bodies)
-                if bound is None:holds.append(dict(review_id=n["review_id"],reason=reason))
-                else:bounds.append(bound)
+                endpoints,reason=_literal_bound(n,basis,bodies)
+                if endpoints is None:holds.append(dict(review_id=n["review_id"],reason=reason))
+                else:bounds.extend(endpoints)
             if not bounds:holds.append("NO_EXACT_ACTIVE_BOUND")
             # The scalar path discovers competing parent numeric text only
             # when a scalar candidate exists. Bound-only cells must also
