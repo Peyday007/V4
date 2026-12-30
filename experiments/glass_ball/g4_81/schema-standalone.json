@@ -1,0 +1,25 @@
+{
+  "checks": 993,
+  "passed": 993,
+  "failed": [],
+  "native": {
+    "eventCount": 14,
+    "lengthEmpty": 18,
+    "reportedResponseTokens": 73728
+  },
+  "controlledD9": {
+    "count": 229,
+    "fullResponseJSONBytes": 112806,
+    "compactResponseJSONBytes": 19694,
+    "omittableBytes": 93112,
+    "identitiesDigest": "1303212f3ee54141b78e601a39c44ee97c58e23f1eddb4118d761b39cad17d3d"
+  },
+  "source": {
+    "declaredFieldCount": 55,
+    "semanticFieldCount": 51,
+    "numberedGlueSha": "cb60968ad73731771df94db6c5dce4737e1c09a26ae46589ead98c8f4f21d562",
+    "sourcesGlueSha": "b20ceb56365bf56f1a10cebcf8947c6f9fecb1700f73053097ef2f9801f7fc51",
+    "asReadGlueSha": "89f8223539bf63e281a9d5ba0f523a20d5514080c69adf8e5ef1bf2377c2a35a",
+    "finalizeGlueSha": "33a8fb43fbea33721a7c6ca370b0e053829fef5dc2d1a51ed6ed076991373db6"
+  }
+}

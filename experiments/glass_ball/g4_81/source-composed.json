@@ -1,0 +1,1059 @@
+{
+  "baseBlob": "673b9eb5f811c60eae56cd2e169a50a79e2d27f6",
+  "workerBlob": "289d0660280106829ef9c21682f6d3ec1827d092",
+  "actualSourceReceipt": "ddb5e1ae531aa7d5a062f151f4ecbf1c75d24161b07508c7a50ab63cd3ad4c80",
+  "actualBodyDigest": "362dfd3a8f968aef64a48df0807f5c5a7febe489dbfdbb1942f27b890302359f",
+  "actualNativeReport": "139289de98495540f3365185fcce1352c8a4827c56088e596cdf91aed28b7600",
+  "native": {
+    "apparentUnfitRoutes": 11,
+    "emptyLength": 18,
+    "reportedCompletionTokens": 73728
+  },
+  "actualPair": {
+    "name": "actual same-origin identical inspected pages, two historical empty outputs",
+    "expected": 1,
+    "aliases": 1,
+    "oldBytes": 15711,
+    "newBytes": 8573,
+    "oldSourceBytes": 14872,
+    "newSourceBytes": 7734,
+    "numberedDigest": "8cebf2d732e01d536c44bb8c98d4e3437b9094cd60f3f7d3ccbc6d27129f57a9"
+  },
+  "d9Pairs": 91,
+  "checks": 2118,
+  "passed": 2118,
+  "failed": [],
+  "results": [
+    {
+      "name": "actual same-origin identical inspected pages, two historical empty outputs",
+      "expected": 1,
+      "aliases": 1,
+      "oldBytes": 15711,
+      "newBytes": 8573,
+      "oldSourceBytes": 14872,
+      "newSourceBytes": 7734,
+      "numberedDigest": "8cebf2d732e01d536c44bb8c98d4e3437b9094cd60f3f7d3ccbc6d27129f57a9"
+    },
+    {
+      "name": "related later source retained",
+      "expected": 1,
+      "aliases": 1,
+      "oldBytes": 16740,
+      "newBytes": 9602,
+      "oldSourceBytes": 15901,
+      "newSourceBytes": 8763,
+      "numberedDigest": "9d5a6f67c97df21e21846c43fbfda612d341c3199b4925f2e866ccf30b1a8dcf"
+    },
+    {
+      "name": "different origin copied text",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 15655,
+      "newBytes": 15655,
+      "oldSourceBytes": 14816,
+      "newSourceBytes": 14816,
+      "numberedDigest": "35e08671360ad111123fdd51c7ac8a11ca3cedbcb9596e516e2b25fbdfebe8df"
+    },
+    {
+      "name": "different port copied text",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 15668,
+      "newBytes": 15668,
+      "oldSourceBytes": 14829,
+      "newSourceBytes": 14829,
+      "numberedDigest": "30d01402312082fe9f9cd8a25703cf98f35ecf278967e85dc3ea5c0cd638ae01"
+    },
+    {
+      "name": "same origin changed text",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 15716,
+      "newBytes": 15716,
+      "oldSourceBytes": 14877,
+      "newSourceBytes": 14877,
+      "numberedDigest": "28a44c81b83d8d2ca8c420dfc85919b7018cce9c793c6028686235126da6657b"
+    },
+    {
+      "name": "same final URL changed text",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 15707,
+      "newBytes": 15707,
+      "oldSourceBytes": 14868,
+      "newSourceBytes": 14868,
+      "numberedDigest": "2d50bb2df4789b76441ec6fec7adb7a5de5630f7210486c8b5a16d3372f98760"
+    },
+    {
+      "name": "no numbered sentences",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1041,
+      "newBytes": 1041,
+      "oldSourceBytes": 202,
+      "newSourceBytes": 202,
+      "numberedDigest": "6ca08f1dba2121bac96216d098e088991fa805c134cb7cfe7ee1633ff7168cfd"
+    },
+    {
+      "name": "nonadjacent copies retain middle source",
+      "expected": 1,
+      "aliases": 1,
+      "oldBytes": 23099,
+      "newBytes": 15961,
+      "oldSourceBytes": 22260,
+      "newSourceBytes": 15122,
+      "numberedDigest": "5d5bb1b3f23567798d134efcf63b39e8caf9bb36b6da458ac5b7f0517a467390"
+    },
+    {
+      "name": "three aliases refer to original by number",
+      "expected": 2,
+      "aliases": 2,
+      "oldBytes": 23109,
+      "newBytes": 8833,
+      "oldSourceBytes": 22270,
+      "newSourceBytes": 7994,
+      "numberedDigest": "5ac8a2fa536be7e6c7ed41a5f5d6be4f2555c2742c70d75817c691091587eeb9"
+    },
+    {
+      "name": "same origin related different evidence",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 2581,
+      "newBytes": 2581,
+      "oldSourceBytes": 1742,
+      "newSourceBytes": 1742,
+      "numberedDigest": "354d0e08ced9ade409928b642b4478fca0ae181f5e4d4b166c7786b15ba7f267"
+    },
+    {
+      "name": "malformed origin remains separate",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 15562,
+      "newBytes": 15562,
+      "oldSourceBytes": 14723,
+      "newSourceBytes": 14723,
+      "numberedDigest": "a065a9a12a5df82901d55c0200b98f928058ba318f52e98ad0d34028fe505957"
+    },
+    {
+      "name": "short duplicate would grow prompt",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1135,
+      "newBytes": 1135,
+      "oldSourceBytes": 296,
+      "newSourceBytes": 296,
+      "numberedDigest": "3d7d719ea30ca88cf6e314052c9b476b593e5caa813e3e7d88495e5e61c509e0"
+    },
+    {
+      "name": "D9 different receipts at same real URL permit-5ee4c367b59faf64 / permit-98157c1cb524b160",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1993,
+      "newBytes": 1993,
+      "oldSourceBytes": 1154,
+      "newSourceBytes": 1154,
+      "numberedDigest": "80cd7e5f133f8c6cd4d348efd0321ea7bccded4637e6d710551c443566e0adf9"
+    },
+    {
+      "name": "D9 different receipts at same real URL permit-98157c1cb524b160 / permit-d63bde8546345b7b",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 2006,
+      "newBytes": 2006,
+      "oldSourceBytes": 1167,
+      "newSourceBytes": 1167,
+      "numberedDigest": "163cc8eaaac874e35a1037e7ba929b2430c71c1e9ad0c7307ea05414dd0f62c9"
+    },
+    {
+      "name": "D9 different receipts at same real URL permit-d63bde8546345b7b / permit-5a54189df13ddd3f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 2006,
+      "newBytes": 2006,
+      "oldSourceBytes": 1167,
+      "newSourceBytes": 1167,
+      "numberedDigest": "206aae249714ce29f2f799b2ec9f6e11bddf9a496c6366388b602dab3f869886"
+    },
+    {
+      "name": "D9 different receipts at same real URL permit-5a54189df13ddd3f / permit-8db75c3eaeda8913",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 2002,
+      "newBytes": 2002,
+      "oldSourceBytes": 1163,
+      "newSourceBytes": 1163,
+      "numberedDigest": "f38f088230353a318074d05736c997df3a10f0077e8ed15fcf9ee71d8b9947a3"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-7791b492ff9174d4 / source-666a725e86902a41",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1164,
+      "newBytes": 1164,
+      "oldSourceBytes": 325,
+      "newSourceBytes": 325,
+      "numberedDigest": "b52db0f54c4aed423446f2b6f1d46cc86febe2dec761a06db198a8dabaf9e17c"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-76a4320ae0beff58 / source-26e6746bf04371cc",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1743,
+      "newBytes": 1743,
+      "oldSourceBytes": 904,
+      "newSourceBytes": 904,
+      "numberedDigest": "5b70d17ee68d6618356b9df51c9e65b8d98da089fced3a181c62fca79da23996"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-26e6746bf04371cc / source-d522625017685505",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1781,
+      "newBytes": 1781,
+      "oldSourceBytes": 942,
+      "newSourceBytes": 942,
+      "numberedDigest": "eb68c6af7029413f2b7ca1dd646a338a5a0232314e83b8d24f50e30f3bc2bfc6"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-930577376f26370c / source-8dbd075ba8bfbacc",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1532,
+      "newBytes": 1532,
+      "oldSourceBytes": 693,
+      "newSourceBytes": 693,
+      "numberedDigest": "8a0c63f5ef87e4f183401570b924c0d94c9fbc4f972f4c1786edbe002fd86a8c"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-1acba329a5ab72d7 / source-492dde865ad53fb2",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1482,
+      "newBytes": 1482,
+      "oldSourceBytes": 643,
+      "newSourceBytes": 643,
+      "numberedDigest": "fad830524284bf7b893a8e171c2b2c13896cc7bad3cf99913b712505eb3ddfc6"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-492dde865ad53fb2 / source-c4d2b5ac72e3c3d1",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1589,
+      "newBytes": 1589,
+      "oldSourceBytes": 750,
+      "newSourceBytes": 750,
+      "numberedDigest": "d964709a43309a13c8396243c7289a2664076f1a6dd8285b8eca5979033edf76"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-bfec3dfe5c62becc / source-b899446738eafb79",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1663,
+      "newBytes": 1663,
+      "oldSourceBytes": 824,
+      "newSourceBytes": 824,
+      "numberedDigest": "13a7cc9a7a0189b425d593e1cbbd62c19bead31945ed7b8e46075d532031d087"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-9b263e02f46ae6a3 / source-d4236f26327bc050",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1902,
+      "newBytes": 1902,
+      "oldSourceBytes": 1063,
+      "newSourceBytes": 1063,
+      "numberedDigest": "5bcb2586839ce6d317b93b176bb5e5d3cfa989dfde3558be3ac605256dcb2579"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-d4236f26327bc050 / source-5fd4f64dbceb84fe",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1785,
+      "newBytes": 1785,
+      "oldSourceBytes": 946,
+      "newSourceBytes": 946,
+      "numberedDigest": "9fca1df0686b041daa22c2ffb7162d48523366ef8952648e9ed4a987b9d11476"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-0e455961f4a002fc / source-619332d7faf83d5f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1577,
+      "newBytes": 1577,
+      "oldSourceBytes": 738,
+      "newSourceBytes": 738,
+      "numberedDigest": "ac2d45569d434b065423a10487ab6e27d85fefff43438474aaac03ec8ec88f31"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-619332d7faf83d5f / source-18fddfe943c0ae01",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1568,
+      "newBytes": 1568,
+      "oldSourceBytes": 729,
+      "newSourceBytes": 729,
+      "numberedDigest": "652fd9de7b032db0d1f4df0051997a4aa8534037c8ae172c10d394a3ec326e31"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-2d94f9664758e02e / source-4e0daa6c284a5d57",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1477,
+      "newBytes": 1477,
+      "oldSourceBytes": 638,
+      "newSourceBytes": 638,
+      "numberedDigest": "2417367119869165e8f69f148a25b97a8e30ec33260fde9ed2f72d72f5bc9f41"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-4e0daa6c284a5d57 / source-3aca9af91b8228f4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1586,
+      "newBytes": 1586,
+      "oldSourceBytes": 747,
+      "newSourceBytes": 747,
+      "numberedDigest": "c8f5e414bca801a19e9a3459c41739566c9f87476644660bb0042a2427741445"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-eef46623acb74a71 / source-4c50905c10986c5d",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1583,
+      "newBytes": 1583,
+      "oldSourceBytes": 744,
+      "newSourceBytes": 744,
+      "numberedDigest": "361f004510d332661b6c6b242ae74df1ad53343b4f737215bf84cdee1efdb8fb"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-5807758f8d258e69 / source-ec7eea7816091d8b",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1370,
+      "newBytes": 1370,
+      "oldSourceBytes": 531,
+      "newSourceBytes": 531,
+      "numberedDigest": "1472fc15d6bf103467f575ce6b86c3608ed047e4f16032b16eb935cdf78a1c2a"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-04e03be198e293c7 / source-29eb2a9cfa4714cf",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1727,
+      "newBytes": 1727,
+      "oldSourceBytes": 888,
+      "newSourceBytes": 888,
+      "numberedDigest": "3e6b9bd79dc891af94a0b9dc2421808404d3644189510c83840d56a0e24c74df"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-51557f03b2c9e643 / source-6998bd340110d6e7",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1709,
+      "newBytes": 1709,
+      "oldSourceBytes": 870,
+      "newSourceBytes": 870,
+      "numberedDigest": "9d6e099861e29e3281d1602ebd9bff3fe56977d2e79665a2faaa00689b8a7aa4"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e17ec90b3e8409c2 / source-60289e42ff9dfca4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1482,
+      "newBytes": 1482,
+      "oldSourceBytes": 643,
+      "newSourceBytes": 643,
+      "numberedDigest": "bb37de5353f2295326583e9d5b6de3b8db646ff64c00ee094e8158dd1d955619"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-60289e42ff9dfca4 / source-24874b59a110e4a1",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1411,
+      "newBytes": 1411,
+      "oldSourceBytes": 572,
+      "newSourceBytes": 572,
+      "numberedDigest": "57328469e8ceb0b931f4682018ff7f1a0b934f3bd60f7175f7e2d549a4fa91cf"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-747a80a2193d7dc5 / source-5d57743c4f9c87e9",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1539,
+      "newBytes": 1539,
+      "oldSourceBytes": 700,
+      "newSourceBytes": 700,
+      "numberedDigest": "d99f37e0601a699389d26df3529769188658e2a741d4021f15b12c1d6ca6e165"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e79fc1f380c86f82 / source-2a5396ac3371863f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1558,
+      "newBytes": 1558,
+      "oldSourceBytes": 719,
+      "newSourceBytes": 719,
+      "numberedDigest": "8aa7a12e047e8c2172e8c00d0f3aa00c7b629d33407b036a6fa2b5d6e1b82705"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-4030acf8225b0686 / source-d0c5c8695d0d818a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1695,
+      "newBytes": 1695,
+      "oldSourceBytes": 856,
+      "newSourceBytes": 856,
+      "numberedDigest": "632fb456a8eb8823a5662458ce710d6f44a7a3dc10b6469ef8e3ed631de47286"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-d0c5c8695d0d818a / source-a9fb0472b823c6d9",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1525,
+      "newBytes": 1525,
+      "oldSourceBytes": 686,
+      "newSourceBytes": 686,
+      "numberedDigest": "f7ae97a28fa0009fe6adefbebae6f6f53eeab8139459639ba6c8cb351639feae"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e4f8cef2c9365068 / source-a21bb150a95a19fb",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1592,
+      "newBytes": 1592,
+      "oldSourceBytes": 753,
+      "newSourceBytes": 753,
+      "numberedDigest": "32ab2a099a65942170f5608fed303f85ae083c7238be9ec9d47914766c51d53f"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-25f7eef5d2b5776c / source-73e6257852a8e31c",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1424,
+      "newBytes": 1424,
+      "oldSourceBytes": 585,
+      "newSourceBytes": 585,
+      "numberedDigest": "6303bb8c1647f50f226e9b0a532cb628d96d99f3b1fe1be532dad18a2ca305dc"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-3a39aef8bee44088 / source-c6d67a9c8fa8b0a8",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1449,
+      "newBytes": 1449,
+      "oldSourceBytes": 610,
+      "newSourceBytes": 610,
+      "numberedDigest": "0225aeee2dd444fc707d3a033314d2f7b7d94884d52a7f3802e822b023682cb7"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-c6d67a9c8fa8b0a8 / source-139ba83ea0e70561",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1555,
+      "newBytes": 1555,
+      "oldSourceBytes": 716,
+      "newSourceBytes": 716,
+      "numberedDigest": "46fee6edf889716c9afebabdf53c2094c30b301b73e302c26067effb4bf29988"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-9ea3cea7ba6c5698 / source-a2984a5ee50d68d9",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1454,
+      "newBytes": 1454,
+      "oldSourceBytes": 615,
+      "newSourceBytes": 615,
+      "numberedDigest": "c4da2082f20c3c1f2d90ea52f688a74b6ed676715afef27a8de67fa02601d399"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a2984a5ee50d68d9 / source-4cc608d906494ac3",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1416,
+      "newBytes": 1416,
+      "oldSourceBytes": 577,
+      "newSourceBytes": 577,
+      "numberedDigest": "1ad8142a92fae36cd4f75a6d0b4fd15a76730b65ae9555cca1b5bfc4de257a7a"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-f7558f453940388b / source-e415a18b0e8cd078",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1797,
+      "newBytes": 1797,
+      "oldSourceBytes": 958,
+      "newSourceBytes": 958,
+      "numberedDigest": "1dc08281fc166d1a04f5dd8f8afc5189bd19f719a7d3f72ce6b69ce4d0a6fe04"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-31ad52812b35de8f / source-fa140009e5749144",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1325,
+      "newBytes": 1325,
+      "oldSourceBytes": 486,
+      "newSourceBytes": 486,
+      "numberedDigest": "f925d04af6a6fa4ea17422e343787e55631bc47480064b1f687896950f53c463"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-93f0cd006013363d / source-72bca779bad89f34",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1649,
+      "newBytes": 1649,
+      "oldSourceBytes": 810,
+      "newSourceBytes": 810,
+      "numberedDigest": "9f27d85f419ed6e270a61aaffae6935ed8c2ddaa4d6766e461f18c8f1733ee62"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-72bca779bad89f34 / source-09b38e3ab9801c1d",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1592,
+      "newBytes": 1592,
+      "oldSourceBytes": 753,
+      "newSourceBytes": 753,
+      "numberedDigest": "8f0fe4b2cc268cee8cf4549fbf0c40750afeb4dc9c97c2d835fd7f0aa3b4534d"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a291f4fb1abe26d2 / source-5b9b88b85bf51658",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1658,
+      "newBytes": 1658,
+      "oldSourceBytes": 819,
+      "newSourceBytes": 819,
+      "numberedDigest": "856ed63f18f83bedf71257aa384a2ed6474e8f9fdcdc98f2db06c7479e47eef5"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e2bcd49f7c29eecc / source-cb0c6f202b1af125",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1237,
+      "newBytes": 1237,
+      "oldSourceBytes": 398,
+      "newSourceBytes": 398,
+      "numberedDigest": "61929d7d30e7952145d80e48f8f7a13162329b19b859ea80ecb734b5d22b1459"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-cb0c6f202b1af125 / source-0f3723a7ace2fc6f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1398,
+      "newBytes": 1398,
+      "oldSourceBytes": 559,
+      "newSourceBytes": 559,
+      "numberedDigest": "899de36caa74c1161e0823868edeadeca50bf26f7c456bffb8398009bab82d76"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-71eb19371f3df5ef / source-9630f117ca2a68f4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1328,
+      "newBytes": 1328,
+      "oldSourceBytes": 489,
+      "newSourceBytes": 489,
+      "numberedDigest": "91ebf7a59355b81fefbcd7b99f379b78992ec11f3a79105fa55e84d4d77682df"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-ef2517084842456b / source-86697701daade0a7",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1405,
+      "newBytes": 1405,
+      "oldSourceBytes": 566,
+      "newSourceBytes": 566,
+      "numberedDigest": "fdb502059a411d7f671c9bd51173b11d8c45b32c1a8340cebc16e556c032c636"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-86697701daade0a7 / source-7a156f7f3d9d3cc5",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1425,
+      "newBytes": 1425,
+      "oldSourceBytes": 586,
+      "newSourceBytes": 586,
+      "numberedDigest": "9b15e394a030976d7e681d34ad441259aa43550e8de3e171eb3b143929b659ad"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-33c56eba632c58bc / source-44ec809452686c23",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1350,
+      "newBytes": 1350,
+      "oldSourceBytes": 511,
+      "newSourceBytes": 511,
+      "numberedDigest": "4f16c29cf9be541c0f817d230d87c145b49cc2992187723e8a9d29e777f10d61"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-44ec809452686c23 / source-876817cea39d8c60",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1308,
+      "newBytes": 1308,
+      "oldSourceBytes": 469,
+      "newSourceBytes": 469,
+      "numberedDigest": "1077fc728b409567cd8685d8e1fe43dbdec073f7d147a5089b79a46006fa39c2"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-eb5abbb0c757fc5b / source-5b5d87f9bd15aea4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1376,
+      "newBytes": 1376,
+      "oldSourceBytes": 537,
+      "newSourceBytes": 537,
+      "numberedDigest": "428ced3a976b940ae81488c5b8336acf3da1cd94b52eea28d9ec551da23bfb12"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-897f3579d32ed7bf / source-3fac6e40c5c068b4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1411,
+      "newBytes": 1411,
+      "oldSourceBytes": 572,
+      "newSourceBytes": 572,
+      "numberedDigest": "89ae8ddb0b9156dc0847e56d76e1b6d71d0651773901fcff4c7ab2d7c6771043"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-3fac6e40c5c068b4 / source-cb814284b7101c9a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1402,
+      "newBytes": 1402,
+      "oldSourceBytes": 563,
+      "newSourceBytes": 563,
+      "numberedDigest": "28cb6c78640a804b18b1bb1020cb2171ae9f286663b0ee04b918b8bc23c1be16"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-921d2f201c4e6ee5 / source-cbba1ae3d38b640a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1413,
+      "newBytes": 1413,
+      "oldSourceBytes": 574,
+      "newSourceBytes": 574,
+      "numberedDigest": "2b38d18344e995661ad0adfc5f211da1d0f2635ed559e1a7d6de63e6e0277d5c"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-ce077b8dbbd82bbd / source-d75385142e8bf0e7",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1451,
+      "newBytes": 1451,
+      "oldSourceBytes": 612,
+      "newSourceBytes": 612,
+      "numberedDigest": "62f83ee1a5b411683e7c785e17caf47ea7b29171c36c99617d6259ee448d1249"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-00525dbdef57c463 / source-a629e8a0efd23be2",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1459,
+      "newBytes": 1459,
+      "oldSourceBytes": 620,
+      "newSourceBytes": 620,
+      "numberedDigest": "95949da864c7396ae84adab4064e19d04357fddb0fde07034a040c651ee8c143"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a629e8a0efd23be2 / source-3cd7bb6051441d0f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1473,
+      "newBytes": 1473,
+      "oldSourceBytes": 634,
+      "newSourceBytes": 634,
+      "numberedDigest": "1bb205ea8fee7120578ef99b0e8b1f3c880c5b0ed57801bcfd1ee078d51b6bbe"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-5996c9043a195b11 / source-aec75894ea845845",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1269,
+      "newBytes": 1269,
+      "oldSourceBytes": 430,
+      "newSourceBytes": 430,
+      "numberedDigest": "c72ab8cd34f9ec4acd0962da1ae90e7326be30bcd13cc9ed05b6bd53fdb73cef"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-aec75894ea845845 / source-36d0face36b35ff8",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1303,
+      "newBytes": 1303,
+      "oldSourceBytes": 464,
+      "newSourceBytes": 464,
+      "numberedDigest": "296159887fa70c47fe85d487017a329af0f9cd595267cabf4b38953f4c3b30d9"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-fbee4709442f365f / source-1f3f54f8953f731a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1581,
+      "newBytes": 1581,
+      "oldSourceBytes": 742,
+      "newSourceBytes": 742,
+      "numberedDigest": "93de43bcbee78de914c47db01d01a53fc18a0db69dabc6b5d43ff9c9a11dfb34"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-1e102d2d3a539900 / source-5288b1cdbca53f17",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1608,
+      "newBytes": 1608,
+      "oldSourceBytes": 769,
+      "newSourceBytes": 769,
+      "numberedDigest": "cba983616b6c753ce9b016d7168c3f9531cffe2d25998f534f647036c2173d64"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a7af9c3db09284a3 / source-14a4333c85014094",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1562,
+      "newBytes": 1562,
+      "oldSourceBytes": 723,
+      "newSourceBytes": 723,
+      "numberedDigest": "d1c1ee86a81dd99d2329463bb44c35600af040fdae881f71b6597417791b90a1"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-00e6fd11bdbe2d53 / source-6786cd4438af3acf",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1313,
+      "newBytes": 1313,
+      "oldSourceBytes": 474,
+      "newSourceBytes": 474,
+      "numberedDigest": "4ac380ef77cf66ca9be8a48e3e0fd22d2c32da32241f5f6070cb18aaa030b7e1"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-1a377fc9e1f82209 / source-57c1cf30891bc817",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1313,
+      "newBytes": 1313,
+      "oldSourceBytes": 474,
+      "newSourceBytes": 474,
+      "numberedDigest": "876f865995fdfa0b5496e07a132fcbbdbcc2177f265c894922537a8f17604765"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-6373a65205c1229c / source-1773d07e8b2a39d1",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1325,
+      "newBytes": 1325,
+      "oldSourceBytes": 486,
+      "newSourceBytes": 486,
+      "numberedDigest": "adf696287ae476594dc16883e917b73e87181e0e1662107f62f91c8ddc3c72df"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-d873bb71bf5fbe8b / source-835c08769e37abab",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1349,
+      "newBytes": 1349,
+      "oldSourceBytes": 510,
+      "newSourceBytes": 510,
+      "numberedDigest": "93f04bba078655d47e0ff55031f331ce631c3edafdb518502e16cb2225736eba"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-7c384be2c9d22e46 / source-e2cd4efdb5b6639a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1660,
+      "newBytes": 1660,
+      "oldSourceBytes": 821,
+      "newSourceBytes": 821,
+      "numberedDigest": "ba97810722e60a78b9ee0fb2bb7d6a82a0526f205e588025b50926ace8810d8c"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-c7d04f232df40181 / source-c60ba97575171b01",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1313,
+      "newBytes": 1313,
+      "oldSourceBytes": 474,
+      "newSourceBytes": 474,
+      "numberedDigest": "bec891f17267d6feab63af7f7314711516d30658d96d71a3a4eca916e01dc392"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-34d27086b024bdaa / source-abc6af0e764d03f2",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1528,
+      "newBytes": 1528,
+      "oldSourceBytes": 689,
+      "newSourceBytes": 689,
+      "numberedDigest": "f6de9efc5f6e6cb6afdc8da826bf3dabea30b5fff3d055cdfcaa0e99feafc477"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-d98702301325501f / source-dadbf3b82adf6868",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1265,
+      "newBytes": 1265,
+      "oldSourceBytes": 426,
+      "newSourceBytes": 426,
+      "numberedDigest": "8909e6554d35546198dae3af65791e034db88fbf349bc9ac317dc6c016e5a069"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-8f5263a9901cc4cc / source-229739b64a9dcc38",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1313,
+      "newBytes": 1313,
+      "oldSourceBytes": 474,
+      "newSourceBytes": 474,
+      "numberedDigest": "5d443cb682f4c7e8ad997d75e3db3df570d3302b5cce191eff6c47b103bd6523"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-d4a01d5d3930e1c9 / source-86954edf349b9f82",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1634,
+      "newBytes": 1634,
+      "oldSourceBytes": 795,
+      "newSourceBytes": 795,
+      "numberedDigest": "500b2e4526553eb3ff8f8b5de177e58562f1d60ca1be6803449056f10ba7b95a"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-86954edf349b9f82 / source-caf2c49ecc3901e2",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1470,
+      "newBytes": 1470,
+      "oldSourceBytes": 631,
+      "newSourceBytes": 631,
+      "numberedDigest": "f5af34fa82d24908fa75da00cbc39b3a91abd43f1eed2809f78d3f9f6d255acb"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-ffe821cabc3c038a / source-d415ce0e0932be50",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1338,
+      "newBytes": 1338,
+      "oldSourceBytes": 499,
+      "newSourceBytes": 499,
+      "numberedDigest": "3fe757ac5808d87313d3779688dae093aca002ea44888039f3caf0985f0e244a"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-ee3feb8f08086e4c / source-c17d59f2cd8bd709",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1688,
+      "newBytes": 1688,
+      "oldSourceBytes": 849,
+      "newSourceBytes": 849,
+      "numberedDigest": "6b1ce3bc217f6df86d7bf43f8d990c9d0042d35704aa396971e8dc4d823c2c63"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-91bcb4bfadf8f791 / source-e3a5f720e76c1042",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1444,
+      "newBytes": 1444,
+      "oldSourceBytes": 605,
+      "newSourceBytes": 605,
+      "numberedDigest": "792a6d98c40e92cdbc15823c580058c9cc2dd075eb118ff118e78450e35aa212"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e7c909f4f98265cd / source-9d88226f29ae783a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1177,
+      "newBytes": 1177,
+      "oldSourceBytes": 338,
+      "newSourceBytes": 338,
+      "numberedDigest": "842f2416d3cb7392efba2769a04c33ba887fff60eeabb29a7c0b868d58056a2d"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-6d7208b9a3f304d4 / source-26a3b44942ffd9c1",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1497,
+      "newBytes": 1497,
+      "oldSourceBytes": 658,
+      "newSourceBytes": 658,
+      "numberedDigest": "07324f2f3b5bfaf31082ee9d410d70816d246b8f18c1c0019df66788148a6b48"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a6e5948ef06aa595 / source-88c2c8f1beec8d5e",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1461,
+      "newBytes": 1461,
+      "oldSourceBytes": 622,
+      "newSourceBytes": 622,
+      "numberedDigest": "2feab60084b46dc87fb70e9203d2fe60d329c0840eef21b7da1398f5ab4c14b7"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-88c2c8f1beec8d5e / source-0859bc403055b1d7",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1550,
+      "newBytes": 1550,
+      "oldSourceBytes": 711,
+      "newSourceBytes": 711,
+      "numberedDigest": "6faf73e0a71e6a76f14f7dfc43c2873ae028c2c5fa08abc247f98a58a370eecb"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-20a4d5c99efebb2e / source-2d4787c0afb08879",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1592,
+      "newBytes": 1592,
+      "oldSourceBytes": 753,
+      "newSourceBytes": 753,
+      "numberedDigest": "4664082f7e77927254ae03e8cba6a32460922f1aa365a90fb821257dca9a2a57"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-b78867c2652bff12 / source-97a6f33534c4fe9e",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1337,
+      "newBytes": 1337,
+      "oldSourceBytes": 498,
+      "newSourceBytes": 498,
+      "numberedDigest": "06a9189e94f1b61707783465c860c9e1e588e963a3ff8ddcccf9562c33472029"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-bcbc9cfdf3e4eceb / source-bd4c9e216d7aa201",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1550,
+      "newBytes": 1550,
+      "oldSourceBytes": 711,
+      "newSourceBytes": 711,
+      "numberedDigest": "2a811944404dffa62aa34987591e9aa75a6e614a0a32bc5c8572c3ae0f765584"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-bd4c9e216d7aa201 / source-f85ccb9a92dedde4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1438,
+      "newBytes": 1438,
+      "oldSourceBytes": 599,
+      "newSourceBytes": 599,
+      "numberedDigest": "99c5cba258929c07d4de2b274b466e5e152d0a4cd6331ad6067d99293fb379be"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-fff701d7466c7b5e / source-aeaab9c770329cbf",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1665,
+      "newBytes": 1665,
+      "oldSourceBytes": 826,
+      "newSourceBytes": 826,
+      "numberedDigest": "52c0e8cc580119c0c0e293c86daee833769ae1e943f0ec92273bc95cc7f71fab"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-6e15f4d5c80b2569 / source-031510064ba1c488",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1530,
+      "newBytes": 1530,
+      "oldSourceBytes": 691,
+      "newSourceBytes": 691,
+      "numberedDigest": "8e2ee68af175e164e2cb3a2519e7be80ec24a2499bb42c72a52036399f236e85"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e8ab2ee1484be5b9 / source-7edce194357c925c",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1469,
+      "newBytes": 1469,
+      "oldSourceBytes": 630,
+      "newSourceBytes": 630,
+      "numberedDigest": "18af69085d84838480506d3404a9f8c7a8da1104e2aeb343a6946c7dd553739c"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-7edce194357c925c / source-332ec7931268d495",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1444,
+      "newBytes": 1444,
+      "oldSourceBytes": 605,
+      "newSourceBytes": 605,
+      "numberedDigest": "015033827089f9b7f6b9cbd5085f0339a72f2d5b1edd6d9aacb1a0d219ae3fcd"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-3d54a3f90a006e2c / source-45614018d091c54a",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1458,
+      "newBytes": 1458,
+      "oldSourceBytes": 619,
+      "newSourceBytes": 619,
+      "numberedDigest": "5def72fe7fab09bba52fdcd9460e6fb07a5aec532759537a73b28d346d3b97cc"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-45614018d091c54a / source-cf2b3b4e5e1fea4c",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1521,
+      "newBytes": 1521,
+      "oldSourceBytes": 682,
+      "newSourceBytes": 682,
+      "numberedDigest": "7d6f6d9a17c06fe1bc047539050ff21c683e9a62164d63e6e36ad7133ead9b04"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-e40a95cf3e6a51c4 / source-89181506ea25bb88",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1337,
+      "newBytes": 1337,
+      "oldSourceBytes": 498,
+      "newSourceBytes": 498,
+      "numberedDigest": "ae7163a7daec861951c529718bbdc18f794172866e743747f496dee4ded13415"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-a712825a8438eb5d / source-1dfb1cea83b4a088",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1548,
+      "newBytes": 1548,
+      "oldSourceBytes": 709,
+      "newSourceBytes": 709,
+      "numberedDigest": "237cc095287c04617a79d580aca1213aca381394ac0e62ab2c27f4d2046aca3f"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-1dfb1cea83b4a088 / source-5d439f4e56ac6391",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1532,
+      "newBytes": 1532,
+      "oldSourceBytes": 693,
+      "newSourceBytes": 693,
+      "numberedDigest": "6cd99be640fce31dc1537bb81a58ae892814cd0a03c774a74e086b91f84ddc76"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-c66278f601f91e12 / source-89cde24938eb9df4",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1339,
+      "newBytes": 1339,
+      "oldSourceBytes": 500,
+      "newSourceBytes": 500,
+      "numberedDigest": "99d80cff063081bad2b940f90845526e9a35ade61b6bcefd2ae4baafedf503db"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-587b11c9fe3903f3 / source-c1e812d6c3abec5f",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1533,
+      "newBytes": 1533,
+      "oldSourceBytes": 694,
+      "newSourceBytes": 694,
+      "numberedDigest": "f1d7d3f253fab34959a976bfab1ff3d4982b691e0bd99b6327644fde01c9d69f"
+    },
+    {
+      "name": "D9 different receipts at same real URL source-c1e812d6c3abec5f / source-fd44aa1fcf93a039",
+      "expected": 0,
+      "aliases": 0,
+      "oldBytes": 1603,
+      "newBytes": 1603,
+      "oldSourceBytes": 764,
+      "newSourceBytes": 764,
+      "numberedDigest": "238ae8de649a1fee6614d8a9ea8a3e5d263e6650a61a865aa735bdec1d52b6e7"
+    }
+  ],
+  "limitations": "Historical actual source pages combined into a controlled prompt, not a captured joint native request; current native failures lack exact inputs. D9 same-URL archive excerpts are changed-body negative controls, not V5 page snapshots. No model response/test, admission, time or actual cost improvement."
+}

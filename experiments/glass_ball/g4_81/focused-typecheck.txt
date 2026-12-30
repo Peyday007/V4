@@ -1,0 +1,1 @@
+strict focused typecheck exit 0
