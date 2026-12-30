@@ -429,3 +429,119 @@ def prepare_pipeline_recovery_next(ledger_bytes,cases,journal,checkpoint,choices
     """Prepare exact native next-research tasks; no source or search readers."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_recovery_next(state,checkpoint,expected_recovery_checkpoint_fingerprint,choices)
+
+
+_DELTA_PROTOCOL="goal5_pinned_recovery_review_delta_chain_v1"
+_DELTA_EVENT_FIELDS=("parent_event_fingerprint","prior_checkpoint_fingerprint","prior_review_fingerprint",
+                    "submissions","current_checkpoint_fingerprint","current_review_fingerprint","event_fingerprint")
+
+
+def _apply_review_delta(state,prior,events,submissions,expected_review):
+    from execution_research_pipeline import _combine_pending_review_submissions,_assert_accepted_review_prefix
+    old=prior["review"]
+    if expected_review!=old["recovery_review_fingerprint"]:
+        raise ValueError("exact prior recovery review required")
+    cumulative,touched=_combine_pending_review_submissions(old["intake"],old["submissions"],submissions)
+    current=_apply_recovery_reviews(state,prior["plan"],prior["capture"],cumulative)
+    by_old={r["case_id"]:r for r in old["intake"]["cases"]}
+    for row in current["intake"]["cases"]:
+        previous=by_old[row["case_id"]]
+        if row["case_id"] not in touched and row!=previous:
+            raise ValueError("unrelated recovery intake changed")
+        _assert_accepted_review_prefix(previous,row)
+    by_old_result={r["case_id"]:r for r in old["cases"]}
+    for row in current["cases"]:
+        previous=by_old_result[row["case_id"]]
+        if row["case_id"] not in touched and row!=previous:
+            raise ValueError("unrelated recovery context changed")
+        if previous["status"]=="PROVISIONAL_RECOVERY_CONTEXT":
+            if (row["status"]!="PROVISIONAL_RECOVERY_CONTEXT"
+                    or row["waves"][:-1]!=previous["waves"][:-1]
+                    or row["waves"][-1]["notes"][:len(previous["waves"][-1]["notes"])]!=previous["waves"][-1]["notes"]):
+                raise ValueError("pending extension would erase native recovered context")
+    compact=_compact_checkpoint(state,prior["plan"],prior["capture"],current)
+    event=dict(parent_event_fingerprint=events[-1]["event_fingerprint"] if events else None,
+        prior_checkpoint_fingerprint=prior["checkpoint"]["recovery_checkpoint_fingerprint"],
+        prior_review_fingerprint=expected_review,submissions=deepcopy(submissions),
+        current_checkpoint_fingerprint=compact["recovery_checkpoint_fingerprint"],
+        current_review_fingerprint=current["recovery_review_fingerprint"])
+    event["event_fingerprint"]=_fingerprint(event)
+    return dict(checkpoint=compact,plan=prior["plan"],capture=prior["capture"],review=current),event
+
+
+def _delta_chain(state,root,events,current):
+    review=current["review"]
+    out=dict(protocol=_DELTA_PROTOCOL,journal_fingerprint=state["journal"]["journal_fingerprint"],
+        root_checkpoint=deepcopy(root),root_checkpoint_fingerprint=root["recovery_checkpoint_fingerprint"],
+        events=deepcopy(events),event_count=len(events),
+        current_checkpoint_fingerprint=current["checkpoint"]["recovery_checkpoint_fingerprint"],
+        current_review_fingerprint=review["recovery_review_fingerprint"],
+        case_count=review["case_count"],context_count=review["context_count"],
+        intake_error_count=review["intake_error_count"],missing_group_count=review["missing_group_count"],
+        provisional_case_count=review["provisional_case_count"],awaiting_review_count=review["awaiting_review_count"],
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,review_delta_chain_fingerprint=_fingerprint(out))
+
+
+def _restore_review_delta_chain(state,chain,pin):
+    from execution_research_pipeline import MAX_RESUMES
+    if (not isinstance(chain,dict) or chain.get("protocol")!=_DELTA_PROTOCOL
+            or chain.get("review_delta_chain_fingerprint")!=pin
+            or _fingerprint({k:v for k,v in chain.items() if k!="review_delta_chain_fingerprint"})!=pin
+            or chain.get("journal_fingerprint")!=state["journal"]["journal_fingerprint"]):
+        raise ValueError("exact pinned recovery review delta chain required")
+    root=chain.get("root_checkpoint");events=chain.get("events")
+    if not isinstance(events,list) or not 1<=len(events)<=MAX_RESUMES:
+        raise ValueError("bounded nonempty recovery review delta sequence required")
+    current=_replay_checkpoint(state,root,chain.get("root_checkpoint_fingerprint"))
+    rebuilt=[]
+    for event in events:
+        _exact_fields(event,_DELTA_EVENT_FIELDS)
+        current,new=_apply_review_delta(state,current,rebuilt,event["submissions"],event["prior_review_fingerprint"])
+        if new!=event:
+            raise ValueError("recovery review delta event replay mismatch")
+        rebuilt.append(new)
+    exact=_delta_chain(state,root,rebuilt,current)
+    if exact!=chain or exact["review_delta_chain_fingerprint"]!=pin:
+        raise ValueError("recovery review delta chain replay mismatch")
+    return exact,current
+
+
+def _append_review_delta(state,prior,pin,submissions,expected_review):
+    from execution_research_pipeline import MAX_RESUMES
+    if not isinstance(prior,dict):
+        raise ValueError("explicit prior recovery checkpoint or delta chain required")
+    if prior.get("protocol")==_DELTA_PROTOCOL:
+        exact,current=_restore_review_delta_chain(state,prior,pin)
+        root=exact["root_checkpoint"];events=exact["events"]
+    else:
+        current=_replay_checkpoint(state,prior,pin)
+        root=current["checkpoint"];events=[]
+    if len(events)>=MAX_RESUMES:
+        raise ValueError("bounded recovery review delta capacity exhausted")
+    latest,event=_apply_review_delta(state,current,events,submissions,expected_review)
+    return _delta_chain(state,root,[*events,event],latest)
+
+
+def append_pipeline_recovery_review_delta(ledger_bytes,cases,journal,prior,submissions,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint,expected_current_review_fingerprint):
+    """Extend only pending note slots, retaining each accepted/rejected input."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _append_review_delta(state,prior,expected_prior_fingerprint,submissions,expected_current_review_fingerprint)
+
+
+def _replay_review_deltas(state,chain,pin):
+    exact,current=_restore_review_delta_chain(state,chain,pin)
+    return dict(protocol="goal5_pinned_recovery_review_delta_replay_v1",chain=exact,
+        current_checkpoint=current["checkpoint"],plan=current["plan"],capture=current["capture"],review=current["review"],
+        journal_fingerprint=exact["journal_fingerprint"],case_count=exact["case_count"],context_count=exact["context_count"],
+        intake_error_count=exact["intake_error_count"],missing_group_count=exact["missing_group_count"],
+        provisional_case_count=exact["provisional_case_count"],awaiting_review_count=exact["awaiting_review_count"],
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+
+
+def replay_pipeline_recovery_review_deltas(ledger_bytes,cases,journal,chain,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_chain_fingerprint):
+    """Verify immutable prior events and reconstruct current native context."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _replay_review_deltas(state,chain,expected_chain_fingerprint)

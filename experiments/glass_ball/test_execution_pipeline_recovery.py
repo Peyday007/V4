@@ -177,6 +177,24 @@ class PipelineRecovery(unittest.TestCase):
                 expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
                 expected_recovery_checkpoint_fingerprint=checkpoint["recovery_checkpoint_fingerprint"])
             self.assertEqual(run(nxt,"next.json"),expected_next)
+            pending=next(x for x in reviewed["intake"]["cases"] if x["result"] and x["result"]["source_review"]["unreviewed"])
+            item=pending["result"]["source_review"]["unreviewed"][0]
+            delta=[dict(case_id=pending["case_id"],notes=[dict(review_id=item["review_id"],
+                quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Keep unknown")],recheck_by=NEW_DEADLINE)]
+            append=dict(common,operation="recovery_review_delta",prior=checkpoint,expected_prior_fingerprint=checkpoint["recovery_checkpoint_fingerprint"],
+                expected_current_review_fingerprint=reviewed["recovery_review_fingerprint"],submissions=delta)
+            chain=run(append,"delta.json")
+            self.assertEqual(chain["events"][0]["submissions"],delta)
+            delta_replay=dict(common,operation="recovery_review_delta_replay",review_delta_chain=chain,
+                expected_chain_fingerprint=chain["review_delta_chain_fingerprint"])
+            current=run(delta_replay,"delta_replay.json")
+            self.assertEqual(current["chain"],chain)
+            self.assertEqual(current["capture"],artifact)
+            self.assertEqual(current["plan"],expected)
+            run(delta_replay,"delta_replay.json",code=2)
+            run(append,"no_delta.json",code=2,extra=["--pipeline-journal-only"])
+            self.assertFalse((d/"no_delta.json").exists())
+
             all_cases=run(dict(nxt,choices=next_options(reviewed,all_cases=True)),"next_held.json",code=1)
             self.assertEqual(all_cases["held_case_count"],1)
             run(nxt,"next.json",code=2)
@@ -438,3 +456,69 @@ class RecoveryNext(unittest.TestCase):
         with self.assertRaises(ValueError):call(opts+[opts[0]])
         with self.assertRaises(ValueError):call([dict(opts[0],case_id="foreign")])
         self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+
+
+class RecoveryReviewDelta(unittest.TestCase):
+    def test_append_native_review_repair_without_snapshot_or_accepted_resubmission(self):
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        subs=copy.deepcopy(review["submissions"])
+        subs[-1]["notes"][0]["quote"]="not in supplied original"
+        rp=pl["recovery_plan_fingerprint"];cp=cap["recovery_capture_fingerprint"]
+        def apply(notes):
+            return r.apply_pipeline_recovery_reviews(b,c,v["journal"],pl,cap,notes,**common,
+                expected_recovery_plan_fingerprint=rp,expected_recovery_capture_fingerprint=cp)
+        root_review=apply(subs)
+        root=r.prepare_pipeline_recovery_checkpoint(b,c,v["journal"],pl,cap,root_review,**common,
+            expected_recovery_plan_fingerprint=rp,expected_recovery_capture_fingerprint=cp,
+            expected_recovery_review_fingerprint=root_review["recovery_review_fingerprint"])
+        self.assertEqual(root_review["intake_error_count"],1)
+        def note_for(cid):
+            rr=next(x for x in review["intake"]["cases"] if x["case_id"]==cid)
+            item=rr["result"]["source_review"]["unreviewed"][0]
+            return dict(review_id=item["review_id"],quote="Synthetic operator terms.",
+                classification="UNKNOWN",claim="Synthetic unknown remains",decision_effect="Retain")
+        second,third=subs[1]["case_id"],subs[2]["case_id"]
+        delta=[dict(case_id=second,notes=[note_for(second)],recheck_by=NEW_DEADLINE),review["submissions"][-1]]
+        def append(prior,prior_pin,review_pin,changes):
+            return r.append_pipeline_recovery_review_delta(b,c,v["journal"],prior,changes,**common,
+                expected_prior_fingerprint=prior_pin,expected_current_review_fingerprint=review_pin)
+        first=append(root,root["recovery_checkpoint_fingerprint"],root_review["recovery_review_fingerprint"],delta)
+        def replay(chain,pin=None):
+            return r.replay_pipeline_recovery_review_deltas(b,c,v["journal"],chain,**common,
+                expected_chain_fingerprint=pin or chain["review_delta_chain_fingerprint"])
+        result=replay(first)
+        cumulative=copy.deepcopy(review["submissions"]);cumulative[1]["notes"].append(note_for(second))
+        self.assertEqual(result["review"],apply(cumulative))
+        self.assertEqual(result["capture"],cap)
+        self.assertEqual(result["plan"],pl)
+        self.assertEqual(first["root_checkpoint"],root)
+        self.assertEqual(first["events"][0]["submissions"],delta)
+        self.assertEqual(result["review"]["intake_error_count"],0)
+        self.assertEqual(first["event_count"],1)
+        self.assertEqual(first["source_reads"],0)
+        self.assertFalse(first["execution_authorized"])
+        second_delta=[dict(case_id=third,notes=[note_for(third)],recheck_by=NEW_DEADLINE)]
+        next_chain=append(first,first["review_delta_chain_fingerprint"],result["review"]["recovery_review_fingerprint"],second_delta)
+        current=replay(next_chain)
+        cumulative[2]["notes"].append(note_for(third))
+        self.assertEqual(current["review"],apply(cumulative))
+        self.assertEqual(next_chain["events"][:1],first["events"])
+        self.assertEqual(next_chain["root_checkpoint"],root)
+        self.assertEqual(next_chain["events"][1]["submissions"],second_delta)
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in current["review"]["cases"]),20)
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+        for changes in (delta,[dict(second_delta[0],recheck_by="2026-12-29T16:00:00Z")],
+                [dict(second_delta[0],case_id="foreign")],second_delta+second_delta):
+            with self.assertRaises(ValueError):
+                append(next_chain,next_chain["review_delta_chain_fingerprint"],current["review"]["recovery_review_fingerprint"],changes)
+        with self.assertRaises(ValueError):
+            append(first,"0"*64,result["review"]["recovery_review_fingerprint"],second_delta)
+        with self.assertRaises(ValueError):
+            append(first,first["review_delta_chain_fingerprint"],"0"*64,second_delta)
+        forged=copy.deepcopy(next_chain);forged["events"][-1]["current_review_fingerprint"]="0"*64
+        event=forged["events"][-1];event["event_fingerprint"]=r._fingerprint({k:v for k,v in event.items() if k!="event_fingerprint"})
+        forged["review_delta_chain_fingerprint"]=r._fingerprint({k:v for k,v in forged.items() if k!="review_delta_chain_fingerprint"})
+        with self.assertRaises(ValueError):replay(forged,forged["review_delta_chain_fingerprint"])
+        a=copy.deepcopy(second_delta);a[0]["notes"][0]["quote"]="missing quote"
+        with self.assertRaises(ValueError):
+            append(first,first["review_delta_chain_fingerprint"],result["review"]["recovery_review_fingerprint"],a)

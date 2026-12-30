@@ -72,23 +72,12 @@ def _review(state,submissions):
             dict(intake_fingerprint=intake["intake_fingerprint"]))
 
 
-def _resume_review(state,submissions,expected_intake_fingerprint):
-    """Extend only explicitly pending notes; never revise accepted context.
-
-    An earlier rejected input can be replaced in the *derived* current intake,
-    not in history. Accepted partial submissions may append unused review IDs
-    under their original deadline only. Any invalid attempted extension of
-    accepted context fails closed rather than replacing its valid prior notes.
-    """
-    prior=state["intake"]
-    events=state["journal"]["events"]
-    if (len(events)<3 or len(events)>=len(STAGES)+MAX_RESUMES or not prior
-            or prior["intake_fingerprint"]!=expected_intake_fingerprint):
-        raise ValueError("exact prior review intake and bounded resume capacity required")
+def _combine_pending_review_submissions(prior,prior_submissions,submissions):
+    """Canonical pending-note rules shared by the original and recovery journals."""
     if not isinstance(submissions,list) or not 1<=len(submissions)<=sp.MAX_CASES:
         raise ValueError("explicit nonempty bounded pending case review submissions required")
     by_case={r["case_id"]:r for r in prior["cases"]}
-    combined={r["case_id"]:deepcopy(r) for r in state["_submissions"]}
+    combined={r["case_id"]:deepcopy(r) for r in prior_submissions}
     touched=set()
     for sub in submissions:
         _exact_fields(sub,("case_id","notes","recheck_by"))
@@ -118,8 +107,36 @@ def _resume_review(state,submissions,expected_intake_fingerprint):
             combined[cid]=deepcopy(sub)
         else:
             raise ValueError("case has no pending scoped source review")
-    bridge,pop,ws=state["bridge"],state["population"],state["worksheet"]
     cumulative=[combined[r["case_id"]] for r in prior["cases"] if r["case_id"] in combined]
+    return cumulative,touched
+
+
+def _assert_accepted_review_prefix(old,new):
+    if old["status"]=="PROVISIONAL_CONTEXT":
+        if new["status"]!="PROVISIONAL_CONTEXT":
+            raise ValueError("invalid pending extension would erase accepted context")
+        old_review=old["result"]["source_review"]
+        new_review=new["result"]["source_review"]
+        if new_review["reviewed"][:len(old_review["reviewed"])]!=old_review["reviewed"]:
+            raise ValueError("accepted prior review notes must remain identical")
+
+
+def _resume_review(state,submissions,expected_intake_fingerprint):
+    """Extend only explicitly pending notes; never revise accepted context.
+
+    An earlier rejected input can be replaced in the *derived* current intake,
+    not in history. Accepted partial submissions may append unused review IDs
+    under their original deadline only. Any invalid attempted extension of
+    accepted context fails closed rather than replacing its valid prior notes.
+    """
+    prior=state["intake"]
+    events=state["journal"]["events"]
+    if (len(events)<3 or len(events)>=len(STAGES)+MAX_RESUMES or not prior
+            or prior["intake_fingerprint"]!=expected_intake_fingerprint):
+        raise ValueError("exact prior review intake and bounded resume capacity required")
+    cumulative,touched=_combine_pending_review_submissions(prior,state["_submissions"],submissions)
+    by_case={r["case_id"]:r for r in prior["cases"]}
+    bridge,pop,ws=state["bridge"],state["population"],state["worksheet"]
     # Every canonical prior row was rebuilt in this invocation. Only touched
     # cases need a new exact ingest; untouched rows cannot change without a
     # new selection, source population or explicit note, all prohibited here.
@@ -131,13 +148,7 @@ def _resume_review(state,submissions,expected_intake_fingerprint):
         if r["case_id"] not in touched:
             rows.append(deepcopy(old))
             continue
-        if old["status"]=="PROVISIONAL_CONTEXT":
-            if r["status"]!="PROVISIONAL_CONTEXT":
-                raise ValueError("invalid pending extension would erase accepted context")
-            old_review=old["result"]["source_review"]
-            new_review=r["result"]["source_review"]
-            if new_review["reviewed"][:len(old_review["reviewed"])]!=old_review["reviewed"]:
-                raise ValueError("accepted prior review notes must remain identical")
+        _assert_accepted_review_prefix(old,r)
         rows.append(r)
     result=sp._intake_from_verified_rows(pop,ws,rows)
     state["intake"]=result
@@ -337,16 +348,18 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
-            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next)
+            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","submissions") if operation=="recovery_review" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","recovery_review","expected_recovery_review_fingerprint") if operation=="recovery_checkpoint" else
             (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint") if operation=="recovery_replay" else
-            (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint","choices"))
+            (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint","choices") if operation=="recovery_next" else
+            (*common,"prior","expected_prior_fingerprint","submissions","expected_current_review_fingerprint") if operation=="recovery_review_delta" else
+            (*common,"review_delta_chain","expected_chain_fingerprint"))
         _exact_fields(case,fields)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         if operation=="recovery_handoff":artifact=_handoff(state)
@@ -358,6 +371,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_replay_checkpoint(state,case["recovery_checkpoint"],case["expected_recovery_checkpoint_fingerprint"])
         elif operation=="recovery_next":
             artifact=_prepare_recovery_next(state,case["recovery_checkpoint"],case["expected_recovery_checkpoint_fingerprint"],case["choices"])
+        elif operation=="recovery_review_delta":
+            artifact=_append_review_delta(state,case["prior"],case["expected_prior_fingerprint"],case["submissions"],case["expected_current_review_fingerprint"])
+        elif operation=="recovery_review_delta_replay":
+            artifact=_replay_review_deltas(state,case["review_delta_chain"],case["expected_chain_fingerprint"])
         else:
             plan=_rebuild_recovery_plan(state,case["recovery_plan"],case["expected_recovery_plan_fingerprint"])
             if operation=="recovery_import":artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])
