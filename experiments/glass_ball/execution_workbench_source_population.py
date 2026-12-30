@@ -134,3 +134,124 @@ def import_source_population_snapshots(cases,plan,snapshots,*,expected_plan_fing
              source_context_authenticated=False,source_freshness_authenticated=False,
              execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,population_fingerprint=_fingerprint(out))
+
+
+def _rebuild_population_review(cases,plan,population,expected_population_fingerprint):
+    """Private current exact replay; caller cannot substitute cached routing."""
+    if not isinstance(population,dict):
+        raise ValueError("exact original source population receipt required")
+    try:
+        verified=import_source_population_snapshots(cases,plan,population["snapshot_results"],
+            expected_plan_fingerprint=population["plan_fingerprint"],captured_at=population["captured_at"])
+    except KeyError as exc:
+        raise ValueError("incomplete original source population receipt") from exc
+    if verified!=population or verified["population_fingerprint"]!=expected_population_fingerprint:
+        raise ValueError("changed or out-of-scope source population receipt")
+    snapshots={r["group_id"]:r for r in verified["snapshot_results"]}
+    groups={}
+    for g in plan["groups"]:
+        shot=snapshots[g["group_id"]]
+        groups[g["group_id"]]=dict(group_id=g["group_id"],origin=g["origin"],as_of=g["as_of"],url=g["url"],
+            text=shot["text"],text_sha256=shot["text_sha256"],error=shot["error"],obligations=[])
+    rows=[];reviewed_slots=0;missing_slots=0;unassigned=0;case_pages=0;case_body_bytes=0
+    for row in verified["cases"]:
+        if row["status"]!="CONTEXT_ONLY":
+            rows.append(dict(case_id=row["case_id"],status="INTAKE_ERROR",error=row["error"],
+                             collection_fingerprint=None,scope_fingerprint=None,review_obligation_count=0,
+                             missing_obligation_count=0,unassigned_pending_tasks=[]))
+            continue
+        c=row["collection"]
+        jobs={w["work_id"]:w for w in c["work_items"]}
+        for field,status in (("review_items","UNREVIEWED"),("missing_reads","MISSING_SOURCE")):
+            for item in c[field]:
+                key=_fingerprint(dict(origin=c["origin"],as_of=c["as_of"],url=item["url"]))
+                work=jobs[item["work_id"]]
+                groups[key]["obligations"].append(dict(case_id=row["case_id"],status=status,
+                    scope_fingerprint=c["scope_fingerprint"],collection_fingerprint=c["collection_fingerprint"],
+                    **deepcopy(item),**{k:work[k] for k in ("question","decision","evidence_needed")}))
+        nr=len(c["review_items"]);nm=len(c["missing_reads"])
+        reviewed_slots+=nr;missing_slots+=nm;unassigned+=len(c["unassigned_pending_tasks"])
+        case_pages+=len(c["pages"]);case_body_bytes+=sum(len(x["text"].encode("utf-8")) for x in c["pages"])
+        rows.append(dict(case_id=row["case_id"],status="CONTEXT_ONLY",error=None,
+            collection_fingerprint=c["collection_fingerprint"],scope_fingerprint=c["scope_fingerprint"],
+            review_obligation_count=nr,missing_obligation_count=nm,
+            unassigned_pending_tasks=deepcopy(c["unassigned_pending_tasks"])))
+    body_count=sum(g["text"] is not None for g in groups.values())
+    body_bytes=sum(len(g["text"].encode("utf-8")) for g in groups.values() if g["text"] is not None)
+    worksheet=dict(protocol="goal5_source_population_review_worksheet_v1",
+        population_fingerprint=expected_population_fingerprint,case_count=len(rows),cases=rows,
+        groups=list(groups.values()),shared_page_count=body_count,separate_case_page_count=case_pages,
+        shared_page_body_bytes=body_bytes,separate_case_page_body_bytes=case_body_bytes,
+        review_obligation_count=reviewed_slots,missing_obligation_count=missing_slots,
+        unassigned_pending_task_count=unassigned,intake_error_count=verified["intake_error_count"],
+        missing_group_count=verified["missing_group_count"],source_reads=0,selection=None,
+        independent_review_authenticated=False,source_context_authenticated=False,
+        source_freshness_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return verified,dict(worksheet,worksheet_fingerprint=_fingerprint(worksheet))
+
+
+def prepare_source_population_review(cases,plan,population,*,expected_population_fingerprint):
+    """One exact captured page body per group, every independent review obligation."""
+    return _rebuild_population_review(cases,plan,population,expected_population_fingerprint)[1]
+
+
+def apply_source_population_review(cases,plan,population,worksheet,submissions,*,
+                                   expected_population_fingerprint,expected_worksheet_fingerprint):
+    """Apply explicit per-case notes/deadlines through the existing ingest gate.
+
+    A result is provisional context only. An omitted or invalid note set can
+    never be inferred from another case sharing the same source group.
+    """
+    from execution_workbench_sources import ingest_context
+    verified,rebuilt=_rebuild_population_review(cases,plan,population,expected_population_fingerprint)
+    if worksheet!=rebuilt or expected_worksheet_fingerprint!=rebuilt["worksheet_fingerprint"]:
+        raise ValueError("changed or out-of-scope source population review worksheet")
+    source_cases={r["case_id"]:r for r in verified["cases"]}
+    input_cases={r["case_id"]:r for r in cases}
+    if not isinstance(submissions,list) or len(submissions)>verified["context_count"]:
+        raise ValueError("bounded explicit per-case review submissions required")
+    by_id={}
+    for row in submissions:
+        if not isinstance(row,dict) or "case_id" not in row:
+            raise ValueError("each explicit review submission requires its original case ID")
+        cid=_ids([row["case_id"]])[0]
+        if cid in by_id or cid not in source_cases or source_cases[cid]["status"]!="CONTEXT_ONLY":
+            raise ValueError("unknown, duplicate or invalid original review case")
+        by_id[cid]=row
+    rows=[]
+    for pending in rebuilt["cases"]:
+        cid=pending["case_id"]
+        row=dict(case_id=cid,prior_obligations=deepcopy(pending),pending=deepcopy(pending),
+                 result=None,error=None)
+        if pending["status"]!="CONTEXT_ONLY":
+            row.update(status="INTAKE_ERROR",error=pending["error"])
+        elif cid not in by_id:
+            row["status"]="AWAITING_REVIEW"
+        else:
+            sub=by_id[cid];case=input_cases[cid];collection=source_cases[cid]["collection"]
+            try:
+                _fields(sub,("case_id","notes","recheck_by"))
+                result=ingest_context(case["request"],case["directives"],collection,sub["notes"],
+                    expected_fingerprint=collection["collection_fingerprint"],recheck_by=sub["recheck_by"])
+            except (KeyError,TypeError):
+                row.update(status="REVIEW_ERROR",error="incomplete or malformed explicit case review")
+            except ValueError as exc:
+                row.update(status="REVIEW_ERROR",error=str(exc))
+            else:
+                routed=result["source_review"]
+                row.update(status="PROVISIONAL_CONTEXT",result=deepcopy(result),
+                    pending=dict(deepcopy(pending),status="REMAINING_CONTEXT",
+                        review_obligation_count=len(routed["unreviewed"]),
+                        missing_obligation_count=len(routed["missing_reads"]),
+                        unassigned_pending_tasks=deepcopy(routed["unassigned_pending_tasks"])))
+        rows.append(row)
+    count=lambda status:sum(r["status"]==status for r in rows)
+    out=dict(protocol="goal5_source_population_provisional_intake_v1",
+        population_fingerprint=expected_population_fingerprint,worksheet_fingerprint=expected_worksheet_fingerprint,
+        case_count=len(rows),provisional_case_count=count("PROVISIONAL_CONTEXT"),
+        awaiting_case_count=count("AWAITING_REVIEW"),review_error_count=count("REVIEW_ERROR"),
+        intake_error_count=count("INTAKE_ERROR"),missing_group_count=verified["missing_group_count"],
+        cases=rows,selection=None,source_reads=0,independent_review_authenticated=False,
+        source_context_authenticated=False,source_freshness_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,intake_fingerprint=_fingerprint(out))

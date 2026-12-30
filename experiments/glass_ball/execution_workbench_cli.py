@@ -137,6 +137,17 @@ def dispatch(envelope):
     if op == "build":
         _fields(envelope, ("operation", "request"))
         return build(envelope["request"])
+    if op in ("prepare_source_population_review","apply_source_population_review"):
+        from execution_workbench_source_population import prepare_source_population_review,apply_source_population_review
+        keys=("operation","cases","plan","population","expected_population_fingerprint")
+        if op=="prepare_source_population_review":
+            _fields(envelope,keys)
+            return prepare_source_population_review(envelope["cases"],envelope["plan"],envelope["population"],
+                expected_population_fingerprint=envelope["expected_population_fingerprint"])
+        _fields(envelope,keys+("worksheet","submissions","expected_worksheet_fingerprint"))
+        return apply_source_population_review(envelope["cases"],envelope["plan"],envelope["population"],
+            envelope["worksheet"],envelope["submissions"],expected_population_fingerprint=envelope["expected_population_fingerprint"],
+            expected_worksheet_fingerprint=envelope["expected_worksheet_fingerprint"])
     if op in ("prepare_source_population","import_source_population_snapshots"):
         from execution_workbench_source_population import prepare_source_population,import_source_population_snapshots
         if op=="prepare_source_population":
@@ -887,8 +898,9 @@ def main():
                     raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
                 raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
             raise
-        if op in ("prepare_source_population","import_source_population_snapshots") and (
-                result["intake_error_count"] or result.get("missing_group_count",0)):
+        if op in ("prepare_source_population","import_source_population_snapshots",
+                  "prepare_source_population_review","apply_source_population_review") and (
+                result["intake_error_count"] or result.get("missing_group_count",0) or result.get("review_error_count",0)):
             # All case and source errors are already in the complete private receipt.
             raise SystemExit(1)
     except (ValueError, TypeError, KeyError, OSError) as exc:
