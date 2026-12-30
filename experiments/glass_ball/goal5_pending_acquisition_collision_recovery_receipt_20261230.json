@@ -1,0 +1,626 @@
+{
+  "protocol": "goal5_offline_pending_acquisition_collision_recovery_v1",
+  "baseline_commit": "f37e0516ed70cb15a680695babba724617d2760a",
+  "baseline_blob": "f32183159e066e11dee205f168d185f47ddbf462",
+  "candidate_blob": "ad50ca0b636820ca5ff08e24c629c59cf8a72384",
+  "case_count": 18,
+  "before": {
+    "auto_repeats_exact": 18,
+    "explicit_exact_retry": 0,
+    "collision_zero_count": 0,
+    "unaffected_work_progress": 0,
+    "no_authority": 18
+  },
+  "after": {
+    "auto_repeats_exact": 0,
+    "explicit_exact_retry": 18,
+    "collision_zero_count": 18,
+    "unaffected_work_progress": 18,
+    "no_authority": 18
+  },
+  "root_noncolliding_exact_manifest_parity": 24,
+  "root_noncolliding_cases": 24,
+  "root_median_timing_ms": {
+    "before": 4.433,
+    "after": 4.446
+  },
+  "root_final_full_tests": 667,
+  "root_final_seconds": 36.375,
+  "independent_final_focused_tests": 58,
+  "independent_seconds": 3.517,
+  "independent_noncolliding_exact_manifest_parity": 36,
+  "independent_post_clean_sibling_budget_controls": 3,
+  "limitations": "Offline synthetic receipt replay and local CPU planning only; no real provider authenticity, business outcome, or execution authority. Timings diagnostic, not speed gain.",
+  "rows": [
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "rejected/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "rejected/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "error/empty",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "error/empty",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "empty/rejected",
+        "order": "forward",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": true,
+        "explicit_exact_retry": false,
+        "collision_zero_count": false,
+        "unaffected_work_progress": false,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "collision": "empty/rejected",
+        "order": "reverse",
+        "auto_repeats_exact": false,
+        "explicit_exact_retry": true,
+        "collision_zero_count": true,
+        "unaffected_work_progress": true,
+        "no_authority": true
+      }
+    }
+  ],
+  "parity_rows": [
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "clean_empty",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 3.0657200040877797,
+      "after_ms": 3.0142230025376193
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "clean_empty",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 3.0112780004856177,
+      "after_ms": 3.014513000380248
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "distinct_failures",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.429374996107072,
+      "after_ms": 4.433160996995866
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "distinct_failures",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.41246999980649,
+      "after_ms": 4.508353995333891
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "repeat_cache",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.404639003041666,
+      "after_ms": 4.485719997319393
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "repeat_cache",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.47682600497501,
+      "after_ms": 4.497007001191378
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "mixed_distinct",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.349734997958876,
+      "after_ms": 4.351276998932008
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "mixed_distinct",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.500631999690086,
+      "after_ms": 4.341412000940181
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "clean_empty",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 3.009856001881417,
+      "after_ms": 3.0131410021567717
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "clean_empty",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 3.068835001613479,
+      "after_ms": 3.0285840039141476
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "distinct_failures",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.4780389944207855,
+      "after_ms": 4.45566500275163
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "distinct_failures",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.417686999659054,
+      "after_ms": 4.502996998780873
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "repeat_cache",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.7166969961836,
+      "after_ms": 4.6411040020757355
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "repeat_cache",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.571819998091087,
+      "after_ms": 4.5962660005898215
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "mixed_distinct",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.49288100207923,
+      "after_ms": 4.548103999695741
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "mixed_distinct",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.5468120006262325,
+      "after_ms": 4.5189000011305325
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "clean_empty",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 3.15561600291403,
+      "after_ms": 3.080653004872147
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "clean_empty",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 3.0844379944028333,
+      "after_ms": 3.1433969998033717
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "distinct_failures",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.444958998647053,
+      "after_ms": 4.4111179959145375
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "distinct_failures",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.4378370002959855,
+      "after_ms": 4.5253400021465495
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "repeat_cache",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.4360050014802255,
+      "after_ms": 4.4550240054377355
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "repeat_cache",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.475715002627112,
+      "after_ms": 4.704900005890522
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "mixed_distinct",
+      "retry": false,
+      "exact_manifest": true,
+      "before_ms": 4.490717998123728,
+      "after_ms": 4.437478004547302
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "mixed_distinct",
+      "retry": true,
+      "exact_manifest": true,
+      "before_ms": 4.375974996946752,
+      "after_ms": 4.388524001115002
+    }
+  ]
+}

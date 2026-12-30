@@ -91,7 +91,10 @@ class SearchAcquisitionTests(unittest.TestCase):
                 return [hit],None,{"id":"a"*32,"mode":"ACQUIRED","provider_key":{"kind":item["kind"],"phrase":" ".join(item["phrase"].split())[:80].lower()}}
         reader=Conflicting()
         prior=rounds(req,[reader,reader])
-        self.assertNotIn("temporary_failed_search_query_holds",progress(req,prior))
+        hold=progress(req,prior)["temporary_failed_search_query_holds"][0]
+        self.assertEqual(hold["hold_reason"],"CONFLICTING_ACQUISITION_REQUIRES_EXPLICIT_REFRESH")
+        self.assertEqual(hold["observed_route_invocations"],0)
+        self.assertEqual(len(hold["attempts"]),2)
         qp=prior[0]["query_plan"]
         forged=copy.deepcopy(prior[0]["search_result"])
         forged["queries"][0]["acquisition"]["provider_key"]["phrase"]="different fixture"
