@@ -542,3 +542,32 @@ class ExactSnapshotImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):collected(again,result["waves"],ds[1:2],[snapshot(B,"Fixture B")],current["as_of"])
         recovered=collected(again,result["waves"],ds[1:2],[snapshot(B,"Fixture B")],again["as_of"])
         self.assertEqual(recovered["collection"]["pages"][0]["text"],"Fixture B")
+
+    def test_standalone_snapshot_rejects_future_search_receipt_even_with_exact_regenerated_preview(self):
+        from unittest.mock import patch
+        from datetime import datetime
+        from execution_workbench_round import preview,import_round_snapshots
+        from execution_workbench_queries import search
+        from execution_workbench_sources import _page_digest
+        from execution_intelligence import _fingerprint
+        from execution_workbench_cli import dispatch
+        req,_=inputs();options=dict(max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[])
+        planned=preview(req,[],[],**options)
+        self.assertEqual(planned["next_action"],"IMPORT_EXACT_SEARCH_RESULT")
+        with patch("execution_workbench_queries.datetime") as clock:
+            clock.now.return_value=datetime.fromisoformat(req["as_of"].replace("Z","+00:00"))
+            receipt=search(planned["active_request"],planned["query_plan"],reader=Search([dict(kind="web",url=A)]),
+                capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+        snapshots=[dict(url=A,text="Fixture A",text_sha256=_page_digest("Fixture A"),error=None)]
+        def manifest(sr):
+            pv=preview(req,[],[],**options,search_result=sr)
+            self.assertEqual(pv["fresh_source_urls"],[A])
+            return dict(operation="import_exact_round_snapshots",request=req,waves=[],directives=[],options=options,
+                search_result=sr,expected_preview_fingerprint=pv["preview_fingerprint"],captured_at=req["as_of"],snapshots=snapshots)
+        with patch("execution_workbench_queries._search_checked_plan",side_effect=AssertionError("no search")),patch("execution_workbench_round._collect_packet",side_effect=AssertionError("no read")):
+            result=dispatch(manifest(receipt))
+            self.assertEqual(result["search_result"],receipt)
+            self.assertFalse(result["execution_authorized"])
+            future=copy.deepcopy(receipt);future["captured_at"]="2026-12-31T00:00:00Z"
+            future["search_fingerprint"]=_fingerprint({k:v for k,v in future.items() if k!="search_fingerprint"})
+            with self.assertRaisesRegex(ValueError,"cannot postdate"):dispatch(manifest(future))

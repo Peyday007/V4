@@ -372,7 +372,7 @@ def _next_assessment(request,choice):
 
 
 def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,retained_chain=None):
-    from execution_workbench_round import preview
+    from execution_workbench_round import preview,_check_imported_search_time
     review,plan,capture=replay["review"],replay["plan"],replay["capture"]
     pin=replay["checkpoint"]["recovery_checkpoint_fingerprint"]
     original={x["case_id"]:x for x in _handoff(state)["cases"]}
@@ -418,10 +418,7 @@ def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,ret
                             or not options.keys()<=set(_NEXT_REQUIRED+_NEXT_OPTIONAL)):
                         raise ValueError("explicit bounded native round options required")
                     active_request=_next_assessment(request,choice)
-                    receipt=options.get("search_result")
-                    if receipt is not None:
-                        if not isinstance(receipt,dict) or _time(receipt.get("captured_at"))>_time(active_request["as_of"]):
-                            raise ValueError("exact caller search receipt cannot postdate active assessment cutoff")
+                    _check_imported_search_time(active_request,options.get("search_result"))
                     active_merged=merge_context(active_request,waves) if "assessment_as_of" in choice else merged
                     planned=preview(active_request,waves,choice["directives"],**options)
                     if planned["active_request"]!=active_merged["next_request"]:

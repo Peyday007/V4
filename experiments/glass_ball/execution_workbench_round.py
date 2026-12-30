@@ -412,6 +412,13 @@ def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_
     return _preview_prepared(p,validated)
 
 
+def _check_imported_search_time(request,receipt):
+    """Bound caller-supplied query observation to the exact assessment time."""
+    if receipt is not None and (not isinstance(receipt,dict) or
+            _time(receipt.get("captured_at"))>_time(request["as_of"])):
+        raise ValueError("exact caller search receipt cannot postdate active assessment cutoff")
+
+
 def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview_fingerprint,captured_at,
         max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,search_result=None,
         lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
@@ -424,6 +431,7 @@ def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview
     from execution_workbench_sources import _assemble_collection,_page_digest
     from execution_workbench_cache import _collection_with_reuse
     from execution_workbench_source_population import MAX_PROJECTED_BODY_BYTES
+    _check_imported_search_time(request,search_result)
     validated=_validate_history(waves)
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,
