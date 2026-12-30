@@ -1,0 +1,12 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -2894,7 +2894,8 @@
+    * count of buyers, a recurring price's deals are the buyers, each holding one
+    * subscription — never the buyers times the service's own frequency.
+    */
+-  const perPeriodPrice = recurringRevenue(fact('price')?.value ?? null, opportunity.title);
++  const perPeriodPrice = recurringRevenue(fact('price')?.value ?? null, opportunity.title) ||
++    (price.measures === 'PER_PERIOD' && price.provenance !== 'UNKNOWN' && (price.high !== null || price.value !== null));
+   const volumeRead =
+     counted && perPeriodPrice && counted.counted === 'BUYERS' && counted.buyers !== null && counted.everyDays !== null && counted.deals > counted.buyers
+       ? { ...counted, deals: counted.buyers, basis: `${counted.buyers} reachable buyers, each holding one subscription at the price per period (its own service frequency is inside that price)` }

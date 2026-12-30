@@ -1,0 +1,139 @@
+{
+  "attestation": "Independently authored and executed by disjoint read-only reviewer, exact canonical perPeriodPrice/volumeRead decision-block extraction, controlled upstream counted/price values; not parser, DB or commercial independent verification",
+  "source": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+  "before": {
+    "passed": 10,
+    "total": 12
+  },
+  "after": {
+    "passed": 12,
+    "total": 12
+  },
+  "base": {
+    "counted": "BUYERS",
+    "buyers": 140,
+    "everyDays": 7,
+    "deals": 1120,
+    "basis": "historical-shaped fixture"
+  },
+  "default": {
+    "title": "Filter replacement",
+    "raw": null,
+    "measures": "PER_PERIOD",
+    "provenance": "EVIDENCE",
+    "high": 90,
+    "value": null
+  },
+  "cases": [
+    [
+      "range monthly paid",
+      {},
+      140,
+      1120,
+      140
+    ],
+    [
+      "raw monthly",
+      {
+        "raw": "$90 a month",
+        "value": 90
+      },
+      140,
+      140,
+      140
+    ],
+    [
+      "range per transaction",
+      {
+        "measures": "PER_TRANSACTION"
+      },
+      1120,
+      1120,
+      1120
+    ],
+    [
+      "wrong role held monthly",
+      {
+        "provenance": "UNKNOWN",
+        "high": null
+      },
+      1120,
+      1120,
+      1120
+    ],
+    [
+      "proposed range",
+      {
+        "provenance": "ASSUMPTION"
+      },
+      140,
+      1120,
+      140
+    ],
+    [
+      "orders",
+      {
+        "counted": "ORDERS"
+      },
+      1120,
+      1120,
+      1120
+    ],
+    [
+      "trials",
+      {
+        "counted": "TRIALS"
+      },
+      1120,
+      1120,
+      1120
+    ],
+    [
+      "zero",
+      {
+        "buyers": 0,
+        "deals": 0
+      },
+      0,
+      0,
+      0
+    ],
+    [
+      "no cadence",
+      {
+        "everyDays": null
+      },
+      1120,
+      1120,
+      1120
+    ],
+    [
+      "not inflated",
+      {
+        "deals": 130
+      },
+      130,
+      130,
+      130
+    ],
+    [
+      "existing title",
+      {
+        "title": "Monthly filters",
+        "measures": "PER_TRANSACTION"
+      },
+      140,
+      140,
+      140
+    ],
+    [
+      "null counted",
+      {
+        "counted": null
+      },
+      null,
+      null,
+      null
+    ]
+  ]
+}

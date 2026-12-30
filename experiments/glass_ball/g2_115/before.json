@@ -1,0 +1,437 @@
+{
+  "classification": "Controlled exact source slices with manual type-only erasure in hosted JS: genuine native volume parser and priceMeasure/readMoneyFigures plus actual model volume-cap block; card admission and resolved provenance controlled from prior G2-113/114, not whole modelOpportunity/DB or actual market receipt",
+  "passed": 8,
+  "total": 13,
+  "result": [
+    {
+      "name": "historical source benchmark raw monthly",
+      "priceText": "$90 a month",
+      "lane": "raw",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Property managers",
+      "title": "Filter replacement",
+      "price": {
+        "value": 90,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 140,
+      "expected": 140,
+      "pass": true
+    },
+    {
+      "name": "historical benchmark range transport, same count",
+      "priceText": "Dental offices paid $90 a month for filter replacement.",
+      "lane": "range",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 1120,
+      "expected": 140,
+      "pass": false
+    },
+    {
+      "name": "historical $180 monthly weekly sharpening controlled transport",
+      "priceText": "Shops paid $180 a month for weekly sharpening.",
+      "lane": "range",
+      "volumeText": "100 shops each need sharpening weekly.",
+      "window": 30,
+      "payer": "shops",
+      "title": "Sharpening",
+      "price": {
+        "value": null,
+        "high": 180,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 18000,
+          "currency": "USD",
+          "text": "$180",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 400,
+        "buyers": 100,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "100 reachable buyers, each buying about every 7 days, so 4 purchase(s) each in 30 days"
+      },
+      "actual": 400,
+      "expected": 100,
+      "pass": false
+    },
+    {
+      "name": "historical $599/mo controlled range shape",
+      "priceText": "Permit buyers paid $599/mo for permit data.",
+      "lane": "range",
+      "volumeText": "30 buyers each order data weekly.",
+      "window": 30,
+      "payer": "buyers",
+      "title": "Permit data",
+      "price": {
+        "value": null,
+        "high": 599,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 59900,
+          "currency": "USD",
+          "text": "$599",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "mo"
+        }
+      ],
+      "counted": {
+        "deals": 120,
+        "buyers": 30,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "30 reachable buyers, each buying about every 7 days, so 4 purchase(s) each in 30 days"
+      },
+      "actual": 120,
+      "expected": 30,
+      "pass": false
+    },
+    {
+      "name": "parser-only periodic abbreviation wk",
+      "priceText": "Stores paid $90/wk for delivery.",
+      "lane": "range",
+      "volumeText": "35 stores each need delivery daily.",
+      "window": 30,
+      "payer": "stores",
+      "title": "Delivery",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "wk"
+        }
+      ],
+      "counted": {
+        "deals": 1050,
+        "buyers": 35,
+        "everyDays": 1,
+        "counted": "BUYERS",
+        "basis": "35 reachable buyers, each buying about every 1 days, so 30 purchase(s) each in 30 days"
+      },
+      "actual": 1050,
+      "expected": 35,
+      "pass": false
+    },
+    {
+      "name": "range proposal conservative cap",
+      "priceText": "We propose $90 per month for filters.",
+      "lane": "range",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "ASSUMPTION",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 1120,
+      "expected": 140,
+      "pass": false
+    },
+    {
+      "name": "paid per-job range preserve frequency",
+      "priceText": "Dental offices paid $90 for filter replacement.",
+      "lane": "range",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_TRANSACTION"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": false
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 1120,
+      "expected": 1120,
+      "pass": true
+    },
+    {
+      "name": "wrong-role held monthly price no bounds",
+      "priceText": "Other sellers ask $90/month for supplies.",
+      "lane": "held",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": null,
+        "provenance": "UNKNOWN",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 1120,
+      "expected": 1120,
+      "pass": true
+    },
+    {
+      "name": "independent order count unchanged",
+      "priceText": "Dental offices paid $90 a month.",
+      "lane": "range",
+      "volumeText": "80 orders per month",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 160,
+        "buyers": null,
+        "everyDays": null,
+        "counted": "ORDERS",
+        "basis": "about 80 orders a month are stated, so 160 in 60 days"
+      },
+      "actual": 160,
+      "expected": 160,
+      "pass": true
+    },
+    {
+      "name": "no cadence stays one per buyer",
+      "priceText": "Dental offices paid $90 a month.",
+      "lane": "range",
+      "volumeText": "140 dental offices are listed",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": {
+        "deals": 140,
+        "buyers": 140,
+        "everyDays": null,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers are stated and no repeat purchase is, so one purchase each"
+      },
+      "actual": 140,
+      "expected": 140,
+      "pass": true
+    },
+    {
+      "name": "existing title monthly fallback",
+      "priceText": "Dental offices paid $90 for filters.",
+      "lane": "range",
+      "volumeText": "140 dental offices in the county each need their filters changed weekly.",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Monthly filters",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_TRANSACTION"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": false
+        }
+      ],
+      "counted": {
+        "deals": 1120,
+        "buyers": 140,
+        "everyDays": 7,
+        "counted": "BUYERS",
+        "basis": "140 reachable buyers, each buying about every 7 days, so 8 purchase(s) each in 60 days"
+      },
+      "actual": 140,
+      "expected": 140,
+      "pass": true
+    },
+    {
+      "name": "no volume remains unknown",
+      "priceText": "Dental offices paid $90 a month.",
+      "lane": "range",
+      "volumeText": "Many offices need filters",
+      "window": 60,
+      "payer": "Dental offices",
+      "title": "Filter replacement",
+      "price": {
+        "value": null,
+        "high": 90,
+        "provenance": "EVIDENCE",
+        "measures": "PER_PERIOD"
+      },
+      "figures": [
+        {
+          "cents": 9000,
+          "currency": "USD",
+          "text": "$90",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "counted": null,
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "native trial count retained",
+      "trial": {
+        "deals": 9000,
+        "buyers": 9000,
+        "everyDays": null,
+        "counted": "BUYERS",
+        "basis": "9000 clicks are stated for the window, each one trial of the measured rate"
+      },
+      "actual": 9000,
+      "expected": 9000,
+      "pass": true
+    }
+  ],
+  "inputSource": {
+    "baselineScenario": "65eadd1a9eed278b9a9b9059839f88b98921b4a8",
+    "volume": "2d7c56f066c528d8753732e8c5578039dcf2a50b",
+    "figures": "550b581bda62040046599dfbb5cccbd12bb07490",
+    "patchApplied": false,
+    "nativeHistoricalTest": "b20a99bd19ba9e4696fdde3141dcc83534b26b92"
+  }
+}
