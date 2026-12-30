@@ -1,0 +1,19 @@
+2026-12-30T09:54:14.3761526Z   runpod/openai/gpt-oss-20b                submitted 211 · not accepted 91 · ~151s each · RESEARCH_VERIFY,RESEARCH_FRAGMENT,RESEARCH_AUDIT,RESEARCH_SYNTHESIZE
+2026-12-30T09:54:14.3764332Z   groq/openai/gpt-oss-120b                 submitted 33 · not accepted 284 · ~104s each · RESEARCH_VERIFY,RESEARCH_AUDIT
+2026-12-30T09:54:14.3767616Z   auto/best-coding                         submitted 163 · not accepted 15 · ~252s each · RESEARCH_FRAGMENT,RESEARCH_VERIFY,RESEARCH_AUDIT
+2026-12-30T09:54:14.3778015Z     75 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_AUDIT: model call failed [provider availability]: cheap lane HTTP N
+2026-12-30T09:54:14.3780543Z     65 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: no JSON in a N-character reply: empty
+2026-12-30T09:54:14.3783283Z     57 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_VERIFY: model call failed [provider availability]: cheap lane HTTP N
+2026-12-30T09:54:14.3784899Z     44 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_AUDIT: no JSON in a N-character reply: empty
+2026-12-30T09:54:14.3786317Z     25 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_VERIFY: no JSON in a N-character reply: empty
+2026-12-30T09:54:14.3789505Z      8 × groq/openai/gpt-oss-120b     FAILED_RETRYABLE RESEARCH_AUDIT: no JSON in a N-character reply: empty
+2026-12-30T09:54:14.3792787Z      5 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_AUDIT: no JSON in a N-character reply: cut off inside its JSON
+2026-12-30T09:54:14.3810968Z      2 × groq/openai/gpt-oss-120b     RELEASED_TRANSIENT RESEARCH_FRAGMENT: no JSON in a N-character reply: empty
+2026-12-30T09:59:23.8836572Z QUEUE FLOW, last 6h (work_items: arrived = created, finished = completed; retried = needed more than one lease)
+2026-12-30T09:59:23.8839764Z   RESEARCH_AUDIT             arrived   187 · finished   186 (succeeded 185, failed 1, cancelled 0) · net +1 · retries rescued 7, ineffective 1
+2026-12-30T09:59:23.8842409Z   RESEARCH_VERIFY            arrived   112 · finished    97 (succeeded 81, failed 16, cancelled 0) · net +15 · retries rescued 3, ineffective 16
+2026-12-30T09:59:23.8844726Z   RESEARCH_SYNTHESIZE        arrived    62 · finished    63 (succeeded 62, failed 1, cancelled 0) · net -1 · retries rescued 0, ineffective 1
+2026-12-30T09:59:23.8847188Z   RESEARCH_FRAGMENT          arrived    54 · finished   105 (succeeded 99, failed 6, cancelled 0) · net -51 · retries rescued 10, ineffective 6
+2026-12-30T09:59:23.8849503Z   SYNTHETIC_ECHO             arrived    18 · finished    18 (succeeded 8, failed 2, cancelled 8) · net +0 · retries rescued 4, ineffective 0
+2026-12-30T09:59:23.8851718Z   RESEARCH_PLAN              arrived     2 · finished     2 (succeeded 2, failed 0, cancelled 0) · net +0 · retries rescued 0, ineffective 0
+2026-12-30T09:59:27.8181248Z LEASES ENDED, last 6h cancelled=6 expired=16 failed=88 released=307 succeeded=437
