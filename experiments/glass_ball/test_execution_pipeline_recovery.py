@@ -1237,3 +1237,167 @@ class RecoveryGroupedFreshBatch(unittest.TestCase):
             pin=prior["retained_chain_fingerprint"]
             choice=next(x for x in opts if x["case_id"]==cid);choice.update(directives=[]);choice.pop("assessment_as_of")
         self.assertEqual(prior["event_count"],2);self.assertEqual(prior["fresh_unavailable_observation_count"],2)
+
+
+class RecoveryCompatibleCaptureWindows(unittest.TestCase):
+    def test_exact_overlap_fanout_retry_split_and_conflict_identity(self):
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+        pin=prior["recovery_checkpoint_fingerprint"];opts=next_options(review,all_cases=True)
+        early=NEW_DEADLINE;late="2026-12-29T00:00:00Z";until="2026-12-30T00:00:00Z"
+        shared="https://compatible.example/shared";extra="https://compatible.example/other"
+        eligible=[o for o in opts if next(x for x in review["cases"] if x["case_id"]==o["case_id"])["status"]=="PROVISIONAL_RECOVERY_CONTEXT"]
+        first,second,third=eligible
+        for i,o in enumerate(eligible):
+            rr=next(x for x in review["cases"] if x["case_id"]==o["case_id"])
+            t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            o.update(assessment_as_of=late if i==1 else early,
+                directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=[shared,extra] if i==0 else [shared])])
+        def plan(choices=opts):
+            return r.prepare_pipeline_recovery_capture_windows(b,c,v["journal"],prior,choices,**kw,expected_prior_fingerprint=pin)
+        def worksheet(choices=opts):
+            return r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],prior,choices,**kw,expected_prior_fingerprint=pin)
+        def selected(w,cid,choices=opts):
+            block=next(wi for wi in w["windows"] if cid in {a["case_id"] for a in wi["case_assignments"]})
+            return dict(case_id=cid,choices=choices,expected_next_fingerprint=w["recovery_next_fingerprint"],window_fingerprint=block["window_fingerprint"])
+        def prep(w,sel,shots,fp=None):
+            return r.prepare_pipeline_recovery_window_fresh_batch(b,c,v["journal"],prior,sel,shots,**kw,
+                expected_prior_fingerprint=pin,expected_capture_window_plan_fingerprint=fp or w["capture_window_plan_fingerprint"])
+        w=plan();self.assertEqual((w["exact_capture_group_count"],w["projected_capture_slot_count"],w["projected_avoided_capture_slots"]),(3,2,1))
+        self.assertEqual(len(w["windows"]),1);block=w["windows"][0]
+        self.assertEqual(block["capture_at_most"],early);self.assertIsNone(block["capture_after_exclusive"])
+        self.assertEqual(len(block["case_assignments"]),3);self.assertFalse(w["execution_authorized"])
+        self.assertEqual({x["case_id"]:x["pending_question_ids"] for x in w["unplanned_cases"]+block["case_assignments"]},
+            {x["case_id"]:x["pending_question_ids"] for x in review["cases"]})
+        self.assertEqual(w["unplanned_cases"][0]["status"],"RECOVERY_NEXT_HELD")
+        self.assertIn("not yet available",w["unplanned_cases"][0]["error"])
+        ws=worksheet();self.assertEqual(w["action_worksheet_fingerprint"],ws["action_worksheet_fingerprint"])
+        for a in block["case_assignments"]:
+            n=next(x["native"] for x in ws["cases"] if x["case_id"]==a["case_id"])
+            self.assertEqual(a["residual_actions"],[dict(kind=x["kind"],status=x["status"],append_allowed=x["append_allowed"],
+                **({"batch_fingerprint":x["selection"]["batch_fingerprint"]} if "batch_fingerprint" in x.get("selection",{}) else {}))
+                for x in n["actions"] if x["kind"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS"])
+        # Existing assessment permits a fresh action and retained review
+        # simultaneously: the plan must not conceal the residual action.
+        residual_choices=copy.deepcopy(opts)
+        for x in residual_choices:
+            if x["case_id"]==first["case_id"]:x.pop("assessment_as_of")
+        residual=plan(residual_choices)
+        a=next(a for wi in residual["windows"] for a in wi["case_assignments"] if a["case_id"]==first["case_id"])
+        self.assertTrue(any(x["kind"]=="START_EXACT_RETAINED_REVIEW_ROUND" for x in a["residual_actions"]))
+        self.assertEqual({g for sl in block["source_slots"] for g in sl["exact_group_ids"]},{g["group_id"] for g in ws["fresh_capture_groups"]})
+        manifest=dict(operation="recovery_capture_windows",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+            prior=prior,expected_prior_fingerprint=pin,choices=opts)
+        self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],w)
+        shots=[dict(origin=block["origin"],url=shared,captured_at=early,text=BODY,text_sha256=_page_digest(BODY),error=None),
+            dict(origin=block["origin"],url=extra,captured_at=early,text=None,text_sha256=None,error="Synthetic unavailable")]
+        sel=selected(w,first["case_id"])
+        for bad in ([shots[0]],shots+[shots[0]],[dict(shots[0],origin="WRONG"),shots[1]],
+                [dict(shots[0],captured_at=late),shots[1]],[dict(shots[0],captured_at="2026-12-28T15:00:00Z"),shots[1]],
+                [dict(shots[0],text_sha256="0"*64),shots[1]]):
+            with self.assertRaises(ValueError):prep(w,sel,bad)
+        with self.assertRaisesRegex(ValueError,"exact current"):prep(w,sel,shots,fp="0"*64)
+        with self.assertRaisesRegex(ValueError,"exact current"):prep(w,dict(sel,expected_next_fingerprint="0"*64),shots)
+        with self.assertRaisesRegex(ValueError,"exact selected eligible"):prep(w,dict(sel,window_fingerprint="0"*64),shots)
+        # Same supplied physical identity at different cutoff groups may not
+        # contain two different body/availability assertions in one invocation.
+        native_sel={k:sel[k] for k in ("case_id","choices","expected_next_fingerprint")}
+        original_groups=next(x["exact_group_ids"] for x in block["source_slots"] if x["url"]==shared)
+        different="Synthetic inconsistent body"
+        group_shots=[dict(group_id=gid,captured_at=early,text=body,text_sha256=_page_digest(body),error=None)
+            for gid,body in zip(original_groups,[BODY,different],strict=True)]
+        with self.assertRaisesRegex(ValueError,"conflicting supplied physical group observation"):
+            r.prepare_pipeline_recovery_grouped_fresh_batch(b,c,v["journal"],prior,native_sel,group_shots,**kw,
+                expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=ws["action_worksheet_fingerprint"])
+        out=prep(w,sel,shots);payload=out["append_payload"]
+        ordinary=r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],prior,native_sel,payload["snapshots"],**kw,
+            expected_prior_fingerprint=pin,captured_at=early)
+        self.assertEqual(out["grouped_batch"]["native_fresh_batch"],ordinary);self.assertEqual(payload["captured_at"],early)
+        man=dict(operation="recovery_window_fresh_batch",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+            prior=prior,expected_prior_fingerprint=pin,selection=sel,window_snapshots=shots,
+            expected_capture_window_plan_fingerprint=w["capture_window_plan_fingerprint"])
+        self.assertEqual(p.dispatch_pipeline(b,man,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],out)
+        # CLI keeps the exact private artifact even when unresolved held or
+        # unavailable inputs cause a nonzero status.
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b)
+            journal=d/"journal.json";journal.write_bytes(raw(v["journal"]))
+            for i,(m,a) in enumerate(((manifest,w),(man,out))):
+                cp=d/f"input{i}.json";cp.write_bytes(raw(m));op=d/f"receipt{i}.json"
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),
+                    "--ledger-sha256",sha(b),"--case",str(cp),"--case-sha256",sha(cp.read_bytes()),
+                    "--as-of",v["journal"]["as_of"],"--workbench-pipeline","--pipeline-journal",str(journal),
+                    "--pipeline-journal-sha256",sha(journal.read_bytes()),"--output",str(op)]
+                proc=subprocess.run(cmd,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,1,proc.stderr)
+                self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                self.assertEqual(json.loads(op.read_bytes()),a)
+                self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
+                reject=subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True,text=True)
+                self.assertEqual(reject.returncode,2,reject.stderr)
+        notes=[dict(review_id=x["review_id"],quote=BODY,classification="UNKNOWN",claim="Synthetic disposition",decision_effect="Unknown")
+            for x in ordinary["round"]["collection"]["review_items"]]
+        prior=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],prior,notes=notes,**payload,**kw,
+            expected_prior_fingerprint=pin,recheck_by=until)
+        pin=prior["retained_chain_fingerprint"]
+        # True retry at late cutoff of the failed extra URL must advance past
+        # early time. The whole-case block cannot join the earlier peer.
+        retry=copy.deepcopy(opts)
+        rr=next(o for o in retry if o["case_id"]==first["case_id"]);rr["assessment_as_of"]=late
+        split=plan(retry)
+        self.assertEqual(len(split["windows"]),2)
+        self.assertEqual(split["projected_capture_slot_count"],split["exact_capture_group_count"])
+        retry_window=next(wi for wi in split["windows"] if first["case_id"] in {a["case_id"] for a in wi["case_assignments"]})
+        self.assertEqual(retry_window["capture_after_exclusive"],early)
+        with self.assertRaises(ValueError):
+            prep(split,selected(split,first["case_id"],retry),shots)
+        # Remove completed first case from fresh selection; the original
+        # asserted shared body is suitable for the later cutoff's sibling.
+        first.update(directives=[]);first.pop("assessment_as_of")
+        w2=plan();sel2=selected(w2,second["case_id"])
+        with self.assertRaisesRegex(ValueError,"exact current"):prep(w,sel,shots)
+        for changed in (dict(shots[0],text=different,text_sha256=_page_digest(different)),
+                dict(shots[0],text=None,text_sha256=None,error="Synthetic inconsistent availability")):
+            with self.assertRaisesRegex(ValueError,"conflicting retained physical group observation"):
+                prep(w2,sel2,[changed])
+        out2=prep(w2,sel2,[shots[0]])
+        self.assertEqual(out2["append_payload"]["captured_at"],early)
+        self.assertEqual(out2["append_payload"]["snapshots"],[dict(url=shared,text=BODY,text_sha256=_page_digest(BODY),error=None)])
+        self.assertEqual(out2["grouped_batch"]["native_fresh_batch"]["round"]["collection"]["as_of"],late)
+        self.assertFalse(out2["execution_authorized"]);self.assertEqual(out2["source_reads"],0)
+        batch2=out2["grouped_batch"]["native_fresh_batch"]
+        notes2=[dict(review_id=x["review_id"],quote=BODY,classification="UNKNOWN",claim="Different scoped review",decision_effect="Unknown")
+            for x in batch2["round"]["collection"]["review_items"]]
+        self.assertTrue({x["review_id"] for x in notes}.isdisjoint({x["review_id"] for x in notes2}))
+        prior=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],prior,notes=notes2,**out2["append_payload"],**kw,
+            expected_prior_fingerprint=pin,recheck_by=until)
+        replay=r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],prior,**kw,expected_chain_fingerprint=prior["retained_chain_fingerprint"])
+        self.assertEqual(prior["event_count"],2)
+        self.assertEqual(len(replay["completed_cases"]),2)
+
+    def test_window_planning_never_merges_origins_or_loses_whole_case_coverage(self):
+        # Directly test the deterministic internal partition with structurally
+        # representative verified-worksheet rows. Public API above regenerates
+        # all pins, groups and constraints rather than accepting this input.
+        def make_group(gid,origin,upper,url,cids,lower=None):
+            return dict(group_id=gid,origin=origin,as_of=upper,url=url,capture_at_most=upper,
+                capture_after_exclusive=lower,eligible_consumer_count=len(cids),consumers=[dict(case_id=c,eligible=True) for c in cids])
+        e="2026-12-28T00:00:00Z";l="2026-12-29T00:00:00Z";m="2026-12-28T12:00:00Z"
+        groups=[make_group("a","FIXTURE",e,"u",["1"]),make_group("b","FIXTURE",e,"v",["1","2"]),
+            make_group("c","FIXTURE",l,"v",["3"],m),make_group("d","FIXTURE",l,"u",["3"]),
+            make_group("e","OTHER",e,"u",["4"])]
+        rows=[dict(case_id=cid,pending_question_ids=["q"],native=dict(as_of=asof,preview_fingerprint=cid,
+            fresh_source_urls=urls,next_action="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS",actions=[]))
+            for cid,asof,urls in [("1",e,["u","v"]),("2",e,["v"]),("3",l,["u","v"]),("4",e,["u"])]]
+        w=dict(fresh_capture_groups=groups,cases=rows,choices=[],prior_fingerprint="p",recovery_next_fingerprint="n",
+            action_worksheet_fingerprint="w",journal_fingerprint="j",case_count=4,context_count=4,intake_error_count=0,
+            missing_group_count=0,provisional_case_count=4,awaiting_review_count=0,held_case_count=0,next_error_count=0)
+        z=r._compatible_capture_windows(w)
+        self.assertEqual(len(z["windows"]),3);self.assertEqual(z["projected_capture_slot_count"],5)
+        groups[2]["capture_after_exclusive"]=None
+        z=r._compatible_capture_windows(w)
+        self.assertEqual(len(z["windows"]),2);self.assertEqual(z["projected_capture_slot_count"],3)
+        self.assertEqual(z["projected_avoided_capture_slots"],2)
+        self.assertEqual({gid for wi in z["windows"] for sl in wi["source_slots"] for gid in sl["exact_group_ids"]},{"a","b","c","d","e"})

@@ -355,9 +355,9 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
-            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next,_prepare_retained_batch,_complete_retained_batch,_append_retained_completion,_replay_retained_chain,_prepare_retained_next,_prepare_fresh_batch,_append_fresh_completion,_prepare_recovery_action_worksheet,_prepare_grouped_fresh_batch)
+            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next,_prepare_retained_batch,_complete_retained_batch,_append_retained_completion,_replay_retained_chain,_prepare_retained_next,_prepare_fresh_batch,_append_fresh_completion,_prepare_recovery_action_worksheet,_prepare_grouped_fresh_batch,_prepare_capture_windows,_prepare_window_fresh_batch)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
@@ -374,7 +374,8 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             (*common,"prior","expected_prior_fingerprint","selection","notes","expected_retained_batch_fingerprint","expected_retained_completion_fingerprint") if operation=="recovery_retained_append" else
             (*common,"retained_chain","expected_chain_fingerprint") if operation=="recovery_retained_replay" else
             (*common,"prior","expected_prior_fingerprint","selection","group_snapshots","expected_action_worksheet_fingerprint") if operation=="recovery_grouped_fresh_batch" else
-            (*common,"prior","expected_prior_fingerprint","choices") if operation=="recovery_action_worksheet" else
+            (*common,"prior","expected_prior_fingerprint","selection","window_snapshots","expected_capture_window_plan_fingerprint") if operation=="recovery_window_fresh_batch" else
+            (*common,"prior","expected_prior_fingerprint","choices") if operation in ("recovery_action_worksheet","recovery_capture_windows") else
             (*common,"prior","expected_prior_fingerprint","selection","snapshots","captured_at") if operation=="recovery_fresh_batch" else
             (*common,"prior","expected_prior_fingerprint","selection","snapshots","captured_at","expected_fresh_batch_fingerprint","notes","recheck_by","separate_deadlines") if operation=="recovery_fresh_append" else
             (*common,"retained_chain","expected_chain_fingerprint","choices"))
@@ -411,6 +412,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_prepare_grouped_fresh_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"],case["group_snapshots"],case["expected_action_worksheet_fingerprint"])
         elif operation=="recovery_action_worksheet":
             artifact=_prepare_recovery_action_worksheet(state,case["prior"],case["expected_prior_fingerprint"],case["choices"])
+        elif operation=="recovery_capture_windows":
+            artifact=_prepare_capture_windows(state,case["prior"],case["expected_prior_fingerprint"],case["choices"])
+        elif operation=="recovery_window_fresh_batch":
+            artifact=_prepare_window_fresh_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"],case["window_snapshots"],case["expected_capture_window_plan_fingerprint"])
         elif operation=="recovery_fresh_batch":
             artifact=_prepare_fresh_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"],case["snapshots"],case["captured_at"])
         elif operation=="recovery_fresh_append":

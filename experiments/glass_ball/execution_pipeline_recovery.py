@@ -1117,7 +1117,6 @@ def prepare_pipeline_recovery_action_worksheet(ledger_bytes,cases,journal,prior,
 
 def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,worksheet_pin):
     """Translate shared physical snapshot assertions into one exact native batch."""
-    from execution_workbench_sources import _page_digest
     _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
     exact,current,chain,overlays=_fresh_prior(state,prior,pin)
     nxt=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=exact)
@@ -1125,6 +1124,11 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
     if (worksheet["action_worksheet_fingerprint"]!=worksheet_pin or
             worksheet["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]):
         raise ValueError("exact current recovery action worksheet and next pins required")
+    return _grouped_batch_from_verified_next(current,pin,selection,group_snapshots,worksheet_pin,nxt,worksheet,overlays,exact)
+
+
+def _grouped_batch_from_verified_next(current,pin,selection,group_snapshots,worksheet_pin,nxt,worksheet,overlays,exact):
+    from execution_workbench_sources import _page_digest
     cid=selection["case_id"]
     row=next((x for x in worksheet["cases"] if x["case_id"]==cid),None)
     native=row["native"] if row else None
@@ -1140,20 +1144,22 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
     # Verify already recorded physical observations from the exact current
     # history, including siblings. A group key names a capture window, not
     # permission to change the observation at the same asserted instant.
-    prior_observations={}
+    prior_observations={};active_sources={(g["origin"],g["url"]) for g in groups.values()}
     for rr in current["review"]["cases"]:
         waves=overlays[rr["case_id"]]["waves"] if rr["case_id"] in overlays else rr["waves"]
         for wave in waves:
             collection=wave["collection"]
             reused={x["url"] for x in collection.get("reused_pages",[])}
             def remember(url,body,digest,error):
-                key=(_fingerprint(dict(origin=wave["request"]["origin"],as_of=collection["as_of"],url=url)),_time(collection["captured_at"]))
-                if key[0] in groups:prior_observations.setdefault(key,set()).add((body,digest,error))
+                source=(wave["request"]["origin"],url)
+                if source in active_sources:
+                    key=(*source,_time(collection["captured_at"]))
+                    prior_observations.setdefault(key,set()).add((body,digest,error))
             for page in collection["pages"]:
                 if page["url"] not in reused:remember(page["url"],page["text"],page["text_sha256"],None)
             for err in collection["retrieval_errors"]:
                 remember(err["url"],None,None,err["error"])
-    by_id={};size=0
+    by_id={};size=0;supplied_observations={}
     for shot in group_snapshots:
         _exact_fields(shot,("group_id","captured_at","text","text_sha256","error"))
         gid=shot["group_id"]
@@ -1171,9 +1177,14 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
                 raise ValueError("exact caller group body digest required")
             size+=len(body.encode("utf-8"))
             if size>sp.MAX_PROJECTED_BODY_BYTES:raise ValueError("bounded grouped snapshot bodies exceeded")
-        recorded=prior_observations.get((gid,at),set())
-        if recorded and recorded!={(body,shot["text_sha256"],err)}:
+        identity=(group["origin"],group["url"],at)
+        disposition=(body,shot["text_sha256"],err)
+        recorded=prior_observations.get(identity,set())
+        if recorded and recorded!={disposition}:
             raise ValueError("conflicting retained physical group observation at exact capture time")
+        if identity in supplied_observations and supplied_observations[identity]!=disposition:
+            raise ValueError("conflicting supplied physical group observation at exact capture time")
+        supplied_observations[identity]=disposition
         by_id[gid]=shot
     if not set(required.values())<=by_id.keys():
         raise ValueError("all exact selected case snapshot groups required")
@@ -1199,3 +1210,159 @@ def prepare_pipeline_recovery_grouped_fresh_batch(ledger_bytes,cases,journal,pri
         expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_action_worksheet_fingerprint):
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_grouped_fresh_batch(state,prior,expected_prior_fingerprint,selection,group_snapshots,expected_action_worksheet_fingerprint)
+
+
+
+def _compatible_capture_windows(worksheet):
+    """Plan conservative whole-case windows from an internally verified worksheet.
+
+    Start with exact origin/cutoff blocks. Merge only when the common
+    (exclusive lower, inclusive upper] interval is nonempty and at least one
+    URL capture is saved. No timestamp or review is invented.
+    """
+    groups={g["group_id"]:g for g in worksheet["fresh_capture_groups"] if g["eligible_consumer_count"]}
+    by_case={};base={}
+    for gid,g in groups.items():
+        block=base.setdefault((g["origin"],g["as_of"]),set())
+        block.add(gid)
+        for c in g["consumers"]:
+            if c["eligible"]:by_case.setdefault(c["case_id"],set()).add(gid)
+
+    def interval(ids):
+        gs=[groups[g] for g in sorted(ids)]
+        lower=[g["capture_after_exclusive"] for g in gs if g["capture_after_exclusive"] is not None]
+        return (max(lower,key=_time) if lower else None,min((g["capture_at_most"] for g in gs),key=_time))
+
+    def urls(ids):return {groups[g]["url"] for g in ids}
+    def origin(ids):return groups[min(ids)]["origin"]
+    blocks=[base[k] for k in sorted(base)]
+    # Greedy no-worse-than-exact-cutoff grouping, not a minimum-read proof.
+    while True:
+        candidates=[]
+        for i,a in enumerate(blocks):
+            for j in range(i+1,len(blocks)):
+                b=blocks[j]
+                saved=len(urls(a)&urls(b))
+                if not saved or origin(a)!=origin(b):continue
+                low,high=interval(a|b)
+                if low is None or _time(low)<_time(high):
+                    candidates.append((-saved,i,j))
+        if not candidates:break
+        _,i,j=min(candidates)
+        blocks[i]|=blocks[j];del blocks[j]
+
+    def action_summary(a):
+        out={k:a[k] for k in ("kind","status","append_allowed")}
+        if "batch_fingerprint" in a.get("selection",{}):
+            out["batch_fingerprint"]=a["selection"]["batch_fingerprint"]
+        return out
+
+    windows=[];covered=set();planned_cases=set()
+    for ids in blocks:
+        low,high=interval(ids)
+        if low is not None and _time(low)>=_time(high):raise ValueError("empty exact whole-case capture window")
+        assignments=[]
+        for row in worksheet["cases"]:
+            cid=row["case_id"]
+            if not by_case.get(cid,set())&ids:continue
+            if not by_case[cid]<=ids or cid in planned_cases:
+                raise ValueError("atomic native case would cross physical capture windows")
+            native=row["native"]
+            if urls(by_case[cid])!=set(native["fresh_source_urls"]):
+                raise ValueError("incomplete exact native case capture window")
+            assignments.append(dict(case_id=cid,assessment_as_of=native["as_of"],
+                preview_fingerprint=native["preview_fingerprint"],exact_group_ids=sorted(by_case[cid]),
+                pending_question_ids=deepcopy(row["pending_question_ids"]),
+                residual_actions=[action_summary(a) for a in native["actions"] if a["kind"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS"]))
+            planned_cases.add(cid)
+        slots=[dict(url=u,exact_group_ids=sorted(g for g in ids if groups[g]["url"]==u)) for u in sorted(urls(ids))]
+        block=dict(origin=origin(ids),capture_after_exclusive=low,capture_at_most=high,
+            case_assignments=assignments,source_slots=slots)
+        windows.append(dict(block,window_fingerprint=_fingerprint(block)))
+        if covered&ids:raise ValueError("duplicate exact group coverage")
+        covered.update(ids)
+    if covered!=groups.keys() or planned_cases!=by_case.keys():raise ValueError("incomplete exact capture window coverage")
+    projected=sum(len(w["source_slots"]) for w in windows)
+    if projected>len(groups):raise ValueError("compatible grouping increased capture slots")
+    unplanned=[]
+    for row in worksheet["cases"]:
+        if row["case_id"] in planned_cases:continue
+        n=row["native"]
+        unplanned.append(dict(case_id=row["case_id"],status=row["status"],error=row["error"],recovery_status=row["recovery_status"],
+            next_action=n["next_action"] if n else None,
+            actions=[action_summary(a) for a in n["actions"]] if n else [],
+            pending_question_ids=deepcopy(row["pending_question_ids"])))
+    out=dict({k:worksheet[k] for k in ("journal_fingerprint","case_count","context_count","intake_error_count",
+        "missing_group_count","provisional_case_count","awaiting_review_count","held_case_count","next_error_count")},
+        protocol="goal5_pinned_compatible_capture_windows_v1",prior_fingerprint=worksheet["prior_fingerprint"],
+        recovery_next_fingerprint=worksheet["recovery_next_fingerprint"],
+        action_worksheet_fingerprint=worksheet["action_worksheet_fingerprint"],choices=deepcopy(worksheet["choices"]),
+        exact_capture_group_count=len(groups),projected_capture_slot_count=projected,
+        projected_avoided_capture_slots=len(groups)-projected,windows=windows,unplanned_cases=unplanned,
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Conservative compatible windows for exact eligible fresh cases only; all native group IDs and independent semantic associations remain in the pinned worksheet. Capture bounds are not actual observation timestamps. All URLs for a selected case must use one explicitly asserted capture instant. Greedy merges are not a minimum-read proof. No source transport, selection or review.")
+    return dict(out,capture_window_plan_fingerprint=_fingerprint(out))
+
+
+def _prepare_capture_windows(state,prior,pin,choices):
+    return _compatible_capture_windows(_prepare_recovery_action_worksheet(state,prior,pin,choices))
+
+
+def prepare_pipeline_recovery_capture_windows(ledger_bytes,cases,journal,prior,choices,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_capture_windows(state,prior,expected_prior_fingerprint,choices)
+
+
+def _prepare_window_fresh_batch(state,prior,pin,selection,window_snapshots,plan_pin):
+    """Project caller-asserted physical observations to one exact native case."""
+    _exact_fields(selection,("case_id","choices","expected_next_fingerprint","window_fingerprint"))
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    nxt=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=exact)
+    worksheet=_action_worksheet_from_verified_next(current,pin,nxt,overlays)
+    plan=_compatible_capture_windows(worksheet)
+    if plan["capture_window_plan_fingerprint"]!=plan_pin or plan["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]:
+        raise ValueError("exact current capture window plan and next pins required")
+    w=next((w for w in plan["windows"] if w["window_fingerprint"]==selection["window_fingerprint"]),None)
+    assignment=next((a for a in w["case_assignments"] if a["case_id"]==selection["case_id"]),None) if w else None
+    if not assignment:raise ValueError("exact selected eligible case capture window required")
+    slots={s["url"]:s["exact_group_ids"] for s in w["source_slots"]}
+    required=set(assignment["exact_group_ids"])
+    if not isinstance(window_snapshots,list) or not 1<=len(window_snapshots)<=len(slots):
+        raise ValueError("bounded explicit window snapshots required")
+    shots=[];seen=set();times=set()
+    for shot in window_snapshots:
+        _exact_fields(shot,("origin","url","captured_at","text","text_sha256","error"))
+        url=shot["url"]
+        if shot["origin"]!=w["origin"] or not isinstance(url,str) or url not in slots or url in seen:
+            raise ValueError("unknown, wrong-origin or duplicate window source")
+        at=_time(shot["captured_at"])
+        if at>_time(w["capture_at_most"]) or (w["capture_after_exclusive"] is not None and at<=_time(w["capture_after_exclusive"])):
+            raise ValueError("snapshot outside exact compatible capture window")
+        times.add(shot["captured_at"]);seen.add(url)
+        # One physical assertion per URL, mapped to the selected case's exact
+        # cutoff group when relevant. Extras in this window are validated too.
+        wanted=required.intersection(slots[url])
+        if len(wanted)>1:raise ValueError("ambiguous exact selected group")
+        gid=next(iter(wanted)) if wanted else slots[url][0]
+        shots.append(dict(group_id=gid,**{k:shot[k] for k in ("captured_at","text","text_sha256","error")}))
+    if len(times)!=1:raise ValueError("one asserted capture timestamp per compatible window required; do not re-stamp")
+    if not required<={s["group_id"] for s in shots}:raise ValueError("all exact selected case window sources required")
+    native_selection={k:selection[k] for k in ("case_id","choices","expected_next_fingerprint")}
+    grouped=_grouped_batch_from_verified_next(current,pin,native_selection,shots,worksheet["action_worksheet_fingerprint"],
+        nxt,worksheet,overlays,exact)
+    out=dict({k:grouped[k] for k in ("journal_fingerprint","case_count","context_count","intake_error_count",
+        "missing_group_count","provisional_case_count","awaiting_review_count","snapshot_count","fresh_unavailable_count",
+        "source_context_authenticated","source_freshness_authenticated","qualification_authenticated","independent_review_authenticated","best_proven")},
+        protocol="goal5_pinned_window_fresh_batch_v1",capture_window_plan_fingerprint=plan_pin,
+        window_fingerprint=w["window_fingerprint"],grouped_batch=grouped,append_payload=deepcopy(grouped["append_payload"]),
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Local projection only: exact grouped/native importer and separate review remain required. For another case regenerate current pins, reuse the same asserted physical snapshot values if within the new window; never change the capture instant.")
+    return dict(out,window_fresh_batch_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_window_fresh_batch(ledger_bytes,cases,journal,prior,selection,window_snapshots,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_capture_window_plan_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_window_fresh_batch(state,prior,expected_prior_fingerprint,selection,window_snapshots,expected_capture_window_plan_fingerprint)
