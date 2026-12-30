@@ -66,6 +66,11 @@ def _definitions(alternatives, questions):
 def prepare_review(ledger_bytes, candidate, *, expected_ledger_sha256, alternatives, questions):
     """Recompute a read-only question/source packet on the exact retained ledger."""
     intake = ledger_research_intake(ledger_bytes, candidate, expected_ledger_sha256=expected_ledger_sha256)
+    return _prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,alternatives,questions)
+
+
+def _prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,alternatives,questions):
+    """Private invocation-local projection from freshly verified original bytes."""
     alts, qs = _definitions(alternatives, questions)
     # Intake already checks exact bytes, malformed/duplicate JSON keys, dossier
     # identity and finding fields. Recover exact retained quote, not a new page.
@@ -106,6 +111,11 @@ def route_review(ledger_bytes, request, review, *, expected_ledger_sha256, as_of
                                  alternatives=request["alternatives"], questions=request["questions"])
     except KeyError as exc:
         raise ValueError("incomplete request") from exc
+    return _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_of)
+
+
+def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_of):
+    """Private exact rebuild comparison; no public validation token."""
     if request != rebuilt:
         raise ValueError("stale or changed exact review request")
     _exact_fields(review, ("request_fingerprint", "reviewed_at", "decisions"))
@@ -202,6 +212,99 @@ def route_review(ledger_bytes, request, review, *, expected_ledger_sha256, as_of
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
 
 
+def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):
+    """Translate an exact caller-selected retained-source review into new workbench tasks.
+
+    Keep the older quote dispositions as unverified routing context, never
+    as workbench findings. Reuse exact reviewed source URLs only as proposed
+    leads; prerequisites and existing public-source boundaries stay intact.
+    The scope, including objective, and origin are explicit caller assertions.
+    This is not an authenticated G1/G2 handoff or automatic candidate selection.
+    """
+    if not isinstance(request,dict):raise ValueError("missing request")
+    try:
+        candidate=request["candidate"]
+        intake=ledger_research_intake(ledger_bytes,candidate,expected_ledger_sha256=expected_ledger_sha256)
+        rebuilt=_prepare_review_from_intake(ledger_bytes,candidate,expected_ledger_sha256,intake,
+                                            request["alternatives"],request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    return _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledger_sha256,scope,origin,as_of)
+
+
+def _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledger_sha256,scope,origin,as_of):
+    """Private checked invocation; CLI already constructed its exact review request."""
+    from copy import deepcopy
+    from execution_intelligence import _scope
+    from execution_workbench import build,ORIGINS
+    from execution_dry_run import _public_urls
+    if not isinstance(origin,str) or origin not in ORIGINS:
+        raise ValueError("explicit supplied opportunity or labeled fixture required")
+    explicit=_scope(scope)
+    routing=_route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_of)
+    retained_scope=intake["packet"]["scope"]
+    if any(explicit[k]!=retained_scope[k] for k in ("business","buyer","offer")):
+        raise ValueError("explicit scope must match exact retained business, buyer and offer")
+    qs=routing["questions"]
+    if len(qs)>32:raise ValueError("bounded workbench handoff: explicitly scope at most 32 questions")
+    alts={a["id"]:a for a in routing["alternatives"]}
+    keys={q["id"]:"g5ledger_"+_fingerprint({"candidate":routing["candidate"],"question":q["id"],
+                                          "alternative":alts[q["alternative_id"]]}) for q in qs}
+    # The older review allows arbitrary acyclic declaration order. Reorder
+    # only the exact supplied questions; never rank or invent alternatives.
+    pending=list(qs);ordered=[];seen=set()
+    while pending:
+        ready=[q for q in pending if set(q["depends_on"])<=seen]
+        if not ready:raise ValueError("invalid question dependency graph")
+        ordered.extend(ready);seen.update(q["id"] for q in ready)
+        pending=[q for q in pending if q["id"] not in seen]
+    supplemental=[]
+    for q in ordered:
+        alt=alts[q["alternative_id"]]
+        detail=json.dumps({k:alt[k] for k in ("id",*ALT_FIELDS)},ensure_ascii=False,sort_keys=True)
+        supplemental.append(dict(key=keys[q["id"]],lever=q["lever"],priority="MATERIAL",
+            depends_on=[keys[d] for d in q["depends_on"]],alternatives=[],
+            question=_text(q["question"]+"\nExact alternative: "+detail+"\nClaim to verify: "+q["claim"]),
+            decision=q["decision"],evidence_needed="Verify exact scope and current terms, including contrary and missing context; retained quote is not authenticated proof."))
+    wb_request=dict(origin=origin,scope=explicit,as_of=as_of,focus={},findings=[],supplemental=supplemental)
+    work=build(wb_request)
+    tasks={t.get("key"):t for t in work["tasks"] if t.get("key")}
+    pending_ids={t["task_id"] for t in work["next_tasks"]}
+    by_ref={r["reference_key"]:r for r in routing["source_routing"]}
+    links=[];directives=[]
+    for q in ordered:
+        task=tasks[keys[q["id"]]]
+        refs=q["references"]
+        urls=list(dict.fromkeys(by_ref[r["reference_key"]]["reference"]["url"] for r in refs))
+        safe=[];held=[]
+        for u in urls:
+            try:_public_urls([u]);safe.append(u)
+            except ValueError:held.append(u)
+        if task["task_id"] not in pending_ids:status="PREREQUISITES_DEFERRED"
+        elif len(safe)>4:status="EXPLICIT_BOUNDED_SELECTION_REQUIRED"
+        elif not safe:status="NO_REVIEWED_LINKED_LEADS" if not held else "LINKED_LEADS_REQUIRE_PUBLIC_SOURCE_REVIEW"
+        else:
+            status="EXPLICIT_PROPOSED_LEADS"
+            directives.append(dict(task_id=task["task_id"],alternative=None,urls=safe))
+        links.append(dict(question_id=q["id"],alternative_id=q["alternative_id"],task_id=task["task_id"],
+            status=q["status"],next_action=q["next_action"],retained_references=refs,
+            candidate_source_urls=safe,held_source_urls=held,lead_status=status))
+    # A normal source round has a strict unique URL cap. Do not silently
+    # select an arbitrary subset; leave every original proposed lead visible.
+    directive_status="EXPLICIT_PROPOSED_LEADS_ONLY"
+    if len({u for d in directives for u in d["urls"]})>36:
+        directive_status="EXPLICIT_BOUNDED_SELECTION_REQUIRED";directives=[]
+    out=dict(protocol="goal5_retained_review_workbench_handoff_v1",source_review_request=request,
+        routing=routing,workbench_request=wb_request,workbench=work,question_links=links,
+        candidate_directives=directives,directive_status=directive_status,
+        source_admission_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    # Isolate each derived view separately; editing a proposed lead must
+    # not mutate the original reviewed routing or workbench request.
+    out={k:deepcopy(v) for k,v in out.items()}
+    return dict(out,handoff_fingerprint=_fingerprint(out))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ledger", type=Path, required=True)
@@ -209,6 +312,9 @@ def main():
     p.add_argument("--candidate", required=True)
     p.add_argument("--case", type=Path, required=True, help="Alternative and question definitions, optional review")
     p.add_argument("--as-of", help="Explicit UTC assessment cutoff, required when applying a review")
+    p.add_argument("--workbench-handoff",action="store_true",
+                   help="Explicit reviewed local ledger scope to generic workbench; no reads")
+    p.add_argument("--case-sha256",help="Exact case file SHA-256, required for workbench handoff")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     for path in (args.ledger, args.case):
@@ -216,11 +322,21 @@ def main():
             p.error("output must not overwrite inputs")
     b = args.ledger.read_bytes()
     case_bytes = args.case.read_bytes()
-    case = _exact_json(case_bytes, hashlib.sha256(case_bytes).hexdigest())
-    request = prepare_review(b, args.candidate, expected_ledger_sha256=args.ledger_sha256,
-                             alternatives=case["alternatives"], questions=case["questions"])
-    result = (route_review(b, request, case["review"], expected_ledger_sha256=args.ledger_sha256,
-                           as_of=args.as_of) if "review" in case else request)
+    if args.workbench_handoff and (args.case_sha256 is None or args.as_of is None):
+        p.error("workbench handoff requires exact case digest and assessment time")
+    case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
+    if args.workbench_handoff:
+        _exact_fields(case,("alternatives","questions","review","scope","origin"))
+    if args.workbench_handoff:
+        intake=ledger_research_intake(b,args.candidate,expected_ledger_sha256=args.ledger_sha256)
+        request=_prepare_review_from_intake(b,args.candidate,args.ledger_sha256,intake,case["alternatives"],case["questions"])
+        result=_workbench_handoff_from_rebuild(request,case["review"],request,intake,args.ledger_sha256,
+                                               case["scope"],case["origin"],args.as_of)
+    else:
+        request=prepare_review(b,args.candidate,expected_ledger_sha256=args.ledger_sha256,
+                               alternatives=case["alternatives"],questions=case["questions"])
+        result=(route_review(b,request,case["review"],expected_ledger_sha256=args.ledger_sha256,
+                             as_of=args.as_of) if "review" in case else request)
     try:
         _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
