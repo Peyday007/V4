@@ -1,0 +1,75 @@
+{
+  "protocol": "goal5_offline_joint_receipt_checkpoint_test_receipt_v1",
+  "origin": "CONTROLLED_G2_FIXTURES_AND_SYNTHETIC_ADDRESS_OVERLAP_ONLY",
+  "parent": "dd5b45e0e9975d0c93c38b10e2bb4b1f21173f6e",
+  "claim_comment": 8206962539,
+  "root": {
+    "expected_missing_callable_red": 5,
+    "focused_pass": 5,
+    "reconstructed_pass": 523,
+    "compile_pass": true,
+    "final_exact_summary_focused_pass": 5
+  },
+  "independent": {
+    "focused_pass": 53,
+    "final_focus_pass": 5,
+    "exact_prior_full_preflight_parity": "10/10",
+    "case_rows": [
+      {
+        "shape": "split event docs",
+        "routes": 2,
+        "delta_rows": 2,
+        "cumulative_rows": 3,
+        "decode_baseline": 3,
+        "decode_checkpoint": 3,
+        "hash_baseline": 3,
+        "hash_checkpoint": 3,
+        "median_baseline_ms": 32.496,
+        "median_checkpoint_ms": 41.727
+      },
+      {
+        "shape": "staged omitted fee with two distinct supplied versions",
+        "routes": 2,
+        "delta_rows": 2,
+        "cumulative_rows": 3,
+        "decode_baseline": 3,
+        "decode_checkpoint": 3,
+        "hash_baseline": 3,
+        "hash_checkpoint": 3,
+        "median_baseline_ms": 40.547,
+        "median_checkpoint_ms": 50.989
+      },
+      {
+        "shape": "two plan routes plus split events and distinct version",
+        "routes": 3,
+        "delta_rows": 3,
+        "cumulative_rows": 6,
+        "decode_baseline": 6,
+        "decode_checkpoint": 6,
+        "hash_baseline": 6,
+        "hash_checkpoint": 6,
+        "median_baseline_ms": 87.345,
+        "median_checkpoint_ms": 108.629
+      }
+    ],
+    "baseline_original_rows": 12,
+    "delta_original_rows": 7,
+    "avoided_caller_rows": 5,
+    "avoided_caller_rows_percentage": 41.7,
+    "raw_decode_baseline": 12,
+    "raw_decode_checkpoint": 12,
+    "raw_hash_baseline": 12,
+    "raw_hash_checkpoint": 12,
+    "sum_case_median_baseline_ms": 160.387,
+    "sum_case_median_checkpoint_ms": 201.345,
+    "timing_repetitions": 3,
+    "offline_slowdown_percentage": 25.5,
+    "canonical_summary_type_confusion_rejected": true,
+    "private_exclusive_cli_output": true,
+    "previous_native_manifest_exact": true,
+    "all_prior_holds_retained": true
+  },
+  "limitations": "Caller-authored row reduction only. Each append revalidates all retained original bytes and scope; actual CPU slower, serialized transport and private receipt retrieval not measured or improved. No receipt authentication, no proof of historical chain authority, no commercial or independent whole-plan outcome. No network retrieval or real external actions.",
+  "actual_original_retrievals": 0,
+  "actual_commercial_outcomes": 0
+}

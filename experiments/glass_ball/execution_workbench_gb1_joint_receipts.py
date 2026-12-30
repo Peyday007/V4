@@ -43,6 +43,12 @@ def prepare_joint_receipt_recovery_preflight(plan_routes,work_event_routes,origi
     e_scope,e_req=_scope_work_event_routes(work_event_routes,origin=origin,as_of=as_of)
     required=p_req|e_req
     supplied,size,pool_bytes=plan._prepare_original_pool(required,originals)
+    return _render_joint_from_scoped(p_scope,p_req,e_scope,e_req,supplied,size,pool_bytes)
+
+
+def _render_joint_from_scoped(p_scope,p_req,e_scope,e_req,supplied,size,pool_bytes):
+    """Render independently scoped native families from a validated local pool."""
+    required=p_req|e_req
     p_docs,p_size,p_bytes=_partition(p_req,supplied,size)
     e_docs,e_size,e_bytes=_partition(e_req,supplied,size)
     p=plan._render_recovery_manifest(p_scope,p_req,p_docs,p_size)

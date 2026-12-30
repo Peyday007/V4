@@ -234,6 +234,15 @@ def dispatch(envelope):
         return prepare_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
             envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
             **{k:envelope[k] for k in keys})
+    if op=="start_gb1_joint_receipt_checkpoint":
+        from execution_workbench_gb1_joint_receipt_checkpoint import start_joint_receipt_checkpoint
+        _fields(envelope,("operation","plan_routes","work_event_routes","originals","origin","as_of"))
+        return start_joint_receipt_checkpoint(envelope["plan_routes"],envelope["work_event_routes"],
+            envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
+    if op=="append_gb1_joint_receipt_checkpoint":
+        from execution_workbench_gb1_joint_receipt_checkpoint import append_joint_receipt_checkpoint
+        _fields(envelope,("operation","checkpoint","checkpoint_fingerprint","originals"))
+        return append_joint_receipt_checkpoint(envelope["checkpoint"],envelope["checkpoint_fingerprint"],envelope["originals"])
     if op=="prepare_gb1_joint_receipt_recovery_preflight":
         from execution_workbench_gb1_joint_receipts import prepare_joint_receipt_recovery_preflight
         _fields(envelope,("operation","plan_routes","work_event_routes","originals","origin","as_of"))
@@ -609,6 +618,9 @@ def main():
     try:
         envelope = _exact_json(args.input.read_bytes(), args.sha256)
         recovery=envelope.get("operation") in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
+        receipt_local=recovery or envelope.get("operation") in (
+            "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
+            "append_gb1_joint_receipt_checkpoint")
         if args.recovery_manifest_only and not recovery:
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
@@ -624,7 +636,7 @@ def main():
             if len(raw)>MAX_MANIFEST_BYTES:raise ValueError("recovery carrier exceeds G2 byte bound")
         else:
             raw=(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)+"\n").encode("utf-8")
-        if recovery:
+        if receipt_local:
             # Original data can be commercially sensitive. O_EXCL refuses
             # existing files and symlinks; never widen beyond owner access.
             fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
