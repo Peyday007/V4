@@ -237,7 +237,7 @@ def prepare_scope_research_round(request,waves,task_id,criteria,mappings,assessm
 def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,*,
                                   directives,anchors,max_queries,max_urls_per_association,
                                   max_unique_urls,max_fresh_reads=None,max_batches=4,
-                                  cell_ids=None,parent_candidate_reviews=None,numeric_measures=None):
+                                  cell_ids=None,parent_candidate_reviews=None,numeric_measures=None,_return_prepared=False):
     # This snapshot is validated from original caller receipts once in each
     # public invocation. Reuse only exact internal projections, never an
     # external validation token or a projection for a changed request.
@@ -324,24 +324,36 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
                  lead_policy="BOUNDED_PRIORITY_COVERAGE",query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
                  max_fresh_reads=max_fresh_reads)
     if rechecks:options["recheck_associations"]=rechecks
-    planned=_preview_prepared(_prepare(current,validated,directives,**options),validated) if allowed else None
+    prepared=_prepare(current,validated,directives,**options) if allowed else None
+    planned=_preview_prepared(prepared,validated) if prepared is not None else None
     out=dict(protocol="goal5_exact_scope_research_round_v1",scope_worksheet=worksheet,
              selected_cell_ids=selected,request=current,criterion_links=links,
              held_retrieval_cells=held,other_associations_retained=deferrals,
              retained_source_recovery=recovery,round_preview=planned,round_options=options,
              directives=directives,execution_authorized=False,authority=NOT_AUTHORIZED)
-    return dict(out,scope_research_fingerprint=_fingerprint(out))
+    report=dict(out,scope_research_fingerprint=_fingerprint(out))
+    if _return_prepared:
+        # Search attachment changes the private unresolved list in place.
+        # Keep the exact reviewed preparation separate from execution state
+        # and any caller-owned references available to reader callbacks.
+        from execution_workbench_round import _isolate
+        return _isolate(report),prepared
+    return report
 
 
 def start_scope_research_round(request,waves,task_id,criteria,mappings,assessments,*,
                                expected_fingerprint,search_reader=None,source_reader=None,**options):
-    from execution_workbench_round import _start
+    from execution_workbench_round import _finish_start
     validated=_validate_history(waves)
-    p=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,**options)
+    p,prepared=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,
+                                             _return_prepared=True,**options)
     if p["scope_research_fingerprint"]!=expected_fingerprint:
         raise ValueError("scope research preparation changed; review exact current work first")
     if p["round_preview"] is None:
         return dict(preparation=p,round=None,next_action=("REVIEW_EXACT_RETAINED_SOURCE_RECOVERY" if p["retained_source_recovery"] else "REVIEW_OR_SUPPLY_SCOPE"),execution_authorized=False)
-    r=_start(p["request"],validated,p["directives"],**p["round_options"],
-            search_reader=search_reader,source_reader=source_reader)
+    # The verified preview and dispatch use this same invocation-local
+    # plan; original receipts were validated before preparing it.
+    o=p["round_options"]
+    r=_finish_start(prepared,validated,None,o["max_urls_per_association"],o["max_unique_urls"],
+                    search_reader,source_reader,"CALLER_SUPPLIED_SEARCH_READER","CALLER_SUPPLIED_READER")
     return dict(preparation=p,round=r,execution_authorized=False)

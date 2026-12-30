@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import execution_workbench_retention as history
+import execution_workbench_round as round_impl
 from datetime import datetime,timezone
 from execution_workbench_cli import dispatch
 from execution_workbench_archive import pack
@@ -122,6 +123,37 @@ class ScopeReplayCost(unittest.TestCase):
         self.assertEqual(len(search.calls),1)
         self.assertEqual(reader.reads,[URL])
         self.assertEqual(out["round"]["directives"],[dict(task_id=link["task_id"],alternative=link["alternative"],urls=[URL])])
+
+    def test_dispatch_reuses_exact_prepared_plan_across_mechanisms(self):
+        for case in CASES:
+            for mode in ("direct","query"):
+                with self.subTest(case=case[0],mode=mode):
+                    args,a=inputs(case,"retrieve")
+                    opts=retrieval(args,a)
+                    if mode=="query":
+                        base=prepare_scope_research_round(*args,a,**opts)
+                        link=base["criterion_links"][0]
+                        question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                        opts=dict(opts,directives=[],max_queries=1,anchors=[dict(
+                            task_id=link["task_id"],alternative=link["alternative"],
+                            scope_anchor=args[0]["scope"]["business"],alternative_anchor=link["alternative"],intent=question)])
+                    p=prepare_scope_research_round(*args,a,**opts)
+                    reader=Reader({URL:BODY})
+                    search=Search([dict(kind="web",url=URL)])
+                    with patch("execution_workbench_sources.datetime",FixedCaptureTime),patch("execution_workbench_queries.datetime",FixedCaptureTime):
+                        with patch.object(round_impl,"_prepare",wraps=round_impl._prepare) as prep,patch.object(round_impl,"_project_history",wraps=round_impl._project_history) as projection:
+                            out=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
+                                                          source_reader=reader,search_reader=search,**opts)
+                        expected=start(p["request"],args[1],p["directives"],search_reader=Search([dict(kind="web",url=URL)]),
+                                       source_reader=Reader({URL:BODY}),**p["round_options"])
+                    self.assertEqual(out["preparation"],p)
+                    self.assertEqual(out["round"],expected)
+                    self.assertEqual(reader.reads,[URL])
+                    self.assertEqual(len(search.calls),int(mode=="query"))
+                    self.assertEqual(prep.call_count,1)
+                    self.assertEqual(projection.call_count,1)
+                    out["round"]["unresolved"].append({"reason":"caller modification"})
+                    self.assertEqual(out["preparation"],p)
 
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")
