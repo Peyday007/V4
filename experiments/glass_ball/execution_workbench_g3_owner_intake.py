@@ -11,6 +11,7 @@ from execution_workbench_g3_owner_exports import _journey_projection_receipt
 
 MAX_RECEIPT_BYTES=64*1024*1024
 MAX_CAPTURE_ROWS=20000
+MAX_APPEND_STAGES=32
 REVIEW_OPTIONS=("project_total_export","include_paired_diagnostics","include_unresolved_outcome_recovery",
                 "exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context")
 _COMMON=("protocol","capture_receipts","native_rows_supplied","actual_receipts_authenticated",
@@ -35,6 +36,30 @@ def _export_shape(export,*,commitments=False):
     return len(export["rows"])
 
 
+def _validate_append_history(batch):
+    """An append preserves exact earlier batch prefixes; file digests remain assertions."""
+    history=batch["append_history"]
+    if not isinstance(history,list) or not 1<=len(history)<=MAX_APPEND_STAGES:
+        raise ValueError("bounded exact owner event append history required")
+    base_n=len(batch["base_exports"]);events=batch["event_exports"]
+    prior_count=-1;pins=set()
+    for i,record in enumerate(history):
+        _fields(record,("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint","prior_event_count"))
+        for k in ("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint"):_sha256(record[k])
+        count=record["prior_event_count"]
+        if type(count) is not int or not prior_count<count<len(events) or record["prior_file_sha256"] in pins:
+            raise ValueError("strictly advancing exact owner event prefix required")
+        prior_count=count;pins.add(record["prior_file_sha256"])
+        prefix={k:v for k,v in batch.items() if k not in ("batch_projection_fingerprint","append_history")}
+        prefix["event_exports"]=events[:count];summary=batch["capture_receipts"][:base_n+count]
+        prefix["capture_receipts"]=summary
+        prefix["native_rows_supplied"]=sum(r["native_rows_supplied"] for r in summary)
+        prefix["distinct_rows_projected"]=sum(r["distinct_rows_projected"] for r in summary)
+        if i:prefix["append_history"]=history[:i]
+        if _fingerprint(prefix)!=record["prior_batch_projection_fingerprint"]:
+            raise ValueError("exact retained owner journey batch prefix mismatch")
+
+
 def _receipt(source,kind):
     if source is None:return {},None
     if not isinstance(source,(tuple,list)) or len(source)!=2:
@@ -44,7 +69,8 @@ def _receipt(source,kind):
         raise ValueError("bounded exact owner projection receipt required")
     receipt=_exact_json(data,pin)
     _fields(receipt,("protocol","operation","input_sha256","result"))
-    if receipt["protocol"]!="goal5_owner_local_projection_file_v1" or receipt["operation"]!=f"project_owner_{kind}_exports":
+    append=kind=="journey" and receipt["operation"]=="append_owner_journey_events"
+    if receipt["protocol"]!="goal5_owner_local_projection_file_v1" or (not append and receipt["operation"]!=f"project_owner_{kind}_exports"):
         raise ValueError("exact expected owner projection file protocol required")
     _sha256(receipt["input_sha256"])
     batch=receipt["result"]
@@ -54,7 +80,8 @@ def _receipt(source,kind):
     present=tuple(k for k in project_keys if k in batch)
     if present and present!=project_keys:raise ValueError("complete optional owner project context required")
     total_keys=("project_total_export",) if kind=="money" and "project_total_export" in batch else ()
-    _fields(batch,_COMMON+extras+present+total_keys)
+    history_keys=("append_history",) if append else ()
+    _fields(batch,_COMMON+extras+present+total_keys+history_keys)
     if (batch["protocol"]!=f"goal5_owner_{kind}_projection_batch_v1"
         or batch["actual_receipts_authenticated"] is not False or batch["execution_authorized"] is not False
         or batch["authority"]!=NOT_AUTHORIZED or not isinstance(batch["limitation"],str)):
@@ -129,6 +156,7 @@ def _receipt(source,kind):
                 raise ValueError("exact single-capture projection fingerprint mismatch")
     if _count(batch["native_rows_supplied"])!=raw:
         raise ValueError("inconsistent owner native row total")
+    if append:_validate_append_history(batch)
     if not exports and not (kind=="money" and (present or total_keys)):
         raise ValueError("empty unbound owner receipt: omit unavailable source context")
     return batch,dict(file_sha256=pin,asserted_original_input_sha256=receipt["input_sha256"],
@@ -136,7 +164,7 @@ def _receipt(source,kind):
         source_request_ids=[e["request_id"] for e in exports]+
             ([batch["project_row_export"]["request_id"]] if kind=="money" and present else [])+
             ([batch["project_total_export"]["request_id"]] if total_keys else []),
-        source_owner_authenticated=False)
+        source_owner_authenticated=False,**({"append_history":batch["append_history"]} if append else {}))
 
 
 def review_owner_projection_receipts(packet,experiment,design,g3_scope,allocations,records,*,

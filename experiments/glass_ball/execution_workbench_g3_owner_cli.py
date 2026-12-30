@@ -16,6 +16,9 @@ independent allocation requirements and contradictions.
 Use operation=prepare_owner_capture_requests with packet, experiment, design,
 g3_scope and optionally the same pinned prior projection files to prepare a
 private dry-run exact source request manifest; it never calls native readers.
+Use operation=append_owner_journey_events with packet, experiment, design,
+g3_scope and only new dependent_captures, plus the pinned prior minimized
+journey projection file. Already supplied raw parent rows are not needed.
 Only minimized results may be shared, subject to source-owner authorization.
 No native source access, authentication, network, or commercial actions.
 """
@@ -35,6 +38,7 @@ OPERATION="project_owner_journey_exports"
 MONEY_OPERATION="project_owner_money_exports"
 REVIEW_OPERATION="review_owner_projection_receipts"
 MANIFEST_OPERATION="prepare_owner_capture_requests"
+APPEND_OPERATION="append_owner_journey_events"
 
 
 def _read_owner_bytes(path):
@@ -72,8 +76,8 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
     pairs=((money_projection,money_sha256),(journey_projection,journey_sha256))
     if any((path is None)!=(pin is None) for path,pin in pairs):
         raise ValueError("explicit projection file and digest must be supplied together")
-    if operation not in (REVIEW_OPERATION,MANIFEST_OPERATION) and any(path is not None for path,pin in pairs):
-        raise ValueError("projection file inputs require explicit owner review or manifest operation")
+    if operation not in (REVIEW_OPERATION,MANIFEST_OPERATION,APPEND_OPERATION) and any(path is not None for path,pin in pairs):
+        raise ValueError("projection file inputs require explicit owner review, manifest or append operation")
     def source(path,pin):
         return None if path is None else (_read_owner_bytes(path),pin)
     if operation==OPERATION:
@@ -98,7 +102,14 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
         _fields(envelope,("operation",)+keys)
         result=prepare_owner_capture_requests(*(envelope[k] for k in keys),
             money_receipt=source(money_projection,money_sha256),journey_receipt=source(journey_projection,journey_sha256))
-    else:raise ValueError("exact owner-local projection, review or manifest operation required")
+    elif operation==APPEND_OPERATION:
+        from execution_workbench_g3_owner_append import append_owner_journey_events
+        keys=("packet","experiment","design","g3_scope","dependent_captures")
+        _fields(envelope,("operation",)+keys)
+        if money_projection is not None:raise ValueError("dependent append accepts only prior journey receipt")
+        result=append_owner_journey_events(*(envelope[k] for k in keys[:-1]),
+            source(journey_projection,journey_sha256),envelope["dependent_captures"])
+    else:raise ValueError("exact owner-local projection, review, manifest or append operation required")
     receipt=dict(protocol=("goal5_owner_local_review_file_v1" if operation==REVIEW_OPERATION else
                          "goal5_owner_local_manifest_file_v1" if operation==MANIFEST_OPERATION else
                          "goal5_owner_local_projection_file_v1"),operation=operation,
