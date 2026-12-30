@@ -260,6 +260,17 @@ def route_review(ledger_bytes, request, review, *, expected_ledger_sha256, as_of
     return _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_of)
 
 
+def _detached_review_rounds(rounds):
+    """Copy each validated judgment independently, even if caller reused objects."""
+    return [{**deepcopy({k:v for k,v in rd.items() if k != "decisions"}),
+             "decisions": [deepcopy(row) for row in rd["decisions"]]} for rd in rounds]
+
+
+def _detached_journal(journal):
+    return {**deepcopy({k:v for k,v in journal.items() if k != "rounds"}),
+            "rounds": _detached_review_rounds(journal["rounds"])}
+
+
 def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_of):
     """Private exact rebuild comparison; no public validation token."""
     if request != rebuilt:
@@ -388,7 +399,7 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             by_q[qid].append({"reference_key": key, "relation": link["relation"],
                               "evidence_kind": link["evidence_kind"], "reason": link["reason"],
                               "review_window": window, "source_admission_authenticated": False, **provenance})
-        decisions[decision_key] = {**row, "review_window": window, **provenance}
+        decisions[decision_key] = {**deepcopy(row), "review_window": window, **provenance}
     if revisions:
         raise ValueError("unused reconciliation cannot revise an unrelated or absent decision")
     def unreviewed(key, aid):
@@ -468,7 +479,7 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
     if journal_mode:
         out.update(protocol="goal5_alternative_source_routing_journal_v1",
-                   review_rounds=deepcopy(review["rounds"]),journal_history_authenticated=False)
+                   review_rounds=_detached_review_rounds(review["rounds"]),journal_history_authenticated=False)
     if revision_mode:
         out.update(protocol="goal5_alternative_source_routing_reconciled_journal_v1",
                    reconciliations=deepcopy(review["reconciliations"]))
@@ -493,7 +504,7 @@ def append_association_review_round(ledger_bytes, request, journal, next_round, 
                            expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
     return dict(protocol="goal5_alternative_source_review_journal_append_v1",
                 prior_journal_fingerprint=expected_journal_fingerprint,
-                journal=deepcopy(updated), routing=routing,
+                journal=_detached_journal(updated), routing=routing,
                 journal_history_authenticated=False, source_admission_authenticated=False,
                 execution_authorized=False, authority=NOT_AUTHORIZED)
 
@@ -535,7 +546,7 @@ def reconcile_association_review_round(ledger_bytes, request, journal, next_roun
                            expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
     return dict(protocol="goal5_alternative_source_review_reconciliation_v1",
                 prior_journal_fingerprint=expected_journal_fingerprint,
-                journal=deepcopy(updated), routing=routing,
+                journal=_detached_journal(updated), routing=routing,
                 journal_history_authenticated=False, source_admission_authenticated=False,
                 execution_authorized=False, authority=NOT_AUTHORIZED)
 
@@ -558,6 +569,10 @@ def prepare_association_review_resume(ledger_bytes, request, review, *,
                                  alternatives=request["alternatives"], questions=request["questions"])
     except KeyError as exc:
         raise ValueError("incomplete request") from exc
+    return _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
+
+
+def _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of):
     routing = _route_review_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
     worksheet = _review_worksheet_from_rebuild(rebuilt, association_review=True)
     by_pair = {(a["reference_key"], a["alternative_id"]): a
@@ -620,6 +635,97 @@ def prepare_association_review_resume(ledger_bytes, request, review, *,
     # Keep task/review views independent, including nested question references.
     out = {k: deepcopy(v) for k, v in out.items()}
     return dict(out, resume_fingerprint=_fingerprint(out))
+
+
+def apply_association_review_resume(ledger_bytes, request, review, resume, results, *,
+                                    expected_resume_fingerprint, expected_ledger_sha256,
+                                    reviewed_at, as_of):
+    """Ingest explicit judgments for exact previously pending association tasks.
+
+    Build the mechanical V2 round and exact overlap records only from
+    supplied decisions and reasons. Rebuild the pinned original once, check
+    the actual prior resume, and derive the next resume. Never invent a
+    scope/evidence judgment or independently admit evidence.
+    """
+    protocols = (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1, ASSOCIATION_RECONCILED_JOURNAL_V1)
+    if (not isinstance(request, dict) or not isinstance(review, dict) or review.get("protocol") not in protocols
+            or not isinstance(resume, dict) or resume.get("protocol") != "goal5_alternative_source_review_resume_v1"
+            or resume.get("resume_fingerprint") != expected_resume_fingerprint):
+        raise ValueError("exact pinned association resume and explicit review required")
+    prepared_at = _time(resume.get("as_of"))
+    judged_at, now = _time(reviewed_at), _time(as_of)
+    if not prepared_at <= judged_at <= now:
+        raise ValueError("submitted judgment must follow resume preparation and not be in future")
+    try:
+        rebuilt = prepare_review(ledger_bytes, request["candidate"],
+                                 expected_ledger_sha256=expected_ledger_sha256,
+                                 alternatives=request["alternatives"], questions=request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    prior = _association_resume_from_rebuild(request, review, rebuilt, expected_ledger_sha256, resume["as_of"])
+    if prior != resume:
+        raise ValueError("stale or altered exact resume projection")
+    pending = {(t["reference_key"], t["alternative_id"]): t
+               for g in prior["pending_groups"] for o in g["occurrences"] for t in o["association_tasks"]}
+    if not isinstance(results, list) or not 1 <= len(results) <= len(pending):
+        raise ValueError("explicit nonempty results for bounded pending associations required")
+    by_pair = {(a["reference_key"], a["alternative_id"]): a
+               for r in prior["routing"]["source_routing"] for a in r["association_reviews"]}
+    supplied = []
+    seen = set()
+    reconciliation_inputs = []
+    for result in results:
+        _exact_fields(result, ("decision", "reconciliation_reason"))
+        row = result["decision"]
+        _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
+        key, aid = row["reference_key"], row["alternative_id"]
+        if not isinstance(key, str) or (aid is not None and not isinstance(aid, str)):
+            raise ValueError("exact association required")
+        pair = (key, aid)
+        if pair not in pending or pair in seen:
+            raise ValueError("result must bind a unique pending association")
+        seen.add(pair)
+        reason = result["reconciliation_reason"]
+        if pending[pair]["requires_explicit_reconciliation"]:
+            _text(reason)
+            prior_round = (by_pair[pair]["review_round_fingerprint"] if review["protocol"] != ASSOCIATION_REVIEW_V2
+                           else _fingerprint(review))
+            reconciliation_inputs.append((key, aid, prior_round, reason))
+        elif reason is not None:
+            raise ValueError("new association must not declare an overlapping reconciliation")
+        supplied.append(row)
+    next_round = dict(protocol=ASSOCIATION_REVIEW_V2,
+                      request_fingerprint=rebuilt["request_fingerprint"],
+                      reviewed_at=reviewed_at, decisions=supplied)
+    round_fingerprint = _fingerprint(next_round)
+    new_reconciliations = [dict(reference_key=key, alternative_id=aid,
+                               previous_round_fingerprint=prior_round,
+                               revised_round_fingerprint=round_fingerprint,
+                               disposition="CURRENT_CONTEXT_REVISED", reason=reason)
+                           for key, aid, prior_round, reason in reconciliation_inputs]
+    if review["protocol"] == ASSOCIATION_REVIEW_V2:
+        previous_rounds = [review] if review["decisions"] else []
+    else:
+        previous_rounds = review["rounds"]
+    if len(previous_rounds) >= 128:
+        raise ValueError("bounded journal round limit reached")
+    updated = dict(protocol=ASSOCIATION_JOURNAL_V1,
+                   request_fingerprint=rebuilt["request_fingerprint"],
+                   rounds=[*previous_rounds, next_round])
+    if new_reconciliations or review["protocol"] == ASSOCIATION_RECONCILED_JOURNAL_V1:
+        updated.update(protocol=ASSOCIATION_RECONCILED_JOURNAL_V1,
+                       reconciliations=[*review.get("reconciliations", []), *new_reconciliations])
+    next_resume = _association_resume_from_rebuild(rebuilt, updated, rebuilt, expected_ledger_sha256, as_of)
+    out = dict(protocol="goal5_alternative_source_review_resume_intake_v1",
+               prior_resume_fingerprint=expected_resume_fingerprint,
+               prior_review_fingerprint=prior["review_fingerprint"],
+               journal=_detached_journal(updated), routing=next_resume["routing"], next_resume=next_resume,
+               supplied_result_count=len(supplied), reconciled_result_count=len(new_reconciliations),
+               new_association_count=len(supplied)-len(new_reconciliations),
+               source_reads=0, journal_history_authenticated=False, source_admission_authenticated=False,
+               execution_authorized=False, authority=NOT_AUTHORIZED)
+    out = {k: deepcopy(v) for k,v in out.items()}
+    return dict(out, intake_fingerprint=_fingerprint(out))
 
 
 def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):
