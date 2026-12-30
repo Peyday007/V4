@@ -370,17 +370,22 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
     return dict(out,money_review_fingerprint=_fingerprint(out))
 
 
-def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records,*,include_paired_diagnostics=False):
+def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records,*,include_paired_diagnostics=False,
+                             include_unresolved_outcome_recovery=False):
     """Reconcile proposed unit records against supplied ledger context, never proof."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
+    if type(include_unresolved_outcome_recovery) is not bool:
+        raise ValueError("explicit boolean unresolved outcome recovery option required")
     money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
     return _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
-                                  include_paired_diagnostics=include_paired_diagnostics)
+                                  include_paired_diagnostics=include_paired_diagnostics,
+                                  include_unresolved_outcome_recovery=include_unresolved_outcome_recovery)
 
 
-def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,include_paired_diagnostics=False):
-    from execution_workbench_cohort import _validate_record,compare
+def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,include_paired_diagnostics=False,
+                           include_unresolved_outcome_recovery=False):
+    from execution_workbench_cohort import _validate_record,compare,_unresolved_outcome_recovery
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
         raise ValueError("G3 review requires explicit gross-payment v3 design")
     expected={a["unit_id"]:a for a in cohort["assignments"]}
@@ -489,6 +494,14 @@ def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,inc
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
     if receipt_reference_reviews:out["receipt_reference_reviews"]=receipt_reference_reviews
+    if include_unresolved_outcome_recovery:
+        # This projection is independent of whether money or record coverage
+        # permits comparison. It neither consumes held cash nor turns missing
+        # records into observations. Keep the original hold and generic tasks.
+        out["unresolved_outcome_recovery"]=_unresolved_outcome_recovery(
+            cohort,records,experiment["closes_at"],record_fingerprints=record_fingerprints,
+            records_fingerprint=out["conditional_comparison"]["records_fingerprint"]
+                if out["conditional_comparison"] is not None else None)
     return dict(out,record_review_fingerprint=_fingerprint(out))
 
 
@@ -1122,12 +1135,15 @@ def _partial_g3_money_fields(partial,money):
 
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None,
-                              include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED,
+                              include_paired_diagnostics=False,include_unresolved_outcome_recovery=False,
+                              exposure_records=_EXPOSURE_NOT_SUPPLIED,
                               allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED,
                               prior_outcome_context=_PRIOR_OUTCOME_NOT_SUPPLIED,outcome_history_context=_OUTCOME_HISTORY_NOT_SUPPLIED):
     """One replayable review packet for G3; no real authority or new reader."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
+    if type(include_unresolved_outcome_recovery) is not bool:
+        raise ValueError("explicit boolean unresolved outcome recovery option required")
     if prior_outcome_context is not _PRIOR_OUTCOME_NOT_SUPPLIED and outcome_history_context is not _OUTCOME_HISTORY_NOT_SUPPLIED:
         raise ValueError("supply exact pair or history outcome context, not both")
     if exposure_records is not _EXPOSURE_NOT_SUPPLIED and not isinstance(exposure_records,list):
@@ -1143,7 +1159,8 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
     proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
-                                    include_paired_diagnostics=include_paired_diagnostics)
+                                    include_paired_diagnostics=include_paired_diagnostics,
+                                    include_unresolved_outcome_recovery=include_unresolved_outcome_recovery)
     partial_review=None;partial_units={};partial_completion={};partial_money=[];outcome_transition=None;outcome_history=None
     if prior_outcome_context is not _PRIOR_OUTCOME_NOT_SUPPLIED:
         _fields(prior_outcome_context,("prior_complete_records","prior_partial_records","expected_prior_review_fingerprint"))
@@ -1709,6 +1726,8 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     # contacts together instead of asking the owner to infer missing work.
     planned_units={u["unit_id"]:u for u in plan["units"]}
     shared_bindings=defaultdict(list)
+    outcome_recovery=proposed.get("unresolved_outcome_recovery")
+    recovery_tasks={t["scope"]["unit_id"]:t["task_id"] for t in outcome_recovery["tasks"]} if outcome_recovery else {}
     for unit in journey["unit_reviews"]:
         uid=unit["unit_id"];planned=planned_units[uid]
         binding=planned["binding"]
@@ -1729,8 +1748,14 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 binding_receipt_id=binding["binding_receipt_id"],binding_receipt_missing=planned["binding_receipt_missing"],
                 contact_action_ids=binding["contact_action_ids"],
                 unresolved_contact_ids=unit["unresolved_declared_contact_ids"]))
-        task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=uid,
-            requirements=[r["requirement"] for r in unit["requirements"]]),[uid],
+        scope=dict(unit_id=uid,requirements=[r["requirement"] for r in unit["requirements"]])
+        if uid in recovery_tasks:
+            # The exact per-unit task binds the design, assignment, record
+            # and cutoff. Do not include the whole population's mutable
+            # snapshot hash in this unit's task identity: an unrelated row
+            # update must not force duplicate review.
+            scope["unresolved_outcome_recovery_task_id"]=recovery_tasks[uid]
+        task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",scope,[uid],
             "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
     # One owner allocation task per exact opportunity, distinct from the
     # wider project-cost review. Reference the full money/journey/record

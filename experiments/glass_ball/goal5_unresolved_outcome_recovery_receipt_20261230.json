@@ -1,0 +1,88 @@
+{
+  "protocol": "goal5_offline_unresolved_outcome_recovery_receipt_v1",
+  "parent_commit": "02c7eb888078ff1a70637e3e60532098eeb0243f",
+  "claim_issue_comment": 8208847259,
+  "fixture_only": true,
+  "baseline": "exact parent comparator plus competent single-pass manual unresolved field grouping, same exact row/assignment hashes and receipt IDs; no task envelope",
+  "cases": [
+    {
+      "label": "clustered",
+      "eligible_count": 4,
+      "tasks": 2,
+      "fields": 7,
+      "exact_baseline_parity": true,
+      "default_parent_equal": true,
+      "median_ms": {
+        "competent_parent_plus_manual": 0.43825,
+        "workbench_opt_in": 0.488426
+      }
+    },
+    {
+      "label": "dispersed",
+      "eligible_count": 4,
+      "tasks": 4,
+      "fields": 4,
+      "exact_baseline_parity": true,
+      "default_parent_equal": true,
+      "median_ms": {
+        "competent_parent_plus_manual": 0.434165,
+        "workbench_opt_in": 0.495327
+      }
+    },
+    {
+      "label": "pending_only",
+      "eligible_count": 4,
+      "tasks": 1,
+      "fields": 1,
+      "exact_baseline_parity": true,
+      "default_parent_equal": true,
+      "median_ms": {
+        "competent_parent_plus_manual": 0.41123,
+        "workbench_opt_in": 0.439924
+      }
+    },
+    {
+      "label": "all_known",
+      "eligible_count": 4,
+      "tasks": 0,
+      "fields": 0,
+      "exact_baseline_parity": true,
+      "default_parent_equal": true,
+      "median_ms": {
+        "competent_parent_plus_manual": 0.399492,
+        "workbench_opt_in": 0.418801
+      }
+    }
+  ],
+  "root_tests": {
+    "reconstructed_execution_suite": 576,
+    "affected_tests": 66,
+    "pass": true,
+    "red_missing_capability_errors": 6,
+    "dedup_red_green": true
+  },
+  "independent_review": {
+    "focused_tests_passed": 66,
+    "complete_oracles": 4,
+    "exact_unresolved_fields": 12,
+    "unit_recovery_tasks": 7,
+    "partial_g3_exact_tasks": 2,
+    "partial_g3_exact_fields": 4,
+    "unrelated_row_update_recovery_and_joined_review_ids_stable": true,
+    "own_receipt_change_only_own_task": true
+  },
+  "g3_controls": {
+    "partial_missing_records": [
+      "c2",
+      "v2"
+    ],
+    "money_mismatch_comparison_null": true,
+    "whole_record_and_partial_recovery_preserved": true,
+    "no_default_change": true
+  },
+  "external_provider_calls": 0,
+  "actual_outcomes_authenticated": false,
+  "execution_authorized": false,
+  "commercial_superiority_proven": false,
+  "limitations": "Synthetic scoped cohort diagnostics only. Competent manual baseline matches field/record/assignment/receipt coverage; complete task envelopes add local CPU. No measured human research effort, authentic receipts, actual outcome or causal superiority."
+}

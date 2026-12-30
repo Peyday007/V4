@@ -207,10 +207,79 @@ def _paired_cash_diagnostics(cohort,comparison,units):
     return dict(result,diagnostics_fingerprint=_fingerprint(result))
 
 
-def compare(packet, experiment, cohort, records, *, observed_through, include_paired_diagnostics=False):
+# A supplied complete monetary record can still declare unknown categorical
+# outcomes. Keep the same all-eligible denominator and route those exact
+# fields separately; one customer-outcome assertion serves two guardrails.
+_OUTCOME_RECOVERY_FIELDS=(
+    ("fulfillment_status","DELIVERED_PENDING",("accepted_delivery",),
+     "Independently verify delivery acceptance/rejection through the common cutoff; retain pending if unresolved."),
+    ("customer_outcome","UNKNOWN",("customer_met","customer_not_met"),
+     "Independently verify the exact customer outcome through the common cutoff; retain unknown if unresolved."),
+    ("compliance","UNKNOWN",(),
+     "Independently verify the exact scoped compliance outcome through the common cutoff; unknown is not compliance."),
+    ("reliability","UNKNOWN",("reliability_failed",),
+     "Independently verify reliability or failure through the common cutoff; retain unknown if unresolved."),
+    ("complaints",None,("complaints",),
+     "Independently establish complaint count and completeness through the common cutoff; absence is not zero."),
+)
+
+def _unresolved_outcome_recovery(cohort, records, observed_through, *, records_fingerprint=None,
+                                  record_fingerprints=None):
+    """Private projection from already validated exact eligible-unit rows.
+
+    G3 may have supplied only some complete rows; missing rows remain missing,
+    and counts are explicitly limited to supplied rows. Never impute a field
+    from a receipt ID or change an existing comparison/hold decision.
+    """
+    by_unit={row["unit_id"]:row for row in records}
+    tasks=[];missing=[]
+    counts={field:0 for field,_,_,_ in _OUTCOME_RECOVERY_FIELDS}
+    metrics={name:0 for name in GUARDRAIL_METRICS}
+    for assignment in cohort["assignments"]:
+        uid=assignment["unit_id"]
+        row=by_unit.get(uid)
+        if row is None:
+            missing.append(uid);continue
+        unresolved=[]
+        for field,unknown,affected,requirement in _OUTCOME_RECOVERY_FIELDS:
+            if row[field]!=unknown:continue
+            counts[field]+=1
+            for name in affected:metrics[name]+=1
+            unresolved.append(dict(field=field,declared_value=unknown,
+                affected_guardrails=list(affected),affects_compliance_gate=field=="compliance",
+                required_evidence=requirement,
+                independently_verified=False))
+        if not unresolved:continue
+        scope=dict(unit_id=uid,arm=assignment["arm"],match_id=assignment["match_id"],
+            assignment_fingerprint=_fingerprint(assignment),
+            record_fingerprint=record_fingerprints[uid] if record_fingerprints is not None else _fingerprint(row),
+            row_receipt_ids=list(row["receipt_ids"]),row_receipts_prove_fields=False,
+            observed_through=observed_through,unresolved_fields=unresolved)
+        tasks.append(dict(action="REVIEW_EXACT_UNRESOLVED_OUTCOME_FIELDS",scope=scope,
+            task_id=_fingerprint({"design_fingerprint":cohort["design_fingerprint"],"scope":scope})))
+    result=dict(protocol="goal5_untrusted_unresolved_outcome_recovery_v1",
+        design_fingerprint=cohort["design_fingerprint"],
+        records_fingerprint=records_fingerprint if records_fingerprint is not None else _fingerprint(records),
+        observed_through=observed_through,eligible_count=len(cohort["assignments"]),
+        supplied_record_count=len(records),missing_record_unit_ids=missing,
+        unresolved_field_count=sum(counts.values()),supplied_record_unresolved_field_counts=counts,
+        supplied_record_guardrail_unknown_counts=metrics,tasks=tasks,
+        actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact unresolved declarations in supplied validated records only. Missing records retain their original "
+                   "completion work; known failures and breaches remain known adverse declarations, not unknown. "
+                   "Row receipt IDs are contextual references, not field-level proof. No assignment, outcome, "
+                   "new tolerance, completeness, commercial superiority or action is established.")
+    return dict(result,recovery_fingerprint=_fingerprint(result))
+
+
+def compare(packet, experiment, cohort, records, *, observed_through, include_paired_diagnostics=False,
+            include_unresolved_outcome_recovery=False):
     validate_design(packet,experiment,cohort)
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
+    if type(include_unresolved_outcome_recovery) is not bool:
+        raise ValueError("explicit boolean unresolved outcome recovery option required")
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
     gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
@@ -318,4 +387,7 @@ def compare(packet, experiment, cohort, records, *, observed_through, include_pa
                 "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Practical-effect arithmetic requires cash, sample, both-arm compliance and all predeclared guardrails. Only v3 predeclares separate gross-paid conversion; older designs use settled receipts as a conversion proxy, not real paid conversion. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
         if include_paired_diagnostics:
             result["paired_diagnostics"]=_paired_cash_diagnostics(cohort,result,paired_units)
+        if include_unresolved_outcome_recovery:
+            result["unresolved_outcome_recovery"]=_unresolved_outcome_recovery(
+                cohort,records,experiment["closes_at"],records_fingerprint=result["records_fingerprint"])
         return result

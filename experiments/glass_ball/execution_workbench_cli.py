@@ -286,7 +286,7 @@ def dispatch(envelope):
         return route_gb1(raw, digest, *(envelope[k] for k in keys))
     if op=="review_g3_cohort_evidence":
         keys=("packet","experiment","design","g3_scope","money_exports","allocations","journey_exports","event_exports","records")
-        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export","include_paired_diagnostics","exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context") if k in envelope)
+        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export","include_paired_diagnostics","include_unresolved_outcome_recovery","exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context") if k in envelope)
         _fields(envelope,("operation",*keys,*optional))
         return review_g3_cohort_evidence(*(envelope[k] for k in keys),**{k:envelope[k] for k in optional})
     if op=="review_g3_journey_exports":
@@ -295,7 +295,7 @@ def dispatch(envelope):
         return review_g3_journey_exports(*(envelope[k] for k in keys))
     if op=="review_g3_cohort_records":
         keys=("packet","experiment","design","g3_scope","exports","allocations","records")
-        optional=("include_paired_diagnostics",) if "include_paired_diagnostics" in envelope else ()
+        optional=tuple(k for k in ("include_paired_diagnostics","include_unresolved_outcome_recovery") if k in envelope)
         _fields(envelope,("operation",*keys,*optional))
         return review_g3_cohort_records(*(envelope[k] for k in keys),**{k:envelope[k] for k in optional})
     if op=="review_g3_money_exports":
@@ -342,11 +342,12 @@ def dispatch(envelope):
                                        envelope["records"],observed_through=envelope["observed_through"])
     if op == "compare_cohort":
         keys=("operation", "packet", "experiment", "design", "records", "observed_through")
-        if "include_paired_diagnostics" in envelope:keys+=("include_paired_diagnostics",)
+        keys+=tuple(k for k in ("include_paired_diagnostics","include_unresolved_outcome_recovery") if k in envelope)
         _fields(envelope,keys)
         return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"],
                               observed_through=envelope["observed_through"],
-                              include_paired_diagnostics=envelope.get("include_paired_diagnostics",False))
+                              include_paired_diagnostics=envelope.get("include_paired_diagnostics",False),
+                              include_unresolved_outcome_recovery=envelope.get("include_unresolved_outcome_recovery",False))
     if op=="plan_retained_reviews":
         _fields(envelope,("operation","request","waves","max_batches"))
         return plan_retained_reviews(envelope["request"],envelope["waves"],max_batches=envelope["max_batches"])
