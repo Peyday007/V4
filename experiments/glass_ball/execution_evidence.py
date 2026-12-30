@@ -435,6 +435,88 @@ def append_association_review_round(ledger_bytes, request, journal, next_round, 
                 execution_authorized=False, authority=NOT_AUTHORIZED)
 
 
+def prepare_association_review_resume(ledger_bytes, request, review, *,
+                                      expected_ledger_sha256, as_of):
+    """Project precise remaining review work from exact V2/journal context.
+
+    Reusable here means declared-window context only, not current proof.
+    Previously reviewed unknown or expired associations require explicit
+    reconciliation, not a silent journal replacement. Every question and
+    previous disposition survives, regardless of whether a scope task is due.
+    """
+    if (not isinstance(request, dict) or not isinstance(review, dict)
+            or review.get("protocol") not in (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1)):
+        raise ValueError("exact explicit V2 association or journal review required")
+    try:
+        rebuilt = prepare_review(ledger_bytes, request["candidate"],
+                                 expected_ledger_sha256=expected_ledger_sha256,
+                                 alternatives=request["alternatives"], questions=request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    routing = _route_review_from_rebuild(request, review, rebuilt, expected_ledger_sha256, as_of)
+    worksheet = _review_worksheet_from_rebuild(rebuilt, association_review=True)
+    by_pair = {(a["reference_key"], a["alternative_id"]): a
+               for r in routing["source_routing"] for a in r["association_reviews"]}
+    pending_groups = []
+    retained = []
+    pending_count = 0
+    for group in worksheet["groups"]:
+        pending_occurrences = []
+        for occurrence in group["occurrences"]:
+            tasks = []
+            for slot in occurrence["association_slots"]:
+                pair = (slot["reference_key"], slot["alternative_id"])
+                previous = by_pair[pair]
+                actions = []
+                unreviewed = previous["scope_status"] == "UNREVIEWED"
+                if unreviewed:
+                    actions.append("SUPPLY_SCOPE_JUDGMENT")
+                else:
+                    if previous["scope_status"] == "UNKNOWN_SCOPE":
+                        actions.append("RESOLVE_UNKNOWN_SCOPE")
+                    if previous["review_window"] == "RECHECK_DUE":
+                        actions.append("RECHECK_DECLARED_WINDOW")
+                    elif previous["review_window"] == "EXPIRY_UNKNOWN":
+                        actions.append("ESTABLISH_RECHECK_WINDOW")
+                if actions:
+                    tasks.append(dict(reference_key=pair[0], alternative_id=pair[1],
+                                      candidate_question_ids=slot["candidate_question_ids"],
+                                      previous_scope_status=previous["scope_status"],
+                                      previous_review_window=previous["review_window"],
+                                      reason=previous["reason"], required_actions=actions,
+                                      requires_explicit_reconciliation=not unreviewed))
+                    pending_count += 1
+                else:
+                    retained.append(dict(reference_key=pair[0], alternative_id=pair[1],
+                                         scope_status=previous["scope_status"],
+                                         review_window=previous["review_window"],
+                                         reason=previous["reason"],
+                                         reusable_context_only=True, source_admission_authenticated=False))
+            if tasks:
+                pending_occurrences.append(dict(ordinal=occurrence["ordinal"],
+                                                source=occurrence["source"], association_tasks=tasks))
+        if pending_occurrences:
+            pending_groups.append({**group, "occurrences": pending_occurrences})
+    question_tasks = [{**q, "question_id": q["id"],
+                       "prerequisites_unverified": bool(q["depends_on"])}
+                      for q in routing["questions"]]
+    out = dict(protocol="goal5_alternative_source_review_resume_v1",
+               ledger_sha256=expected_ledger_sha256,
+               request_fingerprint=rebuilt["request_fingerprint"],
+               review_fingerprint=routing["review_fingerprint"], as_of=as_of,
+               routing=routing, pending_groups=pending_groups, retained_context=retained,
+               total_association_count=worksheet["association_judgment_count"],
+               pending_association_count=pending_count, retained_context_count=len(retained),
+               questions_without_candidate_occurrences=worksheet["questions_without_candidate_occurrences"],
+               question_tasks=question_tasks, source_reads=0, source_admission_authenticated=False,
+               independent_review_authenticated=False, qualification_authenticated=False,
+               execution_authorized=False, best_proven=False, authority=NOT_AUTHORIZED,
+               limitation="Retained declared-window context is not evidence admission or current proof. All question tasks remain unproven; pending prior judgments require explicit reconciliation before replacement.")
+    # Keep task/review views independent, including nested question references.
+    out = {k: deepcopy(v) for k, v in out.items()}
+    return dict(out, resume_fingerprint=_fingerprint(out))
+
+
 def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):
     """Translate an exact caller-selected retained-source review into new workbench tasks.
 

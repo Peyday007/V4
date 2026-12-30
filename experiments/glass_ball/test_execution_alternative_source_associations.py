@@ -328,3 +328,67 @@ class AlternativeReviewJournal(unittest.TestCase):
         result["journal"]["rounds"][0]["decisions"].clear()
         self.assertEqual(_fingerprint(prior),pin)
         self.assertEqual(result["routing"]["review_rounds"],journal["rounds"])
+
+class AlternativeReviewResume(unittest.TestCase):
+    def test_resume_routes_only_unresolved_or_stale_pairs_but_keeps_all_questions(self):
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                b,req,journal,_=journal_fixture(case)
+                # One current-window context, one expired, two unknown-window
+                # (including explicit unknown scope), one missing.
+                journal["rounds"][0]["decisions"][1]["recheck_at"]="2026-12-26T15:00:00Z"
+                journal["rounds"][1]["decisions"][0].update(scope_status="UNKNOWN_SCOPE",links=[])
+                with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as calls:
+                    result=evidence.prepare_association_review_resume(b,req,journal,expected_ledger_sha256=sha(b),as_of=AS_OF)
+                self.assertEqual(sum(c.args[0] is b for c in calls.call_args_list),1)
+                self.assertEqual(result["routing"],route(b,req,journal))
+                self.assertEqual(result["total_association_count"],5)
+                self.assertEqual(result["pending_association_count"],4)
+                self.assertEqual(result["retained_context_count"],1)
+                refs=[s["reference_key"] for s in req["sources"]]
+                pending=[a for g in result["pending_groups"] for o in g["occurrences"] for a in o["association_tasks"]]
+                actions={(a["reference_key"],a["alternative_id"]):a["required_actions"] for a in pending}
+                self.assertEqual(actions,{
+                    (refs[0],"old"):["RECHECK_DECLARED_WINDOW"],
+                    (refs[1],"old"):["RESOLVE_UNKNOWN_SCOPE","ESTABLISH_RECHECK_WINDOW"],
+                    (refs[1],"new"):["SUPPLY_SCOPE_JUDGMENT"],
+                    (refs[2],"new"):["ESTABLISH_RECHECK_WINDOW"]})
+                self.assertEqual([(x["reference_key"],x["alternative_id"]) for x in result["retained_context"]],[(refs[0],"new")])
+                self.assertEqual([x["requires_explicit_reconciliation"] for x in pending],[True,True,False,True])
+                self.assertEqual(result["questions_without_candidate_occurrences"],["third_root"])
+                self.assertEqual(len(result["question_tasks"]),5)
+                self.assertEqual(sum(q["prerequisites_unverified"] for q in result["question_tasks"]),1)
+                self.assertTrue(all(not q["proven"] for q in result["question_tasks"]))
+                self.assertEqual(result["source_reads"],0)
+                self.assertFalse(result["execution_authorized"])
+                self.assertFalse(result["source_admission_authenticated"])
+
+    def test_retained_context_window_expires_and_requeues_without_rewriting_review(self):
+        b,req,review,_=shared_fixture(CASES[0])
+        for row in review["decisions"]:row["recheck_at"]="2026-12-26T15:00:00Z"
+        initial=evidence.prepare_association_review_resume(b,req,review,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        later=evidence.prepare_association_review_resume(b,req,review,expected_ledger_sha256=sha(b),
+            as_of="2026-12-26T15:00:00Z")
+        self.assertEqual((initial["pending_association_count"],later["pending_association_count"]),(1,5))
+        self.assertEqual((initial["retained_context_count"],later["retained_context_count"]),(4,0))
+        self.assertEqual(initial["review_fingerprint"],later["review_fingerprint"])
+        self.assertEqual([q["question_id"] for q in initial["question_tasks"]],[q["question_id"] for q in later["question_tasks"]])
+        old=copy.deepcopy(initial["routing"])
+        initial["retained_context"][0]["reason"]="changed"
+        self.assertEqual(initial["routing"],old)
+        with self.assertRaises(ValueError):
+            evidence.prepare_association_review_resume(b,req,{k:v for k,v in review.items() if k!="protocol"},
+                expected_ledger_sha256=sha(b),as_of=AS_OF)
+
+    def test_source_free_no_review_tasks_does_not_erase_research(self):
+        from test_execution_source_free_review import empty_fixture,definitions
+        b=empty_fixture();alts,qs=definitions()
+        req=evidence.prepare_review(b,"venue",expected_ledger_sha256=sha(b),alternatives=alts,questions=qs)
+        review=dict(protocol=V2,request_fingerprint=req["request_fingerprint"],reviewed_at="2026-12-25T23:00:00Z",decisions=[])
+        result=evidence.prepare_association_review_resume(b,req,review,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        self.assertEqual(result["pending_groups"],[])
+        self.assertEqual(result["total_association_count"],0)
+        self.assertEqual(result["questions_without_candidate_occurrences"],[q["id"] for q in qs])
+        self.assertEqual([q["question_id"] for q in result["question_tasks"]],[q["id"] for q in qs])
+        self.assertTrue(all(q["next_action"]=="RESEARCH_MISSING_EVIDENCE" for q in result["question_tasks"]))
+        self.assertFalse(result["execution_authorized"])
