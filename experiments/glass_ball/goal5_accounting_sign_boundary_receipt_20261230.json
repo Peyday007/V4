@@ -1,0 +1,53 @@
+{
+  "protocol": "goal5_offline_accounting_sign_boundary_receipt_v1",
+  "parent_commit": "2cf9938f4d76e3d09adbdd3f8470d30775430ec7",
+  "claim_issue_comment": 8208682124,
+  "fixture_only": true,
+  "comparison": {
+    "execution_workbench_numeric": {
+      "ambiguous_admitted": 0,
+      "ambiguous_held": 14,
+      "clean_exact": 4,
+      "held_priority_correct": 14,
+      "priority_rejected": 14,
+      "wrong_blockers": 0
+    },
+    "parent_numeric": {
+      "ambiguous_admitted": 14,
+      "ambiguous_held": 0,
+      "clean_exact": 4,
+      "held_priority_correct": 0,
+      "priority_rejected": 0,
+      "wrong_blockers": 14
+    }
+  },
+  "local_median_extraction_ms_30_alternating_runs_each": {
+    "clean": {
+      "parent_numeric": 1.3537,
+      "execution_workbench_numeric": 1.3481
+    },
+    "ambiguous": {
+      "parent_numeric": 1.3666,
+      "execution_workbench_numeric": 1.3589
+    }
+  },
+  "baseline": "exact parent numeric module and same source fixtures, same existing priority policy",
+  "root_tests": {
+    "reconstructed_execution_suite": 570,
+    "pass": true,
+    "original_new_file_red_subtest_failures": 11,
+    "final_new_file_tests": 4
+  },
+  "independent_review": {
+    "focused_tests_passed": 38,
+    "ambiguous_encodings_held": 14,
+    "clean_controls_preserved": 6,
+    "original_invalid_observation_rejected": true,
+    "unrelated_decisive_time_check_remains_open": true
+  },
+  "external_provider_calls": 0,
+  "real_outcomes_authenticated": false,
+  "execution_authorized": false,
+  "commercial_superiority_proven": false,
+  "limitations": "Lexical sign ambiguity only; no interpretation of actual account direction, source semantics, or independent cash proof. Local timing is diagnostic, not demonstrated research or commercial time savings."
+}

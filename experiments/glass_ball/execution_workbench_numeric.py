@@ -81,11 +81,18 @@ _QUALIFIED_SUFFIX=re.compile(r"^(?:,"+_HORIZONTAL+r"*)?(?:[\[(]"+_HORIZONTAL+r"*
 
 
 
+# Exact adjacent accounting annotations; no debit/credit sign conversion.
+# Reverse the prefix to avoid searching the entire source body for a suffix.
+_ACCOUNTING_PREFIX_REVERSED=re.compile(
+    r"^(?::\s*)?(?:\)\s*(?:RC|RD)\s*\(|\]\s*(?:RC|RD)\s*\[|(?:RC|RD)(?!\w))",re.IGNORECASE)
+_ACCOUNTING_SUFFIX=re.compile(
+    r"^(?:,\s*)?(?:\(\s*(?:CR|DR)\s*\)|\[\s*(?:CR|DR)\s*\]|(?:CR|DR)(?!\w))",re.IGNORECASE)
+
 def _connector(c):
     return c in _NUMERIC_CONNECTORS or unicodedata.category(c) in ("Pd","Sc","Sm")
 
 
-def _boundary_reason(text,start,end):
+def _boundary_reason(text,start,end,*,currency=False):
     prefix,tail=text[:start],text[end:]
     # Only trim an actual boundary run. Searching the entire prefix with
     # a suffix-anchored whitespace regex restarted at every internal space
@@ -119,6 +126,18 @@ def _boundary_reason(text,start,end):
             re.match(_HORIZONTAL+r"*\d",right[1:])))
     if leading_bad:return "AMBIGUOUS_LEADING_NUMERIC_CONTEXT"
     if trailing_bad:return "AMBIGUOUS_TRAILING_BASIS_CONTEXT"
+    # Accounting notation is not an unsigned exact price. Surrounding
+    # delimiters or adjacent CR/DR may indicate a reversal, debit or credit,
+    # whose direction depends on the account/source. Require independent
+    # interpretation instead of silently binding a positive scalar.
+    if currency:
+        # An exact accounting enclosure can span rendered line breaks.
+        # Keep the existing horizontal boundaries for other token classes.
+        sign_left,sign_right=prefix.rstrip(),tail.lstrip()
+        if ((sign_left[-1:],sign_right[:1]) in (("(",")"),("[","]"),("（","）"))
+                or _ACCOUNTING_PREFIX_REVERSED.match(sign_left[::-1])
+                or _ACCOUNTING_SUFFIX.match(sign_right)):
+            return "AMBIGUOUS_ACCOUNTING_SIGN_CONTEXT"
     if _QUALIFIED_PREFIX_REVERSED.match(left[::-1]) or _QUALIFIED_SUFFIX.match(right):
         return "AMBIGUOUS_QUALIFIED_NUMERIC_CONTEXT"
     return None
@@ -168,10 +187,10 @@ def _scan_uncached(note,basis,source_bodies):
         starts.append(pos);offset=pos+1
     if not starts:raise ValueError("review quote absent from exact original body")
     for m in matches:
-        reason=_boundary_reason(quote,m.start(),m.end())
+        reason=_boundary_reason(quote,m.start(),m.end(),currency=basis["unit"]=="currency")
         if reason is None and len(starts)>128:
             reason="ORIGINAL_QUOTE_OCCURRENCE_CAPACITY"
-        if reason is None and any(_boundary_reason(body,pos+m.start(),pos+m.end()) for pos in starts):
+        if reason is None and any(_boundary_reason(body,pos+m.start(),pos+m.end(),currency=basis["unit"]=="currency") for pos in starts):
             reason="AMBIGUOUS_ORIGINAL_BODY_BOUNDARY"
         if reason:
             ambiguous.append(dict(fragment=m.group(1),start=m.start(),end=m.end(),reason=reason))
