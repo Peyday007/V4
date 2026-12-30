@@ -89,6 +89,42 @@ class BoundProgressTests(unittest.TestCase):
                         else:
                             self.assertEqual(actual["collection"]["metrics"]["reader_calls"],0)
 
+    def test_bound_capture_and_pending_checkpoint_detach_caller_inputs(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from execution_workbench_query_progress import capture_query_progress_search,start_query_progress
+        from execution_workbench_round import SearchReceiptPending
+        from execution_intelligence import _fingerprint
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        from test_execution_workbench_queries import Search
+        fresh_url="https://fixture.example/new-bound-page"
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                q,h,r,_,_=first(case);p=prepare_query_progress(q,h,[r],**BUDGETS)
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime):
+                    fresh=capture_query_progress_search(q,h,[r],expected_fingerprint=p["progress_fingerprint"],
+                        search_reader=Search([dict(kind="web",url=fresh_url)]),**BUDGETS)
+                sr=deepcopy(fresh["search_result"])
+                imported=capture_query_progress_search(q,h,[r],expected_fingerprint=p["progress_fingerprint"],
+                    search_result=sr,**BUDGETS)
+                with self.assertRaises(SearchReceiptPending) as pending:
+                    start_query_progress(q,h,[r],expected_fingerprint=p["progress_fingerprint"],search_result=sr,**BUDGETS)
+                baseline=deepcopy(fresh)
+                self.assertEqual(imported,baseline);self.assertEqual(pending.exception.capture,baseline)
+                def check():
+                    for returned in (fresh,imported,pending.exception.capture):
+                        self.assertEqual(returned,baseline)
+                        for obj,key in ((returned,"checkpoint_fingerprint"),(returned["round_preview"],"preview_fingerprint")):
+                            self.assertEqual(obj[key],_fingerprint({k:v for k,v in obj.items() if k!=key}))
+                sr["queries"][0]["phrase"]="Changed caller search phrase"
+                check()
+                q["scope"]["objective"]="Changed caller objective"
+                check()
+                # Earlier exact receipts remain caller-owned; changing them
+                # must not mutate the already captured independent checkpoint.
+                r["active_request"]["scope"]["business"]="Changed caller historical scope"
+                check()
+
     def test_imported_receipt_and_cli_snapshots(self):
         from execution_workbench_query_progress import start_query_progress
         from execution_workbench_queries import search

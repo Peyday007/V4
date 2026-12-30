@@ -858,10 +858,14 @@ def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprin
 
 
 def _bound_search_checkpoint(manifest,prepared,validated,search_result,cache=None):
+    from execution_workbench_round import _isolate
     result=dict(protocol="goal5_bound_query_search_checkpoint_v1",
         progress_fingerprint=manifest["progress_fingerprint"],search_result=search_result,
         round_preview=_preview_prepared(prepared,validated,cache),
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    # Both intentional capture and pending-error recovery must retain the
+    # checked receipt/preview without sharing mutable caller-owned inputs.
+    result=_isolate(result)
     return dict(result,checkpoint_fingerprint=_fingerprint(result))
 
 

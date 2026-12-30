@@ -409,6 +409,38 @@ class ScopeReplayCost(unittest.TestCase):
                             with self.assertRaises(ValueError):dispatch(dict(capture_env,**changed))
                     self.assertFalse(receipt["execution_authorized"])
 
+    def test_scope_capture_checkpoint_detaches_caller_scope_and_original_receipt(self):
+        from execution_workbench_scope_adjudication import capture_scope_research_search,preview_scope_research_search_receipt
+        from execution_intelligence import _fingerprint
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                args,a=inputs(case,"retrieve")
+                base=prepare_scope_research_round(*args,a,**OPTIONS);link=base["criterion_links"][0]
+                question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,anchors=[dict(
+                    task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+                    alternative_anchor=link["alternative"],intent=question)])
+                p=prepare_scope_research_round(*args,a,**opts);fp=p["scope_research_fingerprint"]
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime):
+                    fresh=capture_scope_research_search(*args,a,expected_fingerprint=fp,
+                        search_reader=Search([dict(kind="web",url=URL)]),**opts)
+                sr=copy.deepcopy(fresh["search_result"])
+                imported=preview_scope_research_search_receipt(*args,a,expected_fingerprint=fp,search_result=sr,**opts)
+                baseline=copy.deepcopy(fresh)
+                self.assertEqual(imported,baseline)
+                def check():
+                    for returned in (fresh,imported):
+                        self.assertEqual(returned,baseline)
+                        for obj,key in ((returned,"checkpoint_fingerprint"),(returned["preparation"],"scope_research_fingerprint"),
+                                        (returned["round_preview"],"preview_fingerprint")):
+                            self.assertEqual(obj[key],_fingerprint({k:v for k,v in obj.items() if k!=key}))
+                sr["queries"][0]["phrase"]="Mutated caller search phrase"
+                check()
+                opts["anchors"][0]["intent"]="Mutated caller anchor intent"
+                check()
+                args[0]["scope"]["objective"]="Mutated caller objective"
+                check()
+
     def test_capture_only_rejects_no_query_or_stale_scope_before_reader(self):
         import execution_workbench_scope_adjudication as scoped
         args,a=inputs(CASES[0],"retrieve");opts=retrieval(args,a)

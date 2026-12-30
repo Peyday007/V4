@@ -374,11 +374,14 @@ def preview_scope_research_search_receipt(request,waves,task_id,criteria,mapping
 
 
 def _scope_search_receipt_report(p,prepared,validated,search_result):
-    from execution_workbench_round import _preview_prepared
+    from execution_workbench_round import _preview_prepared,_isolate
     _attach_scope_search_result(p,prepared,search_result)
     out=dict(protocol="goal5_scope_research_search_receipt_v1",preparation=p,
              search_result=prepared["search_result"],round_preview=_preview_prepared(prepared,validated),
              source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    # The receipt was detached on attachment, but the preparation and preview
+    # can still reference mutable caller request/anchor data.
+    out=_isolate(out)
     return dict(out,checkpoint_fingerprint=_fingerprint(out))
 
 
