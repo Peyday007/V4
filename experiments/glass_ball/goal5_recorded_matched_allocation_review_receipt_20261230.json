@@ -1,0 +1,50 @@
+{
+  "protocol": "goal5_recorded_matched_allocation_review_offline_receipt_v1",
+  "parent": "b51bac5d6c6c4aa6cfddd371f72e7eb2ba83f78e",
+  "claim": 8204255354,
+  "scope": "Compare exact retained matched allocation proposal and separately supplied validated recorded experiment/cohort assertions; no relabel/auth",
+  "files": {
+    "execution_workbench_allocation.py": {
+      "git_blob": "85528d261ceb7f297212b97f82bb50b8f2997b68",
+      "sha256": "3f6a5ad785ac720be564a66f2a7490273349d5ebb95312197c489b2dfca1feb0"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "239e0fe936b65607303fa57e87d35e31a2470ee8",
+      "sha256": "8c9c35fc5e93c207b598be01044ae32c5602c67b4f771230cef4a50f3667629d"
+    },
+    "test_execution_workbench_allocation.py": {
+      "git_blob": "2418e81e6e573b9c7b504e3428d0c28901bab75f",
+      "sha256": "4f7cf4dbe0285b266c05d2b080b4cae40c7c61fe519ea518ca7d8d32d65cf857"
+    }
+  },
+  "root_validation": {
+    "parent_blobs": 3,
+    "red_methods": 4,
+    "red_errors": 4,
+    "focused_tests": 8,
+    "reconstructed_full_tests": 452,
+    "compile": "PASS",
+    "controls": [
+      "exact and canonical order-only",
+      "switched arms, removed/added, changed eligibility receipt, variant/money minimum/assignment reference",
+      "pair basis, timing and receipt order",
+      "shortened denominator, removed guardrails, pair remap",
+      "wrong seed/expected digest or forged recorded design rejected"
+    ]
+  },
+  "independent_review": {
+    "focused_tests": 40,
+    "manual_controls": [
+      "only experiment arm list order reversed: exactly two order differences, no substantive changes",
+      "disjoint eight committed and two recorded: 8 missing plus 2 added, all exact entries retained"
+    ],
+    "task_fingerprints_recomputed": true,
+    "inputs_immutable": true,
+    "seed_absent": true,
+    "status": "PASS"
+  },
+  "limits": [
+    "Caller-supplied design/receipt/timing only; no actual assignment, unbiased seed/chronology or independent auth, no superiority, no real actions, no new source or real efficiency evidence.",
+    "Exact parity distinct from order-only; substantive discrepancy routes independent review and never retrospectively relabels or filters actual recorded cohort."
+  ]
+}

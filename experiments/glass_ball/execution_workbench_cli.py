@@ -25,7 +25,7 @@ from execution_workbench_gb1_held_work import prepare_held_work, start_held_work
 from execution_workbench_gb1_held_payer import prepare_held_payer
 from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prepare_whole_alternative_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
-from execution_workbench_allocation import prepare as prepare_matched_allocation, reveal as reveal_matched_allocation
+from execution_workbench_allocation import prepare as prepare_matched_allocation, reveal as reveal_matched_allocation, review_recorded_assignment
 from execution_workbench_exposure import review as review_matched_exposure
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
@@ -271,6 +271,10 @@ def dispatch(envelope):
         keys=("packet","commitment","seed_hex","expected_commitment_fingerprint")
         _fields(envelope,("operation",*keys))
         return reveal_matched_allocation(*(envelope[k] for k in keys))
+    if op == "review_matched_allocation":
+        keys=("packet","commitment","seed_hex","expected_commitment_fingerprint","experiment","design")
+        _fields(envelope,("operation",*keys))
+        return review_recorded_assignment(*(envelope[k] for k in keys))
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
