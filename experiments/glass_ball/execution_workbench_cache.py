@@ -291,3 +291,107 @@ def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
     result["metrics"]["reader_calls"]=len(plan["fresh_urls"])
     result["collection_fingerprint"]=_fingerprint({k:v for k,v in result.items() if k!="collection_fingerprint"})
     return result
+
+
+def plan_reuse_deadline_groups(request,directives,waves,*,recheck_by):
+    """Partition a bounded explicit source workload by exact existing deadlines.
+
+    Fresh bodies keep their caller-declared deadline. Reused bodies cannot
+    outlive their earlier original deadline. Every directed association is
+    retained; URLs are collected by only one group. No source is read here.
+    """
+    return _prepare_deadline_groups(request,directives,waves,recheck_by)[0]
+
+
+def _prepare_deadline_groups(request,directives,waves,recheck_by):
+    """Invocation-local validated history; never accept a caller validation receipt."""
+    from execution_workbench_archive import MAX_RETAINED_WAVES
+    if _time(recheck_by)<=_time(request["as_of"]):raise ValueError("future explicit context recheck deadline required")
+    validated=_validate_history(waves);merged=_project_history(request,validated)
+    current=build(request);original=_plan_reuse(request,directives,validated,merged,current_work=current)
+    hits={h["page"]["url"]:h for h in original["hits"]}
+    grouped=defaultdict(list)
+    for item in original["work"]["work_items"]:
+        by_cutoff=defaultdict(list)
+        for url in item["urls"]:
+            root=hits.get(url)
+            cutoff=min(recheck_by,root["lineage"]["original_recheck_by"],key=_time) if root else recheck_by
+            by_cutoff[cutoff].append(url)
+        for cutoff,urls in by_cutoff.items():
+            grouped[cutoff].append(dict(task_id=item["task_id"],alternative=item["alternative"],urls=urls))
+    if len(validated[0])+len(grouped)>MAX_RETAINED_WAVES:
+        raise ValueError("bounded archive capacity required for all exact deadline groups")
+    groups=[]
+    for cutoff,ds in sorted(grouped.items(),key=lambda pair:(_time(pair[0]),pair[0])):
+        work=_prepare_from_work(request,ds,current)
+        urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
+        group=dict(recheck_by=cutoff,directives=ds,work=work,hits=[hits[u] for u in urls if u in hits],
+                   fresh_urls=[u for u in urls if u not in hits])
+        groups.append(dict(group,group_fingerprint=_fingerprint(group)))
+    out=dict(protocol="goal5_exact_source_deadline_group_plan_v1",request_fingerprint=_fingerprint(request),
+        history_fingerprint=_fingerprint(validated[0]),requested_recheck_by=recheck_by,groups=groups,
+        fresh_urls=original["fresh_urls"],source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Independent review required; declared deadlines are not authenticated freshness. Retained originals cannot be extended.")
+    return dict(out,plan_fingerprint=_fingerprint(out)),validated
+
+
+def _collect_deadline_groups_from_plan(request,plan,*,reader,capture_origin):
+    """Consume an invocation-local exact deterministic group plan."""
+    groups=[]
+    for g in plan["groups"]:
+        collection=_collect_from_plan(request,g["directives"],g,reader=reader,capture_origin=capture_origin)
+        groups.append(dict(group_fingerprint=g["group_fingerprint"],directives=g["directives"],
+                           recheck_by=g["recheck_by"],collection=collection))
+    out=dict(protocol="goal5_exact_source_deadline_group_collection_v1",plan_fingerprint=plan["plan_fingerprint"],
+        groups=groups,reader_calls=sum(g["collection"]["metrics"]["reader_calls"] for g in groups),
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,batch_fingerprint=_fingerprint(out))
+
+
+def collect_reuse_deadline_groups(request,directives,waves,*,recheck_by,reader,capture_origin="CALLER_SUPPLIED_READER"):
+    """Explicit caller transport; one physical read per fresh URL across all groups."""
+    plan=plan_reuse_deadline_groups(request,directives,waves,recheck_by=recheck_by)
+    return _collect_deadline_groups_from_plan(request,plan,reader=reader,capture_origin=capture_origin)
+
+
+def complete_reuse_deadline_groups(request,directives,waves,batch,group_notes,*,recheck_by):
+    """Admit every exact group as an ordinary immutable wave, no new reads.
+
+    Every group must be represented even with no independent review notes;
+    its missing or unreviewed contexts remain pending in canonical retention.
+    """
+    from execution_workbench_retention import _extend_validated_wave
+    plan,validated=_prepare_deadline_groups(request,directives,waves,recheck_by)
+    _fields(batch,("protocol","plan_fingerprint","groups","reader_calls","source_context_authenticated",
+                   "execution_authorized","authority","batch_fingerprint"))
+    if (batch["protocol"]!="goal5_exact_source_deadline_group_collection_v1" or batch["plan_fingerprint"]!=plan["plan_fingerprint"]
+        or batch["source_context_authenticated"] is not False or batch["execution_authorized"] is not False or batch["authority"]!=NOT_AUTHORIZED
+        or batch["batch_fingerprint"]!=_fingerprint({k:v for k,v in batch.items() if k!="batch_fingerprint"})
+        or not isinstance(batch["groups"],list) or len(batch["groups"])!=len(plan["groups"])):
+        raise ValueError("expected exact complete deadline group collection")
+    if not isinstance(group_notes,list) or len(group_notes)!=len(plan["groups"]):
+        raise ValueError("explicit notes required for every exact deadline group")
+    notes={}
+    for row in group_notes:
+        _fields(row,("group_fingerprint","notes"))
+        key=_text(row["group_fingerprint"])
+        if key in notes or not isinstance(row["notes"],list):raise ValueError("unique exact deadline group notes required")
+        notes[key]=row["notes"]
+    if set(notes)!={g["group_fingerprint"] for g in plan["groups"]}:raise ValueError("exact deadline group notes mismatch")
+    appended=[]
+    for expected,g in zip(plan["groups"],batch["groups"],strict=True):
+        _fields(g,("group_fingerprint","directives","recheck_by","collection"))
+        if any(g[k]!=expected[k] for k in ("group_fingerprint","directives","recheck_by")):
+            raise ValueError("exact group directives and original cutoffs required")
+        c=g["collection"]
+        if (not isinstance(c,dict) or c.get("reused_pages",[])!=[h["lineage"] for h in expected["hits"]]
+            or c.get("metrics",{}).get("reader_calls")!=len(expected["fresh_urls"])):
+            raise ValueError("exact group source reuse and read counts required")
+        appended.append(dict(request=request,directives=g["directives"],collection=c,notes=notes[g["group_fingerprint"]],
+                             expected_fingerprint=c["collection_fingerprint"],recheck_by=g["recheck_by"]))
+    if type(batch["reader_calls"]) is not int or batch["reader_calls"]!=len(plan["fresh_urls"]):
+        raise ValueError("exact total fresh URL count required")
+    for wave in appended:validated=_extend_validated_wave(validated,wave)
+    merged=_project_history(request,validated)
+    return dict(merged,waves=validated[0],deadline_group_plan_fingerprint=plan["plan_fingerprint"],
+                deadline_group_batch_fingerprint=batch["batch_fingerprint"],execution_authorized=False)

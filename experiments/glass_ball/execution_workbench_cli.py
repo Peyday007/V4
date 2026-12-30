@@ -452,6 +452,23 @@ def dispatch(envelope):
         keys=("request","directives","waves","selections")
         _fields(envelope,("operation",*keys))
         return collect_retained_version(*(envelope[k] for k in keys))
+    if op in ("plan_reuse_deadline_groups","collect_reuse_deadline_groups_snapshot","complete_reuse_deadline_groups"):
+        from execution_workbench_cache import (plan_reuse_deadline_groups,_collect_deadline_groups_from_plan,
+                                                complete_reuse_deadline_groups)
+        keys=("request","directives","waves")
+        extras=(("snapshots",) if op=="collect_reuse_deadline_groups_snapshot" else
+                ("batch","group_notes") if op=="complete_reuse_deadline_groups" else ())
+        _fields(envelope,("operation",)+keys+("recheck_by",)+extras)
+        req,ds,waves=(envelope[k] for k in keys);deadline=envelope["recheck_by"]
+        if op=="complete_reuse_deadline_groups":
+            return complete_reuse_deadline_groups(req,ds,waves,envelope["batch"],envelope["group_notes"],recheck_by=deadline)
+        plan=plan_reuse_deadline_groups(req,ds,waves,recheck_by=deadline)
+        if op=="plan_reuse_deadline_groups":return plan
+        snapshots=envelope["snapshots"]
+        if (not isinstance(snapshots,dict) or set(snapshots)!=set(plan["fresh_urls"])
+            or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in snapshots.values())):
+            raise ValueError("provide only exact fresh-read misses, nonempty text or explicit null")
+        return _collect_deadline_groups_from_plan(req,plan,reader=SnapshotReader(snapshots),capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
     if op in ("plan_reuse", "collect_reuse_snapshot"):
         keys = ("operation", "request", "directives", "waves")
         _fields(envelope, keys + (("snapshots",) if op == "collect_reuse_snapshot" else ()))
