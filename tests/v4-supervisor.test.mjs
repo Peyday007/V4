@@ -54,22 +54,27 @@ test('ordinary V4 sessions stay untouched and a mismatched Codex session cannot 
   assert.equal(run('0').stdout,'');
   assert.equal(JSON.parse(run('1').stdout).decision,'block');
 });
-test('V4 heartbeat preserves the assigned repository and only accepts its exact terminal target',async t=>{
+for(const checkpointId of ['origin-checkpoint','saved']) test(checkpointId+' V4 heartbeat preserves the assigned repository and only accepts its exact terminal target',async t=>{
   const {dirStore,writeCheckpoint,claimFrom,admitClaim}=await import('../scripts/engineering-trial.mts');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'target-test-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const s=dirStore(dir),key='continuations/origin.json',at=new Date().toISOString();
   const owner=[{at,text:'Verify original target'}],requirements=[{id:'R1',text:owner[0].text,source:'owner fixture'}];
   const target={repo:'fixture/V5',branch:'goal-v5',headSha:'a'.repeat(40)};
-  const checkpoint={id:'origin-checkpoint',at,owner,requirements,...target};
+  const checkpoint={id:checkpointId,at,owner,requirements,...target};
   s.put(key,JSON.stringify({origin:'origin',checkpoint,leases:[{session:'worker',at,until:new Date(Date.now()+3600000).toISOString(),checkpointId:checkpoint.id,checkpointVersion:createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex')}]}),'fixture');
   const ledger={sessionId:'worker',continuation:{origin:'origin',claimId:checkpoint.id},requirements,lastCheck:{word:'DONE'}};
   const carrier={repo:'fixture/V4',branch:'supervisor-v4',head:'b'.repeat(40),canonical:'main',canonicalHead:null};
   assert.ok(writeCheckpoint(s,ledger,owner,carrier,at));
-  const saved=JSON.parse(s.get(key)).checkpoint;
+  const later=new Date(Date.parse(at)+1000).toISOString();
+  assert.ok(writeCheckpoint(s,ledger,owner,carrier,later));
+  const {checkpoint:saved,leases}=JSON.parse(s.get(key));
+  assert.equal(saved.id,checkpointId);
+  assert.equal(leases.at(-1).checkpointId,checkpointId);
+  assert.equal(leases.at(-1).checkpointVersion,createHash('sha256').update(JSON.stringify(saved)).digest('hex'));
   for(const [k,v] of Object.entries(target))assert.equal(saved[k],v);
-  const claim=claimFrom(ledger,owner,carrier,at);
-  const admit=c=>admitClaim(s,c,[],null,()=>at,true);
+  const claim=claimFrom(ledger,owner,carrier,later);
+  const admit=c=>admitClaim(s,c,[],null,()=>later,true);
   for(const wrong of [claim,{...claim,...target,branch:'other'},{...claim,...target,headSha:carrier.head}])
     assert.equal(admit(wrong),null);
   assert.equal(s.get('claims/'+claim.id+'/claim.json'),null);

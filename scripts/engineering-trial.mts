@@ -433,7 +433,7 @@ export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['own
         holder.checkpointVersion !== recordVersion(record.checkpoint))) return null;
     const checkpoint = {
       ...(sourceRecord ? { sourceRecord } : {}),
-      id: `${origin}-checkpoint`, at, owner, requirements,
+      id: record.checkpoint?.id ?? `${origin}-checkpoint`, at, owner, requirements,
       repo: git?.repo ?? record.checkpoint?.repo ?? null,
       branch: workingBranch ? git.branch : record.checkpoint?.branch ?? null,
       headSha: workingBranch ? git.head : record.checkpoint?.headSha ?? null,
