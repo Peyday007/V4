@@ -337,6 +337,14 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
+    if operation in ("recovery_handoff","recovery_plan"):
+        from execution_pipeline_recovery import _handoff,_recovery_population
+        fields=common if operation=="recovery_handoff" else (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of")
+        _exact_fields(case,fields)
+        state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
+        artifact=(_handoff(state) if operation=="recovery_handoff" else
+            _recovery_population(state,case["handoff"],case["choices"],case["expected_recovery_fingerprint"],case["recovery_as_of"]))
+        return dict(_view(state),recovery_artifact=artifact)
     if operation=="import_snapshots":
         _exact_fields(case,(*common,"snapshots","captured_at"))
         return append_pipeline_snapshots(ledger_bytes,case["cases"],journal,case["snapshots"],

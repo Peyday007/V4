@@ -1,0 +1,146 @@
+"""Synthetic pinned recovery controls, no real opportunity or source discovery."""
+import copy
+import unittest
+import execution_research_pipeline as p
+import execution_pipeline_recovery as r
+import execution_workbench_source_population as sp
+from execution_workbench_retention import merge_context
+from test_execution_research_pipeline import (setup,start,append_snap,snapshot_rows,submissions,
+    Reader,BODY,RECHECK,CAPTURED,raw,sha)
+
+LATER="2026-12-26T16:00:00Z"
+NEW_DEADLINE="2026-12-28T16:00:00Z"
+
+
+def mixed():
+    b,c,h,s=setup(partial=True)
+    v=start(b,c,h,s)
+    values={g["url"]:BODY for g in v["bridge"]["source_plan"]["groups"]}
+    values[v["bridge"]["source_plan"]["groups"][-1]["url"]]=None
+    v=append_snap(b,c,v,snapshot_rows(v,Reader(values)))
+    v=p.append_pipeline_reviews(b,c,v["journal"],submissions(v["population"])[1:2],
+        expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"])
+    return b,c,v
+
+
+def handoff(b,c,v):
+    return r.prepare_pipeline_recovery_handoff(b,c,v["journal"],
+        expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"])
+
+
+def plan(b,c,v,h,choices,at=LATER):
+    return r.prepare_pipeline_recovery_population(b,c,v["journal"],h,choices,
+        expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+        expected_recovery_fingerprint=h["recovery_fingerprint"],recovery_as_of=at)
+
+
+def choices_for(h):
+    out=[]
+    for row in h["cases"]:
+        ds=[]
+        for link in row["links"]:
+            urls=link["missing_retry_urls"]+link["unselected_urls"]
+            if urls:ds.append(dict(task_id=link["task_id"],alternative=None,urls=urls[:1]))
+        if ds:out.append(dict(case_id=row["case_id"],directives=ds,
+            prior_recheck_by=NEW_DEADLINE if row["prior_wave_status"]=="EXPLICIT_EMPTY_NOTE_DEADLINE_REQUIRED" else None))
+    return out
+
+
+class PipelineRecovery(unittest.TestCase):
+    def test_exact_missing_and_unselected_recovery_handoff_without_scope_copy(self):
+        b,c,v=mixed();h=handoff(b,c,v)
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in h["cases"]),20)
+        self.assertEqual(h["source_reads"],0)
+        self.assertFalse(h["execution_authorized"])
+        self.assertEqual([x["status"] for x in h["cases"]][-2:],["AWAITING_EXPLICIT_SELECTION"]*2)
+        orig={(x["case_id"],m["task_id"],m["url"]) for x in v["population"]["cases"]
+              for m in x["collection"]["missing_reads"]}
+        actual={(x["case_id"],l["task_id"],u) for x in h["cases"] for l in x["links"] for u in l["missing_retry_urls"]}
+        self.assertEqual(actual,orig)
+        cs=choices_for(h);self.assertGreaterEqual(len(cs),3)
+        out=plan(b,c,v,h,cs)
+        self.assertEqual(out["journal_fingerprint"],v["journal_fingerprint"])
+        self.assertEqual(out["source_plan"],sp.prepare_source_population(out["source_cases"]))
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in out["cases"]),20)
+        selected={x["case_id"]:x for x in out["cases"] if x["status"]=="RECOVERY_PLANNED"}
+        originals={x["case_id"]:x for x in v["bridge"]["source_cases"]}
+        for child in out["source_cases"]:
+            record=selected[child["case_id"]];waves=record["prior_waves"]
+            if waves:
+                original=originals[child["case_id"]]
+                self.assertEqual(waves[0]["request"],original["request"])
+                base=dict(original["request"],as_of=LATER)
+                self.assertEqual(child["request"],merge_context(base,waves)["next_request"])
+                self.assertEqual(waves[0]["collection"],next(x["collection"] for x in v["population"]["cases"] if x["case_id"]==child["case_id"]))
+        self.assertEqual(v,p.inspect_research_pipeline(b,c,v["journal"],expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"]))
+        self.assertFalse(out["qualification_authenticated"])
+
+    def test_fail_closed_altered_scope_old_cutoff_and_repeated_available_link(self):
+        b,c,v=mixed();h=handoff(b,c,v);cs=choices_for(h)
+        with self.assertRaises(ValueError):plan(b,c,v,h,cs,at=v["journal"]["as_of"])
+        forged=copy.deepcopy(h);forged["cases"][0]["pending_question_ids"]=[]
+        with self.assertRaises(ValueError):plan(b,c,v,forged,cs)
+        available=next((x,l,u) for x in h["cases"] for l in x["links"] for u in l["captured_urls"])
+        row,link,url=available
+        choice=dict(case_id=row["case_id"],prior_recheck_by=None,directives=[dict(task_id=link["task_id"],alternative=None,urls=[url])])
+        out=plan(b,c,v,h,[choice])
+        self.assertEqual(next(x for x in out["cases"] if x["case_id"]==row["case_id"])["status"],"RECOVERY_ERROR")
+        self.assertEqual(out["context_count"],0)
+        self.assertIsNone(out["source_plan"])
+
+    def test_all_missing_requires_explicit_empty_prior_cutoff_no_fake_accepted_notes(self):
+        b,c,h,s=setup()
+        v=start(b,c,h,s)
+        v=append_snap(b,c,v,snapshot_rows(v,Reader({g["url"]:None for g in v["bridge"]["source_plan"]["groups"]})))
+        h=handoff(b,c,v);cs=choices_for(h)
+        self.assertTrue(all(x["prior_wave_status"]=="EXPLICIT_EMPTY_NOTE_DEADLINE_REQUIRED" for x in h["cases"]))
+        without=[dict(x,prior_recheck_by=None) for x in cs]
+        failed=plan(b,c,v,h,without)
+        self.assertEqual(failed["context_count"],0)
+        out=plan(b,c,v,h,cs);self.assertEqual(out["context_count"],4)
+        for x in out["cases"]:
+            self.assertEqual(x["prior_waves"][0]["notes"],[])
+            self.assertEqual(x["prior_waves"][0]["recheck_by"],NEW_DEADLINE)
+            self.assertIsNone(x["prior_intake_fingerprint"])
+        self.assertEqual(v["stage"],"SNAPSHOTS_IMPORTED")
+
+    def test_original_capture_pending_held_and_no_original_deadline_override(self):
+        b,c,h,s=setup(partial=True);v=start(b,c,h,s);h=handoff(b,c,v)
+        self.assertEqual([r["prior_wave_status"] for r in h["cases"][:2]],["ORIGINAL_CAPTURE_PENDING"]*2)
+        self.assertTrue(all(not l["missing_retry_urls"] and not l["unselected_urls"] for x in h["cases"][:2] for l in x["links"]))
+        row=next(r for r in v["bridge"]["source_cases"])
+        attempt=dict(case_id=row["case_id"],prior_recheck_by=NEW_DEADLINE,directives=row["directives"])
+        out=plan(b,c,v,h,[attempt]);self.assertEqual(out["context_count"],0)
+        b,c,v=mixed();h=handoff(b,c,v);cs=choices_for(h)
+        accepted=next(x for x in cs if any(r["case_id"]==x["case_id"] and r["prior_wave_status"]=="EXACT_ACCEPTED_WAVE" for r in h["cases"]))
+        bad=plan(b,c,v,h,[dict(accepted,prior_recheck_by=NEW_DEADLINE)])
+        self.assertEqual(bad["context_count"],0)
+        self.assertIn("deadline",next(x["error"] for x in bad["cases"] if x["case_id"]==accepted["case_id"]))
+
+    def test_cli_exact_private_handoff_and_recovery_plan(self):
+        import json, pathlib, stat, subprocess, sys, tempfile
+        import execution_evidence as e
+        b,c,v=mixed();h=handoff(b,c,v);cs=choices_for(h)
+        expected=plan(b,c,v,h,cs)
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b)
+            journal=d/"journal.json";journal.write_bytes(raw(v["journal"]))
+            def run(manifest,out,code=0,extra=[]):
+                cp=d/"input.json";cp.write_bytes(raw(manifest));op=d/out
+                cmd=[sys.executable,str(pathlib.Path(e.__file__).resolve()),"--ledger",str(ledger),
+                    "--ledger-sha256",sha(b),"--case",str(cp),"--case-sha256",sha(cp.read_bytes()),
+                    "--as-of",v["journal"]["as_of"],"--workbench-pipeline","--pipeline-journal",str(journal),
+                    "--pipeline-journal-sha256",sha(journal.read_bytes()),"--output",str(op),*extra]
+                proc=subprocess.run(cmd,capture_output=True,text=True);self.assertEqual(proc.returncode,code,proc.stderr)
+                if op.exists():
+                    self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                    return json.loads(op.read_bytes())
+            common=dict(cases=c,expected_journal_fingerprint=v["journal_fingerprint"])
+            self.assertEqual(run(dict(common,operation="recovery_handoff"),"handoff.json"),h)
+            manifest=dict(common,operation="recovery_plan",handoff=h,choices=cs,
+                expected_recovery_fingerprint=h["recovery_fingerprint"],recovery_as_of=LATER)
+            self.assertEqual(run(manifest,"plan.json"),expected)
+            run(manifest,"plan.json",code=2)
+            run(manifest,"no.json",code=2,extra=["--pipeline-journal-only"])
+            self.assertFalse((d/"no.json").exists())
+            self.assertEqual(json.loads(journal.read_bytes()),v["journal"])

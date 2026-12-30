@@ -1,0 +1,164 @@
+"""Exact scoped retry/selection handoff from the pinned research journal.
+
+No new candidate or lead discovery, no source transport, no replacement of
+original scope or history. A different assessment cutoff is explicit; original
+captured pages and caller-supplied notes become native retained wave roots.
+"""
+from copy import deepcopy
+
+from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_time
+from execution_evidence import _exact_fields
+from execution_dry_run import _public_urls
+from execution_workbench_retention import merge_context
+import execution_workbench_source_population as sp
+from execution_research_pipeline import _replay,_view
+
+_ELIGIBLE=("EXPLICIT_PROPOSED_LEADS","EXPLICIT_BOUNDED_SELECTION_REQUIRED")
+
+
+def _handoff(state):
+    view=_view(state)
+    originals={r["case_id"]:r for r in state["handoff"]["cases"]}
+    bridge={r["case_id"]:r for r in state["bridge"]["cases"]}
+    source_cases={r["case_id"]:r for r in state["bridge"]["source_cases"]}
+    collections={r["case_id"]:r["collection"] for r in state["population"]["cases"]
+        if r["status"]=="CONTEXT_ONLY"} if state["population"] else {}
+    accepted={r["case_id"]:r["result"] for r in state["intake"]["cases"]
+        if r["status"]=="PROVISIONAL_CONTEXT"} if state["intake"] else {}
+    rows=[]
+    for case in view["cases"]:
+        cid=case["case_id"];original=originals[cid];collection=collections.get(cid)
+        prior_status=("EXACT_ACCEPTED_WAVE" if cid in accepted else
+            "EXPLICIT_EMPTY_NOTE_DEADLINE_REQUIRED" if collection else
+            "ORIGINAL_CAPTURE_PENDING" if bridge[cid]["status"]=="CONTEXT_ONLY" else "NO_PREVIOUS_COLLECTION")
+        selected={(d["task_id"],u) for d in source_cases[cid]["directives"] for u in d["urls"]} if bridge[cid]["status"]=="CONTEXT_ONLY" else set()
+        missing={(m["task_id"],m["url"]) for m in collection["missing_reads"]} if collection else set()
+        links=[]
+        for link in original["result"]["question_links"] if original["result"] else []:
+            task=link["task_id"]; urls=link["candidate_source_urls"]
+            eligible=link["lead_status"] in _ELIGIBLE
+            unselected=[u for u in urls if (task,u) not in selected]
+            links.append(dict(deepcopy(link),missing_retry_urls=[u for u in urls if (task,u) in missing],
+                captured_urls=[u for u in urls if (task,u) in selected and (task,u) not in missing] if collection else [],
+                awaiting_original_capture_urls=[u for u in urls if (task,u) in selected] if not collection else [],
+                unselected_urls=unselected if eligible and prior_status!="ORIGINAL_CAPTURE_PENDING" else [],
+                held_unselected_urls=unselected if not eligible or prior_status=="ORIGINAL_CAPTURE_PENDING" else []))
+        rows.append(dict(case_id=cid,status=case["status"],error=case["error"],
+            handoff_fingerprint=case["handoff_fingerprint"],pending_question_ids=deepcopy(case["pending_question_ids"]),
+            selected_question_ids=deepcopy(case["selected_question_ids"]),links=links,prior_wave_status=prior_status,
+            original_collection_fingerprint=collection["collection_fingerprint"] if collection else None,
+            original_captured_at=collection["captured_at"] if collection else None,
+            accepted_recheck_by=accepted[cid]["recheck_by"] if cid in accepted else None))
+    out=dict(protocol="goal5_pinned_pipeline_recovery_handoff_v1",journal_fingerprint=view["journal_fingerprint"],
+        original_as_of=state["journal"]["as_of"],cases=rows,case_count=len(rows),
+        missing_retry_association_count=sum(len(l["missing_retry_urls"]) for r in rows for l in r["links"]),
+        unselected_association_count=sum(len(l["unselected_urls"]) for r in rows for l in r["links"]),
+        source_reads=0,selection=None,source_context_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Only original exact linked leads remain selectable. Prior captured bodies are not reread automatically; held, unavailable, deferred and original questions remain pending. Any retry requires explicit scope selection and new assessment cutoff.")
+    return dict(out,recovery_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_handoff(ledger_bytes,cases,journal,*,expected_ledger_sha256,expected_journal_fingerprint):
+    return _handoff(_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint))
+
+
+def _recovery_population(state,handoff,choices,expected_recovery_fingerprint,recovery_as_of):
+    rebuilt=_handoff(state)
+    if handoff!=rebuilt or rebuilt["recovery_fingerprint"]!=expected_recovery_fingerprint:
+        raise ValueError("changed or out-of-scope original recovery handoff")
+    if _time(recovery_as_of)<=_time(rebuilt["original_as_of"]):
+        raise ValueError("recovery requires explicit later assessment cutoff")
+    if not isinstance(choices,list) or not 1<=len(choices)<=sp.MAX_CASES:
+        raise ValueError("bounded explicit recovery selections required")
+    by_case={r["case_id"]:r for r in rebuilt["cases"]}
+    originals={r["case_id"]:r for r in state["handoff"]["cases"]}
+    old_cases={r["case_id"]:r for r in state["bridge"]["source_cases"]}
+    old_collections={r["case_id"]:r["collection"] for r in state["population"]["cases"]
+        if r["status"]=="CONTEXT_ONLY"} if state["population"] else {}
+    accepted={r["case_id"]:r["result"] for r in state["intake"]["cases"]
+        if r["status"]=="PROVISIONAL_CONTEXT"} if state["intake"] else {}
+    supplied={r["case_id"]:r for r in state.get("_submissions",[])}
+    by_choice={}
+    for choice in choices:
+        if not isinstance(choice,dict) or not isinstance(choice.get("case_id"),str):
+            raise ValueError("each recovery selection needs its original case ID")
+        cid=choice["case_id"]
+        if cid not in by_case or cid in by_choice or originals[cid]["status"]!="CONTEXT_ONLY":
+            raise ValueError("unknown, duplicate or invalid original recovery case")
+        by_choice[cid]=choice
+    rows=[];source_cases=[]
+    for row in rebuilt["cases"]:
+        cid=row["case_id"]
+        result=dict(case_id=cid,original_status=row["status"],original_error=row["error"],
+            pending_question_ids=deepcopy(row["pending_question_ids"]),status="RECOVERY_NOT_SELECTED",error=None,
+            prior_waves=[],prior_intake_fingerprint=None,selected_associations=[])
+        if cid in by_choice:
+            try:
+                choice=by_choice[cid];_exact_fields(choice,("case_id","directives","prior_recheck_by"))
+                if row["prior_wave_status"]=="ORIGINAL_CAPTURE_PENDING":
+                    raise ValueError("original selected capture must be resolved before a new wave")
+                ds=choice["directives"];deadline=choice["prior_recheck_by"]
+                if not isinstance(ds,list) or not 1<=len(ds)<=36:
+                    raise ValueError("bounded explicit recovery directives required")
+                eligible={l["task_id"]:l for l in row["links"]};picked=set();associations=[]
+                for d in ds:
+                    _exact_fields(d,("task_id","alternative","urls"))
+                    task=d["task_id"]
+                    if not isinstance(task,str) or task in picked or task not in eligible or d["alternative"] is not None:
+                        raise ValueError("selection must bind an exact original recovery task")
+                    urls=d["urls"]
+                    if not isinstance(urls,list) or any(not isinstance(u,str) for u in urls):
+                        raise ValueError("explicit exact recovery URLs required")
+                    urls=_public_urls(urls)
+                    link=eligible[task]
+                    allowed=set(link["missing_retry_urls"]+link["unselected_urls"])
+                    if len(set(urls))!=len(urls) or not set(urls)<=allowed:
+                        raise ValueError("recovery URL outside original missing or unselected linked leads")
+                    picked.add(task)
+                    associations.extend(dict(question_id=link["question_id"],task_id=task,alternative=None,url=u,
+                        reason="MISSING_SOURCE_RETRY" if u in link["missing_retry_urls"] else "UNSELECTED_ORIGINAL_LEAD") for u in urls)
+                request=deepcopy(originals[cid]["result"]["workbench_request"])
+                request["as_of"]=recovery_as_of
+                waves=[]
+                collection=old_collections.get(cid)
+                if collection:
+                    if cid in accepted:
+                        if deadline is not None:raise ValueError("accepted original deadline cannot be replaced")
+                        notes=supplied[cid]["notes"];deadline=accepted[cid]["recheck_by"]
+                    else:
+                        if deadline is None:raise ValueError("explicit original empty-note review cutoff required")
+                        notes=[]
+                    old=old_cases[cid]
+                    waves=[dict(request=deepcopy(old["request"]),directives=deepcopy(old["directives"]),
+                        collection=deepcopy(collection),notes=deepcopy(notes),
+                        expected_fingerprint=collection["collection_fingerprint"],recheck_by=deadline)]
+                    # Native exact archived wave validation and current-time scope projection.
+                    request=merge_context(request,waves)["next_request"]
+                elif deadline is not None:
+                    raise ValueError("no prior wave to assign a review cutoff")
+                # Native prepare remains the current task/prerequisite/alternative gate.
+                sp.prepare(request,ds)
+                source_cases.append(dict(case_id=cid,request=deepcopy(request),directives=deepcopy(ds)))
+                result.update(status="RECOVERY_PLANNED",prior_waves=deepcopy(waves),
+                    prior_intake_fingerprint=state["intake"]["intake_fingerprint"] if cid in accepted else None,
+                    selected_associations=associations)
+            except (KeyError,TypeError):
+                result.update(status="RECOVERY_ERROR",error="malformed explicit recovery input")
+            except ValueError as exc:
+                result.update(status="RECOVERY_ERROR",error=str(exc))
+        rows.append(result)
+    source_plan=sp.prepare_source_population(source_cases) if source_cases else None
+    out=dict(protocol="goal5_pinned_pipeline_recovery_population_v1",journal_fingerprint=rebuilt["journal_fingerprint"],
+        handoff_fingerprint=expected_recovery_fingerprint,recovery_as_of=recovery_as_of,
+        choices=deepcopy(choices),case_count=len(rows),context_count=sum(r["status"]=="RECOVERY_PLANNED" for r in rows),
+        intake_error_count=sum(r["status"]=="RECOVERY_ERROR" for r in rows),cases=rows,source_cases=source_cases,
+        source_plan=source_plan,source_reads=0,selection=None,source_context_authenticated=False,
+        independent_review_authenticated=False,qualification_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,recovery_plan_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_population(ledger_bytes,cases,journal,handoff,choices,*,expected_ledger_sha256,
+                                         expected_journal_fingerprint,expected_recovery_fingerprint,recovery_as_of):
+    return _recovery_population(_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint),
+                                handoff,choices,expected_recovery_fingerprint,recovery_as_of)
