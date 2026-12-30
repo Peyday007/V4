@@ -1564,3 +1564,50 @@ def append_pipeline_recovery_catalog_completions(ledger_bytes,cases,journal,prio
         expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_catalog_plan_fingerprint):
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _append_catalog_completions(state,prior,expected_prior_fingerprint,catalog_plan,expected_catalog_plan_fingerprint,completions)
+
+
+def _compact_catalog_review(full):
+    """Current review material only; exact retained waves remain in the pinned prior."""
+    rows=[]
+    for batch in full["review_batches"]:
+        native=batch["round"];waves=native["prior_waves"]
+        rows.append(dict(case_id=batch["case_id"],expected_round_fingerprint=batch["expected_round_fingerprint"],
+            initial_fresh_batch_fingerprint=batch["initial_fresh_batch_fingerprint"],
+            current_round_projection={k:deepcopy(v) for k,v in native.items() if k!="prior_waves"},
+            prior_waves_reference=dict(wave_count=len(waves),history_fingerprint=_fingerprint(waves))))
+    out={k:deepcopy(v) for k,v in full.items() if k not in ("protocol","review_batches","catalog_review_batches_fingerprint","limitation")}
+    out.update(protocol="goal5_pinned_recovery_catalog_compact_review_v1",review_batches=rows,
+        full_catalog_review_batches_fingerprint=full["catalog_review_batches_fingerprint"],
+        limitation="Current round projection only, not a native collected round. Full prior waves require exact original ledger, journal and prior receipt. Current source bodies, review associations and unknowns remain intact. Reconstruct and verify full native rounds when historical context is needed. No source access, authentication or execution authority.")
+    return dict(out,compact_catalog_review_fingerprint=_fingerprint(out))
+
+
+def _prepare_compact_catalog_review(state,prior,pin,choices,selections,observations):
+    return _compact_catalog_review(_prepare_catalog_batches(state,prior,pin,choices,selections,observations))
+
+
+def prepare_pipeline_recovery_compact_catalog_review(ledger_bytes,cases,journal,prior,choices,selections,observations,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint):
+    """Optional smaller private review handoff, retaining current review context."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_compact_catalog_review(state,prior,expected_prior_fingerprint,choices,selections,observations)
+
+
+def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
+    if (not isinstance(compact,dict) or compact.get("protocol")!="goal5_pinned_recovery_catalog_compact_review_v1"
+            or compact.get("compact_catalog_review_fingerprint")!=compact_pin
+            or _fingerprint({k:v for k,v in compact.items() if k!="compact_catalog_review_fingerprint"})!=compact_pin):
+        raise ValueError("exact pinned compact catalog review required")
+    plan=compact.get("catalog_plan")
+    if not isinstance(plan,dict) or plan.get("prior_fingerprint")!=pin or not all(k in plan for k in ("choices","selections","observations")):
+        raise ValueError("exact original catalog and prior required")
+    full=_prepare_catalog_batches(state,prior,pin,plan["choices"],plan["selections"],plan["observations"])
+    if _compact_catalog_review(full)!=compact:raise ValueError("exact compact catalog review replay mismatch")
+    return full
+
+
+def expand_pipeline_recovery_compact_catalog_review(ledger_bytes,cases,journal,prior,compact,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_compact_catalog_review_fingerprint):
+    """Reconstruct the original byte-equivalent native review from exact roots."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _expand_compact_catalog_review(state,prior,expected_prior_fingerprint,compact,expected_compact_catalog_review_fingerprint)

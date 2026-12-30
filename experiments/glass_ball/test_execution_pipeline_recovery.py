@@ -1518,6 +1518,46 @@ class RecoveryObservationCatalog(unittest.TestCase):
                 bad=subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True,text=True)
                 self.assertEqual(bad.returncode,2,bad.stderr)
 
+    def test_compact_catalog_review_exact_reconstruction_and_tamper(self):
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        pin=prior["recovery_checkpoint_fingerprint"];journal=v["journal"]
+        args=(b,c,journal,prior);pins=dict(kw,expected_prior_fingerprint=pin)
+        full=r.prepare_pipeline_recovery_catalog_batches(*args,opts,sels,obs,**pins)
+        compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins)
+        def expand(x=compact,**overrides):
+            return r.expand_pipeline_recovery_compact_catalog_review(*args,x,**dict(pins,expected_compact_catalog_review_fingerprint=x["compact_catalog_review_fingerprint"],**overrides))
+        self.assertEqual(raw(expand()),raw(full));self.assertLess(len(raw(compact)),len(raw(full)))
+        self.assertEqual(compact["catalog_plan"],full["catalog_plan"])
+        for a,batch in zip(compact["review_batches"],full["review_batches"],strict=True):
+            native=batch["round"];self.assertEqual(a["current_round_projection"],{k:v for k,v in native.items() if k!="prior_waves"})
+            self.assertEqual(a["prior_waves_reference"],dict(wave_count=len(native["prior_waves"]),history_fingerprint=r._fingerprint(native["prior_waves"])))
+            self.assertEqual(a["expected_round_fingerprint"],batch["expected_round_fingerprint"])
+        for modify in (lambda x:x["review_batches"][0]["prior_waves_reference"].update(wave_count=0),
+                       lambda x:x["review_batches"][0]["current_round_projection"].update(unresolved=[]),
+                       lambda x:x["catalog_plan"]["assignments"].reverse(),
+                       lambda x:x.update(full_catalog_review_batches_fingerprint="0"*64)):
+            bad=copy.deepcopy(compact);modify(bad)
+            with self.assertRaises(ValueError):expand(bad)
+            bad["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaisesRegex(ValueError,"replay mismatch"):expand(bad)
+        with self.assertRaises(ValueError):
+            r.expand_pipeline_recovery_compact_catalog_review(*args,compact,**dict(pins,expected_compact_catalog_review_fingerprint="0"*64))
+        base=dict(cases=c,expected_journal_fingerprint=v["journal_fingerprint"],prior=prior,expected_prior_fingerprint=pin)
+        man=dict(base,operation="recovery_catalog_compact_review",choices=opts,selections=sels,observations=obs)
+        man2=dict(base,operation="recovery_catalog_expand_review",compact_review=compact,expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b);jf=d/"journal.json";jf.write_bytes(raw(journal))
+            for i,(manifest,artifact) in enumerate(((man,compact),(man2,full))):
+                self.assertEqual(p.dispatch_pipeline(b,manifest,journal,expected_ledger_sha256=sha(b),as_of=journal["as_of"])["recovery_artifact"],artifact)
+                cp=d/f"input{i}.json";cp.write_bytes(raw(manifest));op=d/f"output{i}.json"
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),"--ledger-sha256",sha(b),"--case",str(cp),"--case-sha256",sha(cp.read_bytes()),"--as-of",journal["as_of"],"--workbench-pipeline","--pipeline-journal",str(jf),"--pipeline-journal-sha256",sha(jf.read_bytes()),"--output",str(op)]
+                proc=subprocess.run(cmd,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,1,proc.stderr);self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                self.assertEqual(json.loads(op.read_bytes()),artifact);self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
+                self.assertEqual(subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True).returncode,2)
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]

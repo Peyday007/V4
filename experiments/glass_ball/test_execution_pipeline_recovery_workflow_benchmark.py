@@ -55,6 +55,8 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertEqual(s["fresh_unavailable_count"],1)
             self.assertEqual(s["native_final_chain_bytes"],s["catalog_final_chain_bytes"])
             self.assertLess(s["catalog_assertion_bytes"],s["separate_scoped_assertion_bytes"])
+            self.assertTrue(s["compact_review_exact_reconstruction"])
+            self.assertLess(s["compact_review_artifact_bytes"],s["catalog_review_artifact_bytes"])
             self.assertEqual(s["call_counts"]["catalog_prepare"],dict(restores=1,native_next_views=1))
             self.assertEqual(s["call_counts"]["catalog_append"],dict(restores=1,native_next_views=3))
             self.assertEqual(s["call_counts"]["native_prepare"],dict(restores=4,native_next_views=4))

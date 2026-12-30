@@ -417,6 +417,10 @@ def evaluate_catalog(repeats=3):
             ids={n["review_id"] for n in notes};assert not ids&review_ids;review_ids.update(ids)
             completions.append(dict(case_id=selection["case_id"],expected_round_fingerprint=batch["round"]["round_fingerprint"],
                 notes=notes,recheck_by=UNTIL,separate_deadlines=False))
+        compact=recovery.prepare_pipeline_recovery_compact_catalog_review(b,c,journal,prior,opts,selections,obs,**kw,expected_prior_fingerprint=pin)
+        expanded=recovery.expand_pipeline_recovery_compact_catalog_review(b,c,journal,prior,compact,**kw,
+            expected_prior_fingerprint=pin,expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])
+        assert expanded==catalog_review and _size(compact)<_size(catalog_review)
         cp=catalog_review["catalog_plan"]
         def native_append():
             head=prior;head_pin=pin;choices=opts
@@ -451,6 +455,7 @@ def evaluate_catalog(repeats=3):
             distinct_scoped_review_associations=len(review_ids),distinct_assertions=len(obs),scoped_assertion_references=len(scoped_input),
             catalog_assertion_bytes=_size(obs),separate_scoped_assertion_bytes=_size(scoped_input),
             native_review_artifact_bytes=_size(native_review),catalog_review_artifact_bytes=_size(catalog_review),
+            compact_review_artifact_bytes=_size(compact),compact_review_exact_reconstruction=expanded==catalog_review,
             native_final_chain_bytes=_size(chain),catalog_final_chain_bytes=_size(returned["chain"]),
             fresh_unavailable_count=returned["fresh_unavailable_count"],call_counts=counts,
             median_wall_ns={k:int(median(v)) for k,v in timings.items()}))
@@ -459,7 +464,7 @@ def evaluate_catalog(repeats=3):
         matched_native_rounds=sum(x["matched_native_rounds"] for x in results),
         matched_completed_cases=sum(x["matched_completed_cases"] for x in results),
         real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
-        limitation="Offline synthetic scopes with inherited fixture topology. Both native and catalog arms index the same distinct physical assertions; counts describe serialized references and local CPU, not external acquisitions avoided. Byte sizes are specified artifacts only, not total storage or actual human work. Separate native baseline uses supported pinned public APIs, not a claim against all possible private optimizations. Timings include local preparation, native replay and append, exclude fixture creation, note generation and external work; counts collected separately. No economic or independent authentication claim.")
+        limitation="Offline synthetic scopes with inherited fixture topology. Both native and catalog arms index the same distinct physical assertions; counts describe serialized references and local CPU, not external acquisitions avoided. Byte sizes are specified artifacts only, not total storage or actual human work. Compact review uses exact retained input separately; reconstruction is checked independently of timing. Separate native baseline uses supported pinned public APIs, not a claim against all possible private optimizations. Timings include local preparation, native replay and append, exclude fixture creation, note generation and external work; counts collected separately. No economic or independent authentication claim.")
 
 
 if __name__=="__main__":
