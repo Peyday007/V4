@@ -1,0 +1,175 @@
+{
+  "scope": "Goal 4 read-only independent migration recovery check; no native branch edit or approval",
+  "start": "dbf695b6e96ebe74caac59fe06382d9ee63b29e0",
+  "checkpointBlob": "3fa1ff48054767e5e43c23252973c905edcb91e9",
+  "tree": "0b0b51ea4ba556d7808d3b3f7173ccd1affb9a0e",
+  "goal1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "originalHandoff": {
+    "id": 8212740803,
+    "missingAlertAlreadyRecorded": "G4-84",
+    "migration": 8228218320,
+    "historical": 8228223175,
+    "priorIndependentDefect": 8229788949,
+    "ownerCorrection": 8229828937
+  },
+  "pr": {
+    "number": 4,
+    "head": "e43b0fdd13f14c5ba6b8745c6c6444f7989d48c7",
+    "base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "state": "open",
+    "merged": false,
+    "ownerReportedNative": "four focused Node 24 tests passed",
+    "independentNative": "No exact-head Actions runs or reviews; only successful Vercel preview check 163462517559. Native independent Node/Git hook unavailable."
+  },
+  "check": {
+    "source": "scripts/engineering-trial.mts",
+    "blob": "0c8c7217191a4611f43d115bf2db8fdff9c92265",
+    "test": "tests/v4-supervisor.test.mjs",
+    "testBlob": "8d8722a836a0371de122e00f30c876393ca6e3c8",
+    "sourceSlices": [
+      "236-262",
+      "400-402",
+      "414-449",
+      "451-519"
+    ],
+    "method": "independent hosted exact source slices, TypeScript annotations removed, memory store, SHA256 verified on known abc digest; all controlled diagnostic fixtures, no private records or live worker",
+    "cases": [
+      {
+        "case": "matching checkpoint identity",
+        "initial": "test-origin-checkpoint",
+        "heartbeat": [
+          true,
+          true
+        ],
+        "versionMatches": true,
+        "targetPreserved": true,
+        "terminalSameHead": true,
+        "expected": "pass"
+      },
+      {
+        "case": "legacy checkpoint identity in existing test 2",
+        "initial": "saved",
+        "firstAfter": "test-origin-checkpoint",
+        "leaseRemains": "saved",
+        "heartbeat": [
+          true,
+          false
+        ],
+        "versionMatches": false,
+        "terminalSameHead": true,
+        "expected": "both renewals plus consistent terminal identity, failed"
+      },
+      {
+        "case": "same repo/branch changed target HEAD",
+        "initial": "a repeated 40",
+        "changed": "c repeated 40",
+        "heartbeat": [
+          true,
+          true
+        ],
+        "targetPreserved": true,
+        "terminalChangedHead": false,
+        "terminalRecord": false,
+        "expected": "requires verified correction lineage; current unconditional mismatch rejects any changed SHA"
+      }
+    ],
+    "limitations": "No actual private checkpoint ID or actual target corrected-head lineage verified; not independent native hook execution. Owner must preserve stable selected assignment identity and current record version, enforce repo/branch and verified correction lineage via existing authenticated review, exercise repeated renewals then native finish on trusted target before activation.",
+    "exactResults": {
+      "legacy": {
+        "oldId": "saved",
+        "first": true,
+        "firstId": "test-origin-checkpoint",
+        "leaseId": "saved",
+        "firstLeaseVersionMatches": false,
+        "second": false,
+        "secondVersionMatches": false,
+        "targetPreserved": true,
+        "exactTargetClaimAccepted": true,
+        "claimSaved": true
+      },
+      "canonical": {
+        "oldId": "test-origin-checkpoint",
+        "first": true,
+        "firstLeaseVersionMatches": true,
+        "second": true,
+        "secondVersionMatches": true,
+        "targetPreserved": true,
+        "exactTargetClaimAccepted": true,
+        "claimSaved": true
+      },
+      "correctedHead": {
+        "oldId": "test-origin-checkpoint",
+        "first": true,
+        "firstLeaseVersionMatches": true,
+        "second": true,
+        "secondVersionMatches": true,
+        "targetPreserved": true,
+        "exactTargetClaimAccepted": false,
+        "claimSaved": false
+      }
+    },
+    "fixture": {
+      "origin": "test-origin",
+      "worker": "test-carrier",
+      "owner": "Complete test assignment",
+      "requirement": "R1 owner test",
+      "at": "18:00Z",
+      "expiry": "19:00Z",
+      "heartbeats": [
+        "18:01Z",
+        "18:02Z"
+      ],
+      "carrier": {
+        "repo": "fixture/V4",
+        "branch": "supervisor-v4",
+        "head": "b x40"
+      },
+      "target": {
+        "repo": "fixture/V5",
+        "branch": "goal-v5",
+        "head": "a x40"
+      },
+      "changedHead": "c x40"
+    },
+    "nativeHook": {
+      "codex": {
+        "blob": "4e2431042779a6d66a72641ec52f12aa8aa84625",
+        "line": 74
+      },
+      "finish": {
+        "blob": "b3772944e883181ab2e4c4cdc50c1071e3cbc9b2",
+        "lines": "378–393,1503–1514,1524–1528"
+      },
+      "cliLines": "748–751",
+      "observed": "hook root is carrier repo; no actual positive cross-repo finish-hook receipt"
+    }
+  },
+  "throughput": {
+    "latestExistingRun": 52808478457,
+    "job": 163463801847,
+    "head": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "created": "2026-12-30T18:01:44Z",
+    "status": "in_progress",
+    "logRead": "404 BlobNotFound at 18:13Z; no terminal receipt or denominator, do not repeat until status/evidence changes",
+    "nativePrior": [
+      {
+        "number": 2079,
+        "head": "7bd300673e038d3092a55fd7247a855422470352",
+        "base": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+        "state": "open",
+        "merged": false,
+        "mergeable_state": "clean"
+      },
+      {
+        "number": 2072,
+        "head": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+        "base": "12f320e5427d0f5180807bf5e2174d96d76a01fc",
+        "state": "open",
+        "merged": false,
+        "mergeable_state": "clean"
+      }
+    ],
+    "lastBaseline": "G4-85 (52725220793), G4-83 exact scoped native tests, no after-2079 run"
+  },
+  "next": "Sole supervisor corrects exact recovery boundary and obtains independent native review. Goal4 inspect next material PR head and existing terminal native run if changed; no new producer. Real GB2 qualification and <=4h/exceptional/cost proof remain unproven."
+}
