@@ -41,13 +41,17 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
         reducer=_rehearse)
 
 
-def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protocol,result_protocol,reducer):
-    """Private shared transactional synthetic journal, never an actual action store."""
+def _validate_fixture_scenario(p,scenario,scenario_protocol):
     _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
     if (scenario["protocol"] != scenario_protocol
             or scenario["blueprint_fingerprint"] != p["blueprint_fingerprint"]
             or not isinstance(scenario["events"], list) or len(scenario["events"]) > LIMIT):
         raise ValueError("exact bounded synthetic scenario required")
+
+
+def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protocol,result_protocol,reducer):
+    """Private shared transactional synthetic journal, never an actual action store."""
+    _validate_fixture_scenario(p,scenario,scenario_protocol)
     path = Path(path)
     if path.is_symlink():
         raise ValueError("dedicated fixture journal cannot be a symlink")
@@ -141,45 +145,18 @@ def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,r
             conn.execute("INSERT INTO fixture_meta VALUES (1,?,?,0,?)",
                          (state_protocol,p["blueprint_fingerprint"],_fingerprint([])))
         history = _load_fixture_history(conn,p,state_protocol)
-        # Replay the exact retained snapshot. A nonempty writer holds the
-        # write lock so competing claims cannot observe stale history.
-        if initialize:
-            if history:
-                raise ValueError("new fixture journal must have empty history")
-            result = initial_result
-        else:
-            result = reducer(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
-        old_count = len(history)
-        trace = result["trace"]
-        seen = {e["event_id"] for e in history}
-        unique_trace = list(trace[:old_count])
-        for event,row in zip(scenario["events"],trace[old_count:]):
-            if event["event_id"] in seen:
-                continue
-            seen.add(event["event_id"])
-            history.append(event)
-            unique_trace.append(row)
-        if len(history) > LIMIT:
-            raise ValueError("fixture history capacity reached; no truncation or reset")
+        # A nonempty writer holds the write lock, so the pure transition
+        # always derives from the exact retained snapshot at commit.
+        if initialize and history:
+            raise ValueError("new fixture journal must have empty history")
+        old_count=len(history)
+        history,receipt=_derive_fixture_transition(p,history,scenario,result_protocol=result_protocol,
+            reducer=reducer,initial_result=initial_result if initialize else None)
         for i,event in enumerate(history[old_count:],old_count+1):
             conn.execute("INSERT INTO fixture_events VALUES (?,?,?)",(i,event["event_id"],_canonical(event)))
-        digest = _fingerprint(history)
         if not read_only:
             conn.execute("UPDATE fixture_meta SET event_count=?,history_digest=? WHERE singleton=1",
-                         (len(history),digest))
-        incoming_trace = trace[old_count:]
-        receipt = {**result,"protocol": result_protocol,
-            "scenario_fingerprint":_fingerprint(scenario), "trace":incoming_trace,
-            "new_fixture_attempts":sum(r["fixture_attempted"] for r in incoming_trace),
-            "recorded_event_count":len(history),"new_recorded_events":len(history)-old_count,
-            "history_fingerprint":digest,
-            # For generic synthetic reconciliation, derive the still-pending
-            # effects from the exact replay, not historical ambiguity rows.
-            # Legacy rehearsal has no recovery event and keeps all holds.
-            "pending_ambiguous_request_ids":result.get("pending_ambiguous_request_ids",
-                [r["request_id"] for r in unique_trace if r["status"]=="FIXTURE_AMBIGUOUS"]),
-            "historical_review_event_ids":[r["event_id"] for r in unique_trace if r["human_review_required"]],
-            "actual_status":p["actual_status"],"execution_authorized":False,"authority":NOT_AUTHORIZED}
+                         (len(history),receipt["history_fingerprint"]))
         conn.commit()
         return receipt
     except Exception:
@@ -189,6 +166,42 @@ def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,r
     finally:
         conn.close()
 
+
+
+def _derive_fixture_transition(p,history,scenario,*,result_protocol,reducer,initial_result=None):
+    """Pure shared exact transition used for committed and read-only replay.
+
+    Return a separate candidate history and the same receipt the committing
+    journal writer would produce. This function never claims the transition
+    was written; only the caller can compare a retained authenticated prefix.
+    """
+    if initial_result is not None and history:
+        raise ValueError("prevalidated initialization requires empty history")
+    result=initial_result if initial_result is not None else reducer(
+        p,{**scenario,"events":history+scenario["events"]},max_events=2*LIMIT)
+    history=list(history)
+    old_count=len(history)
+    trace=result["trace"]
+    seen={e["event_id"] for e in history}
+    unique_trace=list(trace[:old_count])
+    for event,row in zip(scenario["events"],trace[old_count:]):
+        if event["event_id"] in seen:
+            continue
+        seen.add(event["event_id"])
+        history.append(event)
+        unique_trace.append(row)
+    if len(history)>LIMIT:
+        raise ValueError("fixture history capacity reached; no truncation or reset")
+    incoming_trace=trace[old_count:]
+    receipt={**result,"protocol":result_protocol,"scenario_fingerprint":_fingerprint(scenario),
+        "trace":incoming_trace,"new_fixture_attempts":sum(r["fixture_attempted"] for r in incoming_trace),
+        "recorded_event_count":len(history),"new_recorded_events":len(history)-old_count,
+        "history_fingerprint":_fingerprint(history),
+        "pending_ambiguous_request_ids":result.get("pending_ambiguous_request_ids",
+            [r["request_id"] for r in unique_trace if r["status"]=="FIXTURE_AMBIGUOUS"]),
+        "historical_review_event_ids":[r["event_id"] for r in unique_trace if r["human_review_required"]],
+        "actual_status":p["actual_status"],"execution_authorized":False,"authority":NOT_AUTHORIZED}
+    return history,receipt
 
 def _load_fixture_history(conn,p,state_protocol):
     """Validate the exact shared journal inside an existing transaction."""

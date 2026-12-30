@@ -35,7 +35,7 @@ from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
 from execution_workbench_automation import (prepare as prepare_automation, rehearse as rehearse_automation,
     prepare_fixture_resolution, prepare_persisted_fixture_resolution, rehearse_persisted as rehearse_automation_persisted,
-    inspect_persisted as inspect_automation_persisted)
+    inspect_persisted as inspect_automation_persisted, verify_persisted_transition)
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
@@ -79,6 +79,14 @@ def dispatch(envelope):
         if op=="append_automation_journal" and (not isinstance(scenario,dict) or not scenario.get("events")):
             raise ValueError("append requires a nonempty exact fixture batch; use inspect for read-only recovery")
         return rehearse_automation_persisted(path,*args,scenario,initialize=op=="initialize_automation_journal")
+    if op=="verify_automation_journal_transition":
+        keys=("request","waves","task_id","criteria","mappings","action","scenario")
+        _fields(envelope,("operation","journal_path")+keys+("before_event_count","before_history_fingerprint"))
+        path=envelope["journal_path"]
+        if not isinstance(path,str) or not path.strip():
+            raise ValueError("explicit local synthetic journal path required")
+        return verify_persisted_transition(path,*(envelope[k] for k in keys),
+            before_event_count=envelope["before_event_count"],before_history_fingerprint=envelope["before_history_fingerprint"])
     if op=="prepare_persisted_automation_resolution":
         keys=("request","waves","task_id","criteria","mappings","action","selections")
         _fields(envelope,("operation","journal_path")+keys)
@@ -758,7 +766,7 @@ def main():
             "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round","review_reply_aggregate")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
-        journal_command=op in AUTOMATION_JOURNAL_COMMANDS or op=="prepare_persisted_automation_resolution"
+        journal_command=op in AUTOMATION_JOURNAL_COMMANDS or op in ("prepare_persisted_automation_resolution","verify_automation_journal_transition")
         if journal_command:
             # An already occupied or aliased receipt path is a known failure,
             # not a reason to mutate a fixture journal before refusing it.

@@ -15,6 +15,7 @@ MANDATORY=("plan","owner_action","operator_access","scope","current_terms","data
            "not_suppressed","integration_ready","safe_retry","no_prior_effect")
 PROTOCOL="goal5_generic_automation_fixture_v1"
 STATE_PROTOCOL="goal5_generic_fixture_state_v1"
+RESULT_PROTOCOL="goal5_generic_persisted_fixture_trace_v1"
 
 def prepare(request,waves,task_id,criteria,mappings,action):
     _fields(action,("name","eligible_unit","effect_identity","additional_gates"))
@@ -117,7 +118,7 @@ def prepare_persisted_fixture_resolution(path,request,waves,task_id,criteria,map
 def _persist_generic(path,b,scenario,*,initialize=False):
     from execution_dry_state import _persist_fixture
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol=STATE_PROTOCOL,
-        scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=_replay_generic)
+        scenario_protocol=PROTOCOL,result_protocol=RESULT_PROTOCOL,reducer=_replay_generic)
 
 
 def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
@@ -134,3 +135,56 @@ def inspect_persisted(path,request,waves,task_id,criteria,mappings,action):
     """
     b=prepare(request,waves,task_id,criteria,mappings,action)
     return _persist_generic(path,b,dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=[]))
+
+
+def verify_persisted_transition(path,request,waves,task_id,criteria,mappings,action,scenario,*,
+                                before_event_count,before_history_fingerprint):
+    """Reconstruct an original local synthetic receipt from retained history.
+
+    This is a consistency check against a caller-pinned pre-transition
+    checkpoint. It neither proves the command ran in a particular session
+    nor authenticates a real effect, native assignment or commercial result.
+    Later history remains intact. Never retry, reset or write the journal.
+    """
+    from execution_dry_state import LIMIT,_read_fixture_scenario,_validate_fixture_scenario,_derive_fixture_transition
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    _validate_fixture_scenario(b,scenario,PROTOCOL)
+    if not scenario["events"]:
+        raise ValueError("nonempty original fixture batch required for transition verification")
+    if (type(before_event_count) is not int or not 0<=before_event_count<=LIMIT
+            or not isinstance(before_history_fingerprint,str)
+            or not re.fullmatch("[0-9a-f]{64}",before_history_fingerprint)):
+        raise ValueError("exact original fixture checkpoint count and digest required")
+    current=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    events=current["events"]
+    if before_event_count>len(events):
+        raise ValueError("original fixture checkpoint is not a retained prefix")
+    before=events[:before_event_count]
+    if _fingerprint(before)!=before_history_fingerprint:
+        raise ValueError("original fixture checkpoint digest mismatch")
+    # Ensure the complete observed history is semantically valid as well as
+    # its persisted row/metadata hashes; nothing after the matched prefix is
+    # discarded or silently accepted if it is inconsistent.
+    _replay_generic(b,current)
+    expected,reconstructed=_derive_fixture_transition(b,before,scenario,
+        result_protocol=RESULT_PROTOCOL,reducer=_replay_generic)
+    # Compare exact canonical payloads, not Python's loose equality of
+    # bool/int/numeric values. The exact prefix must include the whole batch.
+    matched=len(events)>=len(expected) and _fingerprint(events[:len(expected)])==_fingerprint(expected)
+    if not matched:
+        status="HOLD_ORIGINAL_TRANSITION_NOT_MATCHED"
+    elif reconstructed["new_recorded_events"]==0:
+        status="MATCHED_EXISTING_FIXTURE_EVENTS_ONLY"
+    else:
+        status="MATCHED_RETAINED_FIXTURE_TRANSITION"
+    out=dict(protocol="goal5_local_fixture_transition_verification_v1",status=status,
+        blueprint_fingerprint=b["blueprint_fingerprint"],scenario_fingerprint=_fingerprint(scenario),
+        before_event_count=before_event_count,before_history_fingerprint=before_history_fingerprint,
+        current_recorded_event_count=len(events),current_history_fingerprint=_fingerprint(events),
+        later_recorded_events=len(events)-len(expected) if matched else None,
+        reconstructed_receipt=reconstructed if matched else None,
+        reconstructed_receipt_fingerprint=_fingerprint(reconstructed) if matched else None,
+        verification_fixture_attempts=0,external_effects=0,native_assignment_authenticated=False,
+        command_occurrence_authenticated=False,actual_receipts_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,verification_fingerprint=_fingerprint(out))
