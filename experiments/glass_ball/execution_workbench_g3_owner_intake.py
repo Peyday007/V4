@@ -46,33 +46,42 @@ def _validate_append_history(batch,kind):
     export_key="event_exports" if journey else "money_exports"
     count_key="prior_event_count" if journey else "prior_money_count"
     exports=batch[export_key]
-    flag_keys=("prior_project_row_present","prior_project_total_present")
+    flag_keys=(("prior_base_count","prior_project_commitment_present") if journey else
+               ("prior_project_row_present","prior_project_total_present"))
     claim_keys=("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint",count_key)
-    final_context=(not journey and "project_row_export" in batch,not journey and "project_total_export" in batch)
-    # Legacy money prefixes used a fixed project context. The first flagged
+    final_context=((base_n,"project_commitment_export" in batch) if journey else
+                   ("project_row_export" in batch,"project_total_export" in batch))
+    project_root_index=(next((i for i,x in enumerate(batch["base_exports"]) if x["request_id"]==batch["project_commitment_export"]["request_id"]),None)
+                        if journey and final_context[1] else None)
+    if journey and final_context[1] and project_root_index is None:raise ValueError("project commitment context must have exact retained base capture")
+    # Legacy prefixes retained fixed base/project context. The first flagged
     # stage binds that original context, then each later stage is explicit.
     legacy_context=final_context
-    if not journey:
-        for record in history:
-            if isinstance(record,dict) and any(k in record for k in flag_keys):
-                legacy_context=tuple(record.get(k) for k in flag_keys)
-                break
+    for record in history:
+        if isinstance(record,dict) and any(k in record for k in flag_keys):
+            legacy_context=tuple(record.get(k) for k in flag_keys)
+            break
     final_state=(len(exports),*final_context)
     previous=None;pins=set();flagged=False;states=[]
     for i,record in enumerate(history):
-        options=flag_keys if not journey and isinstance(record,dict) and any(k in record for k in flag_keys) else ()
+        options=flag_keys if isinstance(record,dict) and any(k in record for k in flag_keys) else ()
         _fields(record,claim_keys+options)
         for k in claim_keys[:3]:_sha256(record[k])
         if flagged and not options:raise ValueError("owner project append history flags cannot disappear")
         context=tuple(record[k] for k in flag_keys) if options else legacy_context
-        if any(type(v) is not bool for v in context):raise ValueError("explicit owner project context presence required")
+        if journey:
+            if type(context[0]) is not int or not 0<=context[0]<=base_n or type(context[1]) is not bool:
+                raise ValueError("exact prior journey base count and project context presence required")
+            if context[1]!=(project_root_index is not None and project_root_index<context[0]):
+                raise ValueError("prior project commitment presence must match exact retained base source")
+        elif any(type(v) is not bool for v in context):raise ValueError("explicit owner project context presence required")
         count=_count(record[count_key]);state=(count,*context)
         def strictly_before(a,b):
             return a!=b and all(x<=y for x,y in zip(a,b))
         if (not strictly_before(state,final_state) or (previous is not None and not strictly_before(previous,state))
             or record["prior_file_sha256"] in pins):
             raise ValueError("strictly advancing exact owner capture prefix required")
-        if not (base_n+count or any(context)):raise ValueError("empty unbound retained owner prefix")
+        if not (count or any(context)):raise ValueError("empty unbound retained owner prefix")
         if options and not flagged:flagged=True;first_flag=i
         previous=state;states.append(state);pins.add(record["prior_file_sha256"])
         prefix={k:v for k,v in batch.items() if k not in ("batch_projection_fingerprint","append_history")}
@@ -80,7 +89,12 @@ def _validate_append_history(batch,kind):
             if not context[0]:
                 for k in ("project_row_export","project_native_rows_supplied","project_unselected_rows"):prefix.pop(k,None)
             if not context[1]:prefix.pop("project_total_export",None)
-        prefix[export_key]=exports[:count];summary=batch["capture_receipts"][:base_n+count]
+        prefix[export_key]=exports[:count]
+        if journey:
+            prefix["base_exports"]=batch["base_exports"][:context[0]]
+            if not context[1]:prefix.pop("project_commitment_export",None)
+            summary=batch["capture_receipts"][:context[0]]+batch["capture_receipts"][base_n:base_n+count]
+        else:summary=batch["capture_receipts"][:count]
         prefix["capture_receipts"]=summary
         prefix["native_rows_supplied"]=prefix.get("project_native_rows_supplied",0)+sum(r["native_rows_supplied"] for r in summary)
         if journey:prefix["distinct_rows_projected"]=sum(r["distinct_rows_projected"] for r in summary)
@@ -89,7 +103,29 @@ def _validate_append_history(batch,kind):
             raise ValueError("exact retained owner batch prefix mismatch")
     if flagged:
         next_state=(states+[final_state])[first_flag+1]
-        if states[first_flag][1:]==next_state[1:]:raise ValueError("first project append flag must introduce new context")
+        if states[first_flag][1:]==next_state[1:]:raise ValueError("first staged context append flag must introduce new context")
+
+
+def _validate_journey_parent_history(batch,requests):
+    """Every earlier event prefix must contain its exact canonical parent.
+
+    Reuse already reviewed dependent request identities, including bound empty
+    captures; projected row IDs alone cannot bind empty event histories.
+    """
+    history=batch.get("append_history",[])
+    first=next((r for r in history if "prior_base_count" in r),None)
+    if first is None:return # legacy event-only history retains all base sources
+    parents={q["request_id"]:q["parent_projection"] for q in requests if q["function"]=="fulfillmentEvents"}
+    base={(x["request_id"],x["export_fingerprint"]):i+1 for i,x in enumerate(batch["base_exports"])}
+    required=[0]
+    for event in batch["event_exports"]:
+        parent=parents.get(event["request_id"])
+        index=None if parent is None else base.get((parent["request_id"],parent["export_fingerprint"]))
+        if index is None:raise ValueError("exact canonical dependent parent not found in retained base")
+        required.append(max(required[-1],index))
+    for stage in history:
+        if required[stage["prior_event_count"]]>stage.get("prior_base_count",first["prior_base_count"]):
+            raise ValueError("earlier owner event prefix lacks exact parent capture")
 
 
 def _receipt(source,kind):
@@ -216,6 +252,7 @@ def review_owner_projection_receipts(packet,experiment,design,g3_scope,allocatio
     report=review_g3_cohort_evidence(packet,experiment,design,g3_scope,money.get("money_exports",[]),allocations,
         journey.get("base_exports",[]),journey.get("event_exports",[]),records,
         project_row_export=money.get("project_row_export"),project_commitment_export=journey.get("project_commitment_export"),**options)
+    _validate_journey_parent_history(journey,report["source_requests"])
     result=dict(protocol="goal5_owner_projection_intake_review_v1",owner_receipts=dict(money=mp,journey=jp),review=report,
         actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Exact file digests and self-fingerprints bind supplied assertions, not owner identity or actual receipt/outcome authentication.")

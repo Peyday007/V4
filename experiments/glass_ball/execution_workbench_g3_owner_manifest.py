@@ -10,7 +10,7 @@ from execution_workbench_g3 import (
     _review_money_exports,_review_journey_exports,_project_cost_owner_coverage,
     _review_project_cost_rows,_review_project_cost_total,_review_project_commitments,
 )
-from execution_workbench_g3_owner_intake import _receipt
+from execution_workbench_g3_owner_intake import _receipt,_validate_journey_parent_history
 
 
 def prepare_owner_capture_requests(packet,experiment,design,g3_scope,*,money_receipt=None,journey_receipt=None):
@@ -26,6 +26,7 @@ def prepare_owner_capture_requests(packet,experiment,design,g3_scope,*,money_rec
     mb,mp=_receipt(money_receipt,"money");jb,jp=_receipt(journey_receipt,"journey")
     money=_review_money_exports(plan,design,g3_scope,mb.get("money_exports",[]),[],experiment)
     journey=_review_journey_exports(plan,design,experiment,jb.get("base_exports",[]),jb.get("event_exports",[]))
+    _validate_journey_parent_history(jb,journey["dependent_event_requests"])
     statuses={s["request_id"]:s for s in (*money["source_reviews"],*journey["source_reviews"])}
     requests=plan["source_requests"]+journey["dependent_event_requests"]
     scoped=[];missing=[];retained=[]

@@ -109,10 +109,11 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
     elif operation==APPEND_OPERATION:
         from execution_workbench_g3_owner_append import append_owner_journey_events
         keys=("packet","experiment","design","g3_scope","dependent_captures")
-        _fields(envelope,("operation",)+keys)
-        if money_projection is not None:raise ValueError("dependent append accepts only prior journey receipt")
+        optional=("base_captures",) if "base_captures" in envelope else ()
+        _fields(envelope,("operation",)+keys+optional)
+        if money_projection is not None:raise ValueError("journey append accepts only prior journey receipt")
         result=append_owner_journey_events(*(envelope[k] for k in keys[:-1]),
-            source(journey_projection,journey_sha256),envelope["dependent_captures"])
+            source(journey_projection,journey_sha256),envelope["dependent_captures"],**{k:envelope[k] for k in optional})
     elif operation==MONEY_APPEND_OPERATION:
         from execution_workbench_g3_owner_append import append_owner_money_captures
         optional=tuple(k for k in ("project_cost_capture","project_total_capture") if k in envelope)
