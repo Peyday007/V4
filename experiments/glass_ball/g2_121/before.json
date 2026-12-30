@@ -1,0 +1,332 @@
+{
+  "pass": 19,
+  "total": 34,
+  "readings": [
+    {
+      "i": 0,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 1,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Distributors invoice on net 5 terms.",
+      "expected": 5,
+      "actual": 5,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 2,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers invoice net 60.",
+      "expected": 60,
+      "actual": 60,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 3,
+      "m": "PREPAYMENT",
+      "claim": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+      "expected": 0.5,
+      "actual": 0.5,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 4,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 10% deposit at order.",
+      "expected": 0.1,
+      "actual": 0.1,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 5,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers offer net 30 to new customers.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 6,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers invoice customers on net 30 terms.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 7,
+      "m": "PREPAYMENT",
+      "claim": "Customers are required to pay a 30% deposit at order.",
+      "expected": 0.3,
+      "actual": 0.3,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 8,
+      "m": "PREPAYMENT",
+      "claim": "A 50% deposit is paid by buyers at order.",
+      "expected": 0.5,
+      "actual": 0.5,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 9,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Supplier invoices are payable net 30.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "i": 10,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Buyers pay net 30 after delivery.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 11,
+      "m": "PREPAYMENT",
+      "claim": "Suppliers require a 50% deposit at order.",
+      "expected": null,
+      "actual": 0.5,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 12,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay suppliers a 50% deposit at order.",
+      "expected": null,
+      "actual": 0.5,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 13,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Customers are invoiced net 30. Suppliers require payment at order.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 14,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay net 30 after delivery. Suppliers require a 50% deposit at order.",
+      "expected": null,
+      "actual": 0.5,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 15,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Net 30 terms.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 16,
+      "m": "PREPAYMENT",
+      "claim": "50% deposit at order.",
+      "expected": null,
+      "actual": 0.5,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 17,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers are invoiced net 30 after delivery.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 18,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers require a 50% deposit at ordering, with the balance invoiced on net 30 terms.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 19,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Distributors offer a choice of net 30 and net 5.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 20,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers offer furniture, and buyers are invoiced net 30.",
+      "expected": null,
+      "actual": 30,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 21,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay for a 20% deposit insurance product.",
+      "expected": null,
+      "actual": 0.2,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 22,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 50% deposit at order; suppliers require 70% upfront.",
+      "expected": null,
+      "actual": 0.5,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 23,
+      "m": "PREPAYMENT",
+      "claim": "Buyers are invoiced net 30 after delivery.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim does not state payment before delivery (ARREARS)"
+    },
+    {
+      "i": 24,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Net 30 terms are offered only to established accounts.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim states the mechanism is closed, or open only on a condition"
+    },
+    {
+      "i": 25,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a deposit at order.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim states no share of the price paid before delivery"
+    },
+    {
+      "i": 26,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 50% deposit at order.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "claim is not gated (accepted)"
+    },
+    {
+      "i": 27,
+      "m": "SUPPLIER_TERMS",
+      "claim": "Suppliers invoice net 30.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "claim has no source URL"
+    },
+    {
+      "i": 28,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 50% deposit at order; deposit optional.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim does not state payment before delivery (UNKNOWN)"
+    },
+    {
+      "i": 29,
+      "m": "PREPAYMENT",
+      "claim": "Buyers may pay in advance.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim does not state payment before delivery (UNKNOWN)"
+    },
+    {
+      "i": 30,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 150% deposit at order.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim states no share of the price paid before delivery"
+    },
+    {
+      "i": 31,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 50% deposit at order for an RFP.",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "reason": "the claim does not state payment before delivery (ARREARS)"
+    },
+    {
+      "i": 32,
+      "m": "PREPAYMENT",
+      "claim": "A 20% deposit insurance fee is charged, and a 50% deposit is paid by buyers at order.",
+      "expected": null,
+      "actual": 0.2,
+      "pass": false,
+      "reason": null
+    },
+    {
+      "i": 33,
+      "m": "PREPAYMENT",
+      "claim": "Buyers pay a 20% deposit insurance fee.",
+      "expected": null,
+      "actual": 0.2,
+      "pass": false,
+      "reason": null
+    }
+  ],
+  "route": {
+    "pass": 2,
+    "total": 3,
+    "check": [
+      {
+        "name": "crossed/mixed answers do not land",
+        "pass": false,
+        "landed": 4
+      },
+      {
+        "name": "original accepted roles land",
+        "pass": true,
+        "landed": 2
+      },
+      {
+        "name": "foreign goal held",
+        "pass": true
+      }
+    ]
+  }
+}

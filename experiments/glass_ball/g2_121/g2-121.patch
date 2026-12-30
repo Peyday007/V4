@@ -1,0 +1,127 @@
+diff --git a/server/services/goals/portfolioNeeds.ts b/server/services/goals/portfolioNeeds.ts
+--- a/server/services/goals/portfolioNeeds.ts
++++ b/server/services/goals/portfolioNeeds.ts
+@@ -307,33 +307,67 @@
+ /** Supplier payment terms a text states, in days: "net 30", "net-60", "30-day terms", "terms of 45 days". */
+ const SUPPLIER_TERM_DAYS = /\bnet[\s-]*(\d{1,3})\b|\b(\d{1,3})[\s-]*days?\s+(?:payment\s+|credit\s+|trade\s+|invoice\s+)?terms\b|\bterms\s+of\s+(\d{1,3})\s+days\b/i;
+ 
+-/**
+- * What one claim answering a restructuring question establishes for its
+- * mechanism, or why it establishes nothing. Every gate holds (invariant 39):
+- * the claim is accepted, carries a source URL, states the figure the
+- * mechanism needs as a finite positive number, and says nothing that closes
+- * the mechanism to a new account. PREPAYMENT reads the claim as payment
+- * timing (`timingOfText`): a stated share before delivery, never arrears and
+- * never a deposit with no share. SUPPLIER_TERMS reads stated net days. The
+- * other mechanisms establish nothing yet. Pure.
+- */
+-export function restructureAnswerOf(claim: Pick<ResearchClaim, 'id' | 'claim' | 'accepted' | 'sourceUrl'>, mechanism: RestructureMechanism): RestructureEvidence | { refused: string } {
+-  if (!claim.accepted) return { refused: 'claim is not gated (accepted)' };
+-  if (!claim.sourceUrl) return { refused: 'claim has no source URL' };
+-  const text = claim.claim.trim();
+-  if (NOT_OPEN.test(text)) return { refused: 'the claim states the mechanism is closed, or open only on a condition' };
+-  const base = { mechanism, claimId: claim.id, sourceUrl: claim.sourceUrl, basis: text };
+-  if (mechanism === 'PREPAYMENT') {
+-    const timing = timingOfText(text, `claim ${claim.id}`);
+-    if (timing.timing !== 'PREPAID') return { refused: `the claim does not state payment before delivery (${timing.timing})` };
+-    const share = timing.share ?? null;
+-    if (share === null || !Number.isFinite(share) || share <= 0 || share > 1) return { refused: 'the claim states no share of the price paid before delivery' };
+-    return { ...base, share };
+-  }
+-  if (mechanism === 'SUPPLIER_TERMS') {
+-    const m = SUPPLIER_TERM_DAYS.exec(text);
+-    const days = m ? Number(m[1] ?? m[2] ?? m[3]) : NaN;
+-    if (!Number.isFinite(days) || days <= 0) return { refused: 'the claim states no supplier payment terms in days' };
++
++/** Bind cash direction in the accepted answer, not merely the question's
++ * mechanism. Ambiguous or compound terms stay open for clarification. */
++const SUPPLIER_ROLE = /\b(?:suppliers?|vendors?|distributors?|wholesalers?|manufacturers?)\b/i;
++const BUYER_PAYER = /^(?:the\s+)?(?:buyers?|customers?|clients?)(?:\s+(?:of|for)\s+[^,;.!?\n]{1,100}?)?\s+(?:(?:are|is)\s+required\s+to\s+|(?:must|shall|typically|normally|usually)\s+)?(pays?|prepays?)\b(?!\s+for\b)/i;
++const BUYER_PASSIVE = /^(?:(?:a|the)\s+)?(?:\d+(?:\.\d+)?\s*(?:%|percent)\s+)?(?:deposits?|retainers?|prepayments?|price)\s+(?:is|are)\s+(?:paid|prepaid)\s+by\s+(?:the\s+)?(?:buyers?|customers?|clients?)\b/i;
++const SUPPLIER_ISSUER = /^(?:[\w-]+\s+){0,6}?(?:suppliers?|vendors?|distributors?|wholesalers?|manufacturers?)\s+(?:(?:typically|normally|usually)\s+)?(?:invoices?|bills?|offers?|extends?|provides?|allows?|grants?|gives?)\b/i;
++const SUPPLIER_PAYABLE = /^(?:[\w-]+\s+){0,6}?(?:supplier|vendor|distributor|wholesaler|manufacturer)\s+invoices?\s+(?:are|is)\s+(?:payable|due)\b/i;
++const BUYER_OTHER_PAYMENT = /\b(?:buyers?|customers?|clients?)\s+(?:pays?|prepays?|(?:are|is)\s+(?:invoiced|billed|required\s+to\s+pay))\b/i;
++const SEPARATE_CLAUSE = /[;!?\n]|\.(?=\s|$)/;
++const SUPPLIER_PARTIAL = /\b(?:deposits?|retainers?|pre-?payment|prepay|up[- ]?front|in advance|balance|remaining)\b/i;
++
++function boundBuyerAdvance(text: string, share: number): boolean {
++  const clause = text.replace(/[.!?]\s*$/, '');
++  if (SEPARATE_CLAUSE.test(clause) || SUPPLIER_ROLE.test(clause) || /\bdeposit insurance\b/i.test(clause)) return false;
++  const direct = BUYER_PAYER.exec(clause);
++  if (!direct) return BUYER_PASSIVE.test(clause);
++  // Read the magnitude from the payer's own predicate, not its description.
++  const bound = timingOfText(clause.slice(direct[0].length - direct[1]!.length), 'buyer payment');
++  return bound.timing === 'PREPAID' && bound.share === share;
++}
++
++function boundSupplierTerms(text: string): number | null {
++  const clause = text.replace(/[.!?]\s*$/, '');
++  if (SEPARATE_CLAUSE.test(clause) || SUPPLIER_PARTIAL.test(clause) || BUYER_OTHER_PAYMENT.test(clause)) return null;
++  const issuer = SUPPLIER_ISSUER.exec(clause) ?? SUPPLIER_PAYABLE.exec(clause);
++  if (!issuer) return null;
++  const matches = [...clause.matchAll(new RegExp(SUPPLIER_TERM_DAYS.source, 'gi'))];
++  if (matches.length !== 1 || matches[0]!.index! < issuer[0].length) return null;
++  const m = matches[0]!;
++  const days = Number(m[1] ?? m[2] ?? m[3]);
++  return Number.isFinite(days) && days > 0 ? days : null;
++}
++
++/**
++ * What one claim answering a restructuring question establishes for its
++ * mechanism, or why it establishes nothing. Every gate holds (invariant 39):
++ * the claim is accepted, carries a source URL, states the figure the
++ * mechanism needs as a finite positive number, and says nothing that closes
++ * the mechanism to a new account. PREPAYMENT reads the claim as payment
++ * timing (`timingOfText`): a stated share before delivery, never arrears and
++ * never a deposit with no share. SUPPLIER_TERMS reads stated net days. The
++ * other mechanisms establish nothing yet. Pure.
++ */
++export function restructureAnswerOf(claim: Pick<ResearchClaim, 'id' | 'claim' | 'accepted' | 'sourceUrl'>, mechanism: RestructureMechanism): RestructureEvidence | { refused: string } {
++  if (!claim.accepted) return { refused: 'claim is not gated (accepted)' };
++  if (!claim.sourceUrl) return { refused: 'claim has no source URL' };
++  const text = claim.claim.trim();
++  if (NOT_OPEN.test(text)) return { refused: 'the claim states the mechanism is closed, or open only on a condition' };
++  const base = { mechanism, claimId: claim.id, sourceUrl: claim.sourceUrl, basis: text };
++  if (mechanism === 'PREPAYMENT') {
++    const timing = timingOfText(text, `claim ${claim.id}`);
++    if (timing.timing !== 'PREPAID') return { refused: `the claim does not state payment before delivery (${timing.timing})` };
++    const share = timing.share ?? null;
++    if (share === null || !Number.isFinite(share) || share <= 0 || share > 1) return { refused: 'the claim states no share of the price paid before delivery' };
++    if (!boundBuyerAdvance(text, share)) return { refused: 'the claim does not bind the advance to our buyer as payer; clarify the scoped payment direction' };
++    return { ...base, share };
++  }
++  if (mechanism === 'SUPPLIER_TERMS') {
++    const days = boundSupplierTerms(text);
++    if (days === null) return { refused: 'the claim does not bind a single full-bill term to our supplier as issuer; clarify the scoped payable direction and amount' };
+     return { ...base, termDays: days };
+   }
+   return { refused: `an answer about ${mechanismWords(mechanism)} is not yet read as a figure the plan can use` };
+diff --git a/tests/restructureAnswerLands.test.ts b/tests/restructureAnswerLands.test.ts
+--- a/tests/restructureAnswerLands.test.ts
++++ b/tests/restructureAnswerLands.test.ts
+@@ -211,6 +211,25 @@
+     expect(members(p)).not.toContain(ID);
+   });
+ 
++  it('does not route crossed or unbound payment roles into an otherwise scoped opening', async () => {
++    const ideas = await askRestructuring();
++    await answer(ideas.get('supplier terms')!, 'Buyers pay net 30 after delivery.');
++    await answer(ideas.get('prepayment')!, 'Suppliers require a 50% deposit at order.');
++    await answer(ideas.get('supplier terms')!, 'Suppliers require a 50% deposit at ordering, with the balance invoiced on net 30 terms.');
++    await answer(ideas.get('prepayment')!, 'Buyers pay suppliers a 50% deposit at order.');
++    expect((await restructureEvidenceOf(projectId, GOAL)).get(ID)).toBeUndefined();
++    const { p, d } = await nextRead();
++    expect(d.heldOut).toMatch(/^held out of every combination/);
++    expect(members(p)).not.toContain(ID);
++    expect(d.restructure!.mechanisms.map(m => m.mechanism)).toEqual(expect.arrayContaining(['PREPAYMENT', 'SUPPLIER_TERMS']));
++    // The exact original valid roles can still settle those questions.
++    await answer(ideas.get('supplier terms')!, 'Restaurant equipment distributors invoice new commercial accounts on net 30 terms.');
++    await answer(ideas.get('prepayment')!, 'Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.');
++    const targeted = (await restructureEvidenceOf(projectId, GOAL)).get(ID)!;
++    expect(targeted).toHaveLength(2);
++    expect(targeted).toEqual(expect.arrayContaining([expect.objectContaining({ mechanism: 'PREPAYMENT', share: 0.5 }), expect.objectContaining({ mechanism: 'SUPPLIER_TERMS', termDays: 30 })]));
++  });
++
+   it('an answer whose structure still leaves exposure over the limit, or whose terms fall due before the buyer pays, does not readmit it', async () => {
+     const ideas = await askRestructuring();
+     await answer(ideas.get('supplier terms')!, 'Distributors invoice on net 5 terms.');
