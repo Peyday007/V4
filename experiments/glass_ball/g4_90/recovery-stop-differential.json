@@ -1,0 +1,483 @@
+{
+  "schema": "goal4-controlled-recovery-differential-v1",
+  "observed_utc": "2026-12-30 22:16:53 UTC",
+  "goal4_owned_start": "62f619852ee703afe2bb5f373909426f992d807c",
+  "goal4_checkpoint_before": "34d8214a34b6d402f7401a5c1b6d0dbf4881f4ed",
+  "reviewed_pr": "https://github.com/Peyday007/V4/pull/4",
+  "pr_state": "OPEN_UNMERGED",
+  "pr_exact_head": "76fa396edaf294f41d3f84df0cc9296e6168c5b4",
+  "base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "authenticated_reviews": 0,
+  "exact_head_pr_actions": 0,
+  "native_test_report": {
+    "count": 15,
+    "passing": 15,
+    "link": "https://github.com/Peyday007/V4/issues/2#issuecomment-8235142545",
+    "independent_parent_check": {
+      "count": 15,
+      "passing": 15,
+      "link": "https://github.com/Peyday007/V4/issues/2"
+    },
+    "origin": "separate existing reports/grouped parent; not run by this source-slice executor"
+  },
+  "scope_corrections": [
+    8210749428,
+    8210749704
+  ],
+  "source_blobs": {
+    "6ce23bea77b3e500a03f9965ebe89907116459fd": {
+      ".claude/hooks/finish-job.mjs": "b3772944e883181ab2e4c4cdc50c1071e3cbc9b2",
+      ".codex/hooks/finish-job.mjs": "4e2431042779a6d66a72641ec52f12aa8aa84625",
+      "scripts/engineering-trial.mts": "3e714d3af78ed76e2815cefaae9fd501b99094c9"
+    },
+    "76fa396edaf294f41d3f84df0cc9296e6168c5b4": {
+      ".claude/hooks/finish-job.mjs": "17dd2caa0d10a074894cd52cc00bb575d85cc8ac",
+      ".codex/hooks/finish-job.mjs": "a0a690f76aae63cb26945bd1a4e1efcbe77b6205",
+      "scripts/engineering-trial.mts": "ad363cccbdfb69c36a7d08ab2c0eb5bbc3cd56bf"
+    }
+  },
+  "source_slices": [
+    ".claude/hooks/finish-job.mjs: final check section beginning last if (due), captureClaim, captureCodexTerminal, pendingTerminalCapture, requiresTerminalCapture",
+    ".codex/hooks/finish-job.mjs: codexHook and local constants"
+  ],
+  "method": "Hosted V8 executed exact source slices from pinned blobs, wrapped in controlled in-memory ledger, checked-row candidate, owner, hash, clock, writer/spawn, save, Git and prompt stubs. The injected writer success is a simulated receipt, not a real private claim. No native Node/Git/actual hook or private read or write occurred in this agent. Synthetic cases preserve G4-89 four Stop sequence; separate 8 case differential and 10 explicit assertions.",
+  "assertions": [
+    {
+      "name": "prior false DONE four Stops (and no restore at fifth)",
+      "pass": true
+    },
+    {
+      "name": "new failed Stops block and fourth immediate attempt backs off",
+      "pass": true
+    },
+    {
+      "name": "new recovery > 10m retries and requires receipt before DONE",
+      "pass": true
+    },
+    {
+      "name": "missing candidate fails closed",
+      "pass": true
+    },
+    {
+      "name": "stale checked row reversal triggers fresh check/no capture",
+      "pass": true
+    },
+    {
+      "name": "local fingerprint alone insufficient",
+      "pass": true
+    },
+    {
+      "name": "receipt success releases, no prior DONE persistence",
+      "pass": true
+    },
+    {
+      "name": "ordinary session remains non-blocking",
+      "pass": true
+    },
+    {
+      "name": "cancelled released without capture",
+      "pass": true
+    },
+    {
+      "name": "nonzero DONE text cannot release supervised session",
+      "pass": true
+    }
+  ],
+  "results": {
+    "6ce23bea77b3e500a03f9965ebe89907116459fd": {
+      "four_failure_then_recovery": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 1
+          },
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 2,
+            "armed": false,
+            "attempts": 2,
+            "failed": true,
+            "rechecks": 1
+          },
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 3,
+            "armed": false,
+            "attempts": 3,
+            "failed": true,
+            "rechecks": 1
+          },
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 3,
+            "armed": false,
+            "attempts": 3,
+            "failed": true,
+            "rechecks": 1
+          },
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 3,
+            "armed": false,
+            "attempts": 3,
+            "failed": true,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE",
+          "DONE"
+        ],
+        "captures": []
+      },
+      "legacy_no_terminal": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [],
+        "captures": []
+      },
+      "legacy_old_rows_reversal": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 0
+          }
+        ],
+        "saves": [
+          "DONE",
+          "DONE"
+        ],
+        "captures": []
+      },
+      "legacy_local_fingerprint_writer_failure": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [
+          "DONE"
+        ],
+        "captures": [
+          "fp"
+        ]
+      },
+      "writer_success": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": false,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "DONE",
+          "DONE",
+          "DONE"
+        ],
+        "captures": [
+          "fp"
+        ]
+      },
+      "ordinary": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "DONE",
+          "DONE",
+          "DONE"
+        ],
+        "captures": []
+      },
+      "cancelled": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "CANCELLED",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [],
+        "captures": []
+      },
+      "nonzero_done": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "ACTIVE",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [],
+        "captures": []
+      }
+    },
+    "76fa396edaf294f41d3f84df0cc9296e6168c5b4": {
+      "four_failure_then_recovery": {
+        "outcomes": [
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 1,
+            "armed": true,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 1
+          },
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 2,
+            "armed": true,
+            "attempts": 2,
+            "failed": true,
+            "rechecks": 2
+          },
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 3,
+            "armed": true,
+            "attempts": 3,
+            "failed": true,
+            "rechecks": 3
+          },
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 3,
+            "armed": true,
+            "attempts": 3,
+            "failed": true,
+            "rechecks": 4
+          },
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 4,
+            "armed": false,
+            "attempts": 4,
+            "failed": false,
+            "rechecks": 5
+          }
+        ],
+        "saves": [
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "DONE"
+        ],
+        "captures": [
+          "fp"
+        ]
+      },
+      "legacy_no_terminal": {
+        "outcomes": [
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 0,
+            "armed": true,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [
+          "ACTIVE"
+        ],
+        "captures": []
+      },
+      "legacy_old_rows_reversal": {
+        "outcomes": [
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 0,
+            "armed": true,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "ACTIVE",
+          "ACTIVE"
+        ],
+        "captures": []
+      },
+      "legacy_local_fingerprint_writer_failure": {
+        "outcomes": [
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 1,
+            "armed": true,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE",
+          "ACTIVE"
+        ],
+        "captures": [
+          "fp"
+        ]
+      },
+      "writer_success": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": false,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "ACTIVE",
+          "ACTIVE",
+          "DONE"
+        ],
+        "captures": [
+          "fp"
+        ]
+      },
+      "ordinary": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "DONE",
+            "calls": 1,
+            "armed": false,
+            "attempts": 1,
+            "failed": true,
+            "rechecks": 1
+          }
+        ],
+        "saves": [
+          "DONE",
+          "DONE",
+          "DONE"
+        ],
+        "captures": []
+      },
+      "cancelled": {
+        "outcomes": [
+          {
+            "decision": "release",
+            "status": "CANCELLED",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [],
+        "captures": []
+      },
+      "nonzero_done": {
+        "outcomes": [
+          {
+            "decision": "block",
+            "status": "ACTIVE",
+            "calls": 0,
+            "armed": false,
+            "attempts": 0,
+            "failed": false,
+            "rechecks": 0
+          }
+        ],
+        "saves": [],
+        "captures": []
+      }
+    }
+  },
+  "direct_goal4": {
+    "state": "unchanged",
+    "last_production": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "last_cheap_lane_run": 52808478457,
+    "last_targeted_closeout": 52653920548,
+    "stored": 1,
+    "accepted": 0,
+    "missing": "mandatory demand",
+    "pending_pr2079": "7bd300673e038d3092a55fd7247a855422470352",
+    "pending_pr2072": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+    "latency_or_cost_gain": "NOT_PROVEN"
+  },
+  "boundary": "Terminal capture control fixed in examined code paths, native focus reports corroborate. Named dependencies exact authenticated protected review, trusted native scheduled startup/environment binding, original continuation and six actual adoption verifications. No evidence of skipped wake or private/live recovery. Prior missing-step alert not repeated. No activation/approval/merge/lease/dispatch/spend."
+}
