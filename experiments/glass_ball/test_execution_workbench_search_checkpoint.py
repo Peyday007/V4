@@ -93,6 +93,23 @@ class SearchCheckpoint(unittest.TestCase):
                         with self.assertRaises(ValueError):dispatch(dict(fresh_capture,search_snapshots={**fresh_capture["search_snapshots"],"unused":[]}))
                         with self.assertRaises(ValueError):dispatch(dict(cli_capture,source_snapshots=body))
                     self.assertEqual(dispatch(dict(cli,search_result=capture["search_result"])),expected)
+                    fresh_full=dict(fresh_capture,capture_search_only=False)
+                    for candidate in (fresh_capture,fresh_full):
+                        for wrong_map in ({},{**candidate["search_snapshots"],"unused":[]}):
+                            with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected search callback")) as searched:
+                                with self.assertRaises(ValueError) as bad_snapshot:
+                                    dispatch(dict(candidate,search_snapshots=wrong_map))
+                                self.assertNotIsInstance(bad_snapshot.exception,SearchReceiptPending)
+                                searched.assert_not_called()
+
+                    for full_input in (cli,fresh_full):
+                        for wrong in ({},{**body,"https://unused.example/page":"Unused fixture"}):
+                            with patch("execution_workbench_cli.SnapshotReader.read",side_effect=AssertionError("unexpected snapshot read")) as attempted:
+                                with self.assertRaises(SearchReceiptPending) as pending:
+                                    dispatch(dict(full_input,source_snapshots=wrong))
+                                attempted.assert_not_called()
+                                self.assertEqual(pending.exception.capture,capture)
+
                     with self.assertRaises(ValueError):dispatch(dict(cli,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
                     bad=copy.deepcopy(receipt);bad["queries"][0]["phrase"]="Tampered exact question"
                     read=Reader(body);dupe=Search([hit])
@@ -106,6 +123,70 @@ class SearchCheckpoint(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         fn(args[0],"0"*64,*args[2:],**kw,search_result=receipt,source_reader=read)
                     self.assertEqual((read.reads,dupe.calls),([],[]))
+
+    def test_snapshot_search_key_preflight_before_any_query_or_page(self):
+        from execution_workbench_round import SearchReceiptPending
+        from test_execution_workbench_sources import inputs,A
+        from test_execution_workbench_round import OPTIONS
+        from test_execution_workbench_queries import Search
+        req,ds=inputs();hits=[dict(kind="web",url=A)]
+        search=Search(hits)
+        capture=start(req,[],[],**OPTIONS,search_reader=search,capture_search_only=True)
+        self.assertGreater(len(search.calls),1)
+        snapshots={q["phrase"]:hits for q in search.calls}
+        first=next(iter(snapshots))
+        cli=dict(operation="research_round_snapshot",request=req,waves=[],directives=[],options=OPTIONS,
+            search_snapshots=snapshots,source_snapshots={A:"Fixture body"})
+        partial={k:v for k,v in snapshots.items() if k!=first}
+        # Incorrect search map must never be converted to an unavailable query,
+        # consume any supplied page, or produce a recoverable exact receipt.
+        variants=[dict(cli,search_snapshots=partial,source_snapshots={}),
+                  dict(cli,search_snapshots={**snapshots,"unused":[]}),
+                  dict(cli,directives=ds[:1],search_snapshots={first:[]}),
+                  dict(cli,search_result=capture["search_result"],search_snapshots={first:[]})]
+        with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected search callback")) as searched, \
+             patch("execution_workbench_cli.SnapshotReader.read",side_effect=AssertionError("unexpected page callback")) as read:
+            for bad in variants:
+                with self.assertRaises(ValueError) as caught:dispatch(bad)
+                self.assertNotIsInstance(caught.exception,SearchReceiptPending)
+            searched.assert_not_called();read.assert_not_called()
+        valid=dispatch(cli)
+        self.assertEqual(len(valid["search_result"]["queries"]),len(snapshots))
+        self.assertTrue(all(q["error"] is None for q in valid["search_result"]["queries"]))
+        empty=dispatch(dict(cli,search_snapshots={k:[] for k in snapshots},source_snapshots={}))
+        self.assertTrue(all(q["error"] is None and not q["hits"] for q in empty["search_result"]["queries"]))
+        self.assertIsNone(empty["collection"])
+
+    def test_snapshot_fresh_key_preflight_direct_empty_and_cache_only(self):
+        from execution_workbench_round import complete,SearchReceiptPending
+        from test_execution_workbench_sources import inputs,A,B
+        from test_execution_workbench_round import OPTIONS,notes
+        from test_execution_workbench_queries import Search
+        req,ds=inputs()
+        direct=dict(operation="research_round_snapshot",request=req,waves=[],directives=ds[:2],
+            options=OPTIONS,search_snapshots={},source_snapshots={A:"Fixture A body",B:"Fixture B body"})
+        for invalid in ({A:"Fixture A body"},{**direct["source_snapshots"],"https://unused.example/page":"Surplus"}):
+            with patch("execution_workbench_cli.SnapshotReader.read",side_effect=AssertionError("unexpected snapshot read")) as attempted:
+                with self.assertRaises(ValueError):dispatch(dict(direct,source_snapshots=invalid))
+                attempted.assert_not_called()
+        valid=dispatch(direct)
+        self.assertEqual(valid["collection"]["metrics"]["unique_reads"],2)
+        unavailable=dispatch(dict(direct,source_snapshots={A:"Fixture A body",B:None}))
+        self.assertEqual(len(unavailable["collection"]["retrieval_errors"]),1)
+        self.assertEqual(unavailable["collection"]["retrieval_errors"][0]["url"],B)
+        previous=start(req,[],ds[:1],**OPTIONS,source_reader=Reader({A:"Fixture exact retained body"}))
+        done=complete(previous,notes(previous),recheck_by="2027-01-01T00:00:00Z")
+        for cur,waves,search in ((req,[],Search([])),(done["next_request"],done["waves"],Search([dict(kind="web",url=A)]))):
+            cap=start(cur,waves,[],**OPTIONS,search_reader=search,capture_search_only=True)
+            self.assertEqual(cap["round_preview"]["fresh_source_urls"],[])
+            cli=dict(operation="research_round_snapshot",request=cur,waves=waves,directives=[],
+                options=OPTIONS,search_snapshots={},source_snapshots={},search_result=cap["search_result"])
+            with patch("execution_workbench_cli.SnapshotReader.read",side_effect=AssertionError("unexpected snapshot read")) as attempted:
+                dispatch(cli)
+                with self.assertRaises(SearchReceiptPending) as pending:
+                    dispatch(dict(cli,source_snapshots={A:"Unused fixture body"}))
+                self.assertEqual(pending.exception.capture,cap)
+                attempted.assert_not_called()
 
     def test_capture_checkpoints_detach_original_receipt_and_input(self):
         from copy import deepcopy

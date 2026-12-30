@@ -40,7 +40,8 @@ from execution_workbench_automation import (prepare as prepare_automation, rehea
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
-from execution_workbench_sources import prepare, collect, review, ingest_context
+from execution_workbench_sources import prepare, collect, review, ingest_context, SnapshotReader, ExactRoundSnapshotReader
+from execution_workbench_queries import ExactRoundSearchSnapshotReader
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_residual_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
 from execution_workbench_query_progress import prepare_query_progress, start_query_progress, capture_query_progress_search
@@ -48,18 +49,6 @@ from execution_workbench_continuation import plan_continuation, plan_multi_conti
 
 
 AUTOMATION_JOURNAL_COMMANDS=("initialize_automation_journal","append_automation_journal","inspect_automation_journal")
-
-
-class SnapshotReader:
-    """No network: exact caller-imported text or explicit unavailable marker."""
-    def __init__(self, snapshots):
-        self.snapshots = snapshots
-
-    def read(self, item, parse):
-        value = self.snapshots[item["url"]]
-        if value is None:
-            raise ValueError("caller-declared snapshot unavailable")
-        return value
 
 
 def dispatch(envelope):
@@ -722,20 +711,14 @@ def dispatch(envelope):
         if scoped_search_import and searches:
             raise ValueError("exact captured scoped search requires empty fresh search snapshots")
         used_search=set();used_read=set()
-        class SearchSnapshots:
-            def search(self,item):
-                used_search.add(item["phrase"]);return searches[item["phrase"]]
-        class PageSnapshots(SnapshotReader):
-            def read(self,item,parse):
-                used_read.add(item["url"]);return super().read(item,parse)
-        readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
+        readers=dict(search_reader=ExactRoundSearchSnapshotReader(searches,used_search),source_reader=ExactRoundSnapshotReader(sources,used_read),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         if scoped_search_import:readers["search_reader"]=None
         if capture_search_only:readers["source_reader"]=None
         if op=="pending_decision_fresh_round_snapshot":
             result=start_pending_decision_fresh_round(envelope["request"],envelope["waves"],
                 *(envelope[k] for k in fresh_fields[:3]),**{k:envelope[k] for k in fresh_fields[3:]},
-                options=envelope["options"],source_reader=PageSnapshots(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+                options=envelope["options"],source_reader=ExactRoundSnapshotReader(sources,used_read),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         elif op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             result=(start_literal_priority if op=="literal_priority_round_snapshot" else start_priority)(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
                                   directives=envelope["directives"],options=envelope["options"],parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False),**readers)

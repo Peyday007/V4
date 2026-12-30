@@ -489,6 +489,17 @@ def _read_search_leads(reader,item):
     return _read_search_capture(reader,item)[:2]
 
 
+class ExactRoundSearchSnapshotReader:
+    """Known offline CLI adapter; missing keys are invalid input, not failures."""
+    def __init__(self,snapshots,used_search):
+        self.snapshots=dict(snapshots)
+        self.used_search=used_search
+
+    def search(self,item):
+        self.used_search.add(item["phrase"])
+        return self.snapshots[item["phrase"]]
+
+
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER",
            refresh_query_ids=(),prior_waves=None):
     _check(request,query_plan,allow_legacy=False,prior_waves=prior_waves)
@@ -512,6 +523,8 @@ def _search_checked_plan(request,query_plan,*,reader,capture_origin,refresh_quer
     # only the already validated transport keys and refresh set, so neither
     # later provider calls nor the returned receipt can drift from the plan.
     planned=tuple({k:q[k] for k in ("query_id","kind","phrase")} for q in query_plan["queries"])
+    if type(reader) is ExactRoundSearchSnapshotReader and set(reader.snapshots)!={q["phrase"] for q in planned}:
+        raise ValueError("provide exact fresh search snapshots for current checked plan")
     plan_fingerprint=query_plan["query_plan_fingerprint"]
     refresh_query_ids=frozenset(refresh_query_ids)
     results=[]

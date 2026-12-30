@@ -26,6 +26,28 @@ _SINGLE_PENDING_SUMMARY = ("Single-wave unresolved exact reads/reviews; earlier 
                            "resolve later pending context. Original wave fingerprint: ")
 
 
+class SnapshotReader:
+    """No network: exact caller-imported text or explicit unavailable marker."""
+    def __init__(self, snapshots):
+        self.snapshots = snapshots
+
+    def read(self, item, parse):
+        value = self.snapshots[item["url"]]
+        if value is None:
+            raise ValueError("caller-declared snapshot unavailable")
+        return value
+
+class ExactRoundSnapshotReader(SnapshotReader):
+    """Invocation-local CLI adapter; native preflight checks fresh keys once."""
+    def __init__(self,snapshots,used_read):
+        super().__init__(dict(snapshots))
+        self.used_read=used_read
+
+    def read(self,item,parse):
+        self.used_read.add(item["url"])
+        return super().read(item,parse)
+
+
 def prepare(request, directives):
     return _prepare_from_work(request, directives, build(request))
 

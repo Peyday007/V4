@@ -94,6 +94,23 @@ class ToolChoiceTests(unittest.TestCase):
                             with self.assertRaises(ValueError):
                                 dispatch(dict(cli_capture,source_snapshots=body))
                         self.assertEqual(dispatch(dict(env,search_result=capture["search_result"])),expected)
+                        fresh_full=dict(fresh_capture,capture_search_only=False)
+                        for candidate in (fresh_capture,fresh_full):
+                            for wrong_map in ({},{**candidate["search_snapshots"],"unused":[]}):
+                                with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected search callback")) as searched:
+                                    with self.assertRaises(ValueError) as bad_snapshot:
+                                        dispatch(dict(candidate,search_snapshots=wrong_map))
+                                    self.assertNotIsInstance(bad_snapshot.exception,SearchReceiptPending)
+                                    searched.assert_not_called()
+
+                        for full_input in (env,fresh_full):
+                            for wrong in ({},{**body,"https://unused.example/page":"Unused fixture"}):
+                                with patch("execution_workbench_cli.SnapshotReader.read",side_effect=AssertionError("unexpected snapshot read")) as attempted:
+                                    with self.assertRaises(SearchReceiptPending) as pending:
+                                        dispatch(dict(full_input,source_snapshots=wrong))
+                                    attempted.assert_not_called()
+                                    self.assertEqual(pending.exception.capture,capture)
+
                         with self.assertRaises(ValueError):dispatch(dict(env,search_snapshots={initial.calls[0]["phrase"]:[hit]}))
                         for changed in (dict(opts,max_queries=0),
                                         dict(opts,anchors=[dict(anchor,intent="Different exact question")])):

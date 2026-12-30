@@ -13,9 +13,9 @@ from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave, _RETAINED_SUMMARY
 from execution_workbench_archive import MAX_RETAINED_WAVES
-from execution_workbench_sources import _prepare_from_work, _collect_packet, Sources
+from execution_workbench_sources import _prepare_from_work, _collect_packet, Sources, ExactRoundSnapshotReader
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
-from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
+from execution_workbench_queries import (ExactRoundSearchSnapshotReader, _plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_residual_coverage, _residual_query_context,
     _RESIDUAL_QUERY_POLICY, _REFINED_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
 
@@ -698,7 +698,10 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
             raise ValueError("capture only does not accept a source reader")
         if search_result is not None and search_reader is not None:
             raise ValueError("choose exact captured search receipt or search reader, not both")
-    if query_plan and query_plan["queries"] and search_result is None:
+    pending_search=bool(query_plan and query_plan["queries"] and search_result is None)
+    if type(search_reader) is ExactRoundSearchSnapshotReader and not pending_search and search_reader.snapshots:
+        raise ValueError("no fresh search snapshots required for current checked round")
+    if pending_search:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
         result=_search_prepared(p,reader=search_reader,capture_origin=search_capture_origin)
         _attach_result(p,result,max_urls_per_association,max_unique_urls)
@@ -707,11 +710,11 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
         cache=None
     if capture_search_only:
         return _round_search_checkpoint(p,validated,cache)
-    if p["picked"] and p["search_result"] is not None:
+    if p["search_result"] is not None:
         # A completed exact search must not be repeated on a correctable
         # source configuration error. Only the native deterministic preflight
         # can produce this checkpoint: never catch an actual reader attempt.
-        if cache is None and p["waves"]:cache=_cache_plan(p,validated)
+        if cache is None and p["picked"] and p["waves"]:cache=_cache_plan(p,validated)
         try:
             cache=_source_attempt_prerequisites(p,validated,source_reader,source_capture_origin,cache)
         except _SourceConfigurationError as exc:
@@ -778,6 +781,13 @@ def _collection_prerequisites(p,validated,source_reader,cache=None):
         else:
             _cache_plan(p,validated)
             if source_reader is None:raise _SourceConfigurationError("explicit source reader required")
+    # Only the known offline adapter has a static caller-supplied key set.
+    # No arbitrary reader introspection or duplicate plan/cache preparation.
+    if type(source_reader) is ExactRoundSnapshotReader:
+        expected=(set(cache["fresh_urls"]) if p["picked"] and cache is not None else
+                  {url for d in p["picked"] for url in d["urls"]})
+        if set(source_reader.snapshots)!=expected:
+            raise _SourceConfigurationError("provide exact fresh source snapshots for current checked round")
     return cache
 
 
