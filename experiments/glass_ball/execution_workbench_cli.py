@@ -969,20 +969,9 @@ def _resume_pending_search_envelope(original,original_sha,pending,sources):
 
 
 def _load_local_private_json_file(path,expected_sha256,*,label):
-    """Read explicitly named owner-private regular bounded bytes without following links."""
+    from execution_intelligence import _read_private_exact_json
     from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
-    limit=MAX_MANIFEST_BYTES+256
-    if not all(hasattr(os,k) for k in ("O_NOFOLLOW","O_NONBLOCK","geteuid")):
-        raise ValueError(f"private {label} file mode requires POSIX no-follow ownership controls")
-    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
-    with os.fdopen(fd,"rb") as handle:
-        info=os.fstat(handle.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or stat.S_IMODE(info.st_mode)&0o077:
-            raise ValueError(f"{label} input must be a private owner-held regular file")
-        if info.st_size>limit:raise ValueError(f"{label} file exceeds byte bound")
-        raw=handle.read(limit+1)
-        if len(raw)>limit:raise ValueError(f"{label} file exceeds byte bound")
-    return raw,_exact_json(raw,expected_sha256)
+    return _read_private_exact_json(path,expected_sha256,label=label,limit=MAX_MANIFEST_BYTES+256)
 
 
 def _load_local_joint_checkpoint_file(path,expected_sha256):

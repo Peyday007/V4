@@ -220,3 +220,31 @@ is refused. A zero-group manifest with no search demand is normal completion;
 zero groups with outstanding search demand is a capacity hold. Partial or held
 cases publish diagnostic receipts and exit 1; inspect the status, counts and
 case dispositions. No live searches or source reads.
+
+For a small delta without rebuilding the full grouped intake case, use the
+same original `recovery_grouped_search_manifest` case file and existing
+private manifest receipt, then author a separate delta object containing only
+`observations`, `captured_at`, and `expected_manifest_fingerprint`. Supply
+both file paths and exact SHA-256 pins in addition to the normal original
+case, ledger and journal pins:
+
+```sh
+umask 077
+python -B execution_evidence.py --workbench-pipeline \
+  --ledger ledger.json --ledger-sha256 "$(sha256sum ledger.json | cut -d' ' -f1)" \
+  --case grouped-case.json --case-sha256 "$(sha256sum grouped-case.json | cut -d' ' -f1)" \
+  --pipeline-journal journal.json --pipeline-journal-sha256 "$(sha256sum journal.json | cut -d' ' -f1)" \
+  --grouped-search-manifest-file grouped-manifest.json \
+  --grouped-search-manifest-sha256 "$(sha256sum grouped-manifest.json | cut -d' ' -f1)" \
+  --grouped-search-delta-file grouped-delta.json \
+  --grouped-search-delta-sha256 "$(sha256sum grouped-delta.json | cut -d' ' -f1)" \
+  --as-of "$ORIGINAL_JOURNAL_AS_OF" --output grouped-intake.json
+```
+
+The three case/manifest/delta files must be owner-private regular files (0600
+or stricter); symlinks and FIFOs are refused. All byte pins are checked, and the
+native manifest is reconstructed from the exact original input scope before
+routing. The existing native intake receipt is unchanged; stdout adds the exact
+three input byte digests. Only the incremental input is smaller; all retained
+input data still must be read and verified. This remains offline and does not
+authorize sources, qualification or execution.

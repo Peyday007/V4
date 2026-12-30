@@ -2290,3 +2290,34 @@ class RecoveryGroupedSearchSnapshots(unittest.TestCase):
             pr,out=invoke("partial",held);self.assertEqual(pr.returncode,1,pr.stderr);self.assertTrue(out.exists());self.assertEqual(json.loads(pr.stdout)["next_error_count"],1)
             pr,out=invoke("bad-pin",dict(case_b,expected_manifest_fingerprint="0"*64));self.assertNotEqual(pr.returncode,0);self.assertFalse(out.exists())
             self.assertEqual(journal.read_bytes(),prior_bytes);self.assertEqual(ledger.read_bytes(),b)
+
+    def test_grouped_intake_references_exact_existing_files(self):
+        import hashlib,json,pathlib,subprocess,sys,tempfile,os
+        import execution_evidence as evidence
+        b,c,j,prior,choices,kw=self.fixture();common=dict(cases=c,expected_journal_fingerprint=kw["expected_journal_fingerprint"],prior=prior,expected_prior_fingerprint=kw["expected_prior_fingerprint"],choices=choices)
+        original=dict(common,operation="recovery_grouped_search_manifest")
+        manifest=r.prepare_pipeline_recovery_grouped_search_manifest(b,c,j,prior,choices,**kw)
+        observations={g["group_id"]:[dict(kind="web",url=f"https://fixture.example/group/{i}")] if i==0 else [None,{}] for i,g in enumerate(manifest["groups"])}
+        delta=dict(observations=observations,expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+        expected=r.apply_pipeline_recovery_grouped_search_snapshots(b,c,j,prior,choices,manifest,observations,**kw,expected_manifest_fingerprint=delta["expected_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            def write(name,raw):
+                f=root/name;f.write_bytes(raw);f.chmod(0o600);return f
+            def enc(obj):return json.dumps(obj,sort_keys=True,separators=(",",":")).encode()
+            ledger=write("ledger",b);journal=write("journal",enc(j));case=write("case",enc(original));receipt=write("receipt",enc(manifest));df=write("delta",enc(delta))
+            originals={p:p.read_bytes() for p in (ledger,journal,case,receipt,df)}
+            manual=enc(dict(original,operation="recovery_grouped_search_intake",manifest=manifest,**delta));self.assertLess(len(df.read_bytes())*20,len(manual))
+            def run(name,*,cfile=case,mfile=receipt,dfile=df,case_hash=None,manifest_hash=None,delta_hash=None,extra=(),out=None):
+                out=out or root/name
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),"--ledger-sha256",sha(b),"--case",str(cfile),"--case-sha256",case_hash or sha(case.read_bytes()),"--as-of",j["as_of"],"--workbench-pipeline","--pipeline-journal",str(journal),"--pipeline-journal-sha256",sha(journal.read_bytes()),"--output",str(out),"--grouped-search-manifest-file",str(mfile),"--grouped-search-manifest-sha256",manifest_hash or sha(receipt.read_bytes()),"--grouped-search-delta-file",str(dfile),"--grouped-search-delta-sha256",delta_hash or sha(df.read_bytes()),*extra]
+                return subprocess.run(cmd,capture_output=True,text=True,timeout=15),out
+            pr,out=run("result");self.assertTrue(out.exists(),pr.stderr);self.assertEqual(json.loads(out.read_text()),expected);self.assertEqual(out.stat().st_mode&0o777,0o600)
+            summary=json.loads(pr.stdout);self.assertEqual(summary["original_case_sha256"],sha(case.read_bytes()));self.assertEqual(summary["manifest_file_sha256"],sha(receipt.read_bytes()));self.assertEqual(summary["delta_file_sha256"],sha(df.read_bytes()))
+            for name,opt in (("wrong-case",dict(case_hash="0"*64)),("wrong-manifest",dict(manifest_hash="0"*64)),("wrong-delta",dict(delta_hash="0"*64)),("journal-only",dict(extra=("--pipeline-journal-only",)))):
+                pr,no=run(name,**opt);self.assertNotEqual(pr.returncode,0);self.assertFalse(no.exists())
+            linked=root/"link";linked.symlink_to(receipt);pr,no=run("linked",mfile=linked);self.assertNotEqual(pr.returncode,0);self.assertFalse(no.exists())
+            fifo=root/"fifo";os.mkfifo(fifo,0o600);pr,no=run("pipe",dfile=fifo);self.assertNotEqual(pr.returncode,0);self.assertFalse(no.exists())
+            df.chmod(0o644);pr,no=run("public");self.assertNotEqual(pr.returncode,0);self.assertFalse(no.exists());df.chmod(0o600)
+            pr,no=run("alias",out=receipt);self.assertNotEqual(pr.returncode,0)
+            for p,raw in originals.items():self.assertEqual(p.read_bytes(),raw)

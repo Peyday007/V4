@@ -140,6 +140,22 @@ def _exact_json(raw, digest):
     return value
 
 
+def _read_private_exact_json(path,expected_sha256,*,label,limit):
+    """Owner-private bounded regular JSON, exact byte pin, no symlink/FIFO reads."""
+    import stat
+    if not all(hasattr(os,k) for k in ("O_NOFOLLOW","O_NONBLOCK","geteuid")):
+        raise ValueError(f"private {label} file mode requires POSIX no-follow ownership controls")
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as handle:
+        info=os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or stat.S_IMODE(info.st_mode)&0o077:
+            raise ValueError(f"{label} input must be a private owner-held regular file")
+        if info.st_size>limit:raise ValueError(f"{label} file exceeds byte bound")
+        raw=handle.read(limit+1)
+        if len(raw)>limit:raise ValueError(f"{label} file exceeds byte bound")
+    return raw,_exact_json(raw,expected_sha256)
+
+
 def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
                            gb1_result_bytes=None, expected_gb1_sha256=None):
     """Read-only case intake; exact digests bind bytes, not authority.

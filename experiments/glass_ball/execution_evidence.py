@@ -1049,8 +1049,19 @@ def main():
     p.add_argument("--pipeline-journal",type=Path,help="Exact previous pipeline journal")
     p.add_argument("--pipeline-journal-sha256",help="Previous journal file SHA-256")
     p.add_argument("--pipeline-journal-only",action="store_true",help="Publish compact restart journal instead of full derived view")
+    p.add_argument("--grouped-search-manifest-file",type=Path,help="Existing exact private search manifest receipt.")
+    p.add_argument("--grouped-search-manifest-sha256",help="Exact byte SHA-256 of separate grouped manifest receipt.")
+    p.add_argument("--grouped-search-delta-file",type=Path,help="Private observations, timestamp and manifest fingerprint only.")
+    p.add_argument("--grouped-search-delta-sha256",help="Exact byte SHA-256 of separate grouped observations delta.")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
+    grouped_files=(args.grouped_search_manifest_file,args.grouped_search_manifest_sha256,args.grouped_search_delta_file,args.grouped_search_delta_sha256)
+    grouped_attach=any(v is not None for v in grouped_files)
+    if grouped_attach:
+        if not all(v is not None for v in grouped_files) or not args.workbench_pipeline or args.pipeline_journal_only or args.pipeline_journal is None or args.case_sha256 is None or args.as_of is None:
+            p.error("grouped search delta requires both exact private file/SHA pairs, original case and prior journal; not journal-only")
+        if args.output.exists() or args.output.is_symlink() or not args.output.parent.is_dir():
+            p.error("unused private receipt output path in existing directory required")
     if not args.workbench_pipeline and (args.pipeline_journal is not None or args.pipeline_journal_sha256 is not None or args.pipeline_journal_only):
         p.error("pipeline options require --workbench-pipeline")
     if (args.pipeline_journal is None)!=(args.pipeline_journal_sha256 is None):
@@ -1061,16 +1072,30 @@ def main():
         p.error("batch population must come exclusively from the pinned case file")
     if not batch and args.candidate is None:
         p.error("--candidate is required outside batch modes")
-    for path in (args.ledger, args.case, args.pipeline_journal):
+    for path in (args.ledger, args.case, args.pipeline_journal,args.grouped_search_manifest_file,args.grouped_search_delta_file):
         if path is None:continue
         if path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path)):
             p.error("output must not overwrite inputs")
     b = args.ledger.read_bytes()
-    case_bytes = args.case.read_bytes()
     if (batch or args.workbench_handoff or args.association_resume or args.association_resume_intake) and (
             args.case_sha256 is None or args.as_of is None):
         p.error("explicit handoff/resume modes require exact case digest and assessment time")
-    case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
+    if grouped_attach:
+        from execution_intelligence import _read_private_exact_json
+        from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
+        try:
+            limit=MAX_MANIFEST_BYTES+256
+            _,original=_read_private_exact_json(args.case,args.case_sha256,label="original grouped search case",limit=limit)
+            _exact_fields(original,("operation","cases","expected_journal_fingerprint","prior","expected_prior_fingerprint","choices"))
+            if original["operation"]!="recovery_grouped_search_manifest":raise ValueError("exact original grouped search manifest case required")
+            _,manifest=_read_private_exact_json(args.grouped_search_manifest_file,args.grouped_search_manifest_sha256,label="grouped search manifest",limit=limit)
+            _,delta=_read_private_exact_json(args.grouped_search_delta_file,args.grouped_search_delta_sha256,label="grouped search delta",limit=limit)
+            _exact_fields(delta,("observations","captured_at","expected_manifest_fingerprint"))
+            case=dict(original,operation="recovery_grouped_search_intake",manifest=manifest,**delta)
+        except (OSError,ValueError) as exc:p.error(str(exc))
+    else:
+        case_bytes=args.case.read_bytes()
+        case=_exact_json(case_bytes,args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
     if args.workbench_pipeline:
         pass  # Operation-specific exact fields validated before pipeline reconstruction.
     elif args.workbench_handoff_source_population:
@@ -1142,6 +1167,8 @@ def main():
                 status="PARTIAL_OR_HELD" if partial else "SCOPED_SEARCH_RECEIPTS_READY",
                 **{k:worksheet[k] for k in ("intake_error_count","missing_group_count","held_case_count","next_error_count")})
         summary.update(physical_group_count=artifact["physical_group_count"],consumer_query_count=artifact["consumer_query_count"],source_reads=0,execution_authorized=False)
+        if grouped_attach:summary.update(original_case_sha256=args.case_sha256,manifest_file_sha256=args.grouped_search_manifest_sha256,
+            delta_file_sha256=args.grouped_search_delta_sha256)
         print(json.dumps(summary))
         if partial:raise SystemExit(1)
         return
