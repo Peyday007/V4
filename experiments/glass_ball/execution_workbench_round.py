@@ -15,11 +15,13 @@ from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, _collect_packet
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
-    route_bounded_coverage, route_bounded_complete_coverage, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
+    route_bounded_coverage, route_bounded_complete_coverage, route_residual_coverage, _residual_query_context,
+    _RESIDUAL_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage,
-                "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE":route_bounded_complete_coverage}
+                "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE":route_bounded_complete_coverage,
+                _RESIDUAL_QUERY_POLICY:route_residual_coverage}
 
 class SearchReceiptPending(ValueError):
     """A completed search whose original receipt can resume page collection."""
@@ -159,6 +161,10 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
+    if (lead_policy==_RESIDUAL_QUERY_POLICY)!=(query_policy==_RESIDUAL_QUERY_POLICY):
+        raise ValueError("residual query and lead allocation must use the same exact policy")
+    if query_policy==_RESIDUAL_QUERY_POLICY and (directives or not max_queries):
+        raise ValueError("residual fresh-query policy requires query work; use exact prior-lead continuation for direct leads")
     waves=validated[0]
     if len(waves)>=MAX_RETAINED_WAVES:
         raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
@@ -351,8 +357,13 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                         unresolved.append(dict(assoc,reason="QUERY_RETAINED_REVIEW_REQUIRED"))
         query_options=dict(max_queries=max_queries,anchors=current_anchors,skip_associations=skip,
                            query_policy=query_policy,recheck_associations=recheck_associations)
+        if query_policy==_RESIDUAL_QUERY_POLICY:
+            hold_keys=held_keys|{(a["task_id"],a["alternative"]) for a in explicit_skip}
+            hold_keys|={(a["task_id"],a["alternative"]) for a in unresolved if a["reason"]=="QUERY_RETAINED_REVIEW_REQUIRED"}
+            exclusions=[a for a in skip if (a["task_id"],a["alternative"]) in hold_keys]
+            query_options["_residual_context"]=_residual_query_context(work,validated,merged,skip,exclusions,recheck_associations,body_index=body_index)
         query_plan=_plan_from_work(current,work,**query_options)
-        if (isinstance(search_result,dict) and
+        if (query_policy!=_RESIDUAL_QUERY_POLICY and isinstance(search_result,dict) and
                 search_result.get("query_plan_fingerprint")!=query_plan["query_plan_fingerprint"]):
             # A retained search checkpoint captured before the provider-key
             # correction must not force another provider request. Only an
@@ -363,7 +374,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                 query_plan=historical
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
-                max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links)
+                max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links,prior_waves=waves)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
         elif not query_plan["queries"]:
             unresolved+=query_plan["deferred_associations"]
@@ -432,7 +443,11 @@ def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,
     return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
 
 
-def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset()):
+def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset(),*,prior_waves=None):
+    if policy==_RESIDUAL_QUERY_POLICY:
+        return _priority_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
+            bounded=True,cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links,
+            complete_tasks=True,residual=True,prior_waves=prior_waves)
     if excluded_links and policy=="ORDERED":
         return _ordered_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
                               excluded_links=excluded_links)
@@ -532,7 +547,7 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
-        result=search(p["current"],query_plan,reader=search_reader,capture_origin=search_capture_origin)
+        result=search(p["current"],query_plan,reader=search_reader,capture_origin=search_capture_origin,prior_waves=p["waves"])
         _attach_result(p,result,max_urls_per_association,max_unique_urls)
     if source_reader is None and p["picked"] and p["search_result"] is not None:
         preview=_preview_prepared(p,validated)
@@ -549,7 +564,7 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
     if not qp or not qp["queries"] or p["search_result"] is not None:
         raise ValueError("exact pending query receipt required")
     routed=_route_with_budget(p["current"],qp,result,p["lead_policy"],max_urls_per_association,
-        max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()))
+        max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()),prior_waves=p["waves"])
     p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
     p["unresolved"]+=routed["unresolved_associations"]
     _defer_retained_search(p)

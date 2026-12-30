@@ -1,0 +1,175 @@
+{
+  "protocol": "g5_residual_fresh_query_and_lead_controlled_receipt_v1",
+  "parent": "9683e224cab9bcd9bf1c9a1b5a9bcf376352cc16",
+  "claim": 8208003414,
+  "scope": "synthetic controlled source transport; not commercial opportunity or outcome evidence",
+  "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+  "baseline": "BOUNDED_PRIORITY_COVERAGE",
+  "root_tests": {
+    "full_reconstructed": 558,
+    "focused": 6
+  },
+  "root_columns": [
+    "fixture",
+    "query_budget",
+    "searches_both",
+    "reads_both",
+    "reviews_old",
+    "reviews_new",
+    "ready_old",
+    "ready_new",
+    "old_median_ms_5_runs",
+    "new_median_ms_5_runs"
+  ],
+  "root_actual_rounds": [
+    [
+      "pairs",
+      1,
+      1,
+      1,
+      3,
+      2,
+      0,
+      2,
+      25.485,
+      29.961
+    ],
+    [
+      "pairs",
+      36,
+      5,
+      1,
+      3,
+      2,
+      0,
+      2,
+      25.458,
+      30.154
+    ],
+    [
+      "tiers",
+      1,
+      1,
+      1,
+      4,
+      2,
+      0,
+      2,
+      26.479,
+      31.247
+    ],
+    [
+      "tiers",
+      36,
+      6,
+      1,
+      4,
+      2,
+      0,
+      2,
+      27.176,
+      32.445
+    ]
+  ],
+  "independent_columns": [
+    "fixture",
+    "budget_kind",
+    "searches_both",
+    "reads_both",
+    "reviews_old",
+    "reviews_new",
+    "ready_old",
+    "ready_new"
+  ],
+  "independent_actual_rounds": [
+    [
+      "access",
+      "query",
+      1,
+      1,
+      3,
+      2,
+      0,
+      2
+    ],
+    [
+      "unequal",
+      "query",
+      2,
+      2,
+      6,
+      3,
+      1,
+      2
+    ],
+    [
+      "tiered",
+      "query",
+      1,
+      1,
+      4,
+      2,
+      0,
+      2
+    ],
+    [
+      "access",
+      "lead",
+      5,
+      1,
+      3,
+      2,
+      0,
+      2
+    ],
+    [
+      "unequal",
+      "lead",
+      8,
+      2,
+      8,
+      3,
+      0,
+      2
+    ],
+    [
+      "tiered",
+      "lead",
+      6,
+      1,
+      4,
+      2,
+      0,
+      2
+    ]
+  ],
+  "independent_verification": {
+    "focused_tests_initial": 55,
+    "final_focused_tests_before_last_test_added": 5,
+    "independent_zero_search_tamper_controls": 3,
+    "aggregate_wall_ms_old_approx": 125,
+    "aggregate_wall_ms_new_approx": 145,
+    "findings": [
+      "reject missing/wrong prior history, forged credit, stale/cross-policy pin before transport",
+      "legacy exact default object parity",
+      "no credits for held, expired, changed, failed, READY recheck",
+      "standalone previous exact reviewed URL excluded",
+      "zero-search origin validates prior history and exact recorded holds",
+      "exact bound capture and import avoids replay search"
+    ]
+  },
+  "limitations": [
+    "local planning slower on measured fixtures; no speed or commercial superiority claim",
+    "transport coverage only; newly fetched source still independently classified per exact association",
+    "standalone caller-declared exclusions cannot independently authenticate original owner identity; bound round/progress structurally verifies recorded provenance",
+    "standalone anchor revision via history-bound round options; direct legacy apply fails closed for residual plan",
+    "independent real-world evaluation not supplied; native GB2/GB1 owner separate"
+  ],
+  "native_owner": {
+    "issue": 2024,
+    "last_observed_comment": 8208095353,
+    "workflow": 52661082020,
+    "status": "still running per 03:02 checkpoint; protected G2/G3 composition 55 tests and full typecheck, not deployed"
+  },
+  "execution_authorized": false
+}

@@ -37,7 +37,7 @@ from execution_workbench_tools import prepare_tool_choice, start_tool_choice, ma
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
 from execution_workbench_sources import prepare, collect, review, ingest_context
-from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, route_bounded_complete_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
+from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, route_bounded_complete_coverage, route_residual_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
 from execution_workbench_query_progress import prepare_query_progress, start_query_progress, capture_query_progress_search
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
@@ -375,23 +375,27 @@ def dispatch(envelope):
         _fields(envelope,("operation","request","query_plan","selections"))
         return apply_anchor_review(envelope["request"],envelope["query_plan"],envelope["selections"])
     if op=="suggest_query_anchor_components":
-        _fields(envelope,("operation","request","query_plan"))
-        return suggest_anchor_components(envelope["request"],envelope["query_plan"])
+        _fields(envelope,("operation","request","query_plan")+tuple(k for k in ("prior_waves",) if k in envelope))
+        return suggest_anchor_components(envelope["request"],envelope["query_plan"],prior_waves=envelope.get("prior_waves"))
     if op=="suggest_query_anchors":
-        _fields(envelope,("operation","request","query_plan"))
-        return suggest_anchors(envelope["request"],envelope["query_plan"])
+        _fields(envelope,("operation","request","query_plan")+tuple(k for k in ("prior_waves",) if k in envelope))
+        return suggest_anchors(envelope["request"],envelope["query_plan"],prior_waves=envelope.get("prior_waves"))
     if op == "plan_queries":
         _fields(envelope, ("operation", "request", "max_queries", "anchors")+tuple(k for k in ("query_policy","recheck_associations") if k in envelope))
         return plan_queries(envelope["request"],max_queries=envelope["max_queries"],anchors=envelope["anchors"],query_policy=envelope.get("query_policy","ORDERED"),recheck_associations=envelope.get("recheck_associations"))
     if op == "search_snapshot":
-        _fields(envelope, ("operation", "request", "query_plan", "snapshots"))
+        _fields(envelope, ("operation", "request", "query_plan", "snapshots")+tuple(k for k in ("prior_waves",) if k in envelope))
         snapshots=envelope["snapshots"]
         if (not isinstance(snapshots,dict) or set(snapshots)!={q["phrase"] for q in envelope["query_plan"]["queries"]}
                 or any(not isinstance(rows,list) for rows in snapshots.values())):
             raise ValueError("explicit snapshot for every exact query required")
         class SnapshotSearch:
             def search(self,item):return snapshots[item["phrase"]]
-        return search_queries(envelope["request"],envelope["query_plan"],reader=SnapshotSearch(),capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+        return search_queries(envelope["request"],envelope["query_plan"],reader=SnapshotSearch(),capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",prior_waves=envelope.get("prior_waves"))
+    if op=="route_leads_bounded_residual_coverage":
+        _fields(envelope,("operation","request","query_plan","search_result","max_urls_per_association","max_unique_urls","prior_waves"))
+        return route_residual_coverage(envelope["request"],envelope["query_plan"],envelope["search_result"],
+            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"],prior_waves=envelope["prior_waves"])
     if op in ("route_leads","route_leads_coverage","route_leads_bounded_coverage","route_leads_bounded_complete_coverage"):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return (route_bounded_complete_coverage if op=="route_leads_bounded_complete_coverage" else route_bounded_coverage if op=="route_leads_bounded_coverage" else route_coverage if op=="route_leads_coverage" else route_leads)(envelope["request"],envelope["query_plan"],envelope["search_result"],

@@ -11,7 +11,7 @@ from execution_workbench import build, _fields
 from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
-from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups
+from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups,_RESIDUAL_QUERY_POLICY,_check
 from execution_workbench_round import (_covered_associations,_active_reviewed_links,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
                                         _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round)
 
@@ -36,8 +36,20 @@ def _prior_leads(round_):
             sources=rows.setdefault((*key,url),[])
             if source not in sources:sources.append(source)
     qp=round_["query_plan"];sr=round_["search_result"]
+    if qp is not None and qp.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+        skipped={(x["task_id"],x["alternative"]) for x in qp["skip_associations"]}
+        hold_reasons={"EXPLICIT_RESEARCH_DEFERRAL_RETAINED","PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD",
+            "EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE","EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE",
+            "AMBIGUOUS_ORIGINAL_LITERAL_ANCHOR_SELECTION_REQUIRED","MISSING_EXACT_ORIGINAL_ANCHOR_LINEAGE",
+            "EXACT_NO_LEAD_SEARCH_RETRY_REQUIRED","EXACT_SCOPE_EXCLUDED_QUERY_NEEDS_NEW_SOURCE_OR_REFRESH",
+            "QUERY_RETAINED_REVIEW_REQUIRED"}
+        held={(x["task_id"],x["alternative"]) for x in round_["unresolved"] if x["reason"] in hold_reasons}&skipped
+        if held!={(x["task_id"],x["alternative"]) for x in qp.get("residual_context",{}).get("excluded_associations",[])}:
+            raise ValueError("residual original hold context mismatch")
+        if sr is None:_check(prior,qp,prior_waves=round_["prior_waves"])
     if sr is not None:
-        candidates,rejected=_validated_route_candidates(prior,qp,sr,max_urls_per_association=4,max_unique_urls=36)
+        candidates,rejected=_validated_route_candidates(prior,qp,sr,max_urls_per_association=4,max_unique_urls=36,
+            prior_waves=round_["prior_waves"])
         routing=round_["lead_routing"]
         # The rejected rows are part of the exact search-routing evidence,
         # not an independent caller assertion that a usable lead was absent.

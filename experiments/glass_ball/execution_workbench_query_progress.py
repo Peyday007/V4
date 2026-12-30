@@ -301,7 +301,7 @@ def _recorded_anchor_rows(prior_rounds,current_ids):
             raise ValueError("changed execution questions require explicit new scope mapping")
         qp=r["query_plan"]
         if qp is not None:
-            if r["search_result"] is None:_check(r["active_request"],qp)
+            if r["search_result"] is None:_check(r["active_request"],qp,prior_waves=r["prior_waves"])
             history.append(qp["query_plan_fingerprint"])
         anchors={(a["task_id"],a["alternative"]):a for a in qp["anchors"]} if qp else {}
         plans[fid]=anchors
@@ -447,14 +447,14 @@ def _select_original_anchors(records,selections):
 
 
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY,fresh_allocation_policy=_LEGACY_POLICY):
     return _prepare_query_progress(request,waves,prior_rounds,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
-        continuation_allocation_policy=continuation_allocation_policy)[0]
+        continuation_allocation_policy=continuation_allocation_policy,fresh_allocation_policy=fresh_allocation_policy)[0]
 
 def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY,fresh_allocation_policy=_LEGACY_POLICY):
     if type(retry_failed_searches) is not bool:raise ValueError("explicit boolean failed search retry flag required")
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("explicit bounded query budget required")
@@ -462,6 +462,8 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         raise ValueError("explicit original rounds and literal anchor history required")
     budgets=dict(max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
                  max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
+    if fresh_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        raise ValueError("explicit supported fresh-query allocation policy required")
     if continuation_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
         raise ValueError("explicit supported prior-lead continuation allocation policy required")
     if continuation_allocation_policy==_RESIDUAL_POLICY:
@@ -495,6 +497,7 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # a residual transport score is source or decision authentication.
         result["continuation_allocation_policy"]=_RESIDUAL_POLICY
         result["continuation_options"]=budgets
+    if fresh_allocation_policy==_RESIDUAL_POLICY:result["fresh_allocation_policy"]=_RESIDUAL_POLICY
     if retry_failed_searches:result["retry_failed_searches"]=True
     if lineages:result["selected_literal_anchor_origins"]=lineages
     if copies:result["carried_literal_anchor_origins"]=copies
@@ -529,8 +532,8 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # in later validated waves can re-open them using the original round.
         options=dict(max_queries=max_queries,max_urls_per_association=max_urls_per_association,
             max_unique_urls=max_unique_urls,anchors=active,defer_associations=list(explicit.values()),
-            max_fresh_reads=max_fresh_reads,query_policy="BOUNDED_PRIORITY_TASK_COVERAGE",
-            lead_policy="BOUNDED_PRIORITY_COVERAGE")
+            max_fresh_reads=max_fresh_reads,query_policy=_RESIDUAL_POLICY if fresh_allocation_policy==_RESIDUAL_POLICY else "BOUNDED_PRIORITY_TASK_COVERAGE",
+            lead_policy=_RESIDUAL_POLICY if fresh_allocation_policy==_RESIDUAL_POLICY else _LEGACY_POLICY)
         temporary=[]
         if failed_only:
             keys={(r["task_id"],r["alternative"]) for r in pending_prior}
@@ -626,12 +629,12 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
 
 def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
                          max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
-                         continuation_allocation_policy=_LEGACY_POLICY,search_reader=None,search_result=None,
+                         continuation_allocation_policy=_LEGACY_POLICY,fresh_allocation_policy=_LEGACY_POLICY,search_reader=None,search_result=None,
                          search_capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
     manifest,prepared,validated=_prepare_query_progress(request,waves,prior_rounds,
         max_queries=max_queries,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
-        continuation_allocation_policy=continuation_allocation_policy)
+        continuation_allocation_policy=continuation_allocation_policy,fresh_allocation_policy=fresh_allocation_policy)
     if manifest["progress_fingerprint"]!=expected_fingerprint:
         raise ValueError("stale or changed query progression preview")
     if prepared is None or manifest["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":
@@ -641,7 +644,7 @@ def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprin
     refresh_ids=manifest.get("explicit_search_refresh_query_ids",[])
     if search_result is None:
         search_result=search(prepared["current"],prepared["query_plan"],reader=search_reader,
-                             capture_origin=search_capture_origin,refresh_query_ids=refresh_ids)
+                             capture_origin=search_capture_origin,refresh_query_ids=refresh_ids,prior_waves=prepared["waves"])
     if refresh_ids:
         # Imports and caller transports are both untrusted. Refuse reuse of any
         # already retained route ID as proof of the requested new invocation.
@@ -690,7 +693,7 @@ def capture_query_progress_search(request,waves,prior_rounds,**options):
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
                          max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
-                         continuation_allocation_policy=_LEGACY_POLICY,search_reader=None,source_reader=None,search_result=None,
+                         continuation_allocation_policy=_LEGACY_POLICY,fresh_allocation_policy=_LEGACY_POLICY,search_reader=None,source_reader=None,search_result=None,
                          search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                          source_capture_origin="CALLER_SUPPLIED_READER"):
     """Run only the exact current approved-by-caller transport preview."""
@@ -698,7 +701,7 @@ def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_q
         expected_fingerprint=expected_fingerprint,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,
         anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
-        continuation_allocation_policy=continuation_allocation_policy,search_reader=search_reader,
+        continuation_allocation_policy=continuation_allocation_policy,fresh_allocation_policy=fresh_allocation_policy,search_reader=search_reader,
         search_result=search_result,search_capture_origin=search_capture_origin)
     if source_reader is None and prepared["picked"]:
         checkpoint=_bound_search_checkpoint(manifest,prepared,validated,search_result)
