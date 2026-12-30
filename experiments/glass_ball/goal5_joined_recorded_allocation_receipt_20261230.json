@@ -1,0 +1,42 @@
+{
+  "actual_commercial_improvement_established": false,
+  "actual_randomization_authenticated": false,
+  "actual_receipts_authenticated": false,
+  "claim_issue_comment": 8204431763,
+  "execution_authorized": false,
+  "independent_review": {
+    "additional_controls": [
+      "exact allocation with missing outcome stays on completion route",
+      "changed minimum effect only holds consolidated comparison",
+      "joined task ids and source scope hashes recomputed",
+      "missing/added roster and prior cross-source holds preserved",
+      "no seed output"
+    ],
+    "blocking_defects": 0,
+    "focused_passed": 43,
+    "parent_exact_parity_combinations": 4
+  },
+  "label": "SYNTHETIC_OFFLINE_ONLY",
+  "parent": "c51b9d8aec64324c386cca7d201060f34600fd65",
+  "protocol": "goal5_offline_joined_allocation_context_receipt_v1",
+  "root_tests": {
+    "compile": "PASS",
+    "focused_passed": 3,
+    "reconstructed_passed": 455,
+    "red_expected_missing_keyword_errors": 3
+  },
+  "source_files": {
+    "execution_workbench_cli.py": {
+      "git_blob": "dff6e3a80390f3a082bb77e7a86baf8440c21949",
+      "sha256": "2565ba6693de760266cc60b65d0211b1a98b63c86e89c5fbbe0104335f6e9e25"
+    },
+    "execution_workbench_g3.py": {
+      "git_blob": "cea7ea1e88962b1acf227eb706bf35dd9d05feb5",
+      "sha256": "d353db0a50172a8fa6c9b73f7684ad733d21085199aed3b9e70e37a9a164dd8d"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "3b4c7ae225cd27bb87478e5985a7fe84e110725d",
+      "sha256": "90d13c685130a8931cb3df5602ba68b3fb54a4007edace0a3da7350485a18026"
+    }
+  }
+}

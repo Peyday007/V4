@@ -952,6 +952,7 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 
 
 _EXPOSURE_NOT_SUPPLIED=object()
+_ALLOCATION_NOT_SUPPLIED=object()
 
 
 def _review_g3_exposure_references(exposure,money,records,g3_scope):
@@ -999,12 +1000,19 @@ def _review_g3_exposure_references(exposure,money,records,g3_scope):
 
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None,
-                              include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED):
+                              include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED,
+                              allocation_context=_ALLOCATION_NOT_SUPPLIED):
     """One replayable review packet for G3; no real authority or new reader."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
     if exposure_records is not _EXPOSURE_NOT_SUPPLIED and not isinstance(exposure_records,list):
         raise ValueError("explicit exposure records list required when supplied")
+    allocation_review=None
+    if allocation_context is not _ALLOCATION_NOT_SUPPLIED:
+        _fields(allocation_context,("commitment","seed_hex","expected_commitment_fingerprint"))
+        from execution_workbench_allocation import review_recorded_assignment
+        allocation_review=review_recorded_assignment(packet,allocation_context["commitment"],
+            allocation_context["seed_hex"],allocation_context["expected_commitment_fingerprint"],experiment,cohort)
     from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
@@ -1662,16 +1670,32 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             assignment_authenticated=False,actual_exposure_authenticated=False),eligible,
             "Independently verify complete actual assignment, exposure, timing and provenance for every eligible unit. "
             "Cash arithmetic remains descriptive by original assignment and cannot prove causal superiority.")
+    allocation_hold=False
+    if allocation_review is not None:
+        allocation_hold=not allocation_review["assignment_content_matches"]
+        all_allocation_units=[u["unit_id"] for u in allocation_review["unit_reviews"]]
+        for entry in allocation_review["review_tasks"]:
+            unit=entry["scope"].get("unit_id")
+            task("INDEPENDENT_G3_ASSIGNMENT_REVIEW" if entry["reason"]=="INDEPENDENT_ASSIGNMENT_REVIEW_REQUIRED"
+                else "RECONCILE_G3_RECORDED_ASSIGNMENT_CONTEXT",
+                dict(recorded_assignment_review_fingerprint=allocation_review["recorded_assignment_review_fingerprint"],
+                     original_allocation_task_id=entry["task_id"],reason=entry["reason"],
+                     original_scope_fingerprint=_fingerprint(entry["scope"])),
+                [unit] if unit is not None else all_allocation_units,
+                "Independently reconcile exact committed and recorded assertions, including missing committed and "
+                "uncommitted recorded units. Do not relabel the recorded cohort, exclude any unit, or infer real assignment.")
     # Every original independent evidence requirement retained in proposed review;
     # a comparison is merely conditional diagnostics even if all supplied links match.
-    route="RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else proposed["review_route"]
+    route=("RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else
+           "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES" if allocation_hold else proposed["review_route"])
     out=dict(protocol="goal5_g3_cohort_evidence_review_v1",design_fingerprint=cohort["design_fingerprint"],
         source_requests=plan["source_requests"]+journey["dependent_event_requests"],
         money_review=money,journey_review=journey,record_review=proposed,reference_reviews=references,review_tasks=tasks,
-        review_route=route,conditional_comparison=None if contradictions else proposed["conditional_comparison"],
+        review_route=route,conditional_comparison=None if contradictions or allocation_hold else proposed["conditional_comparison"],
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
+    if allocation_review is not None:out["allocation_review"]=allocation_review
     if exposure is not None:
         out["exposure_review"]=exposure
         out["exposure_receipt_reference_reviews"]=exposure_refs

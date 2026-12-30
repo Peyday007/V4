@@ -457,3 +457,91 @@ class G3JourneyReviewTests(unittest.TestCase):
         self.assertEqual(joined["reference_reviews"],baseline["reference_reviews"])
         self.assertEqual(joined["exposure_review"]["review_route"],"INDEPENDENT_EXPOSURE_REVIEW_REQUIRED")
         self.assertFalse(joined["best_proven"])
+
+
+class G3AllocationContextTests(unittest.TestCase):
+    def case(self):
+        from execution_workbench_allocation import prepare,reveal
+        from test_execution_workbench_allocation import SEED,DIGEST
+        p,e,o,d,g3=setup()
+        roster=[{k:v for k,v in r.items() if k!="arm"} for r in o["assignments"]]
+        eopts={k:e[k] for k in ("lever","control","variant","starts_at","closes_at")}
+        opts={k:v for k,v in o.items() if k!="assignments"}
+        c=prepare(p,eopts,opts,roster,DIGEST)
+        context=dict(commitment=c,seed_hex=SEED,expected_commitment_fingerprint=c["commitment_fingerprint"])
+        a=reveal(p,c,SEED,c["commitment_fingerprint"])
+        return p,a,g3,context
+
+    def rows(self,d):
+        original={r["unit_id"]:r for r in fixture()[3]}
+        return [dict(original[r["unit_id"]],arm=r["arm"],customer_payments=original[r["unit_id"]]["settled_receipts"])
+                for r in d["assignments"]]
+
+    def test_joined_exact_and_order_only_allocation_review(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_allocation import review_recorded_assignment
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_allocation import recorded,SEED
+        p,a,g3,context=self.case()
+        for e,d in ((a["experiment"],a["design"]),recorded(p,a,reverse=True)):
+            args=(p,e,d,g3,[],[],[],[],self.rows(d))
+            ordinary=review_g3_cohort_evidence(*args,include_paired_diagnostics=True)
+            out=review_g3_cohort_evidence(*args,include_paired_diagnostics=True,allocation_context=context)
+            self.assertEqual(out["allocation_review"],review_recorded_assignment(p,context["commitment"],SEED,
+                context["expected_commitment_fingerprint"],e,d))
+            self.assertTrue(out["allocation_review"]["assignment_content_matches"])
+            self.assertEqual(out["conditional_comparison"],ordinary["conditional_comparison"])
+            self.assertEqual(out["review_route"],ordinary["review_route"])
+            self.assertEqual(out["review_tasks"][:len(ordinary["review_tasks"])],ordinary["review_tasks"])
+            self.assertFalse(out["assignment_authenticated"]);self.assertFalse(out["execution_authorized"])
+            self.assertNotIn(SEED,str(out))
+            env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+                money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=self.rows(d),
+                include_paired_diagnostics=True,allocation_context=context)
+            self.assertEqual(dispatch(env),out)
+            nested_ids={t["task_id"] for t in out["allocation_review"]["review_tasks"]}
+            self.assertEqual({t["scope"]["original_allocation_task_id"] for t in out["review_tasks"]
+                              if "original_allocation_task_id" in t["scope"]},nested_ids)
+
+    def test_changed_arms_hold_only_consolidated_comparison_and_preserve_prior_hold(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_allocation import recorded
+        from test_execution_workbench_exposure import record,ev
+        p,a,g3,context=self.case()
+        swapped=[dict(r,arm="control" if r["arm"]=="variant" else "variant") for r in a["design"]["assignments"]]
+        e,d=recorded(p,a,assignments=swapped)
+        rows=self.rows(d);args=(p,e,d,g3,[],[],[],[],rows)
+        baseline=review_g3_cohort_evidence(*args,include_paired_diagnostics=True)
+        out=review_g3_cohort_evidence(*args,include_paired_diagnostics=True,allocation_context=context)
+        self.assertEqual(out["review_route"],"RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["record_review"],baseline["record_review"])
+        self.assertEqual(out["allocation_review"]["material_unit_difference_count"],4)
+        self.assertFalse(out["best_proven"])
+        own=next(r for r in rows if r["unit_id"]=="c1")
+        crossed=[record("c2",[dict(ev("foreign","control"),receipt_ids=own["receipt_ids"])])]
+        held=review_g3_cohort_evidence(*args,allocation_context=context,exposure_records=crossed)
+        self.assertEqual(held["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(held["conditional_comparison"])
+        self.assertFalse(held["allocation_review"]["assignment_content_matches"])
+        self.assertTrue(any(t["action"]=="RECONCILE_G3_EXPOSURE_REFERENCE_SCOPE" for t in held["review_tasks"]))
+
+    def test_missing_and_uncommitted_units_remain_visible_and_invalid_context_rejected(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from test_execution_workbench_allocation import recorded
+        p,a,g3,context=self.case()
+        new=[dict(r,unit_id="new-"+r["unit_id"],eligibility_receipt_ids=["elig-new-"+r["unit_id"]])
+             for r in a["design"]["assignments"]]
+        e,d=recorded(p,a,assignments=new)
+        rows=[dict(fixture()[3][0],unit_id=r["unit_id"],arm=r["arm"],customer_payments="0",
+                   receipt_ids=["out-"+r["unit_id"]]) for r in new]
+        args=(p,e,d,dict(project_id="fixture-project",bindings=[]),[],[],[],[],rows)
+        out=review_g3_cohort_evidence(*args,allocation_context=context)
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["allocation_review"]["material_unit_difference_count"],8)
+        task_units={uid for t in out["review_tasks"] if "original_allocation_task_id" in t["scope"]
+                    for uid in t["consumer_unit_ids"]}
+        self.assertEqual(task_units,{r["unit_id"] for r in new+a["design"]["assignments"]})
+        for invalid in (None,[],{},dict(context,unexpected=True),dict(context,seed_hex="00"*32),
+                        dict(context,expected_commitment_fingerprint="00"*32)):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,allocation_context=invalid)
