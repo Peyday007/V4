@@ -1,0 +1,103 @@
+{
+  "protocol": "g5_residual_prepared_plan_exact_reuse_receipt_v1",
+  "parent": "52aeeb6a3fa6b2ee09dd65aa0998a91884d320b9",
+  "claim": 8208280223,
+  "scope": "offline controlled exact history and transport, no commercial efficacy proof",
+  "comparison": "same residual policy parent vs private freshly prepared plan reuse, external records fully revalidated",
+  "root_tests": {
+    "full_reconstructed": 562,
+    "focused_new": 4,
+    "total_residual_focused": 10
+  },
+  "same_run_method": "Parent three changed-file blobs exact SHA verified, alternate isolated module paths old/new 3 times, 7 repetitions per arm per fixture per process (21 total), fixed controlled timestamps for complete receipt equality, local Python CPU only",
+  "counts_per_complete_prepare_capture_import_and_finish": {
+    "parent": {
+      "validate_history": 7,
+      "project_history": 10,
+      "rebuild_residual_query_context": 3,
+      "plan_from_work": 9
+    },
+    "new": {
+      "validate_history": 4,
+      "project_history": 7,
+      "rebuild_residual_query_context": 0,
+      "plan_from_work": 6
+    }
+  },
+  "cases": [
+    {
+      "fixture": "pairs",
+      "budget": 1,
+      "parent_median_ms": 30.437,
+      "new_median_ms": 26.315,
+      "searches_both": 1,
+      "reads_both": 1,
+      "review_associations_both": 2,
+      "context_ready_both": 2,
+      "all_prepare_capture_round_completion_fingerprints_exact": true
+    },
+    {
+      "fixture": "pairs",
+      "budget": 36,
+      "parent_median_ms": 30.847,
+      "new_median_ms": 26.023,
+      "searches_both": 5,
+      "reads_both": 1,
+      "review_associations_both": 2,
+      "context_ready_both": 2,
+      "all_prepare_capture_round_completion_fingerprints_exact": true
+    },
+    {
+      "fixture": "tiers",
+      "budget": 1,
+      "parent_median_ms": 32.022,
+      "new_median_ms": 27.522,
+      "searches_both": 1,
+      "reads_both": 1,
+      "review_associations_both": 2,
+      "context_ready_both": 2,
+      "all_prepare_capture_round_completion_fingerprints_exact": true
+    },
+    {
+      "fixture": "tiers",
+      "budget": 36,
+      "parent_median_ms": 32.789,
+      "new_median_ms": 29.127,
+      "searches_both": 6,
+      "reads_both": 1,
+      "review_associations_both": 2,
+      "context_ready_both": 2,
+      "all_prepare_capture_round_completion_fingerprints_exact": true
+    }
+  ],
+  "sum_medians_ms": {
+    "parent": 126.09500000000001,
+    "new": 108.987
+  },
+  "independent": {
+    "focused_pass": 10,
+    "direct_import_session_zero_residual_rebuild": true,
+    "independent_noncurrent_request_projection_and_public_replay_exact": true,
+    "source_mutation_control": "One read, two READY, preserved exact plan/search receipt, full prior-lead replay",
+    "invalid_rehashed_session_import": "rejected, valid attach still possible"
+  },
+  "negative_controls": [
+    "root red three redundant rebuilds, green zero",
+    "source callback red altered returned anchor/search row, green isolated receipt and successful full replay",
+    "search callback changed anchor rejected before source",
+    "rehashed wrong phrase, counts, authority reject before reads"
+  ],
+  "limitations": [
+    "local controlled CPU/runtime only, no provider or real-world gain claim",
+    "public standalone external replay still fully validates actual original history and scope; no cross-invocation memoization",
+    "legacy source callback mutation inherited and documented, residual path fixed; do not claim ordinary paths corrected",
+    "no source admission, authority, qualification, or commercial conclusion"
+  ],
+  "native": {
+    "issue": 2024,
+    "latest_comment": 8208363725,
+    "workflow_comment": 8208312220,
+    "status": "existing Cheap lane active at 03:13, G2-96 isolated and not deployed, actual GB2 0 accepted"
+  },
+  "execution_authorized": false
+}

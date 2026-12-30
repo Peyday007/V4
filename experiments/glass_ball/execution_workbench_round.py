@@ -16,7 +16,7 @@ from execution_workbench_sources import _prepare_from_work, _collect_packet
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, route_bounded_complete_coverage, route_residual_coverage, _residual_query_context,
-    _RESIDUAL_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
+    _RESIDUAL_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage,
@@ -374,7 +374,8 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                 query_plan=historical
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
-                max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links,prior_waves=waves)
+                max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links,
+                prepared_residual=query_policy==_RESIDUAL_QUERY_POLICY,prior_waves=waves)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
         elif not query_plan["queries"]:
             unresolved+=query_plan["deferred_associations"]
@@ -390,6 +391,8 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
                 retained_plan=retained_plan,retained_first=retained_first,excluded_recheck_links=excluded_recheck_links)
+    if query_plan is not None and query_plan.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+        p["prepared_residual_plan_fingerprint"]=query_plan["query_plan_fingerprint"]
     if routed is not None:_defer_retained_search(p)
     return p
 
@@ -443,8 +446,11 @@ def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,
     return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
 
 
-def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset(),*,prior_waves=None):
+def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset(),*,prior_waves=None,prepared_residual=False):
     if policy==_RESIDUAL_QUERY_POLICY:
+        if prepared_residual:
+            return _priority_route_checked_residual(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
+                cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links)
         return _priority_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
             bounded=True,cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links,
             complete_tasks=True,residual=True,prior_waves=prior_waves)
@@ -463,6 +469,25 @@ def _assert_prepared_request(p):
     # A caller-supplied search adapter can intervene after preparation.
     if p["prepared_request_fingerprint"]!=_fingerprint(p["current"]):
         raise ValueError("request changed after exact round preparation")
+
+
+def _assert_prepared_residual_plan(p):
+    """Check private plan pins after callbacks, never trust a caller receipt."""
+    _assert_prepared_request(p)
+    qp=p["query_plan"];expected=p.get("prepared_residual_plan_fingerprint")
+    if (qp.get("query_policy")!=_RESIDUAL_QUERY_POLICY or not expected
+            or qp["query_plan_fingerprint"]!=expected
+            or _fingerprint({k:v for k,v in qp.items() if k!="query_plan_fingerprint"})!=expected
+            or qp["residual_context"]["history_fingerprint"]!=_fingerprint(p["waves"])):
+        raise ValueError("prepared residual query plan or original history changed")
+
+
+def _search_prepared(p,*,reader,capture_origin,refresh_query_ids=()):
+    qp=p["query_plan"]
+    if qp.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+        _assert_prepared_residual_plan(p)
+        return _search_checked_plan(p["current"],qp,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids)
+    return search(p["current"],qp,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids,prior_waves=p["waves"])
 
 
 def _cache_plan(p,validated):
@@ -547,7 +572,7 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
-        result=search(p["current"],query_plan,reader=search_reader,capture_origin=search_capture_origin,prior_waves=p["waves"])
+        result=_search_prepared(p,reader=search_reader,capture_origin=search_capture_origin)
         _attach_result(p,result,max_urls_per_association,max_unique_urls)
     if source_reader is None and p["picked"] and p["search_result"] is not None:
         preview=_preview_prepared(p,validated)
@@ -563,8 +588,11 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
     qp=p["query_plan"]
     if not qp or not qp["queries"] or p["search_result"] is not None:
         raise ValueError("exact pending query receipt required")
+    prepared_residual=qp.get("query_policy")==_RESIDUAL_QUERY_POLICY
+    if prepared_residual:_assert_prepared_residual_plan(p)
     routed=_route_with_budget(p["current"],qp,result,p["lead_policy"],max_urls_per_association,
-        max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()),prior_waves=p["waves"])
+        max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()),
+        prior_waves=p["waves"],prepared_residual=prepared_residual)
     p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
     p["unresolved"]+=routed["unresolved_associations"]
     _defer_retained_search(p)
@@ -613,6 +641,16 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
 
 def _collect_ready(p,*,source_reader,source_capture_origin,cache):
     """Only a prepared invocation whose deterministic prerequisites passed."""
+    if p.get("prepared_residual_plan_fingerprint") is not None:
+        _assert_prepared_residual_plan(p)
+        # The caller may retain references to literal anchors, request fields
+        # or an imported receipt and mutate them inside a source callback.
+        # Preserve the checked packet before any read, without copying/replaying
+        # the already private validated wave archive.
+        keys=("current","work","picked","query_plan","routed","unresolved","search_result","retained_plan")
+        memo={}
+        p={**p,**_isolate({k:p[k] for k in keys},memo)}
+        cache=_isolate(cache,memo)
     waves=p["waves"];current=p["current"];work=p["work"];picked=p["picked"]
     query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
     search_result=p["search_result"]

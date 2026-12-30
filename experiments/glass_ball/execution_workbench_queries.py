@@ -442,6 +442,11 @@ def _read_search_leads(reader,item):
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER",
            refresh_query_ids=(),prior_waves=None):
     _check(request,query_plan,allow_legacy=False,prior_waves=prior_waves)
+    return _search_checked_plan(request,query_plan,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids)
+
+
+def _search_checked_plan(request,query_plan,*,reader,capture_origin,refresh_query_ids=()):
+    """Private transport after full external check or exact internal preparation."""
     if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
         raise ValueError("unknown search capture origin")
     if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
@@ -491,6 +496,12 @@ def _validated_route_candidates(request, query_plan, search_result, *, max_urls_
 
 def _validated_route_candidates_with_work(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls,prior_waves=None):
     rebuilt=_check(request,query_plan,prior_waves=prior_waves)
+    return _route_candidates_checked_plan(query_plan,search_result,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,workbench=rebuilt["workbench"])
+
+
+def _route_candidates_checked_plan(query_plan,search_result,*,max_urls_per_association,max_unique_urls,workbench):
+    """Validate every untrusted search field against an already checked plan."""
     if (not isinstance(search_result,dict) or
             search_result.get("search_fingerprint")!=_fingerprint({k:v for k,v in search_result.items() if k!="search_fingerprint"})
             or search_result.get("protocol")!="goal5_untrusted_search_leads_v1"
@@ -538,7 +549,7 @@ def _validated_route_candidates_with_work(request, query_plan, search_result, *,
             if url not in safe:safe.append(url)
         for assoc in q["associations"]:
             candidates.append(dict(query=q,association=assoc,row=row,safe=safe))
-    return candidates,rejected,rebuilt["workbench"]
+    return candidates,rejected,workbench
 
 
 def _exclude_reviewed_recheck_links(candidates,excluded_links):
@@ -831,6 +842,25 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
         raise ValueError("residual query and lead allocation must use the same exact policy")
     candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,prior_waves=prior_waves)
+    return _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,bounded=bounded,
+        cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,excluded_links=excluded_links,complete_tasks=complete_tasks,residual=residual)
+
+
+def _priority_route_checked_residual(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,
+                                     cached_urls,max_fresh_reads,excluded_links):
+    """Private only: exact plan just constructed and pinned by the owning round."""
+    if query_plan.get("query_policy")!=_RESIDUAL_QUERY_POLICY:
+        raise ValueError("exact prepared residual query plan required")
+    candidates,rejected,workbench=_route_candidates_checked_plan(query_plan,search_result,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,workbench=query_plan["workbench"])
+    return _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,bounded=True,
+        cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,excluded_links=excluded_links,complete_tasks=True,residual=True)
+
+
+def _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,*,
+        max_urls_per_association,max_unique_urls,bounded,cached_urls,max_fresh_reads,excluded_links,complete_tasks,residual):
     _exclude_reviewed_recheck_links(candidates,excluded_links)
     by_id={t["task_id"]:t for t in _query_associations(query_plan["workbench"],query_plan.get("recheck_associations")).values()}
     tiers=("BLOCKING","MATERIAL","LATER")

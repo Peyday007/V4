@@ -9,7 +9,7 @@ No readers, inferred evidence, or execution authority.
 from collections import defaultdict
 from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation,_LEGACY_POLICY,_RESIDUAL_POLICY
-from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,SearchReceiptPending
+from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,_search_prepared,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
 from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key
 from execution_workbench import _fields
@@ -643,8 +643,7 @@ def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprin
         raise ValueError("one explicit search reader or exact imported receipt required")
     refresh_ids=manifest.get("explicit_search_refresh_query_ids",[])
     if search_result is None:
-        search_result=search(prepared["current"],prepared["query_plan"],reader=search_reader,
-                             capture_origin=search_capture_origin,refresh_query_ids=refresh_ids,prior_waves=prepared["waves"])
+        search_result=_search_prepared(prepared,reader=search_reader,capture_origin=search_capture_origin,refresh_query_ids=refresh_ids)
     if refresh_ids:
         # Imports and caller transports are both untrusted. Refuse reuse of any
         # already retained route ID as proof of the requested new invocation.
