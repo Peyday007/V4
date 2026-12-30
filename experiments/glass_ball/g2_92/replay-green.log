@@ -1,0 +1,15 @@
+✔ returning to A requires a new candidate, exact C exclusion and no duplicate write (20.514556ms)
+✔ A1 contradiction survives latest DONE on write (9.468974ms)
+✔ A1 contradiction survives latest DONE on read and settlement (5.363375ms)
+✔ A1 contradiction survives latest RUNNING on write (2.621001ms)
+✔ A1 contradiction survives latest RUNNING on read and settlement (5.344136ms)
+✔ A1 contradiction survives latest FAILED on write (4.349777ms)
+✔ A1 contradiction survives latest FAILED on read and settlement (3.016919ms)
+✔ A1 contradiction survives latest CANCELLED on write (2.244844ms)
+✔ A1 contradiction survives latest CANCELLED on read and settlement (3.166843ms)
+✔ without proof for every older divergent witness C must hold (1.510478ms)
+✔ expired A1 stays expired; exclusion of different C requires its intact correction (3.251211ms)
+✔ a pending current round is never positive evidence (1.816879ms)
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
