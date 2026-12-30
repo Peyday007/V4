@@ -1171,14 +1171,16 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             [] if partial_outcome_records is _PARTIAL_OUTCOMES_NOT_SUPPLIED else partial_outcome_records,
             observed_through=experiment["closes_at"])
     if outcome_history_context is not _OUTCOME_HISTORY_NOT_SUPPLIED:
-        _fields(outcome_history_context,("prior_snapshots","expected_prior_history_fingerprint"))
+        optional=("include_stable_work_index",) if isinstance(outcome_history_context,dict) and "include_stable_work_index" in outcome_history_context else ()
+        _fields(outcome_history_context,("prior_snapshots","expected_prior_history_fingerprint",*optional))
         prior=outcome_history_context["prior_snapshots"]
         if not isinstance(prior,list) or not prior:
             raise ValueError("nonempty exact retained prior outcome snapshots required")
         from execution_workbench_partial_outcomes import review_outcome_history
         current=dict(complete_records=records,partial_records=[] if partial_outcome_records is _PARTIAL_OUTCOMES_NOT_SUPPLIED else partial_outcome_records)
         outcome_history=review_outcome_history(packet,experiment,cohort,[*prior,current],
-            observed_through=experiment["closes_at"],expected_prior_history_fingerprint=outcome_history_context["expected_prior_history_fingerprint"])
+            observed_through=experiment["closes_at"],expected_prior_history_fingerprint=outcome_history_context["expected_prior_history_fingerprint"],
+            include_stable_work_index=outcome_history_context.get("include_stable_work_index",False))
     if partial_outcome_records is not _PARTIAL_OUTCOMES_NOT_SUPPLIED:
         if outcome_history is not None:
             partial_review=outcome_history["snapshot_records"][outcome_history["snapshot_order"][-1]]["review"]
@@ -1932,6 +1934,8 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         current_completion_tasks={t["scope"]["unit_id"]:t["task_id"] for t in tasks
                                   if t["action"]=="COMPLETE_ELIGIBLE_UNIT_RECORD"}
         current_position=len(outcome_history["snapshot_order"])-1
+        stable_work_by_task={tid:w["stable_scope_work_id"] for w in outcome_history.get("stable_work_index",{}).get("work_items",[])
+                             for tid in w["history_task_ids"]}
         for entry in outcome_history["review_tasks"]:
             scope=entry["scope"];reused=None
             if scope.get("source_kind")=="SNAPSHOT":
@@ -1953,7 +1957,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                     "Independently reconcile exact retained history and original scope; a later record cannot clear earlier unresolved evidence.")
                 link=tasks[-1]["task_id"];disposition="ADDED_HISTORY_TASK"
             else:link=reused;disposition="REUSED_CURRENT_TASK"
-            history_task_links.append(dict(history_task_id=entry["task_id"],g3_task_id=link,disposition=disposition))
+            linked=dict(history_task_id=entry["task_id"],g3_task_id=link,disposition=disposition)
+            if entry["task_id"] in stable_work_by_task:
+                linked["stable_scope_work_id"]=stable_work_by_task[entry["task_id"]]
+            history_task_links.append(linked)
         current_ref_tasks={t["scope"]["reference_review_fingerprint"]:t["task_id"] for t in tasks
                            if t["action"]=="RECONCILE_G3_PARTIAL_REFERENCE_SCOPE"}
         # Review each unique prior snapshot against ONE native context index.

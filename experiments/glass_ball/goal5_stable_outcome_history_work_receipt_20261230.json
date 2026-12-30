@@ -1,0 +1,42 @@
+{
+  "fixture_class": "SYNTHETIC_CONTROLLED_EXACT_SCOPE_ONLY",
+  "parent_sha": "097e8698d1997d426f948ff5c460f23f909c30e0",
+  "claim_id": 8209043479,
+  "observed_at": "2026-12-30 03:52 UTC",
+  "baseline": "Exact parent history task identities plus competent one-pass manual grouping by design, cutoff, action, original scope, receipt and consumers. No external reviewer work executed.",
+  "measurements": {
+    "identical_append": {
+      "exact_tasks_before": 12,
+      "exact_tasks_after": 12,
+      "exact_ids_shared": 0,
+      "stable_scopes_shared": 12,
+      "new_scope_work": 0,
+      "removed_scope_work": 0
+    },
+    "changed_context": {
+      "exact_tasks_before": 12,
+      "exact_tasks_after": 13,
+      "exact_ids_shared": 0,
+      "stable_scopes_shared": 11,
+      "new_scope_work": 2,
+      "removed_scope_work": 1
+    },
+    "repeated_transition": {
+      "exact_tasks": 4,
+      "distinct_scope_work": 3,
+      "all_original_links_preserved": true
+    },
+    "manual_grouping_parity": "3/3",
+    "default_output_unchanged": true,
+    "all_reconciliation_holds_preserved": true
+  },
+  "tests": {
+    "new_focused": 4,
+    "reconstructed_execution_tests_passed": 580,
+    "reconstructed_seconds": 18.233,
+    "independent_focused_passed": 55,
+    "independent_seconds": 0.727,
+    "independent_scope_counts_match": true
+  },
+  "limitations": "Work identity metadata only; native tasks remain exact and all unresolved work stays open. No proof of reduced actual research time, authentic original receipts, real cash, superiority, independent commercial outcome validation or execution authority."
+}

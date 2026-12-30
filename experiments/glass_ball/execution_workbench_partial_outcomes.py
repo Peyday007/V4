@@ -371,7 +371,35 @@ def _history_identity(cohort,experiment,order):
                              observed_through=experiment["closes_at"],snapshot_order=order))
 
 
-def review_outcome_history(packet,experiment,cohort,snapshots,*,observed_through,expected_prior_history_fingerprint=None):
+def _stable_history_work_index(cohort,experiment,history_fp,tasks):
+    """Index exact scope equivalence without clearing or replacing retained tasks."""
+    groups={}
+    for task in tasks:
+        scope=task["scope"];kind=scope.get("source_kind","HISTORY_RECEIPT")
+        identity=dict(design_fingerprint=cohort["design_fingerprint"],observed_through=experiment["closes_at"],
+                      source_kind=kind,consumer_unit_ids=list(task["consumer_unit_ids"]))
+        if kind in ("SNAPSHOT","TRANSITION"):
+            identity.update(original_action=scope["original_action"],
+                            original_scope_fingerprint=scope["original_scope_fingerprint"])
+        else:
+            identity.update(original_action=task["action"],receipt_id=scope["receipt_id"],
+                            original_scope_fingerprint=scope["reference_review_fingerprint"])
+        wid=_fingerprint(identity)
+        item=groups.setdefault(wid,dict(stable_scope_work_id=wid,identity=identity,
+                                         history_task_ids=[],review_completed=False))
+        item["history_task_ids"].append(task["task_id"])
+    result=dict(protocol="goal5_exact_outcome_history_scope_work_v1",
+        design_fingerprint=cohort["design_fingerprint"],history_fingerprint=history_fp,
+        exact_history_task_count=len(tasks),distinct_scope_work_count=len(groups),work_items=list(groups.values()),
+        actual_receipts_authenticated=False,independent_review_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact retained scope equivalence only; no automatic closure or reuse of native or source review. "
+                   "Exact tasks and occurrences remain, and changed receipt context stays separate.")
+    return dict(result,index_fingerprint=_fingerprint(result))
+
+
+def review_outcome_history(packet,experiment,cohort,snapshots,*,observed_through,expected_prior_history_fingerprint=None,
+                           include_stable_work_index=False):
     """Rebuild a bounded append-only history from original supplied snapshots.
 
     A first snapshot creates the identity. Each subsequent append requires the
@@ -380,6 +408,8 @@ def review_outcome_history(packet,experiment,cohort,snapshots,*,observed_through
     prior conflicts and nonadjacent receipt scope; no automatic clearance,
     actual authority, aggregation or comparator promotion.
     """
+    if type(include_stable_work_index) is not bool:
+        raise ValueError("include_stable_work_index must be boolean")
     if not isinstance(snapshots,list) or not 1<=len(snapshots)<=_MAX_HISTORY_SNAPSHOTS:
         raise ValueError("bounded exact outcome history required; preserve originals at capacity")
     if (len(snapshots)==1 and expected_prior_history_fingerprint is not None or
@@ -481,4 +511,6 @@ def review_outcome_history(packet,experiment,cohort,snapshots,*,observed_through
         limitations="Exact supplied history and separately retained prefix identity only; not authentic chronology or independent evidence. "
                     "Earlier unresolved contradictions and original receipt scope require independent review; later assertions cannot silently erase them. "
                     "No cash aggregation, assignment authentication, superiority or execution authority.")
+    if include_stable_work_index:
+        result["stable_work_index"]=_stable_history_work_index(cohort,experiment,history_fp,tasks)
     return dict(result,history_review_fingerprint=_fingerprint(result))

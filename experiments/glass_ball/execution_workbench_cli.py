@@ -323,7 +323,7 @@ def dispatch(envelope):
     if op == "review_outcome_history":
         from execution_workbench_partial_outcomes import review_outcome_history
         keys=("packet","experiment","design","snapshots","observed_through")
-        optional=("expected_prior_history_fingerprint",) if "expected_prior_history_fingerprint" in envelope else ()
+        optional=tuple(k for k in ("expected_prior_history_fingerprint","include_stable_work_index") if k in envelope)
         _fields(envelope,("operation",*keys,*optional))
         return review_outcome_history(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"],
                                       **{k:envelope[k] for k in optional})
