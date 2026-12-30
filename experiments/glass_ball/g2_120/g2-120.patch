@@ -1,0 +1,180 @@
+diff --git a/server/services/goals/portfolio.ts b/server/services/goals/portfolio.ts
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -1242,19 +1242,20 @@
+  * Every other mechanism establishes nothing here yet: its answer stays a
+  * question (`restructuringOf`), never a favourable assumption (invariant 39).
+  */
+-export function evidencedRestructuring(one: PlannedOpening): { offset: number; share: number | null; termDays: number | null; basis: string } | null {
++export function evidencedRestructuring(one: PlannedOpening): { offset: number; advance: number; deferred: number; share: number | null; termDays: number | null; basis: string } | null {
+   const answers = one.restructureEvidence ?? [];
+   if (answers.length === 0) return null;
+   const parts: string[] = [];
+-  let offset = 0;
++  let advance = 0;
++  let deferred = 0;
+   let share: number | null = null;
+   let termDays: number | null = null;
+   const prepaid = answers.filter((a) => a.mechanism === 'PREPAYMENT' && a.share !== undefined && Number.isFinite(a.share) && a.share > 0 && a.share <= 1);
+-  const price = one.price.low ?? one.price.value;
++  const price = fundingEdge(one.price, 'LOW');
+   if (prepaid.length > 0 && modelledTiming(one).timing === 'UNKNOWN' && price !== null && price > 0) {
+     const least = prepaid.reduce((a, b) => (b.share! < a.share! ? b : a));
+     share = least.share!;
+-    offset += share * price;
++    advance = share * price;
+     parts.push(`the accepted answer "${least.basis.slice(0, 160)}" (${least.sourceUrl}): ${percentOf(share)} of the price (at least ${whole(share * price)}) arrives before delivery`);
+   }
+   const terms = answers.filter((a) => a.mechanism === 'SUPPLIER_TERMS' && a.termDays !== undefined && Number.isFinite(a.termDays) && a.termDays > 0);
+@@ -1262,13 +1263,17 @@
+   const cost = costHeldOf(one);
+   if (terms.length > 0 && slowest !== null && cost && cost.low > 0) {
+     const shortest = terms.reduce((a, b) => (b.termDays! < a.termDays! ? b : a));
+-    if (shortest.termDays! + 1e-9 >= slowest) {
++    // Supplier credit is timing relief on its bill, not another buyer receipt.
++    // Once a deposit is allocated, only the remaining price can fund a later bill.
++    const advanced = statedPrepayment(one)?.offset ?? advance;
++    const balance = price === null ? 0 : Math.max(0, price - advanced);
++    if (shortest.termDays! + 1e-9 >= slowest && balance > 0) {
+       termDays = shortest.termDays!;
+-      offset += cost.low;
+-      parts.push(`the accepted answer "${shortest.basis.slice(0, 160)}" (${shortest.sourceUrl}): the supplier is paid ${whole(termDays)} days after its bill, no sooner than the buyer's money arrives (at most ${whole(slowest)} days), so at least ${whole(cost.low)} of its cost is paid from the buyer's money`);
++      deferred = Math.min(cost.low, balance);
++      parts.push(`the accepted answer "${shortest.basis.slice(0, 160)}" (${shortest.sourceUrl}): the supplier is paid ${whole(termDays)} days after its bill, no sooner than the buyer's money arrives (at most ${whole(slowest)} days), so at least ${whole(deferred)} of its cost is paid from the buyer's money`);
+     }
+   }
+-  return parts.length > 0 ? { offset, share, termDays, basis: parts.join('; ') } : null;
++  return parts.length > 0 ? { offset: advance + deferred, advance, deferred, share, termDays, basis: parts.join('; ') } : null;
+ }
+ 
+ /**
+@@ -1311,11 +1316,35 @@
+ export function statedPrepayment(one: ModelledOpportunity): { share: number; offset: number; basis: string } | null {
+   const timing = modelledTiming(one);
+   if (timing.timing !== 'PREPAID' || !timing.share) return null;
+-  const price = one.price.low ?? one.price.value;
+-  if (price === null || price <= 0) return null;
++  const price = fundingEdge(one.price, 'LOW');
++  if (price === null || price <= 0 || !Number.isFinite(timing.share) || timing.share <= 0 || timing.share > 1) return null;
+   return { share: timing.share, offset: timing.share * price, basis: timing.basis };
+ }
+ 
++
++/** When two independent limits break, neither proves that the same cash
++ * outlay is included in both. Conserve the one advance: defer supplier cost
++ * first, reserve the remaining direct-cost gap, then reduce capital with the
++ * remaining advance. For a single capital gate retain the existing estimated
++ * peak-funding reading, without also waiving direct cost. A documented setup
++ * before the first deal has no demonstrated funding by post-order terms.
++ */
++export function allocateFundingOffsets(input: {
++  advance: number; deferred: number; capitalHigh: number; costGap: number;
++  capitalBreaks: boolean; costBreaks: boolean; priorSetup: boolean;
++}): { capitalOffset: number; costOffset: number } {
++  const { advance, deferred, capitalHigh, costGap, capitalBreaks, costBreaks, priorSetup } = input;
++  if (![advance, deferred, capitalHigh, costGap].every(Number.isFinite) || Math.min(advance, deferred, capitalHigh, costGap) < 0) return { capitalOffset: 0, costOffset: 0 };
++  if (!capitalBreaks || priorSetup) return { capitalOffset: 0, costOffset: advance + deferred };
++  if (!costBreaks) {
++    const capitalOffset = Math.min(capitalHigh, advance + deferred);
++    return { capitalOffset, costOffset: Math.max(0, advance + deferred - capitalOffset) };
++  }
++  const reserved = Math.min(advance, Math.max(0, costGap - deferred));
++  const capitalOffset = Math.min(capitalHigh, advance - reserved);
++  return { capitalOffset, costOffset: deferred + advance - capitalOffset };
++}
++
+ /**
+  * The restructurings worth asking about for an opening held out on a limit:
+  * one question per mechanism that is defensible for it and whose answer could
+@@ -1630,8 +1659,8 @@
+          * restructuring reduces required exposure to $1,000, Brain can
+          * reconsider the opportunity"): where the buyers are stated to pay a
+          * share of the price before delivery, that money, at the lowest price
+-         * the model holds, comes off what it ties up and what one deal costs
+-         * us first. It is re-admitted only if the restructured estimate breaks
++         * the model holds, is allocated once against the exposure that it can
++         * actually reduce; independent cost and capital gaps cannot reuse it. It is re-admitted only if the restructured estimate breaks
+          * no limit; a deposit with no stated share, arrears, an award or
+          * nothing stated restructures nothing (invariant 39). Every other
+          * mechanism is a question (`restructuringOf`), sent by the goal tick.
+@@ -1644,19 +1673,27 @@
+          * every plan read. Its own stated terms decide prepayment first.
+          */
+         const answered = evidencedRestructuring(one);
+-        const offset = (prepaid?.offset ?? 0) + (answered?.offset ?? 0);
+-        const less = (h: Held): Held => (h && offset > 0 ? { low: Math.max(0, h.low - offset), high: Math.max(0, h.high - offset), own: h.own } : h);
+-        const capitalAfter = less(heldCapital);
+-        const costAfter = less(heldCost);
++        const { capitalOffset, costOffset } = allocateFundingOffsets({
++          advance: prepaid?.offset ?? answered?.advance ?? 0,
++          deferred: answered?.deferred ?? 0,
++          capitalHigh: heldCapital?.high ?? 0,
++          costGap: costOver ? Math.max(0, heldCost!.low - spendCeiling!) : 0,
++          capitalBreaks: capitalLimits.length > 0, costBreaks: costOver,
++          priorSetup: one.capital.note === 'a one-time setup cost paid before the first deal',
++        });
++        const less = (h: Held, offset: number): Held => (h && offset > 0 ? { low: Math.max(0, h.low - offset), high: Math.max(0, h.high - offset), own: h.own } : h);
++        const capitalAfter = less(heldCapital, capitalOffset);
++        const costAfter = less(heldCost, costOffset);
+         if ((prepaid || answered) && limitsBroken(capitalAfter).length === 0 && !costBroken(costAfter)) {
+           const after = capitalLimits.length > 0 && capitalAfter ? `it ties up ${whole(capitalAfter.low)}–${whole(capitalAfter.high)} at its start` : `one deal costs us ${whole(costAfter!.low)}–${whole(costAfter!.high)} before the buyer's money arrives`;
+           const because = [
+             ...(prepaid ? [`${prepaid.basis}: ${percentOf(prepaid.share)} of the price (at least ${whole(prepaid.offset)}) arrives before delivery`] : []),
+             ...(answered ? [answered.basis] : []),
+           ];
+-          cashStructure = `EVIDENCE: ${because.join('; ')}, so ${after}`;
++          const allocation = capitalLimits.length > 0 && costOver ? `; allocated ${whole(capitalOffset)} to capital and ${whole(costOffset)} to direct cost without counting an advance twice` : '';
++          cashStructure = `EVIDENCE: ${because.join('; ')}, so ${after}${allocation}`;
+           if (capitalLimits.length > 0) {
+-            capital.amount = Math.max(0, capital.amount - offset);
++            capital.amount = Math.max(0, capital.amount - capitalOffset);
+             floorHeld = capitalAfter;
+           }
+           // Paid in full first and covering the whole cost: its cost is the buyer's money, outside the ceiling, as for `fundedByBuyer`.
+diff --git a/tests/restructureAnswerLands.test.ts b/tests/restructureAnswerLands.test.ts
+--- a/tests/restructureAnswerLands.test.ts
++++ b/tests/restructureAnswerLands.test.ts
+@@ -25,7 +25,7 @@
+ import { createRun } from '../server/repos/runs.ts';
+ import { createFragments, createOrchestration, insertClaims } from '../server/repos/research.ts';
+ import { sendNeeds } from '../server/services/quant/needs.ts';
+-import { evaluateGoalPortfolio, type PlannedOpening } from '../server/services/goals/portfolio.ts';
++import { evidencedRestructuring, evaluateGoalPortfolio, type PlannedOpening } from '../server/services/goals/portfolio.ts';
+ import { goalGraphScope, restructureAnswerOf, restructureEvidenceOf, restructureNeedsOf, restructureQuestionOf } from '../server/services/goals/portfolioNeeds.ts';
+ import type { ModelInput, ModelledOpportunity } from '../server/services/cash/goalScenario.ts';
+ import type { Layer } from '../server/domain/types.ts';
+@@ -167,6 +167,34 @@
+     expect(members(p)).toContain(ID);
+   });
+ 
++  it('allocates one accepted 50% deposit only once when separate constraints break', async () => {
++    const ideas = await askRestructuring();
++    await answer(ideas.get('prepayment')!, 'Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.');
++    const evidence = (await restructureEvidenceOf(projectId, GOAL)).get(ID)!;
++    const separateCost: ModelInput = {
++      ...estimatedCapital, low: 3800, high: 3900,
++      inferred: { tier: 'COMPARABLE', justified: false, p10: 3800, p50: 3850, p90: 3900, observations: 3 },
++    };
++    const one = opening({ directCost: separateCost, restructureEvidence: evidence });
++    // Controlled variant of accepted fixture: cash gaps 1500 + 800 exceed the single 2000 deposit.
++    const held = evaluateGoalPortfolio({ ...LIMITS, beforeProof: 2500, openings: [one] });
++    expect(held.demand.find(d => d.opportunityId === ID)?.heldOut).toMatch(/^held out of every combination/);
++    expect(members(held)).not.toContain(ID);
++    // A sufficient combined lower bound is still eligible for exploration, not proof of overlap.
++    const exact = evaluateGoalPortfolio({ ...LIMITS, beforeProof: 2800, openings: [one] });
++    expect(exact.demand.find(d => d.opportunityId === ID)?.heldOut).toBeNull();
++  });
++
++  it('supplier credit uses only the remaining buyer balance and cannot fund a prior separate setup', async () => {
++    const ideas = await askRestructuring();
++    await answer(ideas.get('prepayment')!, 'Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.');
++    await answer(ideas.get('supplier terms')!, 'Restaurant equipment distributors invoice new commercial accounts on net 30 terms.');
++    const evidence = (await restructureEvidenceOf(projectId, GOAL)).get(ID)!;
++    expect(evidencedRestructuring(opening({ restructureEvidence: evidence }))).toMatchObject({ advance: 2000, deferred: 2000, offset: 4000 });
++    const setup = opening({ capital: { ...estimatedCapital, note: 'a one-time setup cost paid before the first deal' }, restructureEvidence: evidence });
++    expect(read(setup).d.heldOut).toMatch(/^held out of every combination/);
++  });
++
+   it('an unsourced, unaccepted or off-question answer changes nothing', async () => {
+     const ideas = await askRestructuring();
+     await answer(ideas.get('supplier terms')!, 'Distributors invoice on net 30 terms.', { sourceUrl: null });

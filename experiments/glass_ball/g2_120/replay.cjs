@@ -1,0 +1,46 @@
+'use strict';
+function replay(source){
+ const fn=n=>{const m=new RegExp("^(?:export )?function "+n+"\\(","m").exec(source);if(!m)throw Error(n);return source.slice(m.index,source.indexOf("\n}\n",m.index)+3).replace(/^export /,"")};
+ const nn=s=>s.replace(/([A-Za-z0-9_$\]\)])!(?=[.\[;,\s)\]}])/g,"$1");
+ const held=["capitalHeldOf","costHeldOf"].map(n=>fn(n).replace(/\(one: ModelledOpportunity\): \{ low: number; high: number; own: boolean \} \| null/,"(one)")).join("\n");
+ const edge=fn("fundingEdge").replace("(input: ModelInput, side: 'LOW' | 'HIGH'): number | null","(input, side)").replace("const values: number[]","const values");
+ const full=fn("fullAdvanceCovers").replace("(one: ModelledOpportunity, allExposure: boolean): boolean","(one, allExposure)");
+ const stated=fn("statedPrepayment").replace(/\(one: ModelledOpportunity\): \{ share: number; offset: number; basis: string \} \| null/,"(one)");
+ const answered=fn("evidencedRestructuring").replace(/\(one: PlannedOpening\): \{[^\n]+\} \| null/,"(one)").replace("let share: number | null","let share").replace("let termDays: number | null","let termDays").replace("const parts: string[]","const parts");
+ const alloc=source.includes("function allocateFundingOffsets(")?fn("allocateFundingOffsets").replace(/function allocateFundingOffsets\(input: \{[\s\S]*?\}\): \{ capitalOffset: number; costOffset: number \}/,"function allocateFundingOffsets(input)"):"";
+ const at=source.indexOf("    const heldCapital = capitalHeldOf(one);");
+ let gate=source.slice(at,source.indexOf("    /*\n     * The same for what one deal costs",at)).replace(/    type Held = [^\n]+\n/,"").replace(" as Array<[number | null, string]>","").replace("(l): l is [number, string]","(l)").replace(/let (heldOut|cashStructure): string \| null/g,"let $1").replace("let floorHeld: Held","let floorHeld").replace(/let restructureFor: [^\n]+ = null;/,"let restructureFor = null;").replace("(h: Held, offset: number): Held","(h, offset)").replace("(h: Held): Held","(h)").replace(/\(h: Held\)/g,"(h)");
+ const code=nn(held+"\n"+edge+"\n"+full+"\n"+stated+"\n"+answered+"\n"+alloc+"\nreturn {statedPrepayment,evidencedRestructuring,gate:(one,input,capital)=>{let refused=null,stakeFunded=false,spendCeiling=input.capitalCeiling===null?null:Math.max(0,input.capitalCeiling-(input.committed?.spend??0)),unestablished=[];"+gate+"return {held:!!heldOut,capital:capital.amount,floor:floorHeld?.low??null,funded:!!one.fundedByBuyer};}};");
+ const api=new Function("modelledTiming","established","capitalOwnEvidence","whole","percentOf","BUYER_FUNDED","overLimit","overSpend",code)(o=>o.timing??{timing:"UNKNOWN",share:null,basis:"fixture unknown"},o=>o.provenance==="EVIDENCE",o=>o.capital.provenance==="EVIDENCE",n=>String(Math.round(n)),s=>String(s*100)+"%","assumption",()=>"held capital",()=>"held cost");
+ const fixed=value=>({value,low:value,high:value,provenance:"EVIDENCE",source:null,note:""});
+ const inferred=(low,high,note="inferred from comparable openings")=>({value:null,low,high,provenance:"UNKNOWN",source:null,note,inferred:{tier:"COMPARABLE",justified:false,p10:low,p50:(low+high)/2,p90:high,observations:3}});
+ const dep=share=>({mechanism:"PREPAYMENT",share,claimId:"fixture",sourceUrl:"https://example.org/terms",basis:"Buyers of commercial kitchen installs pay a "+(share*100)+"% deposit at order"});
+ const terms=termDays=>({mechanism:"SUPPLIER_TERMS",termDays,claimId:"fixture",sourceUrl:"https://example.org/terms",basis:"Restaurant equipment distributors invoice new commercial accounts on net "+termDays+" terms."});
+ const base={opportunity:{id:"cop_install",title:"Commercial kitchen equipment install",paymentTerms:null},price:fixed(4000),capital:inferred(4000,4200),directCost:fixed(2500),daysToCash:fixed(7),agreedValue:0,competitiveAward:false};
+ const cases=[];const check=(name,actual,expected)=>cases.push({name,actual,expected,pass:JSON.stringify(actual)===JSON.stringify(expected)});
+ const read=(over={},beforeProof=null,ceiling=3000,committed=0)=>{const o={...base,...over};const r=api.gate(o,{capitalCeiling:ceiling,beforeProof,committed:{spend:committed}},{amount:o.capital.high});return [r.held,r.capital,r.floor,r.funded];};
+ check("native accepted deposit 50%",read({restructureEvidence:[dep(.5)]}),[false,2200,2000,false]);
+ check("native accepted net30",read({restructureEvidence:[terms(30)]}),[false,1700,1500,false]);
+ check("native insufficient deposit/net5 held",read({restructureEvidence:[dep(.1),terms(5)]}),[true,4200,4000,false]);
+ check("no answer stays held",read(),[true,4200,4000,false]);
+ check("native own stated 75%",read({timing:{timing:"PREPAID",share:.75,basis:"75% at order"}}),[false,1200,1000,false]);
+ check("native own stated full only residual capital",read({timing:{timing:"PREPAID",share:1,basis:"full at order"}}),[false,200,0,false]);
+ const dual={directCost:inferred(3800,3900),restructureEvidence:[dep(.5)]};
+ check("one 2000 advance cannot meet separate 1500+800 gaps",read(dual,2500),[true,4200,4000,false]);
+ check("exact dual lower gap 1200+800 can be covered once",read(dual,2800),[false,3000,2800,false]);
+ check("separate 1000+1500 needs more than 2000",read({directCost:inferred(2500,2600),restructureEvidence:[dep(.5)]},null,3000,2000),[true,4200,4000,false]);
+ check("single cost limit does not reuse advance in capital",read({capital:inferred(500,600),directCost:inferred(3800,3900),restructureEvidence:[dep(.5)]}),[false,600,500,false]);
+ check("supplier bill relief reserved for cost on dual gate",read({directCost:inferred(3800,3900),restructureEvidence:[terms(30)]},2500),[true,4200,4000,false]);
+ check("combined advance/deferral cap remaining price",api.evidencedRestructuring({...base,restructureEvidence:[dep(.5),terms(30)]})?.offset,4000);
+ check("stated advance plus later term uses balance not full bill",api.evidencedRestructuring({...base,timing:{timing:"PREPAID",share:.75,basis:"75%"},restructureEvidence:[terms(30)]})?.offset,1000);
+ check("full advance has no further unallocated buyer balance",api.evidencedRestructuring({...base,timing:{timing:"PREPAID",share:1,basis:"full"},restructureEvidence:[terms(30)]})?.offset??null,null);
+ check("one-time pre-deal setup not paid by later supplier terms",read({capital:inferred(4000,4200,"a one-time setup cost paid before the first deal"),restructureEvidence:[terms(30)]}),[true,4200,4000,false]);
+ check("price draw lower tail bounds deposit",api.statedPrepayment({...base,price:{...fixed(4000),distribution:{kind:"RANGE",min:2000,max:4000}},timing:{timing:"PREPAID",share:.5,basis:"50%"}})?.offset,1000);
+ check("supplier terms without finite price hold",api.evidencedRestructuring({...base,price:{value:null,low:null,high:null},restructureEvidence:[terms(30)]})?.offset??null,null);
+ check("short supplier timing never credits",api.evidencedRestructuring({...base,restructureEvidence:[terms(5)]})?.offset??null,null);
+ check("small deposit native gate remains held",read({restructureEvidence:[dep(.1)]}),[true,4200,4000,false]);
+ check("distinct later buyer balance covers supplier due then remaining advance cap",read({directCost:inferred(3800,3900),restructureEvidence:[dep(.5),terms(30)]},2500),[false,2200,2000,false]);
+ return {classification:"controlled exact source-slice gate replay on retained native fixture and adversarial variations; explicit TS erasure and typed timing/established adapters; not native portfolio/PG or market acceptance",passed:cases.filter(c=>c.pass).length,total:cases.length,cases};
+}
+module.exports={replay};
+if(require.main===module){const fs=require("node:fs");console.log(JSON.stringify(replay(fs.readFileSync(process.argv[2],"utf8")),null,2));}
