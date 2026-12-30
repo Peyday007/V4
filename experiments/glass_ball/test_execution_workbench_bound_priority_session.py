@@ -489,6 +489,102 @@ class BoundPrioritySessionTests(unittest.TestCase):
                     self.assertEqual(set(reader.reads),{"https://fixture.example/thirdA","https://fixture.example/thirdB"})
                 self.assertFalse(r["execution_authorized"])
 
+    def pending_fresh_coexistence_fixture(self,basis=BASIS,mode="no_retained"):
+        from execution_workbench_sources import collect
+        args,origins=self.ordering_fixture(basis,mode="missing")
+        opts=dict(max_urls_per_association=1,max_unique_urls=6,max_fresh_reads=6)
+        if mode=="lower":
+            args[0]=deepcopy(args[1][-1]["request"])
+            for spec in args[0]["supplemental"]:
+                if "Check second" in spec["question"]:spec["priority"]="MATERIAL"
+                if "Check third" in spec["question"]:spec["priority"]="BLOCKING"
+        if mode in ("equal","lower"):
+            args[7]["constraints"].append(dict(criterion="third",basis=BASIS_TIME,operator="AT_MOST",threshold="5"))
+        if mode!="no_retained":
+            p=pr.prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts)
+            req=p["priority_preparation"]["request"];tid=p["priority_preparation"]["criterion_links"]["third"]["task_id"]
+            d=dict(task_id=tid,alternative="Authorized brokerage",urls=["https://fixture.example/thirdB"])
+            col=collect(req,[d],reader=Reader({d["urls"][0]:"Exact retained fixture"}))
+            args[1].append(dict(request=req,directives=[d],collection=col,notes=[],expected_fingerprint=col["collection_fingerprint"],
+                recheck_by=self.cutoff))
+        return args,origins,opts
+
+    def test_explicit_pending_fresh_coexists_with_generic_and_retained_routes(self):
+        import execution_workbench_decisions as dec
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("no_retained","higher","equal","lower"):
+                with self.subTest(basis=basis,mode=mode):
+                    args,origins,opts=self.pending_fresh_coexistence_fixture(basis,mode)
+                    session=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=opts)
+                    p=session.preview();inner=p["continuation_manifest"];worklist=p["pending_fresh_worklist"]
+                    self.assertEqual([x["url"] for x in worklist],["https://fixture.example/secondB"])
+                    ids=[x["fresh_work_fingerprint"] for x in worklist]
+                    gate=p["pending_fresh_priority_gate"]
+                    expected_tier={"no_retained":None,"higher":"MATERIAL","equal":"BLOCKING","lower":"BLOCKING"}[mode]
+                    self.assertEqual(gate["best_admitted_retained_priority"],expected_tier)
+                    self.assertEqual(gate["eligible_fingerprints"],[] if mode=="lower" else ids)
+                    self.assertEqual(gate["deferred_fingerprints"],ids if mode=="lower" else [])
+                    if mode in ("no_retained","higher"):
+                        self.assertEqual(p["next_action"],"IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS")
+                    else:self.assertIn(p["next_action"],("IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS","REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"))
+                    pages={"https://fixture.example/secondB":"Exact fresh fixture context"}
+                    reader=Reader(pages);kw=dict(expected_fingerprint=p["manifest_fingerprint"],fresh_work_fingerprints=ids,
+                        options=dict(max_urls_per_association=1,max_unique_urls=1),source_reader=reader)
+                    if mode=="lower":
+                        with self.assertRaisesRegex(ValueError,"higher priority admitted retained"):
+                            session.collect_pending_fresh(**kw)
+                        self.assertEqual((session.status()["state"],reader.reads),("PREPARED",[]))
+                        continue
+                    original=p["priority_preparation"]["pending_recovery"]["receipt"]
+                    wanted=dec.start_pending_decision_fresh_round(*args[:5],cell_ids=None,max_batches=36,
+                        expected_recovery_fingerprint=original["pending_recovery_fingerprint"],
+                        fresh_work_fingerprints=ids,options=kw["options"],source_reader=Reader(pages))["round"]
+                    got=session.collect_pending_fresh(**kw)
+                    self.assertEqual(reader.reads,list(pages))
+                    self.assertEqual({k:v for k,v in got.items() if k not in ("round_fingerprint","priority_continuation_derived_round",
+                        "priority_pending_fresh_work_fingerprints")},{k:v for k,v in wanted.items() if k!="round_fingerprint"})
+                    self.assertEqual(pr.start_bound_priority_continuation_pending_fresh(*args,prior_rounds=origins,
+                        continuation_options=opts,**dict(kw,source_reader=Reader(pages)))["round"],got)
+                    self.assertFalse(got["execution_authorized"])
+                    if p["next_action"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
+                        # Exact optional fresh did not consume or silently retry generic leads.
+                        other=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=opts)
+                        generic_urls=inner["round_preview"]["fresh_source_urls"]
+                        generic=Reader({u:"Exact generic fixture" for u in generic_urls})
+                        other.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=generic)
+                        self.assertEqual(generic.reads,generic_urls)
+                        self.assertNotIn("https://fixture.example/secondB",generic.reads)
+                        with self.assertRaises(ValueError):session.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=generic)
+
+    def test_optional_fresh_snapshot_coexistence_requires_exact_urls(self):
+        from execution_workbench_cli import dispatch
+        args,origins,opts=self.pending_fresh_coexistence_fixture()
+        p=pr.prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts)
+        env=dict(zip(("request","waves","task_id","criteria","mappings","measures","observations","policy"),args))
+        env.update(operation="bound_priority_continuation_pending_fresh_snapshot",prior_rounds=origins,continuation_options=opts,
+            expected_fingerprint=p["manifest_fingerprint"],fresh_work_fingerprints=p["pending_fresh_priority_gate"]["eligible_fingerprints"],
+            options=dict(max_urls_per_association=1,max_unique_urls=1),source_snapshots={"https://fixture.example/secondB":"Exact fixture"})
+        got=dispatch(env)["round"]
+        self.assertEqual([d["urls"] for d in got["directives"]],[["https://fixture.example/secondB"]])
+        with self.assertRaises(ValueError):
+            dispatch(dict(env,source_snapshots={"https://fixture.example/thirdB":"Wrong scope"}))
+
+    def test_generic_retained_tier_gate_uses_native_admitted_worksheet(self):
+        for mode in ("higher","equal","lower"):
+            args,origins,opts=self.pending_fresh_coexistence_fixture(mode=mode)
+            outer,p,validated,_,_=pr._prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts)
+            # Native generic projection before the ephemeral priority hold is
+            # a genuine admitted worksheet, not a forged external manifest.
+            inner,generic,_,_,_=co._prepare_continuation_checked(outer["pending_retained_review_plan"]["active_request"],
+                validated,origins,opts,multi=True)
+            self.assertTrue(inner["continuation"]["retained_review_plan"]["batches"])
+            generic["priority_pending_projection"]=p["priority_pending_projection"]
+            gate=pr._pending_fresh_priority_gate(inner,generic,outer["pending_fresh_worklist"])
+            self.assertEqual(gate["best_admitted_retained_priority"],"MATERIAL" if mode=="higher" else "BLOCKING")
+            ids=[x["fresh_work_fingerprint"] for x in outer["pending_fresh_worklist"]]
+            self.assertEqual(gate["eligible_fingerprints"],[] if mode=="lower" else ids)
+            self.assertEqual(gate["deferred_fingerprints"],ids if mode=="lower" else [])
+
     def test_pending_retained_benchmark_exact_native_parity(self):
         from execution_workbench_bound_constraint_benchmark import run_priority_pending_retained
         r=run_priority_pending_retained(repeats=1)

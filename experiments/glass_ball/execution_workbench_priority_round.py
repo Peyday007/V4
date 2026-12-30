@@ -290,7 +290,9 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
     inner,p,validated,cache,_=_prepare_continuation_checked(priority["request"],validated,[*origins,hold],
         continuation_options,multi=True,pending_policy=pending_policy if has_pending else None)
     next_action=inner["next_action"]
-    if pending_projection:p["priority_pending_projection"]=pending_projection[0]
+    if pending_projection:
+        p["priority_pending_projection"]=pending_projection[0]
+        pending_fields["pending_fresh_priority_gate"]=_pending_fresh_priority_gate(inner,p,pending_fields["pending_fresh_worklist"])
     if has_pending:
         barrier=inner["continuation"].get("additional_retained_review_barrier")
         if next_action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
@@ -387,6 +389,35 @@ def start_bound_priority_continuation_pending_fresh(request,waves,task_id,criter
         fresh_work_fingerprints=fresh_work_fingerprints,options=options,source_reader=source_reader,source_capture_origin=source_capture_origin)
 
 
+def _pending_fresh_priority_gate(inner,p,worklist):
+    """Exact optional retry eligibility alongside generic continuation.
+
+    Compare the original pending projection against both admitted retained
+    worksheets; their task priorities may differ after materialization.
+    Deferred batches are not admitted bodies. Preserve every lower retry
+    fingerprint for a later explicit replan.
+    """
+    tiers=("BLOCKING","MATERIAL","LATER")
+    continuation=inner["continuation"];ranks=[]
+    barrier=continuation.get("additional_retained_review_barrier")
+    if barrier is not None:ranks.append(tiers.index(barrier["best_priority"]))
+    generic=continuation.get("retained_review_plan")
+    if generic and generic["batches"]:
+        tasks={t["task_id"]:t for t in p["work"]["next_tasks"]+p["work"]["review_queue"]}
+        ranks.extend(tiers.index(tasks[d["task_id"]]["priority"])
+            for b in generic["batches"] for d in b["directives"])
+    best=min(ranks) if ranks else None
+    tasks={t["task_id"]:t for t in p["priority_pending_projection"]["workbench"]["next_tasks"]+
+           p["priority_pending_projection"]["workbench"]["review_queue"]}
+    eligible=[];deferred=[]
+    for group in worklist:
+        target=deferred if best is not None and tiers.index(tasks[group["task_id"]]["priority"])>best else eligible
+        target.append(group["fresh_work_fingerprint"])
+    return dict(best_admitted_retained_priority=tiers[best] if best is not None else None,
+        eligible_fingerprints=eligible,deferred_fingerprints=deferred,
+        limitation="Optional explicit retry groups, subject to exact current pin and separate read budget. No automatic retry.")
+
+
 def _dispatch_bound_priority_pending_fresh(manifest,p,validated,*,expected_fingerprint,fresh_work_fingerprints,options,
                                            source_reader,source_capture_origin,claim=None):
     from execution_workbench_decisions import _pending_fresh_directives
@@ -395,20 +426,17 @@ def _dispatch_bound_priority_pending_fresh(manifest,p,validated,*,expected_finge
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before fresh recovery")
     plan=manifest.get("pending_retained_review_plan");projection=p.get("priority_pending_projection")
-    if manifest["next_action"]!="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT" or plan is None or projection is None:
-        raise ValueError("current manifest does not route to dedicated pending context")
+    gate=manifest.get("pending_fresh_priority_gate")
+    if plan is None or projection is None or gate is None:
+        raise ValueError("current manifest has no exact dedicated pending context")
     directives,deferred=_pending_fresh_directives(manifest["pending_fresh_worklist"],projection,fresh_work_fingerprints,options)
     # The separate explicit fresh budget cannot expand the pinned continuation
     # budget. The native collector can still reuse exact retained originals.
     limits=manifest["continuation_manifest"]["continuation"]["next_round_options"]
     if any(options[k]>limits[k] for k in ("max_urls_per_association","max_unique_urls")):
         raise ValueError("fresh recovery budget exceeds current continuation budget")
-    barrier=manifest["continuation_manifest"]["continuation"].get("additional_retained_review_barrier")
-    if barrier:
-        tiers=("BLOCKING","MATERIAL","LATER")
-        tasks={t["task_id"]:t for t in projection["workbench"]["next_tasks"]+projection["workbench"]["review_queue"]}
-        if any(tiers.index(tasks[d["task_id"]]["priority"])>tiers.index(barrier["best_priority"]) for d in directives):
-            raise ValueError("higher priority admitted retained context must be reviewed first")
+    if not set(fresh_work_fingerprints)<=set(gate["eligible_fingerprints"]):
+        raise ValueError("higher priority admitted retained context must be reviewed first")
     prepared=_prepare_with_projection(projection,plan["active_request"],validated,directives,max_queries=0,anchors=[],
         defer_associations=deferred,**options)
     if not prepared["picked"]:
