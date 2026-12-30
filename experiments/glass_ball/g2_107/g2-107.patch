@@ -1,0 +1,136 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -797,8 +797,9 @@
+ function heldObsoleteProjectionWitnesses(
+   projectId: string, openings: ReadonlyMap<string, CashOpportunity>,
+   cardRows: readonly CashCardFact[], claims: ReadonlyMap<string, ClaimStateRow>,
+-  sources: ReadonlyMap<string, { sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null }>,
++  sources: ReadonlyMap<string, { sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null }>,
+   ordinaryEconomicField: (field: string) => boolean, projectedColumns: Readonly<Record<string, string>>, now: number,
++  arrangementMemberIds: ReadonlySet<string>, precedentPriceFields: readonly string[],
+ ) {
+   const witnesses = [];
+   const projectedByOpening = new Map<string, CashCardFact[]>();
+@@ -810,33 +811,67 @@
+     projectedByOpening.set(f.opportunityId, rows);
+   }
+   for (const root of cardRows) {
+-    if (root.projectId !== projectId || root.kind !== 'EVIDENCE' || !root.claimId) continue;
++    if (root.projectId !== projectId || root.kind !== 'EVIDENCE') continue;
+     const opening = openings.get(root.opportunityId);
+-    const claim = claims.get(root.claimId);
+-    if (!opening || opening.projectId !== projectId || !claim || claim.witness_project_id !== projectId) continue;
++    if (!opening || opening.projectId !== projectId) continue;
++    // The persisted local dependency remains visible even if the joined
++    // research row, fragment or source no longer exists. Do not use foreign
++    // claim content to diagnose it, or silently equate a failed correction
++    // with a current source verdict.
++    const dependencies = root.claimId ? (projectedByOpening.get(opening.id) ?? []).filter(f =>
++      (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(root.claimId!))
++      .sort((a, b) => a.id.localeCompare(b.id)) : [];
++    const claim = root.claimId ? claims.get(root.claimId) : undefined;
++    const sameProject = !!claim && claim.id === root.claimId && claim.witness_project_id === projectId;
+     // Match the legacy withdrawal's exact raw claim-body alternative too;
+     // ordinary numeric evidence still requires the normalized writer form.
+-    const exactLegacyBody = (root.field === 'price' || root.field === 'payer') && root.value === claim.claim;
+-    if (!exactLegacyBody && !ordinaryNumericValueMatches(root.value, claim.claim)) continue;
+-    const dependencies = (projectedByOpening.get(opening.id) ?? []).filter(f =>
+-      (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(root.claimId!))
+-      .sort((a, b) => a.id.localeCompare(b.id));
+-    const source = sources.get(root.claimId);
++    const exactLegacyBody = sameProject && (root.field === 'price' || root.field === 'payer') && root.value === claim!.claim;
++    const bodyMatches = sameProject && (exactLegacyBody || ordinaryNumericValueMatches(root.value, claim!.claim));
++    const source = root.claimId ? sources.get(root.claimId) : undefined;
+     const observed = Date.parse(source?.sourceDate ?? '');
+     const expiry = Date.parse(source?.validUntil ?? '');
+     const invalidated = Date.parse(source?.invalidationMetAt ?? '');
+     const elapsed = Number.isFinite(observed) && observed <= now &&
+       ((Number.isFinite(expiry) && expiry >= observed && expiry < now) ||
+        (Number.isFinite(invalidated) && invalidated >= observed && invalidated <= now));
++    const arrangementMember = arrangementMemberIds.has(opening.id);
+     let reason: string | null = null;
+-    if (root.field === 'payer' && claim.claim_type === 'NEGATIVE_EXISTENCE' &&
+-        (opening.payer == null || opening.payer === root.value || dependencies.length > 0)) reason = 'payer absence is not payer evidence';
+-    if (root.field === 'price' && opening.priceCents != null) {
+-      const stated = readMoneyFigures(claim.claim, opening.currency).filter(f => f.cents === opening.priceCents);
+-      if (stated.length && stated.every(f => f.perUnit && !f.perPeriod)) reason = 'per-unit rate is not a whole-purchase price';
++    let proof: 'OBSOLETE' | 'UNVERIFIED' = 'OBSOLETE';
++    if (bodyMatches) {
++      if (root.field === 'payer' && claim!.claim_type === 'NEGATIVE_EXISTENCE' &&
++          (opening.payer == null || opening.payer === root.value || dependencies.length > 0 || arrangementMember)) reason = 'payer absence is not payer evidence';
++      if (root.field === 'price') {
++        const figures = readMoneyFigures(claim!.claim, opening.currency);
++        const stated = figures.filter(f => f.cents === opening.priceCents);
++        if ((stated.length && stated.every(f => f.perUnit && !f.perPeriod)) ||
++            (arrangementMember && figures.length && figures.every(f => f.perUnit && !f.perPeriod))) {
++          reason = 'per-unit rate is not a whole-purchase price';
++        }
++      }
++      if (ordinaryEconomicField(root.field) && elapsed && dependencies.length) reason = 'projected recommendation rests on explicitly expired or invalidated evidence';
++    }
++    // For a direct opening bind the local raw projection or exact dependent
++    // claim token; a displaced unrelated root does not poison the raw value.
++    // For selected arrangement members, construct.shownWorking consumes the
++    // payer/price EVIDENCE badge itself, even when the raw column changed.
++    const linked = dependencies.length > 0 ||
++      (root.field === 'payer' && opening.payer != null && opening.payer === root.value) ||
++      (root.field === 'price' && opening.priceCents != null &&
++        readMoneyFigures(root.value, opening.currency).some(f => f.cents === opening.priceCents)) ||
++      (arrangementMember && (root.field === 'payer' || precedentPriceFields.includes(root.field)));
++    if (!reason && linked && root.decidedBy === 'BRAIN') {
++      const current = bodyMatches && !!claim && numericResearchVerdictCurrent({
++        accepted: Number(claim.accepted) === 1, sourced: Number(claim.sourced) === 1,
++        validationState: claim.validation_state, contradictionState: claim.contradiction_state,
++        fragmentId: claim.fragment_id, orchestrationId: claim.orchestration_id,
++      }, { id: claim.witness_id, orchestrationId: claim.witness_orchestration_id, status: claim.witness_status }) &&
++        sourceValidity(source, now);
++      if (!current) {
++        proof = 'UNVERIFIED';
++        reason = 'retained projection or selected precedent lacks an exact current, scoped claim, citable fragment and source';
++      }
+     }
+-    if (ordinaryEconomicField(root.field) && elapsed && dependencies.length) reason = 'projected recommendation rests on explicitly expired or invalidated evidence';
+-    if (reason) witnesses.push({ opportunityId: opening.id, root, dependencies, reason,
++    if (reason) witnesses.push({ opportunityId: opening.id, root, dependencies, reason, proof,
+       priceCents: opening.priceCents, payer: opening.payer, currency: opening.currency });
+   }
+   return witnesses.sort((a, b) => a.root.id.localeCompare(b.root.id));
+@@ -903,6 +938,7 @@
+   const profileById = new Map(profileClaims.map((x) => [x.id, x]));
+   const { ordinaryEconomicField } = await import('../cash/conditions.ts');
+   const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
++  const { PRICE_SHOWN_FIELDS } = await import('../cash/construct.ts');
+   // The quantitative cache intentionally holds EVIDENCE only. Read the
+   // selected current cards in one existing scoped batch; never feed their
+   // RECOMMENDATION rows into the quantitative evidence pool.
+@@ -928,7 +964,8 @@
+     selectedIds.has(id) && o.projectId === target.projectId));
+   const selectedCards = [...(await cardFactsForMany([...selectedOpenings.keys()], target.projectId)).values()].flat();
+   const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(target.projectId, selectedOpenings,
+-    selectedCards, profileById, evidenceSources, ordinaryEconomicField, COLUMN, now);
++    selectedCards, profileById, evidenceSources, ordinaryEconomicField, COLUMN, now,
++    new Set(arrangementMembers.flatMap(a => a.memberIds)), PRICE_SHOWN_FIELDS);
+   const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(target.projectId, selectedOpenings, selectedCards);
+   // The quantitative reader parses CARD_FACT.value, not today's claim text.
+   // If a claim ID backs a mismatched ordinary card body, the model's claim-only
+@@ -988,7 +1025,7 @@
+     gap(grounded('MISSING_EVIDENCE', `${a.arrangementId}: selected construction references missing or out-of-scope openings; re-establish its current dependencies before executable planning`));
+   }
+   for (const hold of heldProjectionWitnesses) {
+-    gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained obsolete ${hold.root.field} evidence — ${hold.reason}; correct or independently re-establish the affected card facts before executable planning`));
++    gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained ${hold.proof === 'OBSOLETE' ? 'obsolete' : 'unverified'} ${hold.root.field} evidence — ${hold.reason}; correct or independently re-establish the affected card facts before executable planning`));
+   }
+   for (const hold of heldDeliveryWitnesses) {
+     gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained RES-6 delivery recommendation lacks current support — ${hold.reading.because}; correct or independently re-establish delivery before executable planning`));
+@@ -1096,8 +1133,10 @@
+   const now = Date.now();
+   const { ordinaryEconomicField } = await import('../cash/conditions.ts');
+   const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
++  const { PRICE_SHOWN_FIELDS } = await import('../cash/construct.ts');
+   const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(projectId,
+-    new Map(openingRows.map(o => [o.id, o])), cardRows, claimById, sources, ordinaryEconomicField, COLUMN, now);
++    new Map(openingRows.map(o => [o.id, o])), cardRows, claimById, sources, ordinaryEconomicField, COLUMN, now,
++    new Set(openingRows.map(o => o.id)), PRICE_SHOWN_FIELDS);
+   const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(projectId, new Map(openingRows.map(o => [o.id, o])), cardRows);
+   // Do not include the raw clock: that would make every persisted check stale on the next
+   // read. Bind the exact expiry/future-date transition and thereafter the elapsed age day

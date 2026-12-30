@@ -1,0 +1,40 @@
+PASS retained negative payer: missing claim and source
+PASS retained negative payer: missing fragment projection
+PASS retained negative payer: foreign fragment project
+PASS retained negative payer: changed exact retained root body
+PASS retained wrong whole price: missing claim
+PASS retained wrong whole price: fragment no longer same project
+PASS retained wrong whole price: mismatched rate claim body
+PASS dependent projected raw term retained when ordinary root unavailable
+PASS unselected missing claim remains unrelated
+PASS valid positive payer with matching scoped ACCEPTED provenance does not create held root
+PASS selected direct positive payer provenance hold: source missing
+PASS selected direct positive payer provenance hold: missing join orchestration
+PASS selected direct positive payer provenance hold: wrong join orchestration
+PASS selected direct positive payer provenance hold: wrong join fragment identity
+PASS selected direct positive payer provenance hold: noncitable fragment
+PASS selected direct positive payer provenance hold: current source invalidation
+PASS selected direct positive payer provenance hold: claim contradicted
+PASS selected direct positive payer provenance hold: claim no longer accepted
+PASS actual shownWorking badge with displaced/missing raw and unsupported payer
+PASS actual shownWorking badge with displaced/missing raw and unsupported revenueRange
+PASS actual shownWorking badge with displaced/missing raw and unsupported price
+PASS actual shownWorking badge with displaced/missing raw and unsupported buyingEvidence
+PASS direct unrelated displaced payer fact does not alone hold
+PASS direct unproved nonmatching price does not alone hold
+PASS PERSON replacement remains not research projection
+PASS unclaimed local BRAIN exact payer projection held
+PASS foreign root or foreign dependent cannot contaminate local opening
+PASS valid BLOCKED citable per-claim and dated historical no arbitrary age cutoff
+PASS claim restoration clears only that hold and changes identities with same watermark
+PASS previous exact negative payer still held: precedent
+PASS previous exact negative payer still held: related
+PASS previous exact negative payer still held: demand
+PASS previous exact negative payer still held: need
+PASS previous exact negative payer still held: supply
+PASS previous exact rate on implicit same-buyer still held
+PASS previous ordinary dated expiry reason still held
+PASS arrangement still consumes current negative payer evidence badge after raw displaced
+PASS arrangement still consumes current rate evidence badge after raw price displaced
+PASS direct current raw displacement is not independently labelled obsolete
+{"pass":39,"fail":0}
