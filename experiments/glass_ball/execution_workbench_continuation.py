@@ -13,7 +13,8 @@ from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups,_RESIDUAL_QUERY_POLICY,_check
 from execution_workbench_round import (_covered_associations,_active_reviewed_links,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
-                                        _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round)
+                                        _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round,
+                                        _session_collection_prerequisites,_collect_ready)
 
 
 def _prior_leads(round_):
@@ -585,9 +586,13 @@ def _dispatch_bound_direct(manifest,p,validated,cache,*,multi,expected_fingerpri
         raise ValueError("exact current continuation manifest required before reads")
     if not p["picked"]:
         raise ValueError("no direct continuation collection; follow current manifest next action")
-    if claim is not None:claim()
-    round_=_collect_prepared(p,validated,source_reader=source_reader,
-                              source_capture_origin=source_capture_origin,cache=cache)
+    if claim is None:
+        round_=_collect_prepared(p,validated,source_reader=source_reader,
+                                source_capture_origin=source_capture_origin,cache=cache)
+    else:
+        cache=_session_collection_prerequisites(p,validated,source_reader,source_capture_origin,cache)
+        claim()
+        round_=_collect_ready(p,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
     return _bind_continuation_round(round_,manifest,multi=multi)
 
 

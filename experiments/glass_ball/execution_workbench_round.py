@@ -6,13 +6,14 @@ semantic classification, permission, action, or commercial recommendation.
 """
 from collections import defaultdict
 from copy import deepcopy
+from inspect import getattr_static
 from threading import Lock
 
 from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave, _RETAINED_SUMMARY
 from execution_workbench_archive import MAX_RETAINED_WAVES
-from execution_workbench_sources import _prepare_from_work, _collect_packet
+from execution_workbench_sources import _prepare_from_work, _collect_packet, Sources
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_residual_coverage, _residual_query_context,
@@ -751,6 +752,30 @@ def _collection_prerequisites(p,validated,source_reader,cache=None):
     return cache
 
 
+def _session_collection_prerequisites(p,validated,source_reader,source_capture_origin,cache=None):
+    """Reject deterministic configuration errors without spending the one attempt.
+
+    Preserve ordinary stateless capture behavior. A cache-only collection has
+    no need for a fresh adapter. Do not evaluate a caller's descriptor or
+    dynamic lookup before the claim: indeterminate reader behavior belongs to
+    the real collection attempt, not validation.
+    """
+    cache=_collection_prerequisites(p,validated,source_reader,cache)
+    if not p["picked"]:return cache
+    if type(source_capture_origin) is not str or source_capture_origin not in ("CALLER_SUPPLIED_READER","IMPORTED_EXPLICIT_SNAPSHOT"):
+        raise ValueError("unrecognized caller-declared source acquisition")
+    if p["current"]["origin"]=="FIXTURE" and issubclass(type(source_reader),Sources):
+        raise ValueError("fixture may not use live research transport")
+    if not p["waves"] or cache["fresh_urls"]:
+        cls=type(source_reader)
+        dynamic=(getattr_static(cls,"__getattr__",None) is not None or
+                 getattr_static(cls,"__getattribute__",None) is not object.__getattribute__)
+        method=getattr_static(source_reader,"read",None)
+        if not dynamic and not callable(method) and getattr_static(type(method),"__get__",None) is None:
+            raise ValueError("explicit source adapter with read method required")
+    return cache
+
+
 def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=None):
     cache=_collection_prerequisites(p,validated,source_reader,cache)
     return _collect_ready(p,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
@@ -893,7 +918,7 @@ class ResearchRoundSession:
                 p=_preview_prepared(self.__p,self.__validated,cache)
                 if p["preview_fingerprint"]!=expected_preview_fingerprint:
                     raise ValueError("exact current research preview required before reads")
-            cache=_collection_prerequisites(self.__p,self.__validated,source_reader,cache)
+            cache=_session_collection_prerequisites(self.__p,self.__validated,source_reader,source_capture_origin,cache)
             # Claim only after deterministic prerequisites. Release the lock
             # before transport, but prohibit another collection or attachment
             # even if the reader or construction raises after a real read.

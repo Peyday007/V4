@@ -110,7 +110,7 @@ class BoundPrioritySessionTests(unittest.TestCase):
         args,first,urls,_=continuation_fixture()
         def session():return co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=[first["round"]],continuation_options=self.opts)
         s=session();fp=s.preview()["manifest_fingerprint"]
-        with patch.object(co,"_collect_prepared",side_effect=RuntimeError("fixture failure")) as calls:
+        with patch.object(co,"_collect_ready",side_effect=RuntimeError("fixture failure")) as calls:
             with self.assertRaises(RuntimeError):s.collect(expected_fingerprint=fp,source_reader=Reader({}))
             with self.assertRaises(ValueError):s.collect(expected_fingerprint=fp,source_reader=Reader({}))
             self.assertEqual(calls.call_count,1)
@@ -315,6 +315,55 @@ class BoundPrioritySessionTests(unittest.TestCase):
                     source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
                 self.assertEqual(dispatch(env),imported)
                 with self.assertRaises(ValueError):dispatch(dict(env,source_snapshots=dict(pages,foreign="unscoped")))
+
+    def test_priority_direct_and_pending_fresh_preflight_allows_exact_retry(self):
+        from market_sources import Sources
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("direct","pending"):
+                with self.subTest(basis=basis,mode=mode):
+                    if mode=="direct":
+                        args,first,urls,_=continuation_fixture(basis);origins=[first["round"]]
+                    else:args,origins,urls=self.pending_case(basis,missing=True)
+                    s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+                    p=s.preview();kwargs=dict(expected_fingerprint=p["manifest_fingerprint"])
+                    page={u:"Recovered exact fixture context" for u in urls.values()};reader=Reader(page)
+                    if mode=="pending":
+                        kwargs.update(fresh_work_fingerprints=p["pending_fresh_priority_gate"]["eligible_fingerprints"],
+                                      options=dict(max_urls_per_association=1,max_unique_urls=1))
+                        dispatch=s.collect_pending_fresh;native=pr.start_bound_priority_continuation_pending_fresh
+                    else:dispatch=s.collect;native=pr.start_bound_priority_continuation
+                    for bad in (dict(source_reader=None),dict(source_reader=object()),
+                                dict(source_reader=type("BadAdapter",(),{"read":0})()),
+                                dict(source_reader=object.__new__(Sources)),
+                                dict(source_reader=reader,source_capture_origin="BAD")):
+                        with self.assertRaises(ValueError):dispatch(**kwargs,**bad)
+                        self.assertEqual(s.status()["state"],"PREPARED")
+                        self.assertFalse(s.status()["attempt_consumed"])
+                        self.assertEqual(reader.reads,[])
+                    want=native(*args,prior_rounds=origins,continuation_options=self.opts,**kwargs,source_reader=Reader(page))["round"]
+                    got=dispatch(**kwargs,source_reader=reader)
+                    self.assertEqual(got,want)
+                    self.assertEqual(len(reader.reads),1)
+                    self.assertEqual(s.status()["state"],"COLLECTED")
+                    self.assertFalse(got["execution_authorized"])
+
+    def test_pending_fresh_real_callback_exception_consumes_attempt(self):
+        args,origins,urls=self.pending_case(missing=True)
+        s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=self.opts)
+        p=s.preview()
+        kw=dict(expected_fingerprint=p["manifest_fingerprint"],fresh_work_fingerprints=p["pending_fresh_priority_gate"]["eligible_fingerprints"],
+            options=dict(max_urls_per_association=1,max_unique_urls=1))
+        calls=[]
+        class Broken:
+            def read(self,item,parse):
+                calls.append(item["url"])
+                raise RuntimeError("controlled callback failure")
+        with self.assertRaises(RuntimeError):s.collect_pending_fresh(**kw,source_reader=Broken())
+        self.assertEqual(s.status()["state"],"FAILED_NO_ROUND")
+        reader=Reader({u:"Fixture" for u in urls.values()})
+        with self.assertRaises(ValueError):s.collect_pending_fresh(**kw,source_reader=reader)
+        self.assertEqual(calls,[urls["Authorized brokerage"]])
+        self.assertEqual(reader.reads,[])
 
     def test_pending_fresh_selection_fails_before_claim_or_transport(self):
         args,origins,urls=self.pending_case(missing=True)

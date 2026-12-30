@@ -405,6 +405,24 @@ class RoundTests(unittest.TestCase):
             self.assertTrue(status["attempt_consumed"]);self.assertIsNone(status["round_fingerprint"])
             with self.assertRaises(ValueError):s.recover_collected(expected_round_fingerprint="0"*64)
 
+    def test_initial_session_rejects_configuration_before_attempt(self):
+        import execution_workbench_round as api
+        from market_sources import Sources
+        req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
+        reader=Reader({A:"Fixture A"})
+        for bad in (dict(source_reader=None),dict(source_reader=object()),
+                    dict(source_reader=type("BadReader",(),{"read":False})()),
+                    dict(source_reader=object.__new__(Sources)),
+                    dict(source_reader=reader,source_capture_origin="BAD")):
+            with self.assertRaises(ValueError):s.collect(**bad)
+            self.assertEqual(s.status()["state"],"PREPARED")
+            self.assertFalse(s.status()["attempt_consumed"])
+            self.assertEqual(reader.reads,[])
+        got=s.collect(source_reader=reader)
+        self.assertEqual(reader.reads,[A])
+        self.assertEqual(got["collection"]["metrics"]["unique_reads"],1)
+        self.assertEqual(s.status()["state"],"COLLECTED")
+
     def test_initial_session_concurrent_collection_claim_is_single_attempt(self):
         import execution_workbench_round as api
         from concurrent.futures import ThreadPoolExecutor

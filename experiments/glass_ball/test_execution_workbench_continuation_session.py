@@ -70,7 +70,7 @@ class ContinuationSessionTests(unittest.TestCase):
         s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
         p=s.preview()
         self.assertEqual(s.status()["state"],"PREPARED")
-        with patch.object(api,"_collect_prepared",side_effect=RuntimeError("controlled collector exception")) as run:
+        with patch.object(api,"_collect_ready",side_effect=RuntimeError("controlled collector exception")) as run:
             with self.assertRaises(RuntimeError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
             with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
             self.assertEqual(run.call_count,1)
@@ -81,6 +81,101 @@ class ContinuationSessionTests(unittest.TestCase):
             api.ContinuationRoundSession(f.req,{"archive_path":"unused","archive_sha256":"0"*64},f.first,**f.opts)
         with self.assertRaises(ValueError):
             api.ContinuationRoundSession(f.req,f.waves,f.first,multi=1,**f.opts)
+
+    def test_deterministic_preflight_does_not_consume_single_or_multi_attempt(self):
+        from market_sources import Sources
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        pages={B:"Fixture B",D:"Fixture D"}
+        for multi in (False,True):
+            with self.subTest(multi=multi):
+                prior=[f.first] if multi else f.first
+                session=api.ContinuationRoundSession(f.req,f.waves,prior,multi=multi,**f.opts)
+                p=session.preview();fp=p["manifest_fingerprint"];reader=Reader(pages)
+                # Uninitialized native type checks fixture prohibition without
+                # ever constructing a live client or invoking its transport.
+                for bad in (dict(source_reader=None),dict(source_reader=object()),
+                            dict(source_reader=type("BadReader",(),{"read":1})()),
+                            dict(source_reader=object.__new__(Sources)),
+                            dict(source_reader=reader,source_capture_origin="BAD")):
+                    with self.assertRaises(ValueError):session.collect(expected_fingerprint=fp,**bad)
+                    self.assertEqual(session.status()["state"],"PREPARED")
+                    self.assertFalse(session.status()["attempt_consumed"])
+                    self.assertEqual(reader.reads,[])
+                baseline=(api.start_multi_continuation_round if multi else api.start_continuation_round)(
+                    f.req,f.waves,prior,expected_fingerprint=fp,source_reader=Reader(pages),**f.opts)
+                self.assertEqual(session.collect(expected_fingerprint=fp,source_reader=reader),baseline)
+                self.assertEqual(set(reader.reads),set(pages))
+                self.assertEqual(session.status()["state"],"COLLECTED")
+
+    def test_cache_only_continuation_does_not_require_unused_reader(self):
+        from test_execution_workbench_sources import inputs,A
+        from test_execution_workbench_round import OPTIONS,notes
+        from execution_workbench_round import start,complete
+        q,ds=inputs();hold={k:ds[2][k] for k in ("task_id","alternative")}
+        first=start(q,[],[ds[0],ds[2]],**dict(OPTIONS,max_queries=0,defer_associations=[hold]),source_reader=Reader({A:"Fixture A"}))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        opts=dict(max_urls_per_association=1,max_unique_urls=1,max_fresh_reads=0,resume_associations=[hold])
+        for reader in (None,object()):
+            s=api.ContinuationRoundSession(done["next_request"],done["waves"],first,**opts)
+            p=s.preview();fp=p["manifest_fingerprint"]
+            self.assertEqual(p["round_preview"]["fresh_source_urls"],[])
+            self.assertEqual(p["next_action"],"REVIEW_REUSED_SOURCE_ASSOCIATIONS")
+            with self.assertRaises(ValueError):s.collect(expected_fingerprint=fp,source_reader=reader,source_capture_origin="BAD")
+            self.assertEqual(s.status()["state"],"PREPARED")
+            got=s.collect(expected_fingerprint=fp,source_reader=reader)
+            self.assertEqual(got["collection"]["metrics"]["reader_calls"],0)
+            self.assertEqual(got["collection"]["metrics"]["retained_page_reuses"],1)
+            self.assertEqual(s.status()["state"],"COLLECTED")
+
+    def test_reader_descriptor_and_dynamic_lookup_are_not_evaluated_before_claim(self):
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        for mode in ("descriptor","dynamic","static_override"):
+            s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
+            p=s.preview();reader=Reader({B:"Fixture B",D:"Fixture D"});lookups=[]
+            def get_read():
+                lookups.append(s.status()["state"])
+                return reader.read
+            class Descriptor:
+                @property
+                def read(self):return get_read()
+            class Dynamic:
+                def __getattr__(self,name):
+                    if name=="read":return get_read()
+                    raise AttributeError(name)
+            def lookup(name):
+                if name=="read":return get_read()
+                if name=="__class__":return StaticLookup
+                raise AttributeError(name)
+            class StaticLookup:
+                __getattribute__=staticmethod(lookup)
+            adapter={"descriptor":Descriptor,"dynamic":Dynamic,"static_override":StaticLookup}[mode]()
+            s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=adapter)
+            self.assertEqual(lookups,["IN_FLIGHT","IN_FLIGHT"])
+            self.assertEqual(set(reader.reads),{B,D})
+
+    def test_preclaim_does_not_evaluate_class_or_origin_hooks(self):
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
+        p=s.preview();fp=p["manifest_fingerprint"];states=[]
+        reader=Reader({B:"Fixture B",D:"Fixture D"})
+        class Adapter:
+            @property
+            def __class__(self):
+                states.append(s.status()["state"])
+                return Adapter
+            def read(self,item,parse):
+                states.append(s.status()["state"])
+                return reader.read(item,parse)
+        class Origin:
+            def __eq__(self,other):
+                raise AssertionError("must not evaluate caller origin before claim")
+        adapter=Adapter()
+        with self.assertRaises(ValueError):s.collect(expected_fingerprint=fp,source_reader=adapter,source_capture_origin=Origin())
+        self.assertEqual(states,[]);self.assertEqual(s.status()["state"],"PREPARED")
+        s.collect(expected_fingerprint=fp,source_reader=adapter)
+        self.assertTrue(states)
+        self.assertEqual(set(states),{"IN_FLIGHT"})
+        self.assertEqual(set(reader.reads),{B,D})
 
     def test_concurrent_calls_claim_one_collection_only(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -230,12 +325,12 @@ class ContinuationSessionTests(unittest.TestCase):
         f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
         s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
         p=s.preview();entered=Event();release=Event()
-        original=api._collect_prepared
+        original=api._collect_ready
         def held(*a,**kw):
             entered.set()
             if not release.wait(5):raise RuntimeError("controlled fixture timeout")
             return original(*a,**kw)
-        with patch.object(api,"_collect_prepared",side_effect=held) as collect,ThreadPoolExecutor(max_workers=2) as pool:
+        with patch.object(api,"_collect_ready",side_effect=held) as collect,ThreadPoolExecutor(max_workers=2) as pool:
             first=pool.submit(s.collect,expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({B:"Fixture B",D:"Fixture D"}))
             try:
                 self.assertTrue(entered.wait(3));self.assertEqual(s.status()["state"],"IN_FLIGHT")
