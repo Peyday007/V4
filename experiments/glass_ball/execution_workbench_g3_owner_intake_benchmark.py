@@ -32,7 +32,7 @@ def _private_file(path,value):
     return raw,sha256(raw).hexdigest()
 
 
-def evaluate(sources,*,owner_total=False):
+def evaluate(sources,*,owner_total=False,owner_manifest=False):
     p,e,_,d,g3=setup();_,_,_,rows=fixture();records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
     results=[]
     for revision,(journey_dir,money_path) in sources.items():
@@ -63,6 +63,7 @@ def evaluate(sources,*,owner_total=False):
                 journey_caps.append(dict(request_id=q["request_id"],native_rows=raw,captured_at=CAPTURE,claimed_complete_history=True,**extra))
             dep=[dict(fulfillment_id=fid,native_rows=raw,captured_at=CAPTURE,claimed_complete_history=True)
                  for fid,raw in j["events"].items()]
+            manifest_result={}
             with tempfile.TemporaryDirectory(prefix="goal5-owner-intake-fixture-") as directory:
                 root=Path(directory)
                 common=dict(packet=p,experiment=e,design=d,g3_scope=scope)
@@ -102,14 +103,50 @@ def evaluate(sources,*,owner_total=False):
                 assert not actual["actual_receipts_authenticated"] and not actual["execution_authorized"]
                 assert (root/"money-in.json").read_bytes()==mraw and (root/"journey-in.json").read_bytes()==jraw and (root/"review-in.json").read_bytes()==rraw
                 assert (root/"money.json").read_bytes()==mb and (root/"journey.json").read_bytes()==jb
+                if owner_manifest:
+                    from execution_workbench_g3_owner_manifest import prepare_owner_capture_requests
+                    initial=prepare_owner_capture_requests(p,e,d,scope)
+                    assert [x["request"] for x in initial["scoped_requests"]]==plan["source_requests"]
+                    assert initial["project_context"]["aggregate"]["request"]==total
+                    assert initial["project_context"]["bounded_rows"]["request"]==project
+                    assert initial["project_context"]["commitments"]["projection"]==coverage["commitment_owner_projection"]
+                    _,base_input_pin=_private_file(root/"journey-base-in.json",dict(common,operation="project_owner_journey_exports",
+                        captures=journey_caps,dependent_captures=[]))
+                    braw,bpin=run("journey-base-in.json",base_input_pin,"journey-base.json")
+                    jbase=json.loads(braw)["result"]
+                    staged=prepare_owner_capture_requests(p,e,d,scope,money_receipt=(mb,msha),journey_receipt=(braw,bpin))
+                    final=prepare_owner_capture_requests(p,e,d,scope,money_receipt=(mb,msha),journey_receipt=(jb,jsha))
+                    for manifest,base,ev in ((staged,jbase["base_exports"],[]),(final,jj["base_exports"],jj["event_exports"])):
+                        manual_m=g3mod.review_g3_money_exports(p,e,d,scope,mm["money_exports"],[])
+                        manual_j=g3mod.review_g3_journey_exports(p,e,d,scope,base,ev)
+                        sources={x["request_id"]:x for x in (*manual_m["source_reviews"],*manual_j["source_reviews"])}
+                        expected=plan["source_requests"]+manual_j["dependent_event_requests"]
+                        assert [x["request"] for x in manifest["scoped_requests"]]==expected
+                        assert {x["request"]["request_id"]:x["source"] for x in manifest["scoped_requests"]}==sources
+                        assert set(manifest["new_scoped_capture_request_ids"])=={r for r,v in sources.items() if v["source_status"]=="EXPORT_MISSING"}
+                        assert not manifest["execution_authorized"] and not manifest["native_read_executed"]
+                    assert set(staged["new_scoped_capture_request_ids"])-set(final["new_scoped_capture_request_ids"])=={q["request_id"] for q in jj["event_exports"]}
+                    _,request_pin=_private_file(root/"manifest-input.json",dict(common,operation="prepare_owner_capture_requests"))
+                    result,_=run("manifest-input.json",request_pin,"manifest.json",("--money-projection",str(root/"money.json"),"--money-sha256",msha,
+                        "--journey-projection",str(root/"journey.json"),"--journey-sha256",jsha))
+                    assert json.loads(result)["result"]==final
+                    manifest_result=dict(owner_manifest_exact_manual_routing=True,
+                        initial_scoped_requests=len(initial["scoped_requests"]),
+                        staged_scoped_requests=len(staged["scoped_requests"]),
+                        staged_retained_contexts=len(staged["retained_scoped_capture_request_ids"]),
+                        staged_missing_requests=len(staged["new_scoped_capture_request_ids"]),
+                        final_retained_contexts=len(final["retained_scoped_capture_request_ids"]),
+                        final_missing_requests=len(final["new_scoped_capture_request_ids"]),
+                        dependent_event_reads=len(jj["event_exports"]),automatic_reads=0)
             results.append(dict(revision=revision,geometry=geometry,money_case=money_case,exact_manual_join_and_file_parity=True,
                 canonical_review_preparations=1,native_money_rows=len(m["rows"]),native_project_money_rows=len(m["projectRows"]),
                 native_journey_rows=jj["native_rows_supplied"],native_money_sql_reads=m["sqlReadCount"],native_money_synthetic_writes=m["sqlWriteCount"],
                 native_journey_sql_reads=j["sqlReads"],minimized_money_file_bytes=len(mb),minimized_journey_file_bytes=len(jb),
                 complete_review_receipt_bytes=len(rb),local_review_subprocess_ns=elapsed,
-                comparison_held=actual["review"]["conditional_comparison"] is None,actual_receipts_authenticated=False))
+                comparison_held=actual["review"]["conditional_comparison"] is None,actual_receipts_authenticated=False,**manifest_result))
     return dict(protocol="goal5_native_owner_intake_fixture_v1",results=results,
         **({"owner_native_aggregate_capture":True,"exact_manual_aggregate_exports_matched":len(results)} if owner_total else {}),
+        **({"owner_capture_manifest":True,"exact_manual_manifest_cases":len(results)} if owner_manifest else {}),
         actual_receipts_authenticated=False,production_database_tested=False,real_world_improvement_proven=False,
         actual_provider_calls=0,execution_authorized=False,
         limitation="Two separate synthetic source fixtures; exact automated versus competent manual minimized-export join, not actual jointly observed cohort or measured real-world research savings.")
@@ -120,6 +157,7 @@ if __name__=="__main__":
     parser.add_argument("--old-journey-dir",required=True);parser.add_argument("--new-journey-dir",required=True)
     parser.add_argument("--old-money",required=True);parser.add_argument("--new-money",required=True)
     parser.add_argument("--owner-total",action="store_true")
+    parser.add_argument("--owner-manifest",action="store_true")
     args=parser.parse_args()
     assert set(JOURNEY_PINS)==set(MONEY_PINS)
-    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)])),owner_total=args.owner_total),indent=2))
+    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)])),owner_total=args.owner_total,owner_manifest=args.owner_manifest),indent=2))

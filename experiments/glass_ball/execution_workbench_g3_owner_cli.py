@@ -13,6 +13,9 @@ with packet, experiment, design, g3_scope, allocations and records; supply
 --money-projection and --money-sha256 and/or --journey-projection and
 --journey-sha256. The existing canonical review preserves missing sources,
 independent allocation requirements and contradictions.
+Use operation=prepare_owner_capture_requests with packet, experiment, design,
+g3_scope and optionally the same pinned prior projection files to prepare a
+private dry-run exact source request manifest; it never calls native readers.
 Only minimized results may be shared, subject to source-owner authorization.
 No native source access, authentication, network, or commercial actions.
 """
@@ -31,6 +34,7 @@ MAX_OUTPUT_BYTES=64*1024*1024
 OPERATION="project_owner_journey_exports"
 MONEY_OPERATION="project_owner_money_exports"
 REVIEW_OPERATION="review_owner_projection_receipts"
+MANIFEST_OPERATION="prepare_owner_capture_requests"
 
 
 def _read_owner_bytes(path):
@@ -68,8 +72,10 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
     pairs=((money_projection,money_sha256),(journey_projection,journey_sha256))
     if any((path is None)!=(pin is None) for path,pin in pairs):
         raise ValueError("explicit projection file and digest must be supplied together")
-    if operation!=REVIEW_OPERATION and any(path is not None for path,pin in pairs):
-        raise ValueError("projection file inputs require explicit owner review operation")
+    if operation not in (REVIEW_OPERATION,MANIFEST_OPERATION) and any(path is not None for path,pin in pairs):
+        raise ValueError("projection file inputs require explicit owner review or manifest operation")
+    def source(path,pin):
+        return None if path is None else (_read_owner_bytes(path),pin)
     if operation==OPERATION:
         _fields(envelope,("operation",)+keys+("dependent_captures",))
         result=project_owner_journey_exports(*(envelope[k] for k in keys),dependent_captures=envelope["dependent_captures"])
@@ -83,13 +89,19 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
         keys=("packet","experiment","design","g3_scope","allocations","records")
         optional=tuple(k for k in REVIEW_OPTIONS if k in envelope)
         _fields(envelope,("operation",)+keys+optional)
-        def source(path,pin):
-            return None if path is None else (_read_owner_bytes(path),pin)
         result=review_owner_projection_receipts(*(envelope[k] for k in keys),
             money_receipt=source(money_projection,money_sha256),journey_receipt=source(journey_projection,journey_sha256),
             **{k:envelope[k] for k in optional})
-    else:raise ValueError("exact owner-local projection or review operation required")
-    receipt=dict(protocol="goal5_owner_local_review_file_v1" if operation==REVIEW_OPERATION else "goal5_owner_local_projection_file_v1",operation=operation,
+    elif operation==MANIFEST_OPERATION:
+        from execution_workbench_g3_owner_manifest import prepare_owner_capture_requests
+        keys=("packet","experiment","design","g3_scope")
+        _fields(envelope,("operation",)+keys)
+        result=prepare_owner_capture_requests(*(envelope[k] for k in keys),
+            money_receipt=source(money_projection,money_sha256),journey_receipt=source(journey_projection,journey_sha256))
+    else:raise ValueError("exact owner-local projection, review or manifest operation required")
+    receipt=dict(protocol=("goal5_owner_local_review_file_v1" if operation==REVIEW_OPERATION else
+                         "goal5_owner_local_manifest_file_v1" if operation==MANIFEST_OPERATION else
+                         "goal5_owner_local_projection_file_v1"),operation=operation,
                  input_sha256=expected_sha256,result=result)
     raw=(json.dumps(receipt,indent=2,ensure_ascii=False,allow_nan=False)+"\n").encode("utf-8")
     if len(raw)>MAX_OUTPUT_BYTES:raise ValueError("owner output exceeds byte bound")
