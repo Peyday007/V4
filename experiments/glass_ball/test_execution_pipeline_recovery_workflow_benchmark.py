@@ -1,5 +1,5 @@
 import unittest
-from execution_pipeline_recovery_workflow_benchmark import evaluate,evaluate_compatible_windows,evaluate_catalog
+from execution_pipeline_recovery_workflow_benchmark import evaluate_catalog_materialization,evaluate,evaluate_compatible_windows,evaluate_catalog
 
 class HeldoutRecoveryWorkflow(unittest.TestCase):
     def test_exact_offline_parity_and_no_claimed_external_gain(self):
@@ -77,3 +77,14 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertLess(s["referenced_review_artifact_bytes"],s["compact_review_artifact_bytes"])
             self.assertEqual(s["fresh_unavailable_count"],1)
         self.assertFalse(x["actual_superiority_proven"]);self.assertEqual(x["real_source_reads"],0)
+
+    def test_catalog_materialization_benchmark_same_current_projection_and_native_gates(self):
+        x=evaluate_catalog_materialization(repeats=1)
+        self.assertEqual([s["explicitly_materialized_cases"] for s in x["scenarios"]],[3,7])
+        self.assertEqual([s["unrequested_case_count"] for s in x["scenarios"]],[0,1])
+        for s in x["scenarios"]:
+            n=s["explicitly_materialized_cases"]
+            self.assertEqual(s["exact_individual_projection_count"],n)
+            self.assertEqual(s["call_counts"]["single"],dict(compact_pin_checks=n,catalog_checks=n,native_current_route_checks=n))
+            self.assertEqual(s["call_counts"]["batch"],dict(compact_pin_checks=1,catalog_checks=1,native_current_route_checks=n))
+        self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])

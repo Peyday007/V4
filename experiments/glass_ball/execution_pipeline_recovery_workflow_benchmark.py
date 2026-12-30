@@ -485,6 +485,83 @@ def evaluate_catalog(repeats=3,*,reference_payloads=False):
         limitation="Offline synthetic scopes with inherited fixture topology. Both native and catalog arms index the same distinct physical assertions; counts describe serialized references and local CPU, not external acquisitions avoided. Byte sizes are specified artifacts only, not total storage or actual human work. Compact review uses exact retained input separately; reconstruction is checked independently of timing. Separate native baseline uses supported pinned public APIs, not a claim against all possible private optimizations. Timings include local preparation, native replay and append, exclude fixture creation, note generation and external work; counts collected separately. No economic or independent authentication claim.")
 
 
+
+def evaluate_catalog_materialization(repeats=5):
+    """Exact selected current projection, repeated public single vs one invocation."""
+    if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
+    from execution_workbench_sources import review as native_review
+    # The larger synthetic population includes separate mechanism scopes; use
+    # a controlled repeating UNKNOWN note instead of the original four-case
+    # fixture helper's fixed four-entry classification array.
+    scaled=(*CATALOG_CASES[0],*CATALOG_CASES[1][1:],
+        ("Synthetic equipment allocation","Synthetic workshop operator","Scoped shared tool access","tooling"),
+        ("Synthetic record reconciliation","Synthetic records reviewer","Scoped record review","trust"))
+    def scaled_notes(population):
+        rows=[]
+        for c in population["cases"]:
+            col=c["collection"]
+            if not col or not col["review_items"]:continue
+            row=col["review_items"][0]
+            rows.append(dict(case_id=c["case_id"],notes=[dict(review_id=row["review_id"],quote="Synthetic operator terms.",
+                classification="UNKNOWN",claim="Fixture context",decision_effect="Remain unresolved")],recheck_by=NEW_DEADLINE))
+        return rows
+    reports=[]
+    for scale,scopes in enumerate((CATALOG_CASES[0],scaled)):
+        with patch("test_execution_alternative_resume_batch.CASES",scopes),patch("test_execution_pipeline_recovery.submissions",scaled_notes):
+            b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+        journal=v["journal"];pin=prior["recovery_checkpoint_fingerprint"]
+        opts=next_options(review,all_cases=True);selections=[];observations={}
+        shared="https://materialize.example/shared";missing="https://materialize.example/unavailable"
+        for o in opts:
+            row=next(x for x in review["cases"] if x["case_id"]==o["case_id"])
+            if not row["waves"]:continue
+            i=len(selections);at=NEW_DEADLINE if i%2==0 else LATER
+            t=next(x for x in row["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            urls=[shared,missing] if i==1 else [shared]
+            o.update(assessment_as_of=at,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=urls)])
+            selections.append(dict(case_id=o["case_id"],captured_at=at))
+            for url in urls:
+                text=None if url==missing else ("Synthetic exact version at "+at+". ")+("Synthetic source context. "*(2500 if scale else 240))
+                shot=dict(origin="FIXTURE",url=url,captured_at=at,text=text,text_sha256=_page_digest(text) if text else None,
+                    error=None if text else "Synthetic unavailable")
+                key=(url,at)
+                if key in observations:assert observations[key]==shot
+                observations[key]=shot
+        selections.reverse()
+        compact=recovery.prepare_pipeline_recovery_compact_catalog_review(b,c,journal,prior,opts,selections,list(observations.values()),**kw,
+            expected_prior_fingerprint=pin,reference_fresh_bodies=True)
+        compact_pin=compact["compact_catalog_review_fingerprint"]
+        choices=[s["case_id"] for s in selections]
+        # Scaled case explicitly leaves one case unrequested, not completed.
+        if scale:choices.pop(1)
+        def single():
+            return [recovery.materialize_catalog_review_current_case(compact,cid,expected_compact_catalog_review_fingerprint=compact_pin) for cid in choices]
+        def batch():
+            return recovery.materialize_catalog_review_current_cases(compact,choices,expected_compact_catalog_review_fingerprint=compact_pin)
+        a=single();z=batch();assert a==z["cases"] and z["selected_case_ids"]==choices
+        assert z["unrequested_case_ids"]==[s["case_id"] for s in selections if s["case_id"] not in choices]
+        stats={"single":[],"batch":[]}
+        for i in range(repeats):
+            for fn in (single,batch) if i%2==0 else (batch,single):
+                t=perf_counter_ns();result=fn();stats[fn.__name__].append(perf_counter_ns()-t)
+                assert result==(a if fn is single else z)
+        counts={}
+        for fn in (single,batch):
+            with patch.object(recovery,"_require_compact_catalog_pin",wraps=recovery._require_compact_catalog_pin) as pinner,patch.object(recovery,"_catalog_observations",wraps=recovery._catalog_observations) as cat,patch("execution_workbench_sources.review",wraps=native_review) as routes:
+                assert fn()==(a if fn is single else z)
+            counts[fn.__name__]=dict(compact_pin_checks=pinner.call_count,catalog_checks=cat.call_count,native_current_route_checks=routes.call_count)
+        assert counts["single"]==dict(compact_pin_checks=len(choices),catalog_checks=len(choices),native_current_route_checks=len(choices))
+        assert counts["batch"]==dict(compact_pin_checks=1,catalog_checks=1,native_current_route_checks=len(choices))
+        reports.append(dict(scenario="SMALL_MIXED" if not scale else "SCALED_MIXED",catalog_selected_cases=len(selections),
+            explicitly_materialized_cases=len(choices),unrequested_case_count=len(z["unrequested_case_ids"]),exact_individual_projection_count=len(a),
+            current_body_reference_count=compact["current_body_reference_count"],distinct_observation_count=len(observations),
+            catalog_fixture_bytes=_size(compact),single_artifact_bytes=_size(a),batch_artifact_bytes=_size(z),call_counts=counts,
+            median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+    return dict(protocol="goal5_heldout_catalog_current_materialization_comparison_v1",scenarios=reports,
+        real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+        limitation="Synthetic local current projections, exact per-case native collection checks in both arms; no source access, semantic notes or full original root replay. Timings include only caller-pinned local materialization, not source acquisition, fixture preparation, human review or commercial outcomes.")
+
+
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()
@@ -492,5 +569,6 @@ if __name__=="__main__":
     mode.add_argument("--compatible-windows",action="store_true")
     mode.add_argument("--catalog",action="store_true")
     mode.add_argument("--catalog-references",action="store_true")
+    mode.add_argument("--catalog-materialization",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

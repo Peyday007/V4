@@ -1639,29 +1639,53 @@ def _require_compact_catalog_pin(compact,compact_pin):
         raise ValueError("exact pinned compact catalog review required")
 
 
-def materialize_catalog_review_current_case(compact,case_id,*,expected_compact_catalog_review_fingerprint):
-    """Resolve one current review projection locally. This does not verify the original root."""
-    from execution_workbench_sources import _page_digest,review as validate_current_collection
-    if not isinstance(case_id,str) or not case_id:raise ValueError("explicit selected catalog case ID required")
-    _require_compact_catalog_pin(compact,expected_compact_catalog_review_fingerprint)
+def _current_catalog_context(compact,compact_pin):
+    """Validate and index only invocation-local caller-pinned current catalog input."""
+    _require_compact_catalog_pin(compact,compact_pin)
     plan=compact.get("catalog_plan")
     if (not isinstance(plan,dict) or plan.get("protocol")!="goal5_pinned_recovery_observation_catalog_v1"
             or plan.get("catalog_plan_fingerprint")!=_fingerprint({k:v for k,v in plan.items() if k!="catalog_plan_fingerprint"})):
         raise ValueError("exact compact catalog plan required")
     try:
-        rows=[r for r in compact["review_batches"] if r["case_id"]==case_id]
-        assignments=[a for a in plan["assignments"] if a["case_id"]==case_id]
-        if len(rows)!=1 or len(assignments)!=1:raise ValueError("explicit unique selected catalog case required")
-        row=rows[0];assignment=assignments[0];projection=deepcopy(row["current_round_projection"])
+        raw_rows=compact["review_batches"];raw_assignments=plan["assignments"];selections=plan["selections"]
+        if (not isinstance(raw_rows,list) or not isinstance(raw_assignments,list) or not isinstance(selections,list)
+                or not 1<=len(raw_rows)<=sp.MAX_CASES or len(raw_rows)!=len(raw_assignments) or len(raw_rows)!=len(selections)):
+            raise ValueError("bounded exact selected catalog review cases required")
+        rows={};assignments={}
+        for row,assignment,selection in zip(raw_rows,raw_assignments,selections,strict=True):
+            cid=row["case_id"]
+            if (not isinstance(cid,str) or not cid or cid in rows or assignment["case_id"]!=cid
+                    or selection["case_id"]!=cid or selection["captured_at"]!=assignment["captured_at"]):
+                raise ValueError("exact ordered distinct catalog review cases required")
+            rows[cid]=row;assignments[cid]=assignment
+        # Validate whole bounded physical assertion set once; resolve IDs using
+        # that exact verified index, rather than rehashing shared bodies per case.
+        raw_observations=plan["observations"];indexed=_catalog_observations(raw_observations)
+        observations=[(s,indexed[(s["origin"],s["url"],s["captured_at"])]["observation_id"]) for s in raw_observations]
+        all_ids={i for _,i in observations};used=set()
+        for assignment in assignments.values():
+            ids=assignment["observation_ids"]
+            if not isinstance(ids,list) or not ids or len(set(ids))!=len(ids) or not set(ids)<=all_ids:
+                raise ValueError("exact unique scoped catalog observation assignments required")
+            used.update(ids)
+        if used!=all_ids:raise ValueError("exact selected catalog observation coverage required")
+    except (TypeError,KeyError,IndexError,AttributeError) as exc:
+        raise ValueError("invalid compact catalog review context") from exc
+    return rows,assignments,observations,{identity:shot for shot,identity in observations}
+
+
+def _materialize_catalog_current_case(compact,case_id,compact_pin,context):
+    from execution_workbench_sources import _page_digest,review as validate_current_collection
+    rows,assignments,observations,by_id=context
+    if case_id not in rows:raise ValueError("explicit unique selected catalog case required")
+    try:
+        row=rows[case_id];assignment=assignments[case_id];projection=deepcopy(row["current_round_projection"])
         request=projection["active_request"];collection=projection["collection"]
         if (_fingerprint(request)!=assignment["active_request_fingerprint"] or collection["captured_at"]!=assignment["captured_at"]
                 or projection["round_fingerprint"]!=row["expected_round_fingerprint"] or "prior_waves" in projection
                 or compact.get("execution_authorized") is not False or projection.get("execution_authorized") is not False
                 or projection.get("source_context_authenticated") is not False or projection.get("independent_review_authenticated") is not False):
             raise ValueError("exact scoped current catalog review projection required")
-        # Validates all bounded physical assertions, incl. exact body digest
-        # and duplicate origin/URL/instant. It does not fetch or authenticate.
-        observations=plan["observations"];_catalog_observations(observations)
         reused={r["url"] for r in collection.get("reused_pages",[])}
         assigned=set(assignment["observation_ids"])
         seen=set()
@@ -1679,23 +1703,71 @@ def materialize_catalog_review_current_case(compact,case_id,*,expected_compact_c
             if (compact["protocol"]!=_COMPACT_CATALOG_V2 or type(i) is not int or not 0<=i<len(observations)
                     or page["url"] in reused):
                 raise ValueError("exact fresh catalog reference required")
-            shot=observations[i];identity=_fingerprint(shot)
+            shot,identity=observations[i]
             if (identity!=ref["observation_id"] or identity not in assigned or shot["origin"]!=request["origin"]
                     or shot["url"]!=page["url"] or shot["captured_at"]!=collection["captured_at"]
                     or shot["error"] is not None or shot["text"] is None or shot["text_sha256"]!=page["text_sha256"]):
                 raise ValueError("catalog reference outside exact current scoped observation")
             page.pop("text_reference");page["text"]=shot["text"]
+        # Every assigned fresh observation must correspond to this exact
+        # collection, not just to a referenced long body. In particular a
+        # swapped inline success/unavailable assertion cannot pass the local
+        # gate merely because the overall catalog still has exact union coverage.
+        scoped={}
+        for identity in assigned:
+            shot=by_id[identity]
+            if (shot["origin"]!=request["origin"] or shot["captured_at"]!=collection["captured_at"]
+                    or shot["url"] in scoped or shot["url"] in reused):
+                raise ValueError("catalog assignment outside exact current scope")
+            scoped[shot["url"]]=shot
+        fresh={p["url"]:p for p in collection["pages"] if p["url"] not in reused}
+        errors={e["url"]:e["error"] for e in collection["retrieval_errors"]}
+        if set(scoped)!=set(fresh)|set(errors):
+            raise ValueError("catalog assignment lacks exact current fresh disposition coverage")
+        for url,shot in scoped.items():
+            if url in fresh:
+                page=fresh[url]
+                if shot["error"] is not None or shot["text"]!=page["text"] or shot["text_sha256"]!=page["text_sha256"]:
+                    raise ValueError("catalog assignment differs from exact current source body")
+            elif shot["text"] is not None or shot["error"]!=errors[url]:
+                raise ValueError("catalog assignment differs from exact current unavailable disposition")
         # Reuse the native deterministic route/collection gate after hydration.
         # Do not admit any semantic notes or claim the omitted root was replayed.
         validate_current_collection(request,projection["directives"],collection,[],expected_fingerprint=collection["collection_fingerprint"])
     except (TypeError,KeyError,IndexError,AttributeError) as exc:
         raise ValueError("invalid compact catalog review projection") from exc
     return dict(protocol="goal5_compact_catalog_current_case_projection_v1",case_id=case_id,
-        compact_catalog_review_fingerprint=expected_compact_catalog_review_fingerprint,
+        compact_catalog_review_fingerprint=compact_pin,
         expected_round_fingerprint=row["expected_round_fingerprint"],prior_waves_reference=deepcopy(row["prior_waves_reference"]),
         current_round_projection=projection,source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
         qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Caller-pinned current projection with exact local body references resolved; original root and full native round have not been replayed. Use expand for full replay, not this projection as a native completion.")
+
+
+
+def materialize_catalog_review_current_case(compact,case_id,*,expected_compact_catalog_review_fingerprint):
+    """Resolve one current review projection locally. This does not verify the original root."""
+    if not isinstance(case_id,str) or not case_id:raise ValueError("explicit selected catalog case ID required")
+    context=_current_catalog_context(compact,expected_compact_catalog_review_fingerprint)
+    return _materialize_catalog_current_case(compact,case_id,expected_compact_catalog_review_fingerprint,context)
+
+
+def materialize_catalog_review_current_cases(compact,case_ids,*,expected_compact_catalog_review_fingerprint):
+    """One exact caller-pinned validation, explicit ordered subset, separate native current gates."""
+    if (not isinstance(case_ids,list) or not 1<=len(case_ids)<=sp.MAX_CASES
+            or any(not isinstance(cid,str) or not cid for cid in case_ids) or len(set(case_ids))!=len(case_ids)):
+        raise ValueError("bounded distinct explicit catalog case IDs required")
+    pin=expected_compact_catalog_review_fingerprint
+    context=_current_catalog_context(compact,pin)
+    if not set(case_ids)<=context[0].keys():raise ValueError("explicit selected catalog case IDs required")
+    results=[_materialize_catalog_current_case(compact,cid,pin,context) for cid in case_ids]
+    out=dict(protocol="goal5_compact_catalog_current_case_batch_projection_v1",
+        compact_catalog_review_fingerprint=pin,selected_case_ids=deepcopy(case_ids),cases=results,
+        unrequested_case_ids=[cid for cid in context[0] if cid not in case_ids],materialized_case_count=len(results),
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="All-or-nothing local materialization of explicitly selected current case projections. Each has a separate native collection/route check; no semantic notes, original root replay, case completion or execution. Unrequested case projections remain unmaterialized.")
+    return dict(out,current_case_batch_fingerprint=_fingerprint(out))
 
 
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):

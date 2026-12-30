@@ -1663,6 +1663,87 @@ class RecoveryObservationCatalog(unittest.TestCase):
         full=r.prepare_pipeline_recovery_catalog_batches(*args,opts,sels,obs,**pins)
         self.assertEqual(raw(full),raw(r.expand_pipeline_recovery_compact_catalog_review(*args,compact,**pins,expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])))
 
+    def test_materialize_selected_catalog_cases_exact_single_parity_one_validation(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest
+        from execution_workbench_cli import dispatch
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        body="Synthetic bounded source review material. "*160
+        obs[0]=dict(obs[0],text=body,text_sha256=_page_digest(body))
+        args=(b,c,v["journal"],prior);pins=dict(kw,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"])
+        for refs in (False,True):
+            compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=refs)
+            pin=compact["compact_catalog_review_fingerprint"];ids=[sels[2]["case_id"],sels[0]["case_id"]]
+            def batch(ids_=ids,artifact=compact,pin_=pin):
+                return r.materialize_catalog_review_current_cases(artifact,ids_,expected_compact_catalog_review_fingerprint=pin_)
+            baseline=[r.materialize_catalog_review_current_case(compact,cid,expected_compact_catalog_review_fingerprint=pin) for cid in ids]
+            with patch.object(r,"_require_compact_catalog_pin",wraps=r._require_compact_catalog_pin) as pinner,patch.object(r,"_catalog_observations",wraps=r._catalog_observations) as cat,patch("execution_workbench_sources.review",wraps=__import__("execution_workbench_sources").review) as guard:
+                result=batch()
+            self.assertEqual((pinner.call_count,cat.call_count,guard.call_count),(1,1,2))
+            self.assertEqual(result["cases"],baseline);self.assertEqual(result["selected_case_ids"],ids)
+            self.assertEqual(result["unrequested_case_ids"],[sels[1]["case_id"]])
+            self.assertFalse(result["execution_authorized"]);self.assertFalse(result["independent_review_authenticated"])
+            self.assertEqual(result["source_reads"],0)
+            orig=copy.deepcopy(compact);result["cases"][0]["current_round_projection"]["collection"]["pages"].clear()
+            self.assertEqual(compact,orig);self.assertEqual(result["cases"][1],baseline[1])
+            for bad in ([],[ids[0],ids[0]],["fixture-0"],[None],ids+["foreign"]):
+                with self.assertRaises(ValueError):batch(bad)
+            with self.assertRaises(ValueError):batch(pin_="0"*64)
+            # Unrequested current content is not replayed, but is never marked
+            # materialized. Explicitly requesting the malformed case must fail.
+            altered=copy.deepcopy(compact);row=altered["review_batches"][1]
+            row["current_round_projection"]["collection"]["review_items"][0]["review_id"]="0"*64
+            altered["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in altered.items() if k!="compact_catalog_review_fingerprint"})
+            self.assertEqual(batch(artifact=altered,pin_=altered["compact_catalog_review_fingerprint"])["unrequested_case_ids"],[sels[1]["case_id"]])
+            with self.assertRaises(ValueError):batch([ids[0],sels[1]["case_id"]],artifact=altered,pin_=altered["compact_catalog_review_fingerprint"])
+            # Even an outer-repinned malformed assignment set is rejected.
+            bad=copy.deepcopy(compact);plan=bad["catalog_plan"];plan["assignments"][0]["observation_ids"].append(plan["assignments"][0]["observation_ids"][0])
+            plan["catalog_plan_fingerprint"]=r._fingerprint({k:v for k,v in plan.items() if k!="catalog_plan_fingerprint"})
+            bad["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaises(ValueError):batch(artifact=bad,pin_=bad["compact_catalog_review_fingerprint"])
+            # A swap between cases preserves global union coverage but not
+            # per-case fresh disposition coverage, even with recomputed pins.
+            bad=copy.deepcopy(compact);plan=bad["catalog_plan"]
+            a,b=plan["assignments"][:2];common=set(a["observation_ids"])&set(b["observation_ids"])
+            ai=next(i for i,x in enumerate(a["observation_ids"]) if x not in common)
+            bi=next(i for i,x in enumerate(b["observation_ids"]) if x not in common)
+            a["observation_ids"][ai],b["observation_ids"][bi]=b["observation_ids"][bi],a["observation_ids"][ai]
+            plan["catalog_plan_fingerprint"]=r._fingerprint({k:v for k,v in plan.items() if k!="catalog_plan_fingerprint"})
+            bad["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaisesRegex(ValueError,"catalog assignment"):
+                batch([sels[0]["case_id"],sels[1]["case_id"]],artifact=bad,pin_=bad["compact_catalog_review_fingerprint"])
+            # Re-pinned catalog assertion mismatch against a still exact native
+            # inline body or missing disposition must also be rejected.
+            for field,value in (("error","Different synthetic error"),("text","Different synthetic body")):
+                bad=copy.deepcopy(compact);plan=bad["catalog_plan"]
+                shot=next(x for x in plan["observations"] if x[field] is not None and (field=="error" or len(x["text"])<128))
+                old=r._fingerprint(shot);shot[field]=value
+                if field=="text":shot["text_sha256"]=_page_digest(value)
+                new=r._fingerprint(shot)
+                affected=[]
+                for assignment in plan["assignments"]:
+                    if old in assignment["observation_ids"]:
+                        affected.append(assignment["case_id"])
+                        assignment["observation_ids"]=[new if i==old else i for i in assignment["observation_ids"]]
+                plan["catalog_plan_fingerprint"]=r._fingerprint({k:v for k,v in plan.items() if k!="catalog_plan_fingerprint"})
+                bad["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="compact_catalog_review_fingerprint"})
+                with self.assertRaises(ValueError):batch(affected,artifact=bad,pin_=bad["compact_catalog_review_fingerprint"])
+            manifest=dict(operation="materialize_catalog_current_cases",compact_review=compact,case_ids=ids,expected_compact_catalog_review_fingerprint=pin)
+            self.assertEqual(dispatch(manifest),batch())
+        # Actual no-clobber private local envelope with no ledger/root read.
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_workbench_cli as cli
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ip=d/"input.json";ip.write_bytes(raw(manifest));out=d/"receipt.json"
+            cmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(out)]
+            proc=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(proc.returncode,0,proc.stderr);self.assertEqual(stat.S_IMODE(out.stat().st_mode),0o600)
+            self.assertEqual(json.loads(out.read_bytes())["result"],dispatch(manifest))
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+            bad_input=dict(manifest,case_ids=[ids[0],"foreign"]);ip.write_bytes(raw(bad_input));badout=d/"bad.json"
+            badcmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(badout)]
+            self.assertEqual(subprocess.run(badcmd,capture_output=True).returncode,2);self.assertFalse(badout.exists())
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]

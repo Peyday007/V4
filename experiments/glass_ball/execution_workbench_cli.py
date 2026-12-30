@@ -66,6 +66,11 @@ def dispatch(envelope):
     if not isinstance(envelope, dict):
         raise ValueError("expected exact command envelope")
     op = envelope.get("operation")
+    if op=="materialize_catalog_current_cases":
+        from execution_pipeline_recovery import materialize_catalog_review_current_cases
+        _fields(envelope,("operation","compact_review","case_ids","expected_compact_catalog_review_fingerprint"))
+        return materialize_catalog_review_current_cases(envelope["compact_review"],envelope["case_ids"],
+            expected_compact_catalog_review_fingerprint=envelope["expected_compact_catalog_review_fingerprint"])
     if op in AUTOMATION_JOURNAL_COMMANDS:
         keys=("request","waves","task_id","criteria","mappings","action")
         inspection=op=="inspect_automation_journal"
