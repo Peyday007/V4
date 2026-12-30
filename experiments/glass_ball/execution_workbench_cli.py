@@ -239,6 +239,11 @@ def dispatch(envelope):
         _fields(envelope,("operation","plan_routes","work_event_routes","originals","origin","as_of"))
         return start_joint_receipt_checkpoint(envelope["plan_routes"],envelope["work_event_routes"],
             envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
+    if op=="export_gb1_joint_receipt_checkpoint_manifest":
+        from execution_workbench_gb1_joint_receipt_checkpoint import export_joint_receipt_checkpoint_manifest
+        _fields(envelope,("operation","checkpoint","checkpoint_fingerprint","family"))
+        return export_joint_receipt_checkpoint_manifest(envelope["checkpoint"],envelope["checkpoint_fingerprint"],
+            family=envelope["family"])
     if op=="append_gb1_joint_receipt_checkpoint":
         from execution_workbench_gb1_joint_receipt_checkpoint import append_joint_receipt_checkpoint
         _fields(envelope,("operation","checkpoint","checkpoint_fingerprint","originals"))
@@ -618,10 +623,11 @@ def main():
     try:
         envelope = _exact_json(args.input.read_bytes(), args.sha256)
         recovery=envelope.get("operation") in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
-        receipt_local=recovery or envelope.get("operation") in (
+        checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
+        receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
             "append_gb1_joint_receipt_checkpoint")
-        if args.recovery_manifest_only and not recovery:
+        if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
         output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
@@ -629,6 +635,8 @@ def main():
         if args.recovery_manifest_only:
             from execution_workbench_gb1_resolution import _canonical
             from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
+            if checkpoint_export and not result["raw_manifest_allowed"]:
+                raise ValueError("checkpoint raw carrier held; retain joint diagnostics and inspect native address/version holds")
             manifest=result["manifest"]
             if manifest is None or result["status"] in ("HOLD_NO_EXTERNAL_RECEIPTS_REQUESTED","HOLD_NO_RECOVERABLE_ORIGINAL_ADDRESSES"):
                 raise ValueError("no current original receipt addresses; inspect held diagnostics instead")

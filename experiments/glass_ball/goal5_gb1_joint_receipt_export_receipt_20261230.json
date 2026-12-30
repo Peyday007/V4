@@ -1,0 +1,73 @@
+{
+  "protocol": "goal5_offline_joint_receipt_export_receipt_v1",
+  "origin": "CONTROLLED_G2_FIXTURES_AND_SYNTHETIC_ADDRESS_VARIANTS_ONLY",
+  "parent": "74b345b7ce794438c0819e79c0685e27debee9cc",
+  "claim_comment": 8207113039,
+  "root": {
+    "expected_missing_export_red": 5,
+    "focused_pass": 14,
+    "reconstructed_pass": 528,
+    "compile_pass": true
+  },
+  "independent": {
+    "focused_pass": 58,
+    "fixture_shapes": 4,
+    "family_selections": 8,
+    "exact_native_selection_parity": 8,
+    "raw_permitted": 4,
+    "raw_refused": 4,
+    "permitted_native_bytes_baseline": 25462,
+    "permitted_native_bytes_export": 25462,
+    "case_rows": [
+      {
+        "shape": "split docs",
+        "documents": 2,
+        "missing": 41,
+        "raw_allowed": 2,
+        "plan_bytes": 5012,
+        "event_bytes": 10512,
+        "median_retained_manual_ms": 0.0571,
+        "median_fresh_export_ms": 24.9467
+      },
+      {
+        "shape": "staged omitted fee",
+        "documents": 1,
+        "missing": 41,
+        "raw_allowed": 2,
+        "plan_bytes": 5012,
+        "event_bytes": 4926,
+        "median_retained_manual_ms": 0.0437,
+        "median_fresh_export_ms": 31.4673
+      },
+      {
+        "shape": "distinct version",
+        "documents": 2,
+        "missing": 42,
+        "raw_allowed": 0,
+        "plan_candidate_bytes": 355,
+        "event_candidate_bytes": 10512,
+        "median_retained_manual_ms": 0.0454,
+        "median_fresh_export_ms": 26.3108
+      },
+      {
+        "shape": "no native addresses both",
+        "documents": 0,
+        "missing": 0,
+        "raw_allowed": 0,
+        "plan_candidate_bytes": 355,
+        "event_candidate_bytes": null,
+        "median_retained_manual_ms": 0.0141,
+        "median_fresh_export_ms": 29.7248
+      }
+    ],
+    "sum_case_medians_retained_manual_ms": 0.1604,
+    "sum_case_medians_fresh_export_ms": 112.4495,
+    "exact_joint_missing_and_version_holds": true,
+    "exact_both_native_diagnostics": true,
+    "private_exclusive_output": true
+  },
+  "limitation": "Competent already-retained manual extraction has identical native carrier bytes and much lower local computation. Fresh exact checkpoint replay is deliberate integrity overhead; only removes caller's manual selection/serialization and fail-closed guard implementation. No speed, byte, real commercial or authority gain.",
+  "actual_receipt_retrievals": 0,
+  "coordinator_invocations": 0,
+  "actual_commercial_outcomes": 0
+}
