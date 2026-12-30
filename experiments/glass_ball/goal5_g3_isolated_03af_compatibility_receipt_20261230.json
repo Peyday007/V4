@@ -1,0 +1,39 @@
+{
+  "protocol": "goal5_exact_g3_owner_source_compatibility_v1",
+  "fixture_only": true,
+  "parent": "3b2455dc03d9ffd02e5dd3fca77cf85e5f5d49f7",
+  "claim": 8215006636,
+  "owner_repo": "Peyday007/V5",
+  "owner_revision": "7a00ef0589cb271ce1a5e78d0ad851514b5a616c",
+  "source_blobs": {
+    "server/repos/cashLedger.ts": "4e49eef13f0ad2b85ed9a2dc245b6696eb4e3cdd",
+    "server/repos/cashActions.ts": "1f29b76ec63ee8e193de04a2361e778e08a8047c",
+    "server/repos/cashJourney.ts": "da25caf3c28411138619257bfedc644d1203893e",
+    "server/repos/cashInvoices.ts": "303552cf7063d678915bfdebf118dadff5b31b8c",
+    "server/repos/cashFulfillment.ts": "9dedd549230443e894baa569b801f89ada33d438",
+    "server/repos/cashAuthority.ts": "738b89983666beace6fa31ac85ac0c96bc312967",
+    "server/services/cash/journey/fulfillment.ts": "2757e03d3a2ab7f6ce3405199d80f1d33d0c939d",
+    "server/services/cash/position.ts": "2f45d13870f386d69fe33b3d8d982bf007b15b37"
+  },
+  "g2_source_drift": "Inspected branch comparison; only native patch packages and checkpoint, no existing V4 plan/acquisition cohort Python contract changes.",
+  "controlled_scope_cases": [
+    "shared opportunity and missing bindings",
+    "separate opportunities and missing bindings",
+    "no binding"
+  ],
+  "exact_source_plans_parent": 0,
+  "exact_source_plans_candidate": 3,
+  "request_instances": 32,
+  "prior_explicit_revision_full_manifest_equal": 30,
+  "independent_prior_scope_config_plan_and_joined_report_parity": 18,
+  "independent_focused_tests": 48,
+  "root_final_focused_tests": 38,
+  "root_full_tests": 684,
+  "root_full_test_wall_seconds": 39.862,
+  "verified_cutoff": "Native aggregate asOf filters recording and occurrence; raw opportunity requests deliberately omit cutoff to retain late context.",
+  "known_next_defect": "Native all-scope totalsByKind also returns CAPITAL_IN, CAPITAL_OUT, PIPELINE_AGREED, PIPELINE_RELEASED. Existing G5 intake expects only nine selected kinds. Record and address as next distinct slice; this slice verifies selected projection, not full native aggregate compatibility.",
+  "actual_receipts_authenticated": false,
+  "execution_authorized": false,
+  "deployment_proven": false,
+  "real_world_improvement_proven": false
+}

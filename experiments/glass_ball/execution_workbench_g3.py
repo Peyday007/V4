@@ -25,7 +25,16 @@ G3_HOSTED_REVISION="166055c10a7cc00b0dd85d27bd006e26f7eb5d4a"
 G3_CANONICAL_REVISION="01d67c1a466e4ee8a27a843ecaaf4c71e3d3f08c"
 G3_PRODUCTION_2075_REVISION="0c902a05d1070aa0a0303f077faac36d2cbff28d"
 G3_DEPLOYED_CONTRACT_REVISIONS=(G3_HOSTED_REVISION,G3_CANONICAL_REVISION,G3_PRODUCTION_2075_REVISION)
-G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION,*G3_DEPLOYED_CONTRACT_REVISIONS)
+# Individually inspected isolated G3 owner revision; source only, not a
+# deployed or authenticated reader. Existing request identities remain intact.
+G3_ISOLATED_03AF_REVISION="7a00ef0589cb271ce1a5e78d0ad851514b5a616c"
+G3_ISOLATED_03AF_BLOB_OVERRIDES={
+    "entriesOfKinds":"4e49eef13f0ad2b85ed9a2dc245b6696eb4e3cdd",
+    "listInvoices":"303552cf7063d678915bfdebf118dadff5b31b8c",
+    "listCommitments":"738b89983666beace6fa31ac85ac0c96bc312967",
+}
+G3_ASOF_CONTRACT_REVISIONS=(G3_CURRENT_REVISION,G3_ISOLATED_03AF_REVISION)
+G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION,*G3_DEPLOYED_CONTRACT_REVISIONS,G3_ISOLATED_03AF_REVISION)
 G3_DEPLOYED_BLOB_OVERRIDES={
     "entriesOfKinds":"36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58",
     "actionsFor":"f0fea21b9991bf72aff188afb40c9c326f581b49",
@@ -102,6 +111,8 @@ def _source_spec(function,args,project,currency,cutoff,owner_filter,temporal,*,r
         blob=G3_CURRENT_LEDGER_BLOB
     elif revision in G3_DEPLOYED_CONTRACT_REVISIONS:
         blob=G3_DEPLOYED_BLOB_OVERRIDES.get(function,blob)
+    elif revision==G3_ISOLATED_03AF_REVISION:
+        blob=G3_ISOLATED_03AF_BLOB_OVERRIDES.get(function,blob)
     fields=fields.split()
     sensitive={f:f+"Sha256" for f in fields if f in ("verifiedReference","idempotencyKey","requestKey","recordedBy","refundKey")}
     return dict(repository="Peyday007/V5",revision=revision,path=file,blob=blob,function=function,args=args,
@@ -213,11 +224,11 @@ def _native_journey_time(value,revision):
     """Preserve exact native projection strings; compare inspected UTC instants.
 
     Older replay contracts keep their previous strict journey parser. Only
-    the two newly inspected owner revisions admit native offset instants.
+    the explicitly inspected compatible owner revisions admit native offset instants.
     Experiment and capture metadata never use this parser.
     """
     from execution_intelligence import _time
-    if revision in G3_DEPLOYED_CONTRACT_REVISIONS:return _native_ledger_time(value,revision)
+    if revision in (*G3_DEPLOYED_CONTRACT_REVISIONS,G3_ISOLATED_03AF_REVISION):return _native_ledger_time(value,revision)
     return _time(value)
 
 
@@ -693,7 +704,7 @@ def _project_cost_owner_coverage(plan):
         return dict(spec,request_id=_fingerprint({"design":plan["design_fingerprint"],"source_request":spec}))
     # The inspected legacy totalsByKind signature has NO asOf parameter;
     # never relabel a present total as an historical observation.
-    if rev==G3_CURRENT_REVISION:
+    if rev in G3_ASOF_CONTRACT_REVISIONS:
         result["project_total_request"]=request("totalsByKind",[dict(projectId=project,currency=currency,asOf=cutoff)],
             output_shape="PROJECT_ALL_SCOPES_TOTALS_BY_KIND",unit_allocation_proven=False,
             missing_kind_is_not_authenticated_zero=True,include_pre_cutoff_obligations=True)
