@@ -240,6 +240,10 @@ def dispatch(envelope):
         _fields(envelope,("operation","plan_routes","work_event_routes","originals","origin","as_of"))
         return start_joint_receipt_checkpoint(envelope["plan_routes"],envelope["work_event_routes"],
             envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
+    if op=="inspect_gb1_joint_receipt_checkpoint":
+        from execution_workbench_gb1_joint_receipt_checkpoint import inspect_joint_receipt_checkpoint
+        _fields(envelope,("operation","checkpoint","checkpoint_fingerprint"))
+        return inspect_joint_receipt_checkpoint(envelope["checkpoint"],envelope["checkpoint_fingerprint"])
     if op=="export_gb1_joint_receipt_checkpoint_manifest":
         from execution_workbench_gb1_joint_receipt_checkpoint import export_joint_receipt_checkpoint_manifest
         _fields(envelope,("operation","checkpoint","checkpoint_fingerprint","family"))
@@ -663,13 +667,15 @@ def main():
                 _fields(envelope,("operation","checkpoint_fingerprint","originals"))
             elif op=="export_gb1_joint_receipt_checkpoint_manifest":
                 _fields(envelope,("operation","checkpoint_fingerprint","family"))
-            else:raise ValueError("separate checkpoint file requires explicit delta append or native export")
+            elif op=="inspect_gb1_joint_receipt_checkpoint":
+                _fields(envelope,("operation","checkpoint_fingerprint"))
+            else:raise ValueError("separate checkpoint file requires explicit delta append, inspection or native export")
             envelope=dict(envelope,checkpoint=_load_local_joint_checkpoint_file(args.checkpoint_file,args.checkpoint_sha256))
         recovery=op in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
         checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
-            "append_gb1_joint_receipt_checkpoint")
+            "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)

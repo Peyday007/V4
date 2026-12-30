@@ -1,0 +1,47 @@
+{
+  "protocol": "goal5_offline_joint_receipt_inspection_receipt_v1",
+  "origin": "CONTROLLED_G2_FIXTURES_AND_SYNTHETIC_ADDRESS_VARIANTS_ONLY",
+  "parent": "7525eb10bff5450717fc50ed4b478e61be85d366",
+  "claim_comment": 8207327195,
+  "root": {
+    "expected_missing_callable_red": 3,
+    "focused_pass": 7,
+    "reconstructed_pass": 535,
+    "compile_pass": true
+  },
+  "independent": {
+    "focused_pass": 3,
+    "fixture_shapes": 3,
+    "case_rows": [
+      {
+        "shape": "split multi-doc",
+        "full_preflight_bytes": 54465,
+        "inspection_bytes": 39219
+      },
+      {
+        "shape": "staged omitted fee",
+        "full_preflight_bytes": 49657,
+        "inspection_bytes": 39996
+      },
+      {
+        "shape": "multi-plan distinct synthetic versions both supplied",
+        "full_preflight_bytes": 67926,
+        "inspection_bytes": 52201
+      }
+    ],
+    "canonical_full_bytes": 172048,
+    "canonical_inspection_bytes": 131416,
+    "bytes_omitted": 40632,
+    "percentage": 23.6,
+    "supplied_fixture_originals": 6,
+    "missing_exact_addresses": 123,
+    "version_holds": 1,
+    "exact_native_diagnostics": true,
+    "all_joint_holds_preserved": true,
+    "no_manifest_or_raw_original_pool": true,
+    "private_exclusive_output": true
+  },
+  "limitations": "Metadata itself can be sensitive. Size change is offline canonical result size, not CPU or actual commercial gain. Fresh pinned revalidation still occurs. No actual private receipt access, evidence authentication or authorization.",
+  "actual_receipt_access": 0,
+  "actual_commercial_outcomes": 0
+}

@@ -169,3 +169,21 @@ def export_joint_receipt_checkpoint_manifest(checkpoint,checkpoint_fingerprint,*
                    "checkpoint and joint diagnostics privately; separate authorized G2 processing must recheck "
                    "fresh scope, original lineage, claims, obligations and cash. A missing or conflicting "
                    "address remains held; diagnostic export is not evidence or a commercial decision.")
+
+
+def inspect_joint_receipt_checkpoint(checkpoint,checkpoint_fingerprint):
+    """Revalidate exact state and return only local diagnostics, never either byte carrier."""
+    _,_,_,_,prior=_replay_joint_checkpoint(checkpoint,checkpoint_fingerprint)
+    return dict(protocol="goal5_gb1_joint_receipt_checkpoint_inspection_v1",
+        checkpoint_fingerprint=checkpoint_fingerprint,preflight_fingerprint=checkpoint["preflight_fingerprint"],
+        sequence=checkpoint["sequence"],parent_checkpoint_fingerprint=checkpoint["parent_checkpoint_fingerprint"],
+        origin=checkpoint["origin"],as_of=checkpoint["as_of"],summary=_summary(prior),
+        status=prior["status"],metrics=prior["metrics"],
+        plan_diagnostics={k:v for k,v in prior["plan_preflight"].items() if k!="manifest"},
+        work_event_diagnostics={k:v for k,v in prior["work_event_preflight"].items() if k!="manifest"},
+        missing_original_worklist=prior["missing_original_worklist"],address_version_holds=prior["address_version_holds"],
+        receipt_authenticated=False,evidence_verified=False,independent_review_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller-local metadata only, not receipt-byte export or evidence authentication. "
+                   "Address and claim metadata can still be sensitive; keep this diagnostic private. "
+                   "No retrieval or action; separately authorized G2 must recheck fresh native inputs.")
