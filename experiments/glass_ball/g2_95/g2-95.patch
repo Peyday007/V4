@@ -1,0 +1,161 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -171,6 +171,29 @@
+   id: string | null; orchestrationId: string | null; projectId: string | null; status: string | null;
+   geography?: string | null; timeframe?: string | null; population?: string | null; definitions?: string | null;
+ };
++
++/** Current research verdict shared by ordinary numeric plan inputs and their
++ * generic card-need readback. This does not establish exact quantity/scope
++ * transfer, which the plan's quantitative and independent review gates own.
++ */
++function numericResearchVerdictCurrent(
++  claim: Pick<ExecutionClaimStatus, 'accepted' | 'sourced' | 'validationState' | 'contradictionState' | 'fragmentId' | 'orchestrationId'>,
++  fragment: Pick<ExecutionFragmentWitness, 'id' | 'orchestrationId' | 'status'> | null,
++): boolean {
++  return claim.accepted === true && claim.sourced === true && claim.validationState === 'SOURCED' &&
++    (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED') &&
++    Boolean(claim.fragmentId) && fragment !== null && fragment.id === claim.fragmentId &&
++    Boolean(claim.orchestrationId) && fragment.orchestrationId === claim.orchestrationId &&
++    (fragment.status === 'ACCEPTED' || fragment.status === 'BLOCKED');
++}
++
++/** A recorded ordinary number is still only a source, not an executable
++ * plan. The forecast separately applies direct/comparable age and fit.
++ */
++export function ordinaryNumericClaimCurrent(claim: ExecutionClaimStatus,
++  fragment: ExecutionFragmentWitness | null, now = Date.now()): boolean {
++  return numericResearchVerdictCurrent(claim, fragment) && sourceValidity(claim, now);
++}
+ 
+ /** Scope basis was judged against a real question, not an arbitrary attached
+  * fragment ID. An explicit MATCH on an unrelated fragment is not portable.
+@@ -770,13 +793,11 @@
+   // change independently of the card. Keep citable BLOCKED per-claim evidence
+   // and legitimate comparables; this is not the stricter exact-ask transport
+   // gate used for execution records, nor does it establish scope transfer.
+-  const acceptedProfiles = new Set(profileClaims.filter((x) =>
+-    Number(x.accepted) === 1 && Number(x.sourced) === 1 && x.validation_state === 'SOURCED' &&
+-    (x.contradiction_state === 'UNCHALLENGED' || x.contradiction_state === 'SUPPORTED') &&
+-    Boolean(x.fragment_id) && x.witness_id === x.fragment_id &&
+-    Boolean(x.orchestration_id) && x.witness_orchestration_id === x.orchestration_id &&
+-    (x.witness_status === 'ACCEPTED' || x.witness_status === 'BLOCKED')
+-  ).map((x) => x.id));
++  const acceptedProfiles = new Set(profileClaims.filter((x) => numericResearchVerdictCurrent({
++    accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
++    validationState: x.validation_state, contradictionState: x.contradiction_state,
++    fragmentId: x.fragment_id, orchestrationId: x.orchestration_id,
++  }, { id: x.witness_id, orchestrationId: x.witness_orchestration_id, status: x.witness_status })).map((x) => x.id));
+   const now = Date.now();
+   const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
+     !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -92,6 +92,16 @@
+   const m = /^question:[^:]+:estimate=([a-z0-9-]+):([A-Za-z0-9_]+)$/.exec(requestKey);
+   if (!m) return null;
+   return estimateQuestionKey(opportunityId, m[2]!, m[1]!) === requestKey ? m[2]! : null;
++}
++
++const ORDINARY_ECONOMIC_FIELDS = ['revenueRange', 'directCosts', 'requiredCapital',
++  'timeToFirstCash', 'buyerVolume', 'conversionRates', 'hours'] as const;
++
++/** The existing ordinary forecast questions, not an estimate-specific or
++ * execution-quantity key. A current generic answer is not objective fit. */
++export function ordinaryEconomicQuestionField(need: Pick<CashNeed, 'opportunityId' | 'requestKey'>): string | null {
++  const id = need.opportunityId;
++  return id ? ORDINARY_ECONOMIC_FIELDS.find((field) => questionKey(id, field) === need.requestKey) ?? null : null;
+ }
+ 
+ /** Identify only the exact forecast execution-question keys. */
+@@ -158,6 +168,27 @@
+   }
+ 
+   if (executionNeedReserved(need.requestKey)) return { holds: false, reading: 'The goal-scoped execution question key is malformed.' };
++
++  const economicField = ordinaryEconomicQuestionField(need);
++  if (economicField && need.opportunityId) {
++    const opportunity = await getOpportunity(need.opportunityId);
++    const fact = await cardFact(need.opportunityId, economicField);
++    if (!opportunity || opportunity.projectId !== need.projectId || !fact ||
++        fact.projectId !== need.projectId || fact.opportunityId !== need.opportunityId ||
++        fact.field !== economicField || !fact.value?.trim()) {
++      return { holds: false, reading: `The ${economicField} has no current answer on this card.` };
++    }
++    // Preserve the owner's recorded decision, never treat it as independently
++    // sourced economics (the forecast's evidence gate remains separate).
++    if (fact.kind === 'PERSON') return { holds: true, reading: `The ${economicField} is the person's recorded decision, not a research finding.` };
++    const claim = fact.kind === 'EVIDENCE' && fact.claimId ? await getClaim(fact.claimId) : null;
++    const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
++    const { ordinaryNumericClaimCurrent } = await import('../planning/revisionModel.ts');
++    const holds = Boolean(claim && claim.id === fact.claimId && ordinaryNumericClaimCurrent(claim, fragment));
++    return { holds, reading: holds
++      ? `The ${economicField} has a current sourced card answer; exact plan fit is separate.`
++      : `The ${economicField} is not established by a current sourced claim on this card.` };
++  }
+ 
+   if (need.requestKey.startsWith('question:') && need.opportunityId) {
+     // The field may already hold a broader fact; only research that establishes this exact quantity settles it.
+--- a/server/services/cash/needs.ts
++++ b/server/services/cash/needs.ts
+@@ -33,7 +33,7 @@
+ import { recordCashEvent, cashEventsOfKind } from '../../repos/cashMode.ts';
+ import { getDb } from '../../db/database.ts';
+ import { explicitDimensions, EXECUTION_EVIDENCE_FIELDS, executionNeedKey, executionNeedIdentity, executionNeedReserved } from '../../domain/executionAskTransport.ts';
+-import { executionQuestionField, readNeedCondition } from './conditions.ts';
++import { executionQuestionField, ordinaryEconomicQuestionField, readNeedCondition } from './conditions.ts';
+ import { parseBlockerKey } from '../../domain/types.ts';
+ import type { BlockerKey, BlockerKind, CashNeed, CashOpportunityState } from '../../domain/types.ts';
+ import type { Outcome } from './opportunities.ts';
+@@ -465,9 +465,9 @@
+   let verifiedBy: CashNeed['verifiedBy'] = null;
+   if (input.to === 'RESOLVED') {
+     const substitute = input.substitute?.trim() || null;
+-    if ((await executionQuestionField(need)) || executionNeedReserved(need.requestKey)) {
++    if ((await executionQuestionField(need)) || executionNeedReserved(need.requestKey) || ordinaryEconomicQuestionField(need)) {
+       // A person may withdraw a question that is no longer relevant; neither
+-      // a substitute nor a prior read is current sourced execution evidence.
++      // a substitute nor a prior read establishes current sourced economics.
+       const reading = await readNeedCondition(need);
+       if (!reading?.holds) return refuse(`This is not settled yet: ${reading?.reading ?? 'execution evidence could not be checked.'}`);
+       verifiedBy = 'BRAIN_READ_THE_ROW';
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -83,7 +83,7 @@
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+ import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+-import { estimateQuestionField, questionKey } from './conditions.ts';
++import { estimateQuestionField, ordinaryEconomicQuestionField, questionKey } from './conditions.ts';
+ import { executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -515,7 +515,10 @@
+     actorUserId: BRAIN,
+     verifiedBy: 'BRAIN_READ_THE_ROW',
+   });
+-  if ((EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(input.field) && !closed.ok) return 'EXECUTION_NEED_NOT_CURRENT';
++  if (!closed.ok) {
++    if ((EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(input.field)) return 'EXECUTION_NEED_NOT_CURRENT';
++    if (ordinaryEconomicQuestionField(input.need) === input.field) return 'ECONOMIC_NEED_NOT_CURRENT';
++  }
+   return true;
+ }
+ 
+@@ -543,7 +546,7 @@
+  * establishing the field — a stated, legitimate reason. NO_DESTINATION is a field research can be asked about that no
+  * writer takes: accepted evidence for it is a broken handoff, not a research outcome.
+  */
+-export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'EXECUTION_NEED_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
++export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'EXECUTION_NEED_NOT_CURRENT' | 'ECONOMIC_NEED_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
+ 
+ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> = Object.freeze({
+   NO_DESTINATION: 'the field has no column or engine field that takes an answer',
+@@ -551,6 +554,7 @@
+   NO_EXECUTION_RECORD: 'the claim states no complete execution record',
+   EXECUTION_SOURCE_NOT_CURRENT: 'the execution record lacks a current, dated, undisputed, retrieved fact or quotation with a retained passage and explicit matched scope verdict and basis',
+   EXECUTION_NEED_NOT_CURRENT: 'the record was written but the exact evidence need did not pass its current read-back check',
++  ECONOMIC_NEED_NOT_CURRENT: 'the ordinary numeric card answer did not pass its current research verdict read-back check',
+   OUTRANKED: "an answer that outranks research (a person's, or earlier evidence) already holds the field",
+   MONEY_WITHOUT_FIGURE: 'the claim states no figure in the opening’s currency',
+   SIGNAL_UNDATED: 'a buying signal is evidence only with the date its source prints, and the claim has none',
