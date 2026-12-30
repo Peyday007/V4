@@ -1,0 +1,63 @@
+{
+  "protocol": "goal5_fixture_conflict_review_repetition_v1",
+  "reopens": 3,
+  "results": [
+    {
+      "mechanism": "Fixture equipment access",
+      "initial_conflicts": 3,
+      "review_records": 3,
+      "unchanged_reopen_pending_presentations": {
+        "previous": 9,
+        "manual": 0,
+        "tool": 0
+      },
+      "changed_owner_conflicts_reopened": 0,
+      "exact_manual_pending_and_accepted_recovery": true,
+      "new_fixture_attempts_from_conflict_review": 0
+    },
+    {
+      "mechanism": "Fixture document processing",
+      "initial_conflicts": 3,
+      "review_records": 3,
+      "unchanged_reopen_pending_presentations": {
+        "previous": 9,
+        "manual": 0,
+        "tool": 0
+      },
+      "changed_owner_conflicts_reopened": 3,
+      "exact_manual_pending_and_accepted_recovery": true,
+      "new_fixture_attempts_from_conflict_review": 0
+    },
+    {
+      "mechanism": "Fixture media licensing",
+      "initial_conflicts": 3,
+      "review_records": 3,
+      "unchanged_reopen_pending_presentations": {
+        "previous": 9,
+        "manual": 0,
+        "tool": 0
+      },
+      "changed_owner_conflicts_reopened": 3,
+      "exact_manual_pending_and_accepted_recovery": true,
+      "new_fixture_attempts_from_conflict_review": 0
+    },
+    {
+      "mechanism": "Fixture account setup",
+      "initial_conflicts": 3,
+      "review_records": 3,
+      "unchanged_reopen_pending_presentations": {
+        "previous": 9,
+        "manual": 0,
+        "tool": 0
+      },
+      "changed_owner_conflicts_reopened": 3,
+      "exact_manual_pending_and_accepted_recovery": true,
+      "new_fixture_attempts_from_conflict_review": 0
+    }
+  ],
+  "external_effects": 0,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "execution_authorized": false,
+  "limitation": "Prior queue presentations are repeated outstanding review work; no human or provider time measured. Competent manual exact-ID ledger matches tool."
+}

@@ -115,6 +115,51 @@ def prepare_persisted_fixture_resolution(path,request,waves,task_id,criteria,map
     return _prepare_fixture_resolution(b,history,selections)
 
 
+def prepare_fixture_conflict_review(request,waves,task_id,criteria,mappings,action,history,selections):
+    """Prepare explicit current keep-rejected dispositions, never retry intents."""
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _prepare_fixture_conflict_review(b,history,selections)
+
+
+def _prepare_fixture_conflict_review(b,history,selections):
+    previous=_replay_generic(b,history)
+    pending={w["conflict_id"]:w for w in previous["unadjudicated_fixture_conflict_worklist"]}
+    if not isinstance(selections,list) or not selections or len(selections)>len(pending):
+        raise ValueError("explicit bounded current fixture conflict selections required")
+    seen={e["event_id"] for e in history["events"]};selected=set();events=[]
+    for choice in selections:
+        _fields(choice,("conflict_id","work_fingerprint","event_id","reviewer_id","disposition","reason"))
+        cid=choice["conflict_id"]
+        if not isinstance(cid,str):raise ValueError("exact original fixture conflict required")
+        row=pending.get(cid);eid=_fixture_id(choice["event_id"])
+        if (row is None or cid in selected or eid in seen
+                or row["work_fingerprint"]!=choice["work_fingerprint"]):
+            raise ValueError("unique exact current fixture conflict selection required")
+        selected.add(cid);seen.add(eid);intent=row["rejected_intent"]
+        events.append(dict(event_id=eid,**{k:intent[k] for k in ("request_id","operator_id","unit_id","alternative_id")},
+            fixture_conflict_review={k:choice[k] for k in ("conflict_id","work_fingerprint","reviewer_id","disposition","reason")}))
+    after=_replay_generic(b,{**history,"events":history["events"]+events})
+    if (after["fixture_attempts"]!=previous["fixture_attempts"]
+            or after["current_fixture_recovery_worklist"]!=previous["current_fixture_recovery_worklist"]):
+        raise ValueError("conflict review cannot alter accepted fixture effects or recovery")
+    result=dict(protocol="goal5_fixture_conflict_review_preparation_v1",blueprint_fingerprint=b["blueprint_fingerprint"],
+        history_scenario_fingerprint=_fingerprint(history),
+        review_scenario=dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=events),
+        remaining_unadjudicated_fixture_conflict_worklist=after["unadjudicated_fixture_conflict_worklist"],
+        reviewed_conflicts=after["fixture_conflict_review_history"][-len(events):],
+        fixture_attempts=0,external_effects=0,actual_receipts_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(result,preparation_fingerprint=_fingerprint(result))
+
+
+def prepare_persisted_fixture_conflict_review(path,request,waves,task_id,criteria,mappings,action,selections):
+    """Read the exact journal; append separately under its existing lock."""
+    from execution_dry_state import _read_fixture_scenario
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    return _prepare_fixture_conflict_review(b,history,selections)
+
+
 def _persist_generic(path,b,scenario,*,initialize=False):
     from execution_dry_state import _persist_fixture
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol=STATE_PROTOCOL,

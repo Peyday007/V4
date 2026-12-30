@@ -35,7 +35,8 @@ from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
 from execution_workbench_automation import (prepare as prepare_automation, rehearse as rehearse_automation,
     prepare_fixture_resolution, prepare_persisted_fixture_resolution, rehearse_persisted as rehearse_automation_persisted,
-    inspect_persisted as inspect_automation_persisted, verify_persisted_transition)
+    inspect_persisted as inspect_automation_persisted, verify_persisted_transition,
+    prepare_fixture_conflict_review,prepare_persisted_fixture_conflict_review)
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
@@ -94,6 +95,17 @@ def dispatch(envelope):
         if not isinstance(path,str) or not path.strip():
             raise ValueError("explicit local synthetic journal path required")
         return prepare_persisted_fixture_resolution(path,*(envelope[k] for k in keys))
+    if op in ("prepare_automation_conflict_review","prepare_persisted_automation_conflict_review"):
+        persisted=op=="prepare_persisted_automation_conflict_review"
+        keys=("request","waves","task_id","criteria","mappings","action")
+        _fields(envelope,("operation",)+keys+("selections",)+(("journal_path",) if persisted else ("history",)))
+        args=[envelope[k] for k in keys]
+        if persisted:
+            path=envelope["journal_path"]
+            if not isinstance(path,str) or not path.strip():
+                raise ValueError("explicit local synthetic journal path required")
+            return prepare_persisted_fixture_conflict_review(path,*args,envelope["selections"])
+        return prepare_fixture_conflict_review(*args,envelope["history"],envelope["selections"])
     if op=="prepare_automation_resolution":
         keys=("request","waves","task_id","criteria","mappings","action","history","selections")
         _fields(envelope,("operation",)+keys)
@@ -806,7 +818,11 @@ def main():
         checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
-        journal_command=op in AUTOMATION_JOURNAL_COMMANDS or op in ("prepare_persisted_automation_resolution","verify_automation_journal_transition")
+        # Every explicit journal-path envelope uses the same private receipt
+        # preflight, including future read-only preparation operations.
+        journal_command=("journal_path" in envelope or op in AUTOMATION_JOURNAL_COMMANDS
+                         or op in ("prepare_persisted_automation_resolution","prepare_persisted_automation_conflict_review",
+                                   "verify_automation_journal_transition"))
         if journal_command:
             # An already occupied or aliased receipt path is a known failure,
             # not a reason to mutate a fixture journal before refusing it.

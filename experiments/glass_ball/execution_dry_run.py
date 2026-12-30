@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from execution_intelligence import NOT_AUTHORIZED, _exact_json, _fingerprint, _publish_private_receipt
+from execution_intelligence import NOT_AUTHORIZED, _exact_json, _fingerprint, _publish_private_receipt, _text
 from execution_evidence import _exact_fields, prepare_review, route_review
 
 GATES = ("plan", "owner_action", "operator_access", "territory", "channel_attribution",
@@ -152,7 +152,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
     alts = {a["id"] for a in p["alternatives"]}
     requests, units, seen, trace = {}, {}, {}, []
     total_attempts = 0
-    conflict_work=[]
+    conflict_work=[];conflicts_by_id={};conflict_reviews=[];reviewed_work=set()
 
     def owner_context(rid,roles):
         rec=requests[rid];aid,unit,op=rec["intent"]
@@ -160,7 +160,47 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
             accepted_event=rec["accepted_event"],attempts=rec["attempts"],effect=rec["effect"],
             latest_gate_observation=rec["latest_gate_observation"],latest_effect_receipt=rec.get("latest_effect_receipt"))
 
+    def current_conflict(work):
+        row=dict(work,current_owner_context=[owner_context(o["request_id"],o["roles"])
+                                              for o in work["owners_at_rejection"]])
+        return dict(row,work_fingerprint=_fingerprint(row))
+
     for event in scenario["events"]:
+        # Acknowledgment records review of a still-rejected synthetic intent.
+        # It never changes unit ownership, gates, attempts or effect state.
+        if allow_fixture_resolution and isinstance(event,dict) and "fixture_conflict_review" in event:
+            _exact_fields(event,("event_id","request_id","operator_id","unit_id","alternative_id","fixture_conflict_review"))
+            eid,rid,op,unit=(_fixture_id(event[k]) for k in ("event_id","request_id","operator_id","unit_id"))
+            aid=event["alternative_id"];disposition=event["fixture_conflict_review"]
+            _exact_fields(disposition,("conflict_id","work_fingerprint","reviewer_id","disposition","reason"))
+            _fixture_id(disposition["reviewer_id"]);_text(disposition["reason"])
+            if (not isinstance(aid,str) or aid not in alts or disposition["disposition"]!="KEEP_REJECTED"
+                    or not isinstance(disposition["conflict_id"],str)
+                    or not isinstance(disposition["work_fingerprint"],str)):
+                raise ValueError("only explicit synthetic keep-rejected conflict review permitted")
+            event_fp=_fingerprint(event)
+            if eid in seen:
+                if seen[eid][0]!=event_fp:raise ValueError("event identity reused with different content")
+                status="EXACT_EVENT_REPLAY"
+            else:
+                original=conflicts_by_id.get(disposition["conflict_id"])
+                if original is None:raise ValueError("exact original rejected fixture conflict required")
+                work=current_conflict(original);intent=work["rejected_intent"]
+                if ((rid,op,unit,aid)!=(intent["request_id"],intent["operator_id"],intent["unit_id"],intent["alternative_id"])
+                        or disposition["work_fingerprint"]!=work["work_fingerprint"]
+                        or work["work_fingerprint"] in reviewed_work):
+                    raise ValueError("unique review of current exact rejected conflict required")
+                reviewed_work.add(work["work_fingerprint"])
+                conflict_reviews.append(dict(event_id=eid,event_fingerprint=event_fp,
+                    reviewer_id=disposition["reviewer_id"],disposition=disposition["disposition"],
+                    reason=disposition["reason"],reviewed_work=work,
+                    actual_receipts_authenticated=False,execution_authorized=False))
+                status="FIXTURE_CONFLICT_REVIEWED_KEEP_REJECTED"
+                seen[eid]=(event_fp,False)
+            trace.append(dict(event_id=eid,request_id=rid,unit_id=unit,alternative_id=aid,
+                event_fingerprint=event_fp,held_gates=[],fixture_attempted=False,
+                human_review_required=False,execution_authorized=False,status=status))
+            continue
         # Generic rehearsal alone may simulate exact independent
         # reconciliation. It is not a receipt reader or an authorization,
         # and it never attempts a provider effect.
@@ -271,6 +311,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                         "No rejected effect was attempted; no retry, reassignment or authority is implied.",
                     fixture_attempted=False,fixture_retry_permitted=False,actual_receipts_authenticated=False,
                     execution_authorized=False))
+                conflicts_by_id[conflict_work[-1]["conflict_id"]]=conflict_work[-1]
         row["status"] = status
         row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", cross_hold,
             "DUPLICATE_UNIT_HOLD", "GATE_HOLD", "RECONCILIATION_HOLD", "FIXTURE_AMBIGUOUS", "RETRY_LIMIT_HOLD"}
@@ -312,9 +353,11 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
         # Original conflict review survives later accepted-owner transitions.
         # No automatic resolution or new authority; the current owner context
         # helps reviewers assess the same original immutable rejection.
-        for work in conflict_work:
-            work["current_owner_context"]=[owner_context(o["request_id"],o["roles"]) for o in work["owners_at_rejection"]]
-            work["work_fingerprint"]=_fingerprint(work)
+        current_conflicts=[current_conflict(work) for work in conflict_work]
+        current_fps={w["work_fingerprint"] for w in current_conflicts}
+        for reviewed in conflict_reviews:
+            reviewed["matches_current_conflict"]=reviewed["reviewed_work"]["work_fingerprint"] in current_fps
+        conflict_work=[w for w in current_conflicts if w["work_fingerprint"] not in reviewed_work]
     return {"protocol": trace_protocol, "blueprint_fingerprint": p["blueprint_fingerprint"],
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
@@ -324,7 +367,8 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 "pending_ambiguous_reviews":review_work,"current_fixture_recovery_worklist":recovery_work,
                 "unadjudicated_fixture_conflict_worklist":conflict_work,
                 "current_recovery_scope":"Observed accepted fixture intents only; not evidence of whole-cohort completeness or real retry permission."}
-               if allow_fixture_resolution else {})}
+               if allow_fixture_resolution else {}),
+            **({"fixture_conflict_review_history":conflict_reviews} if conflict_reviews else {})}
 
 
 def main():
