@@ -790,3 +790,124 @@ class G3ExplicitUnknownNumericOutcomeTests(unittest.TestCase):
         self.assertTrue(any("original_partial_task_id" in t["scope"] and
                             t["scope"].get("original_action")=="COMPLETE_MISSING_OR_UNRESOLVED_FIELDS" and
                             len(t["scope"]["partial_money_field_review_fingerprints"])==3 for t in out["review_tasks"]))
+
+
+class G3OutcomeHistoryContextTests(unittest.TestCase):
+    case=G3PartialOutcomeContextTests.case
+
+    @staticmethod
+    def snapshot(complete=(),partials=()):
+        return dict(complete_records=list(complete),partial_records=list(partials))
+
+    def context(self,p,e,d,prior):
+        from execution_workbench_partial_outcomes import review_outcome_history
+        out=review_outcome_history(p,e,d,prior[:1],observed_through=END)
+        for n in range(2,len(prior)+1):
+            out=review_outcome_history(p,e,d,prior[:n],observed_through=END,
+                expected_prior_history_fingerprint=out["history_fingerprint"])
+        return dict(prior_snapshots=prior,expected_prior_history_fingerprint=out["history_fingerprint"])
+
+    def test_earlier_conflict_holds_consolidated_review_after_matching_later_records(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_partial_outcomes import review,review_outcome_history
+        from test_execution_workbench_partial_outcomes import claim,partial
+        from execution_workbench_cli import dispatch
+        p,e,d,g3,rows=self.case();args=(p,e,d,g3,[],[],[],[],rows)
+        prior=[self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","a"),claim("paid_costs","3","b"))]),
+               self.snapshot(complete=rows)]
+        context=self.context(p,e,d,prior)
+        ordinary=review_g3_cohort_evidence(*args)
+        pair=dict(prior_complete_records=rows,prior_partial_records=[],
+            expected_prior_review_fingerprint=review(p,e,d,rows,[],observed_through=END)["partial_outcome_review_fingerprint"])
+        self.assertIsNotNone(review_g3_cohort_evidence(*args,prior_outcome_context=pair)["conditional_comparison"])
+        out=review_g3_cohort_evidence(*args,outcome_history_context=context)
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_HISTORY")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["record_review"],ordinary["record_review"])
+        self.assertEqual(out["review_tasks"][:len(ordinary["review_tasks"])],ordinary["review_tasks"])
+        self.assertEqual(out["source_requests"],ordinary["source_requests"])
+        history=review_outcome_history(p,e,d,[*prior,self.snapshot(complete=rows)],observed_through=END,
+            expected_prior_history_fingerprint=context["expected_prior_history_fingerprint"])
+        self.assertEqual(out["outcome_history_review"],history)
+        self.assertEqual({r["history_task_id"] for r in out["outcome_history_task_links"]},{t["task_id"] for t in history["review_tasks"]})
+        self.assertFalse(out["best_proven"]);self.assertFalse(out["execution_authorized"])
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows,outcome_history_context=context)
+        self.assertEqual(dispatch(env),out)
+        with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,prior_outcome_context=pair,outcome_history_context=context)
+        for invalid in (None,{},dict(context,prior_snapshots=[]),dict(context,expected_prior_history_fingerprint="0"*64)):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,outcome_history_context=invalid)
+
+    def test_historical_only_complete_reference_checked_against_current_exposure_and_allocation(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows=self.case()
+        before=[dict(rows[0],receipt_ids=["historical-only"])]
+        prior=[self.snapshot(complete=before),self.snapshot(complete=rows)]
+        context=self.context(p,e,d,prior)
+        exp=[record("v1",[dict(ev("other","variant"),receipt_ids=["historical-only"])])]
+        out=review_g3_cohort_evidence(p,e,d,g3,[],[],[],[],rows,outcome_history_context=context,exposure_records=exp)
+        self.assertFalse(out["outcome_history_review"]["retained_reconciliation_required"])
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(out["conditional_comparison"])
+        group=next(g for g in out["outcome_history_reference_reviews"] if g["receipt_id"]=="historical-only")
+        self.assertEqual(group["status"],"FOREIGN_UNIT_RETAINED_COMPLETE_ALLOCATION_OR_EXPOSURE_REFERENCE")
+        self.assertEqual(group["unit_id"],rows[0]["unit_id"])
+        self.assertEqual(len(group["variants"]),1)
+        self.assertFalse(group["variants"][0]["reference_review"]["receipt_authenticated"])
+        plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        # The original historical receipt is now asserted as an allocation for c2.
+        ex=money_export(mq,[money_row("cost","COST",200)]);allocation=dict(alloc("cost","c2",200),allocation_receipt_id="historical-only")
+        out=review_g3_cohort_evidence(p,e,d,g3,[ex],[allocation],[],[],rows,outcome_history_context=context)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertTrue(any(c["kind"]=="G3_ALLOCATION" for g in out["outcome_history_reference_reviews"]
+                            for v in g["variants"] for c in v["reference_review"]["linked_contexts"]))
+
+    def test_current_partial_snapshot_and_exact_task_reference_reused(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_partial_outcomes import review_outcome_history
+        import execution_workbench_partial_outcomes as module
+        from unittest.mock import patch
+        from test_execution_workbench_partial_outcomes import claim,partial
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows=self.case();part=[partial("c2","control",claim("paid_costs","2","same-receipt"))]
+        snap=self.snapshot(complete=rows[:1],partials=part)
+        context=self.context(p,e,d,[snap,snap])
+        exp=[record("c2",[dict(ev("same","control"),receipt_ids=["same-receipt"])])]
+        args=(p,e,d,g3,[],[],[],[],rows[:1])
+        baseline=review_g3_cohort_evidence(*args,partial_outcome_records=part,exposure_records=exp)
+        with patch.object(module,"review",wraps=module.review) as counted:
+            out=review_g3_cohort_evidence(*args,partial_outcome_records=part,exposure_records=exp,outcome_history_context=context)
+            self.assertEqual(counted.call_count,1)
+        self.assertEqual(out["review_route"],baseline["review_route"])
+        self.assertEqual(out["partial_outcome_review"],baseline["partial_outcome_review"])
+        self.assertEqual(out["review_tasks"],baseline["review_tasks"])
+        self.assertEqual({r["disposition"] for r in out["outcome_history_task_links"]},{"REUSED_CURRENT_TASK"})
+        refs=out["outcome_history_reference_reviews"]
+        self.assertEqual(len(refs),1)
+        self.assertTrue(refs[0]["variants"][0]["reused_current_task_id"])
+        self.assertFalse(any(t["action"]=="RECONCILE_G3_OUTCOME_HISTORY_REFERENCE_SCOPE" for t in out["review_tasks"]))
+        retained=out["outcome_history_review"]["snapshot_records"][out["outcome_history_review"]["snapshot_order"][-1]]["review"]
+        original=copy.deepcopy(retained)
+        out["partial_outcome_review"]["review_tasks"].clear()
+        self.assertEqual(retained,original)
+        self.assertTrue(part[0]["assertions"])
+
+    def test_distinct_historical_partial_variants_share_one_native_reference_scope_task(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from test_execution_workbench_partial_outcomes import claim,partial
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows=self.case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","old"))])
+        b=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","old"),claim("human_minutes",4,"time"))])
+        context=self.context(p,e,d,[a,b])
+        exp=[record("v1",[dict(ev("foreign","variant"),receipt_ids=["old"])])]
+        out=review_g3_cohort_evidence(p,e,d,g3,[],[],[],[],rows,outcome_history_context=context,exposure_records=exp)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        group=next(g for g in out["outcome_history_reference_reviews"] if g["receipt_id"]=="old")
+        self.assertEqual(len(group["variants"]),2)
+        self.assertEqual(len([t for t in out["review_tasks"] if t["action"]=="RECONCILE_G3_OUTCOME_HISTORY_REFERENCE_SCOPE"
+                              and t["scope"]["receipt_id"]=="old"]),1)
+        self.assertEqual({sid for v in group["variants"] for sid in v["prior_snapshot_ids"]},
+                         set(out["outcome_history_review"]["snapshot_order"][:-1]))

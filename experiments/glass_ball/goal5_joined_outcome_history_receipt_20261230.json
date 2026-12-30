@@ -1,0 +1,41 @@
+{
+  "protocol": "goal5_offline_joined_outcome_history_receipt_v1",
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "6dda45afad2076e9e4642ae9d9fda3426adae0c0",
+  "claim": 8205861527,
+  "root": {
+    "parent_red_missing_keyword_errors": 4,
+    "focused_passed": 4,
+    "reconstructed_passed": 491,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_passed": 79,
+    "blocking_defects": 0,
+    "initial_defect": "Current standalone partial review mutable alias to exact retained historical snapshot; detached and reverified.",
+    "controls": [
+      "4/4 default/prior-pair exact parent output parity",
+      "Mixed history two unique snapshot reviews and one native history reference index",
+      "Earlier retained contradiction, historical complete foreign exposure and allocation hold, advisory foreign binding",
+      "Exact task links and same current partial ref reused; no duplicate whole-row task",
+      "Mutating separate current view leaves retained history and recomputed hash identical"
+    ]
+  },
+  "source_files": {
+    "execution_workbench_g3.py": {
+      "git_blob": "04f35575c960002329a1ada6b8e362b66cf5555c",
+      "sha256": "4fbef3f628a1c77ac036b00c45c969b7232b318f95fabe40453e66ebb77a96a0"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "34986b7de3514b9e23d378c43daa744246db665c",
+      "sha256": "ad8c4c8f2991d61eb832ab87ea03951ef5cab9113e4ee224b8ae55dea3f96ac3"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "8885ca755d0cce247604054d409e4f6075defaee",
+      "sha256": "d8e55225b70e643745d6361458b42cf01f1a60f66c5e126233c14a303632e548"
+    }
+  },
+  "actual_receipts_authenticated": false,
+  "actual_commercial_improvement_established": false,
+  "execution_authorized": false
+}
