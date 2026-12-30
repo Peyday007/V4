@@ -825,10 +825,6 @@ def main():
             envelope=dict(envelope,checkpoint=_load_local_joint_checkpoint_file(args.checkpoint_file,args.checkpoint_sha256))
         recovery=op in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
         checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
-        receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
-            "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
-            "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint",
-            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round","review_reply_aggregate")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         journal_command=op in AUTOMATION_JOURNAL_COMMANDS or op in ("prepare_persisted_automation_resolution","verify_automation_journal_transition")
@@ -853,7 +849,6 @@ def main():
                 if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode)&0o077 or (
                     hasattr(os,"geteuid") and info.st_uid!=os.geteuid()):
                     raise ValueError("existing fixture journal must be an owner-private regular file")
-            receipt_local=True
         result = dispatch(envelope)
         output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
                   "input_sha256": args.sha256, "result": result}
@@ -876,19 +871,17 @@ def main():
             if len(raw)>MAX_MANIFEST_BYTES:raise ValueError("recovery carrier exceeds G2 byte bound")
         else:
             raw=(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)+"\n").encode("utf-8")
-        if receipt_local:
-            # Original data can be commercially sensitive. Publish only a
-            # complete owner-private file; never replace an existing output.
-            try:
-                _publish_private_receipt(args.output,raw)
-            except OSError as exc:
-                if journal_command:
-                    if op in ("initialize_automation_journal","append_automation_journal"):
-                        raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
-                    raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
-                raise
-        else:
-            with args.output.open("xb") as handle:handle.write(raw)
+        # Every command may carry commercially sensitive scopes, source
+        # quotes or receipt references. Publish only complete owner-private
+        # bytes through the existing atomic no-clobber owner.
+        try:
+            _publish_private_receipt(args.output,raw)
+        except OSError as exc:
+            if journal_command:
+                if op in ("initialize_automation_journal","append_automation_journal"):
+                    raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
+                raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
+            raise
     except (ValueError, TypeError, KeyError, OSError) as exc:
         parser.error(str(exc))
 

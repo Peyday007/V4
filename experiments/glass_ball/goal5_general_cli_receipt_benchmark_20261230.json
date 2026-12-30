@@ -1,0 +1,81 @@
+{
+  "protocol": "goal5_offline_cli_receipt_privacy_atomicity_v1",
+  "baseline_commit": "b12ec48acb5afc81e50045581143390a95a6220f",
+  "baseline_blob": "1af5fcfdefc28aeace23d76dae80251dfd1ca18b",
+  "cases": 3,
+  "baseline_private": 0,
+  "candidate_private": 3,
+  "baseline_midwrite_partial": 3,
+  "candidate_midwrite_partial": 0,
+  "exact_normal_byte_parity": 3,
+  "baseline_existing_output_preserved": 3,
+  "candidate_existing_output_preserved": 3,
+  "median_baseline_normal_ms": 93.462,
+  "median_candidate_normal_ms": 91.734,
+  "limitation": "Synthetic scopes, local actual subprocess filesystem interruption only. No external storage, source truth, commercial cash outcome, or demonstrated real-world research savings.",
+  "rows": [
+    {
+      "operation": "build",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "midwrite_visible_partial": true,
+        "existing_output_preserved": true,
+        "median_normal_ms": 89.978
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "midwrite_visible_partial": false,
+        "existing_output_preserved": true,
+        "median_normal_ms": 91.734
+      },
+      "exact_normal_receipt_bytes": true,
+      "normal_receipt_sha256": "3823cbcdcbcc0b0802f253621cd1f75b3dcce0dd38e45bc91b4617dd44b4b782",
+      "output_bytes": 23761,
+      "external_actions": 0
+    },
+    {
+      "operation": "prepare",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "midwrite_visible_partial": true,
+        "existing_output_preserved": true,
+        "median_normal_ms": 93.462
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "midwrite_visible_partial": false,
+        "existing_output_preserved": true,
+        "median_normal_ms": 86.569
+      },
+      "exact_normal_receipt_bytes": true,
+      "normal_receipt_sha256": "cd7db18fe7478acf07637a273bfcddad191ac8d004331f83008e55344b5ace15",
+      "output_bytes": 1883,
+      "external_actions": 0
+    },
+    {
+      "operation": "prepare_query_progress",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "midwrite_visible_partial": true,
+        "existing_output_preserved": true,
+        "median_normal_ms": 99.737
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "midwrite_visible_partial": false,
+        "existing_output_preserved": true,
+        "median_normal_ms": 101.489
+      },
+      "exact_normal_receipt_bytes": true,
+      "normal_receipt_sha256": "2a45737a4179a4ee1c383bd1b6930e80d51a4a2f55c116695c52077771fed114",
+      "output_bytes": 93969,
+      "external_actions": 0
+    }
+  ]
+}
