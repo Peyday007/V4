@@ -268,6 +268,91 @@ class BoundPrioritySessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
         self.assertEqual((s.status()["state"],reader.reads),("PREPARED",[]))
 
+    def ordering_fixture(self,basis=BASIS,mode="lower"):
+        from test_execution_workbench import scope
+        from test_execution_workbench_bound_constraints import priority_fixture
+        from execution_workbench_sources import collect
+        from execution_workbench_round import start
+        args=priority_fixture(basis,fixture_scope=scope("Fixture mechanism "+basis["unit"],"Fixture eligible buyers","Fixture precise obligation"))
+        args[3].append(dict(key="third",question="Check third fixture scope",matched_basis="Exact third time basis",decision_consequence="Compare other scope"))
+        args[5].append(dict(criterion="third",basis=BASIS_TIME,baseline="Owned"))
+        if mode=="mixed":
+            args[3].append(dict(key="fourth",question="Check fourth fixture scope",matched_basis="Exact fourth day basis",decision_consequence="Check necessary limit"))
+            args[5].append(dict(criterion="fourth",basis=BASIS_DAYS,baseline="Owned"))
+            args[7]["constraints"].append(dict(criterion="fourth",basis=BASIS_DAYS,operator="AT_MOST",threshold="5"))
+        if mode=="equal":args[7]["constraints"].append(dict(criterion="third",basis=BASIS_TIME,operator="AT_MOST",threshold="5"))
+        class Search:
+            def search(self,item):
+                key=next(k for k in ("second","third","fourth") if "Check "+k in item["phrase"])
+                alt="A" if " Owned " in item["phrase"] else "B"
+                return [dict(kind="web",url="https://fixture.example/"+key+alt)]
+        first=pr.start_priority(*args,directives=[],options=dict(dispatch_scope="EXACT_PRIORITY_CRITERIA",max_queries=6,
+            max_fresh_reads=0,max_urls_per_association=1,max_unique_urls=6,anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE"),search_reader=Search())
+        d=dict(task_id=first["criterion_links"]["second"]["task_id"],alternative="Authorized brokerage",
+            urls=["https://fixture.example/secondB"])
+        origins=[first["round"]];old=list(args[1])
+        col=collect(first["request"],[d],reader=Reader({d["urls"][0]:None if mode=="missing" else "Exact pending fixture body"}))
+        args[1].append(dict(request=first["request"],directives=[d],collection=col,notes=[],
+            expected_fingerprint=col["collection_fingerprint"],recheck_by=self.cutoff))
+        if mode=="held":
+            zero={k:v for k,v in fixture.BoundPriorityContinuationTests.zero.items() if k!="dispatch_scope"}
+            origins.append(start(first["request"],old,[d],**zero,defer_associations=[{k:d[k] for k in ("task_id","alternative")}]))
+        return args,origins
+
+    def test_higher_retained_body_precedes_lower_leads_without_discarding_them(self):
+        opts=dict(max_urls_per_association=1,max_unique_urls=6,max_fresh_reads=6)
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            args,origins=self.ordering_fixture(basis)
+            s=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=opts)
+            p=s.preview();inner=p["continuation_manifest"]
+            # Previous bridge used this generic path without dedicated barrier.
+            old=co.prepare_multi_continuation_round(p["priority_preparation"]["request"],args[1],
+                [*origins,p["priority_hold_round"]],**opts)
+            pages={x["url"]:"Lower fixture body" for x in old["continuation"]["leads"]}
+            before=Reader(pages)
+            co.start_multi_continuation_round(p["priority_preparation"]["request"],args[1],[*origins,p["priority_hold_round"]],
+                expected_fingerprint=old["manifest_fingerprint"],source_reader=before,**opts)
+            self.assertEqual(set(before.reads),{"https://fixture.example/thirdA","https://fixture.example/thirdB"})
+            self.assertEqual(p["next_action"],"REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT")
+            self.assertEqual(inner["round_preview"]["fresh_source_urls"],[])
+            self.assertEqual(len(inner["continuation"]["leads"]),4)
+            self.assertEqual({x["url"] for x in inner["continuation"]["leads"] if x["status"]=="DEFERRED_PENDING_EXACT_RETAINED_REVIEW"},
+                set(before.reads))
+            self.assertEqual(inner["continuation"]["additional_retained_review_barrier"]["best_priority"],"BLOCKING")
+            reader=Reader(pages)
+            with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+            self.assertEqual(reader.reads,[])
+            plan=p["pending_retained_review_plan"];r=s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],
+                batch_fingerprint=plan["batches"][0]["batch_fingerprint"])
+            self.assertEqual(r["collection"]["metrics"]["reader_calls"],0)
+            self.assertEqual(r["directives"][0]["urls"],["https://fixture.example/secondB"])
+            from test_execution_workbench_round import notes
+            done=s.complete(notes(r),expected_round_fingerprint=r["round_fingerprint"])
+            later=[args[0],done["waves"],*args[2:]]
+            reopened=pr.prepare_bound_priority_continuation(*later,prior_rounds=origins,continuation_options=opts)
+            self.assertNotIn("additional_retained_review_barrier",reopened["continuation_manifest"]["continuation"])
+            self.assertTrue(set(before.reads)<=set(reopened["continuation_manifest"]["round_preview"]["fresh_source_urls"]))
+
+    def test_equal_priority_survives_mixed_reallocation_and_no_body_controls(self):
+        opts=dict(max_urls_per_association=1,max_unique_urls=6,max_fresh_reads=6)
+        for mode in ("equal","mixed","held","missing"):
+            with self.subTest(mode=mode):
+                args,origins=self.ordering_fixture(mode=mode)
+                p=pr.prepare_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts)
+                inner=p["continuation_manifest"];plan=inner["continuation"]
+                reader=Reader({x["url"]:"Fixture exact source" for x in plan["leads"]})
+                r=pr.start_bound_priority_continuation(*args,prior_rounds=origins,continuation_options=opts,
+                    expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)["round"]
+                if mode=="mixed":
+                    self.assertEqual(reader.reads,["https://fixture.example/fourthB"])
+                    self.assertEqual({x["url"] for x in plan["leads"] if x["status"]=="DEFERRED_PENDING_EXACT_RETAINED_REVIEW"},
+                        {"https://fixture.example/thirdA","https://fixture.example/thirdB"})
+                elif mode=="equal":self.assertIn("https://fixture.example/thirdB",reader.reads)
+                else:
+                    self.assertNotIn("additional_retained_review_barrier",plan)
+                    self.assertEqual(set(reader.reads),{"https://fixture.example/thirdA","https://fixture.example/thirdB"})
+                self.assertFalse(r["execution_authorized"])
+
     def test_pending_retained_benchmark_exact_native_parity(self):
         from execution_workbench_bound_constraint_benchmark import run_priority_pending_retained
         r=run_priority_pending_retained(repeats=1)

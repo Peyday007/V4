@@ -248,40 +248,58 @@ def _prepare_bound_priority_continuation(request,waves,task_id,criteria,mappings
     if resumes is not None and isinstance(resumes,list) and any(
         isinstance(r,dict) and r.get("origin_round_fingerprint")==hold_id for r in resumes):
         raise ValueError("current checked priority hold cannot be explicitly resumed; recompute with changed evidence")
-    inner,p,validated,cache,_=_prepare_continuation_checked(priority["request"],validated,[*origins,hold],
-        continuation_options,multi=True)
-    next_action=inner["next_action"]
-    pending_fields={}
-    if (next_action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT" and priority.get("pending_recovery") and
-            any(row["route"]=="RECOVER_PENDING_SOURCE_CONTEXT" for row in priority["priority"]["queue"])):
-        # Recovery cells have their own exact source-bound worksheet (and
-        # explicit fresh rechecks). Do not reopen generic leads for them.
-        next_action="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
+    pending_fields={};pending_projection=[]
+    has_pending=bool(priority.get("pending_recovery")) and any(
+        row["route"]=="RECOVER_PENDING_SOURCE_CONTEXT" for row in priority["priority"]["queue"])
+    tiers=("BLOCKING","MATERIAL","LATER")
+    def pending_policy(origin_deferrals):
+        # Called only after native exact original-origin/resume validation.
+        # Supply a scheduling barrier, never a generic retained worksheet.
         recovery=priority["pending_recovery"]["receipt"]
         worksheet=recovery["worksheet"]
-        if worksheet is not None:
-            from execution_workbench_cache import _pending_review_plan
-            if len(pending_handoff)!=1 or pending_handoff[0]["next_request"]!=worksheet["active_request"]:
-                raise ValueError("exact current pending recovery projection required")
-            projection=pending_handoff[0]
-            relevant={(r["task_id"],r["alternative"]) for r in recovery["association_links"]}
-            # The ephemeral hold deliberately routes recovery off generic
-            # lead collection. Only genuine unresumed old-origin deferrals
-            # remain binding on the dedicated pending review.
-            held=[r for r in inner["continuation"]["origin_deferrals"]
-                  if r["origin_round_fingerprint"]!=hold_id and not r["resumed"]
-                  and (r["task_id"],r["alternative"]) in relevant]
-            excluded={(r["task_id"],r["alternative"]) for r in worksheet["excluded_associations"]}
-            combined=excluded|{(r["task_id"],r["alternative"]) for r in held}
-            if len(combined)>1024:
-                pending_fields=dict(pending_retained_review_plan=None,pending_original_deferrals=held,
-                    pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED")
-            else:
-                plan=worksheet if combined==excluded else _pending_review_plan(worksheet["active_request"],validated,
-                    projection,max_batches=worksheet["max_batches"],excluded=combined)
-                pending_fields=dict(pending_retained_review_plan=plan,pending_original_deferrals=held,
-                    pending_retained_review_status="EXACT_PENDING_WORKSHEET")
-                p["priority_pending_projection"]=projection
+        if worksheet is None:return None
+        from execution_workbench_cache import _pending_review_plan
+        if len(pending_handoff)!=1 or pending_handoff[0]["next_request"]!=worksheet["active_request"]:
+            raise ValueError("exact current pending recovery projection required")
+        projection=pending_handoff[0]
+        relevant={(r["task_id"],r["alternative"]) for r in recovery["association_links"]}
+        held=[r for r in origin_deferrals if r["origin_round_fingerprint"]!=hold_id and not r["resumed"]
+              and (r["task_id"],r["alternative"]) in relevant]
+        excluded={(r["task_id"],r["alternative"]) for r in worksheet["excluded_associations"]}
+        combined=excluded|{(r["task_id"],r["alternative"]) for r in held}
+        if len(combined)>1024:
+            pending_fields.update(pending_retained_review_plan=None,pending_original_deferrals=held,
+                pending_retained_review_status="EXCLUSION_CAPACITY_DEFERRED")
+            return None
+        plan=worksheet if combined==excluded else _pending_review_plan(worksheet["active_request"],validated,
+            projection,max_batches=worksheet["max_batches"],excluded=combined)
+        pending_fields.update(pending_retained_review_plan=plan,pending_original_deferrals=held,
+            pending_retained_review_status="EXACT_PENDING_WORKSHEET")
+        pending_projection.append(projection)
+        if not plan["batches"]:return None
+        tasks={t["task_id"]:t for t in projection["workbench"]["next_tasks"]+projection["workbench"]["review_queue"]}
+        associations=sorted({(d["task_id"],d["alternative"]) for b in plan["batches"] for d in b["directives"]},
+                            key=lambda k:(k[0],str(k[1])))
+        return dict(worksheet_fingerprint=plan["worksheet_fingerprint"],
+                    best_priority=tiers[min(tiers.index(tasks[t]["priority"]) for t,_ in associations)],
+                    associations=[dict(task_id=t,alternative=a) for t,a in associations])
+    inner,p,validated,cache,_=_prepare_continuation_checked(priority["request"],validated,[*origins,hold],
+        continuation_options,multi=True,pending_policy=pending_policy if has_pending else None)
+    next_action=inner["next_action"]
+    if pending_projection:p["priority_pending_projection"]=pending_projection[0]
+    if has_pending:
+        barrier=inner["continuation"].get("additional_retained_review_barrier")
+        if next_action=="REVIEW_DEFERRED_TASKS_AND_CONTEXT":
+            next_action="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
+        elif barrier is not None and next_action=="START_EXACT_RETAINED_REVIEW_ROUND":
+            # Both routes may have admitted bodies. Use the same priority tiers
+            # as native lead allocation; leave higher-priority generic review
+            # first, and choose dedicated review on an equal/lower generic tier.
+            generic=inner["continuation"].get("retained_review_plan")
+            tasks={t["task_id"]:t for t in p["work"]["next_tasks"]+p["work"]["review_queue"]}
+            ranks=[tiers.index(tasks[d["task_id"]]["priority"]) for b in (generic or {}).get("batches",[]) for d in b["directives"]]
+            if not ranks or tiers.index(barrier["best_priority"])<=min(ranks):
+                next_action="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT"
     manifest=dict(protocol="goal5_bound_priority_prior_lead_continuation_v1",
         decision_inputs_fingerprint=_fingerprint([request,task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews]),
         priority_preparation=priority,priority_hold_round=hold,continuation_manifest=inner,
@@ -314,6 +332,8 @@ def _dispatch_bound_priority_direct(manifest,p,validated,cache,*,expected_finger
     from execution_workbench_continuation import _dispatch_bound_direct
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before reads")
+    if manifest["next_action"]=="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT":
+        raise ValueError("current priority pending context must be explicitly reviewed before direct collection")
     inner=manifest["continuation_manifest"]
     round_=_dispatch_bound_direct(inner,p,validated,cache,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
         source_reader=source_reader,source_capture_origin=source_capture_origin,claim=claim)

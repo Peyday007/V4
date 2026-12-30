@@ -254,7 +254,7 @@ def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_associatio
         retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
-def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_association,max_unique_urls,
+def _plan_multi_continuation(request,validated,prior_rounds,pending_policy=None,/,*,max_urls_per_association,max_unique_urls,
                              retry_failed=False,resume_origins=None,max_fresh_reads=None,allocation_policy=_LEGACY_POLICY):
     _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads,allocation_policy)
     if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
@@ -283,7 +283,8 @@ def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_assoc
     held={(t,a) for fid,t,a in allowed-resumed}
     origin_deferrals=[dict(origin_round_fingerprint=fid,task_id=t,alternative=a,resumed=(fid,t,a) in resumed)
                      for fid,t,a in deferrals]
-    return _plan_merged_leads(request,validated,rows,held,rechecks=rechecks,
+    barrier=pending_policy(origin_deferrals) if pending_policy is not None else None
+    return _plan_merged_leads(request,validated,rows,held,rechecks=rechecks,additional_retained_barrier=barrier,
         receipt_fields=dict(protocol="goal5_exact_multi_prior_lead_continuation_v1",
             prior_round_fingerprints=origin_ids,prior_unresolved_by_origin=unresolved,origin_deferrals=origin_deferrals),
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
@@ -366,7 +367,7 @@ def _source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,m
 
 
 def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,max_urls_per_association,max_unique_urls,
-                       retry_failed,max_fresh_reads,allocation_policy):
+                       retry_failed,max_fresh_reads,allocation_policy,additional_retained_barrier=None):
     records=validated[0]
     merged=_project_history(request,validated) if records else None
     current=merged["next_request"] if merged else request
@@ -456,12 +457,17 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
     # after exact semantic review, retaining every original lead.
     # A separate known failed/changed observation must still be resolved;
     # reviewing one URL cannot erase another observed barrier.
+    ready_retained=set();retained_ranks=[]
     if retained_plan and retained_plan["batches"]:
         retained_tasks={t["task_id"]:t for t in work["next_tasks"]+work["review_queue"]}
         ready_retained={(d["task_id"],d["alternative"])
                         for batch in retained_plan["batches"] for d in batch["directives"]}
-        best_retained_tier=min(tiers.index(retained_tasks[tid].get("priority","MATERIAL"))
-                               for tid,_ in ready_retained)
+        retained_ranks.extend(tiers.index(retained_tasks[tid].get("priority","MATERIAL")) for tid,_ in ready_retained)
+    if additional_retained_barrier is not None:
+        ready_retained.update((r["task_id"],r["alternative"]) for r in additional_retained_barrier["associations"])
+        retained_ranks.append(tiers.index(additional_retained_barrier["best_priority"]))
+    if retained_ranks:
+        best_retained_tier=min(retained_ranks)
         for row in leads:
             if row["status"]!="CONTINUATION_BUDGET_DEFERRED":continue
             key=(row["task_id"],row["alternative"]);url=row["url"]
@@ -507,6 +513,8 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
     if rotation:result["source_retry_rotation"]=rotation
     if retained_plan is not None:
         result["retained_review_plan"]=retained_plan
+    if additional_retained_barrier is not None:
+        result["additional_retained_review_barrier"]=additional_retained_barrier
     return dict(result,continuation_fingerprint=_fingerprint(result))
 
 def _prepare_continuation(request,waves,prior_round,options,*,multi=False,keep_archive=False):
@@ -515,9 +523,10 @@ def _prepare_continuation(request,waves,prior_round,options,*,multi=False,keep_a
     return _prepare_continuation_checked(request,validated,prior_round,options,multi=multi,bound_archive=bound_archive)
 
 
-def _prepare_continuation_checked(request,validated,prior_round,options,*,multi,bound_archive=None):
+def _prepare_continuation_checked(request,validated,prior_round,options,*,multi,bound_archive=None,pending_policy=None):
     """Invocation-local checked history, never a caller-provided trust token."""
-    plan=(_plan_multi_continuation if multi else _plan_continuation)(request,validated,prior_round,**options)
+    plan=(_plan_multi_continuation(request,validated,prior_round,pending_policy,**options) if multi else
+          _plan_continuation(request,validated,prior_round,**options))
     prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
     cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None
     preview=_preview_prepared(prepared,validated,cache)
