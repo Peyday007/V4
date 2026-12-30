@@ -392,3 +392,177 @@ class AlternativeReviewResume(unittest.TestCase):
         self.assertEqual([q["question_id"] for q in result["question_tasks"]],[q["id"] for q in qs])
         self.assertTrue(all(q["next_action"]=="RESEARCH_MISSING_EVIDENCE" for q in result["question_tasks"]))
         self.assertFalse(result["execution_authorized"])
+
+RECONCILED="goal5_alternative_source_review_reconciled_journal_v1"
+
+def revision_fixture(case):
+    from execution_intelligence import _fingerprint
+    b,req,journal,scope=journal_fixture(case)
+    # First row's new review deliberately changes context; second original
+    # row supplies adverse context and is explicitly rechecked as supportive.
+    row=copy.deepcopy(journal["rounds"][0]["decisions"][1])
+    row["links"][0]["relation"]="SUPPORTS"
+    row["recheck_at"]="2026-12-26T16:00:00Z"
+    revised=dict(protocol=V2,request_fingerprint=req["request_fingerprint"],
+        reviewed_at="2026-12-26T11:00:00Z",decisions=[row])
+    rec=dict(reference_key=row["reference_key"],alternative_id=row["alternative_id"],
+        previous_round_fingerprint=_fingerprint(journal["rounds"][0]),
+        revised_round_fingerprint=_fingerprint(revised),disposition="CURRENT_CONTEXT_REVISED",
+        reason="Explicit synthetic reconciliation; prior contrary context retained for verification")
+    return b,req,journal,revised,rec,scope
+
+class AlternativeReviewReconciliation(unittest.TestCase):
+    def test_explicit_recheck_preserves_prior_adverse_and_current_context(self):
+        from execution_intelligence import _fingerprint
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                b,req,journal,revised,rec,scope=revision_fixture(case)
+                with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as calls:
+                    res=evidence.reconcile_association_review_round(b,req,journal,revised,[rec],
+                        expected_journal_fingerprint=_fingerprint(journal),expected_ledger_sha256=sha(b),as_of=AS_OF)
+                self.assertEqual(sum(c.args[0] is b for c in calls.call_args_list),1)
+                updated=res["journal"];out=res["routing"]
+                self.assertEqual(updated["protocol"],RECONCILED)
+                self.assertEqual(updated["rounds"][:2],journal["rounds"])
+                self.assertEqual(updated["rounds"][-1],revised)
+                self.assertEqual(updated["reconciliations"],[rec])
+                self.assertEqual(out,route(b,req,updated))
+                # Competent manual baseline: separately validate every round,
+                # then explicitly associate each version with latest exact pair.
+                latest={}
+                all_refs={q["id"]:[] for q in req["questions"]}
+                for rd in updated["rounds"]:
+                    partial=route(b,req,rd)
+                    fp=_fingerprint(rd)
+                    for row in rd["decisions"]:
+                        latest[(row["reference_key"],row["alternative_id"])]=fp
+                    for question_row in partial["questions"]:
+                        all_refs[question_row["id"]].extend(dict(r,reviewed_at=rd["reviewed_at"],
+                            review_round_fingerprint=fp) for r in question_row["references"])
+                for question_row in out["questions"]:
+                    active=[];historical=[]
+                    for r in all_refs[question_row["id"]]:
+                        target=active if latest[(r["reference_key"],question_row["alternative_id"])]==r["review_round_fingerprint"] else historical
+                        target.append(r)
+                    self.assertEqual(question_row["references"],active)
+                    self.assertEqual(question_row["historical_references"],historical)
+                q=next(q for q in out["questions"] if q["id"]=="new_root")
+                self.assertEqual(next(r["relation"] for r in q["references"] if r["reference_key"]==rec["reference_key"]),"SUPPORTS")
+                self.assertEqual(q["historical_references"][0]["relation"],"CONTRADICTS")
+                self.assertEqual(q["historical_references"][0]["review_round_fingerprint"],rec["previous_round_fingerprint"])
+                self.assertEqual(q["historical_references"][0]["reviewed_at"],journal["rounds"][0]["reviewed_at"])
+                self.assertEqual(q["next_action"],"VERIFY_HISTORICAL_COUNTEREVIDENCE")
+                self.assertEqual(q["status"],"CONFLICTING_CONTEXT")
+                self.assertEqual(q["current_context_status"],"SUPPORT_CONTEXT_ONLY")
+                self.assertFalse(q["proven"])
+                pair=next(a for r in out["source_routing"] for a in r["association_reviews"] if
+                    (a["reference_key"],a["alternative_id"])==(rec["reference_key"],rec["alternative_id"]))
+                self.assertEqual(pair["revision_history"][0]["previous_review"]["links"][0]["relation"],"CONTRADICTS")
+                self.assertEqual(pair["revision_history"][0]["reconciliation"],rec)
+                self.assertEqual(pair["review_round_fingerprint"],rec["revised_round_fingerprint"])
+                self.assertEqual(pair["review_window"],"DECLARED_REVIEW_WINDOW_ONLY")
+                self.assertFalse(out["source_admission_authenticated"])
+                self.assertFalse(out["journal_history_authenticated"])
+                self.assertFalse(out["execution_authorized"])
+                self.assertEqual(len(out["questions"]),5)
+                resumed=evidence.prepare_association_review_resume(b,req,updated,expected_ledger_sha256=sha(b),as_of=AS_OF)
+                self.assertEqual(resumed["routing"],out)
+                self.assertTrue(any(t["question_id"]=="new_root" and t["next_action"]=="VERIFY_HISTORICAL_COUNTEREVIDENCE" for t in resumed["question_tasks"]))
+                handoff=evidence.prepare_workbench_handoff(b,req,updated,expected_ledger_sha256=sha(b),scope=scope,origin="FIXTURE",as_of=AS_OF)
+                self.assertEqual(handoff["routing"],out)
+                link=next(l for l in handoff["question_links"] if l["question_id"]=="new_root")
+                self.assertEqual(link["historical_references"],q["historical_references"])
+                self.assertEqual(handoff["workbench_request"]["findings"],[])
+
+    def test_missing_extra_stale_or_same_round_reconciliation_fails_closed(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,revised,rec,_=revision_fixture(CASES[0]);pin=_fingerprint(journal)
+        for recs in ([],[rec,rec],[dict(rec,previous_round_fingerprint="0"*64)],
+                    [dict(rec,revised_round_fingerprint="0"*64)],[dict(rec,alternative_id="old")],
+                    [dict(rec,reason="")],[dict(rec,disposition="ADMITTED")]):
+            with self.subTest(recs=recs),self.assertRaises(ValueError):
+                evidence.reconcile_association_review_round(b,req,journal,revised,recs,
+                    expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        malformed=copy.deepcopy(revised);malformed["decisions"].append(malformed["decisions"][0])
+        with self.assertRaises(ValueError):
+            evidence.reconcile_association_review_round(b,req,journal,malformed,
+                [dict(rec,revised_round_fingerprint=_fingerprint(malformed))],expected_journal_fingerprint=pin,
+                expected_ledger_sha256=sha(b),as_of=AS_OF)
+        edited=copy.deepcopy(journal);edited["rounds"][0]["decisions"][0]["reason"]="changed"
+        with self.assertRaises(ValueError):
+            evidence.reconcile_association_review_round(b,req,edited,revised,[rec],
+                expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+        with self.assertRaises(ValueError):
+            evidence.append_association_review_round(b,req,journal,revised,
+                expected_journal_fingerprint=pin,expected_ledger_sha256=sha(b),as_of=AS_OF)
+
+    def test_second_revision_keeps_all_history_and_nonoverlap_remains_possible(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,revised,rec,_=revision_fixture(CASES[0])
+        one=evidence.reconcile_association_review_round(b,req,journal,revised,[rec],
+                expected_journal_fingerprint=_fingerprint(journal),expected_ledger_sha256=sha(b),as_of=AS_OF)["journal"]
+        again=copy.deepcopy(revised);again["reviewed_at"]="2026-12-26T12:00:00Z"
+        again["decisions"][0].update(scope_status="OUT_OF_SCOPE",links=[])
+        second=dict(rec,previous_round_fingerprint=_fingerprint(revised),revised_round_fingerprint=_fingerprint(again))
+        two=evidence.reconcile_association_review_round(b,req,one,again,[second],
+                expected_journal_fingerprint=_fingerprint(one),expected_ledger_sha256=sha(b),as_of=AS_OF)
+        out=two["routing"]
+        q=next(q for q in out["questions"] if q["id"]=="new_root")
+        self.assertEqual([r["relation"] for r in q["historical_references"]],["CONTRADICTS","SUPPORTS"])
+        self.assertEqual(q["next_action"],"VERIFY_HISTORICAL_COUNTEREVIDENCE")
+        pair=next(a for r in out["source_routing"] for a in r["association_reviews"] if a["revision_history"])
+        self.assertEqual(len(pair["revision_history"]),2)
+        saved=copy.deepcopy(pair);out["review_rounds"][0]["decisions"][1]["links"][0]["relation"]="PARTIAL"
+        self.assertEqual(pair,saved)
+        # Exact unreviewed slot can still be filled in a new round without a reconciliation.
+        missing=next(a for r in out["source_routing"] for a in r["association_reviews"] if a["scope_status"]=="UNREVIEWED")
+        fresh=dict(protocol=V2,request_fingerprint=req["request_fingerprint"],reviewed_at="2026-12-26T12:30:00Z",
+            decisions=[dict(reference_key=missing["reference_key"],alternative_id=missing["alternative_id"],
+                scope_status="UNKNOWN_SCOPE",reason="Explicit fixture uncertainty",recheck_at=None,links=[])])
+        three=evidence.reconcile_association_review_round(b,req,two["journal"],fresh,[],
+                expected_journal_fingerprint=_fingerprint(two["journal"]),expected_ledger_sha256=sha(b),as_of=AS_OF)
+        self.assertEqual(len(three["journal"]["rounds"]),5)
+        self.assertTrue(all(a["scope_status"]!="UNREVIEWED" for r in three["routing"]["source_routing"] for a in r["association_reviews"]))
+
+    def test_new_reconciliations_cannot_repair_or_precommit_prior_history(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,revised,rec,_=revision_fixture(CASES[0])
+        invalid_prior=dict(journal,rounds=[*journal["rounds"],revised])
+        later=copy.deepcopy(revised);later["reviewed_at"]="2026-12-26T12:00:00Z"
+        later_rec=dict(rec,previous_round_fingerprint=_fingerprint(revised),revised_round_fingerprint=_fingerprint(later))
+        with self.assertRaises(ValueError):
+            evidence.reconcile_association_review_round(b,req,invalid_prior,later,[rec,later_rec],
+                expected_journal_fingerprint=_fingerprint(invalid_prior),expected_ledger_sha256=sha(b),as_of=AS_OF)
+        precommitted=dict(journal,protocol=RECONCILED,reconciliations=[rec])
+        with self.assertRaises(ValueError):
+            evidence.reconcile_association_review_round(b,req,precommitted,revised,[],
+                expected_journal_fingerprint=_fingerprint(precommitted),expected_ledger_sha256=sha(b),as_of=AS_OF)
+
+    def test_explicit_unknown_revision_history_preserved(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,revised,rec,_=revision_fixture(CASES[1])
+        previous=journal["rounds"][0]["decisions"][1]
+        previous.update(scope_status="UNKNOWN_SCOPE",links=[],reason="Original unresolved context")
+        rec["previous_round_fingerprint"]=_fingerprint(journal["rounds"][0])
+        out=evidence.reconcile_association_review_round(b,req,journal,revised,[rec],
+                expected_journal_fingerprint=_fingerprint(journal),expected_ledger_sha256=sha(b),as_of=AS_OF)["routing"]
+        pair=next(a for r in out["source_routing"] for a in r["association_reviews"] if a["revision_history"])
+        self.assertEqual(pair["scope_status"],"ALTERNATIVE_CONTEXT")
+        self.assertEqual(pair["revision_history"][0]["previous_review"]["scope_status"],"UNKNOWN_SCOPE")
+        self.assertFalse(pair["revision_history"][0]["previous_review"]["source_admission_authenticated"])
+        self.assertEqual(pair["revision_history"][0]["previous_review"]["reason"],"Original unresolved context")
+        self.assertFalse(out["execution_authorized"])
+
+    def test_shallow_reused_link_does_not_alias_historical_review(self):
+        from execution_intelligence import _fingerprint
+        b,req,journal,revised,rec,_=revision_fixture(CASES[0])
+        old=journal["rounds"][0]["decisions"][1]
+        revised["decisions"]=[dict(old,recheck_at="2026-12-26T16:00:00Z")]
+        rec["revised_round_fingerprint"]=_fingerprint(revised)
+        result=evidence.reconcile_association_review_round(b,req,journal,revised,[rec],
+            expected_journal_fingerprint=_fingerprint(journal),expected_ledger_sha256=sha(b),as_of=AS_OF)
+        pair=next(a for r in result["routing"]["source_routing"] for a in r["association_reviews"] if a["revision_history"])
+        prior=copy.deepcopy(pair["revision_history"])
+        pair["links"][0]["relation"]="SUPPORTS"
+        self.assertEqual(pair["revision_history"],prior)
+        self.assertEqual(old["links"][0]["relation"],"CONTRADICTS")

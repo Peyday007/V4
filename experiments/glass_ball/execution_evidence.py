@@ -23,6 +23,7 @@ RELATIONS = {"SUPPORTS", "CONTRADICTS", "PARTIAL"}
 SCOPE_STATUSES = {"ALTERNATIVE_CONTEXT", "OUT_OF_SCOPE", "UNKNOWN_SCOPE"}
 ASSOCIATION_REVIEW_V2 = "goal5_alternative_source_review_decisions_v2"
 ASSOCIATION_JOURNAL_V1 = "goal5_alternative_source_review_journal_v1"
+ASSOCIATION_RECONCILED_JOURNAL_V1 = "goal5_alternative_source_review_reconciled_journal_v1"
 
 
 def _exact_fields(row, fields):
@@ -267,11 +268,13 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     # judgment per (exact retained occurrence, explicitly URL-linked alternative).
     # A source with no declared alternative membership has a sole null association.
     protocol = review.get("protocol") if isinstance(review, dict) else None
-    journal_mode = protocol == ASSOCIATION_JOURNAL_V1
+    revision_mode = protocol == ASSOCIATION_RECONCILED_JOURNAL_V1
+    journal_mode = revision_mode or protocol == ASSOCIATION_JOURNAL_V1
     association_mode = journal_mode or protocol == ASSOCIATION_REVIEW_V2
     fields = ("request_fingerprint", "reviewed_at", "decisions")
-    _exact_fields(review, ("protocol", "request_fingerprint", "rounds") if journal_mode
-                  else (*fields, "protocol") if association_mode else fields)
+    journal_fields = ("protocol", "request_fingerprint", "rounds")
+    _exact_fields(review, (*journal_fields, "reconciliations") if revision_mode
+                  else journal_fields if journal_mode else (*fields, "protocol") if association_mode else fields)
     if review["request_fingerprint"] != request["request_fingerprint"]:
         raise ValueError("review is for a different request")
     now = _time(as_of)
@@ -305,6 +308,26 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     refs = {s["reference_key"]: s["reference"] for s in request["sources"]}
     decisions, by_q = {}, {qid: [] for qid in qs}
     memberships = _association_memberships(alts, refs) if association_mode else {}
+    revisions, revision_history = {}, {}
+    if revision_mode:
+        if not isinstance(review["reconciliations"], list):
+            raise ValueError("explicit reconciliation list required")
+        for rec in review["reconciliations"]:
+            _exact_fields(rec, ("reference_key", "alternative_id", "previous_round_fingerprint",
+                                "revised_round_fingerprint", "disposition", "reason"))
+            key, aid = rec["reference_key"], rec["alternative_id"]
+            if (not isinstance(key, str) or key not in memberships
+                    or (aid is not None and not isinstance(aid, str)) or aid not in memberships[key]
+                    or rec["disposition"] != "CURRENT_CONTEXT_REVISED"):
+                raise ValueError("reconciliation must name the exact association and explicit disposition")
+            for name in ("previous_round_fingerprint", "revised_round_fingerprint"):
+                if not isinstance(rec[name], str) or not re.fullmatch(r"[0-9a-f]{64}", rec[name]):
+                    raise ValueError("exact review round fingerprints required")
+            _text(rec["reason"])
+            token = (key, aid, rec["previous_round_fingerprint"], rec["revised_round_fingerprint"])
+            if token in revisions or token[2] == token[3]:
+                raise ValueError("duplicate or same-round reconciliation")
+            revisions[token] = rec
     for row, reviewed_at, provenance in inputs:
         _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
         key, status, aid = row["reference_key"], row["scope_status"], row["alternative_id"]
@@ -316,8 +339,17 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             raise ValueError("review association must match the exact declared alternative URL boundary")
         decision_key = (key, aid) if association_mode else key
         if decision_key in decisions:
-            raise ValueError("overlapping journal judgment requires explicit reconciliation" if journal_mode
-                             else "duplicate routed source association")
+            if not revision_mode:
+                raise ValueError("overlapping journal judgment requires explicit reconciliation" if journal_mode
+                                 else "duplicate routed source association")
+            previous = decisions[decision_key]
+            token = (key, aid, previous["review_round_fingerprint"], provenance["review_round_fingerprint"])
+            rec = revisions.pop(token, None)
+            if rec is None or token[2] == token[3]:
+                raise ValueError("overlapping review requires exact explicit previous-to-revised reconciliation")
+            revision_history.setdefault(decision_key, []).append(
+                dict(previous_review=deepcopy({**previous, "source_admission_authenticated": False}),
+                     reconciliation=deepcopy(rec)))
         _text(row["reason"])
         recorded_at = refs[key]["as_recorded_at"]
         # Dossier timestamps were produced with either UTC Z or explicit offset.
@@ -357,6 +389,8 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
                               "evidence_kind": link["evidence_kind"], "reason": link["reason"],
                               "review_window": window, "source_admission_authenticated": False, **provenance})
         decisions[decision_key] = {**row, "review_window": window, **provenance}
+    if revisions:
+        raise ValueError("unused reconciliation cannot revise an unrelated or absent decision")
     def unreviewed(key, aid):
         pending = {"reference_key": key, "scope_status": "UNREVIEWED",
                    "alternative_id": aid, "reason": "No review judgment supplied",
@@ -368,6 +402,9 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
         if association_mode:
             scoped = [{**decisions.get((key, aid), unreviewed(key, aid)),
                        "source_admission_authenticated": False} for aid in memberships[key]]
+            if revision_mode:
+                for row in scoped:
+                    row["revision_history"] = revision_history.get((key, row["alternative_id"]), [])
             routing.append({"reference_key": key, "reference": ref, "association_reviews": scoped,
                             "source_admission_authenticated": False})
         else:
@@ -376,6 +413,16 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     evaluated = []
     for qid, q in qs.items():
         linked = by_q[qid]
+        historical = []
+        if revision_mode:
+            current = []
+            for ref in linked:
+                latest = decisions[(ref["reference_key"], q["alternative_id"])]
+                if latest["review_round_fingerprint"] == ref["review_round_fingerprint"]:
+                    current.append(ref)
+                else:
+                    historical.append(ref)
+            linked = current
         relations = {r["relation"] for r in linked}
         if {"SUPPORTS", "CONTRADICTS"} <= relations:
             status, action = "CONFLICTING_CONTEXT", "RECONCILE_COUNTEREVIDENCE"
@@ -390,8 +437,21 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             status, action = "PARTIAL_CONTEXT_ONLY", "RESEARCH_MISSING_EVIDENCE"
         else:
             status, action = "NO_MATCHED_CONTEXT", "RESEARCH_MISSING_EVIDENCE"
-        evaluated.append({**q, "status": status, "next_action": action, "references": linked,
-                          "proven": False, "dependencies_unverified": list(q["depends_on"])})
+        evaluated_row = {**q, "status": status, "next_action": action, "references": linked,
+                         "proven": False, "dependencies_unverified": list(q["depends_on"])}
+        if revision_mode:
+            # A newer declared disposition changes current context only. A
+            # historical adverse link still requires source-bound verification;
+            # even an explicit reconciliation reason is not independent proof.
+            historical_adverse = any(r["relation"] == "CONTRADICTS" for r in historical)
+            evaluated_row.update(historical_references=historical,
+                                 historical_counterevidence_unverified=historical_adverse,
+                                 current_context_status=status)
+            if historical_adverse:
+                evaluated_row["status"] = ("CONFLICTING_CONTEXT" if "SUPPORTS" in relations
+                                           else "COUNTEREVIDENCE_CONTEXT_ONLY")
+                evaluated_row["next_action"] = "VERIFY_HISTORICAL_COUNTEREVIDENCE"
+        evaluated.append(evaluated_row)
     # One explicitly ordered dependency root per alternative; no unsupported
     # declaration unlocks a dependent tactic. Preserve the rest in the queue.
     selected = {}
@@ -409,6 +469,9 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     if journal_mode:
         out.update(protocol="goal5_alternative_source_routing_journal_v1",
                    review_rounds=deepcopy(review["rounds"]),journal_history_authenticated=False)
+    if revision_mode:
+        out.update(protocol="goal5_alternative_source_routing_reconciled_journal_v1",
+                   reconciliations=deepcopy(review["reconciliations"]))
     return deepcopy(out) if association_mode else out
 
 
@@ -435,6 +498,48 @@ def append_association_review_round(ledger_bytes, request, journal, next_round, 
                 execution_authorized=False, authority=NOT_AUTHORIZED)
 
 
+def reconcile_association_review_round(ledger_bytes, request, journal, next_round, reconciliations, *,
+                                       expected_journal_fingerprint, expected_ledger_sha256, as_of):
+    """Explicitly revise current scope context against exact caller-pinned history.
+
+    Each overlap must identify the exact previous and new round and a reason.
+    Earlier scope and question context remain attached; historical adverse
+    links still require verification. The caller's reconciliation is neither
+    independent review nor evidence admission.
+    """
+    revision_mode = isinstance(journal, dict) and journal.get("protocol") == ASSOCIATION_RECONCILED_JOURNAL_V1
+    fields = ("protocol", "request_fingerprint", "rounds")
+    _exact_fields(journal, (*fields, "reconciliations") if revision_mode else fields)
+    if (journal["protocol"] not in (ASSOCIATION_JOURNAL_V1, ASSOCIATION_RECONCILED_JOURNAL_V1)
+            or not isinstance(journal["rounds"], list) or not 1 <= len(journal["rounds"]) < 128
+            or _fingerprint(journal) != expected_journal_fingerprint
+            or not isinstance(reconciliations, list)
+            or (revision_mode and not isinstance(journal["reconciliations"], list))):
+        raise ValueError("exact bounded prior journal fingerprint and explicit reconciliation list required")
+    # New reconciliation records may not repair an invalid earlier history
+    # and earlier records cannot be precommitted to a not-yet-appended round.
+    pending_round_fingerprint = _fingerprint(next_round)
+    prior_round_fingerprints = {_fingerprint(rd) for rd in journal["rounds"]}
+    if any(not isinstance(rec, dict) or not isinstance(rec.get("revised_round_fingerprint"), str)
+           or rec["revised_round_fingerprint"] not in prior_round_fingerprints
+           for rec in journal.get("reconciliations", [])):
+        raise ValueError("prior reconciliation must belong to the pinned prior rounds")
+    if any(not isinstance(rec, dict) or rec.get("revised_round_fingerprint") != pending_round_fingerprint
+           for rec in reconciliations):
+        raise ValueError("new reconciliation must belong to the exact appended round")
+    updated = dict(protocol=ASSOCIATION_RECONCILED_JOURNAL_V1,
+                   request_fingerprint=journal["request_fingerprint"],
+                   rounds=[*journal["rounds"], next_round],
+                   reconciliations=[*journal.get("reconciliations", []), *reconciliations])
+    routing = route_review(ledger_bytes, request, updated,
+                           expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
+    return dict(protocol="goal5_alternative_source_review_reconciliation_v1",
+                prior_journal_fingerprint=expected_journal_fingerprint,
+                journal=deepcopy(updated), routing=routing,
+                journal_history_authenticated=False, source_admission_authenticated=False,
+                execution_authorized=False, authority=NOT_AUTHORIZED)
+
+
 def prepare_association_review_resume(ledger_bytes, request, review, *,
                                       expected_ledger_sha256, as_of):
     """Project precise remaining review work from exact V2/journal context.
@@ -445,7 +550,7 @@ def prepare_association_review_resume(ledger_bytes, request, review, *,
     previous disposition survives, regardless of whether a scope task is due.
     """
     if (not isinstance(request, dict) or not isinstance(review, dict)
-            or review.get("protocol") not in (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1)):
+            or review.get("protocol") not in (ASSOCIATION_REVIEW_V2, ASSOCIATION_JOURNAL_V1, ASSOCIATION_RECONCILED_JOURNAL_V1)):
         raise ValueError("exact explicit V2 association or journal review required")
     try:
         rebuilt = prepare_review(ledger_bytes, request["candidate"],
@@ -579,7 +684,8 @@ def _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledge
     for q in ordered:
         task=tasks[keys[q["id"]]]
         refs=q["references"]
-        urls=list(dict.fromkeys(by_ref[r["reference_key"]]["reference"]["url"] for r in refs))
+        historical=q.get("historical_references", [])
+        urls=list(dict.fromkeys(by_ref[r["reference_key"]]["reference"]["url"] for r in [*refs,*historical]))
         safe=[];held=[]
         for u in urls:
             try:_public_urls([u]);safe.append(u)
@@ -590,9 +696,13 @@ def _workbench_handoff_from_rebuild(request,review,rebuilt,intake,expected_ledge
         else:
             status="EXPLICIT_PROPOSED_LEADS"
             directives.append(dict(task_id=task["task_id"],alternative=None,urls=safe))
-        links.append(dict(question_id=q["id"],alternative_id=q["alternative_id"],task_id=task["task_id"],
+        link=dict(question_id=q["id"],alternative_id=q["alternative_id"],task_id=task["task_id"],
             status=q["status"],next_action=q["next_action"],retained_references=refs,
-            candidate_source_urls=safe,held_source_urls=held,lead_status=status))
+            candidate_source_urls=safe,held_source_urls=held,lead_status=status)
+        if "historical_references" in q:
+            link.update(historical_references=historical,
+                        historical_counterevidence_unverified=q["historical_counterevidence_unverified"])
+        links.append(link)
     # A normal source round has a strict unique URL cap. Do not silently
     # select an arbitrary subset; leave every original proposed lead visible.
     directive_status="EXPLICIT_PROPOSED_LEADS_ONLY"
