@@ -21,3 +21,11 @@ class CohortReviewBenchmarkTests(unittest.TestCase):
     def test_invalid_repeat_count(self):
         for invalid in (0,26,True,"5"):
             with self.assertRaises(ValueError):evaluate(invalid)
+
+    def test_guardrail_sensitivity_parity_and_avoided_replay(self):
+        from execution_workbench_cohort_review_benchmark import evaluate_guardrail_sensitivity
+        r=evaluate_guardrail_sensitivity(repeats=1)
+        self.assertEqual((r["exact_parity_cases"],r["held_controls"],r["baseline_comparisons"],r["direct_comparisons"]),(3,3,6,3))
+        self.assertEqual([c["pairs"] for c in r["cases"]],[6,8,12])
+        self.assertTrue(all(c["exact_original_task_parity"] and c["exact_diagnostic_parity"] for c in r["cases"]))
+        self.assertFalse(r["actual_superiority_proven"]);self.assertFalse(r["execution_authorized"])

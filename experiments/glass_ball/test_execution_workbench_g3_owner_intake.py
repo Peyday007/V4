@@ -202,3 +202,42 @@ class OwnerIntakeTests(unittest.TestCase):
             bad=subprocess.run([*args,"--PRIVATE-RAW-MARKER"],capture_output=True,text=True,timeout=10)
             self.assertNotEqual(bad.returncode,0);self.assertNotIn("PRIVATE-RAW-MARKER",bad.stderr)
             self.assertFalse(target.exists())
+
+
+class OwnerIntakeGuardrailSensitivityTests(unittest.TestCase):
+    def test_exact_owner_receipts_and_private_cli_preserve_consolidated_holds(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,REFERENCE_IDENTITY_PROJECTION
+        from execution_workbench_g3_owner_intake import review_owner_projection_receipts
+        from test_execution_workbench_g3 import G3GuardrailSensitivityTests
+        from test_execution_workbench_g3_owner_exports import CAPTURE
+        p,e,d,g3,records=G3GuardrailSensitivityTests().case()
+        records[0]["receipt_ids"].append("alloc-cost-c1")
+        allocations=[alloc("cost","c1",200)]
+        for revision in REVISIONS:
+            scope=dict(g3,source_revision=revision,reference_identity_projection=REFERENCE_IDENTITY_PROJECTION)
+            plan=prepare_g3_cohort_review(p,e,d,scope)
+            q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+            row=dict(native("cost","COST","opp-one","fixture-cost"),amountCents=200)
+            batch=project_owner_money_exports(p,e,d,scope,[dict(request_id=q["request_id"],native_rows=[row],
+                 captured_at=CAPTURE,claimed_complete_history=True)])
+            m=dict(protocol="goal5_owner_local_projection_file_v1",operation="project_owner_money_exports",input_sha256="3"*64,result=batch)
+            expected=review_g3_cohort_evidence(p,e,d,scope,batch["money_exports"],allocations,[],[],records,include_guardrail_sensitivity=True)
+            actual=review_owner_projection_receipts(p,e,d,scope,allocations,records,money_receipt=raw(m),include_guardrail_sensitivity=True)
+            self.assertEqual(actual["review"],expected)
+            self.assertEqual(actual["review"]["guardrail_sensitivity_review"]["status"],"CONDITIONAL_DIAGNOSTIC_ONLY")
+            self.assertFalse(actual["execution_authorized"]);self.assertFalse(actual["actual_receipts_authenticated"])
+            held=review_owner_projection_receipts(p,e,d,scope,allocations,records[:-1],money_receipt=raw(m),include_guardrail_sensitivity=True)
+            self.assertEqual(held["review"]["guardrail_sensitivity_review"]["holds"],["CONSOLIDATED_G3_COMPARISON_HELD"])
+            self.assertIsNone(held["review"]["guardrail_sensitivity_review"]["diagnostic"])
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);main=root/"in.json";money=root/"money.json";target=root/"out.json"
+            md=raw_write(money,m)
+            pin=raw_write(main,dict(operation="review_owner_projection_receipts",packet=p,experiment=e,design=d,g3_scope=scope,
+                allocations=allocations,records=records,include_guardrail_sensitivity=True))
+            cmd=[sys.executable,str(CLI),"--input",str(main),"--sha256",pin,"--output",str(target),
+                "--money-projection",str(money),"--money-sha256",md]
+            proc=subprocess.run(cmd,capture_output=True,text=True,timeout=10)
+            self.assertEqual(proc.returncode,0,proc.stderr);self.assertEqual(proc.stdout+proc.stderr,"")
+            self.assertEqual(json.loads(target.read_bytes())["result"],actual)
+            self.assertEqual(stat.S_IMODE(target.stat().st_mode),0o600)
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True,timeout=10).returncode,0)

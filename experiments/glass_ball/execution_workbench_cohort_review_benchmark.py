@@ -176,4 +176,91 @@ def evaluate(repeats=5):
         actual_superiority_proven=False,execution_authorized=False)
 
 
-if __name__=="__main__":print(json.dumps(evaluate(),indent=2))
+def evaluate_guardrail_sensitivity(repeats=5):
+    """Existing G3 + standalone sensitivity vs integrated checked context."""
+    from unittest.mock import patch
+    import execution_workbench_cohort as cm
+    from test_execution_workbench_paired_inference import case
+    if type(repeats) is not int or not 1<=repeats<=25:raise ValueError("bounded explicit repeat count required")
+    shapes=[("synthetic_service",6,"SUPPLIED_CONTEXT_ALWAYS_REGRESSION"),
+            ("synthetic_distribution",8,"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE"),
+            ("synthetic_recurring",12,"DECISION_SENSITIVE_UNKNOWN")]
+    results=[]
+    for index,(label,n,expect) in enumerate(shapes):
+        p,c,seed,pin,e,d,rows=case([i%5-2 for i in range(n)],scope_overrides=dict(
+              plan_id="fixture-guardrail-"+label,business=label,fulfillment="Fixture "+label,payment="Fixture cash"))
+        ctx=dict(commitment=c,seed_hex=seed,expected_commitment_fingerprint=pin)
+        for arm in ("control","variant"):
+            group=[r for r in rows if r["arm"]==arm]
+            failures=(n-1 if arm==("variant" if index==0 else "control") else 0) if index<2 else 1
+            for j,row in enumerate(group):
+                row["reliability"]="UNKNOWN" if j==n-1 else ("FAILED" if j<failures else "MET")
+            group[0].update(sale_status="PAID",customer_payments="10",settled_receipts="10",
+                fulfillment_status="NOT_DELIVERED" if index==0 else "DELIVERED_PENDING",
+                customer_outcome="UNKNOWN",complaints=None)
+        scope=dict(project_id="fixture-guardrail-"+label,bindings=[dict(unit_id=r["unit_id"],
+            opportunity_id="fixture-opp-"+r["unit_id"],binding_receipt_id="binding-"+r["unit_id"],contact_action_ids=[])
+            for r in d["assignments"]])
+        args=(p,e,d,scope,[],[],[],[],rows)
+        def baseline():
+            old=review_g3_cohort_evidence(*args,allocation_context=ctx)
+            assert old["conditional_comparison"] is not None
+            sensitivity=cm.compare(p,e,d,rows,observed_through=END,include_guardrail_sensitivity=True)["guardrail_sensitivity"]
+            # Competent caller joins explicit existing task IDs, never creates
+            # duplicate review tasks. Independent field mapping in baseline.
+            statuses={m["metric"]:m["status"] for m in sensitivity["metrics"]}
+            tasks={t["scope"]["unit_id"]:t["task_id"] for t in old["review_tasks"]
+                   if t["action"]=="INDEPENDENT_ALL_REQUIREMENTS_REVIEW"}
+            field_metrics={"fulfillment_status":("DELIVERED_PENDING",["accepted_delivery"]),
+                 "customer_outcome":("UNKNOWN",["customer_met","customer_not_met"]),
+                 "compliance":("UNKNOWN",[]),"reliability":("UNKNOWN",["reliability_failed"]),"complaints":(None,["complaints"])}
+            links={(tasks[r["unit_id"]],r["unit_id"],field,tuple((m,statuses[m]) for m in metrics))
+                   for r in rows for field,(unknown,metrics) in field_metrics.items() if r[field]==unknown}
+            return old,sensitivity,links
+        def direct():
+            return review_g3_cohort_evidence(*args,allocation_context=ctx,include_guardrail_sensitivity=True)
+        def verify(old,new):
+            base,diagnostic,links=old;m=new["guardrail_sensitivity_review"]
+            assert m["diagnostic"]==diagnostic and m["status"]=="CONDITIONAL_DIAGNOSTIC_ONLY"
+            allnew={(t["task_id"],t["unit_id"],f["field"],tuple((a["metric"],a["status"])
+                       for a in f["affected_metric_statuses"])) for t in m["task_metric_advisories"] for f in t["unresolved_fields"]}
+            assert allnew==links
+            stripped={k:v for k,v in new.items() if k not in ("guardrail_sensitivity_review","cohort_evidence_review_fingerprint")}
+            assert dict(stripped,cohort_evidence_review_fingerprint=_fingerprint(stripped))==base
+            assert next(x["status"] for x in diagnostic["metrics"] if x["metric"]=="reliability_failed")==expect
+        times={"baseline":[],"direct":[]}
+        for i in range(repeats):
+            for fn in ((baseline,direct) if i%2==0 else (direct,baseline)):
+                start=perf_counter_ns();value=fn();times[fn.__name__].append(perf_counter_ns()-start)
+                if fn is baseline:old=value
+                else:new=value
+            verify(old,new)
+        counts={}
+        for fn in (baseline,direct):
+            with patch.object(cm,"compare",wraps=cm.compare) as comp:
+                actual=fn()
+            counts[fn.__name__]=comp.call_count
+            verify(actual,new) if fn is baseline else verify(old,actual)
+        assert counts==dict(baseline=2,direct=1)
+        held=review_g3_cohort_evidence(*args[:-1],rows[:-1],allocation_context=ctx,include_guardrail_sensitivity=True)
+        assert held["conditional_comparison"] is None and held["guardrail_sensitivity_review"]["diagnostic"] is None
+        results.append(dict(shape=label,pairs=n,reliability_status=expect,retained_source_requests=len(new["source_requests"]),
+            exact_diagnostic_parity=True,exact_original_task_parity=True,advisory_field_count=len(old[2]),
+            baseline_comparison_calls=counts["baseline"],direct_comparison_calls=counts["direct"],
+            held_missing_unit=True,median_local_wall_ms={k:round(median(v)/1e6,3) for k,v in times.items()}))
+    return dict(protocol="goal5_joined_guardrail_sensitivity_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,
+        cases=results,exact_parity_cases=len(results),held_controls=len(results),
+        baseline_comparisons=sum(r["baseline_comparison_calls"] for r in results),
+        direct_comparisons=sum(r["direct_comparison_calls"] for r in results),
+        actual_superiority_proven=False,execution_authorized=False,
+        limitations="Three synthetic mechanism shapes. Competent existing G3 + exact standalone sensitivity and caller link assembly; no "
+                    "external source reads, human-time or commercial improvement claim. Independent evidence and every original task remain.")
+
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--guardrail-sensitivity",action="store_true")
+    args=parser.parse_args()
+    print(json.dumps(evaluate_guardrail_sensitivity() if args.guardrail_sensitivity else evaluate(),indent=2))
+

@@ -1324,8 +1324,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                               exposure_records=_EXPOSURE_NOT_SUPPLIED,
                               allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED,
                               prior_outcome_context=_PRIOR_OUTCOME_NOT_SUPPLIED,outcome_history_context=_OUTCOME_HISTORY_NOT_SUPPLIED,
-                              include_practical_margin_diagnostic=False):
+                              include_practical_margin_diagnostic=False,include_guardrail_sensitivity=False):
     """One replayable review packet for G3; no real authority or new reader."""
+    if type(include_guardrail_sensitivity) is not bool:
+        raise ValueError("explicit boolean guardrail sensitivity option required")
     if type(include_practical_margin_diagnostic) is not bool:
         raise ValueError("explicit boolean practical margin diagnostic option required")
     if type(include_paired_diagnostics) is not bool:
@@ -2269,6 +2271,40 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     if total_review is not None:out["project_cost_total_review"]=total_review
     if row_review is not None:out["project_cost_row_review"]=row_review
     if project_commitments is not None:out["project_commitment_review"]=project_commitments
+    if include_guardrail_sensitivity:
+        # Only the already checked *consolidated* full population can supply
+        # arithmetic; nested record-only arithmetic never overrides a hold.
+        comparison=out["conditional_comparison"]
+        diagnostic=None;advisories=[]
+        if comparison is not None:
+            from execution_workbench_cohort import _guardrail_sensitivity_from_checked_comparison,_OUTCOME_RECOVERY_FIELDS
+            diagnostic=_guardrail_sensitivity_from_checked_comparison(comparison,records)
+            statuses={m["metric"]:m["status"] for m in diagnostic["metrics"]}
+            independent={t["scope"]["unit_id"]:t for t in tasks
+                         if t["action"]=="INDEPENDENT_ALL_REQUIREMENTS_REVIEW"}
+            for row in records:
+                fields=[]
+                for field,unknown,affected,_ in _OUTCOME_RECOVERY_FIELDS:
+                    if row[field]!=unknown:continue
+                    fields.append(dict(field=field,declared_value=unknown,
+                        affected_metric_statuses=[dict(metric=m,status=statuses[m]) for m in affected],
+                        affects_compliance_gate=field=="compliance"))
+                if fields:
+                    original=independent[row["unit_id"]]
+                    advisories.append(dict(task_id=original["task_id"],unit_id=row["unit_id"],
+                        unresolved_fields=fields,all_original_review_required=True))
+        out["guardrail_sensitivity_review"]=dict(protocol="goal5_g3_consolidated_guardrail_sensitivity_v1",
+            status="HELD" if comparison is None else "CONDITIONAL_DIAGNOSTIC_ONLY",
+            holds=["CONSOLIDATED_G3_COMPARISON_HELD"] if comparison is None else [],
+            consolidated_review_route=route,design_fingerprint=cohort["design_fingerprint"],
+            consolidated_comparison_fingerprint=None if comparison is None else _fingerprint(comparison),
+            diagnostic=diagnostic,task_metric_advisories=advisories,
+            actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
+            execution_authorized=False,authority=NOT_AUTHORIZED,
+            limitation="Global marginal metric status is context for the existing task, not the individual task's causal "
+                       "decision value or permission to skip it. Compliance unknown has no metric tolerance. No task "
+                       "identity, hold, outcome, source requirement or review order is changed; held consolidated "
+                       "comparisons cannot emit diagnostic arithmetic. No independent evidence or superiority.")
     if include_practical_margin_diagnostic:
         # The consolidated comparison, never nested record-only arithmetic,
         # is the upstream gate. Order-only allocation drift also holds the

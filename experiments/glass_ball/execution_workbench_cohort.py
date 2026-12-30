@@ -314,7 +314,7 @@ def _guardrail_sensitivity(comparison, extras, forced_customer_not_met):
         def ratio(x):return None if x is None else _ratio(Decimal(x),n)
         metrics.append(dict(metric=metric,direction=direction,
             unknown_count=g["unknown_count"],status=status,
-            existing_status=g["status"],predeclared_tolerance=rule,
+            existing_status=g["status"],predeclared_tolerance=None if rule is None else dict(rule),
             arm_count_bounds={a:dict(lower=b[0],upper=b[1]) for a,b in bounds.items()},
             difference_lower=ratio(lo),difference_upper=ratio(hi),
             regression_lower=ratio(rlo),regression_upper=ratio(rhi)))
@@ -328,6 +328,28 @@ def _guardrail_sensitivity(comparison, extras, forced_customer_not_met):
                     "Null endpoints are unbounded; all original holds, unknowns and review obligations remain. "
                     "No new tolerances, imputation, permission or commercial superiority.")
     return dict(r,sensitivity_fingerprint=_fingerprint(r))
+
+
+def _guardrail_sensitivity_from_checked_comparison(comparison,records):
+    """Reuse a checked full-population comparison, without replaying it.
+
+    Only the two missing summary counts are projected from the same accepted
+    rows. This private path must not be called on held/partial comparisons.
+    """
+    n=comparison["arms"]["control"]["eligible_count"]
+    if (comparison["records_fingerprint"]!=_fingerprint(records)
+            or comparison["arms"]["variant"]["eligible_count"]!=n
+            or len(records)!=2*n):
+        raise ValueError("exact checked full eligible population required")
+    extras={a:dict(comparison["arms"][a],complaints=0) for a in ("control","variant")}
+    forced={a:0 for a in extras}
+    for row in records:
+        arm=row["arm"]
+        extras[arm]["complaints"]+=row["complaints"] or 0
+        forced[arm]+=int(row["customer_outcome"]=="UNKNOWN" and row["fulfillment_status"]=="NOT_DELIVERED")
+    with localcontext() as ctx:
+        ctx.prec=40
+        return _guardrail_sensitivity(comparison,extras,forced)
 
 
 def compare(packet, experiment, cohort, records, *, observed_through, include_paired_diagnostics=False,

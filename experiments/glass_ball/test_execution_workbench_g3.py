@@ -987,3 +987,107 @@ class G3OutcomeHistoryContextTests(unittest.TestCase):
                               and t["scope"]["receipt_id"]=="old"]),1)
         self.assertEqual({sid for v in group["variants"] for sid in v["prior_snapshot_ids"]},
                          set(out["outcome_history_review"]["snapshot_order"][:-1]))
+
+
+class G3GuardrailSensitivityTests(unittest.TestCase):
+    def case(self):
+        from execution_workbench_cohort import GUARDRAIL_METRICS
+        p,e,o,_,g3=setup()
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]
+        d=design(p,e,**o)
+        rows=[dict(r,customer_payments=r["settled_receipts"]) for r in fixture()[3]]
+        rows[2]["reliability"]="UNKNOWN"
+        rows[0]["customer_outcome"]="NOT_APPLICABLE"
+        rows[1]["reliability"]="UNKNOWN"
+        return p,e,d,g3,rows
+
+    def test_joined_sensitivity_reuses_checked_comparison_and_preserves_tasks(self):
+        from decimal import localcontext
+        from unittest.mock import patch
+        from execution_intelligence import _fingerprint
+        import execution_workbench_cohort as cm
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_cli import dispatch
+        p,e,d,g3,rows=self.case();args=(p,e,d,g3,[],[],[],[],rows)
+        expected=cm.compare(p,e,d,rows,observed_through=END,include_guardrail_sensitivity=True)["guardrail_sensitivity"]
+        for recovery in (False,True):
+            ordinary=review_g3_cohort_evidence(*args,include_unresolved_outcome_recovery=recovery)
+            with patch.object(cm,"compare",wraps=cm.compare) as comp,patch.object(
+                     cm,"_guardrail_sensitivity",wraps=cm._guardrail_sensitivity) as diag,localcontext() as ctx:
+                ctx.prec=3
+                out=review_g3_cohort_evidence(*args,include_unresolved_outcome_recovery=recovery,include_guardrail_sensitivity=True)
+            self.assertEqual((comp.call_count,diag.call_count),(1,1))
+            m=out["guardrail_sensitivity_review"]
+            self.assertEqual(m["status"],"CONDITIONAL_DIAGNOSTIC_ONLY")
+            self.assertEqual(m["diagnostic"],expected)
+            self.assertEqual(m["consolidated_comparison_fingerprint"],_fingerprint(out["conditional_comparison"]))
+            self.assertEqual(m["holds"],[])
+            links={x["unit_id"]:x for x in m["task_metric_advisories"]}
+            self.assertEqual(set(links),{"c2","v1"})
+            tasks={x["scope"]["unit_id"]:x for x in out["review_tasks"] if x["action"]=="INDEPENDENT_ALL_REQUIREMENTS_REVIEW"}
+            for uid,v in links.items():
+                self.assertEqual(v["task_id"],tasks[uid]["task_id"])
+                self.assertTrue(v["all_original_review_required"])
+            compliance=next(x for x in links["v1"]["unresolved_fields"] if x["field"]=="compliance")
+            self.assertTrue(compliance["affects_compliance_gate"])
+            self.assertEqual(compliance["affected_metric_statuses"],[])
+            self.assertEqual(next(x for x in links["c2"]["unresolved_fields"] if x["field"]=="reliability")["affected_metric_statuses"],
+                [dict(metric="reliability_failed",status="DECISION_SENSITIVE_UNKNOWN")])
+            old={k:v for k,v in out.items() if k not in ("guardrail_sensitivity_review","cohort_evidence_review_fingerprint")}
+            self.assertEqual(dict(old,cohort_evidence_review_fingerprint=_fingerprint(old)),ordinary)
+            self.assertEqual(out,dispatch(dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+                money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows,
+                include_guardrail_sensitivity=True,include_unresolved_outcome_recovery=recovery)))
+            self.assertFalse(m["execution_authorized"]);self.assertFalse(m["actual_receipts_authenticated"])
+        for bad in (None,0,1,"true",[]):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,include_guardrail_sensitivity=bad)
+        with self.assertRaises(ValueError):
+            cm._guardrail_sensitivity_from_checked_comparison(out["conditional_comparison"],rows[::-1])
+        # Opt-in mutable diagnostic must not alter the original design or
+        # fingerprinted sibling comparison through a shared tolerance dict.
+        original_design=copy.deepcopy(d);original_comparison=copy.deepcopy(out["conditional_comparison"])
+        diagnostic=out["guardrail_sensitivity_review"]["diagnostic"]
+        diagnostic["metrics"][0]["predeclared_tolerance"]["maximum_regression_per_eligible"]="0.25"
+        self.assertEqual(d,original_design)
+        self.assertEqual(out["conditional_comparison"],original_comparison)
+        standalone=cm.compare(p,e,d,rows,observed_through=END,include_guardrail_sensitivity=True)
+        original_guardrails=copy.deepcopy(standalone["guardrail_comparisons"])
+        standalone["guardrail_sensitivity"]["metrics"][0]["predeclared_tolerance"]["maximum_regression_per_eligible"]="0.75"
+        self.assertEqual(standalone["guardrail_comparisons"],original_guardrails)
+        self.assertEqual(d,original_design)
+
+
+    def test_held_consolidated_review_does_not_compute_or_change_tasks(self):
+        from unittest.mock import patch
+        from execution_intelligence import _fingerprint
+        import execution_workbench_cohort as cm
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from execution_workbench_partial_outcomes import review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        from test_execution_workbench_exposure import ev,record
+        p,e,d,g3,rows=self.case();args=(p,e,d,g3,[],[],[],[],rows)
+        def check(arguments,**kw):
+            old=review_g3_cohort_evidence(*arguments,**kw)
+            with patch.object(cm,"_guardrail_sensitivity",wraps=cm._guardrail_sensitivity) as diag:
+                out=review_g3_cohort_evidence(*arguments,include_guardrail_sensitivity=True,**kw)
+            self.assertEqual(diag.call_count,0)
+            self.assertIsNone(out["conditional_comparison"])
+            m=out["guardrail_sensitivity_review"]
+            self.assertEqual(m["status"],"HELD");self.assertEqual(m["holds"],["CONSOLIDATED_G3_COMPARISON_HELD"])
+            self.assertIsNone(m["diagnostic"]);self.assertEqual(m["task_metric_advisories"],[])
+            stripped={k:v for k,v in out.items() if k not in ("guardrail_sensitivity_review","cohort_evidence_review_fingerprint")}
+            self.assertEqual(dict(stripped,cohort_evidence_review_fingerprint=_fingerprint(stripped)),old)
+            return out
+        check((*args[:-1],rows[:-1]))
+        check(args,exposure_records=[record("c2",[dict(ev("foreign","control"),receipt_ids=rows[0]["receipt_ids"])])])
+        prior_records=[partial("c1","control",claim("paid_costs","999","prior-cost"))]
+        prior=review(p,e,d,[],prior_records,observed_through=END)
+        check(args,prior_outcome_context=dict(prior_complete_records=[],prior_partial_records=prior_records,
+            expected_prior_review_fingerprint=prior["partial_outcome_review_fingerprint"]))
+        plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        check((p,e,d,g3,[money_export(mq,[money_row("cost","COST",999)])],[alloc("cost","c1",999)],[],[],rows))
+        f=G3AllocationContextTests();p,a,g3,ctx=f.case();from test_execution_workbench_allocation import recorded
+        swapped=[dict(row,arm="variant" if row["arm"]=="control" else "control") for row in a["design"]["assignments"]]
+        es,ds=recorded(p,a,assignments=swapped)
+        check((p,es,ds,g3,[],[],[],[],f.rows(ds)),allocation_context=ctx)

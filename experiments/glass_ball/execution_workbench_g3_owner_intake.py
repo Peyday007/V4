@@ -12,7 +12,7 @@ from execution_workbench_g3_owner_exports import _journey_projection_receipt
 MAX_RECEIPT_BYTES=64*1024*1024
 MAX_CAPTURE_ROWS=20000
 MAX_APPEND_STAGES=32
-REVIEW_OPTIONS=("project_total_export","include_paired_diagnostics","include_practical_margin_diagnostic","include_unresolved_outcome_recovery",
+REVIEW_OPTIONS=("project_total_export","include_paired_diagnostics","include_practical_margin_diagnostic","include_guardrail_sensitivity","include_unresolved_outcome_recovery",
                 "exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context")
 _COMMON=("protocol","capture_receipts","native_rows_supplied","actual_receipts_authenticated",
          "execution_authorized","authority","limitation","batch_projection_fingerprint")
