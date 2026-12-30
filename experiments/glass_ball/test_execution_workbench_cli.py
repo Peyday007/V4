@@ -45,6 +45,17 @@ class CLITests(unittest.TestCase):
             again = invoke("merge", request=req, waves=[dict(common, recheck_by="2027-01-01T00:00:00Z")])
             self.assertEqual(len(again["findings"]), 2)
 
+    def test_dispatch_imports_do_not_shadow_other_handlers(self):
+        # A conditional import creates a function-wide local binding, even
+        # when its branch never runs. Guard cross-route alias regressions.
+        import symtable
+        source=Path(__file__).with_name("execution_workbench_cli.py").read_text()
+        module=symtable.symtable(source,"execution_workbench_cli.py","exec")
+        dispatch=next(node for node in module.get_children() if node.get_name()=="dispatch")
+        declared={s.get_name() for s in module.get_symbols() if s.is_imported() or s.is_assigned()}
+        local={s.get_name() for s in dispatch.get_symbols() if s.is_local()}
+        self.assertEqual(declared&local,set())
+
     def test_snapshot_mismatched_leads_and_invalid_envelope_fail_closed(self):
         from execution_workbench_cli import dispatch
         req, ds = inputs()

@@ -261,9 +261,9 @@ def dispatch(envelope):
             raise ValueError("snapshots must exactly match requested scope search/read keys")
         return result
     if op == "review_reply_aggregate":
-        from execution_workbench_reply_aggregate import review
+        from execution_workbench_reply_aggregate import review as review_reply_aggregate
         _fields(envelope,("operation","request","source","expected_request_fingerprint"))
-        return review(envelope["request"],envelope["source"],expected_request_fingerprint=envelope["expected_request_fingerprint"])
+        return review_reply_aggregate(envelope["request"],envelope["source"],expected_request_fingerprint=envelope["expected_request_fingerprint"])
     if op == "complete_scope_research_round":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation","options","expected_fingerprint","expected_round_fingerprint","round","notes","recheck_by")+keys)
