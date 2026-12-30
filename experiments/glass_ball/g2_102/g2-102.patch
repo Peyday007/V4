@@ -1,0 +1,344 @@
+diff --git a/server/repos/cashCardFacts.ts b/server/repos/cashCardFacts.ts
+index 5272696..a5a5848 100644
+--- a/server/repos/cashCardFacts.ts
++++ b/server/repos/cashCardFacts.ts
+@@ -312,11 +312,22 @@ export async function withdrawEvidenceFact(input: {
+   opportunityId: string;
+   field: string;
+   claimId: string;
++  /** Exact current row when the withdrawal also owns a projected column. */
++  expected?: CashCardFact;
+ }): Promise<boolean> {
++  const expected = input.expected;
++  if (expected && (expected.opportunityId !== input.opportunityId || expected.field !== input.field ||
++      expected.claimId !== input.claimId || expected.kind !== 'EVIDENCE')) return false;
+   const result = await getDb().run(
+     `DELETE FROM cash_card_facts
+-      WHERE opportunity_id = ? AND field = ? AND kind = 'EVIDENCE' AND claim_id = ?`,
+-    [input.opportunityId, input.field, input.claimId],
++      WHERE opportunity_id = ? AND field = ? AND kind = 'EVIDENCE' AND claim_id = ?` +
++      (expected ? ` AND id = ? AND project_id = ? AND value = ? AND decided_by = ?
++        AND updated_at = ? AND created_at = ? AND need_id IS NOT DISTINCT FROM ?
++        AND basis IS NOT DISTINCT FROM ? AND assumptions IS NOT DISTINCT FROM ? AND uncertainty IS NOT DISTINCT FROM ?` : ''),
++    [input.opportunityId, input.field, input.claimId, ...(expected ? [
++      expected.id, expected.projectId, expected.value, expected.decidedBy, expected.updatedAt, expected.createdAt,
++      expected.needId, expected.basis, expected.assumptions, expected.uncertainty,
++    ] : [])],
+   );
+   return result.changes > 0;
+ }
+@@ -333,12 +344,14 @@ export async function withdrawRecommendationsResting(input: {
+   claimId: string;
+   /** The correcting writer can retain the exact withdrawn facts in its event. */
+   receipts?: CashCardFact[];
++  projectId?: string;
+   /** Leave dependent columns to their own guarded projection owner. */
+   skipFields?: readonly string[];
+ }): Promise<string[]> {
+   const out: string[] = [];
+   for (const fact of await cardFactsFor(input.opportunityId)) {
+-    if (fact.kind !== 'RECOMMENDATION' || input.skipFields?.includes(fact.field) ||
++    if (fact.kind !== 'RECOMMENDATION' || (input.projectId !== undefined && fact.projectId !== input.projectId) ||
++        input.skipFields?.includes(fact.field) ||
+         !(fact.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(input.claimId)) continue;
+     const result = await getDb().run(
+       `DELETE FROM cash_card_facts WHERE id = ? AND project_id = ? AND opportunity_id = ? AND field = ?
+diff --git a/server/services/cash/validation.ts b/server/services/cash/validation.ts
+index 2f57b68..5bfdb0f 100644
+--- a/server/services/cash/validation.ts
++++ b/server/services/cash/validation.ts
+@@ -67,10 +67,10 @@ import { latestMissionForCandidate, missionsForCandidate } from '../../repos/rus
+ import { citableClaims, getClaim, getFragment, getOrchestration, listPasses } from '../../repos/research.ts';
+ import {
+   cardFactsFor,
++  cardFact,
+   mayReplace,
+   recordEvidenceFact,
+   recordRecommendationFact,
+-  clearColumnIfStill,
+   withdrawEvidenceFact,
+   withdrawRecommendationsResting,
+   cardFactMap,
+@@ -2539,74 +2539,23 @@ export async function applyValidationAnswers(projectId: string): Promise<Applied
+             card = null;
+             continue;
+           }
+-          const value = clampText(claim.claim, 600);
+-          /*
+-           * Two fields whose answer is more than a sentence, decided before
+-           * anything is written so the fact and its column never disagree:
+-           *
+-           *   - a price is a figure in the opening's currency, or it answers
+-           *     nothing; a per-period figure counts only for a route priced per
+-           *     period (its proposal said so), and the lowest stated is taken;
+-           *   - a sign of current demand is evidence only with the date its
+-           *     source prints, which becomes the signal's observation date — the
+-           *     day a page was read says nothing about when buyers wanted it.
+-           */
+-          let columns: Record<string, string | number> | null = null;
+-          if (field === 'price') {
+-            const monthly = /\b(?:a|per|each)\s+month\b|monthly|\/\s*mo\b/i.test(existing?.value ?? '');
+-            const figures = readMoneyFigures(claim.claim, opportunity.currency)
+-              .filter((one) => one.cents > 0 && one.cents <= MAX_COLUMN_CENTS && (!one.perUnit || (monthly && one.perPeriod === true)))
+-              .map((one) => one.cents)
+-              .sort((a, b) => a - b);
+-            if (figures.length === 0) continue;
+-            columns = { price_cents: figures[0]! };
+-          } else if (field === 'buyingEvidence') {
+-            const dated = (claim.sourceDate ?? '').trim();
+-            if (!dated || !Number.isFinite(Date.parse(dated))) continue;
+-            const fresh = await getOpportunity(opportunity.id);
+-            // A signal research already found stands: this fills a blank, it never rewrites one.
+-            if (fresh?.buyingSignal) continue;
+-            columns = { buying_signal: value, signal_observed_at: new Date(Date.parse(dated)).toISOString() };
+-          }
+-          const written = await recordEvidenceFact({
+-            projectId,
+-            opportunityId: opportunity.id,
+-            field,
+-            value,
+-            claimId: claim.id,
+-          });
+-          // Whatever happened, the card may have moved: read it again before the next claim.
++          // The plain dive path shares the projected answer's opening-first
++          // transaction and actual-write fact CAS. Do not let a replay or
++          // intervening owner cause a stale column write.
++          const written = await applyPlainValidationFact(projectId, opportunity, field, claim);
+           card = null;
+-          if (!written) continue;
+-          /*
+-           * The column as well as the fact, where the field has one.
+-           *
+-           * `answers.ts` writes both when a *need's* research settles a card
+-           * field, and this once wrote only the fact — so the same question,
+-           * answered by the deep dive instead, reached `cash_card_facts` and never
+-           * reached `evidenceCard`, `readyToTest` or anything else that reads the
+-           * row. `COLUMN` is imported rather than restated, because a second copy
+-           * is the thing that drifts. Written only once the fact is this claim's,
+-           * so the column and the fact cannot name two different claims.
+-           */
+-          const column = COLUMN[field];
+-          if (columns) {
+-            await updateOpportunity(opportunity.id, columns as never);
+-          } else if (column) {
+-            await updateOpportunity(opportunity.id, { [column]: value } as never);
+-          }
+-          out.push({ opportunityId: opportunity.id, field, claimId: claim.id });
++          if (written) out.push({ opportunityId: opportunity.id, field, claimId: claim.id });
+         }
+       }
+     }
+-    await withdrawAbsencesWrittenAsAnswers(projectId, opportunity);
+-    await withdrawPricesReadFromARate(projectId, opportunity);
++    const absenceWithdrawn = await withdrawAbsencesWrittenAsAnswers(projectId, opportunity);
++    const rateWithdrawn = await withdrawPricesReadFromARate(projectId, opportunity);
+     /*
+      * The opening's evidence moved, so its per-position reading is taken again
+      * (RES-15-4, S-0150) — appended, never edited, and only for an opening that
+      * already owes one. Read from the row as it now stands.
+      */
+-    if (out.length > appliedBefore) {
++    if (out.length > appliedBefore || absenceWithdrawn || rateWithdrawn) {
+       const fresh = await getOpportunity(opportunity.id);
+       if (fresh) await refreshPositionEvidence(projectId, fresh);
+     }
+@@ -2614,6 +2563,69 @@ export async function applyValidationAnswers(projectId: string): Promise<Applied
+   return out;
+ }
+ 
++/**
++ * Commit a plain deep-dive answer, its raw projection and the append-only
++ * receipt together. Preserve the cheap historical replay skip in the caller;
++ * the prospective writer rechecks the live opening, current claim and fact
++ * under the same opening-first lock as the owner edit and research answer.
++ */
++async function applyPlainValidationFact(
++  projectId: string,
++  opportunity: CashOpportunity,
++  field: string,
++  snapshot: Awaited<ReturnType<typeof citableClaims>>[number],
++): Promise<boolean> {
++  const db = getDb();
++  return db.transaction(async () => {
++    if (db.dialect === 'postgres') await db.all(
++      'SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++      [opportunity.id, projectId]);
++    const opening = await getOpportunity(opportunity.id);
++    if (!opening || opportunity.projectId !== projectId || opening.projectId !== projectId ||
++        opening.currency !== opportunity.currency) return false;
++    const existing = await cardFact(opening.id, field);
++    if ((existing && existing.projectId !== projectId) || !mayReplace(existing, 'EVIDENCE')) return false;
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM research_claims WHERE id = ? FOR UPDATE', [snapshot.id]);
++    const claim = await getClaim(snapshot.id);
++    const fragment = claim?.fragmentId ? await getFragment(claim.fragmentId) : null;
++    // Keep the existing citable rule (accepted claim, ACCEPTED or BLOCKED
++    // fragment), but never project a changed snapshot or a foreign packet.
++    if (!claim || !claim.accepted || !claim.sourceUrl || claim.id !== snapshot.id ||
++        claim.claim !== snapshot.claim || claim.sourceUrl !== snapshot.sourceUrl ||
++        claim.sourceDate !== snapshot.sourceDate || claim.evidenceLane !== snapshot.evidenceLane ||
++        claim.claimType !== snapshot.claimType || claim.orchestrationId !== snapshot.orchestrationId ||
++        claim.fragmentId !== snapshot.fragmentId || !fragment || fragment.id !== claim.fragmentId || fragment.projectId !== projectId ||
++        fragment.orchestrationId !== claim.orchestrationId ||
++        (fragment.status !== 'ACCEPTED' && fragment.status !== 'BLOCKED')) return false;
++    const value = clampText(claim.claim, 600);
++    let columns: Record<string, string | number> | null = null;
++    if (field === 'price') {
++      if (!isRouteOpening(opening)) return false;
++      const monthly = /\b(?:a|per|each)\s+month\b|monthly|\/\s*mo\b/i.test(existing?.value ?? '');
++      const figures = readMoneyFigures(claim.claim, opening.currency)
++        .filter((one) => one.cents > 0 && one.cents <= MAX_COLUMN_CENTS && (!one.perUnit || (monthly && one.perPeriod === true)))
++        .map((one) => one.cents).sort((a, b) => a - b);
++      if (figures.length === 0) return false;
++      columns = { price_cents: figures[0]! };
++    } else if (field === 'buyingEvidence') {
++      const dated = (claim.sourceDate ?? '').trim();
++      if (!dated || !Number.isFinite(Date.parse(dated)) || opening.buyingSignal) return false;
++      columns = { buying_signal: value, signal_observed_at: new Date(Date.parse(dated)).toISOString() };
++    }
++    if (!(await recordEvidenceFact({ projectId, opportunityId: opening.id, field, value,
++      claimId: claim.id, requireWrite: true }))) return false;
++    const column = COLUMN[field];
++    if (!columns && column) columns = { [column]: value };
++    if (columns && !(await updateOpportunity(opening.id, columns as never))) {
++      throw new Error('Deep-dive evidence projection lost its opening during the guarded write');
++    }
++    await recordCashEvent({ projectId, opportunityId: opening.id, kind: 'CASH_CARD_ANSWERED',
++      actorRef: 'BRAIN', summary: `The ${field} was established by deep-dive research.`,
++      detail: { field, claimId: claim.id, needId: null, sourceUrl: claim.sourceUrl } });
++    return true;
++  });
++}
++
+ /**
+  * Lanes whose documented absence leaves the field unknown rather than answering it.
+  *
+@@ -2644,32 +2656,19 @@ export const ABSENCE_IS_NOT_AN_ANSWER: ReadonlySet<string> = new Set(['payer']);
+ async function withdrawAbsencesWrittenAsAnswers(
+   projectId: string,
+   opportunity: CashOpportunity,
+-): Promise<void> {
++): Promise<boolean> {
++  let withdrawn = false;
+   const byField = new Map((await cardFactsFor(opportunity.id)).map((one) => [one.field, one]));
+   for (const lane of ABSENCE_IS_NOT_AN_ANSWER) {
+     const field = FIELD_BY_LANE[lane];
+-    if (!field) continue;
++    if (field !== 'payer') continue;
+     const fact = byField.get(field);
+     if (!fact || fact.kind !== 'EVIDENCE' || !fact.claimId) continue;
+     const claim = await getClaim(fact.claimId);
+     if (!claim || claim.claimType !== 'NEGATIVE_EXISTENCE') continue;
+-    await getDb().transaction(async () => {
+-      if (!(await withdrawEvidenceFact({ opportunityId: opportunity.id, field, claimId: claim.id }))) return;
+-      const column = COLUMN[field];
+-      if (column) await clearColumnIfStill({ opportunityId: opportunity.id, column, value: fact.value });
+-      const composed = await withdrawRecommendationsResting({ opportunityId: opportunity.id, claimId: claim.id });
+-      await recordCashEvent({
+-        projectId,
+-        opportunityId: opportunity.id,
+-        kind: 'CASH_CARD_FACT_WITHDRAWN',
+-        actorRef: 'BRAIN',
+-        summary:
+-          `The ${field} on this card was a search that found nothing, not an answer. It is unknown ` +
+-          'again, and nothing Brain composed from it stands.',
+-        detail: { field, claimId: claim.id, value: fact.value, withdrawnRecommendations: composed },
+-      });
+-    });
++    if (await withdrawLegacyProjection(projectId, opportunity, fact)) withdrawn = true;
+   }
++  return withdrawn;
+ }
+ 
+ /**
+@@ -2687,27 +2686,76 @@ async function withdrawAbsencesWrittenAsAnswers(
+  * place: the price is unknown until something states one. A replay finds no
+  * such fact and changes nothing.
+  */
+-async function withdrawPricesReadFromARate(projectId: string, opportunity: CashOpportunity): Promise<void> {
++async function withdrawPricesReadFromARate(projectId: string, opportunity: CashOpportunity): Promise<boolean> {
+   const cents = opportunity.priceCents;
+-  if (cents === null) return;
++  if (cents === null) return false;
+   const fact = (await cardFactsFor(opportunity.id)).find((one) => one.field === 'price');
+-  if (!fact || fact.kind !== 'EVIDENCE' || !fact.claimId || fact.decidedBy !== 'BRAIN') return;
++  if (!fact || fact.kind !== 'EVIDENCE' || !fact.claimId || fact.decidedBy !== 'BRAIN') return false;
+   const claim = await getClaim(fact.claimId);
+-  if (!claim) return;
++  if (!claim) return false;
+   const stated = readMoneyFigures(claim.claim, opportunity.currency).filter((one) => one.cents === cents);
+-  if (stated.length === 0 || stated.some((one) => !one.perUnit || one.perPeriod === true)) return;
+-  await getDb().transaction(async () => {
+-    if (!(await withdrawEvidenceFact({ opportunityId: opportunity.id, field: 'price', claimId: claim.id }))) return;
+-    await getDb().run('UPDATE cash_opportunities SET price_cents = NULL WHERE id = ? AND price_cents = ?', [opportunity.id, cents]);
+-    const composed = await withdrawRecommendationsResting({ opportunityId: opportunity.id, claimId: claim.id });
++  if (stated.length === 0 || stated.some((one) => !one.perUnit || one.perPeriod === true)) return false;
++  return withdrawLegacyProjection(projectId, opportunity, fact);
++}
++
++/** The legacy correction shares the opening-first projection lock and exact
++ * withdrawal CAS; a person asserting even the same raw value wins. */
++async function withdrawLegacyProjection(
++  projectId: string, opportunity: CashOpportunity, observed: CashCardFact,
++): Promise<boolean> {
++  const db = getDb();
++  return db.transaction(async () => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++      [opportunity.id, projectId]);
++    const opening = await getOpportunity(opportunity.id);
++    if (!opening || opening.projectId !== projectId || opportunity.projectId !== projectId ||
++        opening.currency !== opportunity.currency) return false;
++    const all = await cardFactsFor(opening.id);
++    const fact = all.find(one => one.field === observed.field);
++    if (!fact || fact.kind !== 'EVIDENCE' || fact.decidedBy !== 'BRAIN' || fact.projectId !== projectId ||
++        !fact.claimId || fact.id !== observed.id || fact.claimId !== observed.claimId ||
++        fact.value !== observed.value || fact.needId !== observed.needId || fact.updatedAt !== observed.updatedAt) return false;
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM research_claims WHERE id = ? FOR UPDATE', [fact.claimId]);
++    const claim = await getClaim(fact.claimId);
++    if (!claim || claim.id !== fact.claimId ||
++        (fact.value !== claim.claim && fact.value !== clampText(claim.claim, 600))) return false;
++    const projectedFields = Object.keys(COLUMN);
++    // As for ordinary-source corrections, an old projected recommendation
++    // with unclear ownership must not be orphaned or independently cleared.
++    if (all.some(one => one.projectId === projectId && one.kind === 'RECOMMENDATION' &&
++        projectedFields.includes(one.field) && (one.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(claim.id))) return false;
++    let column: 'payer' | 'price_cents';
++    let raw: string | number | null;
++    let summary: string;
++    if (fact.field === 'payer' && claim.claimType === 'NEGATIVE_EXISTENCE') {
++      column = 'payer';
++      raw = opening.payer;
++      if (raw !== null && raw !== fact.value) return false;
++      summary = 'The payer on this card was a search that found nothing, not an answer. It is unknown again, and nothing Brain composed from it stands.';
++    } else if (fact.field === 'price' && opportunity.priceCents !== null) {
++      column = 'price_cents';
++      raw = opening.priceCents;
++      const cents = opportunity.priceCents;
++      if (raw !== null && raw !== cents) return false;
++      const stated = readMoneyFigures(claim.claim, opening.currency).filter(one => one.cents === cents);
++      if (!stated.length || stated.some(one => !one.perUnit || one.perPeriod === true)) return false;
++      summary = `The price on this card was ${stated[0]!.text} read from a rate ("${clampText(claim.claim, 160)}"), not what one purchase costs. It is unknown again.`;
++    } else return false;
++    if (!(await withdrawEvidenceFact({ opportunityId: opening.id, field: fact.field, claimId: claim.id, expected: fact }))) return false;
++    if (raw !== null) {
++      const cleared = await db.run(`UPDATE cash_opportunities SET ${column} = NULL WHERE id = ? AND project_id = ? AND ${column} = ?`,
++        [opening.id, projectId, raw]);
++      if (cleared.changes !== 1) throw new Error('Legacy fact withdrawal lost its guarded projection');
++    }
++    const receipts: CashCardFact[] = [];
++    const composed = await withdrawRecommendationsResting({ opportunityId: opening.id, projectId, claimId: claim.id,
++      receipts, skipFields: projectedFields });
+     await recordCashEvent({
+-      projectId,
+-      opportunityId: opportunity.id,
+-      kind: 'CASH_CARD_FACT_WITHDRAWN',
+-      actorRef: 'BRAIN',
+-      summary: `The price on this card was ${stated[0]!.text} read from a rate ("${clampText(claim.claim, 160)}"), not what one purchase costs. It is unknown again.`,
+-      detail: { field: 'price', claimId: claim.id, value: fact.value, priceCents: cents, withdrawnRecommendations: composed },
++      projectId, opportunityId: opening.id, kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: 'BRAIN', summary,
++      detail: { field: fact.field, claimId: claim.id, value: fact.value, ...(fact.field === 'price' ? { priceCents: opportunity.priceCents } : {}),
++        withdrawnRecommendations: composed, oldFact: fact, withdrawnRecommendationFacts: receipts },
+     });
++    return true;
+   });
+ }
+ 

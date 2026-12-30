@@ -1,0 +1,39 @@
+PASS price actual application loop refreshes exactly once after withdrawal, without fake answer
+PASS price application loop held withdrawal does not refresh
+PASS price exact documented false answer + dependent card-only removal/replay
+PASS price same-value PERSON after observation
+PASS price held newer
+PASS price held currency
+PASS price held project
+PASS price held differentRaw
+PASS price held claimChanged
+PASS price held sameRateChanged
+PASS price owner explicit null remains null
+PASS price wrong fact project held
+PASS price dependent projected recommendation held
+PASS price foreign dependent untouched
+PASS price exact fact snapshot CAS
+PASS price failed receipt rollback
+PASS price guarded raw CAS fails closed
+PASS price opening then claim PG lock shape
+PASS payer actual application loop refreshes exactly once after withdrawal, without fake answer
+PASS payer application loop held withdrawal does not refresh
+PASS payer exact documented false answer + dependent card-only removal/replay
+PASS payer same-value PERSON after observation
+PASS payer held newer
+PASS payer held currency
+PASS payer held project
+PASS payer held differentRaw
+PASS payer held claimChanged
+PASS payer held sameRateChanged
+PASS payer owner explicit null remains null
+PASS payer wrong fact project held
+PASS payer dependent projected recommendation held
+PASS payer foreign dependent untouched
+PASS payer exact fact snapshot CAS
+PASS payer failed receipt rollback
+PASS payer guarded raw CAS fails closed
+PASS payer opening then claim PG lock shape
+PASS genuine whole price preserved
+PASS genuine period price preserved
+{"pass":38,"fail":0}

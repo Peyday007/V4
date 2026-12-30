@@ -1,0 +1,815 @@
+FAIL payer current ACCEPTED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL payer current BLOCKED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+PASS payer held PERSON
+PASS payer raced PERSON at actual upsert
+FAIL payer raced PERSON before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS payer held EVIDENCE
+PASS payer raced EVIDENCE at actual upsert
+FAIL payer raced EVIDENCE before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer foreign opening Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer currency changed Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS payer foreign fact
+FAIL payer withdrawn claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer changed claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer changed date Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer foreign fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer rejected fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer wrong packet Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'payer',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL payer audit receipt failure rollback The "string" argument must be of type string. Received type object (null)
+FAIL payer rawThrows rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL payer rawMissing rollback The expression evaluated to a falsy value:
+
+  assert(r.error)
+
+FAIL payer PG lock order shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'clm'
+-     ],
+-     1
+-   ]
+- ]
+
+FAIL fulfillment current ACCEPTED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL fulfillment current BLOCKED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+PASS fulfillment held PERSON
+PASS fulfillment raced PERSON at actual upsert
+FAIL fulfillment raced PERSON before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS fulfillment held EVIDENCE
+PASS fulfillment raced EVIDENCE at actual upsert
+FAIL fulfillment raced EVIDENCE before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment foreign opening Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment currency changed Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS fulfillment foreign fact
+FAIL fulfillment withdrawn claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment changed claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment changed date Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment foreign fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment rejected fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment wrong packet Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'fulfillment',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL fulfillment audit receipt failure rollback The "string" argument must be of type string. Received type object (null)
+FAIL fulfillment rawThrows rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL fulfillment rawMissing rollback The expression evaluated to a falsy value:
+
+  assert(r.error)
+
+FAIL fulfillment PG lock order shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'clm'
+-     ],
+-     1
+-   ]
+- ]
+
+FAIL buyingEvidence current ACCEPTED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL buyingEvidence current BLOCKED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+PASS buyingEvidence held PERSON
+PASS buyingEvidence raced PERSON at actual upsert
+FAIL buyingEvidence raced PERSON before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS buyingEvidence held EVIDENCE
+PASS buyingEvidence raced EVIDENCE at actual upsert
+FAIL buyingEvidence raced EVIDENCE before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence foreign opening Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence currency changed Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS buyingEvidence foreign fact
+FAIL buyingEvidence withdrawn claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence changed claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence changed date Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence foreign fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence rejected fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence wrong packet Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'buyingEvidence',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL buyingEvidence audit receipt failure rollback The "string" argument must be of type string. Received type object (null)
+FAIL buyingEvidence rawThrows rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL buyingEvidence rawMissing rollback The expression evaluated to a falsy value:
+
+  assert(r.error)
+
+FAIL buyingEvidence PG lock order shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'clm'
+-     ],
+-     1
+-   ]
+- ]
+
+FAIL price current ACCEPTED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL price current BLOCKED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+PASS price held PERSON
+PASS price raced PERSON at actual upsert
+FAIL price raced PERSON before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS price held EVIDENCE
+PASS price raced EVIDENCE at actual upsert
+FAIL price raced EVIDENCE before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price foreign opening Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price currency changed Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS price foreign fact
+FAIL price withdrawn claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price changed claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price changed date Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price foreign fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price rejected fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price wrong packet Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'price',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL price audit receipt failure rollback The "string" argument must be of type string. Received type object (null)
+FAIL price rawThrows rollback Expected values to be strictly equal:
++ actual - expected
+
++ 'EVIDENCE'
+- 'RECOMMENDATION'
+
+FAIL price rawMissing rollback The expression evaluated to a falsy value:
+
+  assert(r.error)
+
+FAIL price PG lock order shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'clm'
+-     ],
+-     1
+-   ]
+- ]
+
+FAIL laborNeeds current ACCEPTED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL laborNeeds current BLOCKED actual atomic write and replay Expected values to be strictly equal:
+
+0 !== 1
+
+PASS laborNeeds held PERSON
+PASS laborNeeds raced PERSON at actual upsert
+FAIL laborNeeds raced PERSON before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS laborNeeds held EVIDENCE
+PASS laborNeeds raced EVIDENCE at actual upsert
+FAIL laborNeeds raced EVIDENCE before lock Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds foreign opening Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds currency changed Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+PASS laborNeeds foreign fact
+FAIL laborNeeds withdrawn claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds changed claim Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds changed date Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds foreign fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds rejected fragment Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds wrong packet Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     claimId: 'clm',
++     field: 'laborNeeds',
++     opportunityId: 'o'
++   }
++ ]
+- []
+
+FAIL laborNeeds audit receipt failure rollback The "string" argument must be of type string. Received type object (null)
+FAIL laborNeeds PG lock order shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'clm'
+-     ],
+-     1
+-   ]
+- ]
+
+PASS actual Nov25 $0.01 to $0.05 per email remains no whole price
+PASS actual historical no payer finding remains unknown
+PASS newer raw buying signal untouched
+PASS missing source date never projects current demand
+{"pass":29,"fail":78}

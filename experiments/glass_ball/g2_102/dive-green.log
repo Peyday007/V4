@@ -1,0 +1,108 @@
+PASS payer current ACCEPTED actual atomic write and replay
+PASS payer current BLOCKED actual atomic write and replay
+PASS payer held PERSON
+PASS payer raced PERSON at actual upsert
+PASS payer raced PERSON before lock
+PASS payer held EVIDENCE
+PASS payer raced EVIDENCE at actual upsert
+PASS payer raced EVIDENCE before lock
+PASS payer foreign opening
+PASS payer currency changed
+PASS payer foreign fact
+PASS payer withdrawn claim
+PASS payer changed claim
+PASS payer changed date
+PASS payer foreign fragment
+PASS payer rejected fragment
+PASS payer wrong packet
+PASS payer audit receipt failure rollback
+PASS payer rawThrows rollback
+PASS payer rawMissing rollback
+PASS payer PG lock order shape
+PASS fulfillment current ACCEPTED actual atomic write and replay
+PASS fulfillment current BLOCKED actual atomic write and replay
+PASS fulfillment held PERSON
+PASS fulfillment raced PERSON at actual upsert
+PASS fulfillment raced PERSON before lock
+PASS fulfillment held EVIDENCE
+PASS fulfillment raced EVIDENCE at actual upsert
+PASS fulfillment raced EVIDENCE before lock
+PASS fulfillment foreign opening
+PASS fulfillment currency changed
+PASS fulfillment foreign fact
+PASS fulfillment withdrawn claim
+PASS fulfillment changed claim
+PASS fulfillment changed date
+PASS fulfillment foreign fragment
+PASS fulfillment rejected fragment
+PASS fulfillment wrong packet
+PASS fulfillment audit receipt failure rollback
+PASS fulfillment rawThrows rollback
+PASS fulfillment rawMissing rollback
+PASS fulfillment PG lock order shape
+PASS buyingEvidence current ACCEPTED actual atomic write and replay
+PASS buyingEvidence current BLOCKED actual atomic write and replay
+PASS buyingEvidence held PERSON
+PASS buyingEvidence raced PERSON at actual upsert
+PASS buyingEvidence raced PERSON before lock
+PASS buyingEvidence held EVIDENCE
+PASS buyingEvidence raced EVIDENCE at actual upsert
+PASS buyingEvidence raced EVIDENCE before lock
+PASS buyingEvidence foreign opening
+PASS buyingEvidence currency changed
+PASS buyingEvidence foreign fact
+PASS buyingEvidence withdrawn claim
+PASS buyingEvidence changed claim
+PASS buyingEvidence changed date
+PASS buyingEvidence foreign fragment
+PASS buyingEvidence rejected fragment
+PASS buyingEvidence wrong packet
+PASS buyingEvidence audit receipt failure rollback
+PASS buyingEvidence rawThrows rollback
+PASS buyingEvidence rawMissing rollback
+PASS buyingEvidence PG lock order shape
+PASS price current ACCEPTED actual atomic write and replay
+PASS price current BLOCKED actual atomic write and replay
+PASS price held PERSON
+PASS price raced PERSON at actual upsert
+PASS price raced PERSON before lock
+PASS price held EVIDENCE
+PASS price raced EVIDENCE at actual upsert
+PASS price raced EVIDENCE before lock
+PASS price foreign opening
+PASS price currency changed
+PASS price foreign fact
+PASS price withdrawn claim
+PASS price changed claim
+PASS price changed date
+PASS price foreign fragment
+PASS price rejected fragment
+PASS price wrong packet
+PASS price audit receipt failure rollback
+PASS price rawThrows rollback
+PASS price rawMissing rollback
+PASS price PG lock order shape
+PASS laborNeeds current ACCEPTED actual atomic write and replay
+PASS laborNeeds current BLOCKED actual atomic write and replay
+PASS laborNeeds held PERSON
+PASS laborNeeds raced PERSON at actual upsert
+PASS laborNeeds raced PERSON before lock
+PASS laborNeeds held EVIDENCE
+PASS laborNeeds raced EVIDENCE at actual upsert
+PASS laborNeeds raced EVIDENCE before lock
+PASS laborNeeds foreign opening
+PASS laborNeeds currency changed
+PASS laborNeeds foreign fact
+PASS laborNeeds withdrawn claim
+PASS laborNeeds changed claim
+PASS laborNeeds changed date
+PASS laborNeeds foreign fragment
+PASS laborNeeds rejected fragment
+PASS laborNeeds wrong packet
+PASS laborNeeds audit receipt failure rollback
+PASS laborNeeds PG lock order shape
+PASS actual Nov25 $0.01 to $0.05 per email remains no whole price
+PASS actual historical no payer finding remains unknown
+PASS newer raw buying signal untouched
+PASS missing source date never projects current demand
+{"pass":107,"fail":0}

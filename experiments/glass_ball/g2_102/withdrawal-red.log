@@ -1,0 +1,149 @@
+FAIL price actual application loop refreshes exactly once after withdrawal, without fake answer Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL price application loop held withdrawal does not refresh The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS price exact documented false answer + dependent card-only removal/replay
+PASS price same-value PERSON after observation
+FAIL price held newer The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price held currency The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price held project The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price held differentRaw The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price held claimChanged The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price held sameRateChanged The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS price owner explicit null remains null
+FAIL price wrong fact project held The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price dependent projected recommendation held The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL price foreign dependent untouched The expression evaluated to a falsy value:
+
+  assert(h.fact('captureMechanism'))
+
+FAIL price exact fact snapshot CAS The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS price failed receipt rollback
+FAIL price guarded raw CAS fails closed Missing expected rejection.
+FAIL price opening then claim PG lock shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'claim_legacy'
+-     ],
+-     1
+-   ]
+- ]
+
+FAIL payer actual application loop refreshes exactly once after withdrawal, without fake answer Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL payer application loop held withdrawal does not refresh The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS payer exact documented false answer + dependent card-only removal/replay
+PASS payer same-value PERSON after observation
+FAIL payer held newer The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer held currency The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer held project The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer held differentRaw The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer held claimChanged The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer held sameRateChanged The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS payer owner explicit null remains null
+FAIL payer wrong fact project held The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer dependent projected recommendation held The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+FAIL payer foreign dependent untouched The expression evaluated to a falsy value:
+
+  assert(h.fact('captureMechanism'))
+
+FAIL payer exact fact snapshot CAS The expression evaluated to a falsy value:
+
+  assert(h.fact())
+
+PASS payer failed receipt rollback
+FAIL payer guarded raw CAS fails closed Missing expected rejection.
+FAIL payer opening then claim PG lock shape Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   [
+-     [
+-       'o',
+-       'p'
+-     ],
+-     1
+-   ],
+-   [
+-     [
+-       'claim_legacy'
+-     ],
+-     1
+-   ]
+- ]
+
+PASS genuine whole price preserved
+PASS genuine period price preserved
+{"pass":10,"fail":28}
