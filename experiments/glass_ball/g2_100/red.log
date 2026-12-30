@@ -1,0 +1,603 @@
+FAIL price atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS price existing authority PERSON
+PASS price existing authority EVIDENCE
+PASS price existing authority RECOMMENDATION
+FAIL price race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'price',
++   id: 'e611b5a9-1e58-4eba-8330-384cca0541ca',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed price'
++ }
+- undefined
+
+FAIL price non-null unowned raw column Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price failed projection CAS rollback Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL exposure atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS exposure existing authority PERSON
+PASS exposure existing authority EVIDENCE
+PASS exposure existing authority RECOMMENDATION
+FAIL exposure race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'exposure',
++   id: '00062551-6bfb-4404-a398-c8678a1d0dce',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed exposure'
++ }
+- undefined
+
+FAIL exposure non-null unowned raw column Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL exposure failed projection CAS rollback Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'exposure'
++ ]
+- []
+
+FAIL offer atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS offer existing authority PERSON
+PASS offer existing authority EVIDENCE
+PASS offer existing authority RECOMMENDATION
+FAIL offer race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'offer',
++   id: '41a86377-0ca7-4aed-8ae1-2f912652c695',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed offer'
++ }
+- undefined
+
+FAIL offer non-null unowned raw column Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL offer failed projection CAS rollback Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'offer'
++ ]
+- []
+
+FAIL delivery atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS delivery existing authority PERSON
+PASS delivery existing authority EVIDENCE
+PASS delivery existing authority RECOMMENDATION
+FAIL delivery race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'delivery',
++   id: '2ca6c169-976b-46d6-a07e-61800151b472',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed delivery'
++ }
+- undefined
+
+FAIL delivery non-null unowned raw column Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL delivery failed projection CAS rollback Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'delivery'
++ ]
+- []
+
+FAIL economics atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS economics existing authority PERSON
+PASS economics existing authority EVIDENCE
+PASS economics existing authority RECOMMENDATION
+FAIL economics race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'economics',
++   id: '554c2f17-782f-47ef-8af9-d8108da5a4d6',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed economics'
++ }
+- undefined
+
+FAIL economics non-null unowned raw column Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL economics failed projection CAS rollback Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'economics'
++ ]
+- []
+
+FAIL cashDates atomic valid projection and exact receipt Cannot read properties of undefined (reading '0')
+PASS cashDates existing authority PERSON
+PASS cashDates existing authority EVIDENCE
+PASS cashDates existing authority RECOMMENDATION
+FAIL cashDates race PERSON Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates race EVIDENCE Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates stale proposal no overwrite Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates foreign opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates duplicate opportunity Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates wrong proposal Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates blank uncertainty Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'cashDates'
++ ]
+- []
+
+FAIL cashDates event failure rolls back Expected values to be strictly equal:
++ actual - expected
+
++ [Object: null prototype] {
++   assumptions: 'CONTROLLED',
++   basis: 'CONTROLLED source clm_source',
++   claim_id: null,
++   created_at: 'now',
++   decided_by: 'BRAIN',
++   field: 'cashDates',
++   id: 'e9acfe9a-5203-401f-b2b3-3eb41ed22365',
++   kind: 'RECOMMENDATION',
++   need_id: null,
++   opportunity_id: 'o',
++   project_id: 'p',
++   uncertainty: 'unvalidated',
++   updated_at: 'now',
++   value: 'CONTROLLED proposed cashDates'
++ }
+- undefined
+
+PASS delivery existing historical RES-6 literal retraction remains
+PASS delivery historical literal PERSON protected
+PASS fulfillment existing historical RES-6 literal retraction remains
+PASS fulfillment historical literal PERSON protected
+FAIL price malformed cents undefined Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price malformed cents -1 Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price malformed cents 2147483648 Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+FAIL price malformed cents 1.25 Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'price'
++ ]
+- []
+
+{"pass":22,"fail":68}

@@ -1,0 +1,91 @@
+PASS price atomic valid projection and exact receipt
+PASS price existing authority PERSON
+PASS price existing authority EVIDENCE
+PASS price existing authority RECOMMENDATION
+PASS price race PERSON
+PASS price race EVIDENCE
+PASS price stale proposal no overwrite
+PASS price foreign opportunity
+PASS price duplicate opportunity
+PASS price wrong proposal
+PASS price blank uncertainty
+PASS price event failure rolls back
+PASS price non-null unowned raw column
+PASS price failed projection CAS rollback
+PASS exposure atomic valid projection and exact receipt
+PASS exposure existing authority PERSON
+PASS exposure existing authority EVIDENCE
+PASS exposure existing authority RECOMMENDATION
+PASS exposure race PERSON
+PASS exposure race EVIDENCE
+PASS exposure stale proposal no overwrite
+PASS exposure foreign opportunity
+PASS exposure duplicate opportunity
+PASS exposure wrong proposal
+PASS exposure blank uncertainty
+PASS exposure event failure rolls back
+PASS exposure non-null unowned raw column
+PASS exposure failed projection CAS rollback
+PASS offer atomic valid projection and exact receipt
+PASS offer existing authority PERSON
+PASS offer existing authority EVIDENCE
+PASS offer existing authority RECOMMENDATION
+PASS offer race PERSON
+PASS offer race EVIDENCE
+PASS offer stale proposal no overwrite
+PASS offer foreign opportunity
+PASS offer duplicate opportunity
+PASS offer wrong proposal
+PASS offer blank uncertainty
+PASS offer event failure rolls back
+PASS offer non-null unowned raw column
+PASS offer failed projection CAS rollback
+PASS delivery atomic valid projection and exact receipt
+PASS delivery existing authority PERSON
+PASS delivery existing authority EVIDENCE
+PASS delivery existing authority RECOMMENDATION
+PASS delivery race PERSON
+PASS delivery race EVIDENCE
+PASS delivery stale proposal no overwrite
+PASS delivery foreign opportunity
+PASS delivery duplicate opportunity
+PASS delivery wrong proposal
+PASS delivery blank uncertainty
+PASS delivery event failure rolls back
+PASS delivery non-null unowned raw column
+PASS delivery failed projection CAS rollback
+PASS economics atomic valid projection and exact receipt
+PASS economics existing authority PERSON
+PASS economics existing authority EVIDENCE
+PASS economics existing authority RECOMMENDATION
+PASS economics race PERSON
+PASS economics race EVIDENCE
+PASS economics stale proposal no overwrite
+PASS economics foreign opportunity
+PASS economics duplicate opportunity
+PASS economics wrong proposal
+PASS economics blank uncertainty
+PASS economics event failure rolls back
+PASS economics non-null unowned raw column
+PASS economics failed projection CAS rollback
+PASS cashDates atomic valid projection and exact receipt
+PASS cashDates existing authority PERSON
+PASS cashDates existing authority EVIDENCE
+PASS cashDates existing authority RECOMMENDATION
+PASS cashDates race PERSON
+PASS cashDates race EVIDENCE
+PASS cashDates stale proposal no overwrite
+PASS cashDates foreign opportunity
+PASS cashDates duplicate opportunity
+PASS cashDates wrong proposal
+PASS cashDates blank uncertainty
+PASS cashDates event failure rolls back
+PASS delivery existing historical RES-6 literal retraction remains
+PASS delivery historical literal PERSON protected
+PASS fulfillment existing historical RES-6 literal retraction remains
+PASS fulfillment historical literal PERSON protected
+PASS price malformed cents undefined
+PASS price malformed cents -1
+PASS price malformed cents 2147483648
+PASS price malformed cents 1.25
+{"pass":90,"fail":0}

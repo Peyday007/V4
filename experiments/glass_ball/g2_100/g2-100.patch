@@ -1,0 +1,197 @@
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -66,7 +66,7 @@
+ import { getDb } from '../../db/database.ts';
+ import { getMission } from '../../repos/russellMissions.ts';
+ import { missionsForRounds } from '../russell/roundMissions.ts';
+-import { getOpportunity, listOpportunities, updateOpportunity } from '../../repos/cashPortfolio.ts';
++import { getOpportunity, listOpportunities, portfolioNow, updateOpportunity } from '../../repos/cashPortfolio.ts';
+ import { getNeed, listNeeds } from '../../repos/cashPortfolio.ts';
+ import { cashEventsOfKind, cashEventsOfKindInProject, recordCashEvent } from '../../repos/cashMode.ts';
+ import {
+@@ -77,6 +77,7 @@
+   mayReplace,
+   recordCardFact,
+   recordEvidenceFact,
++  recordRecommendationFact,
+   replaceEvidenceFactIfStill,
+   withdrawRecommendationValue,
+   withdrawRecommendationsResting,
+@@ -1738,85 +1739,103 @@
+   opportunity: CashOpportunity;
+   proposal: Proposal;
+ }): Promise<string[]> {
+-  const written: string[] = [];
+-  // One read of the card, not one per term: the terms name distinct fields, so
+-  // nothing written below changes what a later term reads.
+-  const card = input.proposal.terms.length > 0 ? await cardFactMap(input.opportunity.id) : () => null;
+-  for (const term of input.proposal.terms) {
+-    const existing = card(term.field);
+-    if (!mayReplace(existing, 'RECOMMENDATION')) continue;
+-
+-    const column = COLUMN[term.field];
+-    if (column) {
+-      // The figure where the column holds one, the sentence where it holds
+-      // prose. A term that declared `cents` and landed in a text column would
+-      // put "USD 1,200.00 — the low end of…" where an integer belongs.
+-      const value = term.cents === undefined ? term.value : term.cents;
+-      await updateOpportunity(input.opportunity.id, { [column]: value } as never);
+-    }
+-    await recordCardFact({
+-      projectId: input.opportunity.projectId,
+-      opportunityId: input.opportunity.id,
+-      field: term.field,
+-      kind: 'RECOMMENDATION',
+-      value: term.value,
+-      basis: term.basis,
+-      assumptions: term.assumptions,
+-      uncertainty: term.uncertainty,
+-      decidedBy: BRAIN,
+-    });
+-    written.push(term.field);
+-  }
++  const db = getDb();
++  // Share the evidence correction's opening lock: an earlier proposal can
++  // no longer outrank a correction or a person's decision on the same card.
++  const projectionConflict = new Error('Recommendation projection changed during its guarded write');
++  try {
++    return await db.transaction(async () => {
++      if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++        [input.opportunity.id, input.opportunity.projectId]);
++      const opening = await getOpportunity(input.opportunity.id);
++      if (!opening || opening.projectId !== input.opportunity.projectId || opening.duplicateOfId ||
++          !['DISCOVERED', 'EVIDENCE_CARD'].includes(opening.state) || input.proposal.opportunityId !== opening.id) return [];
++      const proposal = await proposeTerms(opening);
++      const written: string[] = [];
++      const projections: Array<{ fact: CashCardFact; column: string | null; value: string | number | null }> = [];
++      const equalTerm = (a: ProposedTerm, b: ProposedTerm) => a.field === b.field && a.value === b.value &&
++        a.basis === b.basis && a.assumptions === b.assumptions && a.uncertainty === b.uncertainty && a.cents === b.cents;
++      for (const term of proposal.terms) {
++        if (!input.proposal.terms.some(prior => equalTerm(prior, term)) || !term.uncertainty.trim()) continue;
++        const column = COLUMN[term.field];
++        if (MONEY_FIELD[term.field] ? !Number.isSafeInteger(term.cents) || term.cents! < 0 || term.cents! > MAX_COLUMN_CENTS : term.cents !== undefined) continue;
++        // Never infer ownership of a pre-existing raw column from a blank
++        // fact. A person or legacy writer may have set it independently.
++        if (column) {
++          const raw = await db.all<{ value: string | number | null }>(
++            `SELECT ${column} AS value FROM cash_opportunities WHERE id = ? AND project_id = ?`, [opening.id, opening.projectId]);
++          if (raw[0]?.value !== null) continue;
++        }
++        if (!(await recordRecommendationFact({ projectId: opening.projectId, opportunityId: opening.id,
++          field: term.field, value: term.value, basis: term.basis, assumptions: term.assumptions, uncertainty: term.uncertainty }))) continue;
++        const fact = await cardFact(opening.id, term.field);
++        if (!fact || fact.kind !== 'RECOMMENDATION' || fact.projectId !== opening.projectId || fact.opportunityId !== opening.id || fact.field !== term.field || fact.value !== term.value ||
++            fact.decidedBy !== BRAIN || fact.basis !== term.basis || fact.assumptions !== term.assumptions || fact.uncertainty !== term.uncertainty)
++          throw projectionConflict;
++        const value = column ? term.cents ?? term.value : null;
++        if (column) {
++          const result = await db.run(`UPDATE cash_opportunities SET ${column} = ?, updated_at = ? WHERE id = ? AND project_id = ? AND ${column} IS NULL`,
++            [value, portfolioNow(), opening.id, opening.projectId]);
++          if (result.changes !== 1) throw projectionConflict;
++        }
++        projections.push({ fact, column: column ?? null, value });
++        written.push(term.field);
++      }
+ 
+-  /*
+-   * A proposal this reading no longer supports is taken back (RES-6), guarded
+-   * on the card still holding exactly that recommendation, so a person's
+-   * answer — or anything written since — is never touched, and a second tick
+-   * withdraws nothing.
+-   */
+-  const retracted: string[] = [];
+-  for (const withheld of input.proposal.withheld) {
+-    for (const value of withheld.retracts ?? []) {
+-      if (
+-        await withdrawRecommendationValue({
+-          opportunityId: input.opportunity.id,
+-          field: withheld.field,
+-          value,
+-        })
+-      ) {
+-        const column = COLUMN[withheld.field];
+-        if (column) await clearColumnIfStill({ opportunityId: input.opportunity.id, column, value });
+-        retracted.push(withheld.field);
++      /*
++       * A proposal this reading no longer supports is taken back (RES-6), guarded
++       * on the card still holding exactly that recommendation, so a person's
++       * answer — or anything written since — is never touched, and a second tick
++       * withdraws nothing.
++       */
++      const retracted: string[] = [];
++      for (const withheld of proposal.withheld) {
++        for (const value of withheld.retracts ?? []) {
++          if (
++            await withdrawRecommendationValue({
++              opportunityId: opening.id,
++              field: withheld.field,
++              value,
++            })
++          ) {
++            const column = COLUMN[withheld.field];
++            if (column) await clearColumnIfStill({ opportunityId: opening.id, column, value });
++            retracted.push(withheld.field);
++          }
++        }
++      }
++      if (retracted.length > 0) {
++        await recordCashEvent({
++          projectId: opening.projectId,
++          opportunityId: opening.id,
++          kind: 'CASH_TERMS_WITHDRAWN',
++          actorRef: BRAIN,
++          summary:
++            `Brain withdrew its proposal for ${retracted.join(' and ')}: it rested only on being ` +
++            'able to research a question, which is not being able to deliver this.',
++          detail: {
++            fields: retracted,
++            because: proposal.withheld.find((one) => retracted.includes(one.field))?.because,
++          },
++        });
+       }
+-    }
+-  }
+-  if (retracted.length > 0) {
+-    await recordCashEvent({
+-      projectId: input.opportunity.projectId,
+-      opportunityId: input.opportunity.id,
+-      kind: 'CASH_TERMS_WITHDRAWN',
+-      actorRef: BRAIN,
+-      summary:
+-        `Brain withdrew its proposal for ${retracted.join(' and ')}: it rested only on being ` +
+-        'able to research a question, which is not being able to deliver this.',
+-      detail: {
+-        fields: retracted,
+-        because: input.proposal.withheld.find((one) => retracted.includes(one.field))?.because,
+-      },
+-    });
+-  }
+ 
+-  if (written.length > 0) {
+-    await recordCashEvent({
+-      projectId: input.opportunity.projectId,
+-      opportunityId: input.opportunity.id,
+-      kind: 'CASH_TERMS_PROPOSED',
+-      actorRef: BRAIN,
+-      summary: `Brain proposed ${written.length} term${written.length === 1 ? '' : 's'}.`,
+-      detail: { fields: written, withheld: input.proposal.withheld.map((one) => one.field) },
++      if (written.length > 0) {
++        await recordCashEvent({
++          projectId: opening.projectId,
++          opportunityId: opening.id,
++          kind: 'CASH_TERMS_PROPOSED',
++          actorRef: BRAIN,
++          summary: `Brain proposed ${written.length} term${written.length === 1 ? '' : 's'}.`,
++          detail: { fields: written, withheld: proposal.withheld.map((one) => one.field), projections },
++        });
++      }
++      return written;
+     });
++  } catch (error) {
++    if (error === projectionConflict) return [];
++    throw error;
+   }
+-  return written;
+ }
+ 
+ /**
