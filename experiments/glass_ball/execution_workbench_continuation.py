@@ -41,7 +41,8 @@ def _prior_leads(round_):
         hold_reasons={"EXPLICIT_RESEARCH_DEFERRAL_RETAINED","PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD",
             "EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE","EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE",
             "AMBIGUOUS_ORIGINAL_LITERAL_ANCHOR_SELECTION_REQUIRED","MISSING_EXACT_ORIGINAL_ANCHOR_LINEAGE",
-            "EXACT_NO_LEAD_SEARCH_RETRY_REQUIRED","EXACT_SCOPE_EXCLUDED_QUERY_NEEDS_NEW_SOURCE_OR_REFRESH",
+            "EXACT_NO_LEAD_SEARCH_RETRY_REQUIRED","EXACT_READY_RECHECK_RETRY_TEMPORARILY_DEFERRED",
+            "EXACT_SCOPE_EXCLUDED_QUERY_NEEDS_NEW_SOURCE_OR_REFRESH",
             "QUERY_RETAINED_REVIEW_REQUIRED"}
         held={(x["task_id"],x["alternative"]) for x in round_["unresolved"] if x["reason"] in hold_reasons}&skipped
         if held!={(x["task_id"],x["alternative"]) for x in qp.get("residual_context",{}).get("excluded_associations",[])}:

@@ -1,0 +1,387 @@
+{
+  "protocol": "goal5_offline_explicit_ready_retry_rotation_v1",
+  "baseline_commit": "42f5b289a94be2c536d5b927b4ab4c39046af98c",
+  "baseline_blobs": {
+    "execution_workbench_query_progress.py": "35648c5319d37b162aa437193f76be2f204fa4e7",
+    "execution_workbench_round.py": "0b7559426a977bef1e85e57fa250ec0a10e94759",
+    "execution_workbench_continuation.py": "9f490cdf054b48f206f856e5becc155189b6f74e"
+  },
+  "candidate_blobs": {
+    "execution_workbench_query_progress.py": "67fd711e3263f9295d2258f973044f7768e5d64f",
+    "execution_workbench_round.py": "55f8f2a1c9d38bd46e6a19548d73447c78ef200c",
+    "execution_workbench_continuation.py": "7ab137c81810b73fd4431df02e3c1a1c0bd52af5",
+    "test_execution_workbench_ready_retry_rotation.py": "a38ff80b6b910e92ed2548060c5a43cd84d9615f"
+  },
+  "case_count": 12,
+  "before": {
+    "distinct": 12,
+    "both_by_two": 0,
+    "premature_repeats": 36,
+    "callbacks": 48
+  },
+  "after": {
+    "distinct": 24,
+    "both_by_two": 12,
+    "premature_repeats": 0,
+    "callbacks": 48
+  },
+  "root_unaffected_exact_manifests": 48,
+  "root_unaffected_cases": 48,
+  "clock": "deterministic stepped fixture capture timestamps, reset per mechanism/policy/failure case; no real source timestamps claimed",
+  "root_local_planning_median_ms": {
+    "before": 10.65,
+    "after": 10.516
+  },
+  "root_full_tests": 676,
+  "root_full_seconds": 39.635,
+  "independent_focused_tests": 66,
+  "independent_seconds": 6.013,
+  "independent_unaffected_exact_manifest_parity": 24,
+  "independent_actual_rotation_controls": 12,
+  "independent_negative_guards": [
+    "mixed acquired plus untracked READY history remains unrotated under both policies",
+    "globally colliding acquisition ID freezes rotation under both policies",
+    "mixed READY/pending selected literal rejects",
+    "changed exact pending selection rejects",
+    "rotated residual histories replay through all four refreshes"
+  ],
+  "limitations": "Synthetic local callback and structural provenance controls only. No authority or evidence promotion, actual provider work, time, real decision quality or commercial improvement established. One conservative proposal, not globally optimal.",
+  "rows": [
+    {
+      "before": {
+        "case": "Synthetic rental/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic rental/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6"
+        ]
+      },
+      "after": {
+        "case": "Synthetic rental/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584",
+          "3bdaec4cad9d4fcad75d8ebc4ab933b453315cfa820fb2e46d0a021bb38363f6",
+          "bb8f9955d26b81c5652b2c22e4dd78255a070d6fe4a58c82e4485fe89497e584"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic service/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0"
+        ]
+      },
+      "after": {
+        "case": "Synthetic service/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987",
+          "34b19054a984011b79df23ef9d5c676efe0689343fb75f4bb6d1b1608913aea0",
+          "6037d01ab29f424e66f4c0a68cd51bdd2157b25d03cae8ed1e145336ea9d4987"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/FAILURE/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/FAILURE/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/REJECTED/BOUNDED_PRIORITY_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81"
+        ]
+      }
+    },
+    {
+      "before": {
+        "case": "Synthetic license/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 1,
+        "both_by_two": false,
+        "premature_repeats": 3,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692"
+        ]
+      },
+      "after": {
+        "case": "Synthetic license/REJECTED/BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+        "distinct": 2,
+        "both_by_two": true,
+        "premature_repeats": 0,
+        "callbacks": 4,
+        "sequence": [
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81",
+          "af76727798b9ef22ef5b63310af9cb439eb83f0c3d3f37cae6503fd4fe339692",
+          "e33047b9a34316a6aff90fbf53f3bf55e2b1f96aff10af1e0f1af5a36207fa81"
+        ]
+      }
+    }
+  ]
+}

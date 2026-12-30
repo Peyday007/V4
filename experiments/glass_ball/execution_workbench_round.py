@@ -342,8 +342,12 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         for item,reason in [(x,"PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD") for x in temporary_query_holds]+[(x,"EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE") for x in temporary_conflict_holds]+[(x,"EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE") for x in temporary_empty_holds]+[(x,"AMBIGUOUS_ORIGINAL_LITERAL_ANCHOR_SELECTION_REQUIRED") for x in temporary_anchor_holds]+[(x,"MISSING_EXACT_ORIGINAL_ANCHOR_LINEAGE") for x in temporary_lineage_holds]+[(x,"EXACT_NO_LEAD_SEARCH_RETRY_REQUIRED") for x in temporary_failed_search_holds]+[(x,"EXACT_SCOPE_EXCLUDED_QUERY_NEEDS_NEW_SOURCE_OR_REFRESH") for x in temporary_exclusion_holds]:
             _fields(item,("task_id","alternative"))
             tid,alt=item["task_id"],item["alternative"]
-            if (tid,alt) in held_keys or tid not in pending or alt not in (pending[tid]["alternatives"] or [None]):
-                raise ValueError("temporary prior lead hold must match unique current pending association")
+            ready_retry=(reason=="EXACT_NO_LEAD_SEARCH_RETRY_REQUIRED" and tid in ready
+                         and (tid,alt) in rechecked and (tid,alt) in query_active)
+            if (tid,alt) in held_keys or not (ready_retry or
+                    tid in pending and alt in (pending[tid]["alternatives"] or [None])):
+                raise ValueError("temporary prior lead hold must match unique current pending association or explicit READY retry")
+            if ready_retry:reason="EXACT_READY_RECHECK_RETRY_TEMPORARILY_DEFERRED"
             held_keys.add((tid,alt))
             if item not in skip:skip.append(item)
             unresolved.append(dict(item,reason=reason))
