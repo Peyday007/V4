@@ -427,14 +427,22 @@ export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['own
     const workingBranch = git?.branch && (git.branch !== git.canonical || !record.checkpoint?.branch);
     const sourceRecord = record.checkpoint?.sourceRecord;
     if (sourceRecord && (!sameRegisteredRequirement(record.checkpoint!, { owner, requirements }))) return null;
+    // A replacement worker's checkout describes the supervisor, not the assignment.
+    const pinned = l.sessionId !== origin && record.checkpoint?.repo ? record.checkpoint : null;
+    if (holder?.checkpointId && (holder.checkpointId !== record.checkpoint?.id ||
+        holder.checkpointVersion !== recordVersion(record.checkpoint))) return null;
     const checkpoint = {
       ...(sourceRecord ? { sourceRecord } : {}),
       id: `${origin}-checkpoint`, at, owner, requirements,
       repo: git?.repo ?? record.checkpoint?.repo ?? null,
       branch: workingBranch ? git.branch : record.checkpoint?.branch ?? null,
       headSha: workingBranch ? git.head : record.checkpoint?.headSha ?? null,
+      ...(pinned ? { repo: pinned.repo, branch: pinned.branch, headSha: pinned.headSha } : {}),
     };
     const lease = { ...holder, session: l.sessionId, at: holder?.at ?? at, until: new Date(Date.parse(at) + CONTINUATION_LEASE_MS).toISOString() };
+    if (lease.checkpointId && lease.checkpointId === checkpoint.id) {
+      lease.checkpointVersion = recordVersion(checkpoint)!;
+    }
     const leases = holder ? [...record.leases.slice(0, -1), lease] : [lease];
     return `${JSON.stringify({ ...record, leases, checkpoint, cancelled }, null, 2)}\n`;
   });
@@ -466,6 +474,9 @@ export function admitClaim(
     if (expectedVersion !== undefined && recordVersion(record) !== expectedVersion) return null;
     if ((checkpointRequired || record?.checkpoint) && !allowCheckpointRaw) return null;
     if (!claimLeaseAllows(record, made.sessionId, now(), checkpointRequired)) return null;
+    const target = record?.checkpoint;
+    if (made.sessionId !== origin && target?.repo &&
+        (made.repo !== target.repo || made.branch !== target.branch || made.headSha !== target.headSha)) return null;
     const sourceRecord = record?.checkpoint?.sourceRecord;
     if (record?.checkpoint && sourceRecord) {
       const selected = record.leases.at(-1)?.checkpointId;
@@ -734,6 +745,11 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
       return { code: 1, out: 'claim refused: assignment lease is absent, expired, held elsewhere or cancelled' };
     }
     const made = claimFrom(l, owner, l.git ?? { repo: null, branch: null, head: null, canonical: null, canonicalHead: null }, now());
+    const target = assignment?.checkpoint;
+    if (me !== origin && target?.repo &&
+        (made.repo !== target.repo || made.branch !== target.branch || made.headSha !== target.headSha)) {
+      return { code: 1, out: 'claim refused: verify the saved target in its exact checkout before capture' };
+    }
     // Readings use the exact claim's scope, not a later claim's. Neither the claim nor its evidence
     // is visible until the same-base conditional transaction commits both.
     const source = assignment?.checkpoint?.sourceRecord;
