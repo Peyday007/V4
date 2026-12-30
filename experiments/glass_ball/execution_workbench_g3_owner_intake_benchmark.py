@@ -32,7 +32,7 @@ def _private_file(path,value):
     return raw,sha256(raw).hexdigest()
 
 
-def evaluate(sources):
+def evaluate(sources,*,owner_total=False):
     p,e,_,d,g3=setup();_,_,_,rows=fixture();records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
     results=[]
     for revision,(journey_dir,money_path) in sources.items():
@@ -66,12 +66,16 @@ def evaluate(sources):
             with tempfile.TemporaryDirectory(prefix="goal5-owner-intake-fixture-") as directory:
                 root=Path(directory)
                 common=dict(packet=p,experiment=e,design=d,g3_scope=scope)
+                total_capture=dict(request_id=total["request_id"],captured_at=CAPTURE,
+                    claimed_complete_as_of=True,native_totals_by_kind=m["totals"])
+                producer_options={"project_total_capture":total_capture} if owner_total else {}
+                review_options={} if owner_total else {"project_total_export":totals}
                 mraw,mpin=_private_file(root/"money-in.json",dict(common,operation="project_owner_money_exports",
-                    captures=money_caps,project_cost_capture=pc))
+                    captures=money_caps,project_cost_capture=pc,**producer_options))
                 jraw,jpin=_private_file(root/"journey-in.json",dict(common,operation="project_owner_journey_exports",
                     captures=journey_caps,dependent_captures=dep))
                 rraw,rpin=_private_file(root/"review-in.json",dict(common,operation="review_owner_projection_receipts",
-                    allocations=[],records=records,project_total_export=totals,include_paired_diagnostics=True))
+                    allocations=[],records=records,include_paired_diagnostics=True,**review_options))
                 def run(in_name,pin,out_name,extra=()):
                     args=[sys.executable,str(CLI),"--input",str(root/in_name),"--sha256",pin,"--output",str(root/out_name),*extra]
                     proc=subprocess.run(args,capture_output=True,timeout=20,check=True)
@@ -81,12 +85,13 @@ def evaluate(sources):
                     return body,sha256(body).hexdigest()
                 mb,msha=run("money-in.json",mpin,"money.json");jb,jsha=run("journey-in.json",jpin,"journey.json")
                 mm=json.loads(mb)["result"];jj=json.loads(jb)["result"]
+                if owner_total:assert mm["project_total_export"]==totals
                 baseline=g3mod.review_g3_cohort_evidence(p,e,d,scope,mm["money_exports"],[],jj["base_exports"],jj["event_exports"],
                     records,project_total_export=totals,project_row_export=mm.get("project_row_export"),
                     project_commitment_export=jj.get("project_commitment_export"),include_paired_diagnostics=True)
                 with patch.object(g3mod,"prepare_g3_cohort_review",wraps=g3mod.prepare_g3_cohort_review) as prep:
                     expected=review_owner_projection_receipts(p,e,d,scope,[],records,money_receipt=(mb,msha),journey_receipt=(jb,jsha),
-                        project_total_export=totals,include_paired_diagnostics=True)
+                        include_paired_diagnostics=True,**review_options)
                     assert prep.call_count==1
                 start=perf_counter_ns()
                 rb,_=run("review-in.json",rpin,"review.json",("--money-projection",str(root/"money.json"),"--money-sha256",msha,
@@ -104,6 +109,7 @@ def evaluate(sources):
                 complete_review_receipt_bytes=len(rb),local_review_subprocess_ns=elapsed,
                 comparison_held=actual["review"]["conditional_comparison"] is None,actual_receipts_authenticated=False))
     return dict(protocol="goal5_native_owner_intake_fixture_v1",results=results,
+        **({"owner_native_aggregate_capture":True,"exact_manual_aggregate_exports_matched":len(results)} if owner_total else {}),
         actual_receipts_authenticated=False,production_database_tested=False,real_world_improvement_proven=False,
         actual_provider_calls=0,execution_authorized=False,
         limitation="Two separate synthetic source fixtures; exact automated versus competent manual minimized-export join, not actual jointly observed cohort or measured real-world research savings.")
@@ -113,6 +119,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old-journey-dir",required=True);parser.add_argument("--new-journey-dir",required=True)
     parser.add_argument("--old-money",required=True);parser.add_argument("--new-money",required=True)
+    parser.add_argument("--owner-total",action="store_true")
     args=parser.parse_args()
     assert set(JOURNEY_PINS)==set(MONEY_PINS)
-    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)]))),indent=2))
+    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)])),owner_total=args.owner_total),indent=2))

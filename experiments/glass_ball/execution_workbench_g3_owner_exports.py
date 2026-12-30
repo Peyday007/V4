@@ -198,7 +198,7 @@ def project_owner_journey_exports(packet,experiment,cohort,g3_scope,captures,*,d
     return dict(out,batch_projection_fingerprint=_fingerprint(out))
 
 
-def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,project_cost_capture=None):
+def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,project_cost_capture=None,project_total_capture=None):
     """Build normalized exact native money exports from supplied owner captures.
 
     Scoped captures correspond to entriesOfKinds, without filtering malformed
@@ -206,10 +206,12 @@ def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,pro
     supply explicitly selected cost/commitment IDs, never complete history.
     Separate captures remain distinct even when row IDs overlap; the existing
     intake reconciles contradictions rather than silently replacing history.
+    Optional native totalsByKind(asOf) capture is exact sparse aggregate context;
+    it does not fill absent kinds or prove cost completeness.
     This function asserts no allocations, payment authentication or outcomes.
     """
     from execution_workbench_g3 import (REFERENCE_IDENTITY_PROJECTION,project_g3_owner_money_row,
-        _review_money_exports,_review_project_cost_rows,_PROJECT_COST_KINDS,_PROJECT_TOTAL_KINDS)
+        _review_money_exports,_review_project_cost_rows,_review_project_cost_total,_PROJECT_COST_KINDS,_PROJECT_TOTAL_KINDS)
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     if plan["g3_revision"] not in G3_ASOF_CONTRACT_REVISIONS or plan.get("reference_identity_projection")!=REFERENCE_IDENTITY_PROJECTION:
         raise ValueError("exact inspected opt-in native money projection required")
@@ -233,6 +235,7 @@ def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,pro
     out=dict(protocol="goal5_owner_money_projection_batch_v1",money_exports=exports,capture_receipts=summary,
         actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Owner-supplied evidence only. Bounded samples, missing rows, and completeness assertions do not prove actual costs, allocation, or receipts.")
+    project_rows=None
     if project_cost_capture is not None:
         _fields(project_cost_capture,("request_id","native_rows","captured_at","selected_cost_ids"))
         coverage=_project_cost_owner_coverage(plan);q=coverage["bounded_row_context"]
@@ -257,8 +260,24 @@ def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,pro
                 projected.append(project_g3_owner_money_row(q,row));found.add(rid)
         if found!=selected:raise ValueError("selected cost row absent from exact native capture")
         export=_export(q,projected,project_cost_capture["captured_at"],False)
-        _review_project_cost_rows(plan,coverage,money,export)
+        project_rows=_review_project_cost_rows(plan,coverage,money,export)
         out.update(project_row_export=export,project_unselected_rows=len(rows)-len(projected),
                    project_native_rows_supplied=len(rows))
+    if project_total_capture is not None:
+        _fields(project_total_capture,("request_id","captured_at","claimed_complete_as_of","native_totals_by_kind"))
+        coverage=_project_cost_owner_coverage(plan);q=coverage["project_total_request"]
+        if q is None or project_total_capture["request_id"]!=q["request_id"]:
+            raise ValueError("exact inspected native project total request required")
+        totals=project_total_capture["native_totals_by_kind"]
+        if not isinstance(totals,dict) or any(k not in _PROJECT_TOTAL_KINDS or type(v) is not int or not 0<=v<=2**53-1 for k,v in totals.items()):
+            raise ValueError("exact sparse native project totals and safe cents required")
+        total=dict(request_id=q["request_id"],source_revision=q["revision"],source_blob=q["blob"],
+                   project_id=q["project_id"],currency=q["currency"],cutoff=q["cutoff"],
+                   captured_at=project_total_capture["captured_at"],
+                   claimed_complete_as_of=project_total_capture["claimed_complete_as_of"],
+                   totals_by_kind=dict(totals))
+        total=dict(total,export_fingerprint=_fingerprint(total))
+        _review_project_cost_total(plan,coverage,money,total,project_rows=project_rows)
+        out["project_total_export"]=total
     out["native_rows_supplied"]=raw_total
     return dict(out,batch_projection_fingerprint=_fingerprint(out))

@@ -4,7 +4,8 @@ In the authorized source owner's local filesystem, supply a private regular
 JSON file containing operation=project_owner_journey_exports, packet,
 experiment, design, g3_scope, captures, dependent_captures; or the exact
 opt-in money operation project_owner_money_exports with project_cost_capture
-(in place of dependent_captures; null for no project sample). Pass its exact
+(in place of dependent_captures; null for no project sample), optionally
+project_total_capture for the exact native as-of aggregate. Pass its exact
 SHA-256 and an unused output path:
     python execution_workbench_g3_owner_cli.py --input owner.json --sha256 DIGEST --output projected.json
 To consume authorized minimized files, use operation=review_owner_projection_receipts
@@ -73,8 +74,10 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
         _fields(envelope,("operation",)+keys+("dependent_captures",))
         result=project_owner_journey_exports(*(envelope[k] for k in keys),dependent_captures=envelope["dependent_captures"])
     elif operation==MONEY_OPERATION:
-        _fields(envelope,("operation",)+keys+("project_cost_capture",))
-        result=project_owner_money_exports(*(envelope[k] for k in keys),project_cost_capture=envelope["project_cost_capture"])
+        optional=("project_total_capture",) if "project_total_capture" in envelope else ()
+        _fields(envelope,("operation",)+keys+("project_cost_capture",)+optional)
+        result=project_owner_money_exports(*(envelope[k] for k in keys),project_cost_capture=envelope["project_cost_capture"],
+            project_total_capture=envelope.get("project_total_capture"))
     elif operation==REVIEW_OPERATION:
         from execution_workbench_g3_owner_intake import review_owner_projection_receipts,REVIEW_OPTIONS
         keys=("packet","experiment","design","g3_scope","allocations","records")

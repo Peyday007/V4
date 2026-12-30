@@ -53,7 +53,8 @@ def _receipt(source,kind):
     project_keys=("project_row_export","project_native_rows_supplied","project_unselected_rows") if kind=="money" else ("project_commitment_export",)
     present=tuple(k for k in project_keys if k in batch)
     if present and present!=project_keys:raise ValueError("complete optional owner project context required")
-    _fields(batch,_COMMON+extras+present)
+    total_keys=("project_total_export",) if kind=="money" and "project_total_export" in batch else ()
+    _fields(batch,_COMMON+extras+present+total_keys)
     if (batch["protocol"]!=f"goal5_owner_{kind}_projection_batch_v1"
         or batch["actual_receipts_authenticated"] is not False or batch["execution_authorized"] is not False
         or batch["authority"]!=NOT_AUTHORIZED or not isinstance(batch["limitation"],str)):
@@ -92,6 +93,15 @@ def _receipt(source,kind):
         if project["claimed_complete_history"] is not False or rows+_count(batch["project_unselected_rows"],2000)!=count:
             raise ValueError("bounded incomplete owner project sample required")
         if project["request_id"] in seen:raise ValueError("distinct scoped and project source requests required")
+    if total_keys:
+        total=batch["project_total_export"]
+        _fields(total,("request_id","source_revision","source_blob","project_id","currency","cutoff","captured_at",
+                      "claimed_complete_as_of","totals_by_kind","export_fingerprint"))
+        _sha256(total["request_id"]);_sha256(total["export_fingerprint"])
+        if total["request_id"] in seen or (present and total["request_id"]==batch["project_row_export"]["request_id"]):
+            raise ValueError("distinct exact aggregate source request required")
+        # Canonical G3 review verifies the aggregate scope, kind/cents,
+        # fingerprint, timing, completeness assertion and row reconciliation.
     if kind=="journey":
         if _count(batch["distinct_rows_projected"])!=distinct:raise ValueError("inconsistent owner journey batch count")
         project=batch.get("project_commitment_export")
@@ -119,12 +129,13 @@ def _receipt(source,kind):
                 raise ValueError("exact single-capture projection fingerprint mismatch")
     if _count(batch["native_rows_supplied"])!=raw:
         raise ValueError("inconsistent owner native row total")
-    if not exports and not (kind=="money" and present):
+    if not exports and not (kind=="money" and (present or total_keys)):
         raise ValueError("empty unbound owner receipt: omit unavailable source context")
     return batch,dict(file_sha256=pin,asserted_original_input_sha256=receipt["input_sha256"],
         batch_projection_fingerprint=batch["batch_projection_fingerprint"],
         source_request_ids=[e["request_id"] for e in exports]+
-            ([batch["project_row_export"]["request_id"]] if kind=="money" and present else []),
+            ([batch["project_row_export"]["request_id"]] if kind=="money" and present else [])+
+            ([batch["project_total_export"]["request_id"]] if total_keys else []),
         source_owner_authenticated=False)
 
 
@@ -139,6 +150,9 @@ def review_owner_projection_receipts(packet,experiment,design,g3_scope,allocatio
     if set(options)-set(REVIEW_OPTIONS):raise ValueError("unknown exact G3 review option")
     if money_receipt is None and journey_receipt is None:raise ValueError("explicit owner projection receipt required")
     money,mp=_receipt(money_receipt,"money");journey,jp=_receipt(journey_receipt,"journey")
+    if "project_total_export" in money:
+        if options.get("project_total_export") is not None:raise ValueError("duplicate project aggregate source context")
+        options["project_total_export"]=money["project_total_export"]
     report=review_g3_cohort_evidence(packet,experiment,design,g3_scope,money.get("money_exports",[]),allocations,
         journey.get("base_exports",[]),journey.get("event_exports",[]),records,
         project_row_export=money.get("project_row_export"),project_commitment_export=journey.get("project_commitment_export"),**options)
