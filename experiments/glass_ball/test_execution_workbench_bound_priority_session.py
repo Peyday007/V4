@@ -585,6 +585,59 @@ class BoundPrioritySessionTests(unittest.TestCase):
             self.assertEqual(gate["eligible_fingerprints"],[] if mode=="lower" else ids)
             self.assertEqual(gate["deferred_fingerprints"],ids if mode=="lower" else [])
 
+    def test_optional_pending_retained_coexists_with_generic_without_reads(self):
+        from execution_workbench_round import start_retained_review_round
+        from execution_workbench_cli import dispatch
+        opts=dict(max_urls_per_association=1,max_unique_urls=6,max_fresh_reads=6)
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            for mode in ("lower","equal","mixed","held","missing"):
+                with self.subTest(basis=basis,mode=mode):
+                    args,origins=self.ordering_fixture(basis,mode)
+                    session=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=opts)
+                    p=session.preview();fp=p["manifest_fingerprint"];plan=p["pending_retained_review_plan"]
+                    self.assertEqual(bool(plan["batches"]),mode in ("lower","equal","mixed"))
+                    with self.assertRaises(ValueError):
+                        session.collect_retained(expected_fingerprint=fp,batch_fingerprint="foreign")
+                    self.assertEqual(session.status()["state"],"PREPARED")
+                    if not plan["batches"]:continue
+                    bid=plan["batches"][0]["batch_fingerprint"]
+                    with self.assertRaises(ValueError):
+                        session.collect_retained(expected_fingerprint=p["continuation_manifest"]["manifest_fingerprint"],batch_fingerprint=bid)
+                    self.assertEqual(session.status()["state"],"PREPARED")
+                    raw=start_retained_review_round(plan["active_request"],args[1],plan,bid)
+                    got=session.collect_retained(expected_fingerprint=fp,batch_fingerprint=bid)
+                    self.assertEqual({k:v for k,v in got.items() if k not in ("round_fingerprint","priority_continuation_derived_round")},
+                        {k:v for k,v in raw.items() if k!="round_fingerprint"})
+                    self.assertEqual(got["collection"]["metrics"]["reader_calls"],0)
+                    self.assertFalse(got["execution_authorized"])
+                    self.assertEqual(pr.start_bound_priority_continuation_retained_review(*args,prior_rounds=origins,
+                        continuation_options=opts,expected_fingerprint=fp,batch_fingerprint=bid)["round"],got)
+                    env=dict(zip(("request","waves","task_id","criteria","mappings","measures","observations","policy"),args))
+                    env.update(operation="start_bound_priority_continuation_retained_review",prior_rounds=origins,continuation_options=opts,
+                        expected_fingerprint=fp,batch_fingerprint=bid)
+                    self.assertEqual(dispatch(env)["round"],got)
+                    with self.assertRaises(ValueError):session.collect_retained(expected_fingerprint=fp,batch_fingerprint=bid)
+                    if p["next_action"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
+                        inner=p["continuation_manifest"];urls=inner["round_preview"]["fresh_source_urls"]
+                        reader=Reader({u:"Exact generic fixture" for u in urls})
+                        with self.assertRaises(ValueError):session.collect(expected_fingerprint=fp,source_reader=reader)
+                        self.assertEqual(reader.reads,[])
+                        other=co.ContinuationRoundSession.for_bound_priority(*args,prior_rounds=origins,continuation_options=opts)
+                        other.collect(expected_fingerprint=fp,source_reader=reader)
+                        self.assertEqual(reader.reads,urls)
+                        self.assertNotIn("https://fixture.example/secondB",reader.reads)
+
+    def test_admitted_retained_route_rejects_ambiguous_membership(self):
+        args,origins=self.ordering_fixture(mode="lower")
+        p=pr.prepare_bound_priority_continuation(*args,prior_rounds=origins,
+            continuation_options=dict(max_urls_per_association=1,max_unique_urls=6,max_fresh_reads=6))
+        plan=p["pending_retained_review_plan"];bid=plan["batches"][0]["batch_fingerprint"]
+        self.assertEqual(pr._exact_priority_retained_route(plan,None,bid),"PENDING")
+        self.assertEqual(pr._exact_priority_retained_route(None,plan,bid),"GENERIC")
+        with self.assertRaises(ValueError):pr._exact_priority_retained_route(plan,plan,bid)
+        with self.assertRaises(ValueError):pr._exact_priority_retained_route(dict(plan,batches=[],deferred_batches=plan["batches"]),None,bid)
+        with self.assertRaises(ValueError):pr._exact_priority_retained_route(None,None,bid)
+
     def test_pending_retained_benchmark_exact_native_parity(self):
         from execution_workbench_bound_constraint_benchmark import run_priority_pending_retained
         r=run_priority_pending_retained(repeats=1)

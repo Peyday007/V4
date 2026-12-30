@@ -356,23 +356,38 @@ def start_bound_priority_continuation_retained_review(request,waves,task_id,crit
         batch_fingerprint=batch_fingerprint)
 
 
+def _exact_priority_retained_route(pending,generic,batch_fingerprint):
+    """Exactly one admitted batch across current checked worksheets.
+
+    A batch hash identifies body/association work, not its worksheet.
+    Reject ambiguous membership rather than silently choosing provenance.
+    Deferred batches are never selectable.
+    """
+    counts=[sum(b["batch_fingerprint"]==batch_fingerprint for b in (plan or {}).get("batches",[]))
+            for plan in (pending,generic)]
+    if sum(counts)!=1:raise ValueError("one unambiguous currently admitted retained review batch required")
+    return "PENDING" if counts[0] else "GENERIC"
+
+
 def _dispatch_bound_priority_retained(manifest,p,validated,*,expected_fingerprint,batch_fingerprint,claim=None):
     from execution_workbench_continuation import _dispatch_bound_retained
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current bound priority continuation manifest required before retained review")
-    if manifest["next_action"]=="REVIEW_CURRENT_PRIORITY_PENDING_SOURCE_CONTEXT":
+    inner=manifest["continuation_manifest"]
+    plan=manifest.get("pending_retained_review_plan")
+    generic=inner["continuation"].get("retained_review_plan")
+    route=_exact_priority_retained_route(plan,generic,batch_fingerprint)
+    if route=="PENDING":
         from execution_workbench_round import _collect_retained_review_batch
-        plan=manifest.get("pending_retained_review_plan")
         projection=p.get("priority_pending_projection")
-        if plan is None or projection is None or sum(b["batch_fingerprint"]==batch_fingerprint for b in plan["batches"])!=1:
-            raise ValueError("one exact currently admitted priority pending retained batch required")
+        if projection is None:
+            raise ValueError("exact current priority pending retained projection required")
         if claim is not None:claim()
         round_=_collect_retained_review_batch(validated,projection,plan,batch_fingerprint)
         # This is the dedicated decision worksheet, not a batch chosen by
         # the inner generic lead continuation. Preserve its true provenance;
         # the outer fingerprint binds the priority receipt and original holds.
         return _bind_priority_continuation_result(round_,manifest)
-    inner=manifest["continuation_manifest"]
     round_=_dispatch_bound_retained(inner,p,validated,multi=True,expected_fingerprint=inner["manifest_fingerprint"],
         batch_fingerprint=batch_fingerprint,claim=claim)
     return _bind_priority_continuation_result(round_,manifest)
