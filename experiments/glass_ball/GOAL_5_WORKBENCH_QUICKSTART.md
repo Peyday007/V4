@@ -155,3 +155,40 @@ prepare_matched_allocation, reveal_matched_allocation, design_cohort and
 review_g3_cohort_evidence accept exact supplied data. Outputs do not
 authenticate authority or prove superiority; independent native reviewers
 own qualification, plan and authenticated outcomes. No live effect authorized.
+
+## Pinned recovery: pooled exact search snapshots (Python)
+
+For explicitly selected native recovery choices, use
+`prepare_pipeline_recovery_grouped_search_manifest` and
+`apply_pipeline_recovery_grouped_search_snapshots` from
+`execution_pipeline_recovery`. The original ledger, cases, journal, prior
+checkpoint, choices and their existing SHA/fingerprint pins remain required.
+The manifest retains each case disposition, query plan and consumer association;
+only exact origin, assessment cutoff, search kind and literal phrase are pooled.
+
+```python
+manifest = prepare_pipeline_recovery_grouped_search_manifest(
+    ledger_bytes, cases, journal, prior, choices,
+    expected_ledger_sha256=ledger_sha,
+    expected_journal_fingerprint=journal_pin,
+    expected_prior_fingerprint=prior_pin)
+# Explicit caller-supplied raw hit lists (including empty or invalid rows),
+# one per manifest group_id. No search or provider call runs here.
+result = apply_pipeline_recovery_grouped_search_snapshots(
+    ledger_bytes, cases, journal, prior, choices, manifest, observations,
+    expected_ledger_sha256=ledger_sha,
+    expected_journal_fingerprint=journal_pin,
+    expected_prior_fingerprint=prior_pin,
+    expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],
+    captured_at=asserted_capture_time)
+# result["choices"] has exact per-case native untrusted search receipts.
+# result["worksheet"] is the existing native next-action projection, not an append.
+```
+
+The same explicit asserted capture timestamp must be no later than every
+consumer cutoff. Do not use pooled snapshots to claim separate fresh acquisitions;
+valid raw rows, invalid and overflow counts, and independently scoped routing
+remain native. No automatic source collection, review, evidence authentication,
+commercial selection or execution authorization. A competent manual cache already
+shares the physical observations; this workflow removes repeated raw-map and
+receipt assembly, not an independently demonstrated reduction in real searches.

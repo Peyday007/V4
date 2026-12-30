@@ -555,8 +555,13 @@ def _search_checked_plan(request,query_plan,*,reader,capture_origin,refresh_quer
             diagnostic=transport_error_text(exc,180)
             results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
                             "overflow_count":0,"error":diagnostic if diagnostic.strip() else type(exc).__name__})
+    return _search_result_from_rows(plan_fingerprint,results,datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),capture_origin)
+
+
+def _search_result_from_rows(plan_fingerprint,results,captured_at,capture_origin):
+    """Native untrusted snapshot receipt shape for internally exact checked plans."""
     result={"protocol":"goal5_untrusted_search_leads_v1","query_plan_fingerprint":plan_fingerprint,
-            "queries":results,"captured_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "queries":results,"captured_at":captured_at,
             "capture_origin":capture_origin,"search_freshness_authenticated":False,"source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
     return dict(result,search_fingerprint=_fingerprint(result))
 

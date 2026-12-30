@@ -2181,3 +2181,85 @@ class RecoveryObservationCatalog(unittest.TestCase):
         self.assertEqual(out["intake_error_count"],prepared["intake_error_count"]);self.assertGreater(out["intake_error_count"],0)
         self.assertEqual(out["fresh_unavailable_count"],0);self.assertEqual(out["remaining_choices"],[next(x for x in choices if x["case_id"]==cid)])
         self.assertFalse(out["independent_review_authenticated"])
+
+
+class RecoveryGroupedSearchSnapshots(unittest.TestCase):
+    def fixture(self):
+        from test_execution_workbench_handoff_batch import fixture,NOW
+        import execution_evidence as e
+        from test_execution_workbench_source_population import captures
+        b,cs=fixture();base=cs[0]
+        cases=[dict(base,case_id=f"explicit-objective-{i}",scope=dict(base["scope"],objective=f"Synthetic objective {i}")) for i in range(3)]
+        h=e.prepare_workbench_handoff_batch(b,cases,expected_ledger_sha256=sha(b),as_of=NOW)
+        selections=[dict(case_id=row["case_id"],directives=row["result"]["candidate_directives"]) for row in h["cases"]]
+        v=start(b,cases,h,selections)
+        v=append_snap(b,cases,v,snapshot_rows(v,Reader({g["url"]:None for g in v["bridge"]["source_plan"]["groups"]})))
+        h=handoff(b,cases,v);pl=plan(b,cases,v,h,choices_for(h))
+        common=dict(expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"])
+        pp=pl["recovery_plan_fingerprint"]
+        cap=r.import_pipeline_recovery_snapshots(b,cases,v["journal"],pl,
+            captures(pl["source_plan"],Reader({g["url"]:BODY for g in pl["source_plan"]["groups"]})),
+            **common,expected_recovery_plan_fingerprint=pp,captured_at="2026-12-26T15:00:00Z")
+        subs=[dict(n,recheck_by=NEW_DEADLINE) for n in submissions(cap["population"])]
+        cp=cap["recovery_capture_fingerprint"]
+        rv=r.apply_pipeline_recovery_reviews(b,cases,v["journal"],pl,cap,subs,**common,
+            expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp)
+        prior=r.prepare_pipeline_recovery_checkpoint(b,cases,v["journal"],pl,cap,rv,**common,
+            expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp,
+            expected_recovery_review_fingerprint=rv["recovery_review_fingerprint"])
+        choices=next_options(rv,all_cases=True)
+        for o in choices:o["round_options"]["max_queries"]=2;o["assessment_as_of"]=NEW_DEADLINE
+        return b,cases,v["journal"],prior,choices,dict(common,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"])
+
+    def test_pool_raw_observations_preserves_native_receipts_routing_and_unknowns(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        import json
+        from execution_workbench_cli import dispatch
+        class Fixed(datetime):
+            @classmethod
+            def now(cls,tz=None):return cls.fromisoformat(NEW_DEADLINE.replace("Z","+00:00"))
+        b,c,j,prior,choices,kw=self.fixture();pinned=(b,c,j,prior,choices)
+        manifest=r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw)
+        self.assertEqual((manifest["consumer_query_count"],manifest["physical_group_count"]),(6,2))
+        nxt=r.prepare_pipeline_recovery_next(*pinned,expected_ledger_sha256=kw["expected_ledger_sha256"],
+             expected_journal_fingerprint=kw["expected_journal_fingerprint"],expected_recovery_checkpoint_fingerprint=kw["expected_prior_fingerprint"])
+        plans=[row["preview"] for row in nxt["cases"]]
+        self.assertEqual(len({pv["query_plan"]["query_plan_fingerprint"] for pv in plans}),3)
+        for mode in ("both-hit","one-empty","one-invalid"):
+            with self.subTest(mode=mode):
+                pool={};observations={}
+                for i,g in enumerate(manifest["groups"]):
+                    rows=[dict(kind="web",url=f"https://fixture.example/shared-search/{i}",title="Controlled result "+str(i),snippet="Synthetic shared untrusted lead")] if i==0 or mode=="both-hit" else [] if mode=="one-empty" else [None,dict(kind=1,url="invalid")]
+                    pool[(g["kind"],g["phrase"])]=rows;observations[g["group_id"]]=rows
+                maps=[{x["phrase"]:pool[(x["kind"],x["phrase"])] for x in pv["query_plan"]["queries"]} for pv in plans]
+                with patch("execution_workbench_queries.datetime",Fixed),patch("execution_workbench_sources.datetime",Fixed):
+                    receipts=[dispatch(dict(operation="search_snapshot",request=pv["active_request"],query_plan=pv["query_plan"],snapshots=m)) for pv,m in zip(plans,maps)]
+                updated=copy.deepcopy(choices)
+                for selection,receipt in zip(updated,receipts):selection["round_options"]["search_result"]=receipt
+                ready=r.prepare_pipeline_recovery_action_worksheet(b,c,j,prior,updated,**kw)
+                actual=r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,manifest,observations,**kw,
+                    expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+                self.assertEqual(actual["choices"],updated);self.assertEqual(actual["worksheet"],ready)
+                self.assertEqual(list(actual["native_receipts"].values()),receipts)
+                self.assertEqual(sum(len(row["pending_question_ids"]) for row in ready["cases"]),15)
+                self.assertFalse(actual["execution_authorized"]);self.assertFalse(actual["search_freshness_authenticated"])
+                self.assertEqual(actual["source_reads"],0)
+                compact=lambda x:len(json.dumps(x,sort_keys=True,separators=(",",":")).encode())
+                self.assertLess(compact(observations),compact(maps))
+        group=manifest["groups"][0]["group_id"];good={g["group_id"]:[] for g in manifest["groups"]}
+        pin=manifest["grouped_search_manifest_fingerprint"]
+        for observations,captured in ((dict(good,alien=[]),NEW_DEADLINE),({group:[]},NEW_DEADLINE),
+              (dict(good,**{group:None}),NEW_DEADLINE),(good,"2026-12-29T00:00:00Z")):
+            with self.assertRaises(ValueError):r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,manifest,observations,**kw,
+                expected_manifest_fingerprint=pin,captured_at=captured)
+        changed=copy.deepcopy(choices);changed[0]["round_options"]["max_queries"]=1
+        with self.assertRaises(ValueError):r.apply_pipeline_recovery_grouped_search_snapshots(b,c,j,prior,changed,manifest,good,**kw,
+            expected_manifest_fingerprint=pin,captured_at=NEW_DEADLINE)
+        different=copy.deepcopy(choices);different[0]["assessment_as_of"]="2026-12-29T00:00:00Z"
+        shifted=r.prepare_pipeline_recovery_grouped_search_manifest(b,c,j,prior,different,**kw)
+        self.assertEqual((shifted["consumer_query_count"],shifted["physical_group_count"]),(6,4))
+        held=copy.deepcopy(choices);held[0]["round_options"]["max_queries"]=-1
+        partial=r.prepare_pipeline_recovery_grouped_search_manifest(b,c,j,prior,held,**kw)
+        self.assertEqual((partial["consumer_query_count"],partial["physical_group_count"]),(4,2))
+        self.assertEqual(partial["case_dispositions"][0]["status"],"RECOVERY_NEXT_ERROR")
