@@ -329,4 +329,47 @@ class StagedSearchCaptureCLI(unittest.TestCase):
             queried.assert_not_called()
         self.assertEqual((len(index.calls),len(web.calls)),(1,1))
 
+class UnusableReceiptDestinationCLI(unittest.TestCase):
+    def test_unusable_output_refused_before_input_or_dispatch(self):
+        # The actual command boundary must reject deterministic path failures
+        # before reading even a valid fixture input or dispatching research.
+        setup = """import execution_workbench_cli as cli
+from pathlib import Path
+def unexpected(*a,**kw):
+    raise AssertionError("unexpected input read or dispatch")
+Path.read_bytes = unexpected
+cli.dispatch = unexpected
+cli.main()
+"""
+        for index,(route,command) in enumerate(pending_cases()):
+            for kind in ("existing","dangling","missing_parent"):
+                with self.subTest(route=route,index=index,kind=kind),TemporaryDirectory() as tmp:
+                    root=Path(tmp)
+                    source=root/"input.json"
+                    raw=json.dumps(command).encode()
+                    source.write_bytes(raw)
+                    output=root/"receipt.json"
+                    if kind=="existing":
+                        output.write_bytes(b"independent original")
+                    elif kind=="dangling":
+                        output.symlink_to(root/"untouched")
+                    else:
+                        output=root/"absent"/"receipt.json"
+                    p=subprocess.run([sys.executable,"-c",setup,"--input",str(source),
+                        "--sha256",hashlib.sha256(raw).hexdigest(),"--output",str(output)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=30)
+                    self.assertEqual(p.returncode,2,p.stderr)
+                    self.assertNotIn("unexpected input read or dispatch",p.stderr)
+                    self.assertIn("parent directory must exist" if kind=="missing_parent"
+                                  else "unused private receipt output path required",p.stderr)
+                    self.assertEqual(source.read_bytes(),raw)
+                    if kind=="existing":
+                        self.assertEqual(output.read_bytes(),b"independent original")
+                    elif kind=="dangling":
+                        self.assertTrue(output.is_symlink())
+                        self.assertFalse((root/"untouched").exists())
+                    else:
+                        self.assertFalse(output.parent.exists())
+
+
 if __name__=="__main__":unittest.main()

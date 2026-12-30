@@ -868,6 +868,13 @@ def main():
     parser.add_argument("--checkpoint-sha256",help="Exact SHA-256 of the separately supplied checkpoint file.")
     args = parser.parse_args()
     try:
+        # Reject deterministically unusable destinations before loading private
+        # inputs, imports or research callbacks. The atomic writer still owns
+        # the later race/no-clobber check; journals recheck before mutation.
+        if args.output.exists() or args.output.is_symlink():
+            raise FileExistsError("unused private receipt output path required")
+        if not args.output.parent.is_dir():
+            raise FileNotFoundError("private receipt output parent directory must exist")
         envelope = _exact_json(args.input.read_bytes(), args.sha256)
         op=envelope.get("operation")
         if args.checkpoint_only and (args.recovery_manifest_only or op not in
