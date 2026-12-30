@@ -912,7 +912,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ledger", type=Path, required=True)
     p.add_argument("--ledger-sha256", required=True)
-    p.add_argument("--candidate", required=True)
+    p.add_argument("--candidate", help="Explicit single candidate, required outside batch modes")
     p.add_argument("--case", type=Path, required=True, help="Alternative and question definitions, optional review")
     p.add_argument("--as-of", help="Explicit UTC assessment cutoff, required when applying a review")
     modes=p.add_mutually_exclusive_group()
@@ -922,25 +922,40 @@ def main():
                        help="Prepare an exact V2/journal pending review receipt; no reads")
     modes.add_argument("--association-resume-intake",action="store_true",
                        help="Ingest explicitly supplied pending results into pinned resume; no reads")
+    modes.add_argument("--association-resume-batch",action="store_true",
+                       help="Prepare receipts for an explicit pinned case population; no reads")
+    modes.add_argument("--association-resume-intake-batch",action="store_true",
+                       help="Ingest explicit pinned results for a case population; no reads")
     p.add_argument("--case-sha256",help="Exact case file SHA-256, required for handoff and resume modes")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
+    batch=args.association_resume_batch or args.association_resume_intake_batch
+    if batch and args.candidate is not None:
+        p.error("batch population must come exclusively from the pinned case file")
+    if not batch and args.candidate is None:
+        p.error("--candidate is required outside batch modes")
     for path in (args.ledger, args.case):
         if path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path)):
             p.error("output must not overwrite inputs")
     b = args.ledger.read_bytes()
     case_bytes = args.case.read_bytes()
-    if (args.workbench_handoff or args.association_resume or args.association_resume_intake) and (
+    if (batch or args.workbench_handoff or args.association_resume or args.association_resume_intake) and (
             args.case_sha256 is None or args.as_of is None):
         p.error("explicit handoff/resume modes require exact case digest and assessment time")
     case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
-    if args.workbench_handoff:
+    if batch:
+        _exact_fields(case,("cases",))
+    elif args.workbench_handoff:
         _exact_fields(case,("alternatives","questions","review","scope","origin"))
     elif args.association_resume:
         _exact_fields(case,("alternatives","questions","review"))
     elif args.association_resume_intake:
         _exact_fields(case,("alternatives","questions","review","resume","results","expected_resume_fingerprint","reviewed_at"))
-    if args.workbench_handoff:
+    if batch:
+        runner=(apply_association_review_resume_batch if args.association_resume_intake_batch
+                else prepare_association_review_resume_batch)
+        result=runner(b,case["cases"],expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
+    elif args.workbench_handoff:
         intake,request=_prepare_review_exact(b,args.candidate,args.ledger_sha256,case["alternatives"],case["questions"])
         result=_workbench_handoff_from_rebuild(request,case["review"],request,intake,args.ledger_sha256,
                                                case["scope"],case["origin"],args.as_of)
@@ -963,6 +978,13 @@ def main():
         _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))
+    if batch:
+        print(json.dumps({k:result[k] for k in ("case_count","context_count","intake_error_count","execution_authorized")}))
+        # Preserve the complete private receipt for recovery but do not signal
+        # success to unattended callers when any explicit case failed intake.
+        if result["intake_error_count"]:
+            raise SystemExit(1)
+        return
     print(json.dumps({"request_fingerprint": request["request_fingerprint"],
                       "sources": len(request["sources"]), "questions": len(request["questions"]),
                       "execution_authorized": False}))
