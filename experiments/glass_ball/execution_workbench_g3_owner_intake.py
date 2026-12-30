@@ -46,25 +46,50 @@ def _validate_append_history(batch,kind):
     export_key="event_exports" if journey else "money_exports"
     count_key="prior_event_count" if journey else "prior_money_count"
     exports=batch[export_key]
-    project_rows=0 if journey else batch.get("project_native_rows_supplied",0)
-    prior_count=-1;pins=set()
+    flag_keys=("prior_project_row_present","prior_project_total_present")
+    claim_keys=("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint",count_key)
+    final_context=(not journey and "project_row_export" in batch,not journey and "project_total_export" in batch)
+    # Legacy money prefixes used a fixed project context. The first flagged
+    # stage binds that original context, then each later stage is explicit.
+    legacy_context=final_context
+    if not journey:
+        for record in history:
+            if isinstance(record,dict) and any(k in record for k in flag_keys):
+                legacy_context=tuple(record.get(k) for k in flag_keys)
+                break
+    final_state=(len(exports),*final_context)
+    previous=None;pins=set();flagged=False;states=[]
     for i,record in enumerate(history):
-        _fields(record,("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint",count_key))
-        for k in ("prior_file_sha256","prior_input_sha256","prior_batch_projection_fingerprint"):_sha256(record[k])
-        count=record[count_key]
-        if type(count) is not int or not prior_count<count<len(exports) or record["prior_file_sha256"] in pins:
+        options=flag_keys if not journey and isinstance(record,dict) and any(k in record for k in flag_keys) else ()
+        _fields(record,claim_keys+options)
+        for k in claim_keys[:3]:_sha256(record[k])
+        if flagged and not options:raise ValueError("owner project append history flags cannot disappear")
+        context=tuple(record[k] for k in flag_keys) if options else legacy_context
+        if any(type(v) is not bool for v in context):raise ValueError("explicit owner project context presence required")
+        count=_count(record[count_key]);state=(count,*context)
+        def strictly_before(a,b):
+            return a!=b and all(x<=y for x,y in zip(a,b))
+        if (not strictly_before(state,final_state) or (previous is not None and not strictly_before(previous,state))
+            or record["prior_file_sha256"] in pins):
             raise ValueError("strictly advancing exact owner capture prefix required")
-        if not (base_n+count or kind=="money" and ("project_row_export" in batch or "project_total_export" in batch)):
-            raise ValueError("empty unbound retained owner prefix")
-        prior_count=count;pins.add(record["prior_file_sha256"])
+        if not (base_n+count or any(context)):raise ValueError("empty unbound retained owner prefix")
+        if options and not flagged:flagged=True;first_flag=i
+        previous=state;states.append(state);pins.add(record["prior_file_sha256"])
         prefix={k:v for k,v in batch.items() if k not in ("batch_projection_fingerprint","append_history")}
+        if not journey:
+            if not context[0]:
+                for k in ("project_row_export","project_native_rows_supplied","project_unselected_rows"):prefix.pop(k,None)
+            if not context[1]:prefix.pop("project_total_export",None)
         prefix[export_key]=exports[:count];summary=batch["capture_receipts"][:base_n+count]
         prefix["capture_receipts"]=summary
-        prefix["native_rows_supplied"]=project_rows+sum(r["native_rows_supplied"] for r in summary)
+        prefix["native_rows_supplied"]=prefix.get("project_native_rows_supplied",0)+sum(r["native_rows_supplied"] for r in summary)
         if journey:prefix["distinct_rows_projected"]=sum(r["distinct_rows_projected"] for r in summary)
         if i:prefix["append_history"]=history[:i]
         if _fingerprint(prefix)!=record["prior_batch_projection_fingerprint"]:
             raise ValueError("exact retained owner batch prefix mismatch")
+    if flagged:
+        next_state=(states+[final_state])[first_flag+1]
+        if states[first_flag][1:]==next_state[1:]:raise ValueError("first project append flag must introduce new context")
 
 
 def _receipt(source,kind):

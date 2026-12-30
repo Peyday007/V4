@@ -115,10 +115,11 @@ def project_file(input_path,expected_sha256,output_path,*,money_projection=None,
             source(journey_projection,journey_sha256),envelope["dependent_captures"])
     elif operation==MONEY_APPEND_OPERATION:
         from execution_workbench_g3_owner_append import append_owner_money_captures
-        _fields(envelope,("operation",)+keys)
+        optional=tuple(k for k in ("project_cost_capture","project_total_capture") if k in envelope)
+        _fields(envelope,("operation",)+keys+optional)
         if journey_projection is not None:raise ValueError("money append accepts only prior money receipt")
         result=append_owner_money_captures(*(envelope[k] for k in keys[:-1]),
-            source(money_projection,money_sha256),envelope["captures"])
+            source(money_projection,money_sha256),envelope["captures"],**{k:envelope[k] for k in optional})
     else:raise ValueError("exact owner-local projection, review, manifest or append operation required")
     receipt=dict(protocol=("goal5_owner_local_review_file_v1" if operation==REVIEW_OPERATION else
                          "goal5_owner_local_manifest_file_v1" if operation==MANIFEST_OPERATION else

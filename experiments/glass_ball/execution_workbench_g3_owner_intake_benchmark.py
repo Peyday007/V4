@@ -32,8 +32,9 @@ def _private_file(path,value):
     return raw,sha256(raw).hexdigest()
 
 
-def evaluate(sources,*,owner_total=False,owner_manifest=False,owner_append=False,owner_money_append=False):
+def evaluate(sources,*,owner_total=False,owner_manifest=False,owner_append=False,owner_money_append=False,owner_project_append=False):
     if (owner_append or owner_money_append) and not owner_manifest:raise ValueError("owner append benchmark requires staged manifest")
+    if owner_project_append and not owner_money_append:raise ValueError("project context append requires money append benchmark")
     if owner_money_append and not owner_total:raise ValueError("money append benchmark requires owner aggregate capture")
     p,e,_,d,g3=setup();_,_,_,rows=fixture();records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
     results=[]
@@ -199,6 +200,34 @@ def evaluate(sources,*,owner_total=False,owner_manifest=False,owner_append=False
                             previously_supplied_raw_money_and_project_rows_not_resupplied=mm["native_rows_supplied"] if extra_money_caps else 0,
                             appended_final_missing_scoped_requests=len(last["new_scoped_capture_request_ids"]),
                             bound_empty_new_scopes=sum(not c["native_rows"] for c in extra_money_caps))
+                        if owner_project_append:
+                            _,scope_pin=_private_file(root/"project-scoped-only-in.json",dict(common,
+                                operation="project_owner_money_exports",captures=money_caps,project_cost_capture=None))
+                            prior_bytes,prior_pin=run("project-scoped-only-in.json",scope_pin,"project-scoped-only.json")
+                            prior_name="project-scoped-only.json"; stages=0; avoided_rows=0
+                            stage_inputs=[dict(captures=[],project_cost_capture=pc),
+                                          dict(captures=[],project_total_capture=total_capture)]
+                            if extra_money_caps:stage_inputs.append(dict(captures=extra_money_caps))
+                            for stage in stage_inputs:
+                                before=json.loads(prior_bytes)["result"]
+                                avoided_rows+=before["native_rows_supplied"]
+                                stages+=1;in_name=f"project-stage-{stages}-in.json";out_name=f"project-stage-{stages}.json"
+                                _,input_pin=_private_file(root/in_name,dict(common,operation="append_owner_money_captures",**stage))
+                                new_bytes,new_pin=run(in_name,input_pin,out_name,("--money-projection",str(root/prior_name),"--money-sha256",prior_pin))
+                                current=json.loads(new_bytes)["result"]
+                                assert current["append_history"][-1]["prior_file_sha256"]==prior_pin
+                                assert (root/prior_name).read_bytes()==prior_bytes
+                                prior_name,prior_bytes,prior_pin=out_name,new_bytes,new_pin
+                            assert {k:v for k,v in current.items() if k not in ("append_history","batch_projection_fingerprint")}=={k:v for k,v in full_money.items() if k!="batch_projection_fingerprint"}
+                            reviewed=review_owner_projection_receipts(p,e,d,scope,[],records,money_receipt=(prior_bytes,prior_pin),
+                                journey_receipt=(jb,jsha),include_paired_diagnostics=True)
+                            assert reviewed["review"]==direct_new
+                            next_manifest=prepare_owner_capture_requests(p,e,d,scope,money_receipt=(prior_bytes,prior_pin),journey_receipt=(jb,jsha))
+                            assert next_manifest["new_scoped_capture_request_ids"]==last["new_scoped_capture_request_ids"]
+                            assert not next_manifest["execution_authorized"] and not next_manifest["native_read_executed"]
+                            manifest_result.update(owner_project_append_exact_manual_parity=True,project_append_stages=stages,
+                                cumulative_prior_raw_rows_not_resupplied=avoided_rows,
+                                new_project_sample_raw_rows=len(pc["native_rows"]),new_project_aggregate_raw_rows=0)
             results.append(dict(revision=revision,geometry=geometry,money_case=money_case,exact_manual_join_and_file_parity=True,
                 canonical_review_preparations=1,native_money_rows=len(m["rows"]),native_project_money_rows=len(m["projectRows"]),
                 native_journey_rows=jj["native_rows_supplied"],native_money_sql_reads=m["sqlReadCount"],native_money_synthetic_writes=m["sqlWriteCount"],
@@ -210,6 +239,7 @@ def evaluate(sources,*,owner_total=False,owner_manifest=False,owner_append=False
         **({"owner_capture_manifest":True,"exact_manual_manifest_cases":len(results)} if owner_manifest else {}),
         **({"owner_dependent_append":True,"exact_manual_append_cases":len(results)} if owner_append else {}),
         **({"owner_money_append":True,"exact_manual_money_append_cases":len(results)} if owner_money_append else {}),
+        **({"owner_project_append":True,"exact_manual_project_append_cases":len(results)} if owner_project_append else {}),
         actual_receipts_authenticated=False,production_database_tested=False,real_world_improvement_proven=False,
         actual_provider_calls=0,execution_authorized=False,
         limitation="Two separate synthetic source fixtures; exact automated versus competent manual minimized-export join, not actual jointly observed cohort or measured real-world research savings.")
@@ -223,6 +253,7 @@ if __name__=="__main__":
     parser.add_argument("--owner-manifest",action="store_true")
     parser.add_argument("--owner-append",action="store_true")
     parser.add_argument("--owner-money-append",action="store_true")
+    parser.add_argument("--owner-project-append",action="store_true")
     args=parser.parse_args()
     assert set(JOURNEY_PINS)==set(MONEY_PINS)
-    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)])),owner_total=args.owner_total,owner_manifest=args.owner_manifest,owner_append=args.owner_append,owner_money_append=args.owner_money_append),indent=2))
+    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)])),owner_total=args.owner_total,owner_manifest=args.owner_manifest,owner_append=args.owner_append,owner_money_append=args.owner_money_append,owner_project_append=args.owner_project_append),indent=2))
