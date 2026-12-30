@@ -1,0 +1,148 @@
+"""Join exact minimized owner-local projection receipts into existing G3 review.
+
+This is a consumer of explicitly supplied bytes, not an owner/source reader.
+File digests and self-fingerprints bind assertions, never authenticate a
+receipt, allocation, outcome, or source owner.
+"""
+from execution_intelligence import _exact_json,_fingerprint,_ids,NOT_AUTHORIZED
+from execution_workbench import _fields
+from execution_workbench_g3 import _sha256,review_g3_cohort_evidence
+from execution_workbench_g3_owner_exports import _journey_projection_receipt
+
+MAX_RECEIPT_BYTES=64*1024*1024
+MAX_CAPTURE_ROWS=20000
+REVIEW_OPTIONS=("project_total_export","include_paired_diagnostics","include_unresolved_outcome_recovery",
+                "exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context")
+_COMMON=("protocol","capture_receipts","native_rows_supplied","actual_receipts_authenticated",
+         "execution_authorized","authority","limitation","batch_projection_fingerprint")
+
+
+def _count(value,limit=MAX_CAPTURE_ROWS):
+    if type(value) is not int or not 0<=value<=limit:raise ValueError("exact bounded owner receipt count required")
+    return value
+
+
+def _export_shape(export,*,commitments=False):
+    keys=("request_id","source_revision","source_blob","captured_at","cutoff","claimed_complete_history","rows","export_fingerprint")
+    _fields(export,keys+(("owner_projection_id",) if commitments else ()))
+    _sha256(export["request_id"]);_sha256(export["export_fingerprint"])
+    if not isinstance(export["rows"],list) or len(export["rows"])>MAX_CAPTURE_ROWS:
+        raise ValueError("bounded exact minimized owner export rows required")
+    if type(export["claimed_complete_history"]) is not bool:
+        raise ValueError("explicit owner history assertion required")
+    # The existing full reviewer verifies each export fingerprint; the batch
+    # fingerprint already binds the exact supplied bytes at this boundary.
+    return len(export["rows"])
+
+
+def _receipt(source,kind):
+    if source is None:return {},None
+    if not isinstance(source,(tuple,list)) or len(source)!=2:
+        raise ValueError("explicit owner receipt bytes and digest required")
+    data,pin=source
+    if not isinstance(data,bytes) or len(data)>MAX_RECEIPT_BYTES:
+        raise ValueError("bounded exact owner projection receipt required")
+    receipt=_exact_json(data,pin)
+    _fields(receipt,("protocol","operation","input_sha256","result"))
+    if receipt["protocol"]!="goal5_owner_local_projection_file_v1" or receipt["operation"]!=f"project_owner_{kind}_exports":
+        raise ValueError("exact expected owner projection file protocol required")
+    _sha256(receipt["input_sha256"])
+    batch=receipt["result"]
+    if not isinstance(batch,dict):raise ValueError("exact owner batch result required")
+    extras=("money_exports",) if kind=="money" else ("base_exports","event_exports","distinct_rows_projected")
+    project_keys=("project_row_export","project_native_rows_supplied","project_unselected_rows") if kind=="money" else ("project_commitment_export",)
+    present=tuple(k for k in project_keys if k in batch)
+    if present and present!=project_keys:raise ValueError("complete optional owner project context required")
+    _fields(batch,_COMMON+extras+present)
+    if (batch["protocol"]!=f"goal5_owner_{kind}_projection_batch_v1"
+        or batch["actual_receipts_authenticated"] is not False or batch["execution_authorized"] is not False
+        or batch["authority"]!=NOT_AUTHORIZED or not isinstance(batch["limitation"],str)):
+        raise ValueError("unauthenticated owner projection context required")
+    _sha256(batch["batch_projection_fingerprint"])
+    if _fingerprint({k:v for k,v in batch.items() if k!="batch_projection_fingerprint"})!=batch["batch_projection_fingerprint"]:
+        raise ValueError("owner batch fingerprint mismatch")
+    lists=[batch["money_exports"]] if kind=="money" else [batch["base_exports"],batch["event_exports"]]
+    if any(not isinstance(x,list) or len(x)>MAX_CAPTURE_ROWS for x in lists):
+        raise ValueError("bounded owner export lists required")
+    exports=[x for group in lists for x in group]
+    summaries=batch["capture_receipts"]
+    if not isinstance(summaries,list) or len(summaries)!=len(exports) or len(exports)>MAX_CAPTURE_ROWS:
+        raise ValueError("exact per-capture receipt association required")
+    seen={};raw=0;distinct=0
+    for export,summary in zip(exports,summaries):
+        rows=_export_shape(export)
+        keys=("request_id","export_fingerprint","native_rows_supplied")
+        extra=("projected_rows",) if kind=="money" else ("distinct_rows_projected","scope_excluded_rows","other_currency_rows","projection_fingerprint")
+        _fields(summary,keys+extra)
+        rid=export["request_id"]
+        if summary["request_id"]!=rid or summary["export_fingerprint"]!=export["export_fingerprint"] or rid in seen:
+            raise ValueError("unique ordered exact owner capture-to-export association required")
+        seen[rid]=(export,summary);count=_count(summary["native_rows_supplied"]);raw+=count
+        if kind=="money":
+            if _count(summary["projected_rows"])!=rows or count!=rows:
+                raise ValueError("exact scoped owner money row count required")
+        else:
+            n=_count(summary["distinct_rows_projected"]);excluded=_count(summary["scope_excluded_rows"]);foreign=_count(summary["other_currency_rows"])
+            _sha256(summary["projection_fingerprint"]);distinct+=n
+            if not foreign<=excluded<=count or rows!=count-excluded or not rows<=n<=count:
+                raise ValueError("inconsistent owner journey capture counts")
+    if kind=="money" and present:
+        project=batch["project_row_export"];count=_count(batch["project_native_rows_supplied"],2000)
+        rows=_export_shape(project);raw+=count
+        if project["claimed_complete_history"] is not False or rows+_count(batch["project_unselected_rows"],2000)!=count:
+            raise ValueError("bounded incomplete owner project sample required")
+        if project["request_id"] in seen:raise ValueError("distinct scoped and project source requests required")
+    if kind=="journey":
+        if _count(batch["distinct_rows_projected"])!=distinct:raise ValueError("inconsistent owner journey batch count")
+        project=batch.get("project_commitment_export")
+        if "project_commitment_export" in batch:
+            rows=_export_shape(project,commitments=True)
+            root=seen.get(project["request_id"])
+            if (root is None or project["claimed_complete_history"] is not False
+                or any(project[k]!=root[0][k] for k in ("captured_at","cutoff","source_revision","source_blob"))
+                or rows>root[1]["distinct_rows_projected"]):
+                raise ValueError("exact same-capture bounded owner commitment projection required")
+        for rid,(export,summary) in seen.items():
+            base_ids=_ids([row.get("id") if isinstance(row,dict) else None for row in export["rows"]])
+            scoped=dict(zip(base_ids,export["rows"]))
+            shared=project is not None and rid==project["request_id"]
+            chosen={} if not shared else dict(zip(_ids([row.get("id") if isinstance(row,dict) else None
+                for row in project["rows"]]),project["rows"]))
+            if (len(set(scoped)|set(chosen))!=summary["distinct_rows_projected"] or
+                len(set(chosen)-set(scoped))>summary["scope_excluded_rows"]-summary["other_currency_rows"] or
+                any(scoped[row_id]!=chosen[row_id] for row_id in set(scoped)&set(chosen))):
+                raise ValueError("inconsistent exact same-capture projected row identities")
+            args=(export,summary["native_rows_supplied"],summary["distinct_rows_projected"],
+                  summary["scope_excluded_rows"],summary["other_currency_rows"])
+            exact=_journey_projection_receipt(*args,project_export=project) if shared else _journey_projection_receipt(*args)
+            if summary["projection_fingerprint"]!=exact["projection_fingerprint"]:
+                raise ValueError("exact single-capture projection fingerprint mismatch")
+    if _count(batch["native_rows_supplied"])!=raw:
+        raise ValueError("inconsistent owner native row total")
+    if not exports and not (kind=="money" and present):
+        raise ValueError("empty unbound owner receipt: omit unavailable source context")
+    return batch,dict(file_sha256=pin,asserted_original_input_sha256=receipt["input_sha256"],
+        batch_projection_fingerprint=batch["batch_projection_fingerprint"],
+        source_request_ids=[e["request_id"] for e in exports]+
+            ([batch["project_row_export"]["request_id"]] if kind=="money" and present else []),
+        source_owner_authenticated=False)
+
+
+def review_owner_projection_receipts(packet,experiment,design,g3_scope,allocations,records,*,
+                                     money_receipt=None,journey_receipt=None,**options):
+    """Validate minimized file assertions and invoke one existing full review.
+
+    Each receipt is (exact bytes, expected SHA256), or None for absent context.
+    At least one request-bound export must be supplied. A zero-row bound
+    capture remains valid asserted context, never independently proven zero.
+    """
+    if set(options)-set(REVIEW_OPTIONS):raise ValueError("unknown exact G3 review option")
+    if money_receipt is None and journey_receipt is None:raise ValueError("explicit owner projection receipt required")
+    money,mp=_receipt(money_receipt,"money");journey,jp=_receipt(journey_receipt,"journey")
+    report=review_g3_cohort_evidence(packet,experiment,design,g3_scope,money.get("money_exports",[]),allocations,
+        journey.get("base_exports",[]),journey.get("event_exports",[]),records,
+        project_row_export=money.get("project_row_export"),project_commitment_export=journey.get("project_commitment_export"),**options)
+    result=dict(protocol="goal5_owner_projection_intake_review_v1",owner_receipts=dict(money=mp,journey=jp),review=report,
+        actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact file digests and self-fingerprints bind supplied assertions, not owner identity or actual receipt/outcome authentication.")
+    return dict(result,intake_review_fingerprint=_fingerprint(result))

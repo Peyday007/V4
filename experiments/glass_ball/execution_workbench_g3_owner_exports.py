@@ -39,6 +39,17 @@ def _export(q,rows,captured_at,claimed_complete,*,project=False):
     return dict(out,export_fingerprint=_fingerprint(out))
 
 
+def _journey_projection_receipt(export,raw_count,distinct,excluded,other_currency,project_export=_NOT_SUPPLIED):
+    """Canonical exact single-capture receipt, also replayable from minimized rows."""
+    out=dict(protocol="goal5_owner_journey_projection_v1",export=export,
+             native_rows_supplied=raw_count,distinct_rows_projected=distinct,
+             scope_excluded_rows=excluded,other_currency_rows=other_currency,
+             actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+             limitation="Only owner-supplied context; excluded or missing rows are not proof of zero costs, receipt authentication, or completeness.")
+    if project_export is not _NOT_SUPPLIED:out["project_commitment_export"]=project_export
+    return dict(out,projection_fingerprint=_fingerprint(out))
+
+
 def _project_capture(plan,q,native_rows,captured_at,claimed_complete_history,project_commitment_ids):
     if type(claimed_complete_history) is not bool or not isinstance(native_rows,list) or len(native_rows)>20000:
         raise ValueError("bounded native rows and explicit completeness assertion required")
@@ -89,15 +100,9 @@ def _project_capture(plan,q,native_rows,captured_at,claimed_complete_history,pro
         scoped.append(_minimum_projection(q,row));distinct+=1
     if selected is not None and selected!=found:raise ValueError("selected project commitment not present in owner capture")
     ex=_export(q,scoped,captured_at,claimed_complete_history)
-    out=dict(protocol="goal5_owner_journey_projection_v1",export=ex,
-             native_rows_supplied=len(native_rows),distinct_rows_projected=distinct,
-             scope_excluded_rows=excluded,other_currency_rows=other_currency,
-             actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
-             limitation="Only owner-supplied context; excluded or missing rows are not proof of zero costs, receipt authentication, or completeness.")
-    if selected is not None:
-        project_export=_export(coverage["commitment_owner_projection"],project_rows,captured_at,False,project=True)
-        out["project_commitment_export"]=project_export
-    return dict(out,projection_fingerprint=_fingerprint(out))
+    project_export=_NOT_SUPPLIED if selected is None else _export(
+        coverage["commitment_owner_projection"],project_rows,captured_at,False,project=True)
+    return _journey_projection_receipt(ex,len(native_rows),distinct,excluded,other_currency,project_export)
 
 
 def project_owner_journey_export(packet,experiment,cohort,g3_scope,request_id,native_rows,captured_at,

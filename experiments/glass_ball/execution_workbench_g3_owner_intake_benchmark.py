@@ -1,0 +1,118 @@
+"""Controlled exact native source → private projected files → joint G3 review.
+
+Two separately captured synthetic native SQLite reader fixtures; never imply
+that their independently generated rows are actual joined commercial receipts.
+No production DB, provider, credential, business case or external action.
+"""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+from time import perf_counter_ns
+
+import execution_workbench_g3 as g3mod
+from execution_intelligence import _fingerprint
+from execution_workbench_g3_native_journey_benchmark import PINS as JOURNEY_PINS,replay,tables,case_scope,CAPTURE
+from execution_workbench_g3_native_ledger_benchmark import PINS as MONEY_PINS,native_replay,inputs_for,oracle,COST_KINDS
+from execution_workbench_g3_owner_intake import review_owner_projection_receipts
+from test_execution_workbench_g3 import setup
+from test_execution_workbench_cohort import fixture
+
+CLI=Path(__file__).resolve().parent/"execution_workbench_g3_owner_cli.py"
+
+
+def _private_file(path,value):
+    raw=json.dumps(value,separators=(",",":"),allow_nan=False).encode()
+    path.write_bytes(raw);path.chmod(0o600)
+    return raw,sha256(raw).hexdigest()
+
+
+def evaluate(sources):
+    p,e,_,d,g3=setup();_,_,_,rows=fixture();records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+    results=[]
+    for revision,(journey_dir,money_path) in sources.items():
+        for geometry,money_case in (("shared",None),("single","COST"),("separate","PROJECT_ONLY_COST")):
+            scope=dict(case_scope(g3,revision,geometry),reference_identity_projection=g3mod.REFERENCE_IDENTITY_PROJECTION)
+            plan=g3mod.prepare_g3_cohort_review(p,e,d,scope);coverage=g3mod._project_cost_owner_coverage(plan)
+            moneyq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+            inputs=inputs_for(money_case,e["closes_at"]);m=native_replay(money_path,revision,inputs)
+            expected,keys=oracle(inputs)
+            assert expected==m["totals"] and keys==sorted(row["idempotencyKey"] for row in m["rows"])
+            project=coverage["bounded_row_context"];total=coverage["project_total_request"]
+            money_caps=[dict(request_id=moneyq["request_id"],native_rows=m["rows"],captured_at=CAPTURE,claimed_complete_history=True)]
+            pc=dict(request_id=project["request_id"],native_rows=m["projectRows"],captured_at=CAPTURE,
+                    selected_cost_ids=[r["id"] for r in m["projectRows"] if r["kind"] in COST_KINDS])
+            totals=dict(request_id=total["request_id"],source_revision=total["revision"],source_blob=total["blob"],
+                project_id=total["project_id"],currency=total["currency"],cutoff=total["cutoff"],captured_at=CAPTURE,
+                claimed_complete_as_of=True,totals_by_kind=m["totals"])
+            totals=dict(totals,export_fingerprint=_fingerprint(totals))
+            requests=[q for q in plan["source_requests"] if q["function"]!="entriesOfKinds"]
+            j=replay(journey_dir,revision,dict(tables=tables(),requests=requests,cutoff=plan["cutoff"]))
+            mapped={b["opportunity_id"] for b in scope["bindings"]}
+            journey_caps=[]
+            for q in requests:
+                raw=j["exports"][q["request_id"]]
+                extra={} if q["function"]!="listCommitments" else dict(project_commitment_ids=[
+                    r["id"] for r in raw if r["currency"]=="USD" and
+                    (r["opportunityId"] in mapped or r["id"] in ("unattributed","hold-3"))])
+                journey_caps.append(dict(request_id=q["request_id"],native_rows=raw,captured_at=CAPTURE,claimed_complete_history=True,**extra))
+            dep=[dict(fulfillment_id=fid,native_rows=raw,captured_at=CAPTURE,claimed_complete_history=True)
+                 for fid,raw in j["events"].items()]
+            with tempfile.TemporaryDirectory(prefix="goal5-owner-intake-fixture-") as directory:
+                root=Path(directory)
+                common=dict(packet=p,experiment=e,design=d,g3_scope=scope)
+                mraw,mpin=_private_file(root/"money-in.json",dict(common,operation="project_owner_money_exports",
+                    captures=money_caps,project_cost_capture=pc))
+                jraw,jpin=_private_file(root/"journey-in.json",dict(common,operation="project_owner_journey_exports",
+                    captures=journey_caps,dependent_captures=dep))
+                rraw,rpin=_private_file(root/"review-in.json",dict(common,operation="review_owner_projection_receipts",
+                    allocations=[],records=records,project_total_export=totals,include_paired_diagnostics=True))
+                def run(in_name,pin,out_name,extra=()):
+                    args=[sys.executable,str(CLI),"--input",str(root/in_name),"--sha256",pin,"--output",str(root/out_name),*extra]
+                    proc=subprocess.run(args,capture_output=True,timeout=20,check=True)
+                    assert not proc.stdout and not proc.stderr
+                    target=root/out_name;body=target.read_bytes()
+                    assert stat.S_IMODE(target.stat().st_mode)==0o600 and b"PRIVATE-" not in body
+                    return body,sha256(body).hexdigest()
+                mb,msha=run("money-in.json",mpin,"money.json");jb,jsha=run("journey-in.json",jpin,"journey.json")
+                mm=json.loads(mb)["result"];jj=json.loads(jb)["result"]
+                baseline=g3mod.review_g3_cohort_evidence(p,e,d,scope,mm["money_exports"],[],jj["base_exports"],jj["event_exports"],
+                    records,project_total_export=totals,project_row_export=mm.get("project_row_export"),
+                    project_commitment_export=jj.get("project_commitment_export"),include_paired_diagnostics=True)
+                with patch.object(g3mod,"prepare_g3_cohort_review",wraps=g3mod.prepare_g3_cohort_review) as prep:
+                    expected=review_owner_projection_receipts(p,e,d,scope,[],records,money_receipt=(mb,msha),journey_receipt=(jb,jsha),
+                        project_total_export=totals,include_paired_diagnostics=True)
+                    assert prep.call_count==1
+                start=perf_counter_ns()
+                rb,_=run("review-in.json",rpin,"review.json",("--money-projection",str(root/"money.json"),"--money-sha256",msha,
+                    "--journey-projection",str(root/"journey.json"),"--journey-sha256",jsha))
+                elapsed=perf_counter_ns()-start
+                actual=json.loads(rb)["result"]
+                assert actual==expected and actual["review"]==baseline
+                assert not actual["actual_receipts_authenticated"] and not actual["execution_authorized"]
+                assert (root/"money-in.json").read_bytes()==mraw and (root/"journey-in.json").read_bytes()==jraw and (root/"review-in.json").read_bytes()==rraw
+                assert (root/"money.json").read_bytes()==mb and (root/"journey.json").read_bytes()==jb
+            results.append(dict(revision=revision,geometry=geometry,money_case=money_case,exact_manual_join_and_file_parity=True,
+                canonical_review_preparations=1,native_money_rows=len(m["rows"]),native_project_money_rows=len(m["projectRows"]),
+                native_journey_rows=jj["native_rows_supplied"],native_money_sql_reads=m["sqlReadCount"],native_money_synthetic_writes=m["sqlWriteCount"],
+                native_journey_sql_reads=j["sqlReads"],minimized_money_file_bytes=len(mb),minimized_journey_file_bytes=len(jb),
+                complete_review_receipt_bytes=len(rb),local_review_subprocess_ns=elapsed,
+                comparison_held=actual["review"]["conditional_comparison"] is None,actual_receipts_authenticated=False))
+    return dict(protocol="goal5_native_owner_intake_fixture_v1",results=results,
+        actual_receipts_authenticated=False,production_database_tested=False,real_world_improvement_proven=False,
+        actual_provider_calls=0,execution_authorized=False,
+        limitation="Two separate synthetic source fixtures; exact automated versus competent manual minimized-export join, not actual jointly observed cohort or measured real-world research savings.")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--old-journey-dir",required=True);parser.add_argument("--new-journey-dir",required=True)
+    parser.add_argument("--old-money",required=True);parser.add_argument("--new-money",required=True)
+    args=parser.parse_args()
+    assert set(JOURNEY_PINS)==set(MONEY_PINS)
+    print(json.dumps(evaluate(dict(zip(JOURNEY_PINS,[(args.old_journey_dir,args.old_money),(args.new_journey_dir,args.new_money)]))),indent=2))
