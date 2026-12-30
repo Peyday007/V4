@@ -88,3 +88,19 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertEqual(s["call_counts"]["single"],dict(compact_pin_checks=n,catalog_checks=n,native_current_route_checks=n))
             self.assertEqual(s["call_counts"]["batch"],dict(compact_pin_checks=1,catalog_checks=1,native_current_route_checks=n))
         self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])
+
+
+    def test_catalog_current_window_benchmark_exact_native_worksheets(self):
+        x=evaluate_catalog_materialization(repeats=1,window_planning=True)
+        self.assertEqual([s["exact_native_worksheets"] for s in x["scenarios"]],[3,7])
+        self.assertEqual([s["unrequested_case_count"] for s in x["scenarios"]],[0,1])
+        for s in x["scenarios"]:
+            n=s["exact_native_worksheets"]
+            self.assertEqual(s["call_counts"]["two_stage"],dict(catalog_context_checks=1,native_route_checks=2*n))
+            self.assertEqual(s["call_counts"]["direct"],dict(catalog_context_checks=1,native_route_checks=n))
+            self.assertEqual(s["returned_window_count"],2*n)
+            self.assertGreater(s["omitted_windows"],0)
+            self.assertGreater(s["unreviewed_associations"],0)
+            self.assertGreater(s["unassigned_tasks"],0)
+            self.assertLess(s["direct_worksheet_envelope_bytes"],s["baseline_intermediate_projection_bytes"])
+        self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])

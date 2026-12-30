@@ -1744,6 +1744,98 @@ class RecoveryObservationCatalog(unittest.TestCase):
             badcmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(badout)]
             self.assertEqual(subprocess.run(badcmd,capture_output=True).returncode,2);self.assertFalse(badout.exists())
 
+    def test_catalog_current_bounded_review_windows_exact_native_parity(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest,plan_review_windows,review as native_review
+        from execution_workbench_cli import dispatch
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        body="Synthetic broad source context with separate review obligations. "*750
+        obs[0]=dict(obs[0],text=body,text_sha256=_page_digest(body))
+        args=(b,c,v["journal"],prior);pins=dict(kw,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"])
+        # Explicitly choose an unavailable-bearing case and a different case;
+        # leave the third projection unrequested. Nonzero cursor preserves omissions.
+        windows=[dict(case_id=sels[1]["case_id"],start_window=1,max_windows=2),
+                 dict(case_id=sels[0]["case_id"],start_window=0,max_windows=3)]
+        ids=[w["case_id"] for w in windows];sizes=[]
+        for refs in (False,True):
+            compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=refs)
+            pin=compact["compact_catalog_review_fingerprint"]
+            def run(selection=windows,artifact=compact,pin_=pin):
+                return r.plan_catalog_current_review_windows(artifact,selection,expected_compact_catalog_review_fingerprint=pin_,max_chars=512,overlap_chars=64)
+            # Competent baseline: shared batch materialization + existing native
+            # planner per selected case. No per-case root replay in either arm.
+            with patch("execution_workbench_sources.review",wraps=native_review) as guard:
+                batch=r.materialize_catalog_review_current_cases(compact,ids,expected_compact_catalog_review_fingerprint=pin)
+                baseline=[]
+                for row,w in zip(batch["cases"],windows,strict=True):
+                    q=row["current_round_projection"];col=q["collection"]
+                    worksheet=plan_review_windows(q["active_request"],q["directives"],col,expected_fingerprint=col["collection_fingerprint"],
+                        max_chars=512,overlap_chars=64,start_window=w["start_window"],max_windows=w["max_windows"])
+                    baseline.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                        prior_waves_reference=row["prior_waves_reference"],worksheet=worksheet))
+            self.assertEqual(guard.call_count,4)
+            with patch("execution_workbench_sources.review",wraps=native_review) as guard,patch.object(r,"_current_catalog_context",wraps=r._current_catalog_context) as context:
+                result=run()
+            self.assertEqual((guard.call_count,context.call_count),(2,1))
+            self.assertEqual(result["case_worksheets"],baseline)
+            self.assertEqual(result["selected_case_ids"],ids);self.assertEqual(result["unrequested_case_ids"],[sels[2]["case_id"]])
+            self.assertEqual(result["returned_window_count"],5);self.assertEqual(result["source_reads"],0)
+            self.assertFalse(result["execution_authorized"]);self.assertFalse(result["independent_review_authenticated"])
+            self.assertTrue(result["case_worksheets"][0]["worksheet"]["missing_reads"])
+            for row in result["case_worksheets"]:
+                ws=row["worksheet"]
+                self.assertTrue(ws["unassigned_pending_tasks"]);self.assertTrue(ws["unreviewed"])
+                self.assertTrue(ws["omitted_after"]);self.assertEqual(ws["findings"],[])
+                self.assertTrue(all(len(x["text"])<=512 for x in ws["windows"]))
+            self.assertEqual(result["case_worksheets"][0]["worksheet"]["omitted_before"],1)
+            sizes.append((len(raw(batch)),len(raw(result))))
+            self.assertLess(sizes[-1][1],sizes[-1][0])
+            for bad in ([],[windows[0],windows[0]],[dict(windows[0],case_id="foreign")],[dict(windows[0],start_window=9999)],
+                        [dict(windows[0],max_windows=127),windows[1]],[dict(windows[0],max_windows=True)]):
+                with self.assertRaises(ValueError):run(bad)
+            with self.assertRaises(ValueError):run(pin_="0"*64)
+            stale=copy.deepcopy(compact);stale["review_batches"][1]["current_round_projection"]["collection"]["review_items"][0]["review_id"]="0"*64
+            stale["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in stale.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaises(ValueError):run(artifact=stale,pin_=stale["compact_catalog_review_fingerprint"])
+            manifest=dict(operation="plan_catalog_current_review_windows",compact_review=compact,case_windows=windows,
+                expected_compact_catalog_review_fingerprint=pin,max_chars=512,overlap_chars=64)
+            self.assertEqual(dispatch(manifest),result)
+        # Private CLI: exact dispatch, output no-clobber, malformed input no output.
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_workbench_cli as cli
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ip=d/"input.json";ip.write_bytes(raw(manifest));output=d/"receipt.json"
+            cmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(output)]
+            proc=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(proc.returncode,0,proc.stderr);self.assertEqual(stat.S_IMODE(output.stat().st_mode),0o600)
+            self.assertEqual(json.loads(output.read_bytes())["result"],dispatch(manifest))
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+        print("CATALOG_WINDOWS_BYTES",sizes)
+
+    def test_catalog_windows_preflight_reconciliation_capacity(self):
+        from execution_workbench_sources import _page_digest,plan_review_windows,reconcile_review_windows
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        body="Synthetic scoped source context. "*5000
+        obs[0]=dict(obs[0],text=body,text_sha256=_page_digest(body))
+        compact=r.prepare_pipeline_recovery_compact_catalog_review(b,c,v["journal"],prior,opts,sels,obs,**kw,
+            expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"],reference_fresh_bodies=True)
+        pin=compact["compact_catalog_review_fingerprint"];cid=sels[0]["case_id"]
+        selection=[dict(case_id=cid,start_window=0,max_windows=1)]
+        q=r.materialize_catalog_review_current_case(compact,cid,expected_compact_catalog_review_fingerprint=pin)["current_round_projection"];col=q["collection"]
+        native=(q["active_request"],q["directives"],col);fp=col["collection_fingerprint"]
+        # Legacy bounded inspection still works, but the direct review task
+        # interface must refuse a layout that cannot be reconciled later.
+        old=plan_review_windows(*native,expected_fingerprint=fp,max_chars=32,overlap_chars=16,start_window=0,max_windows=1)
+        self.assertGreater(old["total_windows"],8192)
+        with self.assertRaisesRegex(ValueError,"larger windows or smaller scope"):
+            reconcile_review_windows(*native,expected_fingerprint=fp,max_chars=32,overlap_chars=16,results=[],max_next_windows=1)
+        with self.assertRaisesRegex(ValueError,"larger windows or smaller scope"):
+            r.plan_catalog_current_review_windows(compact,selection,expected_compact_catalog_review_fingerprint=pin,max_chars=32,overlap_chars=16)
+        repaired=r.plan_catalog_current_review_windows(compact,selection,expected_compact_catalog_review_fingerprint=pin,max_chars=128,overlap_chars=16)
+        progress=reconcile_review_windows(*native,expected_fingerprint=fp,max_chars=128,overlap_chars=16,results=[],max_next_windows=1)
+        self.assertEqual(repaired["case_worksheets"][0]["worksheet"]["total_windows"],progress["total_windows"])
+        self.assertEqual(repaired["returned_window_count"],1)
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]

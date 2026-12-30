@@ -486,7 +486,7 @@ def evaluate_catalog(repeats=3,*,reference_payloads=False):
 
 
 
-def evaluate_catalog_materialization(repeats=5):
+def evaluate_catalog_materialization(repeats=5,*,window_planning=False):
     """Exact selected current projection, repeated public single vs one invocation."""
     if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
     from execution_workbench_sources import review as native_review
@@ -534,6 +534,49 @@ def evaluate_catalog_materialization(repeats=5):
         choices=[s["case_id"] for s in selections]
         # Scaled case explicitly leaves one case unrequested, not completed.
         if scale:choices.pop(1)
+        if window_planning:
+            from execution_workbench_sources import plan_review_windows
+            windows=[dict(case_id=cid,start_window=i%2,max_windows=2) for i,cid in enumerate(choices)]
+            def two_stage():
+                batch=recovery.materialize_catalog_review_current_cases(compact,choices,expected_compact_catalog_review_fingerprint=compact_pin)
+                rows=[]
+                for row,selection in zip(batch["cases"],windows,strict=True):
+                    q=row["current_round_projection"];col=q["collection"]
+                    worksheet=plan_review_windows(q["active_request"],q["directives"],col,expected_fingerprint=col["collection_fingerprint"],
+                        max_chars=512,overlap_chars=64,start_window=selection["start_window"],max_windows=selection["max_windows"])
+                    rows.append(dict(case_id=row["case_id"],expected_round_fingerprint=row["expected_round_fingerprint"],
+                        prior_waves_reference=row["prior_waves_reference"],worksheet=worksheet))
+                return rows
+            def direct():
+                return recovery.plan_catalog_current_review_windows(compact,windows,expected_compact_catalog_review_fingerprint=compact_pin,
+                    max_chars=512,overlap_chars=64)
+            expected=two_stage();actual=direct()
+            assert expected==actual["case_worksheets"] and actual["selected_case_ids"]==choices
+            counts={};stats={"two_stage":[],"direct":[]}
+            for i in range(repeats):
+                for fn in (two_stage,direct) if i%2==0 else (direct,two_stage):
+                    t=perf_counter_ns();result=fn();stats[fn.__name__].append(perf_counter_ns()-t)
+                    assert result==(expected if fn is two_stage else actual)
+            for fn in (two_stage,direct):
+                with patch.object(recovery,"_current_catalog_context",wraps=recovery._current_catalog_context) as ctx,patch("execution_workbench_sources.review",wraps=native_review) as routes:
+                    assert fn()==(expected if fn is two_stage else actual)
+                counts[fn.__name__]=dict(catalog_context_checks=ctx.call_count,native_route_checks=routes.call_count)
+            n=len(choices)
+            assert counts["two_stage"]==dict(catalog_context_checks=1,native_route_checks=2*n)
+            assert counts["direct"]==dict(catalog_context_checks=1,native_route_checks=n)
+            hydrated=recovery.materialize_catalog_review_current_cases(compact,choices,expected_compact_catalog_review_fingerprint=compact_pin)
+            worksheets=[row["worksheet"] for row in expected]
+            reports.append(dict(scenario="SMALL_MIXED" if not scale else "SCALED_MIXED",
+                exact_native_worksheets=n,returned_window_count=actual["returned_window_count"],
+                unrequested_case_count=len(actual["unrequested_case_ids"]),
+                omitted_windows=sum(w["omitted_after"]+w["omitted_before"] for w in worksheets),
+                unreviewed_associations=sum(len(w["unreviewed"]) for w in worksheets),
+                missing_reads=sum(len(w["missing_reads"]) for w in worksheets),
+                unassigned_tasks=sum(len(w["unassigned_pending_tasks"]) for w in worksheets),
+                baseline_intermediate_projection_bytes=_size(hydrated),baseline_worksheet_bytes=_size(expected),
+                direct_worksheet_envelope_bytes=_size(actual),call_counts=counts,
+                median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+            continue
         def single():
             return [recovery.materialize_catalog_review_current_case(compact,cid,expected_compact_catalog_review_fingerprint=compact_pin) for cid in choices]
         def batch():
@@ -557,6 +600,10 @@ def evaluate_catalog_materialization(repeats=5):
             current_body_reference_count=compact["current_body_reference_count"],distinct_observation_count=len(observations),
             catalog_fixture_bytes=_size(compact),single_artifact_bytes=_size(a),batch_artifact_bytes=_size(z),call_counts=counts,
             median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+    if window_planning:
+        return dict(protocol="goal5_heldout_catalog_current_review_windows_comparison_v1",scenarios=reports,
+            real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+            limitation="Synthetic exact native bounded worksheet parity against competent two-stage batch materialization then native planning. Direct output omits the intermediate complete current round projection, not unknowns or omitted window counts. Local wall time and serialized artifact sizes only, no source acquisition, token, human or commercial gains.")
     return dict(protocol="goal5_heldout_catalog_current_materialization_comparison_v1",scenarios=reports,
         real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
         limitation="Synthetic local current projections, exact per-case native collection checks in both arms; no source access, semantic notes or full original root replay. Timings include only caller-pinned local materialization, not source acquisition, fixture preparation, human review or commercial outcomes.")
@@ -570,5 +617,6 @@ if __name__=="__main__":
     mode.add_argument("--catalog",action="store_true")
     mode.add_argument("--catalog-references",action="store_true")
     mode.add_argument("--catalog-materialization",action="store_true")
+    mode.add_argument("--catalog-current-windows",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog_materialization(window_planning=True) if args.catalog_current_windows else evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

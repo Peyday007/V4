@@ -1674,7 +1674,7 @@ def _current_catalog_context(compact,compact_pin):
     return rows,assignments,observations,{identity:shot for shot,identity in observations}
 
 
-def _materialize_catalog_current_case(compact,case_id,compact_pin,context):
+def _materialize_catalog_current_case(compact,case_id,compact_pin,context,*,window_options=None):
     from execution_workbench_sources import _page_digest,review as validate_current_collection
     rows,assignments,observations,by_id=context
     if case_id not in rows:raise ValueError("explicit unique selected catalog case required")
@@ -1733,6 +1733,14 @@ def _materialize_catalog_current_case(compact,case_id,compact_pin,context):
                 raise ValueError("catalog assignment differs from exact current unavailable disposition")
         # Reuse the native deterministic route/collection gate after hydration.
         # Do not admit any semantic notes or claim the omitted root was replayed.
+        if window_options is not None:
+            from execution_workbench_sources import plan_review_windows
+            # Native planning already performs the same deterministic empty
+            # review gate. Do not validate the collection a second time.
+            worksheet=plan_review_windows(request,projection["directives"],collection,
+                expected_fingerprint=collection["collection_fingerprint"],require_reconcilable=True,**window_options)
+            return dict(case_id=case_id,expected_round_fingerprint=row["expected_round_fingerprint"],
+                prior_waves_reference=deepcopy(row["prior_waves_reference"]),worksheet=worksheet)
         validate_current_collection(request,projection["directives"],collection,[],expected_fingerprint=collection["collection_fingerprint"])
     except (TypeError,KeyError,IndexError,AttributeError) as exc:
         raise ValueError("invalid compact catalog review projection") from exc
@@ -1768,6 +1776,41 @@ def materialize_catalog_review_current_cases(compact,case_ids,*,expected_compact
         independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="All-or-nothing local materialization of explicitly selected current case projections. Each has a separate native collection/route check; no semantic notes, original root replay, case completion or execution. Unrequested case projections remain unmaterialized.")
     return dict(out,current_case_batch_fingerprint=_fingerprint(out))
+
+
+def plan_catalog_current_review_windows(compact,case_windows,*,expected_compact_catalog_review_fingerprint,max_chars,overlap_chars):
+    """Explicit bounded current text tasks for selected cases; no root or semantic completion."""
+    if (not isinstance(case_windows,list) or not 1<=len(case_windows)<=sp.MAX_CASES
+            or type(max_chars) is not int or not 32<=max_chars<=65536
+            or type(overlap_chars) is not int or not 0<=overlap_chars<=max_chars//2):
+        raise ValueError("bounded explicit catalog review window selection required")
+    ids=[];total=0
+    for selected in case_windows:
+        _exact_fields(selected,("case_id","start_window","max_windows"))
+        cid=selected["case_id"];start=selected["start_window"];limit=selected["max_windows"]
+        if (not isinstance(cid,str) or not cid or cid in ids or type(start) is not int or start<0
+                or type(limit) is not int or not 1<=limit<=128):
+            raise ValueError("distinct explicit catalog cases and bounded window cursors required")
+        ids.append(cid);total+=limit
+    if total>128:raise ValueError("at most 128 requested review windows across selected cases")
+    if max_chars*total>sp.MAX_PROJECTED_BODY_BYTES:
+        raise ValueError("bounded selected review window text budget exceeded")
+    pin=expected_compact_catalog_review_fingerprint
+    context=_current_catalog_context(compact,pin)
+    if not set(ids)<=context[0].keys():raise ValueError("explicit selected catalog case IDs required")
+    cases=[]
+    for selected in case_windows:
+        options=dict(max_chars=max_chars,overlap_chars=overlap_chars,start_window=selected["start_window"],max_windows=selected["max_windows"])
+        cases.append(_materialize_catalog_current_case(compact,selected["case_id"],pin,context,window_options=options))
+    out=dict(protocol="goal5_compact_catalog_current_review_windows_v1",
+        compact_catalog_review_fingerprint=pin,selected_case_ids=ids,case_windows=deepcopy(case_windows),
+        max_chars=max_chars,overlap_chars=overlap_chars,case_worksheets=cases,
+        unrequested_case_ids=[cid for cid in context[0] if cid not in ids],
+        returned_window_count=sum(len(row["worksheet"]["windows"]) for row in cases),
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Bounded local current source text worksheets; exact original round pins and separate native associations, missing and unassigned tasks, omitted windows and cursors retained. No semantic notes or original root replay. Character/serialized payload bounds are not token, human, or commercial outcome measures. Full native round and ordinary review gates required for completion.")
+    return dict(out,catalog_current_review_windows_fingerprint=_fingerprint(out))
 
 
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):

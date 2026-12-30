@@ -308,8 +308,15 @@ def _review_window_row(first, page, review_ids, index, fingerprint, max_chars, s
                 text=page["text"][start:end])
 
 
+def _require_reconcilable_window_layout(layout):
+    total_associations=sum(count*len(ids) for _,count,_,ids in layout)
+    if total_associations>8192:
+        raise ValueError("window progress exceeds 8192 associations; choose larger windows or smaller scope before recording work")
+    return total_associations
+
+
 def plan_review_windows(request, directives, collection, *, expected_fingerprint,
-                        max_chars, overlap_chars, start_window, max_windows):
+                        max_chars, overlap_chars, start_window, max_windows, require_reconcilable=False):
     """Page bounded, exact source-text windows for caller-side semantic work.
 
     One window can serve multiple separate review associations for the same
@@ -319,7 +326,7 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
     never certifies even a previously returned window as reviewed. Normal
     review/ingest and original-wave lineage requirements are unchanged.
     """
-    if (type(max_chars) is not int or not 32 <= max_chars <= 65536
+    if (type(require_reconcilable) is not bool or type(max_chars) is not int or not 32 <= max_chars <= 65536
             or type(overlap_chars) is not int or not 0 <= overlap_chars <= max_chars // 2
             or type(start_window) is not int or start_window < 0
             or type(max_windows) is not int or not 1 <= max_windows <= 128):
@@ -327,6 +334,7 @@ def plan_review_windows(request, directives, collection, *, expected_fingerprint
     routed = review(request, directives, collection, [],
                     expected_fingerprint=expected_fingerprint)
     stride, layout, total = _review_window_layout(collection, routed, max_chars, overlap_chars)
+    if require_reconcilable:_require_reconcilable_window_layout(layout)
     rows = []
     for first, count, page, review_ids in layout:
         # Jump directly to the requested global window interval; omitted
@@ -380,9 +388,7 @@ def reconcile_review_windows(request, directives, collection, *, expected_finger
     # Refuse a layout that cannot fit a complete normalized result journal.
     # Without this guard a caller could spend effort recording thousands of
     # dispositions and then be unable to reconcile the final window.
-    total_associations=sum(count*len(ids) for _,count,_,ids in layout)
-    if total_associations>8192:
-        raise ValueError("window progress exceeds 8192 associations; choose larger windows or smaller scope before recording work")
+    total_associations=_require_reconcilable_window_layout(layout)
     associations = {rid:dict(review_id=rid,total_windows=count,recorded_windows=0,
                              context_hold_windows=0,contrary_observations=0)
                     for _,count,_,ids in layout for rid in ids}
