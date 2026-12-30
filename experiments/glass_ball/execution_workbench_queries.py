@@ -43,10 +43,12 @@ def _anchor(value, candidates):
 
 
 _COMPLETE_QUERY_POLICY="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE"
+_REFINED_QUERY_POLICY="BOUNDED_PRIORITY_REFINED_COMPLETE_TASK_COVERAGE"
 _RESIDUAL_QUERY_POLICY="BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE"
 _RESIDUAL_QUERY_BASIS="EXACT_ACTIVE_CONTEXT_PLUS_ALL_REMAINING_NAMED_ALTERNATIVE_TRANSPORT_ASSOCIATIONS_NOT_EVIDENCE"
-_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY)
+_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_RESIDUAL_QUERY_POLICY)
 _QUERY_SUBSET_CAP=4096
+_QUERY_REFINEMENT_CAP=4096
 
 
 def _exact_query_selection(groups,priorities,greedy,max_queries):
@@ -82,7 +84,7 @@ def _exact_query_selection(groups,priorities,greedy,max_queries):
         subset_cap=_QUERY_SUBSET_CAP,exact_priority_coverage=True,priority_score=list(best_score))
 
 
-def _complete_query_selection(groups,current,priorities,greedy,max_queries,*,residual_credits=frozenset()):
+def _complete_query_selection(groups,current,priorities,greedy,max_queries,*,residual_credits=frozenset(),refine=False):
     """Bounded complete named-association transport coverage, then breadth/depth.
 
     The denominator is every named alternative of each active task, even if
@@ -142,6 +144,36 @@ def _complete_query_selection(groups,current,priorities,greedy,max_queries,*,res
         value=score(bits)
         if value>best_score:best,best_bits,best_score=tuple(selected),bits,value
         mode="GREEDY_FALLBACK";evaluated=0
+    refinement=None
+    if refine and mode=="GREEDY_FALLBACK":
+        # Each association belongs to exactly one literal phrase group, so
+        # removing its bitmask cannot erase an association in another group.
+        # Begin at the stronger existing greedy result; strictly improving
+        # deterministic swaps preserve both query budget and baseline score.
+        baseline_score=list(best_score);evaluations=0;swaps=0;local_optimum=False
+        while evaluations<_QUERY_REFINEMENT_CAP:
+            selected_set=set(best)
+            outside=[k for k in keys if k not in selected_set]
+            winner=None;winner_score=best_score;winner_bits=best_bits
+            exhausted=False
+            for index,outgoing in enumerate(best):
+                retained=best_bits&~group_masks[outgoing]
+                for incoming in outside:
+                    if evaluations==_QUERY_REFINEMENT_CAP:
+                        exhausted=True;break
+                    trial=retained|group_masks[incoming];value=score(trial);evaluations+=1
+                    if value>winner_score:
+                        winner=(index,incoming);winner_score=value;winner_bits=trial
+                if exhausted:break
+            if winner is None:
+                local_optimum=not exhausted;break
+            index,incoming=winner
+            best=best[:index]+(incoming,)+best[index+1:]
+            best_bits,best_score=winner_bits,winner_score;swaps+=1
+        refinement=dict(evaluations=evaluations,evaluation_cap=_QUERY_REFINEMENT_CAP,
+            improving_swaps=swaps,baseline_priority_complete_score=baseline_score,
+            evaluation_cap_reached=evaluations==_QUERY_REFINEMENT_CAP,
+            single_swap_local_optimum_proven=local_optimum)
     complete=[tid for tid in tasks if tid in masks and (best_bits&masks[tid])==masks[tid]]
     tiers=("BLOCKING","MATERIAL","LATER")
     return {k:groups[k] for k in best},dict(mode=mode,subsets_evaluated=evaluated,subset_cap=_QUERY_SUBSET_CAP,
@@ -149,7 +181,8 @@ def _complete_query_selection(groups,current,priorities,greedy,max_queries,*,res
         complete_tasks_covered=len(complete),complete_task_ids=complete,
         distinct_tasks_eligible_for_complete_coverage=len(bundles),
         priority_complete_tasks={t:best_score[3*i] for i,t in enumerate(tiers)},
-        complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_TRANSPORT_ASSOCIATIONS_NOT_EVIDENCE")
+        complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_TRANSPORT_ASSOCIATIONS_NOT_EVIDENCE",
+        **({"refinement":refinement} if refinement is not None else {}))
 
 
 def _query_associations(work,recheck_associations=None):
@@ -298,7 +331,7 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
         groups[key]["associations"].append(assoc)
     allocation=None
-    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
         # Select exact shared phrases before provider calls, prioritizing
         # distinct task coverage then alternative depth within each explicit
         # priority tier. Never collapse the underlying associations.
@@ -322,10 +355,11 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
         if query_policy=="BOUNDED_PRIORITY_TASK_COVERAGE":
             selected,exact=_exact_query_selection(groups,priorities,selected,max_queries)
             covered={a["task_id"] for q in selected.values() for a in q["associations"]}
-        elif query_policy in (_COMPLETE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+        elif query_policy in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
             credits=frozenset((a["task_id"],a["alternative"]) for a in _residual_context["credited_associations"]) if residual else frozenset()
             if not credits<=skipped:raise ValueError("residual credits must be exact skipped associations")
-            selected,exact=_complete_query_selection(groups,current,priorities,selected,max_queries,residual_credits=credits)
+            selected,exact=_complete_query_selection(groups,current,priorities,selected,max_queries,residual_credits=credits,
+                refine=query_policy==_REFINED_QUERY_POLICY)
             if residual:
                 exact.update(complete_coverage_basis=_RESIDUAL_QUERY_BASIS,
                     retained_context_credited_association_count=len(credits),
@@ -365,7 +399,7 @@ def _check(request, query_plan, *, allow_legacy=True,prior_waves=None):
         options["_residual_context"]=rebuilt_context
     rebuilt=_plan_from_work(request,work,**options)
     if query_plan==rebuilt:return rebuilt
-    if allow_legacy and options["query_policy"] not in (_COMPLETE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+    if allow_legacy and options["query_policy"] not in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
         # Preserve old exact immutable receipts. A legacy plan can be
         # validated/routed, but must not initiate transport with a different
         # normalization or merge provider-distinct queries again.
