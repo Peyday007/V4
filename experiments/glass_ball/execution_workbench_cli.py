@@ -486,12 +486,13 @@ def dispatch(envelope):
                                        envelope["records"],observed_through=envelope["observed_through"])
     if op == "compare_cohort":
         keys=("operation", "packet", "experiment", "design", "records", "observed_through")
-        keys+=tuple(k for k in ("include_paired_diagnostics","include_unresolved_outcome_recovery") if k in envelope)
+        keys+=tuple(k for k in ("include_paired_diagnostics","include_unresolved_outcome_recovery","include_guardrail_sensitivity") if k in envelope)
         _fields(envelope,keys)
         return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"],
                               observed_through=envelope["observed_through"],
                               include_paired_diagnostics=envelope.get("include_paired_diagnostics",False),
-                              include_unresolved_outcome_recovery=envelope.get("include_unresolved_outcome_recovery",False))
+                              include_unresolved_outcome_recovery=envelope.get("include_unresolved_outcome_recovery",False),
+                              include_guardrail_sensitivity=envelope.get("include_guardrail_sensitivity",False))
     if op=="plan_retained_reviews":
         _fields(envelope,("operation","request","waves","max_batches"))
         return plan_retained_reviews(envelope["request"],envelope["waves"],max_batches=envelope["max_batches"])

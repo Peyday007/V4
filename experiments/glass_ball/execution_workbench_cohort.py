@@ -273,18 +273,78 @@ def _unresolved_outcome_recovery(cohort, records, observed_through, *, records_f
     return dict(result,recovery_fingerprint=_fingerprint(result))
 
 
+def _guardrail_sensitivity(comparison, extras, forced_customer_not_met):
+    """Exact per-metric completion ranges; never relax existing decisions.
+
+    Binary unknowns can contribute zero or one; complaint counts have no
+    declared upper cap. Each range is marginal, not a joint feasible outcome.
+    """
+    n=comparison["arms"]["control"]["eligible_count"]
+    metrics=[]
+    for g in comparison["guardrail_comparisons"]:
+        metric=g["metric"]
+        field,direction,unknown_field=GUARDRAIL_METRICS[metric]
+        bounds={}
+        for arm in ("control","variant"):
+            t=extras[arm]
+            known=int(t["complaints"] if metric=="complaints" else comparison["arms"][arm][field])
+            unknown=t[unknown_field] if unknown_field else 0
+            upper=None if metric=="complaints" and unknown else known+unknown
+            if metric=="customer_met":
+                upper-=forced_customer_not_met[arm]
+            elif metric=="customer_not_met":
+                known+=forced_customer_not_met[arm]
+            bounds[arm]=(known,upper)
+        c,v=bounds["control"],bounds["variant"]
+        lo=None if c[1] is None else v[0]-c[1]
+        hi=None if v[1] is None else v[1]-c[0]
+        rlo,rhi=(lo,hi) if direction=="LOWER" else (
+            None if hi is None else -hi,None if lo is None else -lo)
+        rule=g["predeclared_tolerance"]
+        if rule is None:
+            status="NO_DECLARED_TOLERANCE"
+        else:
+            threshold=_amount(rule["maximum_regression_per_eligible"])*n
+            if rlo is not None and rlo>threshold:
+                status="SUPPLIED_CONTEXT_ALWAYS_REGRESSION"
+            elif rhi is not None and rhi<=threshold:
+                status="SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE"
+            else:
+                status="DECISION_SENSITIVE_UNKNOWN"
+        def ratio(x):return None if x is None else _ratio(Decimal(x),n)
+        metrics.append(dict(metric=metric,direction=direction,
+            unknown_count=g["unknown_count"],status=status,
+            existing_status=g["status"],predeclared_tolerance=rule,
+            arm_count_bounds={a:dict(lower=b[0],upper=b[1]) for a,b in bounds.items()},
+            difference_lower=ratio(lo),difference_upper=ratio(hi),
+            regression_lower=ratio(rlo),regression_upper=ratio(rhi)))
+    r=dict(protocol="goal5_untrusted_guardrail_sensitivity_v1",
+        design_fingerprint=comparison["design_fingerprint"],
+        records_fingerprint=comparison["records_fingerprint"],
+        eligible_units_per_arm=n,metrics=metrics,
+        actual_receipts_authenticated=False,assignment_authenticated=False,
+        best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitations="Marginal exact completion bounds conditional on unchanged other supplied fields, not authenticated evidence or joint feasibility. "
+                    "Null endpoints are unbounded; all original holds, unknowns and review obligations remain. "
+                    "No new tolerances, imputation, permission or commercial superiority.")
+    return dict(r,sensitivity_fingerprint=_fingerprint(r))
+
+
 def compare(packet, experiment, cohort, records, *, observed_through, include_paired_diagnostics=False,
-            include_unresolved_outcome_recovery=False):
+            include_unresolved_outcome_recovery=False,include_guardrail_sensitivity=False):
     validate_design(packet,experiment,cohort)
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
     if type(include_unresolved_outcome_recovery) is not bool:
         raise ValueError("explicit boolean unresolved outcome recovery option required")
+    if type(include_guardrail_sensitivity) is not bool:
+        raise ValueError("explicit boolean guardrail sensitivity option required")
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
     gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
     initial_refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
     projected=[];paired_units={}
+    forced_customer_not_met={"control":0,"variant":0}
     extras={a:{"paid_costs":Decimal(0),"unpaid_cost_commitments":Decimal(0),"outstanding_refund_obligations":Decimal(0),
                "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,"delivery_pending_count":0,
                "customer_met_count":0,"customer_not_met_count":0,"customer_unknown_count":0,
@@ -300,6 +360,8 @@ def compare(packet, experiment, cohort, records, *, observed_through, include_pa
             arm=row["arm"];sale=row["sale_status"];delivery=row["fulfillment_status"]
             customer=row["customer_outcome"];compliance=row["compliance"];reliability=row["reliability"]
             complaints=row["complaints"]
+            if include_guardrail_sensitivity and customer=="UNKNOWN" and delivery=="NOT_DELIVERED":
+                forced_customer_not_met[arm]+=1
             # Existing comparator owns all assigned unit, arm, amount, unique
             # outcome/allocated cost reference and common cutoff validation.
             projected.append({"unit_id":row["unit_id"],"arm":arm,"eligible":True,
@@ -385,6 +447,8 @@ def compare(packet, experiment, cohort, records, *, observed_through, include_pa
                 "actual_receipts_authenticated":False,"assignment_authenticated":False,
                 "best_proven":False,"commercial_failure_attributed":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
                 "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Practical-effect arithmetic requires cash, sample, both-arm compliance and all predeclared guardrails. Only v3 predeclares separate gross-paid conversion; older designs use settled receipts as a conversion proxy, not real paid conversion. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
+        if include_guardrail_sensitivity:
+            result["guardrail_sensitivity"]=_guardrail_sensitivity(result,extras,forced_customer_not_met)
         if include_paired_diagnostics:
             result["paired_diagnostics"]=_paired_cash_diagnostics(cohort,result,paired_units)
         if include_unresolved_outcome_recovery:

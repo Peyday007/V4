@@ -289,3 +289,88 @@ class CohortTests(unittest.TestCase):
         old=design(p,e,**o)
         self.assertEqual(compare(p,e,old,oldrows,observed_through=END)["conversion_basis"],"SETTLED_RECEIPT_PROXY")
         with self.assertRaises(ValueError):compare(p,e,old,[dict(row,customer_payments=row["settled_receipts"]) for row in oldrows],observed_through=END)
+
+
+class GuardrailSensitivityTests(unittest.TestCase):
+    def test_exhaustive_binary_completions_retain_all_holds(self):
+        from itertools import product
+        from execution_workbench_cohort import design,compare,GUARDRAIL_METRICS
+        from execution_workbench_cli import dispatch
+        p,_,o,base=fixture()
+        exp=experiment_packet(p,lever="offer",control="A",variant="B",
+             assigned={a:[prefix+str(i) for i in range(4)] for a,prefix in (("control","c"),("variant","v"))},
+             starts_at=START,closes_at=END)
+        o["assignments"]=[dict(unit_id=u,arm=a,match_id="pair"+u[1:],eligible=True,
+              eligibility_checked_at=LOCK,eligibility_receipt_ids=["elig-"+u],matched_basis="Fixture stratum")
+              for a,us in exp["assigned"].items() for u in us]
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]
+        d=design(p,exp,**o)
+        rows=[dict(base[0],unit_id=u,arm=a,receipt_ids=["out-"+u]) for a,us in exp["assigned"].items() for u in us]
+        for c,v,status in ((0,3,"SUPPLIED_CONTEXT_ALWAYS_REGRESSION"),
+                           (3,0,"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE"),
+                           (1,1,"DECISION_SENSITIVE_UNKNOWN")):
+            for i,row in enumerate(rows):
+                j=i%4;fail=c if i<4 else v
+                row["reliability"]="UNKNOWN" if j==3 else ("FAILED" if j<fail else "MET")
+            old=compare(p,exp,d,rows,observed_through=END,include_unresolved_outcome_recovery=True)
+            got=compare(p,exp,d,rows,observed_through=END,include_unresolved_outcome_recovery=True,include_guardrail_sensitivity=True)
+            self.assertEqual(old,{k:value for k,value in got.items() if k!="guardrail_sensitivity"})
+            self.assertFalse(got["conditional_practical_effect_met"])
+            g=next(x for x in got["guardrail_sensitivity"]["metrics"] if x["metric"]=="reliability_failed")
+            actual=[v+y-c-x for x,y in product((0,1),repeat=2)]
+            self.assertEqual(g["difference_lower"],dict(numerator=str(min(actual)),denominator=4))
+            self.assertEqual(g["difference_upper"],dict(numerator=str(max(actual)),denominator=4))
+            self.assertEqual(g["status"],status)
+            self.assertEqual(g["existing_status"],"UNKNOWN_OUTCOMES")
+            self.assertEqual(len(old["unresolved_outcome_recovery"]["tasks"]),2)
+            self.assertEqual(got,dispatch(dict(operation="compare_cohort",packet=p,experiment=exp,design=d,records=rows,
+                             observed_through=END,include_unresolved_outcome_recovery=True,include_guardrail_sensitivity=True)))
+
+    def test_higher_direction_complaints_infinity_and_no_predeclaration(self):
+        from execution_workbench_cohort import design,compare
+        p,e,o,rows=fixture()
+        rows[0].update(sale_status="PAID",settled_receipts="5",fulfillment_status="DELIVERED_PENDING",customer_outcome="UNKNOWN",complaints=2)
+        rows[2].update(fulfillment_status="DELIVERED_ACCEPTED",customer_outcome="MET",complaints=None)
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible=t) for k,t in
+                         (("accepted_delivery","0"),("customer_met","0"),("customer_not_met","0"),("complaints","0"))]
+        d=design(p,e,**o)
+        def gs(rs):
+            r=compare(p,e,d,rs,observed_through=END,include_guardrail_sensitivity=True)
+            return {x["metric"]:x for x in r["guardrail_sensitivity"]["metrics"]}
+        g=gs(rows)
+        for key in ("accepted_delivery","customer_met","customer_not_met"):
+            self.assertEqual(g[key]["status"],"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE")
+        self.assertEqual(g["accepted_delivery"]["regression_upper"],dict(numerator="0",denominator=2))
+        self.assertEqual(g["complaints"]["difference_lower"],dict(numerator="-2",denominator=2))
+        self.assertIsNone(g["complaints"]["difference_upper"])
+        self.assertEqual(g["complaints"]["status"],"DECISION_SENSITIVE_UNKNOWN")
+        self.assertEqual(g["human_minutes"]["status"],"NO_DECLARED_TOLERANCE")
+        rows[0]["complaints"]=None
+        self.assertIsNone(gs(rows)["complaints"]["difference_lower"])
+        rows[2]["complaints"]=0
+        self.assertEqual(gs(rows)["complaints"]["status"],"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE")
+        for bad in (None,1,"yes"):
+            with self.assertRaises(ValueError):
+                compare(p,e,d,rows,observed_through=END,include_guardrail_sensitivity=bad)
+        with self.assertRaises(ValueError):
+            compare(p,e,d,rows[:-1],observed_through=END,include_guardrail_sensitivity=True)
+
+    def test_customer_completion_respects_existing_nondelivery_constraint(self):
+        from execution_workbench_cohort import design,compare
+        p,e,o,rows=fixture()
+        rows[0].update(sale_status="PAID",settled_receipts="5",fulfillment_status="NOT_DELIVERED",customer_outcome="UNKNOWN")
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in ("customer_met","customer_not_met")]
+        d=design(p,e,**o)
+        r=compare(p,e,d,rows,observed_through=END,include_guardrail_sensitivity=True,include_unresolved_outcome_recovery=True)
+        g={x["metric"]:x for x in r["guardrail_sensitivity"]["metrics"]}
+        self.assertEqual(g["customer_met"]["arm_count_bounds"]["control"],dict(lower=0,upper=0))
+        self.assertEqual(g["customer_not_met"]["arm_count_bounds"]["control"],dict(lower=1,upper=1))
+        self.assertEqual(g["customer_met"]["status"],"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE")
+        self.assertEqual(g["customer_not_met"]["status"],"SUPPLIED_CONTEXT_ALWAYS_WITHIN_TOLERANCE")
+        self.assertEqual(g["customer_met"]["existing_status"],"UNKNOWN_OUTCOMES")
+        self.assertFalse(r["conditional_practical_effect_met"])
+        self.assertTrue(any(t["scope"]["unit_id"]=="c1" for t in r["unresolved_outcome_recovery"]["tasks"]))
+        invalid=copy.deepcopy(rows);invalid[0]["customer_outcome"]="MET"
+        with self.assertRaises(ValueError):compare(p,e,d,invalid,observed_through=END)
+        valid=copy.deepcopy(rows);valid[0]["customer_outcome"]="NOT_MET"
+        compare(p,e,d,valid,observed_through=END)
