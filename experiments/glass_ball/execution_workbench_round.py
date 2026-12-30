@@ -940,7 +940,8 @@ def _validate_collected_round(round_):
 
 def complete_window_review_round(round_,results,selections,*,expected_round_fingerprint,
                                  expected_progress_fingerprint,max_chars,overlap_chars,
-                                 max_next_windows,recheck_by=None,next_policy="ORDERED",context_resolutions=None):
+                                 max_next_windows,recheck_by=None,next_policy="ORDERED",context_resolutions=None,
+                                 separate_deadlines=False):
     """Complete through the existing original-wave gate using explicit window evidence.
 
     The caller must retain the returned window receipt alongside the original
@@ -999,9 +1000,17 @@ def complete_window_review_round(round_,results,selections,*,expected_round_fing
         # The normalized journal omits duplicate submissions; preserve raw
         # inputs when necessary to reproduce the exact approved progress hash.
         receipt["submitted_results"]=deepcopy(results)
-    done=complete(deepcopy(round_),selected_notes,recheck_by=recheck_by)
-    receipt["recheck_by"]=done["waves"][-1]["recheck_by"]
-    receipt["wave_fingerprint"]=_fingerprint(done["waves"][-1])
+    done=complete(deepcopy(round_),selected_notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+    if separate_deadlines:
+        receipt.update(protocol="goal5_untrusted_window_round_completion_v2",
+            recheck_by=done["deadline_partition"]["requested_recheck_by"],
+            wave_fingerprints=[_fingerprint(w) for w in done["waves"][len(round_["prior_waves"]):]],
+            deadline_partition=deepcopy(done["deadline_partition"]),
+            limitation="Keep this caller-declared window receipt with the exact original round and all "
+                       "derived ordinary waves; independent source/scope/semantic review is still required.")
+    else:
+        receipt["recheck_by"]=done["waves"][-1]["recheck_by"]
+        receipt["wave_fingerprint"]=_fingerprint(done["waves"][-1])
     receipt["receipt_fingerprint"]=_fingerprint(receipt)
     return {**done,"window_review_receipt":receipt}
 
@@ -1021,7 +1030,7 @@ def _complete(round_,notes,*,recheck_by=None,validated=None,separate_deadlines=F
         if round_.get("retained_review_selection",{}).get("recheck_by")!=recheck_by:
             raise ValueError("selected worksheet cutoff mismatch")
     if separate_deadlines:
-        from execution_workbench_round_deadlines import _partition_round_waves
+        from execution_workbench_round_deadlines import _partition_round_waves,_partition_receipt
         added,mappings=_partition_round_waves(round_,notes,recheck_by)
         if len(round_["prior_waves"])+len(added)>MAX_RETAINED_WAVES:
             raise ValueError("bounded retained waves; all exact deadline groups required")
@@ -1031,11 +1040,7 @@ def _complete(round_,notes,*,recheck_by=None,validated=None,separate_deadlines=F
         merged=_project_history(round_["active_request"],validated)
         result={**merged,"waves":validated[0],"round_fingerprint":round_["round_fingerprint"],
             "original_unresolved":round_["unresolved"],"execution_authorized":False,**continuation}
-        partition=dict(original_collection_fingerprint=c["collection_fingerprint"],
-            requested_recheck_by=recheck_by,original_notes=deepcopy(notes),review_mappings=mappings,
-            group_collection_fingerprints=[x["collection"]["collection_fingerprint"] for x in added],
-            no_additional_reader_calls=True,execution_authorized=False)
-        return dict(result,deadline_partition=dict(partition,partition_fingerprint=_fingerprint(partition)))
+        return dict(result,deadline_partition=_partition_receipt(round_,notes,recheck_by,added,mappings))
     wave={"request":round_["active_request"],"directives":round_["directives"],"collection":c,
           "notes":notes,"expected_fingerprint":c["collection_fingerprint"],"recheck_by":recheck_by}
     waves=[*round_["prior_waves"],wave]

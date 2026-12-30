@@ -688,6 +688,7 @@ def dispatch(envelope):
         from execution_workbench_review_recovery_completion import complete_window_recovery_checkpoint_and_archive
         options=("expected_archive_fingerprint","expected_round_fingerprint",
                  "expected_checkpoint_fingerprint","recheck_by")
+        if "separate_deadlines" in envelope:options+=("separate_deadlines",)
         _fields(envelope,("operation","archive","round","checkpoint","selections")+options)
         return complete_window_recovery_checkpoint_and_archive(*(envelope[k] for k in
             ("archive","round","checkpoint","selections")),**{k:envelope[k] for k in options})
@@ -709,6 +710,7 @@ def dispatch(envelope):
                  "max_chars","overlap_chars","max_next_windows","recheck_by")
         if "next_policy" in envelope:options+=("next_policy",)
         if "context_resolutions" in envelope:options+=("context_resolutions",)
+        if "separate_deadlines" in envelope:options+=("separate_deadlines",)
         _fields(envelope,("operation","archive","round","results","selections")+options)
         return complete_window_review_and_archive(envelope["archive"],envelope["round"],envelope["results"],
                                                   envelope["selections"],**{k:envelope[k] for k in options})
@@ -725,6 +727,7 @@ def dispatch(envelope):
                  "overlap_chars","max_next_windows","recheck_by")
         if "next_policy" in envelope:options+=("next_policy",)
         if "context_resolutions" in envelope:options+=("context_resolutions",)
+        if "separate_deadlines" in envelope:options+=("separate_deadlines",)
         _fields(envelope,("operation","round","results","selections")+options)
         return complete_window_review_round(envelope["round"],envelope["results"],envelope["selections"],
                                             **{k:envelope[k] for k in options})

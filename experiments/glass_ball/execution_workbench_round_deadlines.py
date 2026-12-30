@@ -68,6 +68,14 @@ def _partition_round_waves(round_,notes,requested_recheck_by):
     return deepcopy(waves),mappings
 
 
+def _partition_receipt(round_,notes,requested_recheck_by,waves,mappings):
+    partition=dict(original_collection_fingerprint=round_["collection"]["collection_fingerprint"],
+        requested_recheck_by=requested_recheck_by,original_notes=deepcopy(notes),review_mappings=mappings,
+        group_collection_fingerprints=[x["collection"]["collection_fingerprint"] for x in waves],
+        no_additional_reader_calls=True,execution_authorized=False)
+    return dict(partition,partition_fingerprint=_fingerprint(partition))
+
+
 def _assert_partition_closes_round(records,round_):
     """Verify a contiguous exact subset closure for archive/continuation replay.
 

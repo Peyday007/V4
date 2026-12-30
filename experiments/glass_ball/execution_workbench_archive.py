@@ -88,13 +88,14 @@ def _check_window_records(archive,waves,rounds):
     last=-1
     for key in ids:
         receipt=records[key]
+        grouped=isinstance(receipt,dict) and receipt.get("protocol")=="goal5_untrusted_window_round_completion_v2"
         base=("protocol","round_fingerprint","progress","selections","notes","unselected_review_ids",
               "independent_review_authenticated","source_context_authenticated","best_proven",
-              "execution_authorized","authority","limitation","recheck_by","wave_fingerprint",
-              "receipt_fingerprint")
-        _fields(receipt,base+(("submitted_results",) if isinstance(receipt,dict) and
-                              "submitted_results" in receipt else ()))
-        if (receipt["protocol"]!="goal5_untrusted_window_round_completion_v1"
+              "execution_authorized","authority","limitation","recheck_by","receipt_fingerprint")
+        _fields(receipt,base+(("wave_fingerprints","deadline_partition") if grouped else ("wave_fingerprint",))+
+                (("submitted_results",) if isinstance(receipt,dict) and "submitted_results" in receipt else ()))
+        if (receipt["protocol"] not in ("goal5_untrusted_window_round_completion_v1",
+                                        "goal5_untrusted_window_round_completion_v2")
                 or receipt["receipt_fingerprint"]!=key
                 or _fingerprint({k:v for k,v in receipt.items() if k!="receipt_fingerprint"})!=key
                 or not _round_id(receipt["round_fingerprint"])
@@ -106,20 +107,31 @@ def _check_window_records(archive,waves,rounds):
         pos=len(r["prior_waves"])
         if pos<=last or pos>=len(waves):
             raise ValueError("window receipt requires unique ordered completed original wave")
-        last=pos;wave=waves[pos];c=r.get("collection");p=receipt["progress"]
+        c=r.get("collection");p=receipt["progress"]
         if (not isinstance(c,dict) or not isinstance(p,dict)
                 or p.get("protocol")!="goal5_untrusted_window_review_progress_v1"
                 or p.get("progress_fingerprint")!=_fingerprint({k:v for k,v in p.items()
                                                                  if k!="progress_fingerprint"})
                 or any(p.get(k) is not False for k in ("execution_authorized","best_proven",
                            "independent_review_authenticated","source_context_authenticated"))
-                or p.get("collection_fingerprint")!=c["collection_fingerprint"]
-                or wave!={"request":r["active_request"],"directives":r["directives"],
-                          "collection":c,"notes":receipt["notes"],
-                          "expected_fingerprint":c["collection_fingerprint"],
-                          "recheck_by":receipt["recheck_by"]}
-                or receipt["wave_fingerprint"]!=_fingerprint(wave)):
-            raise ValueError("window receipt does not match exact completed original wave")
+                or p.get("collection_fingerprint")!=c["collection_fingerprint"]):
+            raise ValueError("window receipt does not match exact original progress")
+        if grouped:
+            from execution_workbench_round_deadlines import _partition_round_waves,_partition_receipt
+            derived,mapping=_partition_round_waves(r,receipt["notes"],receipt["recheck_by"])
+            end=pos+len(derived)
+            if (waves[pos:end]!=derived
+                    or receipt["wave_fingerprints"]!=[_fingerprint(w) for w in derived]
+                    or receipt["deadline_partition"]!=_partition_receipt(r,receipt["notes"],receipt["recheck_by"],derived,mapping)):
+                raise ValueError("window receipt does not match all exact derived original waves")
+            last=end-1
+        else:
+            last=pos;wave=waves[pos]
+            if (wave!={"request":r["active_request"],"directives":r["directives"],
+                       "collection":c,"notes":receipt["notes"],
+                       "expected_fingerprint":c["collection_fingerprint"],"recheck_by":receipt["recheck_by"]}
+                    or receipt["wave_fingerprint"]!=_fingerprint(wave)):
+                raise ValueError("window receipt does not match exact completed original wave")
 
 
 def _with_window_receipts(archive,receipts):
@@ -232,7 +244,8 @@ def _archive_completion_base(archive,round_,expected_fingerprint):
 
 def complete_window_review_and_archive(archive,round_,results,selections,*,expected_fingerprint,
                                        expected_round_fingerprint,expected_progress_fingerprint,
-                                       max_chars,overlap_chars,max_next_windows,recheck_by=None,next_policy="ORDERED",context_resolutions=None):
+                                       max_chars,overlap_chars,max_next_windows,recheck_by=None,next_policy="ORDERED",context_resolutions=None,
+                                       separate_deadlines=False):
     """Atomically return ordinary wave, original round and exact auxiliary receipt.
 
     The caller persists the immutable V3 snapshot. No file write, semantic
@@ -244,7 +257,7 @@ def complete_window_review_and_archive(archive,round_,results,selections,*,expec
         expected_round_fingerprint=expected_round_fingerprint,
         expected_progress_fingerprint=expected_progress_fingerprint,max_chars=max_chars,
         overlap_chars=overlap_chars,max_next_windows=max_next_windows,recheck_by=recheck_by,next_policy=next_policy,
-        context_resolutions=context_resolutions)
+        context_resolutions=context_resolutions,separate_deadlines=separate_deadlines)
     updated=_with_window_receipts(pack(result["waves"],rounds=[*originals,round_]),
         [*_window_receipts(archive),result["window_review_receipt"]])
     return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}
@@ -283,11 +296,13 @@ def _replay_selected_window_receipts(archive,waves,rounds,receipt_fingerprints,c
                      expected_progress_fingerprint=p["progress_fingerprint"],max_chars=p["max_chars"],
                      overlap_chars=p["overlap_chars"],max_next_windows=p["max_next_windows"],
                      recheck_by=receipt["recheck_by"],next_policy=p.get("next_policy","ORDERED"),
-                     context_resolutions=p.get("context_resolutions"))
+                     context_resolutions=p.get("context_resolutions"),
+                     separate_deadlines=receipt["protocol"]=="goal5_untrusted_window_round_completion_v2")
         except (KeyError,TypeError) as exc:
             raise ValueError("invalid exact window review replay input") from exc
+        pos=len(r["prior_waves"]);end=len(done["waves"])
         if (done["window_review_receipt"]!=receipt
-                or done["waves"][-1]!=waves[len(r["prior_waves"])]):
+                or done["waves"][pos:end]!=waves[pos:end]):
             raise ValueError("window review receipt does not reproduce exact completed wave")
         selected.append(receipt)
     return deepcopy(selected)

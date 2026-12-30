@@ -9,12 +9,13 @@ from copy import deepcopy
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import _fields
 from execution_workbench_archive import (
-    MAX_RECOVERED_ROUNDS, complete_window_review_and_archive, recover_rounds_and_window_receipts,
+    MAX_RECOVERED_ROUNDS, MAX_RETAINED_WAVES, complete_window_review_and_archive, recover_rounds_and_window_receipts,
 )
 from execution_workbench_round import _validate_collected_round
 from execution_workbench_review_recovery_checkpoint import _assemble, _digest, _verify_checkpoint
 
 _PROTOCOL="goal5_untrusted_window_recovery_completion_receipt_v1"
+_GROUP_PROTOCOL="goal5_untrusted_window_recovery_completion_receipt_v2"
 
 
 def _receipt(checkpoint,round_,window_receipt):
@@ -26,22 +27,25 @@ def _receipt(checkpoint,round_,window_receipt):
         raw,_=_assemble(checkpoint["batches"])
         if window_receipt.get("submitted_results")!=raw["results"]:
             raise ValueError("archived duplicate submission history differs from exact checkpoint")
-    body=dict(protocol=_PROTOCOL,checkpoint_fingerprint=checkpoint["checkpoint_fingerprint"],
+    grouped=window_receipt["protocol"]=="goal5_untrusted_window_round_completion_v2"
+    body=dict(protocol=_GROUP_PROTOCOL if grouped else _PROTOCOL,checkpoint_fingerprint=checkpoint["checkpoint_fingerprint"],
         round_fingerprint=round_["round_fingerprint"],
         window_receipt_fingerprint=window_receipt["receipt_fingerprint"],
-        wave_fingerprint=window_receipt["wave_fingerprint"],checkpoint=deepcopy(checkpoint),
+        checkpoint=deepcopy(checkpoint),
         independent_review_authenticated=False,source_context_authenticated=False,
         best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Retain this auxiliary receipt and its exact fingerprint alongside the ordinary V3 "
                    "archive, including through subsequent ordinary appends. The V3 archive alone "
                    "retains semantic progress, not the failed invocation batch journal. No actual "
                    "source, failed-invocation, reviewer or action authentication.")
+    if grouped:body["wave_fingerprints"]=deepcopy(window_receipt["wave_fingerprints"])
+    else:body["wave_fingerprint"]=window_receipt["wave_fingerprint"]
     return dict(body,receipt_fingerprint=_fingerprint(body))
 
 
 def complete_window_recovery_checkpoint_and_archive(archive,round_,checkpoint,selections,*,
         expected_archive_fingerprint,expected_round_fingerprint,expected_checkpoint_fingerprint,
-        recheck_by=None):
+        recheck_by=None,separate_deadlines=False):
     """Use explicit selections and retained exact progress, not reassembled notes.
 
     No new affirmative observation is inferred from a failed/held invocation.
@@ -61,22 +65,30 @@ def complete_window_recovery_checkpoint_and_archive(archive,round_,checkpoint,se
         expected_progress_fingerprint=p["progress_fingerprint"],max_chars=options["max_chars"],
         overlap_chars=options["overlap_chars"],max_next_windows=options["max_next_windows"],
         next_policy=options.get("next_policy","ORDERED"),context_resolutions=raw["context_resolutions"],
-        recheck_by=recheck_by)
+        recheck_by=recheck_by,separate_deadlines=separate_deadlines)
     return dict(done,window_recovery_receipt=_receipt(prior,round_,
         done["completion"]["window_review_receipt"]))
 
 
 def _validate_receipt(receipt,expected_receipt_fingerprint):
+    grouped=isinstance(receipt,dict) and receipt.get("protocol")==_GROUP_PROTOCOL
     _fields(receipt,("protocol","checkpoint_fingerprint","round_fingerprint","window_receipt_fingerprint",
-        "wave_fingerprint","checkpoint","independent_review_authenticated","source_context_authenticated",
-        "best_proven","execution_authorized","authority","limitation","receipt_fingerprint"))
-    if (receipt["protocol"]!=_PROTOCOL or not _digest(expected_receipt_fingerprint)
+        "checkpoint","independent_review_authenticated","source_context_authenticated",
+        "best_proven","execution_authorized","authority","limitation","receipt_fingerprint")+
+        (("wave_fingerprints",) if grouped else ("wave_fingerprint",)))
+    if (receipt["protocol"] not in (_PROTOCOL,_GROUP_PROTOCOL) or not _digest(expected_receipt_fingerprint)
             or receipt["receipt_fingerprint"]!=expected_receipt_fingerprint
             or _fingerprint({k:v for k,v in receipt.items() if k!="receipt_fingerprint"})
                !=expected_receipt_fingerprint
             or any(not _digest(receipt[k]) for k in ("round_fingerprint","window_receipt_fingerprint",
-                                                   "checkpoint_fingerprint","wave_fingerprint"))):
+                                                   "checkpoint_fingerprint"))):
         raise ValueError("exact retained recovery completion receipt digest required")
+    if grouped:
+        w=receipt["wave_fingerprints"]
+        if not isinstance(w,list) or not 1<=len(w)<=MAX_RETAINED_WAVES or any(not _digest(k) for k in w) or len(set(w))!=len(w):
+            raise ValueError("bounded ordered exact recovery completion wave digests required")
+    elif not _digest(receipt["wave_fingerprint"]):
+        raise ValueError("exact retained recovery completion wave digest required")
 
 
 def _recover_against_original(receipt,original,window_receipt):
