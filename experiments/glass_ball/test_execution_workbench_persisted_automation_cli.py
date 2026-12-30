@@ -87,6 +87,68 @@ class PersistedAutomationCLI(unittest.TestCase):
                 self.assertEqual(replay["history_fingerprint"], recovered["history_fingerprint"])
                 self.assertFalse(replay["execution_authorized"])
 
+    def test_original_ambiguity_resolution_cli_is_private_and_restartable(self):
+        for i, case in enumerate(CASES):
+            with self.subTest(case=case[0]), TemporaryDirectory() as tmp:
+                root=Path(tmp); journal=root/"state.sqlite"
+                args, scenario=inputs(case)
+                event=dict(scenario["events"][0], fixture_effect="AMBIGUOUS")
+                scenario=dict(scenario,events=[event])
+                init=envelope("initialize_automation_journal",journal,args,scenario=scenario)
+                proc,state,_=invoke(root,"init",init)
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                pending=state["pending_ambiguous_reviews"][0]
+                outcome="ACKNOWLEDGED" if i==0 else "NO_EFFECT"
+                selection=dict(request_id=pending["request_id"],
+                    ambiguous_event_fingerprint=pending["ambiguous_event_fingerprint"],
+                    outcome=outcome,event_id="fixture_resolution1")
+                command=envelope("prepare_persisted_automation_resolution",journal,args,selections=[selection])
+                original=journal.read_bytes()
+                # Even the older read-only preparation must not write a
+                # receipt where a later SQLite transaction will destroy it.
+                proc,_,_=invoke(root,"sidecar",command,out=Path(str(journal)+"-journal"))
+                self.assertNotEqual(proc.returncode,0,proc.stderr)
+                self.assertFalse(Path(str(journal)+"-journal").exists())
+                proc,_,lost=invoke(root,"prepare-lost",command,crash=True)
+                self.assertEqual(proc.returncode,37,proc.stderr)
+                self.assertFalse(lost.exists())
+                self.assertEqual(journal.read_bytes(),original)
+                proc,prepared,out=invoke(root,"prepare",command)
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                self.assertEqual(journal.read_bytes(),original)
+                self.assertEqual(prepared["fixture_attempts"],0)
+                self.assertFalse(prepared["execution_authorized"])
+                if os.name=="posix":
+                    self.assertEqual(stat.S_IMODE(out.stat().st_mode),0o600)
+                append=envelope("append_automation_journal",journal,args,scenario=prepared["resolution_scenario"])
+                proc,_,lost=invoke(root,"resolution-lost",append,crash=True)
+                self.assertEqual(proc.returncode,37,proc.stderr)
+                self.assertFalse(lost.exists())
+                inspect=envelope("inspect_automation_journal",journal,args)
+                proc,after,_=invoke(root,"after",inspect)
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                self.assertEqual(after["pending_ambiguous_request_ids"],[])
+                self.assertEqual(after["recorded_event_count"],2)
+                self.assertEqual(after["new_fixture_attempts"],0)
+                proc,replayed,_=invoke(root,"reconcile-replay",append)
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                self.assertEqual(replayed["trace"][0]["status"],"EXACT_EVENT_REPLAY")
+                self.assertEqual(replayed["new_fixture_attempts"],0)
+                self.assertEqual(replayed["history_fingerprint"],after["history_fingerprint"])
+                proc,_,_=invoke(root,"stale-prepare",command)
+                self.assertNotEqual(proc.returncode,0,proc.stderr)
+                # Even known no-effect cannot bypass fresh gates.
+                retry=dict(event,event_id="fixture_retry1",fixture_effect="ACKNOWLEDGED",
+                           gates={**event["gates"],"owner_action":"UNKNOWN"})
+                cmd=envelope("append_automation_journal",journal,args,scenario=dict(scenario,events=[retry]))
+                proc,held,_=invoke(root,"held-retry",cmd)
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                self.assertEqual(held["trace"][0]["status"],
+                    "ALREADY_ACKNOWLEDGED" if outcome=="ACKNOWLEDGED" else "GATE_HOLD")
+                self.assertEqual(held["new_fixture_attempts"],0)
+                self.assertEqual(held["external_effects"],0)
+                self.assertFalse(held["execution_authorized"])
+
     def test_missing_state_output_conflict_and_wrong_scope_do_not_mutate(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp); journal = root / "state.sqlite"

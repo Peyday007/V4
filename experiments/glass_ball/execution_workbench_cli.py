@@ -758,7 +758,7 @@ def main():
             "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round","review_reply_aggregate")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
-        journal_command=op in AUTOMATION_JOURNAL_COMMANDS
+        journal_command=op in AUTOMATION_JOURNAL_COMMANDS or op=="prepare_persisted_automation_resolution"
         if journal_command:
             # An already occupied or aliased receipt path is a known failure,
             # not a reason to mutate a fixture journal before refusing it.
@@ -811,7 +811,9 @@ def main():
                 with os.fdopen(fd,"wb") as handle:handle.write(raw)
             except OSError as exc:
                 if journal_command:
-                    raise OSError("fixture journal may already be committed; inspect exact journal using a new receipt path, never reset") from exc
+                    if op in ("initialize_automation_journal","append_automation_journal"):
+                        raise OSError("fixture journal may already be committed; inspect exact journal using a new receipt path, never reset") from exc
+                    raise OSError("read-only fixture receipt not written; repeat the exact inspection or preparation with a new receipt path") from exc
                 raise
         else:
             with args.output.open("xb") as handle:handle.write(raw)
