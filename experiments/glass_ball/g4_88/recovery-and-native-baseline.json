@@ -1,0 +1,228 @@
+{
+  "iteration": "G4-88",
+  "priorHead": "0af493a64445a14a616c308d5ea0eb0de40c7303",
+  "priorCheckpointBlob": "03ff08b28f305144ea3689dad84af181fbe2f29b",
+  "baseTree": "46fa3d17b9493bc5e3b3fde2609eca7e289b4688",
+  "coordination": {
+    "current": "https://github.com/Peyday007/V4/issues/2",
+    "handoff": "https://github.com/Peyday007/V4/issues/2#issuecomment-8232895774",
+    "ownerSmoke": "https://github.com/Peyday007/V4/issues/2#issuecomment-8233151712",
+    "state": "offline exact-head recovery evidence improved; authenticated PR review, binding ONE existing schedule to trusted carrier, original continuation live replay and six adoptions remain open. No verified missed opportunities count; no repeat alert."
+  },
+  "pr4": {
+    "head": "3acd96b23a4163bfb294970fb41b1ecb5e022d97",
+    "state": "open/unmerged",
+    "status": "Vercel success; no PR Actions at head; no reviews",
+    "source": {
+      "trial": "ff8b0dd7f0f26a116356ff7ef36ee03d4aaf2178",
+      "target": "b22897209c4234b0bcddc67f5fc4897883c9dd66",
+      "test": "c28b8d326f36f9b1e8fb2a349164c0d48f80d4bc"
+    },
+    "sourceSliceReplay": {
+      "proof": "controlled V8 only: exact target JS and capture branch, type syntax removed; stubbed Git, fs, proof, claim, hash identity and receipt store; no native Node24/Git/hooks, private data or remote effects; count is internal checks not test files",
+      "tests": [
+        {
+          "name": "reviewed merge positive",
+          "pass": true
+        },
+        {
+          "name": "d=>d.branch.protected=false",
+          "pass": true
+        },
+        {
+          "name": "d=>d.branch.commit.sha=feature",
+          "pass": true
+        },
+        {
+          "name": "d=>d.compare.status='diverged'",
+          "pass": true
+        },
+        {
+          "name": "d=>d.compare.merge_base_commit.sha=feature",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.merged=false",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.number=14",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.base.ref='main'",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.head.repo={full_name:'other/V5'}",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.merge_commit_sha=feature",
+          "pass": true
+        },
+        {
+          "name": "d=>d.commit.parents[1].sha=base",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews[0].commit_id=head",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews[0].user.login='author'",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews[0].state='DISMISSED'",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews.push({...d.reviews[0],state:'CHANGES_REQUESTED'})",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews=[]",
+          "pass": true
+        },
+        {
+          "name": "d=>d.reviews=Array(100).fill(d.reviews[0])",
+          "pass": true
+        },
+        {
+          "name": "d=>d.pr.user.login='tonycapecod'",
+          "pass": true
+        },
+        {
+          "name": "inspect valid",
+          "pass": true
+        },
+        {
+          "name": "new missing folder fail closed",
+          "pass": true
+        },
+        {
+          "name": "dirty refuses",
+          "pass": true
+        },
+        {
+          "name": "foreign origin refuses",
+          "pass": true
+        },
+        {
+          "name": "foreign branch refuses",
+          "pass": true
+        },
+        {
+          "name": "matching branch corrective head inspected but not authorized",
+          "pass": true
+        },
+        {
+          "name": "new reviewed correction obtains proof",
+          "pass": true
+        },
+        {
+          "name": "lost acknowledgement unchanged exact checkout without fresh proof",
+          "pass": true
+        },
+        {
+          "name": "mismatched local head cannot recover acknowledgement",
+          "pass": true
+        },
+        {
+          "name": "missing saved receipt refused",
+          "pass": true
+        },
+        {
+          "name": "unreviewed new changed head refused",
+          "pass": true
+        },
+        {
+          "name": "changed head --no-readings refused",
+          "pass": true
+        },
+        {
+          "name": "wrong returned prior refused",
+          "pass": true
+        },
+        {
+          "name": "missing clean checkout refused",
+          "pass": true
+        }
+      ]
+    }
+  },
+  "native": {
+    "run": 52808478457,
+    "job": 163463801847,
+    "url": "https://github.com/Peyday007/V5/actions/runs/52808478457/job/163463801847",
+    "head": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "terminal": "success; no artifact",
+    "scope": "18:02:43 UTC and 18:07:35 UTC six-hour displayed aggregate, terminal duplicate annotations excluded, not per-item or physical calls",
+    "routes": {
+      "groq": {
+        "submitted": 11,
+        "notAccepted": 338,
+        "availability": {
+          "VERIFY": 247,
+          "AUDIT": 70
+        },
+        "empty": {
+          "VERIFY": {
+            "released": 4,
+            "retryable": 7
+          },
+          "AUDIT": {
+            "released": 8,
+            "retryable": 2
+          }
+        }
+      },
+      "gpuSlot": {
+        "submitted": 133,
+        "notAccepted": 114
+      },
+      "auto": {
+        "submitted": 95,
+        "notAccepted": 43
+      }
+    },
+    "queue": {
+      "verify": {
+        "arrived": 88,
+        "finished": 61,
+        "succeeded": 54,
+        "failed": 6,
+        "cancelled": 1,
+        "retriesRescued": 1,
+        "ineffectiveRetries": 6,
+        "net": 27
+      },
+      "all": {
+        "arrived": 273,
+        "finished": 267,
+        "succeeded": 254,
+        "ineffectiveRetries": 12,
+        "net": 6
+      }
+    },
+    "priorPRs": [
+      {
+        "number": 2079,
+        "head": "7bd300673e038d3092a55fd7247a855422470352",
+        "state": "open/unmerged"
+      },
+      {
+        "number": 2072,
+        "head": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+        "state": "open/unmerged"
+      }
+    ],
+    "standingCloseout": {
+      "run": 52653920548,
+      "stored": 1,
+      "accepted": 0,
+      "mandatoryDemand": "missing; prior receipt retained"
+    }
+  }
+}
