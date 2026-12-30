@@ -1,0 +1,86 @@
+{
+  "iteration": "G4-89",
+  "priorHead": "1f4b0ba4b2a2acbe4af7cb9c727d9954b3913f96",
+  "priorCheckpointBlob": "6ff0eabb640957014ef4825c383dbec938087d57",
+  "checkedAt": "2026-12-30 21:14:18 UTC",
+  "coordination": {
+    "current": "https://github.com/Peyday007/V4/issues/2",
+    "native": "https://github.com/Peyday007/V4/issues/2#issuecomment-8234235911",
+    "differential": "https://github.com/Peyday007/V4/issues/2#issuecomment-8234364213",
+    "finding": "https://github.com/Peyday007/V4/pull/4#issuecomment-8234806328",
+    "state": "New concrete Stop finalization blocker; existing owner preparing fix; independent review, trusted startup and restored assignment durable readback/six adoptions not proven. Prior missing-evidence alert preserved once; no inferred missed wake."
+  },
+  "pr4": {
+    "head": "6ce23bea77b3e500a03f9965ebe89907116459fd",
+    "base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "state": "open/unmerged",
+    "reviews": 0,
+    "exactPullRequestActions": 0,
+    "native": "Reported scoped Node24 suite 7/7, 17/17 changed files hashes matched, exact head from 8234235911. Review fixture 8234806328 separately reproduces missing target checkout: four Stops {}, local DONE, three attempts, zero durable receipts/claims, original fixture checkpoint byte-identical. Not production.",
+    "controlled": {
+      "method": "Independent sibling read-only exact source slices, controlled ledger/CLI/capture process and read/publish adapters; not native execution.",
+      "source": {
+        "trial": "3e714d3af78ed76e2815cefaae9fd501b99094c9",
+        "claudeFinish": "b3772944e883181ab2e4c4cdc50c1071e3cbc9b2",
+        "codexFinish": "4e2431042779a6d66a72641ec52f12aa8aa84625"
+      },
+      "captureGate": {
+        "pass": 5,
+        "total": 5,
+        "positive": "unchanged protected tip publishes once, 2 readings",
+        "negatives": "changed, wrong name, unprotected, missing tip refuse before publish"
+      },
+      "stopCases": [
+        {
+          "name": "Already-DONE, missing checkout/failing capture, four Stops",
+          "actual": "all {}; DONE; attempts 3; captures 0",
+          "pass": false
+        },
+        {
+          "name": "ACTIVE→CLI local DONE adapter two Stops",
+          "actual": "both {}; captures 0",
+          "pass": false
+        },
+        {
+          "name": "Successful receipt four Stops",
+          "actual": "all {}; one attempt/capture",
+          "pass": true
+        },
+        {
+          "name": "CANCELLED",
+          "actual": "zero capture calls; unchanged",
+          "pass": true
+        }
+      ],
+      "cause": "CLI check saves local DONE before capture and returns terminal word unchanged (1344–1354). Target capture itself rejects invalid checkout; premature terminal success, not target validation bypass."
+    }
+  },
+  "directThroughput": {
+    "production": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "g1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "newRelevantNative": false,
+    "priorRun": 52808478457,
+    "priorReceipt": "experiments/glass_ball/g4_88/recovery-and-native-baseline.json",
+    "standingCloseout": 52653920548,
+    "stored": 1,
+    "accepted": 0,
+    "mandatoryDemand": "missing",
+    "releasePRs": [
+      {
+        "number": 2079,
+        "head": "7bd300673e038d3092a55fd7247a855422470352",
+        "state": "open",
+        "merged": false,
+        "updated": "2026-12-30T04:29:35Z"
+      },
+      {
+        "number": 2072,
+        "head": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+        "state": "open",
+        "merged": false,
+        "updated": "2026-12-29T15:16:08Z"
+      }
+    ],
+    "decision": "No comparable post-release evidence/gain, retain exact native baseline. Sole owner handles release. Await new eligible native result and compare matching actual accepted evidence, quality, cost, time."
+  }
+}
