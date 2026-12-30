@@ -1,0 +1,385 @@
+{
+  "protocol": "goal5_offline_pending_clean_no_lead_recovery_v1",
+  "baseline_commit": "4091abdaabbcb7bdc717aa1bdca0e9859d688572",
+  "baseline_blob": "ad50ca0b636820ca5ff08e24c629c59cf8a72384",
+  "candidate_blob": "c0e480730c063a2b27726f566ca914d653317a1d",
+  "case_count": 6,
+  "before": {
+    "actual_refresh_calls": 12,
+    "distinct_expected_queries": 6,
+    "both_expected_covered": 0,
+    "repeated_refresh_calls": 6,
+    "further_exact_refreshes": 6,
+    "no_authority": 6
+  },
+  "after": {
+    "actual_refresh_calls": 12,
+    "distinct_expected_queries": 12,
+    "both_expected_covered": 6,
+    "repeated_refresh_calls": 0,
+    "further_exact_refreshes": 0,
+    "no_authority": 6
+  },
+  "root_unaffected_manifest_parity": 36,
+  "root_unaffected_cases": 36,
+  "root_full_tests": 670,
+  "root_full_seconds": 38.613,
+  "independent_focused_tests": 61,
+  "independent_seconds": 4.148,
+  "independent_unaffected_manifest_parity": 36,
+  "independent_two_query_cases": 6,
+  "independent_single_recovered_control": "default and global retry both request new exact query/source or explicit refresh; zero phrases/refresh IDs",
+  "limitations": "Synthetic explicit fixture transport callbacks and caller-recorded receipt chronology, no actual provider time, real-world source proof, business outcome or execution authority.",
+  "rows": [
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic reimbursement processing",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "transport",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 1,
+        "both_expected_covered": false,
+        "repeated_refresh_calls": 1,
+        "further_exact_refreshes": 1,
+        "no_authority": true
+      },
+      "after": {
+        "fixture": "Synthetic licensing service",
+        "failure": "rejected",
+        "actual_refresh_calls": 2,
+        "distinct_expected_queries": 2,
+        "both_expected_covered": true,
+        "repeated_refresh_calls": 0,
+        "further_exact_refreshes": 0,
+        "no_authority": true
+      }
+    }
+  ],
+  "parity_rows": [
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "clean_only",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "clean_only",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "two_failures",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "two_failures",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "cached_failure",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "cached_failure",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "older_clean",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "older_clean",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "later_cached_empty",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "later_cached_empty",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "collision",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic rental",
+      "scenario": "collision",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "clean_only",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "clean_only",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "two_failures",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "two_failures",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "cached_failure",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "cached_failure",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "older_clean",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "older_clean",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "later_cached_empty",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "later_cached_empty",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "collision",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic reimbursement processing",
+      "scenario": "collision",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "clean_only",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "clean_only",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "two_failures",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "two_failures",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "cached_failure",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "cached_failure",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "older_clean",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "older_clean",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "later_cached_empty",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "later_cached_empty",
+      "retry": true,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "collision",
+      "retry": false,
+      "exact_manifest": true
+    },
+    {
+      "fixture": "Synthetic licensing service",
+      "scenario": "collision",
+      "retry": true,
+      "exact_manifest": true
+    }
+  ]
+}

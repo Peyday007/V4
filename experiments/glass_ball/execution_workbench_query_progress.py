@@ -16,6 +16,8 @@ from execution_workbench import _fields
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
                  "CURRENT_TASK_DEFERRED_OR_CHANGED","EXPLICIT_DEFERRAL_RETAINED"}
+_RECOVERED_NO_LEAD_REASONS={"CLEAN_NO_LEAD_REFRESH_AFTER_ACQUISITION_CONFLICT",
+                            "CLEAN_NO_LEAD_REFRESH_AFTER_FAILURE"}
 
 def _current_query_match(query,work,tasks,key,anchor):
     # An exact legacy casefold receipt may include a second association whose
@@ -288,6 +290,26 @@ def _ready_recheck_keys(work,capture_index,excluded):
             and any(x["_explicit_ready_recheck"] for x in rows)]
 
 
+def _clean_no_lead_after_bad_capture(history,identities,first_seen):
+    """Strictly newer distinct consistent acquired empty repairs transport only.
+
+    Failed/colliding body chronology cannot be reset by replay timestamps;
+    conflicting or no-ID lineage has no attributed acquisition chronology.
+    Original commercial unknown and receipt provenance remain untouched.
+    """
+    bad=[x for x in history if _colliding_capture(x,identities) or not _clean_empty_capture(x)]
+    if not bad:return False
+    def observed_at(x):
+        if _colliding_capture(x,identities) or not x["acquisition_id"]:
+            return _time(x["captured_at"])
+        return first_seen[(x["acquisition_id"],x["result_fingerprint"])]
+    cutoff=max(observed_at(x) for x in bad)
+    failed_ids={x["acquisition_id"] for x in bad}
+    return any(x["acquisition_mode"]=="ACQUIRED" and x["acquisition_id"] not in failed_ids
+        and not _colliding_capture(x,identities) and _clean_empty_capture(x)
+        and observed_at(x)>cutoff for x in history)
+
+
 def _spent_failed_searches(work,capture_index,excluded,*,include_refresh_candidates=False):
     """Bound automatic no-lead retries without spending conflicting IDs.
 
@@ -309,17 +331,13 @@ def _spent_failed_searches(work,capture_index,excluded,*,include_refresh_candida
         if not tagged:
             if len(rows)>=2:holds.append(dict(task_id=t,alternative=a,attempts=rows))
             continue
+        clean_after=_clean_no_lead_after_bad_capture(history,identities,first_seen)
         if collisions:
-            # Keep the exact provenance conflict visible even after a valid
-            # clean no-lead refresh. The question is not resolved by emptiness.
-            cutoff=max(_time(x["captured_at"]) if _colliding_capture(x,identities) or not x["acquisition_id"]
-                       else first_seen[(x["acquisition_id"],x["result_fingerprint"])]
-                       for x in history if _colliding_capture(x,identities) or not _clean_empty_capture(x))
-            clean_after=any(x["acquisition_mode"]=="ACQUIRED" and not _colliding_capture(x,identities)
-                and _clean_empty_capture(x) and first_seen[(x["acquisition_id"],x["result_fingerprint"])]>cutoff
-                for x in history)
+            # Retain exact conflicts even after clean acquisition.
             reason=("CLEAN_NO_LEAD_REFRESH_AFTER_ACQUISITION_CONFLICT" if clean_after
                     else "CONFLICTING_ACQUISITION_REQUIRES_EXPLICIT_REFRESH")
+        elif clean_after:
+            reason="CLEAN_NO_LEAD_REFRESH_AFTER_FAILURE"
         elif observed>=2:
             reason="DISTINCT_NO_LEAD_ACQUISITIONS_EXHAUSTED"
         elif any(len(r["origin_search_fingerprints"])>=2 and
@@ -618,10 +636,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # not the commercial unknown. Keep that association deferred under
         # the global failure-retry flag so it cannot starve unresolved peers.
         # An explicit ordinary new query/source remains available.
-        recovered_collision_holds=[x for x in prior_failed_searches if
-            x.get("hold_reason")=="CLEAN_NO_LEAD_REFRESH_AFTER_ACQUISITION_CONFLICT"]
-        retryable_failed_searches=[x for x in prior_failed_searches if x not in recovered_collision_holds]
-        failed_searches=recovered_collision_holds if retry_failed_searches else prior_failed_searches
+        recovered_no_lead_holds=[x for x in prior_failed_searches if
+            x.get("hold_reason") in _RECOVERED_NO_LEAD_REASONS]
+        retryable_failed_searches=[x for x in prior_failed_searches if x not in recovered_no_lead_holds]
+        failed_searches=recovered_no_lead_holds if retry_failed_searches else prior_failed_searches
         failed_search_holds=[dict(task_id=x["task_id"],alternative=x["alternative"]) for x in failed_searches
                              if x not in ready_failures]
         prepared=_prepare_with_projection(merged,request,validated,[],temporary,conflict_holds,empty_holds,anchor_holds,lineage_holds,failed_search_holds,exclusion_holds,**options)
@@ -672,7 +690,7 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
                     (ready_failures and action=="SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH"
                      and not preview["search_phrases"])):
                 action=("SUPPLY_NEW_EXACT_QUERY_OR_SOURCE_OR_EXPLICIT_REFRESH" if
-                        all(x in recovered_collision_holds for x in failed_searches)
+                        all(x in recovered_no_lead_holds for x in failed_searches)
                         else "RETRY_EXACT_FAILED_SEARCH_OR_NEW_QUERY");prepared=None
         result.update(next_action=action,round_preview=preview,next_round_options=None if temporary or conflict_holds or empty or anchor_holds or lineage_holds or failed_searches or exclusion_holds else options,
                       temporarily_reused_anchors=skipped,pending_prior_leads=pending_prior if temporary else [])
