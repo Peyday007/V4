@@ -1,0 +1,9 @@
+PASS directCosts ordinary expiry with two proved raw projections and one card-only dependent
+PASS timeToFirstCash ordinary expiry with two proved raw projections and one card-only dependent
+PASS buyerVolume ordinary expiry with two proved raw projections and one card-only dependent
+PASS unproved second dependent holds all
+PASS generic raw edit event conservatively holds both
+PASS second projection clear loses CAS; rollback all
+PASS atomic rollback on CASH_CARD_FACT_WITHDRAWN
+PASS atomic rollback on CASH_CARD_ANSWERED
+{"pass":8,"fail":0}
