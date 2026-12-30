@@ -550,6 +550,12 @@ def dispatch(envelope):
         _fields(envelope,("operation","archive","round","checkpoint","selections")+options)
         return complete_window_recovery_checkpoint_and_archive(*(envelope[k] for k in
             ("archive","round","checkpoint","selections")),**{k:envelope[k] for k in options})
+    if op == "recover_window_recovery_receipts":
+        from execution_workbench_review_recovery_completion import recover_window_recovery_receipts
+        options=("expected_archive_fingerprint","expected_receipt_fingerprints")
+        _fields(envelope,("operation","archive","receipts")+options)
+        return recover_window_recovery_receipts(envelope["archive"],envelope["receipts"],
+                                               **{k:envelope[k] for k in options})
     if op == "recover_window_recovery_receipt":
         from execution_workbench_review_recovery_completion import recover_window_recovery_receipt
         options=("expected_archive_fingerprint","expected_receipt_fingerprint")

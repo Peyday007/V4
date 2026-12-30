@@ -9,7 +9,7 @@ from copy import deepcopy
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import _fields
 from execution_workbench_archive import (
-    complete_window_review_and_archive, recover_rounds, recover_window_review_receipts,
+    MAX_RECOVERED_ROUNDS, complete_window_review_and_archive, recover_rounds, recover_window_review_receipts,
 )
 from execution_workbench_round import _validate_collected_round
 from execution_workbench_review_recovery_checkpoint import _assemble, _digest, _verify_checkpoint
@@ -66,6 +66,29 @@ def complete_window_recovery_checkpoint_and_archive(archive,round_,checkpoint,se
         done["completion"]["window_review_receipt"]))
 
 
+def _validate_receipt(receipt,expected_receipt_fingerprint):
+    _fields(receipt,("protocol","checkpoint_fingerprint","round_fingerprint","window_receipt_fingerprint",
+        "wave_fingerprint","checkpoint","independent_review_authenticated","source_context_authenticated",
+        "best_proven","execution_authorized","authority","limitation","receipt_fingerprint"))
+    if (receipt["protocol"]!=_PROTOCOL or not _digest(expected_receipt_fingerprint)
+            or receipt["receipt_fingerprint"]!=expected_receipt_fingerprint
+            or _fingerprint({k:v for k,v in receipt.items() if k!="receipt_fingerprint"})
+               !=expected_receipt_fingerprint
+            or any(not _digest(receipt[k]) for k in ("round_fingerprint","window_receipt_fingerprint",
+                                                   "checkpoint_fingerprint","wave_fingerprint"))):
+        raise ValueError("exact retained recovery completion receipt digest required")
+
+
+def _recover_against_original(receipt,original,window_receipt):
+    _validate_collected_round(original)
+    prior=_verify_checkpoint(original["active_request"],original["directives"],original["collection"],
+                             receipt["checkpoint"],receipt["checkpoint_fingerprint"])
+    expected=_receipt(prior,original,window_receipt)
+    if expected!=receipt:
+        raise ValueError("recovery completion receipt differs from exact archived window/original checkpoint")
+    return expected
+
+
 def recover_window_recovery_receipt(archive,receipt,*,expected_archive_fingerprint,
                                     expected_receipt_fingerprint):
     """Verify the auxiliary receipt against the current exact archived original.
@@ -74,22 +97,46 @@ def recover_window_recovery_receipt(archive,receipt,*,expected_archive_fingerpri
     receipt and its completed original wave are replayed by existing V3 tools;
     all checkpoint batches are also replayed against that exact original round.
     """
-    _fields(receipt,("protocol","checkpoint_fingerprint","round_fingerprint","window_receipt_fingerprint",
-        "wave_fingerprint","checkpoint","independent_review_authenticated","source_context_authenticated",
-        "best_proven","execution_authorized","authority","limitation","receipt_fingerprint"))
-    if (receipt["protocol"]!=_PROTOCOL or not _digest(expected_receipt_fingerprint)
-            or receipt["receipt_fingerprint"]!=expected_receipt_fingerprint
-            or _fingerprint({k:v for k,v in receipt.items() if k!="receipt_fingerprint"})
-               !=expected_receipt_fingerprint):
-        raise ValueError("exact retained recovery completion receipt digest required")
+    _validate_receipt(receipt,expected_receipt_fingerprint)
     original=recover_rounds(archive,[receipt["round_fingerprint"]],
                             expected_fingerprint=expected_archive_fingerprint)[0]
     window_receipt=recover_window_review_receipts(archive,[receipt["window_receipt_fingerprint"]],
                             expected_fingerprint=expected_archive_fingerprint)[0]
-    _validate_collected_round(original)
-    prior=_verify_checkpoint(original["active_request"],original["directives"],original["collection"],
-                             receipt["checkpoint"],receipt["checkpoint_fingerprint"])
-    expected=_receipt(prior,original,window_receipt)
-    if expected!=receipt:
-        raise ValueError("recovery completion receipt differs from exact archived window/original checkpoint")
-    return expected
+    return _recover_against_original(receipt,original,window_receipt)
+
+
+def recover_window_recovery_receipts(archive,receipts,*,expected_archive_fingerprint,
+                                     expected_receipt_fingerprints):
+    """Recover a bounded, explicitly ordered batch without N archive decodes.
+
+    Every sidecar needs its independently retained exact fingerprint. Each
+    distinct original round and window receipt is selected once using existing
+    V3 replay gates. Distinct failure histories for the same ordinary window
+    receipt remain separate and each checkpoint is independently replayed.
+    No partial output is returned on any mismatch.
+    """
+    if (not isinstance(receipts,list) or not 1<=len(receipts)<=MAX_RECOVERED_ROUNDS
+            or not isinstance(expected_receipt_fingerprints,list)
+            or len(expected_receipt_fingerprints)!=len(receipts)
+            or any(not _digest(k) for k in expected_receipt_fingerprints)
+            or len(set(expected_receipt_fingerprints))!=len(receipts)):
+        raise ValueError("bounded distinct explicitly pinned recovery completion receipts required")
+    for receipt,digest in zip(receipts,expected_receipt_fingerprints):
+        _validate_receipt(receipt,digest)
+    round_ids=list(dict.fromkeys(r["round_fingerprint"] for r in receipts))
+    window_ids=list(dict.fromkeys(r["window_receipt_fingerprint"] for r in receipts))
+    originals=recover_rounds(archive,round_ids,expected_fingerprint=expected_archive_fingerprint)
+    windows=recover_window_review_receipts(archive,window_ids,expected_fingerprint=expected_archive_fingerprint)
+    by_round={r["round_fingerprint"]:r for r in originals}
+    by_window={r["receipt_fingerprint"]:r for r in windows}
+    recovered=[_recover_against_original(r,by_round[r["round_fingerprint"]],
+                                       by_window[r["window_receipt_fingerprint"]]) for r in receipts]
+    return dict(protocol="goal5_untrusted_window_recovery_receipt_batch_v1",
+        archive_fingerprint=expected_archive_fingerprint,
+        receipt_fingerprints=list(expected_receipt_fingerprints),receipts=recovered,
+        metrics=dict(distinct_original_rounds=len(round_ids),distinct_window_receipts=len(window_ids),
+                     distinct_checkpoint_replays=len(recovered),archive_selector_calls=2),
+        independent_review_authenticated=False,source_context_authenticated=False,
+        best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Exact offline sidecar and ordinary selected archive replay only. No independent "
+                   "source, invocation, review or execution authentication; retain each sidecar/digest.")

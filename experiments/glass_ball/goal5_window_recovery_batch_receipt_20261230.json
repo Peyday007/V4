@@ -1,0 +1,46 @@
+{
+  "protocol": "goal5_offline_window_recovery_batch_receipt_v1",
+  "parent": "91ffda1d792175048a50eb684da4d6b6ae63e3d5",
+  "claim": 8206521193,
+  "capability": "Bounded explicitly pinned batch recovery of distinct window recovery sidecars; one existing original-round selector and one archived-window selector; exact separate checkpoint and sidecar replay including distinct failure histories sharing one ordinary window receipt.",
+  "files_sha256": {
+    "execution_workbench_review_recovery_completion.py": "3067a890f4aacb08f4ca29d5274db8af44989c09e4303026232e25f2ffc94c25",
+    "execution_workbench_cli.py": "a5e6e26de60183eb28d054dc5330e20ea7233e1e68ff9e709bfb48dba6bab3e1",
+    "test_execution_workbench_review_recovery_batch.py": "39ac649cf86e3d17581ba049e5b3191da3d107fd2ffb7f1a1d2745960f1ac74e"
+  },
+  "root": {
+    "parent_missing_callable_red": 3,
+    "focused_pass": 3,
+    "reconstructed_pass": 513,
+    "reconstructed_seconds": 9.445,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 95,
+    "focused_seconds": 2.005,
+    "distinct_archive_geometries": 3,
+    "original_rounds": [
+      2,
+      4,
+      5
+    ],
+    "windows": [
+      7,
+      16,
+      22
+    ],
+    "sidecars": 11,
+    "exact_parent_and_current_singleton_parity": 11,
+    "baseline_archive_decodes": 22,
+    "batch_archive_decodes": 6,
+    "avoided_archive_decodes": 16,
+    "baseline_sum_median_wall_ms": 96.26,
+    "batch_sum_median_wall_ms": 68.417,
+    "timing_method": "Sum of three fixture median timings (three repetitions each); local offline only.",
+    "additional_source_reads": 0,
+    "remaining_material_defects": 0
+  },
+  "real_world_gain_demonstrated": false,
+  "independent_source_authentication": false,
+  "execution_authorized": false
+}
