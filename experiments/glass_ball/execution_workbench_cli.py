@@ -666,12 +666,14 @@ def dispatch(envelope):
             **{k:envelope[k] for k in ("origin","as_of","focus","archive","expected_archive_fingerprint","sidecars")})
     if op=="complete_gb1_held_work_round":
         _fields(envelope,("operation","contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256",
-                          "held_round","notes","expected_fingerprint","recheck_by"))
+                          "held_round","notes","expected_fingerprint","recheck_by")+
+                (("separate_deadlines",) if "separate_deadlines" in envelope else ()))
         if not all(isinstance(envelope[k],str) for k in ("contract_json","candidate_packet_json")):
             raise ValueError("exact held work input JSON text required")
         return complete_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
             envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
-            envelope["held_round"],envelope["notes"],expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
+            envelope["held_round"],envelope["notes"],expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"],
+            separate_deadlines=envelope.get("separate_deadlines",False))
     if op=="complete_gb1_resolution_round":
         _fields(envelope,("operation","protected_request_json","protected_request_sha256","resolution_json",
                           "resolution_sha256","resolution_round","notes","expected_resolution_round_fingerprint","recheck_by"))

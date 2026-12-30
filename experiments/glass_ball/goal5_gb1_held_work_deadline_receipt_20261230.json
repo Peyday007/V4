@@ -1,0 +1,131 @@
+{
+  "protocol": "goal5_held_work_deadline_variants_fixture_v1",
+  "repeats": 3,
+  "results": [
+    {
+      "case_variant": "scoped",
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "exact_manual_held_check_queue_waves_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 34.371193,
+        "grouped": 39.955662,
+        "mixed": 33.270373
+      }
+    },
+    {
+      "case_variant": "no_references",
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "exact_manual_held_check_queue_waves_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 36.0566,
+        "grouped": 36.450863,
+        "mixed": 31.248092
+      }
+    },
+    {
+      "case_variant": "changed_objective",
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "exact_manual_held_check_queue_waves_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 35.724074,
+        "grouped": 37.011772,
+        "mixed": 31.675652
+      }
+    },
+    {
+      "case_variant": "changed_event",
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_capacity_associations": 2,
+        "reviewed_later_associations": 1,
+        "exact_original_requirement_count": 10
+      },
+      "exact_manual_held_check_queue_waves_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 34.073021,
+        "grouped": 37.980377,
+        "mixed": 35.55985
+      }
+    }
+  ],
+  "distinct_independent_mechanisms": false,
+  "actual_provider_calls": 0,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "execution_authorized": false
+}

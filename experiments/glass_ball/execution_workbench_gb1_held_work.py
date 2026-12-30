@@ -253,8 +253,8 @@ def start_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,*,
 
 
 def complete_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256,held_round,notes,*,
-                       expected_fingerprint,recheck_by):
-    """Reproduce the exact hold and complete a context-only wave, never a G2 review."""
+                       expected_fingerprint,recheck_by,separate_deadlines=False):
+    """Reproduce the exact hold and complete context-only waves, never a G2 review."""
     from execution_workbench_round import complete
     try:
         outer=held_round
@@ -279,22 +279,27 @@ def complete_held_work(contract_bytes,contract_sha256,packet_bytes,packet_sha256
                  all(a["task_id"] in allowed and a["alternative"] is None
                      for q in (rnd["query_plan"] or {}).get("queries",[]) for a in q["associations"]),
                  "round contains outside-held-check query/read scope")
-        completed=complete(rnd,notes,recheck_by=recheck_by)
-        wave=completed["waves"][-1];identity=_fingerprint(wave)
-        matching=[e for e in completed["history"] if e["wave_fingerprint"]==identity]
-        _require(len(matching)==1,"completed exact context wave missing")
+        completed=complete(rnd,notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+        identities=[_fingerprint(w) for w in completed["waves"][len(rnd["prior_waves"]):]]
+        by_id={e["wave_fingerprint"]:e for e in completed["history"]}
+        _require(identities and len(identities)==len(set(identities)) and
+                 all(key in by_id for key in identities),"completed exact context waves missing")
         queue={cid:{**row,"reviewed":[],"unreviewed":[],"missing_reads":[]}
                for cid,row in p["routes"].items()}
-        for field in ("reviewed","unreviewed","missing_reads"):
-            for item in matching[0]["review"][field]:
-                _require(item["task_id"] in allowed,"outside-held-check source review")
-                queue[allowed[item["task_id"]]][field].append(item)
-        result={"protocol":"goal5_gb1_held_work_context_completion_v1","contract":current["prepared"]["contract"],
-                "candidate_packet":current["prepared"]["candidate_packet"],"context_by_check":queue,
-                "waves":completed["waves"],"wave_fingerprint":identity,
+        for key in identities:
+            for field in ("reviewed","unreviewed","missing_reads"):
+                for item in by_id[key]["review"][field]:
+                    _require(item["task_id"] in allowed,"outside-held-check source review")
+                    queue[allowed[item["task_id"]]][field].append(item)
+        result={"protocol":"goal5_gb1_held_work_context_completion_v2" if separate_deadlines else "goal5_gb1_held_work_context_completion_v1",
+                "contract":current["prepared"]["contract"],"candidate_packet":current["prepared"]["candidate_packet"],
+                "context_by_check":queue,"waves":completed["waves"],
                 "held_round_fingerprint":expected_fingerprint,"execution_authorized":False,
                 "evidence_verified":False,"independent_lineage_verified":False,
                 "review_request_created":False,"authority":NOT_AUTHORIZED}
+        if separate_deadlines:
+            result.update(wave_fingerprints=identities,deadline_partition=completed["deadline_partition"])
+        else:result["wave_fingerprint"]=identities[0]
         return dict(result,fingerprint=_fingerprint(result))
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed held-work context round") from exc
