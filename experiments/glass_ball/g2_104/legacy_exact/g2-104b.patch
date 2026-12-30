@@ -1,0 +1,16 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -813,8 +813,11 @@
+     if (root.projectId !== projectId || root.kind !== 'EVIDENCE' || !root.claimId) continue;
+     const opening = openings.get(root.opportunityId);
+     const claim = claims.get(root.claimId);
+-    if (!opening || opening.projectId !== projectId || !claim || claim.witness_project_id !== projectId ||
+-        !ordinaryNumericValueMatches(root.value, claim.claim)) continue;
++    if (!opening || opening.projectId !== projectId || !claim || claim.witness_project_id !== projectId) continue;
++    // Match the legacy withdrawal's exact raw claim-body alternative too;
++    // ordinary numeric evidence still requires the normalized writer form.
++    const exactLegacyBody = (root.field === 'price' || root.field === 'payer') && root.value === claim.claim;
++    if (!exactLegacyBody && !ordinaryNumericValueMatches(root.value, claim.claim)) continue;
+     const dependencies = (projectedByOpening.get(opening.id) ?? []).filter(f =>
+       (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(root.claimId!))
+       .sort((a, b) => a.id.localeCompare(b.id));

@@ -1,0 +1,5 @@
+PASS controlled exact unnormalized historical price still held
+PASS mismatched unrelated root body is not treated as exact legacy price
+PASS controlled exact unnormalized historical payer still held
+PASS mismatched unrelated root body is not treated as exact legacy payer
+{"pass":4,"fail":0}
