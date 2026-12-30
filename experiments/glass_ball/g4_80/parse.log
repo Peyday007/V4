@@ -1,0 +1,3 @@
+before/worker.ts parse 0 transpile 0
+after/worker.ts parse 0 transpile 0
+composed/worker.ts parse 0 transpile 0

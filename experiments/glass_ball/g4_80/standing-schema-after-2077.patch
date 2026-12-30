@@ -1,0 +1,60 @@
+--- a/server/services/freeLane/worker.ts
++++ b/server/services/freeLane/worker.ts
+@@ -946,6 +946,37 @@
+   return { type: 'object', properties: props, required: (schema.required ?? []).filter((r) => r in props) };
+ }
+ 
++/**
++ * Standing extraction identifies a source and its sentences. The worker, not
++ * the model, then constructs the exact URL, quote, locator and RETRIEVED state.
++ * Do not ask a thinking model to repeat that output work as part of the claim
++ * schema; leave every other field, including semantic axes and source dates,
++ * unchanged. The original tool schema remains authoritative for submission.
++ * An unexpected schema shape keeps the original prompt contract.
++ */
++export function standingExtractionSchema(schema: unknown): unknown {
++  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) return schema;
++  const array = schema as Record<string, unknown>;
++  const items = array['items'];
++  if (array['type'] !== 'array' || !items || typeof items !== 'object' || Array.isArray(items)) return schema;
++  const item = items as Record<string, unknown>;
++  const props = item['properties'];
++  if (item['type'] !== 'object' || !props || typeof props !== 'object' || Array.isArray(props)) return schema;
++  const properties = props as Record<string, unknown>;
++  const generated = ['source_url', 'evidence_excerpt', 'evidence_locator', 'retrieval_state'];
++  // Restrict this projection to the expected schema. If source/sentences have
++  // gained official schema semantics, retain that schema without overwriting.
++  if (generated.some((key) => !Object.hasOwn(properties, key)) ||
++      Object.hasOwn(properties, 'source') || Object.hasOwn(properties, 'sentences') ||
++      !Array.isArray(item['required']) || item['required'].some((key) => typeof key !== 'string')) return schema;
++  const retained = { ...properties };
++  for (const field of generated) delete retained[field];
++  retained['source'] = { type: 'integer', minimum: 1, description: 'The numbered SOURCE containing the claim.' };
++  retained['sentences'] = { type: 'array', items: { type: 'integer', minimum: 1 }, minItems: 1, description: 'Sentence numbers inside that SOURCE.' };
++  const required = item['required'].filter((key) => !generated.includes(String(key)));
++  return { ...array, items: { ...item, properties: retained, required: [...required, 'source', 'sentences'] } };
++}
++
+ const SYSTEM =
+   'You are a careful research worker for a research platform. You answer with ONE JSON object and ' +
+   'nothing else. You never invent sources, URLs, figures or quotes: every quoted passage must be ' +
+@@ -2269,6 +2300,7 @@
+   // 2. Claims, cited by sentence number. Brain copies the sentences itself, so
+   //    every excerpt is verbatim by construction: the model never retypes a quote.
+   const claimSchema = schemaForModel('brain_submit_claims', 'claims');
++  const extractionSchema = standing ? standingExtractionSchema(claimSchema) : claimSchema;
+   const focus = [question, ...lanes.map((l) => l.description), JSON.stringify(brief.scope)].join(' ');
+   const numbered = readable.map((one) => ({ url: one.url, sentences: pageSentences(one.text, focus) }));
+   const sources = numbered
+@@ -2284,7 +2316,10 @@
+     'evidence_lane must be one of ' +
+     JSON.stringify(lanes.map((l) => l.id)) +
+     '; state geography/timeframe limits inside the claim. Include no claim the sources do not support. ' +
+-    `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(claimSchema)}`;
++    (extractionSchema !== claimSchema
++      ? 'Use the numbered references only: Brain fills source_url, evidence_excerpt, evidence_locator and retrieval_state. Do not retype those fields. '
++      : '') +
++    `Reply as {"claims":[...]} where each claim has "source", "sentences" and the fields of: ${JSON.stringify(extractionSchema)}`;
+   const answer = await askFor(ctx, prompt, standing ? standingAskOptions(ctx, 'standing claims extraction') : undefined);
+   const laneIds = new Set(lanes.map((l) => l.id));
+   const onlyLane = laneIds.size === 1 ? [...laneIds][0]! : null;
