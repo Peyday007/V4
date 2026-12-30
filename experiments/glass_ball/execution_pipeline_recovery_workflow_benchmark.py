@@ -486,7 +486,7 @@ def evaluate_catalog(repeats=3,*,reference_payloads=False):
 
 
 
-def evaluate_catalog_materialization(repeats=5,*,window_planning=False):
+def evaluate_catalog_materialization(repeats=5,*,window_planning=False,checkpoint_updates=False):
     """Exact selected current projection, repeated public single vs one invocation."""
     if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
     from execution_workbench_sources import review as native_review
@@ -534,6 +534,74 @@ def evaluate_catalog_materialization(repeats=5,*,window_planning=False):
         choices=[s["case_id"] for s in selections]
         # Scaled case explicitly leaves one case unrequested, not completed.
         if scale:choices.pop(1)
+        if checkpoint_updates:
+            from execution_workbench_review_recovery_checkpoint import start_window_recovery_checkpoint,append_window_recovery_checkpoint
+            from test_execution_workbench_review_recovery import result,failure
+            planned=recovery.plan_catalog_current_review_windows(compact,[dict(case_id=cid,start_window=0,max_windows=2) for cid in choices],
+                expected_compact_catalog_review_fingerprint=compact_pin,max_chars=512,overlap_chars=64)
+            rows=planned["case_worksheets"]
+            initial=[]
+            for i,row in enumerate(rows):
+                cid=row["case_id"];ws=row["worksheet"];w=ws["windows"][0];rid=w["review_ids"][0]
+                delta=dict(results=[],failure_attempts=[],context_resolutions=[])
+                if i%2==0:delta["failure_attempts"]=[failure(w,[rid],cid,"TRANSIENT_TRANSPORT")]
+                else:delta["results"]=[result(w,rid,"NEEDS_CONTEXT")]
+                initial.append(dict(operation="START",case_id=cid,expected_round_fingerprint=row["expected_round_fingerprint"],
+                    options=dict(expected_fingerprint=ws["collection_fingerprint"],max_chars=512,overlap_chars=64,max_next_windows=2,max_transient_attempts=2),
+                    batch=delta))
+            # Retain a previously started exact checkpoint for alternating cases.
+            previous=recovery.update_catalog_current_window_checkpoints(compact,initial[::2],expected_compact_catalog_review_fingerprint=compact_pin)
+            old={x["case_id"]:x for x in previous["case_checkpoints"]}
+            updates=[]
+            for row,opt in zip(rows,initial,strict=True):
+                cid=row["case_id"]
+                if cid not in old:updates.append(opt);continue
+                prior=old[cid];w=row["worksheet"]["windows"][0];rid=w["review_ids"][0]
+                delta=dict(results=[result(w,rid)],failure_attempts=[],context_resolutions=[])
+                updates.append(dict(operation="APPEND",case_id=cid,expected_round_fingerprint=row["expected_round_fingerprint"],
+                    prior_case_checkpoint=prior,expected_case_window_checkpoint_fingerprint=prior["case_window_checkpoint_fingerprint"],batch=delta))
+            def two_stage():
+                batch=recovery.materialize_catalog_review_current_cases(compact,choices,expected_compact_catalog_review_fingerprint=compact_pin)
+                natives=[]
+                for row,opt in zip(batch["cases"],updates,strict=True):
+                    q=row["current_round_projection"];args=(q["active_request"],q["directives"],q["collection"])
+                    if opt["operation"]=="START":
+                        native=start_window_recovery_checkpoint(*args,options=opt["options"],batch=opt["batch"])
+                    else:
+                        prior=opt["prior_case_checkpoint"]["native_checkpoint"]
+                        native=append_window_recovery_checkpoint(*args,checkpoint=prior,expected_checkpoint_fingerprint=prior["checkpoint_fingerprint"],batch=opt["batch"])
+                    natives.append(native)
+                return natives
+            def direct():
+                return recovery.update_catalog_current_window_checkpoints(compact,updates,expected_compact_catalog_review_fingerprint=compact_pin)
+            expected=two_stage();actual=direct()
+            assert expected==[x["native_checkpoint"] for x in actual["case_checkpoints"]] and actual["selected_case_ids"]==choices
+            counts={};stats={"two_stage":[],"direct":[]}
+            for i in range(repeats):
+                for fn in (two_stage,direct) if i%2==0 else (direct,two_stage):
+                    t=perf_counter_ns();value=fn();stats[fn.__name__].append(perf_counter_ns()-t)
+                    assert value==(expected if fn is two_stage else actual)
+            for fn in (two_stage,direct):
+                with patch.object(recovery,"_current_catalog_context",wraps=recovery._current_catalog_context) as ctx,patch("execution_workbench_sources.review",wraps=native_review) as routes:
+                    assert fn()==(expected if fn is two_stage else actual)
+                counts[fn.__name__]=dict(catalog_context_checks=ctx.call_count,native_route_checks=routes.call_count)
+            n=len(choices);appends=len(old);starts=n-appends
+            assert counts["two_stage"]==dict(catalog_context_checks=1,native_route_checks=n+starts+2*appends)
+            assert counts["direct"]==dict(catalog_context_checks=1,native_route_checks=starts+2*appends)
+            hydrated=recovery.materialize_catalog_review_current_cases(compact,choices,expected_compact_catalog_review_fingerprint=compact_pin)
+            progresses=[x["recovery"]["canonical_progress"] for x in expected]
+            reports.append(dict(scenario="SMALL_MIXED" if not scale else "SCALED_MIXED",exact_native_checkpoints=n,started_cases=starts,
+                appended_cases=appends,unrequested_case_count=len(actual["unrequested_case_ids"]),
+                retained_raw_batches=sum(x["metrics"]["batches"] for x in expected),
+                recorded_associations=sum(p["metrics"]["recorded_associations"] for p in progresses),
+                unseen_associations=sum(p["metrics"]["unseen_associations"] for p in progresses),
+                context_hold_associations=sum(p["metrics"]["context_hold_associations"] for p in progresses),
+                retained_unique_failed_attempts=sum(x["recovery"]["metrics"]["unique_failed_attempts"] for x in expected),
+                failed_with_recorded_associations=sum(x["recovery"]["metrics"]["failed_with_recorded_associations"] for x in expected),
+                missing_reads=sum(len(p["missing_reads"]) for p in progresses),unassigned_tasks=sum(len(p["unassigned_pending_tasks"]) for p in progresses),
+                baseline_intermediate_projection_bytes=_size(hydrated),baseline_native_checkpoint_bytes=_size(expected),
+                direct_checkpoint_envelope_bytes=_size(actual),call_counts=counts,median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+            continue
         if window_planning:
             from execution_workbench_sources import plan_review_windows
             windows=[dict(case_id=cid,start_window=i%2,max_windows=2) for i,cid in enumerate(choices)]
@@ -600,6 +668,10 @@ def evaluate_catalog_materialization(repeats=5,*,window_planning=False):
             current_body_reference_count=compact["current_body_reference_count"],distinct_observation_count=len(observations),
             catalog_fixture_bytes=_size(compact),single_artifact_bytes=_size(a),batch_artifact_bytes=_size(z),call_counts=counts,
             median_wall_ns={k:int(median(t)) for k,t in stats.items()}))
+    if checkpoint_updates:
+        return dict(protocol="goal5_heldout_catalog_current_window_checkpoint_comparison_v1",scenarios=reports,
+            real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+            limitation="Synthetic native START/APPEND checkpoint parity against competent materialize-then-native checkpointing. Both retain prior raw history and validate native scope/progress; direct avoids intermediate projection and redundant current routing. No live provider, original full-root replay, human or commercial gain.")
     if window_planning:
         return dict(protocol="goal5_heldout_catalog_current_review_windows_comparison_v1",scenarios=reports,
             real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
@@ -618,5 +690,6 @@ if __name__=="__main__":
     mode.add_argument("--catalog-references",action="store_true")
     mode.add_argument("--catalog-materialization",action="store_true")
     mode.add_argument("--catalog-current-windows",action="store_true")
+    mode.add_argument("--catalog-window-checkpoints",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_catalog_materialization(window_planning=True) if args.catalog_current_windows else evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog_materialization(checkpoint_updates=True) if args.catalog_window_checkpoints else evaluate_catalog_materialization(window_planning=True) if args.catalog_current_windows else evaluate_catalog_materialization() if args.catalog_materialization else evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

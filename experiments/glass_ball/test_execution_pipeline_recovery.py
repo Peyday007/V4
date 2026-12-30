@@ -1836,6 +1836,110 @@ class RecoveryObservationCatalog(unittest.TestCase):
         self.assertEqual(repaired["case_worksheets"][0]["worksheet"]["total_windows"],progress["total_windows"])
         self.assertEqual(repaired["returned_window_count"],1)
 
+    def test_catalog_current_window_checkpoint_native_start_append_and_scope(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest,review as native_review
+        from execution_workbench_review_recovery_checkpoint import start_window_recovery_checkpoint,append_window_recovery_checkpoint
+        from test_execution_workbench_review_recovery import result,failure
+        from execution_workbench_cli import dispatch
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        body="Synthetic scoped source review context with separate obligations. "*750
+        obs[0]=dict(obs[0],text=body,text_sha256=_page_digest(body))
+        args=(b,c,v["journal"],prior);pins=dict(kw,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"])
+        ids=[sels[1]["case_id"],sels[0]["case_id"],sels[2]["case_id"]];outputs=[]
+        empty=lambda:dict(results=[],failure_attempts=[],context_resolutions=[])
+        for refs in (False,True):
+            compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=refs)
+            pin=compact["compact_catalog_review_fingerprint"]
+            def run(updates,artifact=compact,pin_=pin):
+                return r.update_catalog_current_window_checkpoints(artifact,updates,expected_compact_catalog_review_fingerprint=pin_)
+            ws=r.plan_catalog_current_review_windows(compact,[dict(case_id=cid,start_window=0,max_windows=2) for cid in ids],
+                expected_compact_catalog_review_fingerprint=pin,max_chars=512,overlap_chars=64)
+            rows={x["case_id"]:x for x in ws["case_worksheets"]}
+            hydrated=r.materialize_catalog_review_current_cases(compact,ids,expected_compact_catalog_review_fingerprint=pin)
+            native_args={x["case_id"]:tuple(x["current_round_projection"][k] for k in ("active_request","directives","collection")) for x in hydrated["cases"]}
+            def start(cid,i):
+                w=rows[cid]["worksheet"]["windows"][0];rid=w["review_ids"][0]
+                delta=empty()
+                if i==0:
+                    delta["results"]=[result(w,rid,"NEEDS_CONTEXT")]
+                elif i==1:
+                    delta["failure_attempts"]=[failure(w,[rid],cid,"TRANSIENT_TRANSPORT")]
+                else:
+                    delta["results"]=[result(w,rid)]
+                options=dict(expected_fingerprint=rows[cid]["worksheet"]["collection_fingerprint"],max_chars=512,overlap_chars=64,
+                    max_next_windows=2,max_transient_attempts=2)
+                return dict(operation="START",case_id=cid,expected_round_fingerprint=rows[cid]["expected_round_fingerprint"],options=options,batch=delta)
+            starts=[start(cid,i) for i,cid in enumerate(ids)]
+            expected=[start_window_recovery_checkpoint(*native_args[x["case_id"]],options=x["options"],batch=x["batch"]) for x in starts[:2]]
+            with patch("execution_workbench_sources.review",wraps=native_review) as guard,patch.object(r,"_current_catalog_context",wraps=r._current_catalog_context) as context:
+                first=run(starts[:2])
+            self.assertEqual((guard.call_count,context.call_count),(2,1))
+            self.assertEqual([x["native_checkpoint"] for x in first["case_checkpoints"]],expected)
+            self.assertEqual(first["unrequested_case_ids"],[ids[2]])
+            self.assertFalse(first["execution_authorized"]);self.assertFalse(first["source_context_authenticated"])
+            saved=copy.deepcopy(first)
+            self.assertTrue(expected[0]["recovery"]["canonical_progress"]["context_holds"])
+            self.assertTrue(expected[0]["recovery"]["canonical_progress"]["missing_reads"])
+            self.assertEqual(expected[1]["recovery"]["metrics"]["retryable_unseen_associations"],1)
+            old=first["case_checkpoints"][1];w=rows[ids[1]]["worksheet"]["windows"][0]
+            delta=empty();delta["results"]=[result(w,w["review_ids"][0])]
+            append=dict(operation="APPEND",case_id=ids[1],expected_round_fingerprint=rows[ids[1]]["expected_round_fingerprint"],
+                prior_case_checkpoint=old,expected_case_window_checkpoint_fingerprint=old["case_window_checkpoint_fingerprint"],batch=delta)
+            mixed=[starts[2],append]
+            expected_mixed=[start_window_recovery_checkpoint(*native_args[ids[2]],options=starts[2]["options"],batch=starts[2]["batch"]),
+                append_window_recovery_checkpoint(*native_args[ids[1]],checkpoint=expected[1],expected_checkpoint_fingerprint=expected[1]["checkpoint_fingerprint"],batch=delta)]
+            with patch("execution_workbench_sources.review",wraps=native_review) as guard,patch.object(r,"_current_catalog_context",wraps=r._current_catalog_context) as context:
+                second=run(mixed)
+            self.assertEqual((guard.call_count,context.call_count),(3,1))
+            self.assertEqual([x["native_checkpoint"] for x in second["case_checkpoints"]],expected_mixed)
+            self.assertEqual(second["selected_case_ids"],[ids[2],ids[1]])
+            self.assertEqual(second["unrequested_case_ids"],[ids[0]])
+            self.assertEqual(first,saved)
+            updated=second["case_checkpoints"][1];native=updated["native_checkpoint"]
+            self.assertEqual(native["parent_checkpoint_fingerprint"],expected[1]["checkpoint_fingerprint"])
+            self.assertEqual(native["recovery"]["metrics"]["failed_with_recorded_associations"],1)
+            self.assertTrue(native["recovery"]["canonical_progress"]["unassigned_pending_tasks"])
+            repeat=dict(append,prior_case_checkpoint=updated,expected_case_window_checkpoint_fingerprint=updated["case_window_checkpoint_fingerprint"])
+            self.assertEqual(run([repeat])["case_checkpoints"],[updated])
+            # Returned native objects are detached from previous receipts.
+            second["case_checkpoints"][1]["native_checkpoint"]["batches"].clear();self.assertEqual(first,saved)
+            # Exact case, round, collection, prior, result and outer pin gates.
+            with self.assertRaises(ValueError):run(starts,pin_="0"*64)
+            with self.assertRaises(ValueError):run([dict(starts[0],expected_round_fingerprint="0"*64)])
+            with self.assertRaises(ValueError):run([dict(starts[0],options=dict(starts[0]["options"],expected_fingerprint="0"*64))])
+            with self.assertRaises(ValueError):run([dict(starts[0],batch=starts[1]["batch"])])
+            with self.assertRaises(ValueError):run([dict(append,prior_case_checkpoint=first["case_checkpoints"][0],
+                expected_case_window_checkpoint_fingerprint=first["case_checkpoints"][0]["case_window_checkpoint_fingerprint"])])
+            with self.assertRaises(ValueError):run([dict(append,expected_case_window_checkpoint_fingerprint="0"*64)])
+            for bad in ([],[starts[0],starts[0]],[dict(starts[0],case_id="foreign")],
+                         [dict(starts[0],operation="RESTART")],[dict(starts[0],batch=dict(results=[None]*8193))]):
+                with self.assertRaises(ValueError):run(bad)
+            tampered=copy.deepcopy(old);tampered["native_checkpoint"]["metrics"]["batches"]=99
+            tampered["native_checkpoint"]["checkpoint_fingerprint"]=r._fingerprint({k:v for k,v in tampered["native_checkpoint"].items() if k!="checkpoint_fingerprint"})
+            tampered["case_window_checkpoint_fingerprint"]=r._fingerprint({k:v for k,v in tampered.items() if k!="case_window_checkpoint_fingerprint"})
+            with self.assertRaises(ValueError):run([dict(append,prior_case_checkpoint=tampered,expected_case_window_checkpoint_fingerprint=tampered["case_window_checkpoint_fingerprint"])])
+            stale=copy.deepcopy(compact);stale["review_batches"][1]["current_round_projection"]["collection"]["review_items"][0]["review_id"]="0"*64
+            stale["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in stale.items() if k!="compact_catalog_review_fingerprint"})
+            with self.assertRaises(ValueError):run(starts[:1],artifact=stale,pin_=stale["compact_catalog_review_fingerprint"])
+            manifest=dict(operation="update_catalog_current_window_checkpoints",compact_review=compact,case_updates=mixed,
+                expected_compact_catalog_review_fingerprint=pin)
+            self.assertEqual(dispatch(manifest),run(mixed))
+            outputs.append([x["native_checkpoint"] for x in run(mixed)["case_checkpoints"]])
+        self.assertEqual(outputs[0],outputs[1])
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_workbench_cli as cli
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ip=d/"input.json";ip.write_bytes(raw(manifest));output=d/"receipt.json"
+            cmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(output)]
+            proc=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(proc.returncode,0,proc.stderr);self.assertEqual(stat.S_IMODE(output.stat().st_mode),0o600)
+            self.assertEqual(json.loads(output.read_bytes())["result"],dispatch(manifest))
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+            bad=dict(manifest,case_updates=[dict(mixed[0],case_id="foreign")]);ip.write_bytes(raw(bad));badout=d/"bad.json"
+            badcmd=[sys.executable,str(pathlib.Path(cli.__file__).resolve()),"--input",str(ip),"--sha256",sha(ip.read_bytes()),"--output",str(badout)]
+            self.assertEqual(subprocess.run(badcmd,capture_output=True).returncode,2);self.assertFalse(badout.exists())
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]

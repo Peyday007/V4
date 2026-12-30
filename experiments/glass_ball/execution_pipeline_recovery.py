@@ -1674,7 +1674,7 @@ def _current_catalog_context(compact,compact_pin):
     return rows,assignments,observations,{identity:shot for shot,identity in observations}
 
 
-def _materialize_catalog_current_case(compact,case_id,compact_pin,context,*,window_options=None):
+def _materialize_catalog_current_case(compact,case_id,compact_pin,context,*,window_options=None,checkpoint_selection=None):
     from execution_workbench_sources import _page_digest,review as validate_current_collection
     rows,assignments,observations,by_id=context
     if case_id not in rows:raise ValueError("explicit unique selected catalog case required")
@@ -1741,6 +1741,10 @@ def _materialize_catalog_current_case(compact,case_id,compact_pin,context,*,wind
                 expected_fingerprint=collection["collection_fingerprint"],require_reconcilable=True,**window_options)
             return dict(case_id=case_id,expected_round_fingerprint=row["expected_round_fingerprint"],
                 prior_waves_reference=deepcopy(row["prior_waves_reference"]),worksheet=worksheet)
+        if checkpoint_selection is not None:
+            # The native checkpoint API replays collection scope and all
+            # result/failure/context dispositions; avoid a duplicate review.
+            return _update_catalog_case_window_checkpoint(compact_pin,row,projection,checkpoint_selection)
         validate_current_collection(request,projection["directives"],collection,[],expected_fingerprint=collection["collection_fingerprint"])
     except (TypeError,KeyError,IndexError,AttributeError) as exc:
         raise ValueError("invalid compact catalog review projection") from exc
@@ -1811,6 +1815,81 @@ def plan_catalog_current_review_windows(compact,case_windows,*,expected_compact_
         qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Bounded local current source text worksheets; exact original round pins and separate native associations, missing and unassigned tasks, omitted windows and cursors retained. No semantic notes or original root replay. Character/serialized payload bounds are not token, human, or commercial outcome measures. Full native round and ordinary review gates required for completion.")
     return dict(out,catalog_current_review_windows_fingerprint=_fingerprint(out))
+
+
+def _catalog_case_window_checkpoint(compact_pin,row,native):
+    out=dict(protocol="goal5_compact_catalog_current_case_window_checkpoint_v1",
+        compact_catalog_review_fingerprint=compact_pin,case_id=row["case_id"],
+        expected_round_fingerprint=row["expected_round_fingerprint"],
+        prior_waves_reference=deepcopy(row["prior_waves_reference"]),native_checkpoint=native,
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller-pinned local current-window progress only; original root and full native round have not been replayed. Native checkpoint preserves exact partial results, failures, repair and context obligations; original full-round gate required for evidence admission.")
+    return dict(out,case_window_checkpoint_fingerprint=_fingerprint(out))
+
+
+def _update_catalog_case_window_checkpoint(compact_pin,row,projection,selection):
+    from execution_workbench_review_recovery_checkpoint import start_window_recovery_checkpoint,append_window_recovery_checkpoint
+    if selection["expected_round_fingerprint"]!=row["expected_round_fingerprint"]:
+        raise ValueError("exact selected catalog current round fingerprint required")
+    request,directives,collection=(projection[k] for k in ("active_request","directives","collection"))
+    if selection["operation"]=="START":
+        options=selection["options"]
+        if not isinstance(options,dict) or options.get("expected_fingerprint")!=collection["collection_fingerprint"]:
+            raise ValueError("exact selected catalog current collection fingerprint required")
+        native=start_window_recovery_checkpoint(request,directives,collection,options=options,batch=selection["batch"])
+    else:
+        prior=selection["prior_case_checkpoint"]
+        if (not isinstance(prior,dict) or not isinstance(prior.get("native_checkpoint"),dict)
+                or prior.get("case_window_checkpoint_fingerprint")!=selection["expected_case_window_checkpoint_fingerprint"]
+                or _catalog_case_window_checkpoint(compact_pin,row,prior["native_checkpoint"])!=prior):
+            raise ValueError("exact prior case-bound current window checkpoint required")
+        old=prior["native_checkpoint"]
+        # Native append replays the whole previous receipt even for identical
+        # batches; the case wrapper is never a substitute for that proof.
+        native=append_window_recovery_checkpoint(request,directives,collection,checkpoint=old,
+            expected_checkpoint_fingerprint=old["checkpoint_fingerprint"],batch=selection["batch"])
+    return _catalog_case_window_checkpoint(compact_pin,row,native)
+
+
+def update_catalog_current_window_checkpoints(compact,case_updates,*,expected_compact_catalog_review_fingerprint):
+    """Start or append explicit selected-case native window checkpoints locally."""
+    if not isinstance(case_updates,list) or not 1<=len(case_updates)<=sp.MAX_CASES:
+        raise ValueError("bounded explicit catalog window checkpoint updates required")
+    ids=[];total_delta_rows=0
+    for selected in case_updates:
+        if not isinstance(selected,dict) or selected.get("operation") not in ("START","APPEND"):
+            raise ValueError("explicit START or APPEND catalog window operation required")
+        common=("operation","case_id","expected_round_fingerprint","batch")
+        _exact_fields(selected,common+ (("options",) if selected["operation"]=="START" else
+            ("prior_case_checkpoint","expected_case_window_checkpoint_fingerprint")))
+        cid=selected["case_id"]
+        if not isinstance(cid,str) or not cid or cid in ids:
+            raise ValueError("distinct explicit catalog window checkpoint case IDs required")
+        ids.append(cid)
+        batch=selected["batch"]
+        if not isinstance(batch,dict) or any(not isinstance(v,list) for v in batch.values()):
+            raise ValueError("explicit native window checkpoint delta lists required")
+        total_delta_rows+=sum(map(len,batch.values()))
+    # Bound invocation-wide new work; native per-case limits and exact history
+    # replay remain mandatory. No truncation or implicit dropped results.
+    if total_delta_rows>8192:
+        raise ValueError("bounded catalog window checkpoint aggregate delta exceeded")
+    pin=expected_compact_catalog_review_fingerprint
+    context=_current_catalog_context(compact,pin)
+    if not set(ids)<=context[0].keys():raise ValueError("explicit selected catalog case IDs required")
+    cases=[_materialize_catalog_current_case(compact,selected["case_id"],pin,context,checkpoint_selection=selected)
+        for selected in case_updates]
+    out=dict(protocol="goal5_compact_catalog_current_window_checkpoints_v1",
+        compact_catalog_review_fingerprint=pin,selected_case_ids=ids,
+        case_updates=[dict(case_id=s["case_id"],operation=s["operation"]) for s in case_updates],
+        case_checkpoints=cases,unrequested_case_ids=[cid for cid in context[0] if cid not in ids],
+        source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="All-or-nothing local selected-case updates; each native checkpoint uses original exact collection scope and retained raw history. Unrequested case checkpoints are not projected; retain them separately. Original full-root and independent evidence gates unchanged.")
+    return dict(out,catalog_window_checkpoints_fingerprint=_fingerprint(out))
 
 
 def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):

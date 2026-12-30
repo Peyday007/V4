@@ -104,3 +104,20 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertGreater(s["unassigned_tasks"],0)
             self.assertLess(s["direct_worksheet_envelope_bytes"],s["baseline_intermediate_projection_bytes"])
         self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])
+
+    def test_catalog_window_checkpoint_benchmark_exact_native_mixed_resume(self):
+        x=evaluate_catalog_materialization(repeats=1,checkpoint_updates=True)
+        self.assertEqual([s["exact_native_checkpoints"] for s in x["scenarios"]],[3,7])
+        self.assertEqual([s["appended_cases"] for s in x["scenarios"]],[2,4])
+        self.assertEqual([s["unrequested_case_count"] for s in x["scenarios"]],[0,1])
+        for s in x["scenarios"]:
+            n=s["exact_native_checkpoints"];apps=s["appended_cases"];starts=s["started_cases"]
+            self.assertEqual(s["call_counts"]["two_stage"],dict(catalog_context_checks=1,native_route_checks=n+starts+2*apps))
+            self.assertEqual(s["call_counts"]["direct"],dict(catalog_context_checks=1,native_route_checks=starts+2*apps))
+            self.assertEqual(s["retained_raw_batches"],n+apps)
+            self.assertEqual(s["failed_with_recorded_associations"],apps)
+            self.assertEqual(s["context_hold_associations"],starts)
+            self.assertGreater(s["unseen_associations"],0)
+            self.assertGreater(s["unassigned_tasks"],0)
+            self.assertLess(s["direct_checkpoint_envelope_bytes"],s["baseline_intermediate_projection_bytes"])
+        self.assertEqual(x["real_source_reads"],0);self.assertFalse(x["actual_superiority_proven"])
