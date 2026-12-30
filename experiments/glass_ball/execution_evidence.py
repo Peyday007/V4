@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 from execution_intelligence import (RESEARCH, NOT_AUTHORIZED, _fingerprint, _ids,
-                                    _text, _time, _exact_json, ledger_research_intake)
+                                    _text, _time, _exact_json, ledger_research_intake, _publish_private_receipt)
 
 ALT_FIELDS = ("provider", "buyer", "offer", "geography", "channel", "fulfillment", "payment")
 EVIDENCE_KINDS = {"ADVERTISED_TERMS", "PRIMARY_RULE_CONTEXT", "OBSERVATION_UNAUTHENTICATED",
@@ -221,7 +221,10 @@ def main():
                              alternatives=case["alternatives"], questions=case["questions"])
     result = (route_review(b, request, case["review"], expected_ledger_sha256=args.ledger_sha256,
                            as_of=args.as_of) if "review" in case else request)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    try:
+        _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    except OSError as exc:
+        p.error(str(exc))
     print(json.dumps({"request_fingerprint": request["request_fingerprint"],
                       "sources": len(request["sources"]), "questions": len(request["questions"]),
                       "execution_authorized": False}))

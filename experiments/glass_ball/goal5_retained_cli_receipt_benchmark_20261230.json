@@ -1,0 +1,98 @@
+{
+  "protocol": "goal5_offline_retained_cli_receipt_publication_v1",
+  "baseline_commit": "9a722a50422db671e861b37f2371528774832a07",
+  "baseline_blobs": {
+    "execution_evidence.py": "3247ec385288e02b0e047b17bd072fba7bf4728a",
+    "execution_dry_run.py": "bc17c8a9410d43a082175c19fbc4f69660a84945"
+  },
+  "cases": 3,
+  "baseline_private": 0,
+  "candidate_private": 3,
+  "baseline_visible_partial": 3,
+  "candidate_visible_partial": 0,
+  "baseline_existing_output_preserved": 1,
+  "candidate_existing_output_preserved": 3,
+  "exact_normal_bytes": 3,
+  "median_baseline_normal_ms": 33.849,
+  "median_candidate_normal_ms": 32.263,
+  "known_invalid_output_fixture_journal": {
+    "baseline": {
+      "returncode": 1,
+      "committed_synthetic_events": 1
+    },
+    "candidate": {
+      "returncode": 2,
+      "committed_synthetic_events": 0
+    }
+  },
+  "external_actions": 0,
+  "limitation": "Actual local process/filesystem and synthetic-only journal controls. No actual provider, source authentication, external research time or commercial outcome.",
+  "rows": [
+    {
+      "mode": "evidence",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 9346,
+        "existing_output_preserved": false,
+        "median_normal_ms": 33.849
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 31.773
+      },
+      "exact_normal_bytes": true,
+      "normal_receipt_sha256": "fdc9af3b88509694c3ecac9f0db4676f8e192ce95b47fccd7ba4168d24be1c15",
+      "output_bytes": 18692
+    },
+    {
+      "mode": "evidence_review",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 10297,
+        "existing_output_preserved": false,
+        "median_normal_ms": 32.11
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 32.783
+      },
+      "exact_normal_bytes": true,
+      "normal_receipt_sha256": "fb222c832fd9a8eb2f2cac45c5c3477cf6f683af4f99f51725f8272d6ff69768",
+      "output_bytes": 20594
+    },
+    {
+      "mode": "dry_prepare",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 1,
+        "existing_output_preserved": true,
+        "median_normal_ms": 36.79
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 32.263
+      },
+      "exact_normal_bytes": true,
+      "normal_receipt_sha256": "9cfcd4a7983822424cadeea00f8dd5e5ebcea7a529a2a3c9a0a401ee62ff0496",
+      "output_bytes": 21483
+    }
+  ]
+}

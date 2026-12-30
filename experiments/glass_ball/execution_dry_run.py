@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from execution_intelligence import NOT_AUTHORIZED, _exact_json, _fingerprint
+from execution_intelligence import NOT_AUTHORIZED, _exact_json, _fingerprint, _publish_private_receipt
 from execution_evidence import _exact_fields, prepare_review, route_review
 
 GATES = ("plan", "owner_action", "operator_access", "territory", "channel_attribution",
@@ -342,6 +342,15 @@ def main():
     if (args.fixture_state and not args.fixture) or (args.initialize_fixture_state and not args.fixture_state):
         parser.error("fixture journal requires an exact fixture; initialization requires explicit journal path")
     if args.fixture_state:
+        # Known output/path failures must precede any fixture journal commit.
+        if args.output.exists() or args.output.is_symlink():
+            parser.error("new local fixture receipt path required")
+        if not args.output.parent.is_dir():
+            parser.error("fixture receipt parent directory must exist")
+        journal=args.fixture_state.resolve()
+        reserved={journal,*(Path(str(journal)+suffix) for suffix in ("-journal","-wal","-shm"))}
+        if any(p and p.resolve() in reserved for p in (args.ledger,args.case,args.fixture,args.output)):
+            parser.error("fixture inputs and receipt must not alias journal or SQLite sidecars")
         for inp in (args.ledger, args.case, args.fixture, args.output):
             if inp and (inp.resolve() == args.fixture_state.resolve()
                         or (inp.exists() and args.fixture_state.exists() and inp.samefile(args.fixture_state))):
@@ -356,18 +365,19 @@ def main():
     b = args.ledger.read_bytes()
     kwargs = {"expected_ledger_sha256": args.ledger_sha256, "as_of": args.as_of}
     if args.fixture_state:
-        if args.output.exists():
-            parser.error("output already exists")
         from execution_dry_state import rehearse_persisted
         result = rehearse_persisted(args.fixture_state, b, args.candidate, case, **kwargs,
                                     scenario=checked(args.fixture), initialize=args.initialize_fixture_state)
     else:
         result = (run_fixture(b, args.candidate, case, **kwargs, scenario=checked(args.fixture))
                   if args.fixture else prepare_dry_run(b, args.candidate, case, **kwargs))
-    # Create new diagnostic output only; no overwrite of old history.
-    with args.output.open("x") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    # Complete owner-private receipts only, including historical fixture mode.
+    try:
+        _publish_private_receipt(args.output,(json.dumps(result,ensure_ascii=False,indent=2)+"\n").encode("utf-8"))
+    except OSError as exc:
+        if args.fixture_state:
+            parser.error("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset")
+        parser.error(str(exc))
     print(json.dumps({"blueprint_fingerprint": result["blueprint_fingerprint"],
                       "execution_authorized": False}))
 
