@@ -526,12 +526,14 @@ function verify(ev, l, g, done) {
       if (judged.refuse) return { ok: false, detail: `\`${short(ev.run, 80)}\` refused as evidence — ${judged.refuse}` };
       const note = judged.kind === 'ARTIFACT' ? ` [artifact evidence: reads only ${judged.files.join(', ')}, which this assignment wrote — not a test of behaviour]` : '';
       // The world outside the tree is read afresh every check; a tree is keyed by its content, not its status lines.
-      const world = READS_WORLD.test(ev.run);
-      const key = sha(`${ev.run}\0${treeKey(g)}`);
-      if (!world && l.cache[key]) return { ...l.cache[key], detail: `${l.cache[key].detail} (cached for this tree)` };
+      // A supervised continuation must not use a cached command outcome to authorize a
+      // durable terminal receipt: even an unchanged tree can have lost external proof.
+      const cacheable = !READS_WORLD.test(ev.run) && !requiresTerminalCapture(l);
+      const key = cacheable ? sha(`${ev.run}\0${treeKey(g)}`) : null;
+      if (cacheable && l.cache[key]) return { ...l.cache[key], detail: `${l.cache[key].detail} (cached for this tree)` };
       const r = run('bash', ['-c', ev.run], { timeout: (ev.timeoutSec ?? 1200) * 1000, both: true });
       const res = { ok: r.ok, detail: `\`${short(ev.run, 80)}\` exit ${r.status ?? 'timeout'}: ${short(r.out.slice(-200), 200)}${note}` };
-      if (!world) l.cache[key] = res;
+      if (cacheable) l.cache[key] = res;
       return res;
     }
     case 'pr': {
@@ -1223,6 +1225,14 @@ export function waitFault(w, g, l) {
 
 // ---------------------------------------------------------------- check
 
+export const requiresTerminalCapture = (l) => process.env.ENGINEERING_TRIAL_CHECKPOINTS === '1' && !!l?.continuation?.origin;
+
+function pendingTerminalCapture(l) {
+  const detail = l.trial?.failed?.why ?? l.trial?.skipped?.why ?? 'no current terminal-capture receipt';
+  return { id: 'TRIAL-CAPTURE', text: 'Durably record and read back this terminal claim', status: 'open',
+    detail: `NOT DONE: ${detail}. Reconcile the capture failure; repeated failures back off before retry.`, results: [] };
+}
+
 export function check(l, { fetch = true } = {}) {
   const g = gitInfo(fetch);
   l.checks += 1;
@@ -1338,15 +1348,28 @@ export function check(l, { fetch = true } = {}) {
     l.lastParkFp = fp;
   }
   if (due) word = 'DELIVER';
-  l.status = word === 'CONTINUE' || word === 'DELIVER' ? 'ACTIVE' : word;
+  const needsReceipt = word === 'DONE' && requiresTerminalCapture(l);
+  // Never persist an apparent completion before the private writer returns.
+  l.status = word === 'CONTINUE' || word === 'DELIVER' || needsReceipt ? 'ACTIVE' : word;
   if (word === 'DELIVER') arm(l, deliverPrompt(l));
   else if (word === 'CONTINUE') arm(l, continuePrompt(l, verdict, shift), { renew: progressed });
+  else if (needsReceipt) arm(l);
   else disarm(l);
   l.lastCheck = { at: new Date().toISOString(), word, revision: g.ok ? g.head : null, rows: rows.map(({ id, status, detail }) => ({ id, status, detail })) };
   saveLedger(l);
   // After the save: a Bash timeout during the capture can then lose only the capture, never the check's own result.
   if (word === 'DONE' || word === 'BLOCKED') {
-    captureClaim(l, g);
+    const captured = captureClaim(l, g);
+    if (needsReceipt) {
+      if (captured) { l.status = 'DONE'; disarm(l); }
+      else {
+        const row = pendingTerminalCapture(l);
+        rows.push(row);
+        verdict.open.push(row);
+        word = 'CONTINUE';
+        arm(l, continuePrompt(l, verdict));
+      }
+    }
     saveLedger(l);
   }
   return { word, verdict, rows, shift };
@@ -1354,8 +1377,8 @@ export function check(l, { fetch = true } = {}) {
 
 /**
  * The engineering claim trial (scripts/engineering-trial.mts): every DONE or BLOCKED check is recorded, with the owner's
- * verbatim words from the transcript, for a judge and an adjudicator that are not this session. Non-blocking: it never
- * changes the check's word, and a capture that cannot run is noted on the ledger, not raised. One record per distinct
+ * verbatim words from the transcript, for a judge and an adjudicator that are not this session. Ordinary sessions
+ * retain non-blocking capture; an opted-in continuation requires a successful capture. One record per distinct
  * claim (the same rows checked twice are one claim).
  */
 /** Read native Codex owner turns only from the session rollout. Assistant and tool events are not authority. */
@@ -1489,15 +1512,21 @@ function captureClaim(l, g) {
     const fp = sha(JSON.stringify([l.lastCheck.word, l.lastCheck.rows.map((r) => [r.id, r.status]), ...(l.trial?.returned ? [l.trial.returned.claimId] : [])]));
     l.trial ??= { captured: [] };
     l.trial.attempts ??= {};
-    if (l.trial.captured.includes(fp)) return;
+    const required = requiresTerminalCapture(l);
+    // A supervised continuation re-invokes the writer's registered lost-ack
+    // check rather than trusting the weaker local fingerprint alone.
+    if (l.trial.captured.includes(fp) && !required) return true;
     // The scheduled continuation prompt is not an owner's assignment: a claim on it would put the scheduler's words in
     // the trial as the owner's. `init --continuation` replaces it with the assignment's own requirements.
     if (isScheduledLedger(l) && !l.continuation) {
       l.trial.skipped = { at: l.lastCheck.at, why: 'a ledger of the scheduled continuation prompt is not an assignment; no claim recorded' };
       return;
     }
-    // A capture that keeps failing the same way is not retried for ever: three attempts per claim, then it is left noted.
-    if ((l.trial.attempts[fp] ?? 0) >= 3) return;
+    // Preserve the ordinary cap; a supervised continuation backs off on
+    // repeated failures, but can recover after the dependency is restored.
+    const recentFailure = l.trial.failed?.fingerprint === fp &&
+      clock() - Date.parse(l.trial.failed.at) < RETURN_POLL_MS;
+    if ((l.trial.attempts[fp] ?? 0) >= 3 && (!required || recentFailure)) return false;
     const owner = assignmentOwner(l);
     // Over stdin, not a temp file: a file has a window in which another process can rewrite it (review 4, H1).
     const input = JSON.stringify({
@@ -1513,19 +1542,43 @@ function captureClaim(l, g) {
     // 75 s keeps a DONE check inside a Bash call's default 120 s. The readings have their own 45 s budget.
     const r = spawnSync('timeout', ['-k', '5', '75', process.execPath, 'scripts/engineering-trial.mts', 'capture', '--ledger', '-', '--fp', fp], { cwd: root(), encoding: 'utf8', input, timeout: 90_000 });
     l.trial.last = short(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), 300);
-    if (r.status === 0 && /^captured \S+ \(/m.test(r.stdout ?? '')) l.trial.captured.push(fp);
-    else l.trial.failed = { at: new Date().toISOString(), why: l.trial.last || 'The trial writer returned no capture receipt.' };
+    if (r.status === 0 && /^captured \S+ \(/m.test(r.stdout ?? '')) {
+      if (!l.trial.captured.includes(fp)) l.trial.captured.push(fp);
+      if (required) { delete l.trial.failed; delete l.trial.skipped; }
+      return true;
+    }
+    l.trial.failed = { at: new Date(clock()).toISOString(), why: l.trial.last || 'The trial writer returned no capture receipt.', ...(required ? { fingerprint: fp } : {}) };
   } catch (e) {
     l.trial = { ...(l.trial ?? { captured: [] }), skipped: { at: new Date().toISOString(), why: short(String(e?.message ?? e), 200) } };
   }
+  return false;
 }
 
 /** An explicit CLI check may have finished before the native hook supplied its rollout path. */
 export function captureCodexTerminal(sessionId) {
   const ledger = loadLedger(sessionId);
-  if (!ledger?.lastCheck || !['DONE', 'BLOCKED'].includes(ledger.lastCheck.word)) return;
-  captureClaim(ledger, gitInfo(false));
+  if (!ledger?.lastCheck || !['DONE', 'BLOCKED'].includes(ledger.lastCheck.word) ||
+      (ledger.status === 'DONE' && requiresTerminalCapture(ledger) && ledger.lastCheck.word !== 'DONE')) {
+    if (ledger?.status === 'DONE' && requiresTerminalCapture(ledger)) {
+      ledger.status = 'ACTIVE';
+      ledger.trial ??= { captured: [] };
+      ledger.trial.skipped = { at: new Date().toISOString(), why: 'missing terminal-check candidate; rerun the check' };
+      arm(ledger, continuePrompt(ledger, { open: [pendingTerminalCapture(ledger)] }));
+      saveLedger(ledger);
+    }
+    return false;
+  }
+  const required = ledger.lastCheck.word === 'DONE' && requiresTerminalCapture(ledger);
+  if (required) {
+    // A legacy closed ledger may have passed before publication was required.
+    // Re-run verification, never mint a terminal claim from old checked rows.
+    ledger.status = 'ACTIVE';
+    saveLedger(ledger);
+    return check(ledger).word === 'DONE';
+  }
+  const captured = captureClaim(ledger, gitInfo(false));
   saveLedger(ledger);
+  return !!captured;
 }
 
 // ---------------------------------------------------------------- the correction loop

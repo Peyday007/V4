@@ -839,6 +839,19 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     }
     const reviewedAt = now();
     const fpId = fp && !source ? `${l.sessionId}-${fp.slice(0, 12)}` : null;
+    // Opted-in legacy continuations also re-read their existing terminal
+    // receipt. Don't replace its claim time/readings merely because the
+    // caller checked again, and reject changed evidence with the same fp.
+    if (checkpointRequired && target && made.continuation && fpId && assignment?.terminalClaim?.id === fpId) {
+      const prior = assignment.terminalClaim;
+      const saved = read<ClaimRecord>(s, claimPath(prior.id));
+      const observed = read<Reading[]>(s, `claims/${prior.id}/readings.json`);
+      if (prior.session !== me || !Array.isArray(observed) ||
+          !isDeepStrictEqual(saved, { ...made, id: fpId, claimedAt: prior.at })) {
+        return { code: 1, out: 'claim refused: continuation receipt mismatch' };
+      }
+      return { code: 0, out: `captured ${prior.id} (${made.word}, ${made.requirements.length} requirements, ${observed.length} readings)` };
+    }
     const readings = argv.includes('--no-readings') || process.env['ENGINEERING_TRIAL_OFFLINE'] === '1' ? [] : takeReadings(made, verified?.checkout.cwd ?? root, now, verified?.correction ? 26000 : 45000);
     if (verified?.correction) {
       const tip = readings.find(r => r.source === 'github' && r.request === `repos/${made.repo}/branches/production`);

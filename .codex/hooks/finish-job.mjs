@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { captureCodexTerminal, cli, hook, loadLedger, returnRejected, sessionContext } from '../../.claude/hooks/finish-job.mjs';
+import { captureCodexTerminal, cli, hook, loadLedger, requiresTerminalCapture, returnRejected, sessionContext } from '../../.claude/hooks/finish-job.mjs';
 import { engineeringRefusal } from '../../.claude/hooks/engineering-guard.mjs';
 
 const continuationPrefix = 'FINISH-JOB CODEX CONTINUATION\n';
@@ -56,11 +56,19 @@ export function codexHook(event) {
     const ledger = loadLedger(session);
     if (!ledger) return {};
     if (closed.has(ledger.status)) {
-      if (ledger.status === 'DONE') captureCodexTerminal(session);
+      if (ledger.status === 'DONE') {
+        const captured = captureCodexTerminal(session);
+        if (requiresTerminalCapture(ledger) && !captured) {
+          return { decision: 'block', reason: continuationPrefix + 'NOT DONE: the terminal claim was not durably confirmed. Reconcile the capture failure and retry.' };
+        }
+      }
       return {};
     }
     const result = cli(['check', '--session', session]);
-    if (releaseStop.test(result.out)) return {};
+    // A normal Stop gets DONE only after this invocation's private writer
+    // succeeds. Refuse a nonzero DONE result for a supervised continuation.
+    if (releaseStop.test(result.out) && !(requiresTerminalCapture(ledger) &&
+        /^FINISH-JOB DONE — /.test(result.out) && result.code !== 0)) return {};
     const details = result.out.split('\n').filter((line) => !line.startsWith('FINISH-JOB-LEDGER ')).join('\n');
     return { decision: 'block', reason: continuationPrefix + [correction, details].filter(Boolean).join('\n\n') };
   }
