@@ -221,6 +221,10 @@ def dispatch(envelope):
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match requested scope search/read keys")
         return result
+    if op == "review_reply_aggregate":
+        from execution_workbench_reply_aggregate import review
+        _fields(envelope,("operation","request","source","expected_request_fingerprint"))
+        return review(envelope["request"],envelope["source"],expected_request_fingerprint=envelope["expected_request_fingerprint"])
     if op == "complete_scope_research_round":
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation","options","expected_fingerprint","expected_round_fingerprint","round","notes","recheck_by")+keys)
@@ -732,7 +736,7 @@ def main():
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
             "append_gb1_joint_receipt_checkpoint","inspect_gb1_joint_receipt_checkpoint",
-            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round")
+            "preview_scope_research_search_receipt","capture_scope_research_search_snapshot","scope_research_round_snapshot","complete_scope_research_round","review_reply_aggregate")
         if args.recovery_manifest_only and not (recovery or checkpoint_export):
             raise ValueError("standalone recovery carrier requires an explicit GB1 recovery operation")
         result = dispatch(envelope)
