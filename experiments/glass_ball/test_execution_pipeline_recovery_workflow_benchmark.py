@@ -1,5 +1,5 @@
 import unittest
-from execution_pipeline_recovery_workflow_benchmark import evaluate,evaluate_compatible_windows
+from execution_pipeline_recovery_workflow_benchmark import evaluate,evaluate_compatible_windows,evaluate_catalog
 
 class HeldoutRecoveryWorkflow(unittest.TestCase):
     def test_exact_offline_parity_and_no_claimed_external_gain(self):
@@ -41,3 +41,23 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
         self.assertFalse(x["actual_superiority_proven"])
         self.assertFalse(x["execution_authorized"])
         self.assertEqual(x["real_source_reads"],0)
+
+
+    def test_catalog_benchmark_exact_and_distinct_physical_versions(self):
+        x=evaluate_catalog(repeats=1)
+        self.assertEqual(x["matched_native_rounds"],6)
+        self.assertEqual(x["matched_completed_cases"],6)
+        self.assertEqual([s["distinct_assertions"] for s in x["scenarios"]],[3,5])
+        for s in x["scenarios"]:
+            self.assertEqual(s["scoped_assertion_references"],6)
+            self.assertEqual(s["original_questions"],20)
+            self.assertEqual(s["distinct_scoped_review_associations"],5)
+            self.assertEqual(s["fresh_unavailable_count"],1)
+            self.assertEqual(s["native_final_chain_bytes"],s["catalog_final_chain_bytes"])
+            self.assertLess(s["catalog_assertion_bytes"],s["separate_scoped_assertion_bytes"])
+            self.assertEqual(s["call_counts"]["catalog_prepare"],dict(restores=1,native_next_views=1))
+            self.assertEqual(s["call_counts"]["catalog_append"],dict(restores=1,native_next_views=3))
+            self.assertEqual(s["call_counts"]["native_prepare"],dict(restores=4,native_next_views=4))
+            self.assertEqual(s["call_counts"]["native_append"],dict(restores=7,native_next_views=16))
+        self.assertEqual(x["real_source_reads"],0)
+        self.assertFalse(x["actual_superiority_proven"]);self.assertFalse(x["execution_authorized"])

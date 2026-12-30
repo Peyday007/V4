@@ -333,9 +333,140 @@ def evaluate_compatible_windows(repeats=3):
         real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
         limitation="Synthetic observations only, shared exact physical instant predeclared and native validated. Five cutoff-specific planned groups versus three compatible slots; competent overlap-aware reference already uses three. No actual reads saved or measured human/commercial gain. Median local batch preparation excludes input assembly and separate planning; not total workflow time. Distinct fixture scopes inherit existing topology.")
 
+CATALOG_CASES=(
+    (
+        ("Synthetic stock room reconciliation","Depot custodian","Stock verification","tooling"),
+        ("Synthetic machine inspection","Asset manager","Inspection window","fulfillment"),
+        ("Synthetic warranty routing","Warranty coordinator","Return routing","failure_recovery"),
+        ("Synthetic room allocation","Facility scheduler","Capacity allocation","price"),
+    ),
+    (
+        ("Synthetic batch meter reconciliation","Meter custodian","Meter evidence","tooling"),
+        ("Synthetic equipment access","Equipment scheduler","Access window","fulfillment"),
+        ("Synthetic reservation recovery","Travel coordinator","Reservation recovery","failure_recovery"),
+        ("Synthetic dispatch capacity","Dispatch planner","Capacity allocation","price"),
+    ),
+)
+
+
+def evaluate_catalog(repeats=3):
+    """Compare public per-case native workflow against the exact catalog path.
+
+    Two synthetic scenario topologies (one shared instant vs two distinct
+    instants and changed source versions); both use competent local indexing.
+    """
+    if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
+    from execution_workbench_retention import merge_context
+    results=[]
+    for index,cases in enumerate(CATALOG_CASES):
+        with patch("test_execution_alternative_resume_batch.CASES",cases):
+            b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+        journal=v["journal"];pin=prior["recovery_checkpoint_fingerprint"]
+        reqs={x["case_id"]:x["request"] for x in pl["source_cases"]}
+        waves={x["case_id"]:x["waves"] for x in review["cases"] if x["waves"]}
+        opts=next_options(review,all_cases=True)
+        selected=[o for o in opts if o["case_id"] in waves]
+        assert len(selected)==3
+        shared="https://catalogbench.example/shared";extra="https://catalogbench.example/extra";missing="https://catalogbench.example/missing"
+        observations={};selections=[];scoped_input=[]
+        for i,o in enumerate(selected):
+            cid=o["case_id"];urls=[shared,missing if i==1 else extra]
+            cutoff=NEW_DEADLINE if i==0 else LATER
+            at=cutoff if index else NEW_DEADLINE
+            t=next(x for x in merge_context(reqs[cid],waves[cid])["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            o.update(assessment_as_of=cutoff,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=urls)])
+            request=dict(reqs[cid],as_of=cutoff)
+            pv=preview(request,waves[cid],o["directives"],**o["round_options"])
+            assert pv["next_action"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS" and set(pv["fresh_source_urls"])==set(urls)
+            selections.append(dict(case_id=cid,captured_at=at))
+            for url in pv["fresh_source_urls"]:
+                key=(request["origin"],url,at)
+                body=None if url==missing else "Synthetic source version at "+at
+                shot=dict(origin=key[0],url=url,captured_at=at,text=body,text_sha256=_page_digest(body) if body else None,
+                    error=None if body else "Predeclared unavailable fixture")
+                if key in observations:assert observations[key]==shot
+                observations[key]=shot;scoped_input.append(shot)
+        if index:selections.reverse()  # Different explicit case ordering.
+        obs=list(observations.values())
+        # Both arms use a distinct immutable observation index. Native input
+        # arrays are assembled from it rather than re-reading any fixture.
+        def native_next(prior_,pin_,choices):
+            if prior_.get("retained_chain_fingerprint"):
+                return recovery.prepare_pipeline_recovery_retained_next(b,c,journal,prior_,choices,**kw,expected_chain_fingerprint=pin_)
+            return recovery.prepare_pipeline_recovery_next(b,c,journal,prior_,choices,**kw,expected_recovery_checkpoint_fingerprint=pin_)
+        def native_batch(prior_,pin_,choices,selection,view=None):
+            if view is None:view=native_next(prior_,pin_,choices)
+            row=next(x["preview"] for x in view["cases"] if x["case_id"]==selection["case_id"])
+            snapshots=[{k:observations[(row["active_request"]["origin"],url,selection["captured_at"])][k] for k in ("url","text","text_sha256","error")}
+                for url in row["fresh_source_urls"]]
+            sel=dict(case_id=selection["case_id"],choices=choices,expected_next_fingerprint=view["recovery_next_fingerprint"])
+            return recovery.prepare_pipeline_recovery_fresh_batch(b,c,journal,prior_,sel,snapshots,**kw,
+                expected_prior_fingerprint=pin_,captured_at=selection["captured_at"]),sel,snapshots
+        def native_prepare():
+            view=native_next(prior,pin,opts)
+            return [native_batch(prior,pin,opts,s,view) for s in selections]
+        def catalog_prepare():
+            return recovery.prepare_pipeline_recovery_catalog_batches(b,c,journal,prior,opts,selections,obs,**kw,expected_prior_fingerprint=pin)
+        native_prepared=native_prepare();native_review=[x[0] for x in native_prepared];catalog_review=catalog_prepare()
+        assert [x["round"] for x in native_review]==[x["round"] for x in catalog_review["review_batches"]]
+        completions=[];review_ids=set()
+        for selection,batch in zip(selections,native_review,strict=True):
+            collection=batch["round"]["collection"]
+            notes=[dict(review_id=i["review_id"],quote=next(s["text"] for s in collection["pages"] if s["url"]==i["url"]),
+                classification="UNKNOWN",claim="Predeclared fixture disposition",decision_effect="Remain unresolved") for i in collection["review_items"]]
+            ids={n["review_id"] for n in notes};assert not ids&review_ids;review_ids.update(ids)
+            completions.append(dict(case_id=selection["case_id"],expected_round_fingerprint=batch["round"]["round_fingerprint"],
+                notes=notes,recheck_by=UNTIL,separate_deadlines=False))
+        cp=catalog_review["catalog_plan"]
+        def native_append():
+            head=prior;head_pin=pin;choices=opts
+            for i,(selection,completion) in enumerate(zip(selections,completions,strict=True)):
+                batch,sel,snapshots=native_prepared[0] if i==0 else native_batch(head,head_pin,choices,selection)
+                assert batch["round"]["round_fingerprint"]==completion["expected_round_fingerprint"]
+                head=recovery.append_pipeline_recovery_fresh_completion(b,c,journal,head,sel,snapshots,completion["notes"],**kw,
+                    expected_prior_fingerprint=head_pin,captured_at=selection["captured_at"],expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],
+                    recheck_by=completion["recheck_by"],separate_deadlines=completion["separate_deadlines"])
+                head_pin=head["retained_chain_fingerprint"];choices=[o for o in choices if o["case_id"]!=selection["case_id"]]
+            return head
+        def catalog_append():
+            return recovery.append_pipeline_recovery_catalog_completions(b,c,journal,prior,cp,completions,**kw,
+                expected_prior_fingerprint=pin,expected_catalog_plan_fingerprint=cp["catalog_plan_fingerprint"])
+        functions=(native_prepare,catalog_prepare,native_append,catalog_append)
+        timings={fn.__name__:[] for fn in functions};outputs={}
+        for i in range(repeats):
+            for fn in functions if i%2==0 else (catalog_prepare,native_prepare,catalog_append,native_append):
+                t=perf_counter_ns();result=fn();timings[fn.__name__].append(perf_counter_ns()-t);outputs[fn.__name__]=result
+        assert outputs["native_prepare"]==native_prepared and outputs["catalog_prepare"]==catalog_review
+        chain=outputs["native_append"];returned=outputs["catalog_append"]
+        assert chain==returned["chain"] and chain["event_count"]==3
+        replay=recovery.replay_pipeline_recovery_retained_chain(b,c,journal,chain,**kw,expected_chain_fingerprint=chain["retained_chain_fingerprint"])
+        assert len(replay["completed_cases"])==3 and not returned["execution_authorized"]
+        counts={}
+        for fn in functions:
+            with patch.object(recovery,"_replay_checkpoint",wraps=recovery._replay_checkpoint) as restore,patch.object(recovery,"_native_next_from_replay",wraps=recovery._native_next_from_replay) as next_view:
+                assert fn()==outputs[fn.__name__]
+            counts[fn.__name__]=dict(restores=restore.call_count,native_next_views=next_view.call_count)
+        results.append(dict(scenario="SHARED_INSTANT" if not index else "DISTINCT_INSTANTS",fixture_mechanisms=[x[0] for x in cases[1:]],
+            original_questions=sum(len(x["pending_question_ids"]) for x in cp["case_actions"]),matched_native_rounds=3,matched_completed_cases=3,
+            distinct_scoped_review_associations=len(review_ids),distinct_assertions=len(obs),scoped_assertion_references=len(scoped_input),
+            catalog_assertion_bytes=_size(obs),separate_scoped_assertion_bytes=_size(scoped_input),
+            native_review_artifact_bytes=_size(native_review),catalog_review_artifact_bytes=_size(catalog_review),
+            native_final_chain_bytes=_size(chain),catalog_final_chain_bytes=_size(returned["chain"]),
+            fresh_unavailable_count=returned["fresh_unavailable_count"],call_counts=counts,
+            median_wall_ns={k:int(median(v)) for k,v in timings.items()}))
+    assert all(x["original_questions"]==20 and x["matched_completed_cases"]==3 for x in results)
+    return dict(protocol="goal5_heldout_observation_catalog_comparison_v1",scenarios=results,
+        matched_native_rounds=sum(x["matched_native_rounds"] for x in results),
+        matched_completed_cases=sum(x["matched_completed_cases"] for x in results),
+        real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
+        limitation="Offline synthetic scopes with inherited fixture topology. Both native and catalog arms index the same distinct physical assertions; counts describe serialized references and local CPU, not external acquisitions avoided. Byte sizes are specified artifacts only, not total storage or actual human work. Separate native baseline uses supported pinned public APIs, not a claim against all possible private optimizations. Timings include local preparation, native replay and append, exclude fixture creation, note generation and external work; counts collected separately. No economic or independent authentication claim.")
+
+
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()
-    p.add_argument("--compatible-windows",action="store_true")
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument("--compatible-windows",action="store_true")
+    mode.add_argument("--catalog",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog() if args.catalog else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
