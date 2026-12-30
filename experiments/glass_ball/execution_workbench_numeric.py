@@ -180,17 +180,30 @@ def _scan_uncached(note,basis,source_bodies):
     # A reviewed quote may be an exact substring of a range or grouped amount.
     # A unique clean occurrence cannot disambiguate another ambiguous occurrence
     # without an explicit offset. Retain the quote and hold all such candidates.
-    starts=[];offset=0
-    while len(starts)<129:
-        pos=body.find(quote,offset)
-        if pos<0:break
-        starts.append(pos);offset=pos+1
+    def occurrences(literal):
+        starts=[];offset=0
+        while len(starts)<129:
+            pos=body.find(literal,offset)
+            if pos<0:break
+            starts.append(pos);offset=pos+1
+        return starts
+    starts=occurrences(quote);trim_offset=0
+    if not starts:
+        # Ordinary retained source review has always validated the exact
+        # nonempty _text(quote) core while preserving the raw note. Replay
+        # that already validated core only when the raw string is absent.
+        # Keep raw matching, raw diagnostic offsets, retained identity and
+        # every original core occurrence; never normalize internal content.
+        core=_text(quote)
+        if core!=quote:
+            starts=occurrences(core)
+            trim_offset=len(quote)-len(quote.lstrip())
     if not starts:raise ValueError("review quote absent from exact original body")
     for m in matches:
         reason=_boundary_reason(quote,m.start(),m.end(),currency=basis["unit"]=="currency")
         if reason is None and len(starts)>128:
             reason="ORIGINAL_QUOTE_OCCURRENCE_CAPACITY"
-        if reason is None and any(_boundary_reason(body,pos+m.start(),pos+m.end(),currency=basis["unit"]=="currency") for pos in starts):
+        if reason is None and any(_boundary_reason(body,pos+m.start()-trim_offset,pos+m.end()-trim_offset,currency=basis["unit"]=="currency") for pos in starts):
             reason="AMBIGUOUS_ORIGINAL_BODY_BOUNDARY"
         if reason:
             ambiguous.append(dict(fragment=m.group(1),start=m.start(),end=m.end(),reason=reason))

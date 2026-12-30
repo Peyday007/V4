@@ -1,0 +1,64 @@
+{
+  "fixture_class": "SYNTHETIC_LEGACY_REVIEW_REPLAY",
+  "parent_sha": "b9dbf7fd9b2776b94421833f5d76417710b9100a",
+  "parent_source_blob": "67866c7dfe0542f46dfeaced730d60b4f8d9f570",
+  "claim_id": 8209393673,
+  "baseline": "Exact parent source; competent baseline parent with already validated trimmed quote core, preserving real body context. Raw original note is never changed by new path.",
+  "patterns": [
+    {
+      "label": "legacy_padded_clean",
+      "parent": "ABORTED",
+      "current": "CONDITIONAL_LITERAL",
+      "baseline_match": true
+    },
+    {
+      "label": "legacy_padded_qualified",
+      "parent": "ABORTED",
+      "current": "AMBIGUOUS_ORIGINAL_BODY_BOUNDARY",
+      "baseline_match": true
+    },
+    {
+      "label": "legacy_padded_repeated",
+      "parent": "ABORTED",
+      "current": "AMBIGUOUS_ORIGINAL_BODY_BOUNDARY",
+      "baseline_match": true
+    },
+    {
+      "label": "legacy_padded_129_occurrences",
+      "parent": "ABORTED",
+      "current": "ORIGINAL_QUOTE_OCCURRENCE_CAPACITY",
+      "baseline_match": true
+    },
+    {
+      "label": "raw_exact_whitespace",
+      "exact_parent_result_parity": true
+    },
+    {
+      "label": "ordinary_exact",
+      "exact_parent_result_parity": true
+    }
+  ],
+  "legacy_abort_count": {
+    "parent": 4,
+    "current": 0
+  },
+  "exact_semantic_baseline_match": "6/6",
+  "raw_note_history_preserved": true,
+  "explicit_wrong_observation_rejected": true,
+  "internal_whitespace_tamper_rejected": true,
+  "clean_extraction_median_ms": {
+    "parent": 1.325193,
+    "current": 1.328758,
+    "alternating_repeats": 30
+  },
+  "verification": {
+    "new_tests": 4,
+    "expected_parent_red_errors": 5,
+    "reconstructed_execution_passed": 591,
+    "reconstructed_seconds": 18.569,
+    "independent_focused": 54,
+    "independent_seconds": 0.795,
+    "independent_cases": 9
+  },
+  "limitation": "No new source retrieval, real-world efficiency, scope authenticity or commercial proof. No whitespace normalization of internal text, arbitrary quote rewriting or qualifier/occurrence hold relaxation."
+}
