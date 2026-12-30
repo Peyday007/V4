@@ -422,11 +422,12 @@ def _check_imported_search_time(request,receipt):
 def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview_fingerprint,captured_at,
         max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,search_result=None,
         lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
-    """Import exact caller-declared fresh page/error dispositions without transport.
+    """Import exact caller-declared fresh dispositions or project cache-only associations.
 
-    Native preview and cache policy decide the exact fresh URLs. Capture dates,
-    bodies and errors are assertions, not source authenticity. Reused originals
-    retain their own capture times and review deadlines.
+    Native preview and cache policy decide exact fresh URLs. Capture dates,
+    bodies and errors are assertions, not source authenticity. Empty snapshots
+    are valid only for the exact cache-only next action at the assessment cutoff.
+    Reused originals retain their own physical capture times and review deadlines.
     """
     from execution_workbench_sources import _assemble_collection,_page_digest
     from execution_workbench_cache import _collection_with_reuse
@@ -441,10 +442,14 @@ def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview
     if exact["preview_fingerprint"]!=expected_preview_fingerprint:
         raise ValueError("exact native round preview fingerprint required")
     fresh=exact["fresh_source_urls"]
-    if not fresh or exact["next_action"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
-        raise ValueError("exact pending fresh source snapshot work required; search and retained-only work use their own routes")
+    reuse_only=(exact["next_action"]=="REVIEW_REUSED_SOURCE_ASSOCIATIONS" and fresh==[]
+        and cache is not None and bool(cache["hits"]))
+    if not reuse_only and (not fresh or exact["next_action"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS"):
+        raise ValueError("exact fresh or cache-only source association work required; pending search or retained-version review uses its own route")
     captured=_time(captured_at)
     current=p["current"]
+    if reuse_only and captured_at!=current["as_of"]:
+        raise ValueError("cache-only local projection time must equal exact active assessment cutoff")
     if captured>_time(current["as_of"]):
         raise ValueError("snapshot cannot postdate active assessment cutoff")
     packet=cache["work"] if cache is not None else _prepare_from_work(current,p["picked"],p["work"])

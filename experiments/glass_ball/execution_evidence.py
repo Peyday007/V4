@@ -1133,8 +1133,12 @@ def main():
         if case["operation"] in ("recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append"):summary.update(provisional_case_count=artifact["provisional_case_count"],awaiting_review_count=artifact["awaiting_review_count"])
         if case["operation"] in ("recovery_next","recovery_delta_next","recovery_retained_next"):summary.update(held_case_count=artifact["held_case_count"],next_error_count=artifact["next_error_count"],retained_batch_count=artifact["retained_batch_count"])
         if case["operation"]=="recovery_retained_next":summary.update(retained_chain_remaining_capacity=artifact["retained_chain_remaining_capacity"],retained_append_allowed=artifact["retained_append_allowed"])
-        if case["operation"]=="recovery_fresh_batch":summary.update(snapshot_count=artifact["snapshot_count"],fresh_unavailable_count=artifact["fresh_unavailable_count"],source_reads=0)
-        if case["operation"]=="recovery_fresh_append":summary.update(fresh_event_count=artifact["fresh_event_count"],fresh_snapshot_observation_count=artifact["fresh_snapshot_observation_count"],fresh_unavailable_observation_count=artifact["fresh_unavailable_observation_count"],last_fresh_unavailable_count=artifact["last_fresh_unavailable_count"],source_reads=0)
+        if case["operation"]=="recovery_fresh_batch":
+            summary.update(snapshot_count=artifact["snapshot_count"],fresh_unavailable_count=artifact["fresh_unavailable_count"],source_reads=0)
+            if artifact.get("source_batch_kind"):summary["source_batch_kind"]=artifact["source_batch_kind"]
+        if case["operation"]=="recovery_fresh_append":
+            summary.update(fresh_event_count=artifact.get("fresh_event_count",0),fresh_snapshot_observation_count=artifact.get("fresh_snapshot_observation_count",0),fresh_unavailable_observation_count=artifact.get("fresh_unavailable_observation_count",0),last_fresh_unavailable_count=artifact.get("last_fresh_unavailable_count",0),source_reads=0)
+            if "reused_association_event_count" in artifact:summary["reused_association_event_count"]=artifact["reused_association_event_count"]
         if case["operation"]=="recovery_pending_review":summary.update(pending_review_obligation_count=artifact["pending_review_obligation_count"],omitted_reviewed_obligation_count=artifact["omitted_reviewed_obligation_count"],missing_obligation_count=artifact["missing_obligation_count"])
         print(json.dumps(summary))
         if artifact.get("intake_error_count") or artifact.get("missing_group_count") or artifact.get("held_case_count") or artifact.get("fresh_unavailable_count") or artifact.get("last_fresh_unavailable_count"):raise SystemExit(1)

@@ -786,6 +786,9 @@ def _retained_chain_receipt(state,base,base_pin,current,chain,events,overlays):
         missing_group_count=review["missing_group_count"],provisional_case_count=review["provisional_case_count"],
         awaiting_review_count=review["awaiting_review_count"],
         source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+    reused_events=[e for e in events if e.get("event_kind")=="REUSED_ASSOCIATION_COMPLETION"]
+    if reused_events:
+        out["reused_association_event_count"]=len(reused_events)
     fresh_events=[e for e in events if e.get("event_kind")=="FRESH_SNAPSHOT_COMPLETION"]
     if fresh_events:
         out.update(fresh_event_count=len(fresh_events),
@@ -829,8 +832,10 @@ def _prepare_fresh_from_current(state,current,chain,pin,selection,snapshots,capt
         raise ValueError("changed or out-of-scope exact recovery next preview")
     cid=selection["case_id"]
     rows=[x for x in nxt["cases"] if x["case_id"]==cid and x["status"]=="RECOVERY_NEXT_PREVIEW"]
-    if len(rows)!=1 or rows[0]["preview"]["next_action"]!="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
-        raise ValueError("explicit selected case with exact fresh source preview required")
+    if len(rows)!=1 or rows[0]["preview"]["next_action"] not in (
+            "IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS","REVIEW_REUSED_SOURCE_ASSOCIATIONS"):
+        raise ValueError("explicit selected case with exact fresh or cache-only source preview required")
+    reuse_only=rows[0]["preview"]["next_action"]=="REVIEW_REUSED_SOURCE_ASSOCIATIONS"
     original=next(x for x in current["plan"]["source_cases"] if x["case_id"]==cid)
     reviewed=next(x for x in current["review"]["cases"] if x["case_id"]==cid)
     overlay=(overlays or {}).get(cid)
@@ -850,6 +855,9 @@ def _prepare_fresh_from_current(state,current,chain,pin,selection,snapshots,capt
         qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Exact caller-supplied fresh source dispositions and asserted timestamp only; no reader, proof or permission. Original recovery counters describe pinned historical recovery.")
+    if reuse_only:
+        out.update(source_batch_kind="REUSED_ASSOCIATIONS_ONLY",capture_is_local_projection=True,
+            limitation="Exact active retained bodies projected at the case assessment cutoff for new associations. No fresh source observations, transport, proof or permission; original cache timestamps and deadlines remain bound.")
     return dict(out,fresh_batch_fingerprint=_fingerprint(out))
 
 
@@ -868,6 +876,7 @@ def _prepare_fresh_batch(state,prior,pin,selection,snapshots,captured_at):
 
 def prepare_pipeline_recovery_fresh_batch(ledger_bytes,cases,journal,prior,selection,snapshots,*,expected_ledger_sha256,
         expected_journal_fingerprint,expected_prior_fingerprint,captured_at):
+    """Prepare exact native source associations; empty snapshots only for cache-only preview."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_fresh_batch(state,prior,expected_prior_fingerprint,selection,snapshots,captured_at)
 
@@ -879,12 +888,15 @@ def _append_fresh_event(state,current,chain,prior_pin,events,overlays,retained_c
         overlays=overlays,retained_chain=retained_chain)
     if prepared["fresh_batch_fingerprint"]!=expected_batch:
         raise ValueError("exact pinned native fresh snapshot batch required")
+    reused=prepared.get("source_batch_kind")=="REUSED_ASSOCIATIONS_ONLY"
+    if reused and (not isinstance(notes,list) or not notes):
+        raise ValueError("explicit nonempty cached-association review notes required before append")
     done=complete(prepared["round"],notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
     prior_waves=prepared["round"]["prior_waves"];waves=done["waves"]
     if len(waves)<=len(prior_waves) or waves[:len(prior_waves)]!=prior_waves:
         raise ValueError("fresh completion must append native waves without rewriting history")
     updated=dict(overlays);updated[selection["case_id"]]=deepcopy(done)
-    event=dict(event_kind="FRESH_SNAPSHOT_COMPLETION",
+    event=dict(event_kind="REUSED_ASSOCIATION_COMPLETION" if reused else "FRESH_SNAPSHOT_COMPLETION",
         parent_event_fingerprint=events[-1]["event_fingerprint"] if events else None,prior_fingerprint=prior_pin,
         selection=deepcopy(selection),snapshots=deepcopy(snapshots),captured_at=captured_at,
         fresh_batch_fingerprint=expected_batch,notes=deepcopy(notes),recheck_by=recheck_by,separate_deadlines=separate_deadlines,
@@ -927,7 +939,7 @@ def _restore_retained_chain(state,receipt,pin):
     current,chain=_restore_retained_base(state,base,base_pin)
     rebuilt=[];overlays={};prefix=None;prior_pin=base_pin
     for event in events:
-        if isinstance(event,dict) and event.get("event_kind")=="FRESH_SNAPSHOT_COMPLETION":
+        if isinstance(event,dict) and event.get("event_kind") in ("FRESH_SNAPSHOT_COMPLETION","REUSED_ASSOCIATION_COMPLETION"):
             _exact_fields(event,_FRESH_EVENT_FIELDS)
             overlays,new=_append_fresh_event(state,current,chain,prior_pin,rebuilt,overlays,prefix,event["selection"],event["snapshots"],
                 event["captured_at"],event["fresh_batch_fingerprint"],event["notes"],event["recheck_by"],event["separate_deadlines"])

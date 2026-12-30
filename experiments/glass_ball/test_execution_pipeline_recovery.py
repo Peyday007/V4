@@ -961,3 +961,74 @@ class RecoverySearchReceipt(unittest.TestCase):
                 bad=copy.deepcopy(options);sr=bad[0]["round_options"]["search_result"];sr[field]=value
                 sr["search_fingerprint"]=r._fingerprint({k:v for k,v in sr.items() if k!="search_fingerprint"})
                 self.assertEqual(row(next_(bad))["status"],"RECOVERY_NEXT_ERROR")
+
+
+class RecoveryCachedAssociation(unittest.TestCase):
+    def test_unique_active_cached_association_uses_no_new_snapshot_or_transport(self):
+        from unittest.mock import patch
+        from datetime import datetime
+        from execution_workbench_round import start as native_start,complete
+        from test_execution_workbench_sources import Reader as NativeReader
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"]
+        rr=next(x for x in review["cases"] if x["waves"]);cid=rr["case_id"]
+        req=next(x["request"] for x in pl["source_cases"] if x["case_id"]==cid)
+        body=rr["waves"][-1]["collection"]["pages"][0];url=body["url"]
+        task=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+        options=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=2,anchors=[])
+        dirs=[dict(task_id=task["task_id"],alternative=(task["alternatives"] or [None])[0],urls=[url])]
+        choice=dict(case_id=cid,directives=dirs,round_options=options)
+        view=r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,[choice],**common,expected_recovery_checkpoint_fingerprint=pin)
+        pv=next(x["preview"] for x in view["cases"] if x["case_id"]==cid)
+        self.assertEqual(pv["next_action"],"REVIEW_REUSED_SOURCE_ASSOCIATIONS")
+        self.assertEqual(pv["fresh_source_urls"],[]);self.assertEqual(pv["reused_source_urls"],[url])
+        sel=dict(case_id=cid,choices=[choice],expected_next_fingerprint=view["recovery_next_fingerprint"])
+        def prepare(sn=[],at=req["as_of"]):
+            return r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],ch,sel,sn,**common,expected_prior_fingerprint=pin,captured_at=at)
+        with patch("execution_workbench_round._collect_packet",side_effect=AssertionError("no reader")),patch("execution_workbench_cache._collect_packet",side_effect=AssertionError("no reader")):
+            batch=prepare()
+            self.assertEqual(batch["source_batch_kind"],"REUSED_ASSOCIATIONS_ONLY")
+            self.assertTrue(batch["capture_is_local_projection"])
+            self.assertEqual(batch["snapshot_count"],0);self.assertEqual(batch["source_reads"],0)
+            self.assertEqual(batch["round"]["collection"]["pages"],[body])
+            self.assertEqual(batch["round"]["collection"]["metrics"]["reader_calls"],0)
+            with self.assertRaises(ValueError):prepare([dict(url=url,text=BODY,text_sha256=body["text_sha256"],error=None)])
+            with self.assertRaisesRegex(ValueError,"projection time"):prepare(at="2026-12-26T14:00:00Z")
+        with patch("execution_workbench_sources.datetime") as clock:
+            clock.now.return_value=datetime.fromisoformat(req["as_of"].replace("Z","+00:00"))
+            reader=NativeReader({})
+            manual=native_start(req,rr["waves"],dirs,**options,source_reader=reader,source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        self.assertEqual(reader.reads,[]);self.assertEqual(batch["round"],manual)
+        from execution_workbench_cli import dispatch
+        env=dict(operation="import_exact_round_snapshots",request=req,waves=rr["waves"],directives=dirs,options=options,
+            search_result=None,expected_preview_fingerprint=pv["preview_fingerprint"],captured_at=req["as_of"],snapshots=[])
+        self.assertEqual(dispatch(env),manual)
+        manifest=dict(operation="recovery_fresh_batch",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+            prior=ch,expected_prior_fingerprint=pin,selection=sel,snapshots=[],captured_at=req["as_of"])
+        self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],batch)
+        original=batch["round"]["collection"]["reused_pages"][0]
+        self.assertEqual(original["original_captured_at"],rr["waves"][-1]["collection"]["captured_at"])
+        deadline=original["original_recheck_by"]
+        notes=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Retain unresolved") for i in manual["collection"]["review_items"]]
+        def append(ns=notes,until=deadline):
+            return r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],ch,sel,[],ns,**common,expected_prior_fingerprint=pin,
+                captured_at=req["as_of"],expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],recheck_by=until)
+        with self.assertRaisesRegex(ValueError,"nonempty"):append([])
+        with self.assertRaises(ValueError):append(until="2027-01-02T00:00:00Z")
+        chain=append()
+        manifest.update(operation="recovery_fresh_append",expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],
+            notes=notes,recheck_by=deadline,separate_deadlines=False)
+        self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],chain)
+        self.assertEqual(chain["events"][0]["event_kind"],"REUSED_ASSOCIATION_COMPLETION")
+        self.assertEqual(chain["reused_association_event_count"],1)
+        self.assertNotIn("fresh_event_count",chain)
+        restored=r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],chain,**common,expected_chain_fingerprint=chain["retained_chain_fingerprint"])
+        self.assertEqual(restored["completed_cases"][0]["completed"],complete(manual,notes,recheck_by=deadline))
+        self.assertEqual(restored["completed_cases"][0]["completed"]["waves"][:-1],rr["waves"])
+        self.assertEqual(restored["chain"],chain)
+        self.assertFalse(chain["execution_authorized"])
+        forged=copy.deepcopy(chain);event=forged["events"][0];event["event_kind"]="FRESH_SNAPSHOT_COMPLETION"
+        event["event_fingerprint"]=r._fingerprint({k:w for k,w in event.items() if k!="event_fingerprint"})
+        forged["retained_chain_fingerprint"]=r._fingerprint({k:w for k,w in forged.items() if k!="retained_chain_fingerprint"})
+        with self.assertRaises(ValueError):r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],forged,**common,expected_chain_fingerprint=forged["retained_chain_fingerprint"])
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
