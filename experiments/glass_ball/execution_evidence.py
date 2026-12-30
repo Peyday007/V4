@@ -940,12 +940,17 @@ def prepare_handoff_source_population(ledger_bytes,cases,handoff,selections,*,
     No implicit selection, candidate enumeration, new leads or source calls.
     Unselected questions remain pending, even when a lead is assigned.
     """
-    from execution_workbench_source_population import prepare_source_population,MAX_CASES
-    from execution_dry_run import _public_urls
     rebuilt=prepare_workbench_handoff_batch(ledger_bytes,cases,
                                           expected_ledger_sha256=expected_ledger_sha256,as_of=as_of)
     if handoff!=rebuilt or expected_handoff_batch_fingerprint!=rebuilt["batch_fingerprint"]:
         raise ValueError("changed or out-of-scope exact handoff population")
+    return _handoff_source_population_from_rebuild(rebuilt,selections)
+
+
+def _handoff_source_population_from_rebuild(rebuilt,selections):
+    """Only for an internally reconstructed exact handoff."""
+    from execution_workbench_source_population import prepare_source_population,MAX_CASES
+    from execution_dry_run import _public_urls
     by_case={r["case_id"]:r for r in rebuilt["cases"]}
     if not isinstance(selections,list) or len(selections)>MAX_CASES:
         raise ValueError("explicit bounded selection of at most 32 handoff cases required")
@@ -1006,7 +1011,7 @@ def prepare_handoff_source_population(ledger_bytes,cases,handoff,selections,*,
             if row["case_id"] in errors:
                 row.update(status="SELECTION_ERROR",error=errors[row["case_id"]],selected_question_ids=[])
     count=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
-    out=dict(protocol="goal5_explicit_handoff_source_population_v1",handoff_batch_fingerprint=expected_handoff_batch_fingerprint,
+    out=dict(protocol="goal5_explicit_handoff_source_population_v1",handoff_batch_fingerprint=rebuilt["batch_fingerprint"],
              case_count=len(rows),context_count=count,
              intake_error_count=sum(r["status"] in ("INTAKE_ERROR","SELECTION_ERROR") for r in rows),
              awaiting_case_count=sum(r["status"]=="AWAITING_EXPLICIT_SELECTION" for r in rows),
@@ -1024,6 +1029,8 @@ def main():
     p.add_argument("--case", type=Path, required=True, help="Alternative and question definitions, optional review")
     p.add_argument("--as-of", help="Explicit UTC assessment cutoff, required when applying a review")
     modes=p.add_mutually_exclusive_group()
+    modes.add_argument("--workbench-pipeline",action="store_true",
+                       help="Start or replay an exact retained-to-source research journal; no reads")
     modes.add_argument("--workbench-handoff",action="store_true",
                        help="Explicit reviewed local ledger scope to generic workbench; no reads")
     modes.add_argument("--workbench-handoff-batch",action="store_true",
@@ -1039,15 +1046,23 @@ def main():
     modes.add_argument("--association-resume-intake-batch",action="store_true",
                        help="Ingest explicit pinned results for a case population; no reads")
     p.add_argument("--case-sha256",help="Exact case file SHA-256, required for handoff and resume modes")
+    p.add_argument("--pipeline-journal",type=Path,help="Exact previous pipeline journal")
+    p.add_argument("--pipeline-journal-sha256",help="Previous journal file SHA-256")
+    p.add_argument("--pipeline-journal-only",action="store_true",help="Publish compact restart journal instead of full derived view")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    batch=(args.workbench_handoff_source_population or args.workbench_handoff_batch
+    if not args.workbench_pipeline and (args.pipeline_journal is not None or args.pipeline_journal_sha256 is not None or args.pipeline_journal_only):
+        p.error("pipeline options require --workbench-pipeline")
+    if (args.pipeline_journal is None)!=(args.pipeline_journal_sha256 is None):
+        p.error("prior pipeline journal requires both path and exact file SHA-256")
+    batch=(args.workbench_pipeline or args.workbench_handoff_source_population or args.workbench_handoff_batch
            or args.association_resume_batch or args.association_resume_intake_batch)
     if batch and args.candidate is not None:
         p.error("batch population must come exclusively from the pinned case file")
     if not batch and args.candidate is None:
         p.error("--candidate is required outside batch modes")
-    for path in (args.ledger, args.case):
+    for path in (args.ledger, args.case, args.pipeline_journal):
+        if path is None:continue
         if path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path)):
             p.error("output must not overwrite inputs")
     b = args.ledger.read_bytes()
@@ -1056,7 +1071,9 @@ def main():
             args.case_sha256 is None or args.as_of is None):
         p.error("explicit handoff/resume modes require exact case digest and assessment time")
     case = _exact_json(case_bytes, args.case_sha256 if args.case_sha256 is not None else hashlib.sha256(case_bytes).hexdigest())
-    if args.workbench_handoff_source_population:
+    if args.workbench_pipeline:
+        pass  # Operation-specific exact fields validated before pipeline reconstruction.
+    elif args.workbench_handoff_source_population:
         _exact_fields(case,("cases","handoff","selections","expected_handoff_batch_fingerprint"))
     elif batch:
         _exact_fields(case,("cases",))
@@ -1066,7 +1083,12 @@ def main():
         _exact_fields(case,("alternatives","questions","review"))
     elif args.association_resume_intake:
         _exact_fields(case,("alternatives","questions","review","resume","results","expected_resume_fingerprint","reviewed_at"))
-    if args.workbench_handoff_source_population:
+    if args.workbench_pipeline:
+        from execution_research_pipeline import dispatch_pipeline
+        journal=(_exact_json(args.pipeline_journal.read_bytes(),args.pipeline_journal_sha256)
+                 if args.pipeline_journal is not None else None)
+        result=dispatch_pipeline(b,case,journal,expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
+    elif args.workbench_handoff_source_population:
         result=prepare_handoff_source_population(b,case["cases"],case["handoff"],case["selections"],
             expected_ledger_sha256=args.ledger_sha256,expected_handoff_batch_fingerprint=case["expected_handoff_batch_fingerprint"],as_of=args.as_of)
     elif batch:
@@ -1094,9 +1116,16 @@ def main():
             result=(_route_review_from_rebuild(request,case["review"],request,args.ledger_sha256,
                                                args.as_of) if "review" in case else request)
     try:
-        _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        receipt=result["journal"] if args.pipeline_journal_only else result
+        _publish_private_receipt(args.output,(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))
+    if args.workbench_pipeline:
+        fields=("stage","journal_fingerprint","case_count","context_count","intake_error_count",
+                "missing_group_count","awaiting_selection_count","awaiting_review_count","execution_authorized")
+        print(json.dumps({k:result[k] for k in fields}))
+        if result["intake_error_count"] or result["missing_group_count"]:raise SystemExit(1)
+        return
     if batch:
         fields=("case_count","context_count","intake_error_count","execution_authorized")
         if args.workbench_handoff_source_population:fields+=("awaiting_case_count",)
