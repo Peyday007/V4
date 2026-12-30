@@ -15,12 +15,13 @@ from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, _collect_packet
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
-    route_bounded_coverage, route_bounded_complete_coverage, route_residual_coverage, _residual_query_context,
-    _RESIDUAL_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
+    route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_residual_coverage, _residual_query_context,
+    _RESIDUAL_QUERY_POLICY, _REFINED_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage,
                 "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE":route_bounded_complete_coverage,
+                _REFINED_QUERY_POLICY:route_refined_complete_coverage,
                 _RESIDUAL_QUERY_POLICY:route_residual_coverage}
 
 class SearchReceiptPending(ValueError):
@@ -288,13 +289,14 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
             tiers=("BLOCKING","MATERIAL","LATER")
             tier=[tiers.index(all_tasks[j["task_id"]].get("priority","MATERIAL")) for j in jobs]
             complete_groups=None
-            if lead_policy=="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE":
+            if lead_policy in ("BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE",_REFINED_QUERY_POLICY):
                 tasks={tid:t for (tid,_),t in query_active.items()}
                 tasks.update({j["task_id"]:all_tasks[j["task_id"]] for j in jobs})
                 complete_groups=_complete_lead_groups([(j["task_id"],j["alternative"]) for j in jobs],tasks)
             allocated,metrics,optimization=_allocate_priority_coverage([j["urls"] for j in jobs],tier,
                 max_urls_per_association,max_unique_urls,bounded=lead_policy!="GREEDY_PRIORITY_COVERAGE",
-                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups)
+                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups,
+                refine_complete=lead_policy==_REFINED_QUERY_POLICY)
             direct_allocation=dict(metrics=metrics,first_cover_optimization=optimization,
                 limitation="Coverage of supplied unverified leads only; separate evidence review required.")
         for i,j in enumerate(jobs):
@@ -462,7 +464,8 @@ def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fres
         return _LEAD_POLICIES[policy](current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total)
     return _priority_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
         bounded=policy!="GREEDY_PRIORITY_COVERAGE",cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links,
-        complete_tasks=policy=="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE")
+        complete_tasks=policy in ("BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE",_REFINED_QUERY_POLICY),
+        refine_complete=policy==_REFINED_QUERY_POLICY)
 
 
 def _assert_prepared_request(p):
