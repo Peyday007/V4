@@ -808,3 +808,53 @@ class RecoveryRetainedChain(unittest.TestCase):
                 batch_fingerprint=pending["preview"]["retained_review_plan"]["batches"][0]["batch_fingerprint"])
             with self.assertRaises(ValueError):
                 r.prepare_pipeline_recovery_retained_batch(b,c,v["journal"],chain,s2,**common,expected_prior_fingerprint=newpin)
+
+
+class RecoveryLaterAssessment(unittest.TestCase):
+    def test_expiry_reassesses_exact_current_waves_without_rewriting_history(self):
+        from execution_workbench_round import preview
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"]
+        choices=next_options(review,all_cases=True)
+        original=r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,choices,**common,expected_recovery_checkpoint_fingerprint=pin)
+        cid=next(x["case_id"] for x in original["cases"] if x["preview"] and x["preview"].get("retained_review_plan",{}).get("batches"))
+        def one(view):return next(x for x in view["cases"] if x["case_id"]==cid)
+        def change(at):return [dict(x,assessment_as_of=at) if x["case_id"]==cid else x for x in choices]
+        def next_(opts):return r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,opts,**common,expected_recovery_checkpoint_fingerprint=pin)
+        after=next_(change(NEW_DEADLINE))
+        row=one(after)
+        req=next(x["request"] for x in pl["source_cases"] if x["case_id"]==cid)
+        waves=next(x["waves"] for x in review["cases"] if x["case_id"]==cid)
+        current=dict(req,as_of=NEW_DEADLINE)
+        self.assertEqual(row["preview"],preview(current,waves,[],**next(x["round_options"] for x in choices if x["case_id"]==cid)))
+        self.assertEqual(row["previous_assessment_as_of"],req["as_of"])
+        self.assertEqual(row["assessment_as_of"],NEW_DEADLINE)
+        self.assertEqual(row["history_fingerprint"],one(original)["history_fingerprint"])
+        self.assertTrue(all(x["status"]=="EXPIRED" for x in row["assessment_history"]))
+        self.assertFalse(row["preview"].get("retained_review_plan",{}).get("batches"))
+        self.assertEqual([x for x in after["cases"] if x["case_id"]!=cid],[x for x in original["cases"] if x["case_id"]!=cid])
+        self.assertEqual(after["source_reads"],0)
+        self.assertFalse(after["execution_authorized"])
+        for invalid in (LATER,"2026-12-25T00:00:00Z","not-time",None):
+            self.assertEqual(one(next_(change(invalid)))["status"],"RECOVERY_NEXT_ERROR")
+        # Later, but before expiry: the exact native retained batch can be
+        # completed and appended at this cutoff without extending any deadline.
+        mid="2026-12-27T00:00:00Z";opts=change(mid);nxt=next_(opts)
+        plan=one(nxt)["preview"]["retained_review_plan"]
+        batch=plan["batches"][0]
+        sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=nxt["recovery_next_fingerprint"],batch_fingerprint=batch["batch_fingerprint"])
+        prepared=r.prepare_pipeline_recovery_retained_batch(b,c,v["journal"],ch,sel,**common,expected_prior_fingerprint=pin)
+        self.assertEqual(prepared["round"]["active_request"]["as_of"],mid)
+        self.assertEqual(prepared["round"]["prior_waves"],waves)
+        self.assertTrue(all(x["original_recheck_by"]==batch["recheck_by"] for x in prepared["round"]["collection"]["reused_pages"]))
+        notes=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Retain") for i in prepared["round"]["collection"]["review_items"]]
+        done=r.complete_pipeline_recovery_retained_batch(b,c,v["journal"],ch,sel,notes,**common,expected_prior_fingerprint=pin,expected_retained_batch_fingerprint=prepared["retained_batch_fingerprint"])
+        chain=r.append_pipeline_recovery_retained_completion(b,c,v["journal"],ch,sel,notes,**common,expected_prior_fingerprint=pin,expected_retained_batch_fingerprint=prepared["retained_batch_fingerprint"],expected_retained_completion_fingerprint=done["retained_completion_fingerprint"])
+        cp=chain["retained_chain_fingerprint"]
+        def follow(opts):return r.prepare_pipeline_recovery_retained_next(b,c,v["journal"],chain,opts,**common,expected_chain_fingerprint=cp)
+        self.assertEqual(one(follow(change(LATER)))["status"],"RECOVERY_NEXT_ERROR")
+        latest=one(follow(change(NEW_DEADLINE)))
+        self.assertEqual(latest["previous_assessment_as_of"],mid)
+        self.assertTrue(all(i["status"]=="EXPIRED" for i in latest["assessment_history"]))
+        self.assertEqual(latest["history_fingerprint"],r._fingerprint(done["completed"]["waves"]))
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)

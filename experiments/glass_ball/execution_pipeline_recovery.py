@@ -361,6 +361,16 @@ def _prepare_recovery_next(state,checkpoint,pin,choices):
     return _native_next_from_replay(state,_replay_checkpoint(state,checkpoint,pin),choices)
 
 
+def _next_assessment(request,choice):
+    """Use a later explicitly selected cutoff, never restamp archive evidence."""
+    if "assessment_as_of" not in choice:
+        return request
+    selected=choice["assessment_as_of"]
+    if _time(selected)<=_time(request["as_of"]):
+        raise ValueError("explicit assessment cutoff must be later than current case cutoff")
+    return dict(request,as_of=selected)
+
+
 def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,retained_chain=None):
     from execution_workbench_round import preview
     review,plan,capture=replay["review"],replay["plan"],replay["capture"]
@@ -372,7 +382,8 @@ def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,ret
         raise ValueError("bounded explicit recovery next-round choices required")
     requested={}
     for choice in choices:
-        _exact_fields(choice,("case_id","directives","round_options"))
+        fields=("case_id","directives","round_options")
+        _exact_fields(choice,(*fields,"assessment_as_of") if isinstance(choice,dict) and "assessment_as_of" in choice else fields)
         cid=choice["case_id"]
         if not isinstance(cid,str) or cid not in original or cid in requested:
             raise ValueError("unknown or duplicate recovery next-round case")
@@ -406,10 +417,17 @@ def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,ret
                     if (not isinstance(options,dict) or not set(_NEXT_REQUIRED)<=options.keys()
                             or not options.keys()<=set(_NEXT_REQUIRED+_NEXT_OPTIONAL)):
                         raise ValueError("explicit bounded native round options required")
-                    planned=preview(request,waves,choice["directives"],**options)
-                    if planned["active_request"]!=merged["next_request"]:
+                    active_request=_next_assessment(request,choice)
+                    active_merged=merge_context(active_request,waves) if "assessment_as_of" in choice else merged
+                    planned=preview(active_request,waves,choice["directives"],**options)
+                    if planned["active_request"]!=active_merged["next_request"]:
                         raise ValueError("native next preview changed recovered active request")
                     row.update(status="RECOVERY_NEXT_PREVIEW",preview=planned)
+                    if "assessment_as_of" in choice:
+                        row.update(previous_assessment_as_of=request["as_of"],assessment_as_of=active_request["as_of"],
+                            retained_unresolved=deepcopy(active_merged["unresolved"]),
+                            assessment_history=[{k:entry[k] for k in ("wave_fingerprint","status","recheck_by")}
+                                for entry in active_merged["history"]])
                 except (KeyError,TypeError):
                     row.update(status="RECOVERY_NEXT_ERROR",error="malformed explicit native round choice")
                 except ValueError as exc:
@@ -668,6 +686,8 @@ def _prepare_retained_from_current(state,current,chain,pin,selection,*,overlays=
     overlay=(overlays or {}).get(cid)
     request=overlay["next_request"] if overlay else original["request"]
     waves=overlay["waves"] if overlay else reviewed["waves"]
+    choice=next(x for x in selection["choices"] if x["case_id"]==cid)
+    request=_next_assessment(request,choice)
     round_=start_retained_review_round(request,waves,
         matched[0]["preview"]["retained_review_plan"],selection["batch_fingerprint"],projection_at=request["as_of"])
     rows=[dict(case_id=x["case_id"],original_status=x["original_status"],original_error=x["original_error"],
