@@ -1,0 +1,15 @@
+FAIL documented historical price retained false root blocks otherwise independent forecast []
+FAIL documented historical price correction changes eligibility and both digests []
+FAIL documented historical payer retained false root blocks otherwise independent forecast []
+FAIL documented historical payer correction changes eligibility and both digests []
+FAIL ordinary expired root with dependent projected offer changes decision despite unrelated numeric lineage []
+FAIL ordinary invalidated root held with two projected dependencies []
+PASS expired retained root does not poison other exact claim token
+PASS expired retained root does not poison card-only margin
+PASS expired retained root does not poison other opening
+PASS expired retained root does not poison other project
+PASS expired retained root does not poison PERSON new decision
+PASS unexpired same-opening projected root remains eligible for subsequent normal checks
+PASS whole period vs rate is not falsely rejected
+FAIL same watermark dependency change binds both identities and removes the specific hold []
+{"pass":7,"fail":7}
