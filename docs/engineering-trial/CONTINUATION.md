@@ -4,7 +4,7 @@ This is the V4 port of the recovery, finish, evidence, judge and independent lab
 
 Use Node 24, Git and authenticated gh. Run the isolated regression with
 `node --test tests/v4-supervisor.test.mjs`. No V5 service, GPU or deployment is needed for this test.
-The V4 CLI is `node scripts/engineering-trial.ts`. For the finish checker use `node .claude/hooks/finish-job.mjs`.
+The V4 CLI is `node scripts/engineering-trial.mts`. For the finish checker use `node .claude/hooks/finish-job.mjs`.
 The legacy hook directory is a library used by Codex. No Claude service is required.
 
 ## Live recovery

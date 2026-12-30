@@ -1,5 +1,5 @@
 /**
- * `node scripts/engineering-trial.ts <command>` — the engineering claim trial (server/domain/engineeringTrial.ts).
+ * `node scripts/engineering-trial.mts <command>` — the engineering claim trial (server/domain/engineeringTrial.mts).
  *
  *   capture --ledger L.json [--transcript T.jsonl]   record a DONE/BLOCKED claim (the finish hook calls this)
  *   due                                               claims needing a verdict, and claims due for adjudication
@@ -27,7 +27,7 @@ import { PRIVATE_TRIAL_REMOTE, privateTrialGitArgs, verifyPrivateTrialDestinatio
 import {
   ADJUDICATION_DELAY_MS, adjudicatorInputs, gateVerdict, judgeInputs, outcomeLabel, scoreTrial, trialAcceptance,
   type ClaimRecord, type Finding, type LabelFinding, type OutcomeLabel, type Reading, type TrialVerdict,
-} from '../server/domain/engineeringTrial.ts';
+} from '../server/domain/engineeringTrial.mts';
 
 
 
@@ -127,7 +127,7 @@ export function gitStore(root: string, remote = 'origin', branch = DATA_BRANCH, 
   };
   const root0 = () => {
     // The branch does not exist yet: an orphan commit holding only a README.
-    const blob = g(['hash-object', '-w', '--stdin'], {}, '# Engineering claim trial records\n\nWritten by `npm run trial` (scripts/engineering-trial.ts). Data only; never merged; no workflow runs on it.\n').out;
+    const blob = g(['hash-object', '-w', '--stdin'], {}, '# Engineering claim trial records\n\nWritten by `npm run trial` (scripts/engineering-trial.mts). Data only; never merged; no workflow runs on it.\n').out;
     const tree = g(['mktree'], {}, `100644 blob ${blob}\tREADME.md\n`).out;
     return g(['commit-tree', tree, '-m', 'engineering trial: records branch']).out;
   };
@@ -888,7 +888,7 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     // A measurement, not a gate: it exits 0 whatever the conditions say.
     return { code: 0, out: JSON.stringify({ score: scoreTrial(rows), acceptance }, null, 2) };
   }
-  return { code: 2, out: 'usage: node scripts/engineering-trial.ts capture|checkpoint|due|readings|packet|verdict|label|score|status|unfinished|continue (see scripts/engineering-trial.ts)' };
+  return { code: 2, out: 'usage: node scripts/engineering-trial.mts capture|checkpoint|due|readings|packet|verdict|label|score|status|unfinished|continue (see scripts/engineering-trial.mts)' };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

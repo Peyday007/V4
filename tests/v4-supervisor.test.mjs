@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {assignmentStatus, gitStore, takeLease, unfinished, freshScheduledLedger} from '../scripts/engineering-trial.ts';
-import {ADJUDICATION_DELAY_MS} from '../server/domain/engineeringTrial.ts';
+import {assignmentStatus, gitStore, takeLease, unfinished, freshScheduledLedger} from '../scripts/engineering-trial.mts';
+import {ADJUDICATION_DELAY_MS} from '../server/domain/engineeringTrial.mts';
 const root=path.join(import.meta.dirname,'..');
 test('requires private storage and an untouched scheduled ledger',()=>{
-  const result=spawnSync(process.execPath,['scripts/engineering-trial.ts','status'],{cwd:root,encoding:'utf8',env:{PATH:process.env.PATH}});
+  const result=spawnSync(process.execPath,['scripts/engineering-trial.mts','status'],{cwd:root,encoding:'utf8',env:{PATH:process.env.PATH}});
   assert.equal(result.status,1);
   assert.match(result.stdout,/requires verified private/);
   assert.equal(freshScheduledLedger(null),false);

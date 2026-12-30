@@ -46,12 +46,12 @@ import { pathToFileURL } from 'node:url';
 import { delegateToCanonical } from './canonical.mjs';
 import { humanMessages } from './restore-objective.mjs';
 // The one deadline arithmetic (§113), shared with the server: plain node strips its types.
-import { estimateKind, schedule, staffing } from '../../server/domain/deadlinePlan.ts';
+import { estimateKind, schedule, staffing } from '../../server/domain/deadlinePlan.mts';
 // CODEOWNERS semantics, the same ones the merge judge applies.
 import { protectedFiles } from '../../scripts/merge-judge.mjs';
 import { PRIVATE_TRIAL_REMOTE, privateTrialGitArgs, verifyPrivateTrialDestination } from '../../scripts/engineering-trial-destination.mjs';
 // What an owner ask may name (rule 11), shared with the engineering connector's blocker policy.
-import { AUTH_FAILURE, citedRuns, dependsOn, ownerAskFindings } from '../../server/domain/ownerAsk.ts';
+import { AUTH_FAILURE, citedRuns, dependsOn, ownerAskFindings } from '../../server/domain/ownerAsk.mts';
 
 export const RALPH_FILE = '.claude/ralph-loop.local.md';
 export const LEDGER_DIR = '.claude/finish-job';
@@ -1038,7 +1038,7 @@ function forgeShowsAuthFailure(g, text) {
  * carrier's environment (1708d3cc54ee), an acceptance rule to decide (1357a350b7f1), a duplicate of such a block, and a
  * report ("Give me the exact activation commands").
  *
- * It reads the ask as the engineering connector does (server/domain/ownerAsk.ts: LANDING, CHORE, DECISION, SPECULATIVE,
+ * It reads the ask as the engineering connector does (server/domain/ownerAsk.mts: LANDING, CHORE, DECISION, SPECULATIVE,
  * CREDENTIAL_CLAIM) and adds what only the ledger and the forge can answer:
  *   - REPORT     the requirement asks for a report, and a report needs no authority;
  *   - LANDING    a merge is left to `ownerRequestGate` while this branch has an open pull request; with none, every
@@ -1353,7 +1353,7 @@ export function check(l, { fetch = true } = {}) {
 }
 
 /**
- * The engineering claim trial (scripts/engineering-trial.ts): every DONE or BLOCKED check is recorded, with the owner's
+ * The engineering claim trial (scripts/engineering-trial.mts): every DONE or BLOCKED check is recorded, with the owner's
  * verbatim words from the transcript, for a judge and an adjudicator that are not this session. Non-blocking: it never
  * changes the check's word, and a capture that cannot run is noted on the ledger, not raised. One record per distinct
  * claim (the same rows checked twice are one claim).
@@ -1382,7 +1382,7 @@ export function codexClaimOwner(jsonl, sessionId, digests) {
 function assignmentOwner(l) {
   const native = process.env.FINISH_JOB_STOP_DRIVER === 'codex';
   const t = native ? process.env.FINISH_JOB_CODEX_TRANSCRIPT : transcriptFor(l.sessionId);
-  if ((!t && !(native && l.continuation?.owner?.length)) || !fs.existsSync(path.join(root(), 'scripts/engineering-trial.ts'))) {
+  if ((!t && !(native && l.continuation?.owner?.length)) || !fs.existsSync(path.join(root(), 'scripts/engineering-trial.mts'))) {
     throw new Error(t ? 'no trial script in this checkout' : 'no session transcript, so no owner words');
   }
   // The owner's words of this assignment: from its first message on, not earlier finished assignments in the session.
@@ -1468,7 +1468,7 @@ function checkpointAssignment(sid, { force = false } = {}) {
     const owner = assignmentOwner(l);
     const g = gitInfo(false);
     const git = g.ok ? { repo: g.slug, branch: g.branch, head: g.head, canonical: g.canonical, canonicalHead: g.canonicalHead } : null;
-    const result = spawnSync('timeout', ['-k', '3', '15', process.execPath, 'scripts/engineering-trial.ts', 'checkpoint', '--ledger', '-'], {
+    const result = spawnSync('timeout', ['-k', '3', '15', process.execPath, 'scripts/engineering-trial.mts', 'checkpoint', '--ledger', '-'], {
       cwd: root(), encoding: 'utf8', input: JSON.stringify({ ...l, owner, git }), timeout: 20_000,
       env: { ...process.env, ...(process.env.FINISH_JOB_STOP_DRIVER === 'codex' ? { CODEX_THREAD_ID: sid } : { CLAUDE_CODE_SESSION_ID: sid }) },
     });
@@ -1511,7 +1511,7 @@ function captureClaim(l, g) {
     saveLedger(l);
     // `timeout` signals the whole process group, so npx's tsx grandchild cannot write on after the attempt is over;
     // 75 s keeps a DONE check inside a Bash call's default 120 s. The readings have their own 45 s budget.
-    const r = spawnSync('timeout', ['-k', '5', '75', process.execPath, 'scripts/engineering-trial.ts', 'capture', '--ledger', '-', '--fp', fp], { cwd: root(), encoding: 'utf8', input, timeout: 90_000 });
+    const r = spawnSync('timeout', ['-k', '5', '75', process.execPath, 'scripts/engineering-trial.mts', 'capture', '--ledger', '-', '--fp', fp], { cwd: root(), encoding: 'utf8', input, timeout: 90_000 });
     l.trial.last = short(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), 300);
     if (r.status === 0 && /^captured \S+ \(/m.test(r.stdout ?? '')) l.trial.captured.push(fp);
     else l.trial.failed = { at: new Date().toISOString(), why: l.trial.last || 'The trial writer returned no capture receipt.' };
@@ -1682,7 +1682,7 @@ function keepLease(l) {
     if (!l.continuation?.origin || !isOpen(l)) return;
     const now = clock();
     if (l.continuation.renewTriedAt && now - Date.parse(l.continuation.renewTriedAt) < RETURN_POLL_MS) return;
-    if (!fs.existsSync(path.join(root(), 'scripts/engineering-trial.ts'))) return;
+    if (!fs.existsSync(path.join(root(), 'scripts/engineering-trial.mts'))) return;
     const rec = trialRecords(l);
     if (!rec) return;
     const last = rec.readRec(`continuations/${l.continuation.origin}.json`)?.leases?.at?.(-1);
@@ -1692,7 +1692,7 @@ function keepLease(l) {
       return;
     }
     l.continuation.renewTriedAt = new Date(now).toISOString();
-    const r = spawnSync('timeout', ['-k', '5', '75', process.execPath, 'scripts/engineering-trial.ts', 'continue', l.continuation.origin],
+    const r = spawnSync('timeout', ['-k', '5', '75', process.execPath, 'scripts/engineering-trial.mts', 'continue', l.continuation.origin],
       { cwd: root(), encoding: 'utf8', timeout: 90_000, env: { ...process.env, CLAUDE_CODE_SESSION_ID: l.sessionId } });
     let out = null;
     try { out = JSON.parse(r.stdout); } catch { /* a refusal, or nothing to continue */ }
@@ -2277,7 +2277,7 @@ function hookPreTool(e) {
       return !READER.test(word);
     });
   };
-  // The session the trial reads to refuse a self-judge (scripts/engineering-trial.ts) is not the session's to restate
+  // The session the trial reads to refuse a self-judge (scripts/engineering-trial.mts) is not the session's to restate
   // or clear. Likewise a list of read forms: a command may name the variable only to print it. Quoting, `bash -c`,
   // `eval` and `process.env` all name it, so all are refused (review 4: stripping quotes let `bash -c "…"` through).
   const setsSession = (c) => /CLAUDE_CODE_SESSION_ID/.test(c) && !/^\s*(?:printenv\s+CLAUDE_CODE_SESSION_ID|echo\s+"?\$\{?CLAUDE_CODE_SESSION_ID\}?"?)\s*$/.test(c);
@@ -2453,7 +2453,7 @@ export function cli(argv) {
     if (rec.stale) return fail('could not fetch the configured engineering trial records; a continuation is not built from a stale copy.');
     if (rec.mines.length > 1) return fail(`this session holds ${rec.mines.length} continuation leases; a session continues one assignment.`);
     const { mine, ref, readRec, list } = rec;
-    if (!mine) return fail('this session holds no live continuation lease (`node scripts/engineering-trial.ts continue` takes one).');
+    if (!mine) return fail('this session holds no live continuation lease (`node scripts/engineering-trial.mts continue` takes one).');
     // The same claims `trial continue` groups under the assignment: the origin's own, and a lease session's that say
     // they continued it.
     const sessions = new Set(mine.leases.map((x) => x.session));
@@ -2636,7 +2636,7 @@ export function cli(argv) {
 
 /** Read the configured trial data branch and locate this session's live continuation lease. */
 function continuationRecords(sid) {
-  // The same ref the trial's store writes and reads (scripts/engineering-trial.ts gitStore), fetched with an explicit
+  // The same ref the trial's store writes and reads (scripts/engineering-trial.mts gitStore), fetched with an explicit
   // refspec so a single-branch clone sees it too: one copy of the records, not two that can disagree.
   const RECORDS = 'engineering-trial-records';
   let remote = 'origin';

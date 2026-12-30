@@ -194,7 +194,7 @@ const SAFE_ID = /^[A-Za-z0-9_-]{6,128}$/;
 export const tokenVariable = (provider) => `OWNER_SOURCE_TOKEN_${String(provider).toUpperCase()}`;
 
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
-/** The same canonical form `server/domain/instructionFidelity.ts` digests (tests/mergeJudge.test.ts holds them equal). */
+/** The same canonical form `server/domain/instructionFidelity.mts` digests (tests/mergeJudge.test.ts holds them equal). */
 const canonical = (v) => {
   if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
   if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;

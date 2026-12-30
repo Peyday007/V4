@@ -15,7 +15,7 @@
  *
  * Non-blocking: nothing here gates a merge, a stop or a deploy. It records and scores.
  */
-import { headerOf, judgeClaim, nextIntentVersion, type EvidenceKind, type GateDecision, type OwnerIntent } from './instructionFidelity.ts';
+import { headerOf, judgeClaim, nextIntentVersion, type EvidenceKind, type GateDecision, type OwnerIntent } from './instructionFidelity.mts';
 
 /** CLAUDE.md rule 11: the only reasons a session may stop for a person. */
 export const RULE_11_REASONS = ['SPEND_OVER_CEILING', 'IRREVERSIBLE_PRODUCTION_LOSS', 'LEGAL_RISK', 'SECRET_EXPOSED', 'MAJOR_NEWS', 'MISSING_AUTHORITY'] as const;
