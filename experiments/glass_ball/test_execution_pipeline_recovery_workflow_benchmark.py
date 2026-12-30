@@ -1,0 +1,19 @@
+import unittest
+from execution_pipeline_recovery_workflow_benchmark import evaluate
+
+class HeldoutRecoveryWorkflow(unittest.TestCase):
+    def test_exact_offline_parity_and_no_claimed_external_gain(self):
+        x=evaluate(repeats=1)
+        self.assertEqual(x["matched_completions"],6)
+        self.assertEqual(x["exact_task_rows_across_stages"],504)
+        self.assertEqual(x["original_question_rows_across_stages"],140)
+        self.assertEqual(x["physical_fixture_observations"],3)
+        self.assertEqual(x["competent_group_requests"],x["generated_group_requests"])
+        self.assertEqual(x["grouped_requests_avoided_vs_separate"],2)
+        self.assertEqual(x["selected_action_selector_fields_prepopulated"],13)
+        self.assertEqual(x["selector_fields_prepopulated_across_presented_actions"],28)
+        self.assertTrue(x["shared_choices_attachment_still_required"])
+        self.assertLess(x["worksheet_bytes"],x["native_preview_bytes"])
+        self.assertFalse(x["actual_superiority_proven"])
+        self.assertEqual(x["real_source_reads"],0)
+        self.assertIsNone(x["actual_cash"])
