@@ -1,0 +1,55 @@
+'use strict';
+const fs=require('node:fs'),crypto=require('node:crypto'),ts=require('typescript'),assert=require('node:assert/strict');
+const scenario=process.argv[2]??'g2-70-owned/after/server/services/cash/goalScenario.ts';
+const figures=process.argv[3]??'g2-70-owned/after/server/services/cash/figures.ts';
+const file=fs.readFileSync(scenario,'utf8');
+const raw=(p)=>fs.readFileSync(p,'utf8');
+const compile=(s)=>{const x=ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},reportDiagnostics:true});assert.equal(x.diagnostics.length,0);return x.outputText;};
+const mod=(p)=>{const m={exports:{}};new Function('exports','module','require',compile(raw(p)))(m.exports,m,require);return m.exports};
+const inputs={...mod(figures),...mod(__dirname+'/paymentNature.ts'),...mod(__dirname+'/sourceFit.ts'),...mod(__dirname+'/towardTarget.ts')};
+const src=ts.createSourceFile(scenario,file,ts.ScriptTarget.Latest,true);assert.equal(src.parseDiagnostics.length,0);
+const names=['contestedCard','supplierPriceContests','kindToProvenance','known','restates','priceContradiction','priceMeasure','recurringRevenue','priceSupported','bestCaseReach','evidenceCount'];
+const constants=['SHAPE_FIELDS','SUPPLIER_PRICE_CUE','CARD_COLUMN_FACT','PRICE_CONTRADICTION_RATIO','PRICE_HEDGE','RECURRING_PRICE','PER_HELD_PER_PERIOD'];
+let expr=src.statements.filter(x=>(ts.isFunctionDeclaration(x)&&names.includes(x.name?.text))||(ts.isVariableStatement(x)&&x.declarationList.declarations.some(d=>constants.includes(d.name.getText(src))))).map(x=>x.getText(src).replace(/^export /,'')).join('\n');
+const m=src.statements.find(x=>ts.isFunctionDeclaration(x)&&x.name?.text==='modelOpportunity');
+const body=m.body.getText(src);const end=body.indexOf('const top = price.high ?? price.value ?? 0;');assert(end>0);
+expr+='\nasync function readPrice(opportunity,cardFactList,currency,now,twinPrices=[]){'+body.slice(1,end)+'return {price, supported:priceSupported({price}), contests};}\nreturn {readPrice,priceSupported,bestCaseReach,evidenceCount};';
+const api=new Function(...Object.keys(inputs),compile(expr))(...Object.values(inputs));
+const scope={id:'controlled',projectId:'controlled-project',title:'Local mailer edition advertising',payer:'local advertisers',offerScope:'mailer edition advertising',currency:'USD',priceCents:null};
+const cases=[
+['documented mailer asks, controlled range-field mapping','Other mailer edition operators list ad slots for $150–$300 on their own websites.',scope,false],
+['same ask with existing raw card price','Other mailer edition operators list ad slots for $150–$300 on their own websites.',{...scope,priceCents:15000},false],
+['documented Nov23 critical bug bounty, verbatim audited source','GitHub Inc pays $10,000 per slot for a critical finding in its public bug bounty program',{...scope,title:'GitHub spreadsheet service',payer:'GitHub Inc',offerScope:'Spreadsheet deliverable'},false],
+['test literal for same Nov23 payout without per-slot','GitHub\'s own bug bounty program page states the program pays researchers $10,000 for a valid critical vulnerability via HackerOne.',{...scope,title:'GitHub spreadsheet service',payer:'GitHub Inc',offerScope:'Spreadsheet deliverable'},false],
+['controlled seller fee','Mailer edition sellers pay a listing fee of $150.',scope,false],
+['controlled no exchange shown','The mailer edition advertising project mentions $150 in a planning document.',scope,false],
+['controlled off market','The homeowners paid $1200 for small roof repairs.',scope,false],
+['controlled supplier cost','Printers pay $200 for ink supplies.',scope,false],
+['documented real aggregate literal, controlled field mapping','with a stated annual worth of $4,500,000',{...scope,title:'Washington cooperative contract',payer:'Washington buyers',offerScope:'cooperative contract services'},false],
+['controlled paid range with two sold figures','Local advertisers paid $150 to $300 for mailer edition advertising.',scope,true],
+['controlled seller is buyer of another service','Etsy sellers pay $20 for product photos.',{...scope,title:'Etsy product photos',payer:'Etsy sellers',offerScope:'product photos'},true],
+['controlled per-held periodic sale','Carriers paid $29 per truck per month for fleet tracking.',{...scope,title:'Fleet tracking subscription',payer:'carriers',offerScope:'fleet tracking'},true],
+['controlled valid stated complete paid price only as recommendation','Local advertisers paid $150 for mailer edition advertising.',{...scope,controlledKind:'RECOMMENDATION'},false],
+['controlled valid recurring per-period sale','Local advertisers paid $150 per month for mailer edition advertising.',scope,true],
+['controlled established sale price','Local advertisers paid $150 for mailer edition advertising.',scope,true],
+['controlled established sale price raw','Local advertisers paid $150 for mailer edition advertising.',{...scope,priceCents:15000},true],
+];
+(async()=>{
+const results=[];
+for(const [name,value,op,expected] of cases){
+ const fields=op.priceCents===null?'revenueRange':'price';
+ const f={id:'controlled-fact',kind:op.controlledKind??'EVIDENCE',claimId:'controlled-claim',field:fields,value};
+ const reading=inputs.readPriceEvidence(value,op);
+ const result=await api.readPrice(op,async()=>[f],'USD',new Date('2026-12-30T12:00Z'));
+ const observed=result?.supported===true;
+ const assumption={value:null,low:0,high:0,provenance:'ASSUMPTION'};
+ if(result?.price){
+  const one={price:result.price, repeatable:false, agreedDeals:0,agreedValue:0, daysToCash:{value:1,provenance:'ASSUMPTION'}, directCost:assumption,close:assumption,capital:assumption,hours:assumption};
+  result.supportedReach=result.supported?api.bestCaseReach(one,10000,30,true):0;
+  result.conditionalReach=api.bestCaseReach(one,10000,30);
+  result.evidenceCount=api.evidenceCount(one);
+ }
+ results.push({name,expected,observed,pass:observed===expected,reading,figures:inputs.readMoneyFigures(value,'USD'),result});
+}
+console.log(JSON.stringify({classification:'CONTROLLED card field transport of documented historical audit literals or labeled controls, exact native source price branch and priceSupported, no real new plan or action',source:crypto.createHash('sha1').update('blob '+Buffer.byteLength(file)+'\0'+file).digest('hex'),passed:results.filter(r=>r.pass).length,total:results.length,results},null,2));
+})().catch(e=>{console.error(e);process.exitCode=1});

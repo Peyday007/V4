@@ -1,0 +1,640 @@
+{
+  "classification": "CONTROLLED card field transport of documented historical audit literals or labeled controls, exact native source price branch and priceSupported, no real new plan or action",
+  "source": "3f4277b75b453e9bcae0301d895f4e8dd6afc389",
+  "passed": 10,
+  "total": 16,
+  "results": [
+    {
+      "name": "documented mailer asks, controlled range-field mapping",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "ASKING_PRICE",
+        "counts": false,
+        "cue": "list ad slots for $",
+        "why": "sellers' asking prices (\"list ad slots for $\"), with no buyer shown paying them; what these buyers pay is not established"
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        },
+        {
+          "cents": 30000,
+          "currency": "USD",
+          "text": "$300",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 300,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 300,
+        "conditionalReach": 300,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "same ask with existing raw card price",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "reading": {
+        "direction": "ASKING_PRICE",
+        "counts": false,
+        "cue": "list ad slots for $",
+        "why": "sellers' asking prices (\"list ad slots for $\"), with no buyer shown paying them; what these buyers pay is not established"
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        },
+        {
+          "cents": 30000,
+          "currency": "USD",
+          "text": "$300",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "not this buyer's price for this deliverable: the only figure on record is sellers' asking prices (\"list ad slots for $\"), with no buyer shown paying them; what these buyers pay is not established; what these buyers pay for the deliverable is not established",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": false,
+        "contests": [],
+        "supportedReach": 0,
+        "conditionalReach": 150,
+        "evidenceCount": 0
+      }
+    },
+    {
+      "name": "documented Nov23 critical bug bounty, verbatim audited source",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "reading": {
+        "direction": "PAYOUT",
+        "counts": false,
+        "cue": "pays $10,000 per slot for a critical finding",
+        "why": "a reward paid to whoever wins, finds or submits first, judged after the work (\"pays $10,000 per slot for a critical finding\"), not a price a buyer pays a supplier for a deliverable"
+      },
+      "figures": [
+        {
+          "cents": 1000000,
+          "currency": "USD",
+          "text": "$10,000",
+          "perUnit": true,
+          "perParticipant": true,
+          "unit": "slot"
+        }
+      ],
+      "result": {
+        "reason": "no price on the card and no published revenue figure: research the price first"
+      }
+    },
+    {
+      "name": "test literal for same Nov23 payout without per-slot",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "PAYOUT",
+        "counts": false,
+        "cue": "pays researchers $10,000 for a valid critical vulnerability",
+        "why": "a reward paid to whoever wins, finds or submits first, judged after the work (\"pays researchers $10,000 for a valid critical vulnerability\"), not a price a buyer pays a supplier for a deliverable"
+      },
+      "figures": [
+        {
+          "cents": 1000000,
+          "currency": "USD",
+          "text": "$10,000",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 10000,
+          "high": 10000,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 10000,
+        "conditionalReach": 10000,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled seller fee",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "PAID_BY_SELLER",
+        "counts": false,
+        "cue": "listing fee",
+        "why": "a fee the seller, bidder or applicant pays to take part (\"listing fee\"), not a price a buyer pays for the deliverable"
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 150,
+        "conditionalReach": 150,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled no exchange shown",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "NO_EXCHANGE_SHOWN",
+        "counts": false,
+        "cue": "The mailer edition advertising project mentions $150 in a planning document.",
+        "why": "the evidence (\"The mailer edition advertising project mentions $150 in a planning document.\") shows no buyer paying a supplier for a deliverable"
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 150,
+        "conditionalReach": 150,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled off market",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "OFF_MARKET",
+        "counts": false,
+        "cue": "The homeowners paid $1200 for small roof repairs.",
+        "why": "the evidence (\"The homeowners paid $1200 for small roof repairs.\") is about another market"
+      },
+      "figures": [
+        {
+          "cents": 120000,
+          "currency": "USD",
+          "text": "$1200",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 1200,
+          "high": 1200,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 1200,
+        "conditionalReach": 1200,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled supplier cost",
+      "expected": false,
+      "observed": true,
+      "pass": false,
+      "reading": {
+        "direction": "SUPPLIER_COST",
+        "counts": false,
+        "cue": "Printers pay",
+        "why": "what printers pay their own supplier (\"Printers pay\"), an input cost, not these buyers' price"
+      },
+      "figures": [
+        {
+          "cents": 20000,
+          "currency": "USD",
+          "text": "$200",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 200,
+          "high": 200,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 200,
+        "conditionalReach": 200,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "documented real aggregate literal, controlled field mapping",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "reading": {
+        "direction": "AGGREGATE_VALUE",
+        "counts": false,
+        "cue": "stated annual worth",
+        "why": "a total, not a price per sale (\"stated annual worth\"): what a whole contract, award, budget or market adds up to, which no one purchase is shown to pay"
+      },
+      "figures": [
+        {
+          "cents": 450000000,
+          "currency": "USD",
+          "text": "$4,500,000",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "not a price per sale: the only figure on record is a total, not a price per sale (\"stated annual worth\"): what a whole contract, award, budget or market adds up to, which no one purchase is shown to pay; what these buyers pay for the deliverable is not established",
+          "measures": "AGGREGATE"
+        },
+        "supported": false,
+        "contests": [],
+        "supportedReach": 0,
+        "conditionalReach": 0,
+        "evidenceCount": 0
+      }
+    },
+    {
+      "name": "controlled paid range with two sold figures",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        },
+        {
+          "cents": 30000,
+          "currency": "USD",
+          "text": "$300",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 300,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 300,
+        "conditionalReach": 300,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled seller is buyer of another service",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 2000,
+          "currency": "USD",
+          "text": "$20",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 20,
+          "high": 20,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 20,
+        "conditionalReach": 20,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled per-held periodic sale",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 2900,
+          "currency": "USD",
+          "text": "$29",
+          "perUnit": true,
+          "unit": "truck"
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 29,
+          "high": 29,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 29,
+        "conditionalReach": 29,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled valid stated complete paid price only as recommendation",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-fact",
+            "note": "Brain's proposal"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": false,
+        "contests": [],
+        "supportedReach": 0,
+        "conditionalReach": 150,
+        "evidenceCount": 0
+      }
+    },
+    {
+      "name": "controlled valid recurring per-period sale",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": true,
+          "perPeriod": true,
+          "unit": "month"
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 150,
+        "conditionalReach": 150,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled established sale price",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": null,
+          "low": 150,
+          "high": 150,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 150,
+        "conditionalReach": 150,
+        "evidenceCount": 1
+      }
+    },
+    {
+      "name": "controlled established sale price raw",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      },
+      "figures": [
+        {
+          "cents": 15000,
+          "currency": "USD",
+          "text": "$150",
+          "perUnit": false
+        }
+      ],
+      "result": {
+        "price": {
+          "value": 150,
+          "low": 150,
+          "high": 150,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-claim"
+          },
+          "note": "the price on the card",
+          "measures": "PER_TRANSACTION"
+        },
+        "supported": true,
+        "contests": [],
+        "supportedReach": 150,
+        "conditionalReach": 150,
+        "evidenceCount": 1
+      }
+    }
+  ]
+}

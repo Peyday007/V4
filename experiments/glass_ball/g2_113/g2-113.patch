@@ -1,0 +1,22 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -2758,10 +2758,16 @@
+        * A total or an award is no price and keeps no bounds.
+        */
+       const reading = readPriceEvidence(range.value, opportunity);
+-      const measures = priceMeasure(reading, paymentNatureOf(range.value), range.value, opportunity.title, currency);
+-      price = measures === 'AGGREGATE' || measures === 'AWARD'
++      priceNature = paymentNatureOf(range.value);
++      const measures = priceMeasure(reading, priceNature, range.value, opportunity.title, currency);
++      // No raw card price exists in this branch: a number for another role or
++      // transaction is not even a bound on this buyer's actual price.
++      // An explicit same-scope unobserved proposal can remain an assumption,
++      // but is never evidence of an exchange or a supported reach.
++      const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN';
++      price = measures === 'AGGREGATE' || measures === 'AWARD' || (!reading.counts && !proposal)
+         ? { value: null, low: null, high: null, provenance: 'UNKNOWN', source: p.source, note: `not a price per sale: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established`, measures }
+-        : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: 'the revenue range the sources state', measures };
++        : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: proposal ? 'proposed range only; no buyer exchange is shown' : 'the revenue range the sources state', measures };
+     }
+   }
+   if (!price) return { reason: 'no price on the card and no published revenue figure: research the price first' };
