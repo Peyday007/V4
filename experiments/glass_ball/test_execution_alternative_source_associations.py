@@ -143,3 +143,70 @@ class AlternativeAssociations(unittest.TestCase):
         out["alternatives"][0]["source_urls"].clear()
         self.assertEqual(req,saved_req)
         self.assertEqual(review,saved_review)
+
+class AlternativeAssociationWorksheet(unittest.TestCase):
+    def test_worksheet_exact_obligations_match_empty_v2_route(self):
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                b,req,review,_=shared_fixture(case)
+                with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as calls:
+                    w=evidence.prepare_review_worksheet(b,req,expected_ledger_sha256=sha(b),association_review=True)
+                self.assertEqual(sum(c.args[0] is b for c in calls.call_args_list),1)
+                self.assertEqual(w["protocol"],"goal5_retained_quote_page_context_worksheet_v2")
+                self.assertEqual(w["review_protocol"],V2)
+                self.assertEqual(w["quote_occurrence_count"],3)
+                self.assertEqual(w["association_judgment_count"],5)
+                self.assertNotIn("quote_judgment_count",w)
+                occurrences=sorted((o for g in w["groups"] for o in g["occurrences"]),key=lambda o:o["ordinal"])
+                self.assertEqual([o["source"] for o in occurrences],req["sources"])
+                slots=[s for o in occurrences for s in o["association_slots"]]
+                empty=route(b,req,dict(review,decisions=[]))
+                expected=[s for r in empty["source_routing"] for s in r["association_reviews"]]
+                self.assertEqual([(s["reference_key"],s["alternative_id"],s["scope_status"]) for s in slots],
+                                 [(s["reference_key"],s["alternative_id"],s["scope_status"]) for s in expected])
+                for s in slots:
+                    self.assertEqual(s["candidate_question_ids"],[q["id"] for q in req["questions"] if q["alternative_id"]==s["alternative_id"]])
+                self.assertEqual(w["questions_without_candidate_occurrences"],["third_root"])
+                self.assertEqual(w["questions"],req["questions"])
+                self.assertFalse(w["source_admission_authenticated"])
+                self.assertFalse(w["quote_judgment_reuse_authorized"])
+                self.assertFalse(w["execution_authorized"])
+                self.assertEqual(w["source_reads"],0)
+                # No fabricated review decision: slot is a task, not evidence.
+                with self.assertRaises(ValueError):route(b,req,dict(review,decisions=[slots[0]]))
+
+    def test_batch_opt_in_and_legacy_output_unchanged(self):
+        b,req,_,_=shared_fixture(CASES[0]);cases=[dict(candidate="venue",alternatives=req["alternatives"],questions=req["questions"])]
+        plain=evidence.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b),include_worksheets=True)
+        explicit=evidence.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b),include_worksheets=True,association_review=False)
+        self.assertEqual(plain,explicit)
+        with patch.object(evidence.json,"loads",wraps=evidence.json.loads) as calls:
+            v2=evidence.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b),include_worksheets=True,association_review=True)
+        self.assertEqual(sum(c.args[0] is b for c in calls.call_args_list),1)
+        self.assertEqual(v2["cases"][0]["request"],req)
+        worksheet=v2["cases"][0]["worksheet"]
+        self.assertEqual(worksheet,evidence.prepare_review_worksheet(b,req,expected_ledger_sha256=sha(b),association_review=True))
+        worksheet["groups"][0]["occurrences"][0]["association_slots"][0]["candidate_question_ids"].clear()
+        self.assertEqual(v2["cases"][0]["request"],req)
+        for wrong in (1,None,"true"):
+            with self.assertRaises(ValueError):evidence.prepare_review_worksheet(b,req,expected_ledger_sha256=sha(b),association_review=wrong)
+            with self.assertRaises(ValueError):evidence.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b),include_worksheets=True,association_review=wrong)
+        with self.assertRaises(ValueError):evidence.prepare_review_batch(b,cases,expected_ledger_sha256=sha(b),association_review=True)
+
+    def test_source_free_and_unmatched_worksheet_obligations(self):
+        from test_execution_source_free_review import empty_fixture,definitions
+        b=empty_fixture();alts,qs=definitions()
+        req=evidence.prepare_review(b,"venue",expected_ledger_sha256=sha(b),alternatives=alts,questions=qs)
+        w=evidence.prepare_review_worksheet(b,req,expected_ledger_sha256=sha(b),association_review=True)
+        self.assertEqual(w["groups"],[])
+        self.assertEqual(w["association_judgment_count"],0)
+        self.assertEqual(w["questions_without_candidate_occurrences"],[q["id"] for q in qs])
+        b,req,_,_=shared_fixture(CASES[0])
+        alts=copy.deepcopy(req["alternatives"]);alts[1]["source_urls"].remove("https://new.example/terms")
+        req=evidence.prepare_review(b,"venue",expected_ledger_sha256=sha(b),alternatives=alts,questions=req["questions"])
+        w=evidence.prepare_review_worksheet(b,req,expected_ledger_sha256=sha(b),association_review=True)
+        slots=[s for g in w["groups"] for o in g["occurrences"] for s in o["association_slots"]]
+        unmatched=[s for s in slots if s["alternative_id"] is None]
+        self.assertEqual(len(unmatched),1)
+        self.assertEqual(unmatched[0]["candidate_question_ids"],[])
+        self.assertEqual(unmatched[0]["scope_status"],"UNREVIEWED")

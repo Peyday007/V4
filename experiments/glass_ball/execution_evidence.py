@@ -109,7 +109,16 @@ def _prepare_review_from_state(state,candidate,expected_ledger_sha256,alternativ
     return intake,request
 
 
-def _review_worksheet_from_rebuild(request):
+def _association_memberships(alts, refs):
+    """Exact URL declaration membership only; does not determine relevance."""
+    by_url = {}
+    for aid, alt in alts.items():
+        for url in alt["source_urls"]:
+            by_url.setdefault(url, []).append(aid)
+    return {key: by_url.get(ref["url"], [None]) for key, ref in refs.items()}
+
+
+def _review_worksheet_from_rebuild(request, association_review=False):
     """Private layout of an already rebuilt exact request, not a new gate.
 
     A sole recorded page hash permits shared page context presentation only.
@@ -117,6 +126,16 @@ def _review_worksheet_from_rebuild(request):
     alternative remains independent. Unknown/ambiguous hashes never coalesce.
     """
     groups={}
+    memberships = {}
+    questions_by_alt = {}
+    covered_alts = set()
+    association_count = 0
+    if association_review:
+        memberships = _association_memberships(
+            {a["id"]: a for a in request["alternatives"]},
+            {s["reference_key"]: s["reference"] for s in request["sources"]})
+        for q in request["questions"]:
+            questions_by_alt.setdefault(q["alternative_id"], []).append(q["id"])
     for ordinal,source in enumerate(request["sources"]):
         ref=source["reference"];url=ref["url"];versions=ref["page_sha256"]
         if len(versions)==1:
@@ -130,7 +149,16 @@ def _review_worksheet_from_rebuild(request):
                 candidate_alternative_ids=[a["id"] for a in request["alternatives"]
                                            if url in a["source_urls"]],
                 occurrences=[])
-        groups[key]["occurrences"].append(dict(ordinal=ordinal,source=deepcopy(source)))
+        occurrence=dict(ordinal=ordinal,source=deepcopy(source))
+        if association_review:
+            candidates=memberships[source["reference_key"]]
+            occurrence["association_slots"]=[
+                dict(reference_key=source["reference_key"],alternative_id=aid,
+                     scope_status="UNREVIEWED",candidate_question_ids=list(questions_by_alt.get(aid, [])))
+                for aid in candidates]
+            covered_alts.update(aid for aid in candidates if aid is not None)
+            association_count+=len(candidates)
+        groups[key]["occurrences"].append(occurrence)
     out=dict(protocol="goal5_retained_quote_page_context_worksheet_v1",
              candidate=request["candidate"],ledger_sha256=request["ledger_sha256"],
              request_fingerprint=request["request_fingerprint"],
@@ -141,11 +169,22 @@ def _review_worksheet_from_rebuild(request):
              quote_judgment_reuse_authorized=False,execution_authorized=False,
              source_reads=0,authority=NOT_AUTHORIZED,
              limitation="Recorded URL/hash grouping is presentation only. Each quote occurrence and each criterion must receive its own review; no source content, current terms, independence, human savings or qualification inferred.")
+    if association_review:
+        out.pop("quote_judgment_count")
+        out.update(protocol="goal5_retained_quote_page_context_worksheet_v2",
+                   review_protocol=ASSOCIATION_REVIEW_V2,
+                   quote_occurrence_count=len(request["sources"]),
+                   association_judgment_count=association_count,
+                   questions_without_candidate_occurrences=[
+                       q["id"] for q in request["questions"] if q["alternative_id"] not in covered_alts],
+                   limitation="Each exact occurrence/declared alternative slot requires its own scope judgment. Candidate question IDs are obligations to consider, not evidence links. Unmatched and source-free questions remain unresolved. No source content, current terms, independence, human savings or qualification inferred.")
     return dict(out,worksheet_fingerprint=_fingerprint(out))
 
 
-def prepare_review_worksheet(ledger_bytes,request,*,expected_ledger_sha256):
-    """Build an exact page-context worksheet from a caller's pinned request."""
+def prepare_review_worksheet(ledger_bytes,request,*,expected_ledger_sha256,association_review=False):
+    """Build exact page-context worksheet; opt in to per-alternative obligations."""
+    if type(association_review) is not bool:
+        raise ValueError("explicit boolean association-review option required")
     if not isinstance(request,dict):
         raise ValueError("missing request")
     try:
@@ -155,18 +194,20 @@ def prepare_review_worksheet(ledger_bytes,request,*,expected_ledger_sha256):
         raise ValueError("incomplete request") from exc
     if request!=rebuilt:
         raise ValueError("stale or changed exact review request")
-    return _review_worksheet_from_rebuild(rebuilt)
+    return _review_worksheet_from_rebuild(rebuilt, association_review)
 
 
-def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256,include_worksheets=False):
+def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256,include_worksheets=False,association_review=False):
     """Prepare exact source-review packets for explicitly supplied cases once.
 
     Caller provides each candidate and its alternatives/questions; no
     enumeration, ranking, semantic classification or admission. Missing
     evidence and malformed individual cases remain explicit errors.
     """
-    if type(include_worksheets) is not bool:
-        raise ValueError("explicit boolean worksheet option required")
+    if type(include_worksheets) is not bool or type(association_review) is not bool:
+        raise ValueError("explicit boolean worksheet options required")
+    if association_review and not include_worksheets:
+        raise ValueError("association review requires explicit worksheet inclusion")
     if not isinstance(cases,list) or not 1<=len(cases)<=128:
         raise ValueError("explicit bounded batch of 1 to 128 review cases required")
     for case in cases:
@@ -189,7 +230,7 @@ def prepare_review_batch(ledger_bytes,cases,*,expected_ledger_sha256,include_wor
             rows.append(dict(candidate=candidate,status="INTAKE_ERROR",request=None,error=str(exc)))
         else:
             row=dict(candidate=candidate,status="CONTEXT_ONLY",request=request,error=None)
-            if include_worksheets:row["worksheet"]=_review_worksheet_from_rebuild(request)
+            if include_worksheets:row["worksheet"]=_review_worksheet_from_rebuild(request, association_review)
             rows.append(row)
     contexts=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
     out=dict(protocol="goal5_explicit_quote_review_batch_v1",ledger_sha256=expected_ledger_sha256,
@@ -236,13 +277,7 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     qs = {q["id"]: q for q in request["questions"]}
     refs = {s["reference_key"]: s["reference"] for s in request["sources"]}
     decisions, by_q = {}, {qid: [] for qid in qs}
-    memberships = {}
-    if association_mode:
-        by_url = {}
-        for aid, alt in alts.items():
-            for url in alt["source_urls"]:
-                by_url.setdefault(url, []).append(aid)
-        memberships = {key: by_url.get(ref["url"], [None]) for key, ref in refs.items()}
+    memberships = _association_memberships(alts, refs) if association_mode else {}
     for row in review["decisions"]:
         _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
         key, status, aid = row["reference_key"], row["scope_status"], row["alternative_id"]
