@@ -1,0 +1,128 @@
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -96,6 +96,10 @@
+ 
+ const ORDINARY_ECONOMIC_FIELDS = ['revenueRange', 'directCosts', 'requiredCapital',
+   'timeToFirstCash', 'buyerVolume', 'conversionRates', 'hours'] as const;
++
++export function ordinaryEconomicField(field: string): boolean {
++  return (ORDINARY_ECONOMIC_FIELDS as readonly string[]).includes(field);
++}
+ 
+ /** The existing ordinary forecast questions, not an estimate-specific or
+  * execution-quantity key. A current generic answer is not objective fit. */
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -82,8 +82,8 @@
+ import { listAllocations, listTasks, listWorkflows } from '../../repos/labor.ts';
+ import { evidenceCard } from './card.ts';
+ import { NEED_RESEARCHABLE_ENGINE_FIELDS } from './engineCard.ts';
+-import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
+-import { estimateQuestionField, ordinaryEconomicQuestionField, questionKey } from './conditions.ts';
++import { EXECUTION_EVIDENCE_FIELDS, boundExecutionRecord, executionRecordExcerptMatches, executionClaimEligible, executionFragmentAttested, executionAskWitnesses, executionRescopeTerms, executionEvidenceConflict, executionEvidenceValue, executionObsoleteAfter, ordinaryNumericClaimCurrent, type ExecutionEvidenceField } from '../planning/revisionModel.ts';
++import { estimateQuestionField, ordinaryEconomicField, ordinaryEconomicQuestionField, questionKey } from './conditions.ts';
+ import { executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import { closeNeed } from './needs.ts';
+ import { DELIVERABLE_CAPABILITY_PREFIX, readCapabilities } from './capabilities.ts';
+@@ -546,7 +546,7 @@
+  * establishing the field — a stated, legitimate reason. NO_DESTINATION is a field research can be asked about that no
+  * writer takes: accepted evidence for it is a broken handoff, not a research outcome.
+  */
+-export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'EXECUTION_NEED_NOT_CURRENT' | 'ECONOMIC_NEED_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
++export type EvidenceRefusal = 'NO_DESTINATION' | 'COMPARABLE_UNDATED' | 'NO_EXECUTION_RECORD' | 'EXECUTION_SOURCE_NOT_CURRENT' | 'EXECUTION_NEED_NOT_CURRENT' | 'ECONOMIC_NEED_NOT_CURRENT' | 'ECONOMIC_SOURCE_NOT_CURRENT' | 'OUTRANKED' | 'MONEY_WITHOUT_FIGURE' | 'SIGNAL_UNDATED';
+ 
+ export const EVIDENCE_REFUSAL_TEXT: Readonly<Record<EvidenceRefusal, string>> = Object.freeze({
+   NO_DESTINATION: 'the field has no column or engine field that takes an answer',
+@@ -555,6 +555,7 @@
+   EXECUTION_SOURCE_NOT_CURRENT: 'the execution record lacks a current, dated, undisputed, retrieved fact or quotation with a retained passage and explicit matched scope verdict and basis',
+   EXECUTION_NEED_NOT_CURRENT: 'the record was written but the exact evidence need did not pass its current read-back check',
+   ECONOMIC_NEED_NOT_CURRENT: 'the ordinary numeric card answer did not pass its current research verdict read-back check',
++  ECONOMIC_SOURCE_NOT_CURRENT: 'the ordinary numeric claim is no longer a current sourced research finding',
+   OUTRANKED: "an answer that outranks research (a person's, or earlier evidence) already holds the field",
+   MONEY_WITHOUT_FIGURE: 'the claim states no figure in the opening’s currency',
+   SIGNAL_UNDATED: 'a buying signal is evidence only with the date its source prints, and the claim has none',
+@@ -795,6 +796,57 @@
+   });
+ }
+ 
++/**
++ * The ordinary forecast numbers also receive historical deep-dive/pathway
++ * answers. A citable historical row can still have a revoked current verdict;
++ * do not let the generic unconditional column/fact writer reintroduce it.
++ * Use the existing guarded EVIDENCE upsert and transactional receipt, not a
++ * second fact store or a permission to replace existing EVIDENCE/PERSON.
++ */
++async function writeOrdinaryEconomicAnswer(input: {
++  opportunity: CashOpportunity; field: string; claim: ResearchClaim; needId: string | null;
++}): Promise<true | EvidenceRefusal> {
++  // Historical dives replay many already-answered cards each tick. Preserve
++  // the cheap existing authority skip; only a prospective write locks/reads
++  // the live rows and repeats the check under the transaction.
++  const prior = await cardFact(input.opportunity.id, input.field);
++  if (prior && !mayReplace(prior, 'EVIDENCE')) return 'OUTRANKED';
++  const db = getDb();
++  return db.transaction(async () => {
++    // Match the existing execution writer's opening-before-claim lock order.
++    if (db.dialect === 'postgres') {
++      await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE',
++        [input.opportunity.id, input.opportunity.projectId]);
++    }
++    const opening = await getOpportunity(input.opportunity.id);
++    if (!opening || opening.projectId !== input.opportunity.projectId || opening.currency !== input.opportunity.currency) return 'ECONOMIC_SOURCE_NOT_CURRENT';
++    const existing = await cardFact(input.opportunity.id, input.field);
++    if (existing && (existing.projectId !== opening.projectId || existing.opportunityId !== opening.id ||
++        existing.field !== input.field || !mayReplace(existing, 'EVIDENCE'))) return 'OUTRANKED';
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM research_claims WHERE id = ? FOR UPDATE', [input.claim.id]);
++    const current = await getClaim(input.claim.id);
++    const fragment = current?.fragmentId ? await getFragment(current.fragmentId) : null;
++    if (!current || current.id !== input.claim.id || current.claim !== input.claim.claim ||
++        current.sourceUrl !== input.claim.sourceUrl || current.orchestrationId !== input.claim.orchestrationId ||
++        !ordinaryNumericClaimCurrent(current, fragment)) return 'ECONOMIC_SOURCE_NOT_CURRENT';
++    const value = clamp(current.claim, 600);
++    if (!value) return 'ECONOMIC_SOURCE_NOT_CURRENT';
++    if (!(await recordEvidenceFact({ projectId: opening.projectId, opportunityId: opening.id,
++      field: input.field, value, claimId: current.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
++    // Only this winning card write can project hours into the opening. The
++    // fresh opening's existing person/earlier hours remain untouched.
++    if (input.field === 'hours' && opening.humanHours === null) {
++      const stated = readHours(current.claim);
++      if (stated) await updateOpportunity(opening.id, { human_hours: stated.high });
++    }
++    await recordCashEvent({ projectId: opening.projectId, opportunityId: opening.id,
++      kind: 'CASH_CARD_ANSWERED', actorRef: BRAIN,
++      summary: `The ${input.field} was established by research.`,
++      detail: { field: input.field, claimId: current.id, needId: input.needId, sourceUrl: current.sourceUrl } });
++    return true;
++  });
++}
++
+ /** `writeEvidenceAnswer`, saying why when it writes nothing. */
+ export async function writeEvidenceAnswerOrWhy(input: {
+   opportunity: CashOpportunity;
+@@ -829,6 +881,7 @@
+     if (!executionClaimEligible(input.claim)) return 'EXECUTION_SOURCE_NOT_CURRENT';
+     return writeExecutionEvidenceAnswer({ ...input, field: input.field }, execution);
+   }
++  if (ordinaryEconomicField(input.field)) return writeOrdinaryEconomicAnswer(input);
+   const engineOnly = !column && (comparable || (NEED_RESEARCHABLE_ENGINE_FIELDS as readonly string[]).includes(input.field));
+   if (!column && !engineOnly) return 'NO_DESTINATION';
+ 
+@@ -862,18 +915,6 @@
+     patch['buying_signal'] = value;
+     patch['signal_observed_at'] = input.claim.sourceDate ?? input.claim.retrievedAt ?? null;
+     if (!patch['signal_observed_at']) return 'SIGNAL_UNDATED';
+-  }
+-  /*
+-   * Hours a source states reach the column the plan reads (2026-11-25). The
+-   * plan reads `human_hours`, and only a person's edit wrote it, so research
+-   * that established how long one deal takes left the FULFILMENT link reading
+-   * "the hours are unknown" for ever. The high end of a stated range, because
+-   * more hours is the unfavourable reading; a sentence with no figure writes
+-   * the fact and leaves the column.
+-   */
+-  if (input.field === 'hours' && input.opportunity.humanHours === null) {
+-    const stated = readHours(input.claim.claim);
+-    if (stated) patch['human_hours'] = stated.high;
+   }
+   if (Object.keys(patch).length > 0) await updateOpportunity(input.opportunity.id, patch as never);
+ 
