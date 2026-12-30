@@ -1,0 +1,15 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2316,6 +2316,12 @@
+     if (latest.current?.revisionId !== rev.revisionId || latest.contract?.digest !== state.contract.digest || reviewCheckProblem(review, rev, latest.currentCheck) || !latestReviews.some((r) => r.verdict === 'PASS' && r.reviewer.id === review.reviewer.id && r.at === review.at) || latestReviews.some((r) => r.verdict === 'REVISE')) {
+       return { published: false as const, blockers: ['the checked evidence or independent review changed during finalization; read current state again'], intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
+     }
++    // An unchanged check event is not proof that its underlying evidence stayed current
++    // while the completion gate, referee and audit awaited. Recheck the original saved
++    // basis at the last existing publication boundary, not a newly substituted check.
++    const lateDrift = await basisChanges(input.goalId, basis, rev, !!state.currentCheck?.brain?.financial?.revisionForecast)
++      .catch(() => ['the saved evidence basis could not be reread during finalization']);
++    if (lateDrift.length) return { published: false as const, blockers: lateDrift, intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
+   }
+   await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.final, summary: `${summary} (${authored})`, detail, actorRef: actorOf(input.actor) });
+   // Completion is announced only from the exact persisted qualifying revision, not a generic goal reading.
