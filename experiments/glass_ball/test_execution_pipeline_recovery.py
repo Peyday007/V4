@@ -1150,7 +1150,12 @@ class RecoveryGroupedFreshBatch(unittest.TestCase):
                             [dict(shots[0],text=None,text_sha256=None,error="Different availability")]):
                     with self.assertRaisesRegex(ValueError,"conflicting retained physical group observation"):
                         prep(bad)
-            out=prep();payload=out["append_payload"]
+            from unittest.mock import patch
+            with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as preview_calls:
+                out=prep()
+            self.assertEqual(restore.call_count,1)
+            self.assertEqual(preview_calls.call_count,i+1) # replay of i prior events, then one current view
+            payload=out["append_payload"]
             self.assertEqual(out["native_fresh_batch"],r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],prior,sel,payload["snapshots"],
                 **kw,expected_prior_fingerprint=pin,captured_at=payload["captured_at"]))
             self.assertEqual(payload["captured_at"],NEW_DEADLINE);self.assertEqual(out["source_reads"],0)
@@ -1185,3 +1190,50 @@ class RecoveryGroupedFreshBatch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"one asserted capture timestamp"):
             r.prepare_pipeline_recovery_grouped_fresh_batch(b,c,v["journal"],prior,sel,shots,**kw,
                 expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=w["action_worksheet_fingerprint"])
+
+    def test_grouped_delta_base_and_mixed_chain_one_restore_exact(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,review,ch,kw=checkpoint_fixture()
+        item=next(x for x in review["intake"]["cases"] if x["result"]["source_review"]["unreviewed"])
+        note=dict(review_id=item["result"]["source_review"]["unreviewed"][0]["review_id"],quote="Synthetic operator terms.",
+            classification="UNKNOWN",claim="Fixture",decision_effect="Retain")
+        prior=r.append_pipeline_recovery_review_delta(b,c,v["journal"],ch,
+            [dict(case_id=item["case_id"],notes=[note],recheck_by=NEW_DEADLINE)],**kw,
+            expected_prior_fingerprint=ch["recovery_checkpoint_fingerprint"],expected_current_review_fingerprint=review["recovery_review_fingerprint"])
+        pin=prior["review_delta_chain_fingerprint"]
+        current=r.replay_pipeline_recovery_review_deltas(b,c,v["journal"],prior,**kw,expected_chain_fingerprint=pin)["review"]
+        opts=next_options(current,all_cases=True)
+        for choice in opts:
+            rr=next(x for x in current["cases"] if x["case_id"]==choice["case_id"])
+            if rr["status"]!="PROVISIONAL_RECOVERY_CONTEXT":continue
+            t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            choice.update(assessment_as_of=NEW_DEADLINE,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=["https://delta.example/shared"])])
+        eligible=[x["case_id"] for x in opts if x["directives"]]
+        self.assertGreaterEqual(len(eligible),2)
+        for i,cid in enumerate(eligible[:2]):
+            w=r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],prior,opts,**kw,expected_prior_fingerprint=pin)
+            g=w["fresh_capture_groups"][0]
+            shots=[dict(group_id=g["group_id"],captured_at=NEW_DEADLINE,text=None,text_sha256=None,error="Synthetic unavailable")]
+            sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=w["recovery_next_fingerprint"])
+            def prep(selection=sel,wp=w["action_worksheet_fingerprint"]):
+                return r.prepare_pipeline_recovery_grouped_fresh_batch(b,c,v["journal"],prior,selection,shots,**kw,
+                    expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=wp)
+            with patch.object(r,"_fresh_prior",wraps=r._fresh_prior) as restore,patch.object(r,"_native_next_from_replay",wraps=r._native_next_from_replay) as preview_calls:
+                got=prep()
+            self.assertEqual(restore.call_count,1);self.assertEqual(preview_calls.call_count,i+1)
+            payload=got["append_payload"]
+            baseline=r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],prior,sel,payload["snapshots"],**kw,
+                expected_prior_fingerprint=pin,captured_at=NEW_DEADLINE)
+            self.assertEqual(got["native_fresh_batch"],baseline)
+            self.assertEqual(baseline["fresh_unavailable_count"],1)
+            self.assertFalse(got["execution_authorized"]);self.assertEqual(got["source_reads"],0)
+            with self.assertRaisesRegex(ValueError,"exact current"):
+                prep(selection=dict(sel,expected_next_fingerprint="0"*64))
+            with self.assertRaisesRegex(ValueError,"exact current"):
+                prep(wp="0"*64)
+            prior=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],prior,notes=[],**payload,**kw,
+                expected_prior_fingerprint=pin,recheck_by="2026-12-30T00:00:00Z")
+            pin=prior["retained_chain_fingerprint"]
+            choice=next(x for x in opts if x["case_id"]==cid);choice.update(directives=[]);choice.pop("assessment_as_of")
+        self.assertEqual(prior["event_count"],2);self.assertEqual(prior["fresh_unavailable_observation_count"],2)

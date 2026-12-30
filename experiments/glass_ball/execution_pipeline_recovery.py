@@ -822,12 +822,26 @@ _FRESH_EVENT_FIELDS=("event_kind","parent_event_fingerprint","prior_fingerprint"
 
 
 def _prepare_fresh_from_current(state,current,chain,pin,selection,snapshots,captured_at,*,overlays=None,retained_chain=None):
-    from execution_workbench_round import import_round_snapshots
     from execution_research_pipeline import MAX_RESUMES
     _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
     if retained_chain is not None and retained_chain["event_count"]>=MAX_RESUMES:
         raise ValueError("bounded completion chain capacity exhausted")
     nxt=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=retained_chain)
+    return _prepare_fresh_from_verified_next(current,pin,selection,snapshots,captured_at,nxt,
+        overlays=overlays,retained_chain=retained_chain)
+
+
+def _prepare_fresh_from_verified_next(current,pin,selection,snapshots,captured_at,nxt,*,overlays=None,retained_chain=None):
+    """Internal only: consume the exact native next view just built from this replay.
+
+    The selected native importer still regenerates its own exact round preview
+    and validates the asserted observation. No caller-supplied view is trusted.
+    """
+    from execution_workbench_round import import_round_snapshots
+    from execution_research_pipeline import MAX_RESUMES
+    _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
+    if retained_chain is not None and retained_chain["event_count"]>=MAX_RESUMES:
+        raise ValueError("bounded completion chain capacity exhausted")
     if nxt["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]:
         raise ValueError("changed or out-of-scope exact recovery next preview")
     cid=selection["case_id"]
@@ -1009,10 +1023,15 @@ def prepare_pipeline_recovery_retained_next(ledger_bytes,cases,journal,chain,cho
 
 def _prepare_recovery_action_worksheet(state,prior,pin,choices):
     """One exact projection of current native choices, without transport or review."""
-    from execution_workbench_round import _latest_physical_capture_times
-    from execution_intelligence import research_packet
     exact,current,chain,overlays=_fresh_prior(state,prior,pin)
     nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
+    return _action_worksheet_from_verified_next(current,pin,nxt,overlays)
+
+
+def _action_worksheet_from_verified_next(current,pin,nxt,overlays):
+    """Project only an internally reconstructed native next view."""
+    from execution_workbench_round import _latest_physical_capture_times
+    from execution_intelligence import research_packet
     allowed=nxt.get("retained_append_allowed",True)
     reviewed={x["case_id"]:x for x in current["review"]["cases"]}
     rows=[];groups={}
@@ -1100,7 +1119,9 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
     """Translate shared physical snapshot assertions into one exact native batch."""
     from execution_workbench_sources import _page_digest
     _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
-    worksheet=_prepare_recovery_action_worksheet(state,prior,pin,selection["choices"])
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    nxt=_native_next_from_replay(state,current,selection["choices"],chain=chain,overlays=overlays,retained_chain=exact)
+    worksheet=_action_worksheet_from_verified_next(current,pin,nxt,overlays)
     if (worksheet["action_worksheet_fingerprint"]!=worksheet_pin or
             worksheet["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]):
         raise ValueError("exact current recovery action worksheet and next pins required")
@@ -1119,7 +1140,6 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
     # Verify already recorded physical observations from the exact current
     # history, including siblings. A group key names a capture window, not
     # permission to change the observation at the same asserted instant.
-    _,current,_,overlays=_fresh_prior(state,prior,pin)
     prior_observations={}
     for rr in current["review"]["cases"]:
         waves=overlays[rr["case_id"]]["waves"] if rr["case_id"] in overlays else rr["waves"]
@@ -1164,7 +1184,8 @@ def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,works
     captured_at=next(iter(times))
     snapshots=[dict(url=url,text=s["text"],text_sha256=s["text_sha256"],error=s["error"])
         for url,s in zip(action["exact_snapshot_urls"],chosen,strict=True)]
-    batch=_prepare_fresh_batch(state,prior,pin,selection,snapshots,captured_at)
+    batch=_prepare_fresh_from_verified_next(current,pin,selection,snapshots,captured_at,nxt,
+        overlays=overlays,retained_chain=exact)
     out=dict({k:batch[k] for k in ("journal_fingerprint","case_count","context_count","intake_error_count","missing_group_count","provisional_case_count","awaiting_review_count","snapshot_count","fresh_unavailable_count","source_reads","source_context_authenticated","source_freshness_authenticated","qualification_authenticated","independent_review_authenticated","best_proven","execution_authorized","authority")},
         protocol="goal5_pinned_recovery_grouped_fresh_batch_v1",native_fresh_batch=batch,
         action_worksheet_fingerprint=worksheet_pin,selected_group_ids=[required[u] for u in action["exact_snapshot_urls"]],
