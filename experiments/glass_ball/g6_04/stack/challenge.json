@@ -1,0 +1,494 @@
+{
+  "controlled": true,
+  "node": "v24.24.0",
+  "harness_sha256": "89f6604964fb51a1dad66d4c6af758e1a3002d54bfeaa27fdbc8eb822bf69038",
+  "augmented_sha256": "be2cea69111b2de97a88087b3a2f33f04be9811b884e8f2dfd010176856dc41e",
+  "runs": [
+    {
+      "scope": "g3_owner",
+      "variant": "existing",
+      "exit": 1,
+      "samples": [
+        {
+          "label": "unchanged monthly amounts",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            1200,
+            1200
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-01T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "expired unclassified payment and settlement",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            0,
+            0
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-03T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "new unclassified payment",
+          "before": [
+            0,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-03T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "clock advances with unchanged monetary amounts",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-04T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "settlement changes without payment change",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            400
+          ],
+          "since": [
+            "2026-12-05T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "ordinary target start changed",
+          "before": [
+            null,
+            null
+          ],
+          "current": [
+            null,
+            null
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        }
+      ],
+      "plan": "eeeea246282e981c84e2798b2fe2c2854496af02",
+      "passed": 26,
+      "tests": 30,
+      "failures": [
+        "expired unclassified payment and settlement",
+        "new unclassified payment",
+        "settlement changes without payment change",
+        "ordinary target start changed"
+      ]
+    },
+    {
+      "scope": "g3_owner",
+      "variant": "local_guard",
+      "exit": 0,
+      "samples": [
+        {
+          "label": "unchanged monthly amounts",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            1200,
+            1200
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-01T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "expired unclassified payment and settlement",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            0,
+            0
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-03T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "new unclassified payment",
+          "before": [
+            0,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-03T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "clock advances with unchanged monetary amounts",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-04T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "settlement changes without payment change",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            400
+          ],
+          "since": [
+            "2026-12-05T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "ordinary target start changed",
+          "before": [
+            null,
+            null
+          ],
+          "current": [
+            null,
+            null
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        }
+      ],
+      "plan": "f3ca0007a6b8bfeb950c8c5524accdfc81ae3e4b",
+      "passed": 30,
+      "tests": 30,
+      "failures": []
+    },
+    {
+      "scope": "combined",
+      "variant": "existing",
+      "exit": 1,
+      "samples": [
+        {
+          "label": "unchanged monthly amounts",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            1200,
+            1200
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-01T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "expired unclassified payment and settlement",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            0,
+            0
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-03T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "new unclassified payment",
+          "before": [
+            0,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-03T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "clock advances with unchanged monetary amounts",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-04T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "settlement changes without payment change",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            400
+          ],
+          "since": [
+            "2026-12-05T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        },
+        {
+          "label": "ordinary target start changed",
+          "before": [
+            null,
+            null
+          ],
+          "current": [
+            null,
+            null
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": false
+        }
+      ],
+      "plan": "4bafbaf304c3500d7acbeb3baed637b7cb1e6613",
+      "passed": 26,
+      "tests": 30,
+      "failures": [
+        "expired unclassified payment and settlement",
+        "new unclassified payment",
+        "settlement changes without payment change",
+        "ordinary target start changed"
+      ]
+    },
+    {
+      "scope": "combined",
+      "variant": "local_guard",
+      "exit": 0,
+      "samples": [
+        {
+          "label": "unchanged monthly amounts",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            1200,
+            1200
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-01T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "expired unclassified payment and settlement",
+          "before": [
+            1200,
+            1200
+          ],
+          "current": [
+            0,
+            0
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-03T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "new unclassified payment",
+          "before": [
+            0,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-03T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "clock advances with unchanged monetary amounts",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            0
+          ],
+          "since": [
+            "2026-12-04T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": true,
+          "stampPresent": true,
+          "expectedHeld": true
+        },
+        {
+          "label": "settlement changes without payment change",
+          "before": [
+            400,
+            0
+          ],
+          "current": [
+            400,
+            400
+          ],
+          "since": [
+            "2026-12-05T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        },
+        {
+          "label": "ordinary target start changed",
+          "before": [
+            null,
+            null
+          ],
+          "current": [
+            null,
+            null
+          ],
+          "since": [
+            "2026-12-01T00:00:00.000Z",
+            "2026-12-04T00:00:00.000Z"
+          ],
+          "held": false,
+          "stampPresent": false,
+          "expectedHeld": false
+        }
+      ],
+      "plan": "0c1f3a23b5a5758d89417bdcf40ad3869b978390",
+      "passed": 30,
+      "tests": 30,
+      "failures": []
+    }
+  ]
+}

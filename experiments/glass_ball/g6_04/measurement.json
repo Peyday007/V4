@@ -1,0 +1,119 @@
+{
+  "measurement": "One live GitHub source acquisition per route, followed by controlled local replay. No acceptance or dispatch.",
+  "date": "2026-12-30 UTC",
+  "production": "77379d9355595e231388398fec523163174434e6",
+  "g3": "f2d9d86949927b18c68f3424491e921a403650d1",
+  "g2": "ab56820edc1fd9d314a32e3da03ac5fbdb78bfab",
+  "source": {
+    "expected_paths": 27,
+    "files": 26,
+    "absent": 1,
+    "utf8_source_bytes": 2495177,
+    "final_files": 22,
+    "final_manifest_sha256": "622cc8350323b7bf27c78a50250a771c548ae0fe0125a80e18c09861d9556d32"
+  },
+  "full": {
+    "ref_requests": 2,
+    "ref_ms": 331,
+    "source_requests": 27,
+    "fetch_workers": 6,
+    "source_fetch_ms": 1779,
+    "materialize_ms": 2055,
+    "acquire_ms": 4165,
+    "controlled_replay_ms": 1572.408
+  },
+  "partial": {
+    "inherited_files": 17,
+    "cached_bytes": 2183829,
+    "full_files": 9,
+    "fresh_bytes": 311348,
+    "first_line_code_units": 719,
+    "source_requests": 27,
+    "fetch_workers": 6,
+    "source_fetch_ms": 3154,
+    "materialize_ms": 1151,
+    "fetch_materialize_ms": 4305,
+    "controlled_replay_ms": 1413.135
+  },
+  "pinned": {
+    "ref_requests": 2,
+    "source_requests": 0,
+    "new_files": 0,
+    "inventory_and_pins_ms": 127,
+    "ref_ms": 375,
+    "acquire_ms": 502,
+    "controlled_replay_including_new_challenge_ms": 2559,
+    "with_extended_checks_ms": 3061
+  },
+  "quality": {
+    "source_misses": 0,
+    "extra_files_staged": 0,
+    "unmatched_bytes": 0,
+    "duplicate_source_fetches_on_pinned_path": 0,
+    "reverse_and_reapply": true,
+    "additional_native_calls": 0,
+    "new_paid_jobs": 0,
+    "dollar_cost_delta": null,
+    "notes": "Source byte counts exclude envelopes and commit metadata. Wall times exclude shared post-run branch checks, authoring and reviewer time. Unequal replay panels prohibit an end-to-end speed ratio."
+  },
+  "review": {
+    "cutoff": "2026-12-30T00:21:03Z",
+    "independent_full_ms": 8403,
+    "paired_ms": 8208,
+    "changes": [
+      {
+        "issue": 2,
+        "updated_at": "2026-12-30T00:32:01Z",
+        "newRows": [
+          8204579684,
+          8204618582,
+          8204692438,
+          8204692793,
+          8204736211,
+          8204781281,
+          8204853210
+        ],
+        "selectedCount": 11,
+        "sourceCount": 917,
+        "pins": [
+          8204431763,
+          8204068543
+        ],
+        "missed": [],
+        "extra": [],
+        "oldEdits": []
+      },
+      {
+        "issue": 2024,
+        "updated_at": "2026-12-30T00:33:48Z",
+        "newRows": [
+          8204599459,
+          8204618216,
+          8204705821,
+          8204730668,
+          8204852839,
+          8204869384,
+          8204898547
+        ],
+        "selectedCount": 11,
+        "sourceCount": 746,
+        "pins": [
+          8195208138,
+          8203252684
+        ],
+        "missed": [],
+        "extra": [],
+        "oldEdits": []
+      }
+    ],
+    "unresolved_added_to_pins": [
+      8204362807,
+      8204526999
+    ],
+    "followup_seen": [
+      8204967088,
+      8204967406,
+      8204976298
+    ]
+  }
+}
