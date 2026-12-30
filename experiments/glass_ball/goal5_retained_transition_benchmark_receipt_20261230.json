@@ -1,0 +1,342 @@
+{
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "c9d9049726505e21aedd52d911d2c8162bd26926",
+  "claim": 8205487243,
+  "source_files": {
+    "execution_workbench_transition_benchmark.py": {
+      "git_blob": "b5ce68afff12936e85f42eeaaed703c2333ba41f",
+      "sha256": "f3af25aedcb9d296563cb2dfa27cae761dfefbfc52787d00190b05e9b05440e4"
+    },
+    "test_execution_workbench_transition_benchmark.py": {
+      "git_blob": "d6734d5cedb4225ecad387c1fa2876aa0fcc7c9c",
+      "sha256": "c4bf6f90cdcd7a03c531645a269f87d97313e9af31872305ae1ab561edabe673"
+    }
+  },
+  "root": {
+    "parent_red_missing_module": 1,
+    "reconstructed_passed": 478,
+    "focused_passed": 1,
+    "compile": "PASS",
+    "timing_sum_case_medians_ms": {
+      "baseline": 48.54432,
+      "integrated": 47.437881
+    }
+  },
+  "independent": {
+    "focused_passed": 66,
+    "repeat_count": 7,
+    "exact_parity_cases": 7,
+    "eligible_units": 70,
+    "snapshot_reviews": [
+      21,
+      14
+    ],
+    "caller_review_invocations": [
+      14,
+      7
+    ],
+    "caller_links": [
+      14,
+      0
+    ],
+    "source_calls": 0,
+    "timing_sum_case_medians_ms": {
+      "baseline": 47.674,
+      "integrated": 45.837
+    },
+    "blocking_defects": 0
+  },
+  "result": {
+    "protocol": "goal5_synthetic_retained_transition_benchmark_v1",
+    "repeats": 5,
+    "cases": [
+      {
+        "case": "membership",
+        "mode": "match",
+        "eligible_units": 4,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED",
+        "consolidated_comparison_present": true,
+        "retained_reconciliation_required": false,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 2,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            4443531,
+            3711457,
+            3699128,
+            3760550,
+            4119381
+          ],
+          "integrated": [
+            3763836,
+            3683875,
+            4006231,
+            3865679,
+            4039221
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 3760550,
+          "integrated": 3865679
+        }
+      },
+      {
+        "case": "license",
+        "mode": "changed_cutoff",
+        "eligible_units": 6,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "RECONCILE_RETAINED_OUTCOME_DIFFERENCES",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": true,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 2,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            5327553,
+            4946920,
+            4949764,
+            5253972,
+            5099320
+          ],
+          "integrated": [
+            4791536,
+            4772356,
+            4872768,
+            4854249,
+            5204187
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 5099320,
+          "integrated": 4854249
+        }
+      },
+      {
+        "case": "coordination",
+        "mode": "complete_removed",
+        "eligible_units": 8,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "RECONCILE_RETAINED_OUTCOME_DIFFERENCES",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": true,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 2,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            5544851,
+            5426993,
+            5442476,
+            5349747,
+            5197006
+          ],
+          "integrated": [
+            5073700,
+            4898126,
+            4913239,
+            5204909,
+            5519112
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 5426993,
+          "integrated": 5073700
+        }
+      },
+      {
+        "case": "shipment",
+        "mode": "old_receipt_foreign_exposure",
+        "eligible_units": 10,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "RECONCILE_CROSS_SOURCE_CONTRADICTIONS",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": false,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 3,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            7706951,
+            8877977,
+            7135820,
+            7036251,
+            7294139
+          ],
+          "integrated": [
+            7286327,
+            7944350,
+            6761005,
+            7806722,
+            6662747
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 7294139,
+          "integrated": 7286327
+        }
+      },
+      {
+        "case": "project",
+        "mode": "partial_shared_context",
+        "eligible_units": 12,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": false,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 0,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            7889097,
+            7900202,
+            7477516,
+            7531196,
+            7786541
+          ],
+          "integrated": [
+            9255556,
+            11085606,
+            7161879,
+            7356653,
+            7694743
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 7786541,
+          "integrated": 7694743
+        }
+      },
+      {
+        "case": "rental",
+        "mode": "known_now_unknown",
+        "eligible_units": 14,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "RECONCILE_RETAINED_OUTCOME_DIFFERENCES",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": true,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 2,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            8239865,
+            8978408,
+            8674350,
+            8339786,
+            8690565
+          ],
+          "integrated": [
+            13088436,
+            7982717,
+            10107010,
+            8362430,
+            8058291
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 8674350,
+          "integrated": 8362430
+        }
+      },
+      {
+        "case": "event",
+        "mode": "prior_conflict",
+        "eligible_units": 16,
+        "oracle_passed": true,
+        "exact_comparison_parity": true,
+        "exact_task_scope_parity": true,
+        "exact_denominator_parity": true,
+        "review_route": "RECONCILE_RETAINED_OUTCOME_DIFFERENCES",
+        "consolidated_comparison_present": false,
+        "retained_reconciliation_required": true,
+        "baseline_snapshot_reviews": 3,
+        "integrated_snapshot_reviews": 2,
+        "baseline_caller_review_invocations": 2,
+        "integrated_caller_review_invocations": 1,
+        "baseline_caller_task_links": 3,
+        "integrated_caller_task_links": 0,
+        "source_calls": 0,
+        "local_wall_ns_samples": {
+          "baseline": [
+            19748850,
+            10547013,
+            10247763,
+            10305950,
+            10502427
+          ],
+          "integrated": [
+            19247724,
+            22264698,
+            10068392,
+            10300753,
+            10183466
+          ]
+        },
+        "median_local_wall_ns": {
+          "baseline": 10502427,
+          "integrated": 10300753
+        }
+      }
+    ],
+    "exact_parity_cases": 7,
+    "totals": {
+      "eligible_units": 70,
+      "baseline_snapshot_reviews": 21,
+      "integrated_snapshot_reviews": 14,
+      "baseline_caller_review_invocations": 14,
+      "integrated_caller_review_invocations": 7,
+      "baseline_caller_task_links": 14,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0
+    },
+    "limitations": "Synthetic mechanism fixtures, not independently held-out commercial evidence. Same capable baseline reviewers, shared deterministic reference linker and indexed exact task assembly. Snapshot counts are instrumented local calls; caller link counts measure orchestration, not eliminated judgment, human time, real source calls or live cash improvement. Timings are local and noisy; independent real-world evaluation remains required.",
+    "actual_superiority_proven": false,
+    "execution_authorized": false
+  }
+}
