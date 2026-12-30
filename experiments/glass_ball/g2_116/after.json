@@ -1,0 +1,582 @@
+{
+  "classification": "Controlled historical regression transport and adversarial controls. Exact native source scope-map, both scope consumers, range selection, native volume/money/price-role and contradiction readers with type-only erasure; repository reads controlled, supplier and settlement branches not exercised. No native compiler, DB or market qualification.",
+  "passed": 18,
+  "total": 18,
+  "results": [
+    {
+      "name": "historical 140 filters; controlled admitted range",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "periodic parser abbreviation",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "per-held periodic $29 fixture",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 29,
+          "high": 29,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "same-scope proposal is conditional only",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "price",
+            "note": "Brain's proposal"
+          },
+          "note": "proposed range only; no buyer exchange is shown",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "NO_EXCHANGE_SHOWN",
+        "counts": false,
+        "cue": "We propose $90/mo for filter replacement.",
+        "why": "the evidence (\"We propose $90/mo for filter replacement.\") shows no buyer paying a supplier for a deliverable"
+      }
+    },
+    {
+      "name": "no exchange EVIDENCE does not establish recurring",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "not a price per sale: the only figure on record is the evidence (\"We propose $90/mo for filter replacement.\") shows no buyer paying a supplier for a deliverable; what these buyers pay for the deliverable is not established",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "NO_EXCHANGE_SHOWN",
+        "counts": false,
+        "cue": "We propose $90/mo for filter replacement.",
+        "why": "the evidence (\"We propose $90/mo for filter replacement.\") shows no buyer paying a supplier for a deliverable"
+      }
+    },
+    {
+      "name": "seller asks monthly",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "not a price per sale: the only figure on record is sellers' asking prices (\"list filter replacement for $\"), with no buyer shown paying them; what these buyers pay is not established; what these buyers pay for the deliverable is not established",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "ASKING_PRICE",
+        "counts": false,
+        "cue": "list filter replacement for $",
+        "why": "sellers' asking prices (\"list filter replacement for $\"), with no buyer shown paying them; what these buyers pay is not established"
+      }
+    },
+    {
+      "name": "supplier cost per month",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "not a price per sale: the only figure on record is what printers pay their own supplier (\"Printers pay\"), an input cost, not these buyers' price; what these buyers pay for the deliverable is not established",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SUPPLIER_COST",
+        "counts": false,
+        "cue": "Printers pay",
+        "why": "what printers pay their own supplier (\"Printers pay\"), an input cost, not these buyers' price"
+      }
+    },
+    {
+      "name": "off market range per month",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "not a price per sale: the only figure on record is the evidence (\"The homeowners paid $90 a month for small roof repairs.\") is about another market; what these buyers pay for the deliverable is not established",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "OFF_MARKET",
+        "counts": false,
+        "cue": "The homeowners paid $90 a month for small roof repairs.",
+        "why": "the evidence (\"The homeowners paid $90 a month for small roof repairs.\") is about another market"
+      }
+    },
+    {
+      "name": "contested even though SALE",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "price",
+            "note": "Brain's proposal"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [
+        {
+          "field": "revenueRange",
+          "scope": "OPENING",
+          "quote": "Dental offices paid $90 a month for filter replacement, but this source does not match the proposed offer."
+        }
+      ],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "contested recommendation",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "provenance": "UNKNOWN",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "price",
+            "note": "Brain's proposal"
+          },
+          "note": "not a price per sale: the only figure on record is the evidence (\"We propose $90/mo for filter replacement, but this source does not match the proposed offer.\") shows no buyer paying a supplier for a deliverable; what these buyers pay for the deliverable is not established",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [
+        {
+          "field": "revenueRange",
+          "scope": "OPENING",
+          "quote": "We propose $90/mo for filter replacement, but this source does not match the proposed offer."
+        }
+      ],
+      "reading": {
+        "direction": "NO_EXCHANGE_SHOWN",
+        "counts": false,
+        "cue": "We propose $90/mo for filter replacement, but this source does not match the proposed offer.",
+        "why": "the evidence (\"We propose $90/mo for filter replacement, but this source does not match the proposed offer.\") shows no buyer paying a supplier for a deliverable"
+      }
+    },
+    {
+      "name": "actual one-time paid price",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "existing raw monthly",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": null,
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "existing title monthly",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "existing explicit repeat purchase",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_TRANSACTION"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "no range or repeat",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": {
+        "price": null,
+        "priceNature": null
+      },
+      "contests": [],
+      "reading": null
+    },
+    {
+      "name": "no-positive raw zero",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": true,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "positive raw card not overridden by range",
+      "expected": false,
+      "admitted": false,
+      "pass": true,
+      "direct": "pays once: this goal counts a monthly recurring run-rate, which a one-off sale does not move",
+      "arrangement": "its revenue does not recur from the same buyer: this goal counts a monthly recurring run-rate",
+      "recurring": false,
+      "selected": null,
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    },
+    {
+      "name": "unscoped goal unaffected",
+      "expected": true,
+      "admitted": true,
+      "pass": true,
+      "direct": null,
+      "arrangement": null,
+      "recurring": false,
+      "selected": {
+        "price": {
+          "value": null,
+          "low": 90,
+          "high": 90,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture"
+          },
+          "note": "the revenue range the sources state",
+          "measures": "PER_PERIOD"
+        },
+        "priceNature": {
+          "nature": "PURCHASE",
+          "cue": null
+        }
+      },
+      "contests": [],
+      "reading": {
+        "direction": "SALE",
+        "counts": true,
+        "cue": null,
+        "why": null
+      }
+    }
+  ],
+  "source": "4c870a978060a27e3e4350d6507dce7335038365"
+}

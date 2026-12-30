@@ -1,0 +1,157 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -30,7 +30,7 @@
+ import { breaksOperatingModel, fulfillerParty, goalOwnerLabour, operatingFactsOf, operatingFit } from '../../domain/operatingModel.ts';
+ import { excludedBy, exclusionLabel, goalExclusions, type ExclusionClass } from './exclusions.ts';
+ import { listOpportunities } from '../../repos/cashPortfolio.ts';
+-import { cardFactList, cardFactMap, cardFactsForMany } from '../../repos/cashCardFacts.ts';
++import { cardFactList, cardFactsForMany } from '../../repos/cashCardFacts.ts';
+ import { fulfillerIsATool, marketMismatch, offerShapeContradiction, sourceContradictions, type ContradictionScope, type SourceContradiction } from './sourceFit.ts';
+ import { foldSameOffering, offeringGroups, offeringRecordFoldable, offeringSurvivorFirst } from './duplicates.ts';
+ import { agreementsFor } from '../../repos/cashJourney.ts';
+@@ -2600,6 +2600,71 @@
+   return 'PER_TRANSACTION';
+ }
+ 
++/** Share no-column price adjudication between modelling and monthly admission. */
++function selectedRangePrice(
++  opportunity: CashOpportunity,
++  currency: string,
++  fact: (field: string) => CashCardFact | null,
++  contests: readonly CardContest[],
++): { price: ModelInput | null; priceNature: ReturnType<typeof paymentNatureOf> | null } {
++  let price: ModelInput | null = null;
++  let priceNature: ReturnType<typeof paymentNatureOf> | null = null;
++  const range = fact('revenueRange');
++  /*
++   * One billing period's price is a whole-deal figure (decisive-10 d09,
++   * 2026-11-25): "$29 per truck per month" is what one small carrier pays a
++   * month, as `priceContradiction` already reads it. Refusing it left a
++   * researched subscription with no price at all.
++   */
++  const whole = range ? readMoneyFigures(range.value, currency).filter((one) => !one.perUnit || one.perPeriod) : [];
++  /*
++   * A price per thing the buyer holds, per period ("$29 per truck per month",
++   * "$8 per driver per month"), is at least what one buyer pays a period:
++   * every buyer holds one. The one-unit figure is the cautious end, and the
++   * range's own top is never scaled up by a fleet size nobody stated.
++   */
++  const perHeld = range && whole.length === 0 ? [...range.value.matchAll(PER_HELD_PER_PERIOD)].map((m) => readMoneyFigures(m[0], currency)[0]).filter((one): one is NonNullable<typeof one> => !!one) : [];
++  const figures = whole.length > 0 ? whole : perHeld;
++  if (range && figures.length > 0) {
++    const values = figures.map((one) => one.cents / 100).sort((a, b) => a - b);
++    const p = kindToProvenance(range);
++    /*
++     * The range is read as a transaction as the card's own price is (glass balls M1, 2026-12-05): a PA DGS contract
++     * total of $1,000,000–$5,000,000 and "PA Preferred" grants of $10,000–$500,000 stood as price bounds wide enough to
++     * "bring it into the leading combination" (wst_a532), because only a card price was ever checked for what it pays.
++     * A total or an award is no price and keeps no bounds.
++     */
++    const reading = readPriceEvidence(range.value, opportunity);
++    priceNature = paymentNatureOf(range.value);
++    const measures = priceMeasure(reading, priceNature, range.value, opportunity.title, currency);
++    // No raw card price exists in this branch: a number for another role or
++    // transaction is not even a bound on this buyer's actual price.
++    // An explicit same-scope unobserved proposal can remain an assumption,
++    // but is never evidence of an exchange or a supported reach.
++    const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN' &&
++      !contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange');
++    price = measures === 'AGGREGATE' || measures === 'AWARD' || (!reading.counts && !proposal)
++      ? { value: null, low: null, high: null, provenance: 'UNKNOWN', source: p.source, note: `not a price per sale: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established`, measures }
++      : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: proposal ? 'proposed range only; no buyer exchange is shown' : 'the revenue range the sources state', measures };
++  }
++  return { price, priceNature };
++}
++
++/** Range-only recurrence is a scope admission, not evidence of demand or collection. */
++function rangePriceRepeats(
++  opportunity: CashOpportunity,
++  facts: readonly CashCardFact[],
++  currency: string,
++  now: Date,
++): boolean {
++  if (opportunity.priceCents !== null && opportunity.priceCents > 0) return false;
++  const { fact, contests } = contestedCard(facts, opportunity, now);
++  if (contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange')) return false;
++  const { price } = selectedRangePrice(opportunity, currency, fact, contests);
++  return price !== null && price.measures === 'PER_PERIOD' && price.provenance !== 'UNKNOWN' &&
++    (price.high !== null || price.value !== null);
++}
++
+ /**
+  * Everything the model needs to know about one opportunity, read from its rows.
+  * Exported so its branches can be driven through the real card-fact read
+@@ -2698,44 +2763,7 @@
+       };
+     }
+   } else {
+-    const range = fact('revenueRange');
+-    /*
+-     * One billing period's price is a whole-deal figure (decisive-10 d09,
+-     * 2026-11-25): "$29 per truck per month" is what one small carrier pays a
+-     * month, as `priceContradiction` already reads it. Refusing it left a
+-     * researched subscription with no price at all.
+-     */
+-    const whole = range ? readMoneyFigures(range.value, currency).filter((one) => !one.perUnit || one.perPeriod) : [];
+-    /*
+-     * A price per thing the buyer holds, per period ("$29 per truck per month",
+-     * "$8 per driver per month"), is at least what one buyer pays a period:
+-     * every buyer holds one. The one-unit figure is the cautious end, and the
+-     * range's own top is never scaled up by a fleet size nobody stated.
+-     */
+-    const perHeld = range && whole.length === 0 ? [...range.value.matchAll(PER_HELD_PER_PERIOD)].map((m) => readMoneyFigures(m[0], currency)[0]).filter((one): one is NonNullable<typeof one> => !!one) : [];
+-    const figures = whole.length > 0 ? whole : perHeld;
+-    if (range && figures.length > 0) {
+-      const values = figures.map((one) => one.cents / 100).sort((a, b) => a - b);
+-      const p = kindToProvenance(range);
+-      /*
+-       * The range is read as a transaction as the card's own price is (glass balls M1, 2026-12-05): a PA DGS contract
+-       * total of $1,000,000–$5,000,000 and "PA Preferred" grants of $10,000–$500,000 stood as price bounds wide enough to
+-       * "bring it into the leading combination" (wst_a532), because only a card price was ever checked for what it pays.
+-       * A total or an award is no price and keeps no bounds.
+-       */
+-      const reading = readPriceEvidence(range.value, opportunity);
+-      priceNature = paymentNatureOf(range.value);
+-      const measures = priceMeasure(reading, priceNature, range.value, opportunity.title, currency);
+-      // No raw card price exists in this branch: a number for another role or
+-      // transaction is not even a bound on this buyer's actual price.
+-      // An explicit same-scope unobserved proposal can remain an assumption,
+-      // but is never evidence of an exchange or a supported reach.
+-      const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN' &&
+-        !contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange');
+-      price = measures === 'AGGREGATE' || measures === 'AWARD' || (!reading.counts && !proposal)
+-        ? { value: null, low: null, high: null, provenance: 'UNKNOWN', source: p.source, note: `not a price per sale: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established`, measures }
+-        : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: proposal ? 'proposed range only; no buyer exchange is shown' : 'the revenue range the sources state', measures };
+-    }
++    ({ price, priceNature } = selectedRangePrice(opportunity, currency, fact, contests));
+   }
+   if (!price) return { reason: 'no price on the card and no published revenue figure: research the price first' };
+   const priceContest = contests.find((c) => c.scope === 'OPENING') ?? contests.find((c) => c.field === 'price' || c.field === 'revenueRange');
+@@ -3373,11 +3401,16 @@
+   const ownerLabour = goalOwnerLabour({ ...input.goal, target: { resources: target.resources } });
+   // What the goal's own words confine it to (an industry, recurring revenue): this goal's plan only (§105).
+   const scope = target.scope;
++  const scopeNow = input.now ?? new Date();
+   const scoped = new Map<string, HeldTerms>();
+   for (const opportunity of live) {
+-    const fact = await cardFactMap(opportunity.id, opportunity.projectId ?? undefined);
++    const facts = await cardFactList(opportunity.id, opportunity.projectId ?? undefined);
++    const byField = new Map(facts.map((f) => [f.field, f]));
++    const fact = (field: string) => byField.get(field) ?? null;
+     const ttc = fact('timeToFirstCash')?.value;
+-    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring: repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null), days: ttc ? readSettlementDays(ttc) : null, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
++    const recurring = repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null) ||
++      (scope?.recurring === 'MONTHLY' && rangePriceRepeats(opportunity, facts, target.currency, scopeNow));
++    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days: ttc ? readSettlementDays(ttc) : null, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
+   }
+   for (const opportunity of ordered) {
+     const tier = tierOf.get(opportunity.id) ?? 'SIGNAL';
+@@ -3420,7 +3453,7 @@
+       continue;
+     }
+     const twinPrices = (twinsOf.get(opportunity.id) ?? []).filter((one) => one.currency === opportunity.currency).map((one) => one.priceCents! / 100);
+-    const modelled = await modelOpportunity(opportunity, 0, tier, target.currency, lessons, knowledge, input.now ?? new Date(), target.daysLeft, input.delivers ?? [], twinPrices);
++    const modelled = await modelOpportunity(opportunity, 0, tier, target.currency, lessons, knowledge, scopeNow, target.daysLeft, input.delivers ?? [], twinPrices);
+     trace(`modelled ${opportunity.id}`);
+     if ('reason' in modelled) {
+       excluded.push({ opportunityId: opportunity.id, title: opportunity.title, reason: modelled.reason });
