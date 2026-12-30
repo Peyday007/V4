@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import stat
+import tempfile
 from pathlib import Path
 
 from execution_intelligence import _exact_json
@@ -728,6 +729,59 @@ def _load_local_joint_checkpoint_file(path,expected_sha256):
     return checkpoint
 
 
+def _publish_private_receipt(path,raw):
+    """Publish complete private bytes atomically; never clobber a destination.
+
+    A process interruption during serialization/write may leave a private
+    same-directory staging file, never a partial authoritative output. Like
+    fixture journal initialization, require a local filesystem with atomic
+    no-clobber hard links and directory sync. After a successful link an
+    uncertain sync/cleanup outcome requires readback, not deletion/reset.
+    """
+    path=Path(path)
+    dirfd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+    staged=None;published=False;primary=None
+    try:
+        fd,name=tempfile.mkstemp(prefix=".goal5-private-receipt-",dir=path.parent)
+        staged=Path(name)
+        try:
+            handle=os.fdopen(fd,"wb")
+        except BaseException:
+            os.close(fd)
+            raise
+        with handle:
+            if handle.write(raw)!=len(raw):
+                raise OSError("incomplete private receipt write")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(staged,path)
+        published=True
+        try:
+            os.fsync(dirfd)
+        except OSError as exc:
+            raise OSError("private receipt may already be published; inspect exact output before retry") from exc
+    except BaseException as exc:
+        primary=exc
+        raise
+    finally:
+        cleanup=[]
+        try:
+            if staged is not None:staged.unlink(missing_ok=True)
+        except OSError as exc:
+            cleanup.append(exc)
+        try:
+            os.close(dirfd)
+        except OSError as exc:
+            cleanup.append(exc)
+        if cleanup:
+            message=("private receipt already published; inspect exact output before retry" if published
+                     else "private receipt staging cleanup failed")
+            if primary is None:
+                raise OSError(message) from cleanup[0]
+            if hasattr(primary,"add_note"):
+                primary.add_note(message)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path)
@@ -812,16 +866,15 @@ def main():
         else:
             raw=(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)+"\n").encode("utf-8")
         if receipt_local:
-            # Original data can be commercially sensitive. O_EXCL refuses
-            # existing files and symlinks; never widen beyond owner access.
+            # Original data can be commercially sensitive. Publish only a
+            # complete owner-private file; never replace an existing output.
             try:
-                fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-                with os.fdopen(fd,"wb") as handle:handle.write(raw)
+                _publish_private_receipt(args.output,raw)
             except OSError as exc:
                 if journal_command:
                     if op in ("initialize_automation_journal","append_automation_journal"):
-                        raise OSError("fixture journal may already be committed; inspect exact journal using a new receipt path, never reset") from exc
-                    raise OSError("read-only fixture receipt not written; repeat the exact inspection or preparation with a new receipt path") from exc
+                        raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
+                    raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
                 raise
         else:
             with args.output.open("xb") as handle:handle.write(raw)
