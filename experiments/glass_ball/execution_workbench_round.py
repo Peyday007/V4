@@ -641,8 +641,9 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
 
 def _collect_ready(p,*,source_reader,source_capture_origin,cache):
     """Only a prepared invocation whose deterministic prerequisites passed."""
-    if p.get("prepared_residual_plan_fingerprint") is not None:
-        _assert_prepared_residual_plan(p)
+    residual=p.get("prepared_residual_plan_fingerprint") is not None
+    if residual:_assert_prepared_residual_plan(p)
+    if residual or (p["picked"] and source_reader is not None):
         # The caller may retain references to literal anchors, request fields
         # or an imported receipt and mutate them inside a source callback.
         # Preserve the checked packet before any read, without copying/replaying

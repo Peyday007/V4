@@ -1,0 +1,73 @@
+{
+  "protocol": "g5_common_callback_receipt_isolation_controlled_v1",
+  "parent": "180da8bf34a880819149f50dc4d5911c050e8446",
+  "claim": 8208456998,
+  "scope": "synthetic exact source transport receipt isolation only",
+  "tests": {
+    "root_full_reconstructed": 565,
+    "root_focused_new": 3,
+    "root_red_new": 3,
+    "independent_focused": 44
+  },
+  "root_mutations": [
+    {
+      "path": "ordinary query imported search",
+      "mutated": "caller anchor and exact search row",
+      "parent": "stale returned query plan",
+      "new": "same original query/search receipt; exact replay and completion",
+      "reads": 1
+    },
+    {
+      "path": "direct fresh source",
+      "mutated": "caller request buyer and directive URLs",
+      "parent": "changed returned active request",
+      "new": "original active request and directive; completion",
+      "reads": 1
+    },
+    {
+      "path": "bound ordinary import",
+      "mutated": "caller imported search row",
+      "parent": "invalid returned search receipt",
+      "new": "original search result, exact replay and completion",
+      "reads": 1
+    }
+  ],
+  "independent_actual_bound_continuation": {
+    "mutated": "caller buyer, original search phrase, and caller history list cleared during read",
+    "outcome": "prior waves, active request, directives, original origin and manifest digests equal before callback, full prior-lead replay/completion/replan succeeds",
+    "reads": 1
+  },
+  "nonmutation_parity": {
+    "method": "alternating exact parent vs new module, 2 processes × 15 repetitions per arm/case, fixed synthetic clocks, complete round+completion fingerprint",
+    "cases": [
+      {
+        "name": "direct",
+        "exact": true,
+        "reads_both": 1,
+        "parent_median_ms": 1.91,
+        "new_median_ms": 1.942
+      },
+      {
+        "name": "ordinary_query",
+        "exact": true,
+        "reads_both": 1,
+        "parent_median_ms": 6.013,
+        "new_median_ms": 6.087
+      },
+      {
+        "name": "bound_import",
+        "exact": true,
+        "reads_both": 1,
+        "parent_median_ms": 11.125,
+        "new_median_ms": 11.179
+      }
+    ]
+  },
+  "limitations": [
+    "small local CPU overhead, no speed or real commercial proof",
+    "normal callback input isolation, not adversarial in-process sandbox",
+    "standalone individual collection entrypoints outside shared research round not changed in this slice",
+    "independent real matched outcomes still absent"
+  ],
+  "execution_authorized": false
+}
