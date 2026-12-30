@@ -1,0 +1,346 @@
+{
+  "classification": "controlled synthetic offline labels only",
+  "parent": "39d8d3422e0b0e9e1fe70954fdbae8975b0ad9e6",
+  "policy": "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE",
+  "root": {
+    "fixtures": [
+      {
+        "shape": "facility access",
+        "score_old": [
+          0,
+          5,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "score_new": [
+          2,
+          2,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "search_calls": [
+          14,
+          14
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "reviews": [
+          5,
+          4
+        ],
+        "context_ready": [
+          0,
+          2
+        ],
+        "held": [
+          7,
+          5
+        ],
+        "median_ms_search": [
+          6.4017,
+          6.679
+        ],
+        "median_ms_direct": [
+          3.0553,
+          3.5196
+        ]
+      },
+      {
+        "shape": "shipment",
+        "score_old": [
+          1,
+          4,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "score_new": [
+          2,
+          2,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "search_calls": [
+          18,
+          18
+        ],
+        "source_reads": [
+          3,
+          3
+        ],
+        "reviews": [
+          9,
+          6
+        ],
+        "context_ready": [
+          1,
+          2
+        ],
+        "held": [
+          5,
+          4
+        ],
+        "median_ms_search": [
+          6.9719,
+          8.0174
+        ],
+        "median_ms_direct": [
+          3.9004,
+          4.4569
+        ]
+      },
+      {
+        "shape": "records export",
+        "score_old": [
+          0,
+          0,
+          0,
+          0,
+          4,
+          4,
+          1,
+          1,
+          2
+        ],
+        "score_new": [
+          0,
+          0,
+          0,
+          2,
+          2,
+          4,
+          0,
+          0,
+          0
+        ],
+        "search_calls": [
+          14,
+          14
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "reviews": [
+          6,
+          4
+        ],
+        "context_ready": [
+          1,
+          2
+        ],
+        "held": [
+          6,
+          5
+        ],
+        "median_ms_search": [
+          6.2668,
+          6.0648
+        ],
+        "median_ms_direct": [
+          3.3095,
+          3.2314
+        ]
+      }
+    ],
+    "direct_same_scores": true,
+    "actual_cap": {
+      "queries": 24,
+      "eligible_associations": 40,
+      "selected_associations": [
+        36,
+        36
+      ],
+      "complete": [
+        0,
+        2
+      ],
+      "unique_reads": [
+        1,
+        1
+      ]
+    },
+    "actual_reuse": {
+      "fresh_limit_1": {
+        "fresh_reads": [
+          1,
+          0
+        ],
+        "retained_reuses": [
+          0,
+          1
+        ],
+        "new_ready": [
+          0,
+          1
+        ]
+      },
+      "fresh_limit_0": {
+        "fresh_reads": [
+          0,
+          0
+        ],
+        "retained_reuses": [
+          1,
+          1
+        ],
+        "new_ready": [
+          1,
+          1
+        ]
+      }
+    },
+    "reconstructed_tests_passed": 545,
+    "new_tests_passed": 6
+  },
+  "independent": {
+    "focused_passed": 59,
+    "fixtures": [
+      {
+        "shape": "disjoint URL",
+        "complete": [
+          0,
+          1
+        ],
+        "touched": [
+          3,
+          1
+        ],
+        "associations": [
+          3,
+          2
+        ],
+        "queries": [
+          6,
+          6
+        ],
+        "source_reads": [
+          1,
+          1
+        ],
+        "context_ready": [
+          0,
+          1
+        ],
+        "held": [
+          3,
+          2
+        ]
+      },
+      {
+        "shape": "shared triple",
+        "complete": [
+          0,
+          2
+        ],
+        "touched": [
+          6,
+          6
+        ],
+        "associations": [
+          12,
+          10
+        ],
+        "queries": [
+          18,
+          18
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "context_ready": [
+          0,
+          2
+        ],
+        "held": [
+          6,
+          4
+        ]
+      },
+      {
+        "shape": "layered quad",
+        "complete": [
+          0,
+          3
+        ],
+        "touched": [
+          6,
+          6
+        ],
+        "associations": [
+          18,
+          15
+        ],
+        "queries": [
+          24,
+          24
+        ],
+        "source_reads": [
+          3,
+          3
+        ],
+        "context_ready": [
+          0,
+          3
+        ],
+        "held": [
+          6,
+          3
+        ]
+      }
+    ],
+    "direct_same_scores": true,
+    "cap_actual": true,
+    "cache_actual": true,
+    "fallback": {
+      "unique_masks": 16,
+      "budget": 8,
+      "complete": [
+        0,
+        2
+      ],
+      "touched": [
+        24,
+        20
+      ],
+      "associations": [
+        24,
+        22
+      ],
+      "mode": "GREEDY_FALLBACK",
+      "exact": false
+    },
+    "ready_subset_recheck": {
+      "covered": 1,
+      "complete": 0
+    },
+    "material_blocker": false
+  },
+  "limitations": [
+    "Unverified transport only. All unknowns/unsafe/unread/deferred scopes retained; no real validation.",
+    "Complete scope can reduce partial breadth. Root timings mixed/slower aggregate; no general speed claim.",
+    "Large subset fallback is heuristic; old baseline candidate retained. Existing continuation retains legacy policy until explicit integration."
+  ]
+}

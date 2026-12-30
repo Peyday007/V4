@@ -572,6 +572,154 @@ def _bounded_first_cover(by_url,tier,max_unique_urls,*,cached_urls=frozenset(),m
         subset_cap=_FIRST_COVER_SUBSET_CAP,exact_first_cover_for_supplied_priority=True,first_cover_priority_counts=list(best_score))
 
 
+def _complete_lead_groups(pairs,tasks):
+    """All named alternative scopes, including unavailable/deferred pairs."""
+    indices={pair:i for i,pair in enumerate(pairs)}
+    if len(indices)!=len(pairs):raise ValueError("unique exact lead associations required")
+    tiers=("BLOCKING","MATERIAL","LATER")
+    groups=[]
+    for tid,t in tasks.items():
+        named=[(tid,a) for a in t["alternatives"] or [None]]
+        mask=sum(1<<indices[p] for p in named if p in indices)
+        groups.append((tid,tiers.index(t.get("priority","MATERIAL")),mask,len(named)))
+    return groups
+
+
+def _complete_lead_target(union,groups):
+    """Maximize complete groups, then touched groups, then depth per tier.
+
+    Named groups are disjoint. At a fixed incidence union and 36 first-cover
+    slots the smallest fully available groups maximize complete count and
+    leave most slots for touching additional groups. Scope cannot be completed
+    by an unavailable row, even if the represented rows all have leads.
+    """
+    left=36;target=0
+    for tier in range(3):
+        available=[(mask&union,required) for _,t,mask,required in groups if t==tier and mask&union]
+        full=sorted((mask for mask,required in available if mask.bit_count()==required),key=int.bit_count)
+        for mask in full:
+            n=mask.bit_count()
+            if n>left:break
+            target|=mask;left-=n
+        for mask,_ in available:
+            if not left:break
+            if not mask&target:
+                target|=mask&-mask;left-=1
+        for mask,_ in available:
+            remaining=mask&~target
+            while left and remaining:
+                bit=remaining&-remaining;target|=bit;remaining^=bit;left-=1
+    return target
+
+
+def _complete_lead_score(bits,groups):
+    score=[];complete=[]
+    for tier in range(3):
+        n=touched=depth=0
+        for tid,t,mask,required in groups:
+            if t!=tier:continue
+            count=(bits&mask).bit_count()
+            if count==required:n+=1;complete.append(tid)
+            touched+=bool(count);depth+=count
+        score.extend((n,touched,depth))
+    return tuple(score),complete
+
+
+def _bounded_complete_first_cover(by_url,tier,groups,max_unique_urls,*,cached_urls,max_fresh_reads,baseline):
+    """Exact incidence subset under both budgets, capped with honest fallback."""
+    representatives={}
+    source_masks={}
+    for url,rows in by_url.items():
+        if max_fresh_reads==0 and url not in cached_urls:continue
+        mask=sum(1<<i for i,_ in rows)
+        source_masks[url]=mask
+        rank=(sum(r for _,r in rows),min(r for _,r in rows))
+        if max_fresh_reads is not None:rank=(url not in cached_urls,*rank)
+        if mask not in representatives or rank<representatives[mask][1]:representatives[mask]=(url,rank)
+    items=[(url,mask) for mask,(url,_) in representatives.items()]
+    n=len(items);maximum=min(n,max_unique_urls)
+    def fresh(group):
+        return sum(u not in cached_urls for u,_ in group) if max_fresh_reads is not None else 0
+    def feasible(group):
+        return len(group)<=max_unique_urls and (max_fresh_reads is None or fresh(group)<=max_fresh_reads)
+    def union(group):
+        bits=0
+        for _,mask in group:bits|=mask
+        return bits
+    def evaluate(group):
+        target=_complete_lead_target(union(group),groups)
+        value,_=_complete_lead_score(target,groups)
+        return (value,-fresh(group),-len(group)),target
+    count=0
+    for size in range(maximum+1):
+        count+=comb(n,size)
+        if count>_FIRST_COVER_SUBSET_CAP:break
+    best=();best_rank,best_target=evaluate(best);evaluated=0
+    exact=count<=_FIRST_COVER_SUBSET_CAP
+    if exact:
+        for size in range(1,maximum+1):
+            for group in combinations(items,size):
+                if not feasible(group):continue
+                evaluated+=1;rank,target=evaluate(group)
+                if rank>best_rank:best,best_rank,best_target=group,rank,target
+        evaluated+=1 # feasible empty subset
+    else:
+        # Compare to the competent existing policy, then greedily attempt
+        # bounded complete-group closure bundles instead of only one URL.
+        old_urls=baseline()
+        old=tuple((u,source_masks[u]) for u in old_urls if u in source_masks)
+        if feasible(old):
+            best=old;best_rank,best_target=evaluate(best)
+        selected=();selected_set=set();bits=0
+        by_index=defaultdict(list)
+        for url,mask in items:
+            todo=mask
+            while todo:
+                bit=todo&-todo;by_index[bit].append((url,mask));todo^=bit
+        viable=[m for _,_,m,r in groups if m.bit_count()==r]
+        while len(selected)<maximum:
+            remaining=max_unique_urls-len(selected)
+            budget=None if max_fresh_reads is None else max_fresh_reads-fresh(selected)
+            options=[(item,) for item in items if item[0] not in selected_set and
+                     (budget is None or budget>0 or item[0] in cached_urls)]
+            # Only the actual missing associations for each named task are
+            # considered. A greedy closure is not an exact set-cover proof.
+            for mask in viable:
+                missing=mask&~bits
+                if not missing:continue
+                bundle=[];picked=set(selected_set);available=budget
+                while missing and len(bundle)<remaining:
+                    candidates={item for bit in by_index if bit&missing for item in by_index[bit] if item[0] not in picked and
+                                (available is None or available>0 or item[0] in cached_urls)}
+                    if not candidates:break
+                    # Stable tie independent of Python hash order.
+                    item=min(candidates,key=lambda x:(-(x[1]&missing).bit_count(),x[0] not in cached_urls,x[0]))
+                    bundle.append(item);picked.add(item[0]);missing&=~item[1]
+                    if available is not None:available-=item[0] not in cached_urls
+                if not missing and bundle:options.append(tuple(bundle))
+            winner=None;winner_rank=None
+            for option in options:
+                trial=selected+option
+                if not feasible(trial):continue
+                rank,target=evaluate(trial)
+                if winner_rank is None or rank>winner_rank:
+                    winner,winner_rank=option,rank
+                if rank>best_rank:best,best_rank,best_target=trial,rank,target
+            if winner is None:break
+            selected+=winner;selected_set.update(u for u,_ in winner);bits|=union(winner)
+    return [u for u,_ in best],{i for i in range(len(tier)) if best_target&(1<<i)},dict(
+        mode="EXACT_BOUNDED" if exact else "GREEDY_FALLBACK",distinct_incidence_masks=n,
+        subsets_evaluated=evaluated,subset_cap=_FIRST_COVER_SUBSET_CAP,
+        exact_first_cover_for_supplied_priority=exact,priority_complete_score=list(best_rank[0]),
+        complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_SELECTED_LEAD_ASSOCIATIONS_NOT_EVIDENCE")
+
+
+def route_bounded_complete_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Opt-in complete named-alternative transport scope under read budget."""
+    return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
+                           max_unique_urls=max_unique_urls,bounded=True,complete_tasks=True)
+
+
 def route_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
     """Legacy greedy priority coverage, preserving its existing receipt."""
     return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
@@ -585,7 +733,7 @@ def route_bounded_coverage(request,query_plan,search_result,*,max_urls_per_assoc
 
 
 def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
-                    cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset()):
+                    cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset(),complete_tasks=False):
     """Coverage of returned safe leads only; no evidence relevance claim."""
     candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
@@ -593,8 +741,10 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
     by_id={t["task_id"]:t for t in _query_associations(query_plan["workbench"],query_plan.get("recheck_associations")).values()}
     tiers=("BLOCKING","MATERIAL","LATER")
     tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
+    groups=_complete_lead_groups([(c["association"]["task_id"],c["association"]["alternative"]) for c in candidates],by_id) if complete_tasks else None
     ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
-        max_urls_per_association,max_unique_urls,bounded=bounded,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
+        max_urls_per_association,max_unique_urls,bounded=bounded,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
+        complete_groups=groups)
     result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered,workbench)
     result["protocol"]="goal5_priority_coverage_lead_routing_v1"
     result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
@@ -604,12 +754,15 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
         result["protocol"]="goal5_bounded_priority_coverage_routing_v1"
         result["allocation_policy"]="BOUNDED_EXACT_FIRST_COVER_SHARED_THEN_DEPTH"
         result["first_cover_optimization"]=optimization
+    if complete_tasks:
+        result["protocol"]="goal5_bounded_complete_task_coverage_routing_v1"
+        result["allocation_policy"]="BOUNDED_COMPLETE_NAMED_TASK_FIRST_COVER_THEN_DEPTH"
     return result
 
 
 
 def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,*,bounded,
-                                cached_urls=frozenset(),max_fresh_reads=None):
+                                cached_urls=frozenset(),max_fresh_reads=None,complete_groups=None):
     """Shared allocation over validated public-lead lists and explicit tiers."""
     tiers=("BLOCKING","MATERIAL","LATER")
     by_url=defaultdict(list)
@@ -643,7 +796,14 @@ def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_uniq
                 best=url;best_score=score;best_rows=rows
         return best,best_rows
     optimization=None;first_urls=None;target=None
-    if bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls,
+    if complete_groups is not None:
+        def baseline():
+            old,_,_=_allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,
+                bounded=True,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
+            return list(dict.fromkeys(u for urls in old for u in urls))
+        first_urls,target,optimization=_bounded_complete_first_cover(by_url,tier,complete_groups,max_unique_urls,
+            cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,baseline=baseline)
+    elif bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls,
         cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
     if first_urls is not None:
         for url in first_urls:
@@ -671,6 +831,16 @@ def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_uniq
     if max_fresh_reads is not None:
         metrics["read_budget"]=dict(max_fresh_reads=max_fresh_reads,fresh_urls=fresh_count,
             retained_urls=len(selected)-fresh_count,total_urls=len(selected),max_unique_urls=max_unique_urls)
+    if complete_groups is not None:
+        selected_bits=sum(1<<i for i,urls in enumerate(ordered) if urls)
+        possible_bits=sum(1<<i for i,urls in enumerate(url_lists) if any(
+            max_fresh_reads!=0 or u in cached_urls for u in urls))
+        score,complete=_complete_lead_score(selected_bits,complete_groups)
+        metrics.update(complete_tasks_covered=len(complete),complete_task_ids=complete,
+            priority_complete_score=list(score),priority_complete_tasks={t:score[3*i] for i,t in enumerate(tiers)},
+            distinct_tasks_with_all_named_leads=sum((mask&possible_bits).bit_count()==required
+                for _,_,mask,required in complete_groups),
+            complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_SELECTED_LEAD_ASSOCIATIONS_NOT_EVIDENCE")
     return ordered,metrics,optimization
 
 
