@@ -2289,6 +2289,13 @@ class RecoveryGroupedSearchSnapshots(unittest.TestCase):
             held=copy.deepcopy(case_a);held["choices"][0]["round_options"]["max_queries"]=-1
             pr,out=invoke("partial",held);self.assertEqual(pr.returncode,1,pr.stderr);self.assertTrue(out.exists());self.assertEqual(json.loads(pr.stdout)["next_error_count"],1)
             pr,out=invoke("bad-pin",dict(case_b,expected_manifest_fingerprint="0"*64));self.assertNotEqual(pr.returncode,0);self.assertFalse(out.exists())
+            failed=copy.deepcopy(observations);failed[manifest["groups"][0]["group_id"]]=dict(rows=[],error="Synthetic source failure")
+            failure_expected=r.apply_pipeline_recovery_grouped_search_snapshots(b,c,j,prior,choices,manifest,failed,**kw,
+                expected_manifest_fingerprint=manifest["grouped_search_manifest_fingerprint"],captured_at=NEW_DEADLINE)
+            pr,out=invoke("failed-group",dict(case_b,observations=failed))
+            self.assertEqual(pr.returncode,1,pr.stderr);self.assertEqual(json.loads(out.read_text()),failure_expected)
+            summary=json.loads(pr.stdout);self.assertEqual(summary["search_error_consumer_count"],3)
+            self.assertIn(summary["status"],("SEARCH_ERRORS_RETAINED","PARTIAL_OR_HELD"))
             self.assertEqual(journal.read_bytes(),prior_bytes);self.assertEqual(ledger.read_bytes(),b)
 
     def test_grouped_intake_references_exact_existing_files(self):
@@ -2321,3 +2328,53 @@ class RecoveryGroupedSearchSnapshots(unittest.TestCase):
             df.chmod(0o644);pr,no=run("public");self.assertNotEqual(pr.returncode,0);self.assertFalse(no.exists());df.chmod(0o600)
             pr,no=run("alias",out=receipt);self.assertNotEqual(pr.returncode,0)
             for p,raw in originals.items():self.assertEqual(p.read_bytes(),raw)
+
+    def test_grouped_search_preserves_failed_and_partial_diagnostic_observations(self):
+        from datetime import datetime
+        from http.client import BadStatusLine
+        from unittest.mock import patch
+        from execution_workbench_queries import search
+        class Fixed(datetime):
+            @classmethod
+            def now(cls,tz=None):return cls.fromisoformat(NEW_DEADLINE.replace("Z","+00:00"))
+        b,c,j,prior,choices,kw=self.fixture();pinned=(b,c,j,prior,choices)
+        m=r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw);pin=m["grouped_search_manifest_fingerprint"]
+        nxt=r.prepare_pipeline_recovery_next(*pinned,expected_ledger_sha256=kw["expected_ledger_sha256"],expected_journal_fingerprint=kw["expected_journal_fingerprint"],expected_recovery_checkpoint_fingerprint=kw["expected_prior_fingerprint"])
+        bad=m["groups"][1]["phrase"];good=[dict(kind="web",url="https://fixture.example/good",title="Fixture")];partial=[dict(kind="web",url="https://fixture.example/partial",title="Fixture"),None]
+        for mode in ("oserror","http","partial","empty"):
+            with self.subTest(mode=mode):
+                calls=[]
+                class ErrorReader:
+                    def search(self,item):
+                        calls.append(dict(item))
+                        if item["phrase"]==bad:
+                            if mode=="http":raise BadStatusLine("PRIVATE_REMOTE_BYTES_OMITTED")
+                            if mode=="empty":return []
+                            raise OSError("Fixture unavailable")
+                        return good
+                class PartialReader:
+                    def search(self,item):raise AssertionError("native diagnostic adapter expected")
+                    def search_with_diagnostics(self,item):
+                        calls.append(dict(item));return (partial,"Fixture partial provider failure") if item["phrase"]==bad else (good,None)
+                manual=copy.deepcopy(choices);receipts={}
+                with patch("execution_workbench_queries.datetime",Fixed):
+                    for ch,row in zip(manual,nxt["cases"]):
+                        pv=row["preview"];receipt=search(pv["active_request"],pv["query_plan"],reader=PartialReader() if mode=="partial" else ErrorReader(),capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+                        ch["round_options"]["search_result"]=receipt;receipts[ch["case_id"]]=receipt
+                ready=r.prepare_pipeline_recovery_action_worksheet(b,c,j,prior,manual,**kw)
+                diagnostics={"oserror":"Fixture unavailable","http":"HTTP_TRANSPORT_FAILURE: BadStatusLine","partial":"Fixture partial provider failure"}
+                obs={g["group_id"]:good if g["phrase"]!=bad else [] if mode=="empty" else dict(rows=partial if mode=="partial" else [],error=diagnostics[mode]) for g in m["groups"]}
+                actual=r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,m,obs,**kw,expected_manifest_fingerprint=pin,captured_at=NEW_DEADLINE)
+                self.assertEqual(actual["native_receipts"],receipts);self.assertEqual(actual["choices"],manual);self.assertEqual(actual["worksheet"],ready)
+                errors=[q for rec in actual["native_receipts"].values() for q in rec["queries"] if q["error"] is not None]
+                self.assertEqual(len(errors),0 if mode=="empty" else 3);self.assertEqual(sum(len(x["pending_question_ids"]) for x in ready["cases"]),15)
+                self.assertEqual(sum(len(x["native"]["fresh_source_urls"]) for x in ready["cases"]),6 if mode=="partial" else 3)
+                self.assertFalse(actual["execution_authorized"]);self.assertFalse(actual["search_freshness_authenticated"]);self.assertEqual(actual["source_reads"],0)
+                self.assertEqual(len(calls),6);self.assertTrue(all("PRIVATE_REMOTE_BYTES_OMITTED" not in q["error"] for q in errors))
+                if mode=="partial":
+                    self.assertTrue(all(q["invalid_row_count"]==1 and len(q["hits"])==1 for q in errors))
+                    case=dict(operation="recovery_grouped_search_intake",cases=c,prior=prior,expected_prior_fingerprint=kw["expected_prior_fingerprint"],expected_journal_fingerprint=kw["expected_journal_fingerprint"],choices=choices,manifest=m,observations=obs,expected_manifest_fingerprint=pin,captured_at=NEW_DEADLINE)
+                    self.assertEqual(p.dispatch_pipeline(b,case,j,expected_ledger_sha256=sha(b),as_of=j["as_of"])["recovery_artifact"],actual)
+        base={g["group_id"]:[] for g in m["groups"]};gid=m["groups"][0]["group_id"]
+        for invalid in (None,{"rows":[]},{"rows":[],"error":""},{"rows":[],"error":"  "},{"rows":[],"error":"x"*181},{"rows":[],"error":3},{"rows":None,"error":"x"},{"rows":[],"error":"x","acquisition":{}},{"rows":[],"error":"x","unexpected":False}):
+            with self.assertRaises(ValueError):r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,m,dict(base,**{gid:invalid}),**kw,expected_manifest_fingerprint=pin,captured_at=NEW_DEADLINE)

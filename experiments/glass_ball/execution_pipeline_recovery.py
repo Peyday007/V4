@@ -2126,8 +2126,18 @@ def _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,*,
     if rebuilt!=manifest or rebuilt["grouped_search_manifest_fingerprint"]!=expected_manifest_fingerprint or not rebuilt["groups"]:
         raise ValueError("exact nonempty current grouped search manifest required")
     groups={g["group_id"]:g for g in rebuilt["groups"]}
-    if not isinstance(observations,dict) or set(observations)!=set(groups) or any(not isinstance(x,list) for x in observations.values()):
-        raise ValueError("one exact raw row list per grouped search observation required")
+    if not isinstance(observations,dict) or set(observations)!=set(groups):
+        raise ValueError("one exact observation per grouped search required")
+    normalized={}
+    for gid,observation in observations.items():
+        if isinstance(observation,list):
+            normalized[gid]=(observation,None)
+        else:
+            _exact_fields(observation,("rows","error"))
+            rows,error=observation["rows"],observation["error"]
+            if not isinstance(rows,list) or not isinstance(error,str) or not error.strip() or len(error)>180:
+                raise ValueError("explicit bounded pre-normalized search diagnostic and raw row list required")
+            normalized[gid]=(rows,error)
     at=_time(captured_at)
     if any(at>_time(g["as_of"]) for g in groups.values()):raise ValueError("grouped search observation postdates assessment cutoff")
     # One caller assertion for the physical capture batch. No transport,
@@ -2138,7 +2148,7 @@ def _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,*,
         pv=row["preview"]
         if pv is None or pv["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":continue
         req=pv["active_request"];qp=pv["query_plan"]
-        raw_rows=[_normalized_search_row(q,observations[lookup[(req["origin"],req["as_of"],q["kind"],q["phrase"])]]) for q in qp["queries"]]
+        raw_rows=[_normalized_search_row(q,*normalized[lookup[(req["origin"],req["as_of"],q["kind"],q["phrase"])]]) for q in qp["queries"]]
         receipt=_search_result_from_rows(qp["query_plan_fingerprint"],raw_rows,captured_at,"IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
         receipts[row["case_id"]]=receipt;chosen[row["case_id"]]["round_options"]["search_result"]=receipt
     ready=_native_next_from_replay(state,current,updated,chain=chain,overlays=overlays,retained_chain=exact)

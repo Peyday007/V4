@@ -248,3 +248,22 @@ routing. The existing native intake receipt is unchanged; stdout adds the exact
 three input byte digests. Only the incremental input is smaller; all retained
 input data still must be read and verified. This remains offline and does not
 authorize sources, qualification or execution.
+
+### Preserve failed and partial search observations
+
+Each group observation can be its existing raw row list (including a clean
+empty list), or the exact object `{"rows":[...],"error":"sanitized diagnostic"}`
+when a caller-observed search failure accompanies zero or more raw hits. The
+error must be explicit, nonblank text at most 180 characters. Supply the
+already-normalized and sanitized diagnostic, never unconstrained remote bytes,
+credentials or personal information. Existing native HTTP parser failures use
+class-only diagnostics; generic error text is bounded, not universally redacted.
+
+Both complete failures and partial useful results are kept in each scoped
+native receipt, including invalid row counts and successful siblings. They are
+not clean no-hit outcomes and convey no fresh acquisition or source authority.
+The existing pipeline file runner publishes the exact partial receipt and exits
+1 with the search-error consumer count (status SEARCH_ERRORS_RETAINED unless
+other partial/held conditions exist). A clean empty raw list remains distinct.
+Use the native worksheet to proceed with useful available sources; do not repeat
+all searches simply because one observation failed.

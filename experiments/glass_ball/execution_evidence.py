@@ -1166,6 +1166,11 @@ def main():
                 case_count=worksheet["case_count"],native_receipt_count=len(artifact["native_receipts"]),
                 status="PARTIAL_OR_HELD" if partial else "SCOPED_SEARCH_RECEIPTS_READY",
                 **{k:worksheet[k] for k in ("intake_error_count","missing_group_count","held_case_count","next_error_count")})
+            search_errors=sum(q["error"] is not None for receipt in artifact["native_receipts"].values() for q in receipt["queries"])
+            if search_errors:
+                summary["search_error_consumer_count"]=search_errors
+                if not partial:summary["status"]="SEARCH_ERRORS_RETAINED"
+                partial=True
         summary.update(physical_group_count=artifact["physical_group_count"],consumer_query_count=artifact["consumer_query_count"],source_reads=0,execution_authorized=False)
         if grouped_attach:summary.update(original_case_sha256=args.case_sha256,manifest_file_sha256=args.grouped_search_manifest_sha256,
             delta_file_sha256=args.grouped_search_delta_sha256)
