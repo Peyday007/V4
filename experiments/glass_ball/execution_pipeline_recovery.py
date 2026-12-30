@@ -1094,3 +1094,87 @@ def prepare_pipeline_recovery_action_worksheet(ledger_bytes,cases,journal,prior,
         expected_journal_fingerprint,expected_prior_fingerprint):
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_recovery_action_worksheet(state,prior,expected_prior_fingerprint,choices)
+
+
+def _prepare_grouped_fresh_batch(state,prior,pin,selection,group_snapshots,worksheet_pin):
+    """Translate shared physical snapshot assertions into one exact native batch."""
+    from execution_workbench_sources import _page_digest
+    _exact_fields(selection,("case_id","choices","expected_next_fingerprint"))
+    worksheet=_prepare_recovery_action_worksheet(state,prior,pin,selection["choices"])
+    if (worksheet["action_worksheet_fingerprint"]!=worksheet_pin or
+            worksheet["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]):
+        raise ValueError("exact current recovery action worksheet and next pins required")
+    cid=selection["case_id"]
+    row=next((x for x in worksheet["cases"] if x["case_id"]==cid),None)
+    native=row["native"] if row else None
+    action=next((a for a in native["actions"] if a["kind"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS"),None) if native else None
+    if not action or not action["append_allowed"]:
+        raise ValueError("explicit eligible exact fresh source batch required")
+    groups={g["group_id"]:g for g in worksheet["fresh_capture_groups"] if g["eligible_consumer_count"]}
+    required={g["url"]:gid for gid,g in groups.items() if any(x["case_id"]==cid and x["eligible"] for x in g["consumers"])}
+    if set(required)!=set(action["exact_snapshot_urls"]):
+        raise ValueError("exact complete native fresh group coverage required")
+    if not isinstance(group_snapshots,list) or not 1<=len(group_snapshots)<=len(groups):
+        raise ValueError("bounded explicit grouped snapshots required")
+    # Verify already recorded physical observations from the exact current
+    # history, including siblings. A group key names a capture window, not
+    # permission to change the observation at the same asserted instant.
+    _,current,_,overlays=_fresh_prior(state,prior,pin)
+    prior_observations={}
+    for rr in current["review"]["cases"]:
+        waves=overlays[rr["case_id"]]["waves"] if rr["case_id"] in overlays else rr["waves"]
+        for wave in waves:
+            collection=wave["collection"]
+            reused={x["url"] for x in collection.get("reused_pages",[])}
+            def remember(url,body,digest,error):
+                key=(_fingerprint(dict(origin=wave["request"]["origin"],as_of=collection["as_of"],url=url)),_time(collection["captured_at"]))
+                if key[0] in groups:prior_observations.setdefault(key,set()).add((body,digest,error))
+            for page in collection["pages"]:
+                if page["url"] not in reused:remember(page["url"],page["text"],page["text_sha256"],None)
+            for err in collection["retrieval_errors"]:
+                remember(err["url"],None,None,err["error"])
+    by_id={};size=0
+    for shot in group_snapshots:
+        _exact_fields(shot,("group_id","captured_at","text","text_sha256","error"))
+        gid=shot["group_id"]
+        if not isinstance(gid,str) or gid not in groups or gid in by_id:
+            raise ValueError("unknown, held or duplicate current fresh group")
+        group=groups[gid];at=_time(shot["captured_at"])
+        if at>_time(group["capture_at_most"]) or (group["capture_after_exclusive"] is not None and at<=_time(group["capture_after_exclusive"])):
+            raise ValueError("group capture outside exact eligible consumer chronology")
+        body=shot["text"];err=shot["error"]
+        if body is None:
+            if shot["text_sha256"] is not None or not isinstance(err,str) or not err.strip() or len(err)>180:
+                raise ValueError("explicit bounded unavailable group disposition required")
+        else:
+            if not isinstance(body,str) or not body.strip() or err is not None or _page_digest(body)!=shot["text_sha256"]:
+                raise ValueError("exact caller group body digest required")
+            size+=len(body.encode("utf-8"))
+            if size>sp.MAX_PROJECTED_BODY_BYTES:raise ValueError("bounded grouped snapshot bodies exceeded")
+        recorded=prior_observations.get((gid,at),set())
+        if recorded and recorded!={(body,shot["text_sha256"],err)}:
+            raise ValueError("conflicting retained physical group observation at exact capture time")
+        by_id[gid]=shot
+    if not set(required.values())<=by_id.keys():
+        raise ValueError("all exact selected case snapshot groups required")
+    chosen=[by_id[required[url]] for url in action["exact_snapshot_urls"]]
+    times={s["captured_at"] for s in chosen}
+    if len(times)!=1:
+        raise ValueError("native exact batch requires one asserted capture timestamp; do not re-stamp distinct captures")
+    captured_at=next(iter(times))
+    snapshots=[dict(url=url,text=s["text"],text_sha256=s["text_sha256"],error=s["error"])
+        for url,s in zip(action["exact_snapshot_urls"],chosen,strict=True)]
+    batch=_prepare_fresh_batch(state,prior,pin,selection,snapshots,captured_at)
+    out=dict({k:batch[k] for k in ("journal_fingerprint","case_count","context_count","intake_error_count","missing_group_count","provisional_case_count","awaiting_review_count","snapshot_count","fresh_unavailable_count","source_reads","source_context_authenticated","source_freshness_authenticated","qualification_authenticated","independent_review_authenticated","best_proven","execution_authorized","authority")},
+        protocol="goal5_pinned_recovery_grouped_fresh_batch_v1",native_fresh_batch=batch,
+        action_worksheet_fingerprint=worksheet_pin,selected_group_ids=[required[u] for u in action["exact_snapshot_urls"]],
+        supplied_group_count=len(by_id),append_payload=dict(selection=deepcopy(selection),snapshots=deepcopy(snapshots),
+            captured_at=captured_at,expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"]),
+        limitation="Only one explicit case's verified native batch. Shared snapshots are caller assertions; no transport or review. After any append regenerate current worksheet and selection pins; reuse unchanged eligible group observations without restamping. Native batch requires one asserted capture timestamp. Append requires separately supplied exact notes and deadline.")
+    return dict(out,grouped_fresh_batch_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_grouped_fresh_batch(ledger_bytes,cases,journal,prior,selection,group_snapshots,*,
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_action_worksheet_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_grouped_fresh_batch(state,prior,expected_prior_fingerprint,selection,group_snapshots,expected_action_worksheet_fingerprint)

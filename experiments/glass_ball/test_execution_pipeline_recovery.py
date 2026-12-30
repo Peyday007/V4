@@ -1124,3 +1124,64 @@ class RecoveryActionWorksheet(unittest.TestCase):
         self.assertEqual(sr["next_action"],"IMPORT_EXACT_SEARCH_RESULT")
         self.assertEqual(len(sr["query_plan"]["queries"]),2)
         self.assertEqual(q["eligible_fresh_capture_group_count"],0)
+
+
+class RecoveryGroupedFreshBatch(unittest.TestCase):
+    def test_shared_capture_fanout_native_parity_and_sequential_repin(self):
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,rev,prior,kw=checkpoint_fixture()
+        pin=prior["recovery_checkpoint_fingerprint"];opts=next_options(rev)
+        for choice in opts:
+            rr=next(x for x in rev["cases"] if x["case_id"]==choice["case_id"])
+            t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            choice.update(assessment_as_of=NEW_DEADLINE,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=["https://shared.example/fixture"])])
+        for i,cid in enumerate([x["case_id"] for x in opts[:2]]):
+            w=r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],prior,opts,**kw,expected_prior_fingerprint=pin)
+            group=w["fresh_capture_groups"][0]
+            if i==0:shots=[dict(group_id=group["group_id"],captured_at=NEW_DEADLINE,text=BODY,text_sha256=_page_digest(BODY),error=None)]
+            else:self.assertEqual(group["group_id"],shots[0]["group_id"])
+            sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=w["recovery_next_fingerprint"])
+            wp=w["action_worksheet_fingerprint"]
+            def prep(s=shots,fp=wp):return r.prepare_pipeline_recovery_grouped_fresh_batch(b,c,v["journal"],prior,sel,s,**kw,
+                expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=fp)
+            if i:
+                changed="Synthetic different body at the same physical instant"
+                for bad in ([dict(shots[0],text=changed,text_sha256=_page_digest(changed))],
+                            [dict(shots[0],text=None,text_sha256=None,error="Different availability")]):
+                    with self.assertRaisesRegex(ValueError,"conflicting retained physical group observation"):
+                        prep(bad)
+            out=prep();payload=out["append_payload"]
+            self.assertEqual(out["native_fresh_batch"],r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],prior,sel,payload["snapshots"],
+                **kw,expected_prior_fingerprint=pin,captured_at=payload["captured_at"]))
+            self.assertEqual(payload["captured_at"],NEW_DEADLINE);self.assertEqual(out["source_reads"],0)
+            for bad in ([dict(shots[0],text_sha256="0"*64)],[dict(shots[0],captured_at="2026-12-29T00:00:00Z")],
+                        [dict(shots[0],group_id="0"*64)],shots+shots,[]):
+                with self.assertRaises(ValueError):prep(bad)
+            with self.assertRaises(ValueError):prep(fp="0"*64)
+            manifest=dict(operation="recovery_grouped_fresh_batch",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+                prior=prior,expected_prior_fingerprint=pin,selection=sel,group_snapshots=shots,expected_action_worksheet_fingerprint=wp)
+            self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],out)
+            notes=[dict(review_id=x["review_id"],quote=BODY,classification="UNKNOWN",claim="Fixture",decision_effect="Remain unknown")
+                for x in out["native_fresh_batch"]["round"]["collection"]["review_items"]]
+            prior=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],prior,notes=notes,**payload,**kw,
+                expected_prior_fingerprint=pin,recheck_by="2026-12-30T00:00:00Z")
+            pin=prior["retained_chain_fingerprint"]
+            opts=[dict(x,directives=[]) if x["case_id"]==cid else x for x in opts]
+            next(x for x in opts if x["case_id"]==cid).pop("assessment_as_of")
+        self.assertEqual(prior["fresh_event_count"],2);self.assertEqual(prior["source_reads"],0)
+
+    def test_distinct_selected_capture_times_refused_without_restamping(self):
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,rev,prior,kw=checkpoint_fixture()
+        pin=prior["recovery_checkpoint_fingerprint"];opts=next_options(rev)
+        rr=next(x for x in rev["cases"] if x["case_id"]==opts[0]["case_id"])
+        t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+        opts[0].update(assessment_as_of=NEW_DEADLINE,directives=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],
+            urls=["https://heldout.example/a","https://heldout.example/b"])])
+        w=r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],prior,opts,**kw,expected_prior_fingerprint=pin)
+        sel=dict(case_id=opts[0]["case_id"],choices=opts,expected_next_fingerprint=w["recovery_next_fingerprint"])
+        shots=[dict(group_id=g["group_id"],captured_at=at,text=BODY,text_sha256=_page_digest(BODY),error=None)
+            for g,at in zip(w["fresh_capture_groups"],[NEW_DEADLINE,"2026-12-28T15:00:00Z"],strict=True)]
+        with self.assertRaisesRegex(ValueError,"one asserted capture timestamp"):
+            r.prepare_pipeline_recovery_grouped_fresh_batch(b,c,v["journal"],prior,sel,shots,**kw,
+                expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=w["action_worksheet_fingerprint"])
