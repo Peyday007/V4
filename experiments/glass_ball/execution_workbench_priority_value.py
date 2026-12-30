@@ -5,20 +5,34 @@ A conditionally breached necessary constraint can temporarily defer other
 numeric research for that alternative, but cannot reject it or suppress
 unconstrained questions. Recompute on any evidence or objective change.
 """
+from copy import deepcopy
 from execution_intelligence import _text, NOT_AUTHORIZED, _fingerprint, _ids
 from execution_workbench import _fields
 from execution_workbench_numeric import compare, _amount, _basis
 
 OPERATORS = {"AT_MOST", "AT_LEAST"}
 ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "MAP_RETAINED_PARENT_COUNTEREVIDENCE": 1, "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT": 1, "RECOVER_PENDING_SOURCE_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1,
-         "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3,
+         "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3, "VERIFY_CONDITIONAL_BOUND_BREACH": 3,
          "RESOLVE_DECISIVE_EVIDENCE": 4, "RETRIEVE_UNSPECIFIED_CONTEXT": 5,
          "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT": 6, "REVIEW_UNSPECIFIED_CONTEXT": 7,
-         "REVIEW_CONDITIONAL_SATISFACTION": 8, "DEFER_PENDING_BLOCKER_REVIEW": 9}
+         "REVIEW_CONDITIONAL_SATISFACTION": 8, "REVIEW_CONDITIONAL_BOUND_SATISFACTION": 8, "DEFER_PENDING_BLOCKER_REVIEW": 9}
 
 
-def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy,*,parent_candidate_reviews=None):
-    return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations,parent_candidate_reviews=parent_candidate_reviews),policy)
+def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy,*,parent_candidate_reviews=None,
+               include_bound_priority=False):
+    if type(include_bound_priority) is not bool:
+        raise ValueError("explicit boolean bound priority option required")
+    if not include_bound_priority:
+        return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations,parent_candidate_reviews=parent_candidate_reviews),policy)
+    from execution_workbench_bound_constraints import _priority_with_checked_bounds
+    from execution_workbench_retention import _validate_history
+    from execution_workbench_decisions import _challenge
+    from execution_workbench_numeric import _compare,_source_bodies
+    validated=_validate_history(waves)
+    decision=_challenge(request,validated,task_id,criteria,mappings)
+    bodies=_source_bodies(validated)
+    numeric=_compare(decision,measures,observations,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
+    return _priority_with_checked_bounds(numeric,policy,bodies,parent_candidate_reviews)
 
 
 def _policy_constraints(decision,definitions,policy):
@@ -51,7 +65,7 @@ def _policy_constraints(decision,definitions,policy):
     return protected,by_key
 
 
-def _prioritize(packet,policy):
+def _prioritize(packet,policy,*,bound_cells=None,_omit_fingerprint=False):
     decision=packet["decision_challenge"]
     task_id=decision["task_id"]
     definitions={c["criterion"]:c for c in packet["comparisons"]}
@@ -60,6 +74,13 @@ def _prioritize(packet,policy):
     cells = {c["cell_id"]: c for c in decision["cells"]}
     numerical = {r["cell_id"]: r for c in packet["comparisons"] for r in c["cells"]}
     evaluations = {}
+    bounds={} if bound_cells is None else {r["cell_id"]:r for r in bound_cells}
+    # Private bound rows are generated in this invocation by the existing
+    # exact checked source/criterion/basis helper, never caller-supplied.
+    bound_breaches={cid for cid,b in bounds.items() if b["quoted_bounds_admitted_for_conditional_triage"]
+                    and any(t["status"]=="CONDITIONAL_BOUND_BREACH" for t in b["constraint_tests"])}
+    bound_satisfactions={cid for cid,b in bounds.items() if b["quoted_bounds_admitted_for_conditional_triage"]
+                         and b["constraint_tests"] and all(t["status"]=="CONDITIONAL_BOUND_SATISFACTION" for t in b["constraint_tests"])}
     blockers = {a:[] for a in decision["alternatives"]}
     for cid, cell in cells.items():
         key=cell["criterion"]["key"]
@@ -74,7 +95,7 @@ def _prioritize(packet,policy):
                 status="CONDITIONAL_BREACH" if (q>bound if op=="AT_MOST" else q<bound) else "CONDITIONAL_SATISFACTION"
             tests.append({"constraint":constraint,"quoted_value":value,"status":status})
         evaluations[cid]=tests
-        if any(t["status"]=="CONDITIONAL_BREACH" for t in tests):
+        if cid in bound_breaches or any(t["status"]=="CONDITIONAL_BREACH" for t in tests):
             blockers[cell["alternative"]].append(cid)
 
     queue=[]
@@ -83,7 +104,7 @@ def _prioritize(packet,policy):
         local=numerical.get(cid,{})
         reasons=local.get("local_reasons",[])
         related=[i for i in blockers[cell["alternative"]] if i != cid]
-        decisive_breach=any(t["status"]=="CONDITIONAL_BREACH" for t in tests)
+        decisive_breach=cid in bound_breaches or any(t["status"]=="CONDITIONAL_BREACH" for t in tests)
         # Only formally declared necessary constraints can be conditionally
         # non-decisive under another breach. Unspecified scope/quality/legal
         # criteria are not demoted by numeric assumptions.
@@ -91,12 +112,16 @@ def _prioritize(packet,policy):
         unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
         contradiction=(unmapped or bool(cell.get("unmapped_parent_counterevidence_ids")) or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
                        or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE","UNMAPPED_COMPETING_NUMERIC_CONTEXT","AMBIGUOUS_NUMERIC_LITERAL"}))
+        bound=bounds.get(cid)
+        if bound is not None:
+            contradiction=contradiction or any(isinstance(h,str) and h in
+                ("UNMAPPED_COMPETING_PARENT_BOUND_CONTEXT","CONFLICTING_QUOTED_BOUNDS") for h in bound["holds"])
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
         if decision["blocked_by"]:
             route="PREREQUISITE_FIRST"
         elif decisive_breach:
-            route="VERIFY_CONDITIONAL_BLOCKER"
+            route="VERIFY_CONDITIONAL_BOUND_BREACH" if cid in bound_breaches else "VERIFY_CONDITIONAL_BLOCKER"
         elif defer:
             route="DEFER_PENDING_BLOCKER_REVIEW"
         elif cell.get("pending_source_context"):
@@ -107,6 +132,8 @@ def _prioritize(packet,policy):
             route="MAP_RETAINED_PARENT_COUNTEREVIDENCE"
         elif "UNMAPPED_COMPETING_NUMERIC_CONTEXT" in reasons:
             route="REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT"
+        elif cid in bound_satisfactions:
+            route="REVIEW_CONDITIONAL_BOUND_SATISFACTION"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
         elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or bool(set(reasons)&{"BASIS_MISMATCH","CONFLICTING_VALUES","AMBIGUOUS_NUMERIC_LITERAL"}):
@@ -124,6 +151,10 @@ def _prioritize(packet,policy):
                       "nondeferrable":nondeferrable,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
+        if bound is not None:
+            queue[-1]["quoted_bound_context"]=deepcopy(bound)
+        if bound_cells is not None and defer:
+            queue[-1]["conditional_bound_blocker_cell_ids"]=[i for i in related if i in bound_breaches]
         if local.get("ambiguous_literal_fragments"):
             queue[-1]["ambiguous_literal_fragments"]=local["ambiguous_literal_fragments"]
         if local.get("competing_parent_candidates"):
@@ -139,4 +170,6 @@ def _prioritize(packet,policy):
             "opportunity_rejected":False,"best_proven":False,"independent_review_authenticated":False,
             "execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Research order only; conditional quote breach is not verified ineligibility. All unknowns remain; no scope, permission, real cash, sufficiency or commercial superiority established."}
-    return dict(result,priority_fingerprint=_fingerprint(result))
+    if bound_cells is not None:
+        result["bound_priority_policy"]="EXACT_REVIEWED_BOUNDS_CONDITIONAL_NECESSARY_CONSTRAINTS_ONLY"
+    return result if _omit_fingerprint else dict(result,priority_fingerprint=_fingerprint(result))

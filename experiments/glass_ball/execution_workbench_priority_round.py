@@ -16,16 +16,26 @@ from execution_workbench_round import _start, _start_with_projection
 RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_UNSPECIFIED_CONTEXT"}
 
 
-def prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,parent_candidate_reviews=None):
-    return _prepare_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews=parent_candidate_reviews)
+def prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,parent_candidate_reviews=None,include_bound_priority=False):
+    return _prepare_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,observations,policy,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
 
 
-def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,parent_candidate_reviews=None):
+def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,*,_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
+    if type(include_bound_priority) is not bool:raise ValueError("explicit boolean bound priority option required")
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
-    priority=_prioritize(_compare(decision,measures,observations,source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews),policy)
+    bodies=_source_bodies(validated)
+    numeric=_compare(decision,measures,observations,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
+    priority=_checked_priority(numeric,policy,bodies,parent_candidate_reviews,include_bound_priority)
     return _materialize_priority(request,validated,task_id,priority,
         original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
+
+
+def _checked_priority(numeric,policy,bodies,parent_candidate_reviews,include_bound_priority):
+    if include_bound_priority:
+        from execution_workbench_bound_constraints import _priority_with_checked_bounds
+        return _priority_with_checked_bounds(numeric,policy,bodies,parent_candidate_reviews)
+    return _prioritize(numeric,policy)
 
 
 def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=None,original_projection=None,_handoff=None):
@@ -74,26 +84,28 @@ def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=
             **({"pending_recovery":pending_recovery} if pending_recovery is not None else {})}
 
 
-def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,policy,*,parent_candidate_reviews=None):
+def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,policy,*,parent_candidate_reviews=None,include_bound_priority=False):
     """Scoped deterministic extraction and existing priority worklist in one replay.
 
     A capacity hold retains the full literal candidates and original challenge,
     validates policy but never materializes a partial downstream worklist.
     """
-    return _prepare_literal_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,policy,parent_candidate_reviews=parent_candidate_reviews)
+    return _prepare_literal_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,policy,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
 
 
-def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,*,_handoff=None,parent_candidate_reviews=None):
+def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,*,_handoff=None,parent_candidate_reviews=None,include_bound_priority=False):
+    if type(include_bound_priority) is not bool:raise ValueError("explicit boolean bound priority option required")
     merged=_project_history(request,validated) if validated[0] else None
     decision=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
-    extraction=_extract_numeric_observations(decision,measures,source_bodies=_source_bodies(validated),parent_candidate_reviews=parent_candidate_reviews)
+    bodies=_source_bodies(validated)
+    extraction=_extract_numeric_observations(decision,measures,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
     comparison=extraction["comparison"]
     if comparison is None:
         _policy_constraints(decision,_measure_definitions(decision,measures),policy)
         preparation=None
         status="OBSERVATION_CAPACITY_DEFERRED"
     else:
-        preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy),
+        preparation=_materialize_priority(request,validated,task_id,_checked_priority(comparison,policy,bodies,parent_candidate_reviews,include_bound_priority),
             original_projection=merged,_handoff=_handoff,pending_recovery=_attached_pending_recovery(request,validated,merged,decision,location="priority.numeric_comparison.decision_challenge",dispatch_input="ORIGINAL_PREPARATION_REQUEST_AND_WAVES"))
         status="UNTRUSTED_PRIORITY_PREPARED"
     # The full comparison resides in preparation.priority.numeric_comparison.
@@ -109,10 +121,10 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
 def start_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
                    directives,options,search_reader=None,source_reader=None,
                    search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                   source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None):
+                   source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None,include_bound_priority=False):
     validated=_validate_history(waves)
     handoff=[]
-    prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews)
+    prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
     return {**prepared,**_dispatch_prepared_priority(prepared,validated,handoff,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
         source_capture_origin=source_capture_origin)}
@@ -121,7 +133,7 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
 def start_literal_priority(request,waves,task_id,criteria,mappings,measures,policy,*,
                            directives,options,search_reader=None,source_reader=None,
                            search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-                           source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None):
+                           source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None,include_bound_priority=False):
     """Extract and dispatch the explicitly focused priority slice in one replay.
 
     All original literal candidates and the preparation receipt remain intact;
@@ -132,7 +144,7 @@ def start_literal_priority(request,waves,task_id,criteria,mappings,measures,poli
         raise ValueError("explicit EXACT_PRIORITY_CRITERIA dispatch scope required")
     validated=_validate_history(waves)
     handoff=[]
-    literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews)
+    literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
     prepared=literal["preparation"]
     if prepared is None:
         if directives!=[] or options.get("anchors")!=[]:

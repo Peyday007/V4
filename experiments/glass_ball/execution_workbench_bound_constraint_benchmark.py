@@ -67,4 +67,98 @@ def run():
         limitation="Synthetic captured/reviewed bodies and conditional lexical bounds only. Exact scalar path intentionally does not reinterpret bounds; its full worklist is preserved. No source relevance, semantic applicability, actual costs, avoided external research, cash or commercial improvement established.")
 
 
-if __name__=="__main__":print(json.dumps(run(),indent=2,sort_keys=True))
+def run_native_priority(repeats=5):
+    """Offline actual dispatch callbacks, plus capable manual bound workflow."""
+    from unittest.mock import patch
+    from test_execution_workbench_bound_constraints import priority_fixture
+    from test_execution_workbench_sources import Reader
+    from test_execution_workbench_queries import Search
+    import execution_workbench_priority_round as pr
+    import execution_workbench_bound_constraints as bc
+    from execution_workbench_round import start as start_round
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeats")
+    shapes=(("fixture recurring charge",BASIS),("fixture human time",BASIS_TIME),("fixture fulfillment lead",BASIS_DAYS))
+    results=[];url="https://fixture.example/second"
+    opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],dispatch_scope="EXACT_PRIORITY_CRITERIA")
+    for label,basis in shapes:
+        for mode in ("decisive","equality_control","protected_control"):
+            a=priority_fixture(basis,left="at least "+("10" if mode=="equality_control" else "11")+" "+terms(basis))
+            if mode=="protected_control":a[7]["nondeferrable_criteria"]=["second"]
+            body="3 "+terms(a[5][1]["basis"])
+            def invoke(method):
+                search=Search([dict(kind="web",url=url)]);reader=Reader({url:body})
+                if method=="manual":
+                    # Competent previous public workflow: independent bound
+                    # diagnostic + existing scalar preparation; caller joins
+                    # exact cell and decides whether to defer the known
+                    # necessary criterion before using existing focused API.
+                    prepared=pr.prepare_priority(*a)
+                    diagnostic=bc.diagnose(*a)
+                    queue={r["cell_id"]:r for r in prepared["priority"]["queue"]}
+                    breach=next(r for r in diagnostic["bound_cells"] if r["criterion"]["key"]=="term" and r["alternative"]=="Owned")
+                    target=next(r for r in queue.values() if r["criterion"]["key"]=="second" and r["alternative"]=="Owned")
+                    links=prepared["criterion_links"]
+                    allowed={(links[r["criterion"]["key"]]["task_id"],r["alternative"]) for r in queue.values()
+                             if r["criterion"]["key"] in links and r["route"] in pr.RETRIEVAL}
+                    if breach["route"]=="VERIFY_CONDITIONAL_BOUND_BREACH" and not target["nondeferrable"]:
+                        assert target["route"]=="RETRIEVE_DECISIVE_CONTEXT"
+                        allowed.remove((links["second"]["task_id"],"Owned"))
+                    deferrals=list(prepared["query_deferrals"])
+                    for task in prepared["workbench"]["next_tasks"]+prepared["workbench"]["review_queue"]:
+                        for alt in task["alternatives"] or [None]:
+                            association=dict(task_id=task["task_id"],alternative=alt)
+                            if (task["task_id"],alt) not in allowed and association not in deferrals:
+                                deferrals.append(association)
+                    # Public original round supports explicit deferrals; no fabricated
+                    # or edited priority fingerprint is consumed.
+                    round_=start_round(prepared["request"],a[1],[],defer_associations=deferrals,
+                         search_reader=search,source_reader=reader,**{k:v for k,v in opts.items() if k!="dispatch_scope"})
+                    out={**prepared,"round":round_}
+                else:
+                    out=pr.start_priority(*a,directives=[],options=opts,search_reader=search,source_reader=reader,include_bound_priority=method=="integrated")
+                return out,len(search.calls),len(reader.reads)
+            times={m:[] for m in ("native","manual","integrated")};data={}
+            for i in range(repeats):
+                sequence=("native","manual","integrated")
+                for method in sequence if i%2==0 else sequence[::-1]:
+                    start=perf_counter();data[method]=invoke(method);times[method].append((perf_counter()-start)*1000)
+            native,manual,new=(data[k] for k in ("native","manual","integrated"))
+            expected=1 if mode=="decisive" else 2
+            assert native[1:]==(2,1) and manual[1:]==new[1:]==(expected,1)
+            assert manual[0]["round"]["directives"]==new[0]["round"]["directives"]
+            ids=lambda out:{r["cell_id"] for r in out["priority"]["queue"]}
+            assert len(ids(new[0]))==4 and ids(native[0])==ids(new[0])
+            assert all(not r["resolved"] and r["independent_review_required"] for r in new[0]["priority"]["queue"])
+            assert native[0]["priority"]["numeric_comparison"]==new[0]["priority"]["numeric_comparison"]
+            assert not new[0]["execution_authorized"]
+            counts={}
+            for method in ("native","manual","integrated"):
+                with patch.object(pr,"_compare",wraps=pr._compare) as p,patch.object(bc,"_compare",wraps=bc._compare) as b:
+                    actual=invoke(method)
+                counts[method]=p.call_count+b.call_count
+                assert actual[1:]==data[method][1:]
+            assert counts==dict(native=1,manual=2,integrated=1)
+            results.append(dict(shape=label,mode=mode,retained_priority_cells=4,
+                native_search_callbacks=native[1],manual_search_callbacks=manual[1],integrated_search_callbacks=new[1],
+                native_source_callbacks=native[2],manual_source_callbacks=manual[2],integrated_source_callbacks=new[2],
+                native_source_associations=len(native[0]["round"]["directives"]),integrated_source_associations=len(new[0]["round"]["directives"]),
+                exact_manual_dispatch_match=True,numeric_context_parity=True,comparison_calls=counts,
+                local_median_wall_ms={k:round(median(v),3) for k,v in times.items()}))
+    return dict(protocol="goal5_bound_native_priority_dispatch_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,
+        cases=results,exact_manual_dispatch_matches=len(results),
+        totals={k:sum(r[k] for r in results) for k in ("native_search_callbacks","manual_search_callbacks","integrated_search_callbacks",
+            "native_source_callbacks","manual_source_callbacks","integrated_source_callbacks","native_source_associations","integrated_source_associations","retained_priority_cells")},
+        comparison_calls={k:sum(r["comparison_calls"][k] for r in results) for k in ("native","manual","integrated")},
+        actual_provider_calls=0,actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Synthetic callback counters only; no live cost, demand, human time or commercial improvement. Shared reads unchanged; "
+                   "capable manual previous path achieved the same deferral but required separate comparison and caller linking. Opt-in focused "
+                   "dispatch preserves all four decision cells and exact numerical hold scope.")
+
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-priority",action="store_true")
+    args=parser.parse_args()
+    print(json.dumps(run_native_priority() if args.native_priority else run(),indent=2,sort_keys=True))
+

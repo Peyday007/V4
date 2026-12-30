@@ -343,14 +343,14 @@ def dispatch(envelope):
         return compare(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
     if op == "prepare_literal_priority_round":
         keys=("request","waves","task_id","criteria","mappings","measures","policy")
-        optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()
+        optional=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
         _fields(envelope,("operation",)+keys+optional)
-        return prepare_literal_priority(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
+        return prepare_literal_priority(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False))
     if op in ("prioritize_decision", "prepare_priority_round"):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
-        optional=("parent_candidate_reviews",) if "parent_candidate_reviews" in envelope else ()
+        optional=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
         _fields(envelope, ("operation",) + keys+optional)
-        return (prioritize if op=="prioritize_decision" else prepare_priority)(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"))
+        return (prioritize if op=="prioritize_decision" else prepare_priority)(*(envelope[k] for k in keys),parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False))
     if op in ("prepare_gb1_whole_challenge","prepare_gb1_whole_alternative_checks"):
         extra=("alternative_index","as_of","focus","check_ids","waves") if op=="prepare_gb1_whole_alternative_checks" else ()
         _fields(envelope,("operation","inputs_json","inputs_sha256","result_json","result_sha256","manifest_fingerprint","origin")+extra)
@@ -668,8 +668,8 @@ def dispatch(envelope):
         resolution_fields=("protected_request_json","protected_request_sha256","resolution_json","resolution_sha256","origin","as_of","focus","check_ids")
         held_fields=("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256","origin","as_of","check_ids")
         extra=("terms",) if op in ("tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else ("search_result",) if op=="research_round_snapshot" and "search_result" in envelope else ()
-        if op in ("priority_round_snapshot","literal_priority_round_snapshot") and "parent_candidate_reviews" in envelope:
-            extra+=("parent_candidate_reviews",)
+        if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
+            extra+=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
         _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else held_fields if op=="gb1_held_work_round_snapshot" else ()) + extra)
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
@@ -693,7 +693,7 @@ def dispatch(envelope):
                 options=envelope["options"],source_reader=PageSnapshots(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         elif op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             result=(start_literal_priority if op=="literal_priority_round_snapshot" else start_priority)(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
-                                  directives=envelope["directives"],options=envelope["options"],parent_candidate_reviews=envelope.get("parent_candidate_reviews"),**readers)
+                                  directives=envelope["directives"],options=envelope["options"],parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False),**readers)
         elif op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot"):
             result=(start_tool_choice_compact if op=="tool_choice_priority_compact_round_snapshot" else start_tool_choice)(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
                                      directives=envelope["directives"],options=envelope["options"],**{k:envelope[k] for k in extra},**readers)

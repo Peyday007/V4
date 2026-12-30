@@ -77,6 +77,21 @@ def diagnose(request,waves,task_id,criteria,mappings,measures,observations,polic
     bodies=_source_bodies(validated);definitions=_measure_definitions(packet,measures)
     numeric=_compare(packet,measures,observations,source_bodies=bodies,parent_candidate_reviews=parent_candidate_reviews)
     scalar=_prioritize(numeric,policy)
+    result=_checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_reviews)
+    out=dict(protocol="goal5_untrusted_quoted_bound_constraint_diagnostic_v1",scalar_priority=scalar,bound_cells=result,
+        selected_alternative=None,opportunity_rejected=False,best_proven=False,
+        matched_scope_authenticated=False,source_context_authenticated=False,independent_review_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Only explicit whole reviewed literal lines with at most/no more than or at least/no less than and exact supplied basis; "
+        "scope, applicability, completeness, qualifiers, original surrounding context and joint meaning remain independently reviewable. "
+        "Compatible bounds intersect conditionally; never convert a bound to a scalar estimate or infer full cost, real feasibility or cash. "
+        "Existing scalar priority and every other unresolved task remain unchanged; no automatic search suppression, decision gate, recommendation or approval.")
+    return dict(out,diagnostic_fingerprint=_fingerprint(out))
+
+
+def _checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_reviews):
+    """Existing bound validation, shared with one native checked priority replay."""
+    task_id=packet["task_id"]
     _,by_candidate=_parent_candidate_reviews(parent_candidate_reviews)
     parent={}
     for h in packet["retained_wave_history"]:
@@ -141,12 +156,13 @@ def diagnose(request,waves,task_id,criteria,mappings,measures,observations,polic
             scalar_route=row["route"],route=route,quoted_bounds=bounds,holds=holds,
             quoted_bounds_admitted_for_conditional_triage=admitted,competing_parent_candidates=candidates,
             constraint_tests=tests,independent_review_required=True,resolved=False,execution_authorized=False))
-    out=dict(protocol="goal5_untrusted_quoted_bound_constraint_diagnostic_v1",scalar_priority=scalar,bound_cells=result,
-        selected_alternative=None,opportunity_rejected=False,best_proven=False,
-        matched_scope_authenticated=False,source_context_authenticated=False,independent_review_authenticated=False,
-        execution_authorized=False,authority=NOT_AUTHORIZED,
-        limitation="Only explicit whole reviewed literal lines with at most/no more than or at least/no less than and exact supplied basis; "
-        "scope, applicability, completeness, qualifiers, original surrounding context and joint meaning remain independently reviewable. "
-        "Compatible bounds intersect conditionally; never convert a bound to a scalar estimate or infer full cost, real feasibility or cash. "
-        "Existing scalar priority and every other unresolved task remain unchanged; no automatic search suppression, decision gate, recommendation or approval.")
-    return dict(out,diagnostic_fingerprint=_fingerprint(out))
+    return result
+
+
+def _priority_with_checked_bounds(numeric,policy,bodies,parent_candidate_reviews):
+    """Reuse the one checked numeric/challenge/source history; never admit scalars."""
+    packet=numeric["decision_challenge"]
+    definitions={row["criterion"]:row for row in numeric["comparisons"]}
+    scalar=_prioritize(numeric,policy,_omit_fingerprint=True)
+    bounds=_checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_reviews)
+    return _prioritize(numeric,policy,bound_cells=bounds)
