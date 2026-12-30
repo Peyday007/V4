@@ -214,4 +214,119 @@ class PendingSearchReceiptCLI(unittest.TestCase):
             p,out=invoke(root,"normal",broken,setup=FIXED_CLOCK+NO_PAGE)
             self.assertEqual(p.returncode,2,p.stderr);self.assertEqual(out.read_bytes(),exact)
 
+
+def staged_cases():
+    from execution_workbench_round import start,preview,complete
+    from test_execution_workbench_round import OPTIONS,notes
+    from test_execution_workbench_sources import Reader
+    from test_execution_workbench_query_progress_bound import CASES,first,BUDGETS,PAGE
+    from execution_workbench_query_progress import prepare_query_progress
+    cached="https://fixture.example/retained-staged"
+    for name in ("Synthetic device lease","Synthetic managed support","Synthetic term license"):
+        q=request(name,"Fixture buyer","Fixture offer")
+        task=build(q)["next_tasks"][0]
+        prior=start(q,[],[dict(task_id=task["task_id"],alternative=None,urls=[cached])],
+                    **OPTIONS,source_reader=Reader({cached:"Synthetic retained text"}))
+        complete_prior=complete(prior,notes(prior),recheck_by="2027-01-01T00:00:00Z")
+        q,h=complete_prior["next_request"],complete_prior["waves"]
+        core=dict(request=q,waves=h,directives=[],options=OPTIONS)
+        yield "ordinary",core,preview(q,h,[],**OPTIONS),cached,("fresh","cached","empty")
+    for case in CASES:
+        q,h,r,_,_=first(case)
+        p=prepare_query_progress(q,h,[r],**BUDGETS)
+        core=dict(request=q,waves=h,prior_rounds=[r],options=BUDGETS,expected_fingerprint=p["progress_fingerprint"])
+        yield "bound",core,p["round_preview"],PAGE,("fresh","cached","empty")
+    from test_execution_workbench_residual_fresh_progress import CASES as RESIDUAL_CASES,setup,opts,NEW
+    for case in RESIDUAL_CASES:
+        q,h,r,_=setup(case);opt=dict(opts(1),fresh_allocation_policy=NEW)
+        p=prepare_query_progress(q,h,[r],**opt)
+        core=dict(request=q,waves=h,prior_rounds=[r],options=opt,expected_fingerprint=p["progress_fingerprint"])
+        yield "residual",core,p["round_preview"],None,("fresh","empty")
+
+
+class StagedSearchCaptureCLI(unittest.TestCase):
+    def test_one_checked_capture_command_replaces_exact_two_command_manual_stages(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        from execution_intelligence import _fingerprint
+        import execution_workbench_queries as queries
+        for index,(route,core,preview,cached,modes) in enumerate(staged_cases()):
+            for mode in modes:
+                with self.subTest(route=route,index=index,mode=mode),TemporaryDirectory() as tmp:
+                    root=Path(tmp)
+                    hits=[] if mode=="empty" else [dict(kind="web",url=cached if mode=="cached" else PENDING_URL)]
+                    snapshots={phrase:hits for phrase in preview["search_phrases"]}
+                    self.assertTrue(snapshots)
+                    old_search=dict(operation="search_snapshot",request=preview["active_request"],query_plan=preview["query_plan"],
+                                    snapshots=snapshots,prior_waves=core["waves"])
+                    ordinary=route=="ordinary"
+                    capture=(dict(core,operation="research_round_snapshot",capture_search_only=True,
+                                  search_snapshots=snapshots,source_snapshots={}) if ordinary else
+                             dict(core,operation="capture_query_progress_search_snapshot",search_snapshots=snapshots))
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        raw=dispatch(old_search)
+                        checked=dispatch(dict(core,operation="preview_research_round" if ordinary else "preview_query_progress_search_receipt",
+                                              search_result=raw))
+                        with patch("execution_workbench_round._collect_ready",side_effect=AssertionError("unexpected page collection")), \
+                             patch.object(queries,"_read_search_capture",wraps=queries._read_search_capture) as calls:
+                            actual=dispatch(capture)
+                            self.assertEqual(calls.call_count,len(snapshots))
+                        self.assertEqual(actual["search_result"],raw)
+                        self.assertEqual(actual["round_preview"],checked if ordinary else checked["round_preview"])
+                        if not ordinary:self.assertEqual(actual,checked)
+                        self.assertFalse(actual["execution_authorized"])
+                        self.assertEqual(actual["checkpoint_fingerprint"],_fingerprint({k:v for k,v in actual.items() if k!="checkpoint_fingerprint"}))
+                        if mode!="fresh":self.assertFalse(actual["round_preview"]["fresh_source_urls"])
+                        sources={url:PENDING_BODY for url in actual["round_preview"]["fresh_source_urls"]}
+                        old_full=(dict(core,operation="research_round_snapshot",search_result=raw,search_snapshots={},source_snapshots=sources) if ordinary else
+                                  dict(core,operation="query_progress_round_snapshot",search_result=raw,source_snapshots=sources))
+                        self.assertEqual(dispatch(old_full),dispatch(dict(old_full,search_result=actual["search_result"])))
+                        # Missing/surplus keys or page input never starts a capture.
+                        invalid=[dict(capture,search_snapshots={}),dict(capture,search_snapshots={**snapshots,"unrequested":[]}),
+                                 dict(capture,source_snapshots={PENDING_URL:PENDING_BODY})]
+                        if not ordinary:invalid.append(dict(capture,expected_fingerprint="0"*64))
+                        with patch.object(queries,"_read_search_capture",side_effect=AssertionError("unexpected query")) as reject, \
+                             patch("execution_workbench_round._collect_ready",side_effect=AssertionError("unexpected collection")):
+                            for bad in invalid:
+                                with self.assertRaises(ValueError):dispatch(bad)
+                            reject.assert_not_called()
+                        if ordinary:
+                            imported=dict(capture,search_result=raw,search_snapshots={})
+                            with patch.object(queries,"_read_search_capture",side_effect=AssertionError("repeat search")):
+                                self.assertEqual(dispatch(imported),actual)
+                        if route=="residual":
+                            with self.assertRaises(ValueError):dispatch(dict(old_search,prior_waves=[]))
+                    # The normal intentional capture is an actual successful private local file command,
+                    # not an engineered pending error, even with no hits or cache-only source keys.
+                    p,out=invoke(root,"capture",capture,setup=FIXED_CLOCK+NO_PAGE)
+                    self.assertEqual(p.returncode,0,p.stderr);self.assertEqual(out.stat().st_mode&0o777,0o600)
+                    self.assertEqual(json.loads(out.read_bytes())["result"],actual)
+
+
+    def test_capture_neither_invents_fresh_acquisition_nor_claims_unexecuted_search(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from execution_workbench_query_progress import prepare_query_progress
+        from test_execution_workbench_search_acquisition import REJECTED,OPTS,rounds
+        from test_execution_workbench_search_diagnostics import Script,source_for,HIT
+        from test_execution_workbench_search_refresh import RefreshReader
+        q=request("Synthetic exact retry","Fixture buyer","Fixture offer")
+        index,web=Script([[REJECTED]]),Script([[]]);reader=RefreshReader(source_for(index))
+        with patch("market_sources.web_search",web):
+            previous=rounds(q,[reader])
+        options=dict(OPTS,retry_failed_searches=True)
+        p=prepare_query_progress(q,[],previous,**options)
+        self.assertTrue(p["explicit_search_refresh_query_ids"])
+        attempt=dict(operation="capture_query_progress_search_snapshot",request=q,waves=[],prior_rounds=previous,
+            options=options,expected_fingerprint=p["progress_fingerprint"],
+            search_snapshots={phrase:[HIT] for phrase in p["round_preview"]["search_phrases"]})
+        unexecuted=dict(operation="research_round_snapshot",request=q,waves=[],directives=[],
+            options=dict(OPTS,max_queries=0,anchors=[]),capture_search_only=True,search_snapshots={},source_snapshots={})
+        with patch("execution_workbench_queries._read_search_capture",side_effect=AssertionError("unexpected acquisition")) as queried:
+            with self.assertRaisesRegex(ValueError,"refresh transport required"):dispatch(attempt)
+            with self.assertRaisesRegex(ValueError,"nonempty query plan"):dispatch(unexecuted)
+            queried.assert_not_called()
+        self.assertEqual((len(index.calls),len(web.calls)),(1,1))
+
 if __name__=="__main__":unittest.main()

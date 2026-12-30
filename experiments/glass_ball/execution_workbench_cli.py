@@ -608,6 +608,17 @@ def dispatch(envelope):
         _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint","search_result"))
         return capture_query_progress_search(envelope["request"],envelope["waves"],envelope["prior_rounds"],
             expected_fingerprint=envelope["expected_fingerprint"],search_result=envelope["search_result"],**envelope["options"])
+    if op=="capture_query_progress_search_snapshot":
+        _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint","search_snapshots"))
+        searches=envelope["search_snapshots"]
+        if not isinstance(searches,dict) or any(not isinstance(v,list) for v in searches.values()):
+            raise ValueError("explicit exact bound search snapshots required")
+        used=set()
+        result=capture_query_progress_search(envelope["request"],envelope["waves"],envelope["prior_rounds"],
+            expected_fingerprint=envelope["expected_fingerprint"],search_reader=ExactRoundSearchSnapshotReader(searches,used),
+            search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",**envelope["options"])
+        if set(searches)!=used:raise ValueError("snapshots must match requested query progression search keys")
+        return result
     if op=="query_progress_round_snapshot":
         imported="search_result" in envelope
         _fields(envelope,("operation","request","waves","prior_rounds","options","expected_fingerprint",
@@ -674,7 +685,7 @@ def dispatch(envelope):
         extra=("terms",) if op in tool_ops[1:] else ()
         if (op=="research_round_snapshot" or op in tool_ops+gb1_ops) and "search_result" in envelope:
             extra+=("search_result",)
-        if op in tool_ops+gb1_ops and "capture_search_only" in envelope:
+        if (op=="research_round_snapshot" or op in tool_ops+gb1_ops) and "capture_search_only" in envelope:
             extra+=("capture_search_only",)
         if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             extra+=tuple(k for k in ("parent_candidate_reviews","include_bound_priority") if k in envelope)
@@ -689,13 +700,13 @@ def dispatch(envelope):
         capture_search_only=envelope.get("capture_search_only",False)
         if type(capture_search_only) is not bool or (capture_search_only and sources):
             raise ValueError("capture only requires a boolean flag and empty source snapshots")
-        scoped_search_import=op in tool_ops+gb1_ops and envelope.get("search_result") is not None
-        if scoped_search_import and searches:
-            raise ValueError("exact captured scoped search requires empty fresh search snapshots")
+        captured_search_import=(op=="research_round_snapshot" or op in tool_ops+gb1_ops) and envelope.get("search_result") is not None
+        if captured_search_import and searches:
+            raise ValueError("exact captured search requires empty fresh search snapshots")
         used_search=set();used_read=set()
         readers=dict(search_reader=ExactRoundSearchSnapshotReader(searches,used_search),source_reader=ExactRoundSnapshotReader(sources,used_read),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
-        if scoped_search_import:readers["search_reader"]=None
+        if captured_search_import:readers["search_reader"]=None
         if capture_search_only:readers["source_reader"]=None
         if op=="pending_decision_fresh_round_snapshot":
             result=start_pending_decision_fresh_round(envelope["request"],envelope["waves"],
@@ -724,7 +735,8 @@ def dispatch(envelope):
                 envelope["request"],envelope["waves"],envelope["check_ids"],directives=envelope["directives"],
                 options=envelope["options"],**readers,search_result=envelope.get("search_result"),capture_search_only=capture_search_only)
         else:
-            result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers,search_result=envelope.get("search_result"))
+            result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers,
+                search_result=envelope.get("search_result"),capture_search_only=capture_search_only)
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match actually requested fresh search/read keys")
         return result

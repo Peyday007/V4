@@ -1,0 +1,121 @@
+# Execution research workbench
+
+Use only an explicitly supplied opportunity and objective. This local tool
+does not discover or qualify opportunities, authenticate private receipts or
+authorize actual actions. Fixture inputs are never business recommendations.
+
+Request fields: origin (OWNER_SUPPLIED, GB1_SUPPLIED or FIXTURE), scope
+(plan_id, business, buyer, offer, geography, channel, fulfillment, payment,
+objective), as_of, focus and findings. Explicitly retain unknown scope fields.
+Focus supplies questions, competing alternatives and decision consequences.
+Preserve source-bound findings and original reviewed waves.
+
+Python: import dispatch from execution_workbench_cli. The file interface
+accepts the same operation envelope, its exact SHA-256 and new output path.
+From experiments/glass_ball:
+
+```sh
+umask 077
+python -B execution_workbench_cli.py --input request.json \
+  --sha256 "$(sha256sum request.json | cut -d' ' -f1)" --output receipt.json
+```
+
+Normal exit 0 file protocol: goal5_offline_command_result_v1, with operation,
+input_sha256 and result. This is local completion, not commercial approval.
+
+## Checked staged research
+
+1. build(request) maps all 19 default execution levers and ordered work,
+   including deferred unknowns. In the CLI use operation: build.
+2. preview_research_round takes request, waves, directives, bounded options
+   and search_result (null initially). Use the exact search_phrases.
+3. research_round_snapshot takes the same request, waves, directives and
+   options, capture_search_only: true, exact phrase-to-row-list
+   search_snapshots and empty source_snapshots. It emits a checked
+   checkpoint in one command without collecting pages.
+4. Resume research_round_snapshot with the same scope/options,
+   capture_search_only omitted or false, exact search_result from the
+   checkpoint, empty search_snapshots, and source_snapshots keyed to exactly
+   the checkpoint's round_preview.fresh_source_urls (null body = unavailable).
+   Existing eligible source context is reused.
+5. complete_round takes the exact round, original review notes for each
+   review_id (quote, classification, claim, decision_effect) and recheck_by.
+   Keep returned waves and next_request. Preserve contradictory and unknown
+   findings and use prepare_query_progress with exact original prior_rounds.
+
+For bound continuation, use prepare_query_progress, then
+capture_query_progress_search_snapshot with request, waves, prior_rounds,
+options, expected_fingerprint (progress_fingerprint) and search_snapshots.
+Collect via query_progress_round_snapshot with search_result instead of
+search_snapshots and exact source_snapshots. Raw offline snapshots cannot
+establish distinct fresh acquisition when explicit refresh is required.
+
+Scoped capture uses prepare_scope_research_round,
+capture_scope_research_search_snapshot and scope_research_round_snapshot
+with exact scope pin, mappings and assessments. Selected GB1 public checks
+use prepare_gb1, prepare_gb1_check_tasks and the relevant checked GB1 wrapper
+with original packet bytes/digest; native review and authorization remain
+with their owners.
+
+## Runnable smoke test — synthetic only
+
+Run from experiments/glass_ball. These fabricated fixture inputs never make
+a live request and must not be reused as commercial evidence.
+
+```python
+from execution_workbench_cli import dispatch
+from datetime import datetime, timezone, timedelta
+
+now = datetime.now(timezone.utc)
+q = dict(origin="FIXTURE", as_of=now.strftime("%Y-%m-%dT%H:%M:%SZ"), focus={}, findings=[],
+         scope=dict(plan_id="synthetic", business="Synthetic mechanism",
+                    buyer="Synthetic buyer", offer="Synthetic offer",
+                    geography="Unknown", channel="Unknown",
+                    fulfillment="Unknown", payment="Unknown",
+                    objective="Synthetic assessment of constraints"))
+mapped = dispatch(dict(operation="build", request=q))
+core = dict(request=q, waves=[], directives=[],
+            options=dict(max_queries=3, max_urls_per_association=1,
+                         max_unique_urls=1, anchors=[]))
+preview = dispatch(dict(core, operation="preview_research_round", search_result=None))
+url = "https://fixture.example/context"
+queries = {p: [dict(kind="web", url=url)] for p in preview["search_phrases"]}
+capture = dispatch(dict(core, operation="research_round_snapshot",
+                        capture_search_only=True, search_snapshots=queries,
+                        source_snapshots={}))
+pages = {u: "Synthetic context; actual evidence not established."
+         for u in capture["round_preview"]["fresh_source_urls"]}
+round_ = dispatch(dict(core, operation="research_round_snapshot",
+                       search_snapshots={}, search_result=capture["search_result"],
+                       source_snapshots=pages))
+notes = [dict(review_id=item["review_id"], quote=pages[item["url"]],
+              classification="UNKNOWN", claim="Fixture only",
+              decision_effect="Hold actual conclusion")
+         for item in round_["collection"]["review_items"]]
+completed = dispatch(dict(operation="complete_round", round=round_, notes=notes,
+                          recheck_by=(now+timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")))
+assert len(mapped["tasks"]) == 19
+assert completed["waves"] and not completed["execution_authorized"]
+print("Fixture: exact search, page collection, unresolved review.")
+```
+
+## Recovery and evaluation
+
+Exit 1 with protocol goal5_offline_pending_search_receipt_v1 and status
+SOURCE_COLLECTION_PENDING is not a completed round. Retain exact capture,
+its search_result, original operation and input_sha256. Inspect the private
+reason and capture.round_preview.fresh_source_urls; correct source
+configuration and resume the same operation with a new output path.
+Other exit 1 operations may report partial population results; inspect the
+protocol. Exit 2 denotes validation/publication failure. If publication is
+uncertain, inspect the exact output before retrying; do not overwrite receipts.
+
+Use challenge, prioritize_decision, prepare_tool_choice and
+prepare_automation_rehearsal for scoped decision/implementation comparisons.
+Real comparisons need matched preassigned eligible cohorts, qualified
+cleared cash including costs, commitments, refunds and non-sales, human
+minutes, reliability, compliance and customer outcomes. Existing
+prepare_matched_allocation, reveal_matched_allocation, design_cohort and
+review_g3_cohort_evidence accept exact supplied data. Outputs do not
+authenticate authority or prove superiority; independent native reviewers
+own qualification, plan and authenticated outcomes. No live effect authorized.
