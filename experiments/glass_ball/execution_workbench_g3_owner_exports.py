@@ -198,6 +198,28 @@ def project_owner_journey_exports(packet,experiment,cohort,g3_scope,captures,*,d
     return dict(out,batch_projection_fingerprint=_fingerprint(out))
 
 
+def _project_scoped_money_captures(plan,captures,*,seen=(),raw_total=0):
+    """One exact scoped native projection pass, reused for new missing scopes."""
+    from execution_workbench_g3 import project_g3_owner_money_row
+    requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
+    if not isinstance(captures,list) or len(captures)+len(seen)>len(requests):
+        raise ValueError("bounded exact owner money captures required")
+    seen=set(seen);exports=[];summary=[]
+    for capture in captures:
+        _fields(capture,("request_id","native_rows","captured_at","claimed_complete_history"))
+        rid=_ids([capture["request_id"]])[0];q=requests.get(rid);rows=capture["native_rows"]
+        if q is None or rid in seen or not isinstance(rows,list) or type(capture["claimed_complete_history"]) is not bool:
+            raise ValueError("unique exact scoped money capture required")
+        seen.add(rid);_time(capture["captured_at"]);raw_total+=len(rows)
+        if raw_total>20000:raise ValueError("bounded combined native money rows required")
+        projected=[project_g3_owner_money_row(q,row) for row in rows]
+        export=_export(q,projected,capture["captured_at"],capture["claimed_complete_history"])
+        exports.append(export)
+        summary.append(dict(request_id=rid,export_fingerprint=export["export_fingerprint"],native_rows_supplied=len(rows),
+                            projected_rows=len(projected)))
+    return exports,summary,raw_total
+
+
 def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,project_cost_capture=None,project_total_capture=None):
     """Build normalized exact native money exports from supplied owner captures.
 
@@ -215,22 +237,7 @@ def project_owner_money_exports(packet,experiment,cohort,g3_scope,captures,*,pro
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     if plan["g3_revision"] not in G3_ASOF_CONTRACT_REVISIONS or plan.get("reference_identity_projection")!=REFERENCE_IDENTITY_PROJECTION:
         raise ValueError("exact inspected opt-in native money projection required")
-    requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
-    if not isinstance(captures,list) or len(captures)>len(requests):
-        raise ValueError("bounded exact owner money captures required")
-    seen=set();exports=[];raw_total=0;summary=[]
-    for capture in captures:
-        _fields(capture,("request_id","native_rows","captured_at","claimed_complete_history"))
-        rid=_ids([capture["request_id"]])[0];q=requests.get(rid);rows=capture["native_rows"]
-        if q is None or rid in seen or not isinstance(rows,list) or type(capture["claimed_complete_history"]) is not bool:
-            raise ValueError("unique exact scoped money capture required")
-        seen.add(rid);_time(capture["captured_at"]);raw_total+=len(rows)
-        if raw_total>20000:raise ValueError("bounded combined native money rows required")
-        projected=[project_g3_owner_money_row(q,row) for row in rows]
-        export=_export(q,projected,capture["captured_at"],capture["claimed_complete_history"])
-        exports.append(export)
-        summary.append(dict(request_id=rid,export_fingerprint=export["export_fingerprint"],native_rows_supplied=len(rows),
-                            projected_rows=len(projected)))
+    exports,summary,raw_total=_project_scoped_money_captures(plan,captures)
     money=_review_money_exports(plan,cohort,g3_scope,exports,[],experiment)
     out=dict(protocol="goal5_owner_money_projection_batch_v1",money_exports=exports,capture_receipts=summary,
         actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,

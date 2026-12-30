@@ -1,4 +1,4 @@
-"""Private owner-local append of new dependent events to exact minimized history.
+"""Private owner-local append of new dependent events or missing money scopes.
 
 Old raw parents are never requested or projected again. Existing capture
 receipts and parent projections remain byte-equivalent; new events have the
@@ -50,4 +50,36 @@ def append_owner_journey_events(packet,experiment,design,g3_scope,prior_receipt,
     result={k:v for k,v in batch.items() if k!="batch_projection_fingerprint"}
     result.update(event_exports=events,capture_receipts=summary,native_rows_supplied=raw_total,
         distinct_rows_projected=sum(r["distinct_rows_projected"] for r in summary),append_history=history)
+    return dict(result,batch_projection_fingerprint=_fingerprint(result))
+
+
+def append_owner_money_captures(packet,experiment,design,g3_scope,prior_receipt,captures):
+    """Append new exact scoped money captures, preserving project context as supplied."""
+    from execution_workbench_g3 import (REFERENCE_IDENTITY_PROJECTION,_review_money_exports,
+        _review_project_cost_rows,_review_project_cost_total)
+    from execution_workbench_g3_owner_exports import _project_scoped_money_captures
+    if prior_receipt is None or not isinstance(captures,list) or not 1<=len(captures)<=MAX_CAPTURE_ROWS:
+        raise ValueError("explicit prior owner receipt and bounded new scoped captures required")
+    batch,meta=_receipt(prior_receipt,"money")
+    history=list(batch.get("append_history",[]))
+    if len(history)>=MAX_APPEND_STAGES:
+        raise ValueError("owner money append stage bound reached; retain receipt for reconciliation")
+    plan=prepare_g3_cohort_review(packet,experiment,design,g3_scope)
+    if (plan["g3_revision"] not in G3_ASOF_CONTRACT_REVISIONS
+            or plan.get("reference_identity_projection")!=REFERENCE_IDENTITY_PROJECTION):
+        raise ValueError("exact inspected normalized native money projection required")
+    old=batch["money_exports"];seen={e["request_id"] for e in old}
+    if len(old)+len(captures)>MAX_CAPTURE_ROWS:raise ValueError("bounded total owner money capture count required")
+    new,new_summary,raw_total=_project_scoped_money_captures(plan,captures,seen=seen,raw_total=batch["native_rows_supplied"])
+    exports=old+new;summary=batch["capture_receipts"]+new_summary
+    money=_review_money_exports(plan,design,g3_scope,exports,[],experiment)
+    coverage=_project_cost_owner_coverage(plan)
+    project_rows=(_review_project_cost_rows(plan,coverage,money,batch["project_row_export"])
+                  if "project_row_export" in batch else None)
+    if "project_total_export" in batch:
+        _review_project_cost_total(plan,coverage,money,batch["project_total_export"],project_rows=project_rows)
+    history.append(dict(prior_file_sha256=meta["file_sha256"],prior_input_sha256=meta["asserted_original_input_sha256"],
+        prior_batch_projection_fingerprint=meta["batch_projection_fingerprint"],prior_money_count=len(old)))
+    result={k:v for k,v in batch.items() if k!="batch_projection_fingerprint"}
+    result.update(money_exports=exports,capture_receipts=summary,native_rows_supplied=raw_total,append_history=history)
     return dict(result,batch_projection_fingerprint=_fingerprint(result))

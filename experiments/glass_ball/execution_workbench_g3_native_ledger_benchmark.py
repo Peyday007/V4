@@ -59,7 +59,12 @@ for (const row of input.writes) {
 const rows=await entriesOfKinds(input.scoped);
 const totals=await totalsByKind(input.aggregate);
 const projectRows=await listMoneyEntries(input.projectRows);
-console.log(JSON.stringify({rows,totals,projectRows,sqlReadCount:calls.filter(c=>c==='all').length,sqlWriteCount:calls.filter(c=>c==='run').length}));
+const extra={};
+if(Array.isArray(input.additionalScoped)) {
+  extra.additionalRows=[];
+  for(const args of input.additionalScoped) extra.additionalRows.push(await entriesOfKinds(args));
+}
+console.log(JSON.stringify({rows,totals,projectRows,...extra,sqlReadCount:calls.filter(c=>c==='all').length,sqlWriteCount:calls.filter(c=>c==='run').length}));
 """
 
 
