@@ -78,6 +78,70 @@ class LiteralDispatchTests(unittest.TestCase):
             with self.assertRaises(ValueError):dispatch(dict(env,options={k:v for k,v in OPTIONS.items() if k!="dispatch_scope"}))
             with self.assertRaises(ValueError):dispatch(dict(env,observations=[]))
 
+    def test_exact_pending_priority_receipt_explicit_and_legacy_replay(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from execution_workbench_cli import dispatch
+        from execution_workbench_round import SearchReceiptPending
+        from test_execution_workbench_general_receipt_cli import invoke,NO_PAGE,NO_SEARCH
+        setup = """
+import execution_workbench_queries as query_module
+import execution_workbench_sources as source_module
+from test_execution_workbench_literal_dispatch import Clock
+query_module.datetime=Clock
+source_module.datetime=Clock
+"""
+        with patch.object(sources,"datetime",Clock),patch.object(queries,"datetime",Clock):
+            for spec in CASE_SPECS:
+                args,_,urls,_,bodies,_=_fixture(spec);a,policy=args[:6],args[-1]
+                obs=extract_numeric_observations(*a)["observations"]
+                for route in ("priority","literal_priority"):
+                    with self.subTest(fixture=spec[0],route=route),TemporaryDirectory() as tmp:
+                        se,rd=Search(urls),Reader(bodies)
+                        method=owner.start_priority if route=="priority" else owner.start_literal_priority
+                        suffix=(obs,policy) if route=="priority" else (policy,)
+                        method(*a,*suffix,directives=[],options=OPTIONS,search_reader=se,source_reader=rd,
+                            search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+                        self.assertTrue(se.calls);self.assertTrue(rd.calls)
+                        env=dict(operation=route+"_round_snapshot",**dict(zip(KEYS,a)),policy=policy,directives=[],options=OPTIONS,
+                            search_snapshots={k:Search(urls).search({"phrase":k}) for k in se.calls},
+                            source_snapshots={k:bodies[k] for k in rd.calls})
+                        if route=="priority":env["observations"]=obs
+                        expected=dispatch(env)
+                        broken=dict(env,source_snapshots={})
+                        with self.assertRaises(SearchReceiptPending) as pending:
+                            dispatch(broken)
+                        root=Path(tmp)
+                        before,pending_file=invoke(root,"pending",broken,setup=setup+NO_PAGE)
+                        self.assertEqual(before.returncode,1,before.stderr)
+                        captured=json.loads(pending_file.read_bytes())["capture"]
+                        self.assertEqual(captured,pending.exception.capture)
+                        receipt=captured["search_result"]
+                        replay=dict(env,search_snapshots={},search_result=receipt)
+                        # Native callable and CLI top-level recover the same
+                        # complete output; previous competent nested import remains supported.
+                        with patch.object(queries,"_read_search_capture",side_effect=AssertionError("repeat search")):
+                            self.assertEqual(dispatch(replay),expected)
+                            legacy=dict(env,search_snapshots={},options=dict(OPTIONS,search_result=receipt))
+                            self.assertEqual(dispatch(legacy),expected)
+                            imported=method(*a,*suffix,directives=[],options=OPTIONS,search_result=receipt,source_reader=Reader(bodies),
+                                search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+                            self.assertEqual(imported,expected)
+                        proc,out=invoke(root,"recovered",replay,setup=setup+NO_SEARCH)
+                        self.assertEqual(proc.returncode,0,proc.stderr)
+                        self.assertEqual(json.loads(out.read_bytes())["result"],expected)
+                        self.assertEqual(out.stat().st_mode&0o777,0o600)
+                        bad=(dict(replay,search_snapshots=env["search_snapshots"]),
+                             dict(replay,options=dict(OPTIONS,search_result=receipt)),
+                             dict(replay,search_result=None),
+                             dict(replay,search_result=dict(receipt,search_fingerprint="0"*64)))
+                        with patch.object(queries,"_read_search_capture",side_effect=AssertionError("unexpected search")), \
+                             patch.object(sources.ExactRoundSnapshotReader,"read",side_effect=AssertionError("unexpected page")):
+                            for invalid in bad:
+                                with self.assertRaises(ValueError):dispatch(invalid)
+                            with self.assertRaises(ValueError):
+                                method(*a,*suffix,directives=[],options=OPTIONS,search_result=receipt,search_reader=Search(urls),source_reader=Reader(bodies))
+
     def test_capacity_holds_all_candidates_before_transport(self):
         req,ds=inputs();tid=ds[0]["task_id"];urls=[f"https://terms{i}.example/quoted" for i in range(7)]
         bodies={u:"; ".join(f"{i*80+j} USD per eligible unit per month" for j in range(80)) for i,u in enumerate(urls)}
@@ -94,6 +158,9 @@ class LiteralDispatchTests(unittest.TestCase):
         self.assertEqual(got["literal_priority"]["status"],"OBSERVATION_CAPACITY_DEFERRED")
         self.assertEqual(s.calls,[]);self.assertEqual(r.calls,[])
         self.assertFalse(got["execution_authorized"])
+        for supplied in ({"options":dict(OPTIONS,search_result={"forged":True})}, {"options":OPTIONS,"search_result":{"forged":True}}):
+            with self.assertRaises(ValueError):
+                owner.start_literal_priority(*args,policy,directives=[],**supplied)
         with self.assertRaises(ValueError):
             owner.start_literal_priority(*args,dict(policy,objective="Different objective"),directives=[],options=OPTIONS)
         with self.assertRaises(ValueError):

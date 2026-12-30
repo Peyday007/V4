@@ -127,20 +127,36 @@ def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measur
     return dict(out,literal_priority_fingerprint=_fingerprint(out))
 
 
+def _priority_search_input(options,search_result,search_reader):
+    if not isinstance(options,dict):raise ValueError("explicit round options required")
+    opts=dict(options)
+    if "search_result" in opts:
+        # Preserve the existing nested import but normalize it into the same
+        # explicit receipt gate; neither source can silently override another.
+        if search_result is not None:raise ValueError("one exact priority search receipt required")
+        search_result=opts.pop("search_result")
+        if not isinstance(search_result,dict):raise ValueError("exact priority search receipt required")
+    if search_result is not None:
+        if not isinstance(search_result,dict):raise ValueError("exact priority search receipt required")
+        if search_reader is not None:raise ValueError("choose exact priority search receipt or search reader, not both")
+    return opts,search_result
+
+
 def start_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
-                   directives,options,search_reader=None,source_reader=None,
+                   directives,options,search_reader=None,source_reader=None,search_result=None,
                    search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                    source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None,include_bound_priority=False):
+    options,search_result=_priority_search_input(options,search_result,search_reader)
     validated=_validate_history(waves)
     handoff=[]
     prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
     return {**prepared,**_dispatch_prepared_priority(prepared,validated,handoff,directives=directives,options=options,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin)}
+        source_capture_origin=source_capture_origin,search_result=search_result)}
 
 
 def start_literal_priority(request,waves,task_id,criteria,mappings,measures,policy,*,
-                           directives,options,search_reader=None,source_reader=None,
+                           directives,options,search_reader=None,source_reader=None,search_result=None,
                            search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                            source_capture_origin="CALLER_SUPPLIED_READER",parent_candidate_reviews=None,include_bound_priority=False):
     """Extract and dispatch the explicitly focused priority slice in one replay.
@@ -149,27 +165,28 @@ def start_literal_priority(request,waves,task_id,criteria,mappings,measures,poli
     capacity holds never reach the transport or materialize a partial queue.
     No caller-supplied preparation or trust token is accepted.
     """
-    if not isinstance(options,dict) or options.get("dispatch_scope")!="EXACT_PRIORITY_CRITERIA":
+    options,search_result=_priority_search_input(options,search_result,search_reader)
+    if options.get("dispatch_scope")!="EXACT_PRIORITY_CRITERIA":
         raise ValueError("explicit EXACT_PRIORITY_CRITERIA dispatch scope required")
     validated=_validate_history(waves)
     handoff=[]
     literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy,_handoff=handoff,parent_candidate_reviews=parent_candidate_reviews,include_bound_priority=include_bound_priority)
     prepared=literal["preparation"]
     if prepared is None:
-        if directives!=[] or options.get("anchors")!=[]:
+        if directives!=[] or options.get("anchors")!=[] or search_result is not None:
             raise ValueError("no focused transport permitted while observation capacity held")
         dispatch=None
     else:
         dispatch=_dispatch_prepared_priority(prepared,validated,handoff,directives=directives,options=options,
             search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-            source_capture_origin=source_capture_origin)
+            source_capture_origin=source_capture_origin,search_result=search_result)
     out=dict(protocol="goal5_literal_priority_round_v1",literal_priority=literal,dispatch=dispatch,
              execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,literal_priority_round_fingerprint=_fingerprint(out))
 
 
 def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,options,search_reader,source_reader,
-                                search_capture_origin,source_capture_origin):
+                                search_capture_origin,source_capture_origin,search_result=None):
     if not isinstance(options,dict):
         raise ValueError("explicit round options required")
     opts=dict(options)
@@ -206,7 +223,7 @@ def _dispatch_prepared_priority(prepared,validated,handoff,/,*,directives,option
                    other_associations_retained=deferrals,execution_authorized=False)
     retained=next((projection for active,projection in handoff if active==prepared["request"]),None)
     args=(prepared["request"],validated,directives)
-    dispatch_options=dict(**opts,search_reader=search_reader,source_reader=source_reader,
+    dispatch_options=dict(**opts,search_reader=search_reader,source_reader=source_reader,search_result=search_result,
             search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
             defer_associations=deferrals)
     r=_start(*args,**dispatch_options) if retained is None else _start_with_projection(retained,*args,**dispatch_options)

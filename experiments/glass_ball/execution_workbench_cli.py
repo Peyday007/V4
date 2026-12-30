@@ -682,8 +682,9 @@ def dispatch(envelope):
         held_fields=("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256","origin","as_of","check_ids")
         tool_ops=("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot")
         gb1_ops=("gb1_check_round_snapshot","gb1_resolution_round_snapshot","gb1_held_work_round_snapshot")
+        priority_ops=("priority_round_snapshot","literal_priority_round_snapshot")
         extra=("terms",) if op in tool_ops[1:] else ()
-        if (op=="research_round_snapshot" or op in tool_ops+gb1_ops) and "search_result" in envelope:
+        if (op=="research_round_snapshot" or op in tool_ops+gb1_ops+priority_ops) and "search_result" in envelope:
             extra+=("search_result",)
         if (op=="research_round_snapshot" or op in tool_ops+gb1_ops) and "capture_search_only" in envelope:
             extra+=("capture_search_only",)
@@ -701,6 +702,11 @@ def dispatch(envelope):
         if type(capture_search_only) is not bool or (capture_search_only and sources):
             raise ValueError("capture only requires a boolean flag and empty source snapshots")
         captured_search_import=(op=="research_round_snapshot" or op in tool_ops+gb1_ops) and envelope.get("search_result") is not None
+        if op in priority_ops:
+            if "search_result" in envelope and not isinstance(envelope["search_result"],dict):
+                raise ValueError("exact priority search receipt required")
+            captured_search_import=("search_result" in envelope or
+                (isinstance(envelope["options"],dict) and "search_result" in envelope["options"]))
         if captured_search_import and searches:
             raise ValueError("exact captured search requires empty fresh search snapshots")
         used_search=set();used_read=set()
@@ -714,7 +720,7 @@ def dispatch(envelope):
                 options=envelope["options"],source_reader=ExactRoundSnapshotReader(sources,used_read),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
         elif op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             result=(start_literal_priority if op=="literal_priority_round_snapshot" else start_priority)(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
-                                  directives=envelope["directives"],options=envelope["options"],parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False),**readers)
+                                  directives=envelope["directives"],options=envelope["options"],parent_candidate_reviews=envelope.get("parent_candidate_reviews"),include_bound_priority=envelope.get("include_bound_priority",False),search_result=envelope.get("search_result"),**readers)
         elif op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot","tool_choice_priority_compact_round_snapshot"):
             result=(start_tool_choice_compact if op=="tool_choice_priority_compact_round_snapshot" else start_tool_choice)(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
                                      directives=envelope["directives"],options=envelope["options"],**{k:envelope[k] for k in extra},**readers)
