@@ -1,0 +1,61 @@
+{
+  "classification": "controlled synthetic offline only",
+  "parent": "067b7e4f5d42c4b481793ac4d6c1cd3e25511afd",
+  "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+  "entrypoint": "continuation_allocation_policy",
+  "root": {
+    "reconstructed_pass": 552,
+    "new_focused": 2,
+    "prior_lead_fixture": {
+      "context_ready": [
+        0,
+        2
+      ],
+      "new_searches": [
+        0,
+        0
+      ],
+      "source_reads": [
+        1,
+        1
+      ],
+      "review_associations": [
+        3,
+        2
+      ],
+      "median_ms": [
+        14.8215,
+        15.1978
+      ]
+    },
+    "fresh_branch": {
+      "query_plan_equal": true,
+      "next_round_options_equal": true,
+      "cross_policy_pin_rejected_before_transport": true,
+      "search_capture_calls": 1,
+      "search_calls_after_replay": 1,
+      "source_reader_calls": 0,
+      "review_associations": 4
+    }
+  },
+  "independent": {
+    "focused_pass": 34,
+    "full_legacy_manifest_and_fingerprint_parity": true,
+    "retained_origin_search_count_before_after": [
+      10,
+      10
+    ],
+    "ready_new": 2,
+    "source_reads": 1,
+    "fresh_plan_equal": true,
+    "cross_pin_rejected_before_search_and_source": true,
+    "exact_capture_import_no_repeat": true,
+    "cli_exact_parity": true,
+    "material_blocker": false
+  },
+  "limitations": [
+    "Same controlled geometry as residual slice, not a new mechanism.",
+    "Fresh query scheduling remains legacy by design; only retained prior-lead route opts into residual policy.",
+    "No commercial proof or actual source authority."
+  ]
+}

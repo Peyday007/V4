@@ -8,7 +8,7 @@ No readers, inferred evidence, or execution authority.
 """
 from collections import defaultdict
 from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
-from execution_workbench_continuation import _prepare_continuation
+from execution_workbench_continuation import _prepare_continuation,_LEGACY_POLICY,_RESIDUAL_POLICY
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
 from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key
@@ -447,13 +447,14 @@ def _select_original_anchors(records,selections):
 
 
 def prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY):
     return _prepare_query_progress(request,waves,prior_rounds,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches)[0]
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
+        continuation_allocation_policy=continuation_allocation_policy)[0]
 
 def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_per_association,
-                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False):
+                           max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,continuation_allocation_policy=_LEGACY_POLICY):
     if type(retry_failed_searches) is not bool:raise ValueError("explicit boolean failed search retry flag required")
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("explicit bounded query budget required")
@@ -461,6 +462,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         raise ValueError("explicit original rounds and literal anchor history required")
     budgets=dict(max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
                  max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
+    if continuation_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        raise ValueError("explicit supported prior-lead continuation allocation policy required")
+    if continuation_allocation_policy==_RESIDUAL_POLICY:
+        budgets["allocation_policy"]=_RESIDUAL_POLICY
     bound,old,validated,_,_=_prepare_continuation(request,waves,prior_rounds,budgets,multi=True)
     plan=bound["continuation"];work=old["work"];merged=old["merged"]
     current_ids={t["task_id"] for t in work["tasks"]}
@@ -484,6 +489,12 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
         explicit_deferrals=list(explicit.values()),continuation=bound,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    if continuation_allocation_policy==_RESIDUAL_POLICY:
+        # Exact options are needed to reproduce the nested retained-route
+        # manifest. Do not change the fresh query/lead policy or imply that
+        # a residual transport score is source or decision authentication.
+        result["continuation_allocation_policy"]=_RESIDUAL_POLICY
+        result["continuation_options"]=budgets
     if retry_failed_searches:result["retry_failed_searches"]=True
     if lineages:result["selected_literal_anchor_origins"]=lineages
     if copies:result["carried_literal_anchor_origins"]=copies
@@ -615,11 +626,12 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
 
 def _capture_bound_query_search(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
                          max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
-                         search_reader=None,search_result=None,
+                         continuation_allocation_policy=_LEGACY_POLICY,search_reader=None,search_result=None,
                          search_capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
     manifest,prepared,validated=_prepare_query_progress(request,waves,prior_rounds,
         max_queries=max_queries,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches)
+        max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
+        continuation_allocation_policy=continuation_allocation_policy)
     if manifest["progress_fingerprint"]!=expected_fingerprint:
         raise ValueError("stale or changed query progression preview")
     if prepared is None or manifest["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":
@@ -678,14 +690,15 @@ def capture_query_progress_search(request,waves,prior_rounds,**options):
 
 def start_query_progress(request,waves,prior_rounds,*,expected_fingerprint,max_queries,
                          max_urls_per_association,max_unique_urls,max_fresh_reads=None,retry_failed=False,anchor_selections=None,retry_failed_searches=False,
-                         search_reader=None,source_reader=None,search_result=None,
+                         continuation_allocation_policy=_LEGACY_POLICY,search_reader=None,source_reader=None,search_result=None,
                          search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                          source_capture_origin="CALLER_SUPPLIED_READER"):
     """Run only the exact current approved-by-caller transport preview."""
     manifest,prepared,validated,search_result=_capture_bound_query_search(request,waves,prior_rounds,
         expected_fingerprint=expected_fingerprint,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,max_fresh_reads=max_fresh_reads,retry_failed=retry_failed,
-        anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,search_reader=search_reader,
+        anchor_selections=anchor_selections,retry_failed_searches=retry_failed_searches,
+        continuation_allocation_policy=continuation_allocation_policy,search_reader=search_reader,
         search_result=search_result,search_capture_origin=search_capture_origin)
     if source_reader is None and prepared["picked"]:
         checkpoint=_bound_search_checkpoint(manifest,prepared,validated,search_result)
