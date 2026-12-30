@@ -1,0 +1,38 @@
+{
+  "protocol": "goal5_native_project_aggregate_kinds_compatibility_v1",
+  "parent": "510ad2bab9af16b61484a1bc92790ba45f758c87",
+  "claim": 8215123226,
+  "fixture_only": true,
+  "owner_revisions": [
+    "ffc8ded8945512af6bf9a142a9d4a3363d160edf",
+    "7a00ef0589cb271ce1a5e78d0ad851514b5a616c"
+  ],
+  "owner_domain_blob": "fcbf0eb34b8dcc4416f071a14d95659d0d3d4cb3",
+  "owner_ledger_blobs": [
+    "5f1af0fef7ab3faed80de97c0dd622ecf37e1fbf",
+    "4e49eef13f0ad2b85ed9a2dc245b6696eb4e3cdd"
+  ],
+  "native_kind_count": 13,
+  "prior_unit_kind_count": 9,
+  "context_only": [
+    "CAPITAL_IN",
+    "CAPITAL_OUT",
+    "PIPELINE_AGREED",
+    "PIPELINE_RELEASED"
+  ],
+  "root_paired_cases": 40,
+  "root_parent_accepted": 0,
+  "root_candidate_accepted": 40,
+  "root_populated_all_13_kind_cases": 4,
+  "root_exact_unaffected_report_parity": 8,
+  "independent_cases": 12,
+  "independent_parent_accepted": 0,
+  "independent_candidate_accepted": 12,
+  "independent_exact_prior_report_parity": 24,
+  "independent_focused_tests": 51,
+  "full_tests_passed": 687,
+  "full_test_seconds": 39.59,
+  "actual_receipts_authenticated": false,
+  "execution_authorized": false,
+  "actual_commercial_improvement_proven": false
+}

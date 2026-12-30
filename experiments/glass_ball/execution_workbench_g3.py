@@ -811,6 +811,11 @@ def _review_project_commitments(plan,coverage,journey,export):
 
 
 _PROJECT_COST_KINDS=("COST","UNPAID_COMMITMENT","COMMITMENT_PAID","COMMITMENT_RELEASED")
+# The exact inspected as-of reader returns all native ledger kinds, including
+# financing and pipeline markers. These four are aggregate context only;
+# never extend the scoped unit reader or cost/cash calculations with them.
+_PROJECT_NON_COHORT_KINDS=("CAPITAL_IN","CAPITAL_OUT","PIPELINE_AGREED","PIPELINE_RELEASED")
+_PROJECT_TOTAL_KINDS=(*KINDS,*_PROJECT_NON_COHORT_KINDS)
 
 
 def _review_project_cost_rows(plan,coverage,money,export):
@@ -910,7 +915,7 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
         or export["currency"]!=q["currency"] or export["cutoff"]!=q["cutoff"]
         or export["export_fingerprint"]!=_fingerprint({k:v for k,v in export.items() if k!="export_fingerprint"})
         or type(export["claimed_complete_as_of"]) is not bool or not isinstance(totals,dict)
-        or any(k not in KINDS or type(v) is not int or not 0<=v<=2**53-1 for k,v in totals.items())):
+        or any(k not in _PROJECT_TOTAL_KINDS or type(v) is not int or not 0<=v<=2**53-1 for k,v in totals.items())):
         raise ValueError("exact inspected project aggregate request and safe cents required")
     captured=_time(export["captured_at"]);cutoff=_time(plan["cutoff"])
     complete=export["claimed_complete_as_of"] and captured>=cutoff
@@ -971,6 +976,8 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
         execution_authorized=False,limitation="Raw scoped rows and project aggregate are supplied context only. "
         "A residual may be unrelated or unallocated; missing kinds are unknown, equal totals do not close costs, "
         "and raw commitment kinds are not incurred/net cash. G3 owner must verify history and allocate once.")
+    non_cohort={kind:totals[kind] for kind in _PROJECT_NON_COHORT_KINDS if kind in totals}
+    if non_cohort:out["non_cohort_cash_context_by_kind"]=non_cohort
     if project_rows is not None:out["project_row_review_fingerprint"]=project_rows["project_row_review_fingerprint"]
     omitted=[kind for kind in raw_kinds if kind not in totals]
     history_reasons=(["CAPTURE_BEFORE_CUTOFF"] if captured<cutoff else [])
