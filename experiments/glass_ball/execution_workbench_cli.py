@@ -279,6 +279,13 @@ def dispatch(envelope):
     if op == "design_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "options"))
         return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
+    if op == "review_outcome_history":
+        from execution_workbench_partial_outcomes import review_outcome_history
+        keys=("packet","experiment","design","snapshots","observed_through")
+        optional=("expected_prior_history_fingerprint",) if "expected_prior_history_fingerprint" in envelope else ()
+        _fields(envelope,("operation",*keys,*optional))
+        return review_outcome_history(*(envelope[k] for k in keys[:-1]),observed_through=envelope["observed_through"],
+                                      **{k:envelope[k] for k in optional})
     if op == "review_partial_outcome_transition":
         keys=("packet","experiment","design","prior_complete_records","prior_partial_records",
               "expected_prior_review_fingerprint","current_complete_records","current_partial_records","observed_through")

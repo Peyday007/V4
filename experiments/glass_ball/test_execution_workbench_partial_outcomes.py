@@ -296,3 +296,111 @@ class ExplicitUnknownNumericOutcomeTests(unittest.TestCase):
         self.assertEqual(set(u["prior_receipts_absent_from_current"]),{"unknown-money","unknown-work"})
         self.assertFalse(out["retained_reconciliation_required"])
         self.assertFalse(out["actual_receipts_authenticated"])
+
+
+class OutcomeHistoryTests(unittest.TestCase):
+    @staticmethod
+    def snapshot(complete=(),partials=()):
+        return dict(complete_records=list(complete),partial_records=list(partials))
+
+    def first_and_append(self,p,e,d,snapshots):
+        from execution_workbench_partial_outcomes import review_outcome_history
+        result=review_outcome_history(p,e,d,snapshots[:1],observed_through=END)
+        for n in range(2,len(snapshots)+1):
+            result=review_outcome_history(p,e,d,snapshots[:n],observed_through=END,
+                                          expected_prior_history_fingerprint=result["history_fingerprint"])
+        return result
+
+    def test_earlier_conflict_cannot_disappear_when_third_snapshot_matches_second(self):
+        from execution_workbench_partial_outcomes import review_completion_transition,review
+        p,e,d,rows=case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","a"),claim("paid_costs","3","b"))])
+        b=self.snapshot(complete=rows)
+        out=self.first_and_append(p,e,d,[a,b,b])
+        self.assertTrue(out["retained_reconciliation_required"])
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_HISTORY")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(len(out["snapshot_order"]),3)
+        self.assertEqual(len(out["snapshot_records"]),2)
+        self.assertEqual(out["snapshot_order"][1],out["snapshot_order"][2])
+        self.assertTrue(out["transition_records"][out["transition_order"][0]]["retained_reconciliation_required"])
+        self.assertFalse(out["transition_records"][out["transition_order"][1]]["retained_reconciliation_required"])
+        self.assertTrue(any(t["action"]=="REVIEW_RETAINED_OUTCOME_HISTORY_TASK" and
+                            t["scope"]["original_action"]=="RECONCILE_CONFLICTING_CUTOFF_ASSERTIONS" for t in out["review_tasks"]))
+        repeated=review_completion_transition(p,e,d,rows,[],review(p,e,d,rows,[],observed_through=END)["partial_outcome_review_fingerprint"],
+                                              rows,[],observed_through=END)
+        compact=out["transition_records"][out["transition_order"][1]]
+        self.assertEqual(compact,{k:v for k,v in repeated.items() if k not in ("prior_review","current_review")})
+        self.assertFalse(out["best_proven"]);self.assertFalse(out["execution_authorized"])
+
+    def test_nonadjacent_receipt_move_retains_all_exact_snapshot_positions(self):
+        p,e,d,rows=case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","old-ref"))])
+        b=self.snapshot(complete=rows)
+        later=copy.deepcopy(rows);later[2]["receipt_ids"]=["old-ref"]
+        c=self.snapshot(complete=later)
+        out=self.first_and_append(p,e,d,[a,b,c])
+        self.assertTrue(out["retained_reconciliation_required"])
+        self.assertFalse(any(out["transition_records"][rid]["retained_reconciliation_required"] for rid in out["transition_order"]))
+        ref=out["cross_history_receipt_reviews"][0]
+        self.assertEqual(ref["receipt_id"],"old-ref")
+        self.assertEqual({r["unit_id"] for r in ref["contexts"]},{"c2",later[2]["unit_id"]})
+        self.assertEqual({tuple(out["snapshot_positions"][r["snapshot_id"]]) for r in ref["contexts"]},{(0,),(2,)})
+        self.assertTrue(any(t["action"]=="RECONCILE_OUTCOME_HISTORY_RECEIPT_SCOPE" for t in out["review_tasks"]))
+        self.assertFalse(ref["receipt_authenticated"])
+
+    def test_prefix_exact_and_unique_snapshot_review_calls_and_cli(self):
+        from execution_workbench_partial_outcomes import review_outcome_history
+        import execution_workbench_partial_outcomes as module
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        p,e,d,rows=case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs",None,"unknown"))])
+        b=self.snapshot(complete=rows)
+        first=self.first_and_append(p,e,d,[a,b])
+        args=(p,e,d,[a,b,b])
+        with patch.object(module,"review",wraps=module.review) as counted:
+            out=review_outcome_history(*args,observed_through=END,expected_prior_history_fingerprint=first["history_fingerprint"])
+            self.assertEqual(counted.call_count,2)
+        self.assertEqual(out["prior_history_fingerprint"],first["history_fingerprint"])
+        env=dict(operation="review_outcome_history",packet=p,experiment=e,design=d,snapshots=[a,b,b],
+            observed_through=END,expected_prior_history_fingerprint=first["history_fingerprint"])
+        self.assertEqual(dispatch(env),out)
+        self.assertFalse(out["retained_reconciliation_required"])
+        self.assertEqual(out["review_route"],"INDEPENDENT_OUTCOME_HISTORY_REVIEW_REQUIRED")
+        for altered in ([b,a,b],[a,a,b],[b,b]):
+            with self.assertRaises(ValueError):review_outcome_history(p,e,d,altered,observed_through=END,
+                expected_prior_history_fingerprint=first["history_fingerprint"])
+        for invalid in ([],[a]*65,[a,b]):
+            with self.assertRaises(ValueError):review_outcome_history(p,e,d,invalid,observed_through=END)
+        with self.assertRaises(ValueError):review_outcome_history(p,e,d,[a],observed_through=END,expected_prior_history_fingerprint="0"*64)
+        mutated=copy.deepcopy(out);mutated["snapshot_records"][out["snapshot_order"][0]]["partial_records"][0]["assertions"][0]["value"]="0"
+        self.assertIsNone(a["partial_records"][0]["assertions"][0]["value"])
+
+
+    def test_adjacent_and_nonadjacent_reference_work_reuses_one_global_task(self):
+        p,e,d,rows=case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","shared"))])
+        mid=copy.deepcopy(rows);mid[2]["receipt_ids"]=["shared"]
+        b=self.snapshot(complete=mid)
+        out=self.first_and_append(p,e,d,[a,b,b])
+        global_tasks=[t for t in out["review_tasks"] if t["action"]=="RECONCILE_OUTCOME_HISTORY_RECEIPT_SCOPE"]
+        self.assertEqual(len(global_tasks),1)
+        links=global_tasks[0]["scope"]["original_pair_tasks"]
+        previous=[t for t in out["transition_records"][out["transition_order"][0]]["review_tasks"]
+                  if t["action"]=="RECONCILE_CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE"]
+        self.assertEqual([r["original_task_id"] for r in links],[t["task_id"] for t in previous])
+        self.assertEqual(out["snapshot_positions"][out["snapshot_order"][1]],[1,2])
+        self.assertFalse(any(t["scope"].get("original_action")=="RECONCILE_CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE"
+                             for t in out["review_tasks"]))
+
+    def test_repeated_identical_conflicting_snapshot_keeps_exact_pair_task(self):
+        p,e,d,rows=case()
+        a=self.snapshot(partials=[partial("c2","control",claim("paid_costs","2","shared")),
+                                  partial("v1","variant",claim("paid_costs","3","shared"))])
+        out=self.first_and_append(p,e,d,[a,a])
+        self.assertTrue(out["retained_reconciliation_required"])
+        self.assertEqual(len(out["snapshot_records"]),1)
+        task=next(t for t in out["review_tasks"] if t["action"]=="RECONCILE_OUTCOME_HISTORY_RECEIPT_SCOPE")
+        self.assertEqual(len(task["scope"]["original_pair_tasks"]),1)
+        self.assertEqual(set(task["consumer_unit_ids"]),{"c2","v1"})

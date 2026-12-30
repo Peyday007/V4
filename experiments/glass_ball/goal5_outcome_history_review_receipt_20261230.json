@@ -1,0 +1,39 @@
+{
+  "protocol": "goal5_offline_outcome_history_receipt_v1",
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "225435d59831a3e2cf6b261369557403710bb403",
+  "claim": 8205700343,
+  "root": {
+    "parent_red_missing_callable_errors": 3,
+    "focused_passed": 5,
+    "reconstructed_passed": 487,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_passed": 75,
+    "blocking_defects": 0,
+    "controls": [
+      "[A,B,A,B,A,B] two snapshot reviews and two pair computations, all five reconstituted pair receipts exact parent parity",
+      "One global moved receipt task with all five exact original pair task IDs, scope fingerprints, positions",
+      "64 repeated snapshot append progression accepted, 65 refused; final call one distinct snapshot and pair computation",
+      "Earlier unresolved conflicts and nonadjacent receipt movement retained; exact prior prefix and unknowns verified"
+    ]
+  },
+  "source_files": {
+    "execution_workbench_partial_outcomes.py": {
+      "git_blob": "82297055763b33fb930872369e4c8bcd2fae9c74",
+      "sha256": "f6fb4c7341f80e5ed3cd27682ea48cf3bc41586e33b396b5362693f2b1464e1c"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "42abaa7a331ad533f98224b59c1625ac3cead4ea",
+      "sha256": "b24be51b285d8971d31ab2d95dddaf7dbdb83e9c0af1a79862326cc0d85b16dd"
+    },
+    "test_execution_workbench_partial_outcomes.py": {
+      "git_blob": "f1810a17387dd57547c1bb3763d0a4fc733dd17b",
+      "sha256": "278dea86c05255991176a29c7f15abdc2cc7ed166f8118435647611febe6ac40"
+    }
+  },
+  "actual_receipts_authenticated": false,
+  "actual_commercial_improvement_established": false,
+  "execution_authorized": false
+}

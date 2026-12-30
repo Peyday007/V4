@@ -227,6 +227,16 @@ def review_completion_transition(packet,experiment,cohort,prior_complete_records
     if not isinstance(expected_prior_review_fingerprint,str) or expected_prior_review_fingerprint!=prior_fp:
         raise ValueError("exact independently retained prior review fingerprint required")
     current=review(packet,experiment,cohort,current_complete_records,current_partial_records,observed_through=observed_through)
+    return _completion_transition_from_reviews(experiment,cohort,prior_complete_records,prior_partial_records,
+        current_complete_records,current_partial_records,prior,current)
+
+
+def _completion_transition_from_reviews(experiment,cohort,prior_complete_records,prior_partial_records,
+                                        current_complete_records,current_partial_records,prior,current,
+                                        *,prior_receipts=None,current_receipts=None):
+    # Private, invocation-local exact views constructed by the public
+    # validators. Callers cannot supply prevalidated review packets.
+    prior_fp=prior["partial_outcome_review_fingerprint"]
     end=_time(experiment["closes_at"]);fields=outcome_fields(cohort)
     pc={r["unit_id"]:r for r in prior_complete_records};pp={r["unit_id"]:r for r in prior_partial_records}
     cc={r["unit_id"]:r for r in current_complete_records};cp={r["unit_id"]:r for r in current_partial_records}
@@ -320,7 +330,8 @@ def review_completion_transition(packet,experiment,cohort,prior_complete_records
     # Actual source chronology and receipt uniqueness are not established by
     # equality across caller-supplied snapshots. Cross-unit reuse of an exact
     # previous outcome reference still needs explicit review after completion.
-    pi=_snapshot_receipts(prior_complete_records,prior_partial_records);ci=_snapshot_receipts(current_complete_records,current_partial_records)
+    pi=_snapshot_receipts(prior_complete_records,prior_partial_records) if prior_receipts is None else prior_receipts
+    ci=_snapshot_receipts(current_complete_records,current_partial_records) if current_receipts is None else current_receipts
     receipt_reviews=[]
     for ref in sorted(pi.keys()&ci.keys()):
         prior_units={r["unit_id"] for r in pi[ref]};current_units={r["unit_id"] for r in ci[ref]}
@@ -349,3 +360,125 @@ def review_completion_transition(packet,experiment,cohort,prior_complete_records
                     "not independent authenticity or chronology. No previous conflicting assertion or missing original reference "
                     "is invalidated by a newer complete record, no unknown is treated as zero, and no comparison or actual superiority is inferred.")
     return dict(result,partial_outcome_transition_fingerprint=_fingerprint(result))
+
+
+_MAX_HISTORY_SNAPSHOTS=64
+_HISTORY_PROTOCOL="goal5_untrusted_outcome_history_review_v1"
+
+
+def _history_identity(cohort,experiment,order):
+    return _fingerprint(dict(protocol=_HISTORY_PROTOCOL,design_fingerprint=cohort["design_fingerprint"],
+                             observed_through=experiment["closes_at"],snapshot_order=order))
+
+
+def review_outcome_history(packet,experiment,cohort,snapshots,*,observed_through,expected_prior_history_fingerprint=None):
+    """Rebuild a bounded append-only history from original supplied snapshots.
+
+    A first snapshot creates the identity. Each subsequent append requires the
+    separately retained exact prefix digest (including exact snapshot review
+    identities). Order is supplied context, not authentic chronology. Retain
+    prior conflicts and nonadjacent receipt scope; no automatic clearance,
+    actual authority, aggregation or comparator promotion.
+    """
+    if not isinstance(snapshots,list) or not 1<=len(snapshots)<=_MAX_HISTORY_SNAPSHOTS:
+        raise ValueError("bounded exact outcome history required; preserve originals at capacity")
+    if (len(snapshots)==1 and expected_prior_history_fingerprint is not None or
+        len(snapshots)>1 and not isinstance(expected_prior_history_fingerprint,str)):
+        raise ValueError("append requires exact independently retained prior history fingerprint")
+    order=[];records={};raw_keys={};receipts={};positions=defaultdict(list);assertions=0;refs=0
+    for pos,snapshot in enumerate(snapshots):
+        _fields(snapshot,("complete_records","partial_records"))
+        raw=_fingerprint(snapshot)
+        sid=raw_keys.get(raw)
+        if sid is None:
+            complete=snapshot["complete_records"];partial=snapshot["partial_records"]
+            checked=review(packet,experiment,cohort,complete,partial,observed_through=observed_through)
+            index=_snapshot_receipts(complete,partial)
+            assertions+=sum(len(r["assertions"]) for r in partial)
+            refs+=sum(len(contexts) for contexts in index.values())
+            if assertions>_MAX_ASSERTIONS or refs>_MAX_REFERENCES:
+                raise ValueError("bounded aggregate exact outcome history required; preserve originals at capacity")
+            sid=_fingerprint(dict(snapshot_fingerprint=raw,review_fingerprint=checked["partial_outcome_review_fingerprint"]))
+            raw_keys[raw]=sid;receipts[sid]=index
+            records[sid]=dict(snapshot_fingerprint=raw,complete_records=deepcopy(complete),
+                              partial_records=deepcopy(partial),review=checked)
+        order.append(sid);positions[sid].append(pos)
+    prior_fp=_history_identity(cohort,experiment,order[:-1]) if len(order)>1 else None
+    if prior_fp!=expected_prior_history_fingerprint:
+        raise ValueError("changed or incomplete exact outcome history prefix")
+    history_fp=_history_identity(cohort,experiment,order)
+    # Deduplicate identical adjacent pairs and exact source tasks while
+    # retaining occurrence positions. Every original snapshot stays accessible.
+    transitions={};transition_order=[];pair_ids={};task_groups={};pair_receipt_tasks=defaultdict(list)
+    def group(kind,original,occurrence):
+        key=(kind,original["task_id"])
+        item=task_groups.setdefault(key,dict(action="REVIEW_RETAINED_OUTCOME_HISTORY_TASK",
+            consumer_unit_ids=list(original["consumer_unit_ids"]),
+            scope=dict(source_kind=kind,original_task_id=original["task_id"],original_action=original["action"],
+                       original_scope_fingerprint=_fingerprint(original["scope"]),occurrences=[])))
+        item["scope"]["occurrences"].append(occurrence)
+    hold=False
+    for pos,sid in enumerate(order):
+        checked=records[sid]["review"]
+        hold=hold or checked["review_route"]=="RECONCILE_PARTIAL_OUTCOME_CONTEXT"
+        for task in checked["review_tasks"]:
+            # Prior non-conflict tasks remain in their exact original review.
+            # Current tasks and earlier contradictions still need routing.
+            if pos==len(order)-1 or task["action"].startswith("RECONCILE_"):
+                group("SNAPSHOT",task,dict(snapshot_id=sid,snapshot_position=pos))
+    for i,(a,b) in enumerate(zip(order,order[1:])):
+        pair=(a,b);tid=pair_ids.get(pair)
+        if tid is None:
+            before,after=records[a],records[b]
+            transition=_completion_transition_from_reviews(experiment,cohort,before["complete_records"],before["partial_records"],
+                after["complete_records"],after["partial_records"],before["review"],after["review"],
+                prior_receipts=receipts[a],current_receipts=receipts[b])
+            tid=transition["partial_outcome_transition_fingerprint"];pair_ids[pair]=tid
+            # Full pair receipt can be reconstructed from exact snapshot review
+            # IDs. Do not duplicate the entire nested reviews in every pair.
+            transitions[tid]={k:v for k,v in transition.items() if k not in ("prior_review","current_review")}
+        transition_order.append(tid);transition=transitions[tid]
+        hold=hold or transition["retained_reconciliation_required"]
+        for task in transition["review_tasks"]:
+            occurrence=dict(transition_id=tid,prior_snapshot_position=i,current_snapshot_position=i+1)
+            if task["action"]=="RECONCILE_CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE":
+                # The global receipt-scope task will cover all these pair
+                # contexts once, retaining each original exact task link.
+                pair_receipt_tasks[task["scope"]["receipt_id"]].append(dict(occurrence,
+                    original_task_id=task["task_id"],original_scope_fingerprint=_fingerprint(task["scope"])))
+            else:group("TRANSITION",task,occurrence)
+    # A reference may disappear for several snapshots then reappear owned by
+    # another unit. Adjacent comparisons alone cannot detect that.
+    reference_index=defaultdict(list)
+    for sid,index in receipts.items():
+        for ref,contexts in index.items():
+            reference_index[ref].append((sid,contexts))
+    cross=[]
+    for ref,linked in sorted(reference_index.items()):
+        units={c["unit_id"] for _,contexts in linked for c in contexts}
+        if len(units)<2 or (len(linked)<2 and ref not in pair_receipt_tasks):continue
+        contexts=[dict(c,snapshot_id=sid) for sid,items in linked for c in items]
+        row=dict(receipt_id=ref,status="CROSS_OUTCOME_HISTORY_RECEIPT_SCOPE_REVIEW",contexts=contexts,
+                 receipt_authenticated=False,independent_corroboration_proven=False)
+        cross.append(row);hold=True
+        # This extra global task has distinct full-history scope.
+        key=("HISTORY_RECEIPT",ref)
+        task_groups[key]=dict(action="RECONCILE_OUTCOME_HISTORY_RECEIPT_SCOPE",consumer_unit_ids=sorted(units),
+                              scope=dict(receipt_id=ref,reference_review_fingerprint=_fingerprint(row),
+                                         original_pair_tasks=pair_receipt_tasks.get(ref,[])))
+    tasks=[dict(t,task_id=_fingerprint(dict(history=history_fp,task=t))) for t in task_groups.values()]
+    current=records[order[-1]]["review"]
+    route=("RECONCILE_RETAINED_OUTCOME_HISTORY" if hold else
+           "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" if current["missing_complete_record_count"] else
+           "INDEPENDENT_OUTCOME_HISTORY_REVIEW_REQUIRED")
+    result=dict(protocol=_HISTORY_PROTOCOL,design_fingerprint=cohort["design_fingerprint"],
+        observed_through=experiment["closes_at"],history_fingerprint=history_fp,prior_history_fingerprint=prior_fp,
+        snapshot_order=order,snapshot_positions=dict(positions),snapshot_records=records,
+        transition_order=transition_order,transition_records=transitions,
+        cross_history_receipt_reviews=cross,review_tasks=tasks,retained_reconciliation_required=hold,review_route=route,
+        conditional_comparison=None,actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitations="Exact supplied history and separately retained prefix identity only; not authentic chronology or independent evidence. "
+                    "Earlier unresolved contradictions and original receipt scope require independent review; later assertions cannot silently erase them. "
+                    "No cash aggregation, assignment authentication, superiority or execution authority.")
+    return dict(result,history_review_fingerprint=_fingerprint(result))
