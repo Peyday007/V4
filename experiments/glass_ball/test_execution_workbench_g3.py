@@ -359,3 +359,101 @@ class G3JourneyReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review_g3_cohort_evidence(*held_args,include_paired_diagnostics=bad)
 
+
+    def test_joined_exposure_context_preserves_full_population_and_prior_routes(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_exposure import review
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_exposure import ev,record
+        p,e,o,d,g3=setup()
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        args=(p,e,d,g3,[],[],[],[],rows)
+        baseline=review_g3_cohort_evidence(*args,include_paired_diagnostics=True)
+        exposure=[record("c1",[ev("a","variant")]),record("c2",[ev("b","control","ATTEMPT_ONLY")])]
+        joined=review_g3_cohort_evidence(*args,include_paired_diagnostics=True,exposure_records=exposure)
+        self.assertEqual(joined["exposure_review"],review(p,e,d,exposure,observed_through=END))
+        self.assertEqual(joined["conditional_comparison"],baseline["conditional_comparison"])
+        self.assertEqual(joined["review_route"],baseline["review_route"])
+        self.assertEqual(joined["source_requests"],baseline["source_requests"])
+        self.assertEqual(joined["review_tasks"][:len(baseline["review_tasks"])],baseline["review_tasks"])
+        self.assertEqual(joined["exposure_review"]["arms"]["control"]["eligible_count"],2)
+        self.assertEqual(joined["exposure_review"]["arms"]["variant"]["missing_history_units"],2)
+        self.assertFalse(joined["actual_exposure_authenticated"])
+        self.assertFalse(joined["execution_authorized"])
+        self.assertTrue(any(t["action"]=="RECONCILE_G3_EXPOSURE_CONTEXT" for t in joined["review_tasks"]))
+        self.assertTrue(any(t["action"]=="INDEPENDENT_G3_EXPOSURE_REVIEW" for t in joined["review_tasks"]))
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows,
+            include_paired_diagnostics=True,exposure_records=exposure)
+        self.assertEqual(dispatch(env),joined)
+        empty=review_g3_cohort_evidence(*args,exposure_records=[])
+        self.assertEqual(sum(a["missing_history_units"] for a in empty["exposure_review"]["arms"].values()),4)
+        for invalid in (None,True,{},[dict(exposure[0],unit_id="unknown")]):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,exposure_records=invalid)
+
+    def test_cross_unit_exposure_outcome_or_allocation_reference_holds_joined_comparison(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_evidence
+        from test_execution_workbench_exposure import ev,record
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        ex=money_export(mq,[money_row("cost","COST",200)])
+        allocations=[alloc("cost","c1",200)]
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        rows[0]["receipt_ids"].append("alloc-cost-c1")
+        args=(p,e,d,g3,[ex],allocations,[],[],rows)
+        self.assertIsNotNone(review_g3_cohort_evidence(*args)["conditional_comparison"])
+        same=review_g3_cohort_evidence(*args,exposure_records=[
+            dict(record("c1",[]),receipt_ids=["alloc-cost-c1"])])
+        self.assertIsNotNone(same["conditional_comparison"])
+        item=same["exposure_receipt_reference_reviews"][0]
+        self.assertEqual(item["status"],"SAME_UNIT_SHARED_CONTEXT_REVIEW")
+        self.assertFalse(item["receipt_authenticated"])
+        self.assertEqual({c["kind"] for c in item["linked_contexts"]},{"G3_ALLOCATION","OUTCOME_RECORD"})
+        for exposure_ref in ("alloc-cost-c1",rows[0]["receipt_ids"][0]):
+            crossed=review_g3_cohort_evidence(*args,exposure_records=[
+                record("c2",[dict(ev("event","control"),receipt_ids=[exposure_ref])])])
+            self.assertIsNone(crossed["conditional_comparison"])
+            self.assertEqual(crossed["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+            item=crossed["exposure_receipt_reference_reviews"][0]
+            self.assertEqual(item["status"],"FOREIGN_UNIT_EXPOSURE_OUTCOME_OR_ALLOCATION_REFERENCE")
+            self.assertEqual(item["unit_id"],"c2")
+            self.assertEqual({x["unit_id"] for x in item["linked_contexts"]},{"c1"})
+            self.assertFalse(crossed["actual_receipts_authenticated"])
+            self.assertTrue(any(t["action"]=="RECONCILE_G3_EXPOSURE_REFERENCE_SCOPE" for t in crossed["review_tasks"]))
+        # A unique allocation receipt still owns one unit even if the
+        # outcome record has not yet cited it.
+        without_ref=copy.deepcopy(rows);without_ref[0]["receipt_ids"].remove("alloc-cost-c1")
+        alloc_only=review_g3_cohort_evidence(*args[:-1],without_ref,exposure_records=[
+            record("c2",[dict(ev("alloc-only","control"),receipt_ids=["alloc-cost-c1"])])])
+        self.assertIsNone(alloc_only["conditional_comparison"])
+        self.assertEqual({c["kind"] for c in alloc_only["exposure_receipt_reference_reviews"][0]["linked_contexts"]},{"G3_ALLOCATION"})
+        contextual=review_g3_cohort_evidence(*args,exposure_records=[
+            record("c2",[dict(ev("bind","control"),receipt_ids=["bind-c1"])])])
+        self.assertIsNotNone(contextual["conditional_comparison"])
+        self.assertEqual(contextual["exposure_receipt_reference_reviews"][0]["status"],"FOREIGN_UNIT_BINDING_CONTEXT_REVIEW")
+        original=copy.deepcopy(g3)
+        contextual["exposure_receipt_reference_reviews"][0]["linked_contexts"][0]["binding"]["contact_action_ids"].append("mutated")
+        self.assertEqual(g3,original)
+
+
+    def test_joined_exposure_does_not_override_existing_cross_source_hold(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_evidence
+        from test_execution_workbench_exposure import ev,record
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        iq=next(q for q in plan["source_requests"] if q["function"]=="listInvoices" and q["args"][0]["opportunityId"]=="opp-one")
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        at="2026-12-26T12:00:00Z"
+        invoice=dict(id="inv",projectId="fixture-project",opportunityId="opp-one",pipelineEntryId="pipeline",
+            amountCents=200,currency="USD",state="SETTLED",paymentEntryId="cost",settlementEntryId="not-exported",
+            issuedAt=at,paidAt=at,settledAt=at,createdAt=at,updatedAt=at)
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        args=(p,e,d,g3,[money_export(mq,[money_row("cost","COST",200)])],[alloc("cost","c1",200)],
+              [money_export(iq,[invoice])],[],rows)
+        exposure=[record(u["unit_id"],[ev(u["unit_id"],u["arm"])]) for u in d["assignments"]]
+        baseline=review_g3_cohort_evidence(*args)
+        joined=review_g3_cohort_evidence(*args,exposure_records=exposure)
+        self.assertIsNone(joined["conditional_comparison"])
+        self.assertEqual(joined["review_route"],baseline["review_route"])
+        self.assertEqual(joined["reference_reviews"],baseline["reference_reviews"])
+        self.assertEqual(joined["exposure_review"]["review_route"],"INDEPENDENT_EXPOSURE_REVIEW_REQUIRED")
+        self.assertFalse(joined["best_proven"])

@@ -951,12 +951,60 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
     return dict(out,project_total_review_fingerprint=_fingerprint(out))
 
 
+_EXPOSURE_NOT_SUPPLIED=object()
+
+
+def _review_g3_exposure_references(exposure,money,records,g3_scope):
+    """Retain exact cross-role reference context, not receipt authentication.
+
+    Per-unit outcome and allocated cost references are asserted distinct;
+    an exposure assertion for another unit citing one needs reconciliation.
+    Shared same-unit context is not independent corroboration. Binding
+    references may be contextual, consistent with the existing G3 rule.
+    """
+    from copy import deepcopy
+    index=defaultdict(list)
+    for row in records:
+        context=dict(kind="OUTCOME_RECORD",unit_id=row["unit_id"],record_fingerprint=_fingerprint(row))
+        for ref in row["receipt_ids"]:
+            index[ref].append(context)
+    for row in money["row_reviews"]:
+        for alloc in row["allocations"]:
+            index[alloc["allocation_receipt_id"]].append(dict(kind="G3_ALLOCATION",unit_id=alloc["unit_id"],
+                allocation=deepcopy(alloc),row_id=row["row_id"],row_fingerprint=row["row_fingerprint"],
+                request_id=row["request_id"],export_fingerprint=row["export_fingerprint"],flags=list(row["flags"])))
+    for binding in g3_scope["bindings"]:
+        if binding["binding_receipt_id"] is not None:
+            index[binding["binding_receipt_id"]].append(dict(kind="G3_BINDING",unit_id=binding["unit_id"],
+                                                           binding=deepcopy(binding)))
+    reviews=[]
+    for unit in exposure["units"]:
+        uid=unit["unit_id"]
+        references=[(ref,"HISTORY",unit["record_fingerprint"]) for ref in unit["history_receipt_ids"]]
+        references.extend((ref,"EVENT",event["event_fingerprint"]) for event in unit["events"]
+                          for ref in event["event"]["receipt_ids"])
+        for ref,role,fp in references:
+            contexts=index.get(ref,[])
+            if not contexts:continue
+            foreign=[c for c in contexts if c["unit_id"]!=uid]
+            status=("FOREIGN_UNIT_EXPOSURE_OUTCOME_OR_ALLOCATION_REFERENCE"
+                    if any(c["kind"]!="G3_BINDING" for c in foreign)
+                    else "FOREIGN_UNIT_BINDING_CONTEXT_REVIEW" if foreign
+                    else "SAME_UNIT_SHARED_CONTEXT_REVIEW")
+            reviews.append(dict(status=status,receipt_id=ref,unit_id=uid,assigned_arm=unit["assigned_arm"],
+                exposure_role=role,exposure_assertion_fingerprint=fp,exposure_record_fingerprint=unit["record_fingerprint"],
+                linked_contexts=deepcopy(contexts),receipt_authenticated=False,independent_corroboration_proven=False))
+    return reviews
+
+
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None,
-                              include_paired_diagnostics=False):
+                              include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED):
     """One replayable review packet for G3; no real authority or new reader."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
+    if exposure_records is not _EXPOSURE_NOT_SUPPLIED and not isinstance(exposure_records,list):
+        raise ValueError("explicit exposure records list required when supplied")
     from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
@@ -1589,6 +1637,31 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         "Project totals are not eligible-unit allocations; a bounded row sample or scoped commitment projection "
         "cannot establish complete historical costs. Allocate each actual relevant amount once, preserve unknowns, "
         "and exclude unrelated costs only with evidence.")
+    exposure=None;exposure_refs=[]
+    if exposure_records is not _EXPOSURE_NOT_SUPPLIED:
+        from execution_workbench_exposure import review as review_exposure
+        exposure=review_exposure(packet,experiment,cohort,exposure_records,observed_through=experiment["closes_at"])
+        exposure_refs=_review_g3_exposure_references(exposure,money,records,g3_scope)
+        exposure_fp=exposure["exposure_review_fingerprint"]
+        by_unit=defaultdict(list)
+        for entry in exposure["review_tasks"]:by_unit[entry["unit_id"]].append(entry)
+        for unit,entries in by_unit.items():
+            task("RECONCILE_G3_EXPOSURE_CONTEXT",dict(exposure_review_fingerprint=exposure_fp,
+                record_fingerprint=entries[0]["record_fingerprint"],original_exposure_task_ids=[x["task_id"] for x in entries],
+                reasons=[x["reason"] for x in entries]),[unit],
+                "Independently review original supplied exposure/absence/context for the exact assigned unit; "
+                "never reassign units or infer actual exposure from attempts or missing history.")
+        for ref in exposure_refs:
+            if ref["status"]=="FOREIGN_UNIT_EXPOSURE_OUTCOME_OR_ALLOCATION_REFERENCE":contradictions=True
+            consumers=list(dict.fromkeys([ref["unit_id"],*(x["unit_id"] for x in ref["linked_contexts"])]))
+            task("RECONCILE_G3_EXPOSURE_REFERENCE_SCOPE",dict(exposure_review_fingerprint=exposure_fp,
+                reference_review_fingerprint=_fingerprint(ref),status=ref["status"],receipt_id=ref["receipt_id"]),consumers,
+                "Reconcile original shared or cross-unit receipt references; a reused assertion is not independent corroboration. "
+                "Do not attribute a unique outcome or allocated-cost receipt to a different eligible unit.")
+        task("INDEPENDENT_G3_EXPOSURE_REVIEW",dict(exposure_review_fingerprint=exposure_fp,
+            assignment_authenticated=False,actual_exposure_authenticated=False),eligible,
+            "Independently verify complete actual assignment, exposure, timing and provenance for every eligible unit. "
+            "Cash arithmetic remains descriptive by original assignment and cannot prove causal superiority.")
     # Every original independent evidence requirement retained in proposed review;
     # a comparison is merely conditional diagnostics even if all supplied links match.
     route="RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else proposed["review_route"]
@@ -1599,6 +1672,10 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
+    if exposure is not None:
+        out["exposure_review"]=exposure
+        out["exposure_receipt_reference_reviews"]=exposure_refs
+        out["actual_exposure_authenticated"]=False
     if balance_fee_groups:out["invoice_balance_reference_fee_groups"]=list(balance_fee_groups.values())
     if refund_identity_review_groups:out["refund_request_identity_review_groups"]=list(refund_identity_review_groups.values())
     if nonrefund_identity_review_groups:out["fulfillment_request_identity_review_groups"]=list(nonrefund_identity_review_groups.values())

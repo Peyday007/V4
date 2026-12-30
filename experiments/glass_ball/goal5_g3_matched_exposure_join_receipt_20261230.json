@@ -1,0 +1,45 @@
+{
+  "protocol": "goal5_g3_matched_exposure_join_offline_receipt_v1",
+  "parent": "69739b8e6dfe12eef19bec9b08c9af653413fc65",
+  "claim": 8204110981,
+  "scope": "Join exact optional exposure review in G3 conditional review; cross-role receipt ownership conflicts held; no reader or authority",
+  "files": {
+    "execution_workbench_g3.py": {
+      "git_blob": "0aa9f552f47802a291f5a4e30f4ceb14bc7011e4",
+      "sha256": "046134273524bc634541e4f1b64b046bb64967519d44c5e99768bfebfc9e2cc5"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "e4114782fc37bd5084cb38916f38f5cf511ef72c",
+      "sha256": "0fd3311d25f663c65bc8ea6e295a92bd2c66aceac88d856264cc12c4926e02a5"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "46d16326c0d886ffaa96d9da48b0f7c9227618d2",
+      "sha256": "9db929d7e4549c48dc9f282149a17d5fb40289b34c1bda645a2c2a5ce5693a7a"
+    }
+  },
+  "root_validation": {
+    "parent_blobs": 3,
+    "red_methods": 3,
+    "red_errors": 3,
+    "focused_tests": 22,
+    "reconstructed_full_tests": 447,
+    "compile": "PASS",
+    "controls": [
+      "full eligible exposure denominator and exact independent tasks; old source/conditional outcome route preserved",
+      "same-unit shared assertion and foreign binding contextual; foreign outcome and allocation hold; allocation-only without matching outcome reference",
+      "existing cross-source contradiction stays held even clean exposure; empty and invalid input; caller mutation isolation"
+    ]
+  },
+  "independent_review": {
+    "focused_tests": 35,
+    "exact_parent_object_fingerprint_parity_both_paired_flags": true,
+    "independent_history_event_cross_reference_controls": 4,
+    "existing_holds_preserved": true,
+    "status": "PASS"
+  },
+  "limits": [
+    "No actual exposure, receipt/assignment authentication, causal or superiority proof, additional source accesses, charged or external actions.",
+    "Nested record-only conditional cash remains explicitly subordinate; exposure-only unresolved context does not change assigned denominator or descriptive cash arithmetic. Foreign unique outcome/allocation reference blocks top-level consolidated comparison; same-unit or binding context is not independent corroboration.",
+    "Measured offline correctness only."
+  ]
+}
