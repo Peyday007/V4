@@ -11,7 +11,7 @@ from execution_workbench import build, _fields
 from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
-from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
+from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups
 from execution_workbench_round import (_covered_associations,_active_reviewed_links,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
                                         _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round)
 
@@ -141,16 +141,44 @@ def _continuation_inputs(waves,prior_round,*,multi,keep_archive=False):
     return _validate_history(waves),prior_round,bound_archive
 
 
+_RESIDUAL_POLICY="BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE"
+_LEGACY_POLICY="BOUNDED_PRIORITY_COVERAGE"
+_RESIDUAL_BASIS="CURRENT_ACTIVE_CONTEXT_PLUS_ALL_REMAINING_NAMED_ALTERNATIVE_LEADS_NOT_EVIDENCE"
+
+
+def _residual_groups(keys,rows,held,covered,pending,ready,ready_rechecks):
+    """Credit only active scoped context for pending tasks, never a held/reopened scope.
+
+    Selected leads still need independent review. No decision is completed
+    merely by scheduling all remaining named associations.
+    """
+    keyed=set(keys);scope_ids={tid for tid,_,_ in rows}
+    tasks={};credits=[];scopes=[]
+    for tid,t in {**pending,**{tid:t for tid,t in ready.items() if any(k[0]==tid for k in ready_rechecks)}}.items():
+        if tid not in scope_ids:continue
+        named=t["alternatives"] or [None]
+        credited=[a for a in named if tid in pending and t["route"]!="RESOLVE_CONFLICT" and
+                  (tid,a) in covered and (tid,a) not in held and (tid,a) not in keyed]
+        remaining=[a for a in named if a not in credited]
+        if not remaining:continue # already context-covered; not newly completed
+        tasks[tid]={**t,"alternatives":remaining}
+        credits.extend(dict(task_id=tid,alternative=a) for a in credited)
+        scopes.append(dict(task_id=tid,previous_active_context_alternatives=credited,
+                           remaining_named_alternatives=remaining))
+    return _complete_lead_groups(keys,tasks),credits,scopes
+
+
 def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_unique_urls,
-                      retry_failed=False,resume_associations=None,max_fresh_reads=None):
+                      retry_failed=False,resume_associations=None,max_fresh_reads=None,allocation_policy=_LEGACY_POLICY):
     """Recompute from the original round as the exact append-only history grows."""
     validated,prior_round,_=_continuation_inputs(waves,prior_round,multi=False)
     return _plan_continuation(request,validated,prior_round,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads)
+        retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
-def _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads):
+def _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads,allocation_policy):
+    if allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):raise ValueError("explicit supported continuation allocation policy required")
     if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
         or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36 or type(retry_failed) is not bool
         or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
@@ -179,8 +207,8 @@ def _checked_origin(request,records,prior_round):
 
 
 def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,max_unique_urls,
-                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
-    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
+                       retry_failed=False,resume_associations=None,max_fresh_reads=None,allocation_policy=_LEGACY_POLICY):
+    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads,allocation_policy)
     rows,explicit,rechecks=_checked_origin(request,validated[0],prior_round)
     resume_associations=[] if resume_associations is None else resume_associations
     if not isinstance(resume_associations,list) or len(resume_associations)>1024:
@@ -195,11 +223,11 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
         receipt_fields=dict(protocol="goal5_exact_prior_lead_continuation_v1",
             prior_round_fingerprint=prior_round["round_fingerprint"],prior_unresolved=prior_round["unresolved"]),
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads)
+        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
 def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_association,max_unique_urls,
-                            retry_failed=False,resume_origins=None,max_fresh_reads=None):
+                            retry_failed=False,resume_origins=None,max_fresh_reads=None,allocation_policy=_LEGACY_POLICY):
     """Union bounded exact original lead receipts, then allocate one shared budget.
 
     A repeated URL/association is one opportunity to review, with every original
@@ -209,12 +237,12 @@ def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_associatio
     validated,prior_rounds,_=_continuation_inputs(waves,prior_rounds,multi=True)
     return _plan_multi_continuation(request,validated,prior_rounds,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads)
+        retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
 def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_association,max_unique_urls,
-                             retry_failed=False,resume_origins=None,max_fresh_reads=None):
-    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
+                             retry_failed=False,resume_origins=None,max_fresh_reads=None,allocation_policy=_LEGACY_POLICY):
+    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads,allocation_policy)
     if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
         raise ValueError("one to sixteen explicit original rounds required")
     rows={};origin_ids=[];unresolved=[];deferrals=[];rechecks=[]
@@ -245,18 +273,21 @@ def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_assoc
         receipt_fields=dict(protocol="goal5_exact_multi_prior_lead_continuation_v1",
             prior_round_fingerprints=origin_ids,prior_unresolved_by_origin=unresolved,origin_deferrals=origin_deferrals),
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads)
+        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads,allocation_policy=allocation_policy)
 
 
 def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,max_urls_per_association,max_unique_urls,
-                       retry_failed,max_fresh_reads):
+                       retry_failed,max_fresh_reads,allocation_policy):
     records=validated[0]
     merged=_project_history(request,validated) if records else None
     current=merged["next_request"] if merged else request
     work=merged["workbench"] if merged else build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}
     tasks={**pending,**ready}
-    covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
+    residual=allocation_policy==_RESIDUAL_POLICY
+    body_index=_retained_body_index(validated,merged) if merged and (residual or max_fresh_reads is not None) else ({},set())
+    covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work,
+        changed_urls=body_index[1] if residual else ())}
     # Keep explicit recheck intent only for its exact originally returned
     # novel links. A substantive post-origin support review completes that
     # original scope; do not keep collecting READY alternatives indefinitely.
@@ -351,10 +382,18 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
                 eligible[key].remove(url)
                 row["status"]="DEFERRED_PENDING_EXACT_RETAINED_REVIEW"
     keys=[k for k,urls in eligible.items() if urls]
-    cached=frozenset(_retained_body_index(validated,merged)[0]) if merged and max_fresh_reads is not None else frozenset()
+    cached=frozenset(body_index[0]) if merged and max_fresh_reads is not None else frozenset()
+    complete_groups=None
+    if residual:
+        complete_groups,credits,scopes=_residual_groups(keys,rows,held,covered,pending,ready,ready_recheck_keys)
     picked,metrics,optimization=_allocate_priority_coverage([eligible[k] for k in keys],
         [tiers.index(tasks[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
-        bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads)
+        bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups)
+    if residual:
+        metrics.update(complete_coverage_basis=_RESIDUAL_BASIS,
+            retained_context_credited_association_count=len(credits),
+            retained_context_credited_associations=credits,residual_task_scopes=scopes)
+        optimization["complete_coverage_basis"]=_RESIDUAL_BASIS
     directives=[dict(task_id=k[0],alternative=k[1],urls=urls) for k,urls in zip(keys,picked) if urls]
     if directives:prepare(current,directives)
     admitted={(d["task_id"],d["alternative"],u) for d in directives for u in d["urls"]}
@@ -363,13 +402,14 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
     deferred=[dict(task_id=t,alternative=a) for t,a in sorted(held,key=lambda k:(k[0],str(k[1])))
               if (t in pending and a in (pending[t]["alternatives"] or [None])) or (t,a) in ready_recheck_keys]
     options=dict(max_queries=0,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
-                 anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE",defer_associations=deferred)
+                 anchors=[],lead_policy="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE" if residual else _LEGACY_POLICY,defer_associations=deferred)
     if max_fresh_reads is not None:options["max_fresh_reads"]=max_fresh_reads
     result=dict(**receipt_fields,
         active_request=current,directives=directives,next_round_options=options,leads=leads,
         allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
+    if residual:result["allocation_policy"]=_RESIDUAL_POLICY
     if retained_plan is not None:
         result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))

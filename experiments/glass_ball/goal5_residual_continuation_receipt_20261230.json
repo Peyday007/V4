@@ -1,0 +1,166 @@
+{
+  "classification": "controlled synthetic offline only",
+  "parent": "ef8bdd294b341a8533c19e61868302cf5f6472b9",
+  "policy": "BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE",
+  "root": {
+    "reconstructed_pass": 550,
+    "new_focused": 5,
+    "mechanism": "same geometry across direct vs search origin, not independent mechanisms",
+    "fixtures": [
+      {
+        "origin": "search",
+        "context_ready": [
+          0,
+          2
+        ],
+        "held": [
+          5,
+          3
+        ],
+        "new_searches": [
+          0,
+          0
+        ],
+        "source_reads": [
+          1,
+          1
+        ],
+        "review_associations": [
+          3,
+          2
+        ],
+        "retained_context_credits": 2,
+        "median_ms": [
+          13.7143,
+          13.5638
+        ]
+      },
+      {
+        "origin": "direct",
+        "context_ready": [
+          0,
+          2
+        ],
+        "held": [
+          5,
+          3
+        ],
+        "new_searches": [
+          0,
+          0
+        ],
+        "source_reads": [
+          1,
+          1
+        ],
+        "review_associations": [
+          3,
+          2
+        ],
+        "retained_context_credits": 2,
+        "median_ms": [
+          10.9705,
+          10.9461
+        ]
+      }
+    ],
+    "exact_multi_origin": true,
+    "stale_manifest_zero_reads": true,
+    "expired_changed_failed_context_credit_zero": true,
+    "explicit_hold_resume": true,
+    "ready_subset_recheck_complete_zero": true
+  },
+  "independent": {
+    "focused_pass": 36,
+    "fixtures": [
+      {
+        "shape": "access single origin",
+        "context_ready": [
+          0,
+          1
+        ],
+        "review_associations": [
+          3,
+          1
+        ],
+        "source_reads": [
+          1,
+          1
+        ],
+        "new_searches": [
+          0,
+          0
+        ],
+        "credited": 1,
+        "one_run_ms": [
+          14.58,
+          13.99
+        ]
+      },
+      {
+        "shape": "interval multiple origins",
+        "context_ready": [
+          0,
+          2
+        ],
+        "review_associations": [
+          8,
+          3
+        ],
+        "source_reads": [
+          2,
+          2
+        ],
+        "new_searches": [
+          0,
+          0
+        ],
+        "credited": 3,
+        "one_run_ms": [
+          21.79,
+          21.37
+        ]
+      },
+      {
+        "shape": "mixed priorities",
+        "context_ready": [
+          0,
+          2
+        ],
+        "review_associations": [
+          4,
+          2
+        ],
+        "source_reads": [
+          1,
+          1
+        ],
+        "new_searches": [
+          0,
+          0
+        ],
+        "credited": 2,
+        "one_run_ms": [
+          17.05,
+          16.32
+        ]
+      }
+    ],
+    "controls": [
+      "held previously supported",
+      "expired",
+      "partial",
+      "contradicts",
+      "changed original under another association",
+      "failed original under another association",
+      "explicit READY recheck"
+    ],
+    "all_pass": true,
+    "material_blocker": false
+  },
+  "limitations": [
+    "Current source-bound context credit is scheduling only; new selected lead needs exact scoped review, no proof or decision.",
+    "Root geometry reused across direct/search; independent three distinct controlled mechanisms. Timing offline, not real-world superiority.",
+    "Opt-in continuation, ordinary query progress not changed yet."
+  ]
+}
