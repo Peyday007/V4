@@ -238,6 +238,18 @@ def _cents(value):
     return value
 
 
+def _native_row_cents(value,revision):
+    # Both inspected as-of native writers clamp their append amount to a
+    # nonnegative integer, and their raw readers preserve a zero row. Accept
+    # the exact zero observation only for those contracts; allocations and
+    # all other positive-amount validations still use _cents.
+    if revision in G3_ASOF_CONTRACT_REVISIONS and type(value) is int and value==0:return 0
+    return _cents(value)
+
+
+_ZERO_NATIVE_AMOUNT_FLAG="ZERO_NATIVE_AMOUNT_REVIEW_REQUIRED"
+
+
 def _exact_amount_cents(value):
     """No Decimal-context rounding of an amount to a native cent value."""
     from execution_intelligence import _amount
@@ -302,11 +314,11 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
             for field in ("idempotencyKeySha256","payloadFingerprint","verifiedReferenceSha256"):
                 _sha256(row[field],nullable=True)
             _sha256(row["recordedBySha256"])
-            amount=_cents(row["amountCents"])
+            amount=_native_row_cents(row["amountCents"],q["revision"])
             occurred=_native_ledger_time(row["occurredAt"],q["revision"]);created=_native_ledger_time(row["createdAt"],q["revision"])
             if created>captured:raise ValueError("row could not have been present at supplied capture time")
             available=_native_ledger_time(row["fundsAvailableAt"],q["revision"]) if row["fundsAvailableAt"] is not None else None
-            flags=[]
+            flags=[_ZERO_NATIVE_AMOUNT_FLAG] if amount==0 else []
             if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
             elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
             if occurred>captured:flags.append("EVENT_AFTER_CAPTURE")
@@ -365,9 +377,10 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
         target=u["held_allocated_cents"] if r["flags"] else u["context_allocated_cents"]
         kind=r["kind"];target[kind]=(target[kind] or 0)+amount
     for r in rows.values():
-        r["allocation_status"]=("UNALLOCATED" if not r["allocated_cents"] else
+        r["allocation_status"]=("ZERO_AMOUNT_SOURCE_CONTEXT_REVIEW" if _ZERO_NATIVE_AMOUNT_FLAG in r["flags"] else
+            "UNALLOCATED" if not r["allocated_cents"] else
             "PARTIAL" if r["unallocated_cents"] else "FULL_ROW_AMOUNT_ALLOCATED_ASSERTED")
-        if r["unallocated_cents"]:
+        if r["unallocated_cents"] or _ZERO_NATIVE_AMOUNT_FLAG in r["flags"]:
             for uid in r["candidate_unit_ids"]:units[uid]["unallocated_related_row_ids"].append(r["row_id"])
     out=dict(protocol="goal5_g3_money_export_review_v1",review_request_fingerprint=plan["review_request_fingerprint"],
         design_fingerprint=cohort["design_fingerprint"],g3_revision=plan["g3_revision"],project_id=plan["project_id"],
@@ -492,14 +505,16 @@ def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,inc
         reviews.append(dict(unit_id=uid,arm=unit["arm"],record_present=row is not None,
             record_fingerprint=record_fingerprints.get(uid),field_reviews=checks,
             source_status=unit["source_status"],requirements=unit["requirements"]))
+    zero_native_hold=any(_ZERO_NATIVE_AMOUNT_FLAG in r["flags"] for r in money["row_reviews"])
     route=("RECONCILE_SOURCE_CONTEXT_MISMATCH" if mismatch else "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" if missing
            else "RECONCILE_RECEIPT_WINDOW_ATTRIBUTION" if receipt_window_hold
            else "RECONCILE_MONEY_RECEIPT_IDENTITY" if receipt_identity_hold
            else "RECONCILE_RECORD_ALLOCATION_RECEIPT_SCOPE" if foreign_allocation_hold
+           else "RECONCILE_G3_ZERO_AMOUNT_ROW" if zero_native_hold
            else "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
     out=dict(protocol="goal5_g3_cohort_record_review_v1",design_fingerprint=cohort["design_fingerprint"],
         money_review_fingerprint=money["money_review_fingerprint"],unit_reviews=reviews,missing_record_unit_ids=missing,
-        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold or foreign_allocation_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"],
+        review_route=route,conditional_comparison=None if mismatch or missing or receipt_window_hold or receipt_identity_hold or foreign_allocation_hold or zero_native_hold else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"],
             include_paired_diagnostics=include_paired_diagnostics),
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
@@ -852,12 +867,12 @@ def _review_project_cost_rows(plan,coverage,money,export):
         for field in ("idempotencyKeySha256","payloadFingerprint","verifiedReferenceSha256"):
             _sha256(row[field],nullable=True)
         _sha256(row["recordedBySha256"])
-        amount=_cents(row["amountCents"]);occurred=_native_ledger_time(row["occurredAt"],q["revision"])
+        amount=_native_row_cents(row["amountCents"],q["revision"]);occurred=_native_ledger_time(row["occurredAt"],q["revision"])
         created=_native_ledger_time(row["createdAt"],q["revision"])
         if row["fundsAvailableAt"] is not None:_native_ledger_time(row["fundsAvailableAt"],q["revision"])
         if created>captured:raise ValueError("project row could not have been present at supplied capture time")
         at_cutoff=occurred<=cutoff and created<=cutoff
-        flags=[]
+        flags=[_ZERO_NATIVE_AMOUNT_FLAG] if amount==0 else []
         if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
         elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
         if occurred>captured:flags.append("EVENT_AFTER_CAPTURE")
@@ -1265,6 +1280,13 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             "and potentially replaced rows; do not pick a winner, discard receipts, infer cleared cash or collapse invoices.")
         for item in active:invoice_identity_tasks[item["row_id"]]=tasks[-1]["task_id"]
     for r in money["row_reviews"]:
+        if _ZERO_NATIVE_AMOUNT_FLAG in r["flags"]:
+            task("RECONCILE_G3_ZERO_AMOUNT_ROW",dict(row_id=r["row_id"],kind=r["kind"],
+                row_fingerprint=r["row_fingerprint"],request_id=r["request_id"],export_fingerprint=r["export_fingerprint"],
+                opportunity_id=r["opportunity_id"],amount_cents=0,occurred_at=r["occurred_at"],
+                created_at=r["created_at"],flags=r["flags"],cutoff=plan["cutoff"],source_revision=plan["g3_revision"]),
+                r["candidate_unit_ids"],"G3 owner reconcile the exact zero-amount native row and its original meaning. "
+                "Never treat it as positive cash, a valid allocation, or proof of zero costs or a completed outcome.")
         if r["kind"] in _RECEIPT_KINDS and _RECEIPT_WINDOW_FLAGS.intersection(r["flags"]):
             task("RECONCILE_RECEIPT_WINDOW_ATTRIBUTION",dict(row_id=r["row_id"],kind=r["kind"],
                 row_fingerprint=r["row_fingerprint"],request_id=r["request_id"],export_fingerprint=r["export_fingerprint"],
@@ -1808,9 +1830,21 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                     status=r["status"],project_commitment_review_fingerprint=project_commitments["project_commitment_review_fingerprint"]),
                     eligible,"G3 owner reconcile exact project commitment scope and history including non-sales and failures. "
                     "A current HELD, SETTLED or RELEASED label is not historical liability or unit allocation.")
+    project_zero_hold=False
     if row_review is not None:
         for r in row_review["row_reviews"]:
-            if r["status"]!="DUPLICATE_SCOPED_ROW":
+            if r["status"]=="DUPLICATE_SCOPED_ROW":continue
+            if _ZERO_NATIVE_AMOUNT_FLAG in r["flags"]:
+                project_zero_hold=True
+                task("RECONCILE_G3_ZERO_AMOUNT_ROW",dict(row_id=r["row_id"],kind=r["kind"],
+                    row_fingerprint=r["row_fingerprint"],request_id=row_review["source_request_id"],
+                    export_fingerprint=row_review["export_fingerprint"],opportunity_id=r["opportunity_id"],
+                    amount_cents=0,occurred_at=r["occurred_at"],created_at=r["created_at"],flags=r["flags"],
+                    status=r["status"],cutoff=plan["cutoff"],source_revision=plan["g3_revision"],
+                    project_row_review_fingerprint=row_review["project_row_review_fingerprint"]),
+                    eligible,"G3 owner reconcile the exact zero-amount project row and original scope. "
+                    "Do not allocate it or infer the absence of eligible costs, commitments or other outcomes.")
+            else:
                 task("RECONCILE_PROJECT_COST_ROW_SCOPE",dict(row_id=r["row_id"],kind=r["kind"],
                     row_fingerprint=r["row_fingerprint"],status=r["status"],
                     project_row_review_fingerprint=row_review["project_row_review_fingerprint"]),eligible,
@@ -2031,11 +2065,13 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                ("COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS","INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED") else
            "RECONCILE_RETAINED_OUTCOME_DIFFERENCES" if transition_hold and proposed["review_route"] in
                ("COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS","INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
+           else "RECONCILE_G3_ZERO_AMOUNT_ROW" if project_zero_hold and
+               proposed["review_route"]=="INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED"
            else proposed["review_route"])
     out=dict(protocol="goal5_g3_cohort_evidence_review_v1",design_fingerprint=cohort["design_fingerprint"],
         source_requests=plan["source_requests"]+journey["dependent_event_requests"],
         money_review=money,journey_review=journey,record_review=proposed,reference_reviews=references,review_tasks=tasks,
-        review_route=route,conditional_comparison=None if contradictions or allocation_hold or partial_hold or transition_hold or history_hold else proposed["conditional_comparison"],
+        review_route=route,conditional_comparison=None if contradictions or allocation_hold or partial_hold or transition_hold or history_hold or project_zero_hold else proposed["conditional_comparison"],
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")

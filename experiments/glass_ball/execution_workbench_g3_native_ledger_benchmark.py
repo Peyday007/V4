@@ -1,0 +1,194 @@
+"""Offline exact-source native ledger → G5 compatibility probe.
+
+Call with the original, caller-supplied cashLedger.ts files at the two known
+source pins. No fetching, actual database, provider, or commercial action.
+Node's in-memory SQLite executes the actual owner writer/reader SQL through a
+minimal fixture DB shim (not the production migration/driver).
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import shutil
+import subprocess
+import tempfile
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+
+import execution_workbench_g3 as candidate
+from execution_intelligence import _fingerprint
+from test_execution_workbench_cohort import fixture
+from test_execution_workbench_g3 import setup, money_export
+
+PINS = {
+    candidate.G3_CURRENT_REVISION: "5f1af0fef7ab3faed80de97c0dd622ecf37e1fbf",
+    candidate.G3_ISOLATED_03AF_REVISION: "4e49eef13f0ad2b85ed9a2dc245b6696eb4e3cdd",
+}
+KINDS=("CAPITAL_IN","CAPITAL_OUT","PIPELINE_AGREED","PIPELINE_RELEASED","CUSTOMER_PAYMENT",
+       "SETTLEMENT","REFUND","COST","UNPAID_COMMITMENT","COMMITMENT_PAID",
+       "COMMITMENT_RELEASED","RESERVE","RESERVE_RELEASE")
+COST_KINDS={"COST","UNPAID_COMMITMENT","COMMITMENT_PAID","COMMITMENT_RELEASED"}
+CASES=(None,"COST","CUSTOMER_PAYMENT","SETTLEMENT","REFUND","UNPAID_COMMITMENT","PROJECT_ONLY_COST")
+DB = """
+import { DatabaseSync } from 'node:sqlite';
+export const fixtureDb = new DatabaseSync(':memory:');
+export const calls = [];
+export function getDb() {
+  return {
+    all: async (sql, params=[]) => {calls.push('all'); return fixtureDb.prepare(sql).all(...params);},
+    run: async (sql, params=[]) => {calls.push('run'); return fixtureDb.prepare(sql).run(...params);}
+  };
+}
+"""
+UTIL = """
+let n=0;
+export function newId(prefix) {return prefix+'-'+(++n);}
+export function nowIso() {return '2026-12-26T12:00:01.000Z';}
+"""
+PROBE = """
+import fs from 'node:fs';
+import {fixtureDb as db,calls} from './server/db/database.ts';
+import {recordMoney,entriesOfKinds,totalsByKind,listMoneyEntries} from './server/repos/cashLedger.ts';
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+db.exec('CREATE TABLE cash_money_entries (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, opportunity_id TEXT, commitment_id TEXT, idempotency_key TEXT, payload_fingerprint TEXT, kind TEXT NOT NULL, amount_cents INTEGER NOT NULL CHECK(amount_cents>=0), currency TEXT NOT NULL, verified_reference TEXT, funds_available_at TEXT, occurred_at TEXT, note TEXT, recorded_by TEXT, created_at TEXT, UNIQUE(project_id,idempotency_key));');
+for (const row of input.writes) {
+  const result=await recordMoney(row);
+  if(!result.ok || result.entry.amountCents!==row.amountCents)throw new Error('fixture writer did not retain exact amount');
+}
+const rows=await entriesOfKinds(input.scoped);
+const totals=await totalsByKind(input.aggregate);
+const projectRows=await listMoneyEntries(input.projectRows);
+console.log(JSON.stringify({rows,totals,projectRows,sqlReadCount:calls.filter(c=>c==='all').length,sqlWriteCount:calls.filter(c=>c==='run').length}));
+"""
+
+
+def blob(data):
+    return hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+
+
+def native_replay(source,revision,inputs):
+    raw=Path(source).read_bytes()
+    if blob(raw)!=PINS[revision]:
+        raise ValueError("exact caller-supplied inspected native ledger blob required")
+    with tempfile.TemporaryDirectory(prefix="g5-native-ledger-fixture-") as directory:
+        root=Path(directory)
+        (root/"server/repos").mkdir(parents=True)
+        (root/"server/db").mkdir()
+        (root/"server/repos/cashLedger.ts").write_bytes(raw)
+        (root/"server/repos/util.ts").write_text(UTIL)
+        (root/"server/db/database.ts").write_text(DB)
+        (root/"probe.mjs").write_text(PROBE)
+        # Fixed in-memory DB; no credential-bearing environment, user DB or
+        # project path is passed to the exact-source child.
+        node=shutil.which("node")
+        if node is None:raise ValueError("local Node.js with node:sqlite and TypeScript stripping required")
+        output=subprocess.run([node,"--no-warnings","probe.mjs"],cwd=root,
+            input=json.dumps(inputs),text=True,capture_output=True,check=True,timeout=15,env={})
+        return json.loads(output.stdout)
+
+
+def inputs_for(case,cutoff):
+    def write(key,kind,cents,opp="opp-one",project="fixture-project",currency="USD",
+              occurred="2026-12-26T07:00:00.123-05:00"):
+        return dict(projectId=project,opportunityId=opp,kind=kind,amountCents=cents,currency=currency,
+            recordedBy="synthetic fixture",idempotencyKey=key,verifiedReference="fixture-"+key,
+            fundsAvailableAt="2026-12-26T12:00:02.000Z" if kind=="SETTLEMENT" else None,occurredAt=occurred)
+    writes=[write("all-"+kind,kind,0 if case==kind else 100+i) for i,kind in enumerate(KINDS)]
+    writes.extend([write("future-cost","COST",777,occurred="2027-01-02T00:00:00Z"),
+                   write("other-cost","COST",222,opp="opp-other"),
+                   write("wrong-currency","COST",999,currency="EUR"),
+                   write("wrong-project","COST",999,project="other-project")])
+    if case=="PROJECT_ONLY_COST":writes.append(write("project-zero","COST",0,opp=None))
+    return dict(writes=writes,scoped=dict(projectId="fixture-project",opportunityId="opp-one",
+        currency="USD",kinds=list(candidate.KINDS)),aggregate=dict(projectId="fixture-project",currency="USD",asOf=cutoff),
+        projectRows=dict(projectId="fixture-project",currency="USD",limit=2000))
+
+
+def oracle(inputs):
+    totals=defaultdict(int);scope=inputs["scoped"]
+    boundary=datetime.fromisoformat(inputs["aggregate"]["asOf"].replace("Z","+00:00"))
+    expected_scoped=[]
+    for row in inputs["writes"]:
+        if row["projectId"]!=scope["projectId"] or row["currency"]!=scope["currency"]:continue
+        if row["opportunityId"]==scope["opportunityId"] and row["kind"] in scope["kinds"]:
+            expected_scoped.append(row["idempotencyKey"])
+        if datetime.fromisoformat(row["occurredAt"].replace("Z","+00:00"))<=boundary:
+            totals[row["kind"]]+=row["amountCents"]
+    return dict(totals),sorted(expected_scoped)
+
+
+def projection(q,row):
+    result={k:row[k] for k in q["minimum_projection_fields"] if k in row}
+    for raw,hashed in q["owner_side_sha256_fields"].items():
+        value=row[raw]
+        result[hashed]=None if value is None else hashlib.sha256(value.encode()).hexdigest()
+    return result
+
+
+def joined(module,p,e,d,scope,records,native):
+    plan=module.prepare_g3_cohort_review(p,e,d,scope)
+    q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds")
+    empty=module.review_g3_cohort_evidence(p,e,d,scope,[],[],[],[],records)
+    coverage=next(t["scope"]["owner_coverage"] for t in empty["review_tasks"]
+                  if t["action"]=="RECONCILE_PROJECT_SHARED_COSTS")
+    total=coverage["project_total_request"];project=coverage["bounded_row_context"]
+    payload=dict(request_id=total["request_id"],source_revision=total["revision"],source_blob=total["blob"],
+        project_id=total["project_id"],currency=total["currency"],cutoff=total["cutoff"],
+        captured_at="2027-01-02T12:00:00Z",claimed_complete_as_of=True,totals_by_kind=native["totals"])
+    return module.review_g3_cohort_evidence(p,e,d,scope,[money_export(q,[projection(q,r) for r in native["rows"]])],
+        [],[],[],records,project_total_export=dict(payload,export_fingerprint=_fingerprint(payload)),
+        project_row_export=money_export(project,[projection(project,r) for r in native["projectRows"] if r["kind"] in COST_KINDS],complete=False))
+
+
+def evaluate(sources,parent=None):
+    p,e,_,d,g3=setup();_,_,_,rows=fixture()
+    records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+    results=[]
+    for revision,source in sources.items():
+        scope=dict(g3,source_revision=revision)
+        for case in CASES:
+            inputs=inputs_for(case,e["closes_at"]);expected,keys=oracle(inputs)
+            native=native_replay(source,revision,inputs)
+            assert expected==native["totals"]
+            assert keys==sorted(r["idempotencyKey"] for r in native["rows"])
+            report=joined(candidate,p,e,d,scope,records,native)
+            assert report["project_cost_total_review"]["supplied_totals_by_kind"]==expected
+            assert report["money_review"]["row_count"]==len(keys)
+            assert not report["actual_receipts_authenticated"] and not report["execution_authorized"]
+            tasks=[t for t in report["review_tasks"] if t["action"]=="RECONCILE_G3_ZERO_AMOUNT_ROW"]
+            assert len(tasks)==(0 if case is None else 1)
+            if case is not None:
+                assert report["conditional_comparison"] is None
+            assert all(r["allocated_cents"]==0 for r in report["money_review"]["row_reviews"])
+            before=None;parity=None
+            if parent is not None:
+                try:
+                    prior=joined(parent,p,e,d,scope,records,native)
+                except ValueError as err:
+                    if case is None or str(err)!="positive exact safe integer G3 cents required":raise
+                    before=False
+                else:
+                    before=True;parity=prior==report
+            results.append(dict(revision=revision,case=case or "positive_control",oracle_exact=True,
+                native_project_kinds=len(expected),native_scoped_rows=len(keys),native_sql_reads=native["sqlReadCount"],
+                native_local_fixture_writes=native["sqlWriteCount"],parent_accepted=before,current_accepted=True,
+                positive_control_exact=parity,zero_review_tasks=len(tasks),comparison_held=report["conditional_comparison"] is None))
+    return dict(protocol="goal5_exact_native_ledger_zero_row_fixture_v1",results=results,
+        actual_provider_calls=0,actual_receipts_authenticated=False,execution_authorized=False,
+        production_database_tested=False,real_world_improvement_proven=False)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--old-native",required=True);parser.add_argument("--new-native",required=True)
+    parser.add_argument("--parent-module",help="Optional exact pre-change adapter file")
+    args=parser.parse_args()
+    parent=None
+    if args.parent_module:
+        # Only the inspected immediate parent can be executed here.
+        if blob(Path(args.parent_module).read_bytes())!="4594482bd43dd0ac236477cfed175f297a2d257d":
+            raise ValueError("exact inspected parent adapter required")
+        spec=importlib.util.spec_from_file_location("g5_native_parent",args.parent_module)
+        parent=importlib.util.module_from_spec(spec);spec.loader.exec_module(parent)
+    print(json.dumps(evaluate(dict(zip(PINS,[args.old_native,args.new_native])),parent),indent=2))
