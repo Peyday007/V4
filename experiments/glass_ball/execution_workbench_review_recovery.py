@@ -49,7 +49,18 @@ def prepare_window_review_recovery(request, directives, collection, *,
         next_policy=next_policy, context_resolutions=context_resolutions)
     if progress["progress_fingerprint"] != expected_progress_fingerprint:
         raise ValueError("exact current review progress fingerprint required")
+    return _recover_from_progress(request, collection, progress, failure_attempts,
+        max_transient_attempts, expected_fingerprint, max_chars, overlap_chars,
+        max_next_windows, next_policy)
 
+
+def _recover_from_progress(request, collection, progress, failure_attempts,
+        max_transient_attempts, expected_fingerprint, max_chars, overlap_chars,
+        max_next_windows, next_policy):
+    """Private: only use freshly canonicalized progress in this invocation."""
+    if (type(max_transient_attempts) is not int or not 1 <= max_transient_attempts <= 10
+            or not isinstance(failure_attempts,list) or len(failure_attempts)>8192):
+        raise ValueError("bounded explicit failure journal and transient attempt ceiling required")
     stride, layout, total = _review_window_layout(collection, progress, max_chars, overlap_chars)
     by_index = {index:(first,page,ids) for first,count,page,ids in layout
                 for index in range(first,first+count)}

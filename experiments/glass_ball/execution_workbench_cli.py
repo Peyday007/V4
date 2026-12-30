@@ -117,6 +117,15 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "directives", "collection") + options)
         return plan_review_windows(*(envelope[k] for k in ("request", "directives", "collection")),
                                    **{k: envelope[k] for k in options})
+    if op in ("start_window_recovery_checkpoint","append_window_recovery_checkpoint"):
+        from execution_workbench_review_recovery_checkpoint import (
+            start_window_recovery_checkpoint,append_window_recovery_checkpoint)
+        is_append=op=="append_window_recovery_checkpoint"
+        options=("checkpoint","expected_checkpoint_fingerprint","batch") if is_append else ("options","batch")
+        _fields(envelope,("operation","request","directives","collection")+options)
+        call=append_window_recovery_checkpoint if is_append else start_window_recovery_checkpoint
+        return call(*(envelope[k] for k in ("request","directives","collection")),
+                    **{k:envelope[k] for k in options})
     if op == "prepare_window_review_recovery":
         from execution_workbench_review_recovery import prepare_window_review_recovery
         options=("expected_fingerprint","expected_progress_fingerprint","max_chars","overlap_chars",

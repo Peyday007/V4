@@ -1,0 +1,44 @@
+{
+  "protocol": "goal5_offline_window_recovery_checkpoint_receipt_v1",
+  "parent": "630019a32e6cf43d85752401aa4bc0d77cdd89f5",
+  "claim": 8206276168,
+  "capability": "Pinned append-only source-window recovery checkpoint; exact raw batch replay; bounded delta append with idempotent same-batch resume; preserves failures/contrary/context; existing canonical recovery exact.",
+  "files_sha256": {
+    "execution_workbench_review_recovery_checkpoint.py": "d4d9753a1ab49106395b96fc754034e57d420d407ef4fda9757ae423ef6c72c9",
+    "execution_workbench_review_recovery.py": "d90d15cb75e773107efcf2b7ab56926ef16b82e4dc04ef3bfc2a46352d856d1a",
+    "execution_workbench_cli.py": "d8d1869bf870043bf30cc957343c141f1717afaf57dc2c9c9483bc6ea5348a0d",
+    "test_execution_workbench_review_recovery_checkpoint.py": "99ccd4869507660e11432cba35cf16f770b2331105ad313320e43a8470c48dbe"
+  },
+  "root": {
+    "parent_missing_callable_red": 5,
+    "focused_pass": 6,
+    "reconstructed_pass": 504,
+    "reconstructed_seconds": 8.852,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 86,
+    "focused_seconds": 1.327,
+    "distinct_multi_url_geometries": 3,
+    "windows": [
+      3,
+      5,
+      10
+    ],
+    "four_batches_each": true,
+    "exact_prefix_parity": 12,
+    "manual_cumulative_authored_rows": 57,
+    "incremental_delta_rows": 21,
+    "avoided_resubmitted_rows": 36,
+    "delta_raw_json_bytes": 9094,
+    "manual_cumulative_raw_json_bytes": 23264,
+    "wire_bytes_note": "Raw delta JSON only, excludes the checkpoint envelope which is still supplied and grows.",
+    "checkpoint_ms": 27.367,
+    "manual_coded_cumulative_ms": 20.895,
+    "additional_source_reads": 0,
+    "remaining_material_defects": 0
+  },
+  "real_world_gain_demonstrated": false,
+  "independent_source_authentication": false,
+  "execution_authorized": false
+}
