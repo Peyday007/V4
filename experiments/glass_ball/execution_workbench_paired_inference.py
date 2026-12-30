@@ -139,6 +139,19 @@ def _margin_diagnostic(deltas,cohort,assignment):
         "No alpha or automatic practical-effect decision; all cohort guardrails and the full eligible denominator remain unchanged.")
 
 
+def _paired_deltas_from_checked_comparison(comparison,cohort):
+    """Internal only: use the exact paired result of the existing full comparison."""
+    paired=comparison["paired_diagnostics"];total=comparison["difference_variant_minus_control"]
+    deltas=[_micro_units(row["obligation_adjusted_delta"]) for row in paired["pairs"]]
+    if (comparison["design_fingerprint"]!=cohort["design_fingerprint"]
+            or paired["design_fingerprint"]!=cohort["design_fingerprint"]
+            or paired["records_fingerprint"]!=comparison["records_fingerprint"]
+            or len(deltas)!=total["denominator"] or len(deltas)!=paired["pair_count"]
+            or sum(deltas)!=_micro_units(total["numerator"])):
+        raise ValueError("paired null-model outcome inconsistent with full population totals")
+    return deltas
+
+
 def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experiment,cohort,records,*,observed_through,
              include_practical_margin_diagnostic=False):
     """Replay the original comparison and separately compute conditional tails.
@@ -155,11 +168,8 @@ def diagnose(packet,commitment,seed_hex,expected_commitment_fingerprint,experime
         expected_commitment_fingerprint,experiment,cohort)
     comparison=compare(packet,experiment,cohort,records,observed_through=observed_through,
         include_paired_diagnostics=True,include_unresolved_outcome_recovery=True)
-    pairs=comparison["paired_diagnostics"]["pairs"]
-    deltas=[_micro_units(row["obligation_adjusted_delta"]) for row in pairs]
+    deltas=_paired_deltas_from_checked_comparison(comparison,cohort)
     observed=sum(deltas)
-    if observed!=_micro_units(comparison["difference_variant_minus_control"]["numerator"]):
-        raise ValueError("paired null-model outcome inconsistent with full population totals")
     weights=[abs(d) for d in deltas if d]
     distribution=None;computation=None
     if not assignment["recorded_design_exact"]:

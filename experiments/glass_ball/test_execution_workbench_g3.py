@@ -526,6 +526,82 @@ class G3AllocationContextTests(unittest.TestCase):
         self.assertFalse(held["allocation_review"]["assignment_content_matches"])
         self.assertTrue(any(t["action"]=="RECONCILE_G3_EXPOSURE_REFERENCE_SCOPE" for t in held["review_tasks"]))
 
+    def test_joined_margin_reuses_one_comparison_and_allocation_exactly(self):
+        from unittest.mock import patch
+        from execution_intelligence import _fingerprint
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_paired_inference import diagnose
+        from execution_workbench_cli import dispatch
+        import execution_workbench_allocation as alloc_module
+        import execution_workbench_cohort as cohort_module
+        p,a,g3,ctx=self.case();e,d=a["experiment"],a["design"];rows=self.rows(d);args=(p,e,d,g3,[],[],[],[],rows)
+        expected=review_g3_cohort_evidence(*args,allocation_context=ctx,include_paired_diagnostics=True)
+        with patch.object(alloc_module,"review_recorded_assignment",wraps=alloc_module.review_recorded_assignment) as ar,             patch.object(cohort_module,"compare",wraps=cohort_module.compare) as comp:
+            out=review_g3_cohort_evidence(*args,allocation_context=ctx,include_practical_margin_diagnostic=True)
+        self.assertEqual((ar.call_count,comp.call_count),(1,1))
+        m=out["practical_margin_review"];self.assertEqual(m["status"],"CONDITIONAL_DIAGNOSTIC_ONLY");self.assertEqual(m["holds"],[])
+        own=diagnose(p,ctx["commitment"],ctx["seed_hex"],ctx["expected_commitment_fingerprint"],e,d,rows,
+            observed_through=END,include_practical_margin_diagnostic=True)
+        self.assertEqual(m["diagnostic"],own["practical_margin_diagnostic"])
+        self.assertEqual(m["consolidated_comparison_fingerprint"],_fingerprint(out["conditional_comparison"]))
+        self.assertEqual(m["allocation_review_fingerprint"],out["allocation_review"]["recorded_assignment_review_fingerprint"])
+        old={k:v for k,v in out.items() if k not in ("practical_margin_review","cohort_evidence_review_fingerprint")}
+        self.assertEqual(dict(old,cohort_evidence_review_fingerprint=_fingerprint(old)),expected)
+        self.assertEqual(review_g3_cohort_evidence(*args,allocation_context=ctx,include_paired_diagnostics=True,
+            include_practical_margin_diagnostic=False),expected)
+        self.assertEqual(dispatch(dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows,allocation_context=ctx,
+            include_practical_margin_diagnostic=True)),out)
+        self.assertFalse(m["commercial_superiority_proven"]);self.assertFalse(m["execution_authorized"])
+        self.assertNotIn(ctx["seed_hex"],str(out))
+        for bad in (None,0,1,"true",[]):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,include_practical_margin_diagnostic=bad)
+
+    def test_joined_margin_holds_on_nonexact_allocation_and_all_consolidated_holds(self):
+        from unittest.mock import patch
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_allocation import recorded
+        from test_execution_workbench_exposure import ev,record
+        from execution_workbench_partial_outcomes import review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        import execution_workbench_paired_inference as inference
+        p,a,g3,ctx=self.case();e,d=a["experiment"],a["design"];rows=self.rows(d);args=(p,e,d,g3,[],[],[],[],rows)
+        def check(args,holds,*,context=True,nested=True,**other):
+            if context:other["allocation_context"]=ctx
+            with patch.object(inference,"_margin_diagnostic",wraps=inference._margin_diagnostic) as arithmetic:
+                out=review_g3_cohort_evidence(*args,include_practical_margin_diagnostic=True,**other)
+            self.assertEqual(arithmetic.call_count,0)
+            m=out["practical_margin_review"];self.assertEqual(m["status"],"HELD")
+            self.assertEqual(m["holds"],holds);self.assertIsNone(m["diagnostic"])
+            self.assertEqual(out["conditional_comparison"] is not None,"CONSOLIDATED_G3_COMPARISON_HELD" not in holds)
+            if nested:self.assertIsNotNone(out["record_review"]["conditional_comparison"])
+            return out
+        check(args,["EXPLICIT_ALLOCATION_CONTEXT_REQUIRED"],context=False)
+        er,dr=recorded(p,a,reverse=True);ordered=check((p,er,dr,g3,[],[],[],[],self.rows(dr)),["RECORDED_ASSIGNMENT_REVIEW_REQUIRED"])
+        self.assertTrue(ordered["allocation_review"]["assignment_content_matches"])
+        swapped=[dict(row,arm="variant" if row["arm"]=="control" else "control") for row in d["assignments"]]
+        es,ds=recorded(p,a,assignments=swapped)
+        check((p,es,ds,g3,[],[],[],[],self.rows(ds)),["CONSOLIDATED_G3_COMPARISON_HELD","RECORDED_ASSIGNMENT_REVIEW_REQUIRED"])
+        check((*args[:-1],rows[:-1]),["CONSOLIDATED_G3_COMPARISON_HELD"],nested=False)
+        refs=next(r["receipt_ids"] for r in rows if r["unit_id"]=="c1")
+        exposed=check(args,["CONSOLIDATED_G3_COMPARISON_HELD"],exposure_records=[record("c2",[dict(ev("foreign","control"),receipt_ids=refs)])])
+        self.assertEqual(exposed["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        iq=next(q for q in plan["source_requests"] if q["function"]=="listInvoices" and q["args"][0]["opportunityId"]=="opp-one")
+        cashrow=money_row("cost","COST",200);newrows=copy.deepcopy(rows)
+        next(r for r in newrows if r["unit_id"]=="c1")["receipt_ids"].append("alloc-cost-c1")
+        at="2026-12-26T12:00:00Z"
+        inv=dict(id="inv",projectId="fixture-project",opportunityId="opp-one",pipelineEntryId="pipeline",amountCents=200,currency="USD",
+            state="SETTLED",paymentEntryId="cost",settlementEntryId="missing",issuedAt=at,paidAt=at,settledAt=at,createdAt=at,updatedAt=at)
+        check((p,e,d,g3,[money_export(mq,[cashrow])],[alloc("cost","c1",200)],[money_export(iq,[inv])],[],newrows),
+            ["CONSOLIDATED_G3_COMPARISON_HELD"])
+        first=rows[0];before=[partial(first["unit_id"],first["arm"],claim("paid_costs","999","prior-cost"))]
+        prior=review(p,e,d,[],before,observed_through=END)
+        history=check(args,["CONSOLIDATED_G3_COMPARISON_HELD"],prior_outcome_context=dict(prior_complete_records=[],
+            prior_partial_records=before,expected_prior_review_fingerprint=prior["partial_outcome_review_fingerprint"]))
+        self.assertEqual(history["review_route"],"RECONCILE_RETAINED_OUTCOME_DIFFERENCES")
+
     def test_missing_and_uncommitted_units_remain_visible_and_invalid_context_rejected(self):
         from execution_workbench_g3 import review_g3_cohort_evidence
         from test_execution_workbench_allocation import recorded

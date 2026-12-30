@@ -423,7 +423,7 @@ def dispatch(envelope):
         return route_gb1(raw, digest, *(envelope[k] for k in keys))
     if op=="review_g3_cohort_evidence":
         keys=("packet","experiment","design","g3_scope","money_exports","allocations","journey_exports","event_exports","records")
-        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export","include_paired_diagnostics","include_unresolved_outcome_recovery","exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context") if k in envelope)
+        optional=tuple(k for k in ("project_total_export","project_row_export","project_commitment_export","include_paired_diagnostics","include_practical_margin_diagnostic","include_unresolved_outcome_recovery","exposure_records","allocation_context","partial_outcome_records","prior_outcome_context","outcome_history_context") if k in envelope)
         _fields(envelope,("operation",*keys,*optional))
         return review_g3_cohort_evidence(*(envelope[k] for k in keys),**{k:envelope[k] for k in optional})
     if op=="review_g3_journey_exports":

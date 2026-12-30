@@ -1323,8 +1323,11 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                               include_paired_diagnostics=False,include_unresolved_outcome_recovery=False,
                               exposure_records=_EXPOSURE_NOT_SUPPLIED,
                               allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED,
-                              prior_outcome_context=_PRIOR_OUTCOME_NOT_SUPPLIED,outcome_history_context=_OUTCOME_HISTORY_NOT_SUPPLIED):
+                              prior_outcome_context=_PRIOR_OUTCOME_NOT_SUPPLIED,outcome_history_context=_OUTCOME_HISTORY_NOT_SUPPLIED,
+                              include_practical_margin_diagnostic=False):
     """One replayable review packet for G3; no real authority or new reader."""
+    if type(include_practical_margin_diagnostic) is not bool:
+        raise ValueError("explicit boolean practical margin diagnostic option required")
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
     if type(include_unresolved_outcome_recovery) is not bool:
@@ -1343,8 +1346,12 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
     money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations,experiment)
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
+    # The opted-in margin requires the same paired rows from the original
+    # checked comparison, not a new standalone allocation/outcome replay.
+    needs_margin_pairs=(include_practical_margin_diagnostic and allocation_review is not None
+                        and allocation_review["recorded_design_exact"])
     proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
-                                    include_paired_diagnostics=include_paired_diagnostics,
+                                    include_paired_diagnostics=include_paired_diagnostics or needs_margin_pairs,
                                     include_unresolved_outcome_recovery=include_unresolved_outcome_recovery)
     partial_review=None;partial_units={};partial_completion={};partial_money=[];outcome_transition=None;outcome_history=None
     if prior_outcome_context is not _PRIOR_OUTCOME_NOT_SUPPLIED:
@@ -2262,4 +2269,30 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     if total_review is not None:out["project_cost_total_review"]=total_review
     if row_review is not None:out["project_cost_row_review"]=row_review
     if project_commitments is not None:out["project_commitment_review"]=project_commitments
+    if include_practical_margin_diagnostic:
+        # The consolidated comparison, never nested record-only arithmetic,
+        # is the upstream gate. Order-only allocation drift also holds the
+        # conditional randomization diagnostic (same as standalone).
+        comparison=out["conditional_comparison"];holds=[]
+        if comparison is None:holds.append("CONSOLIDATED_G3_COMPARISON_HELD")
+        if allocation_review is None:holds.append("EXPLICIT_ALLOCATION_CONTEXT_REQUIRED")
+        elif not allocation_review["recorded_design_exact"]:holds.append("RECORDED_ASSIGNMENT_REVIEW_REQUIRED")
+        diagnostic=None
+        if not holds:
+            from execution_workbench_paired_inference import _margin_diagnostic,_paired_deltas_from_checked_comparison
+            deltas=_paired_deltas_from_checked_comparison(comparison,cohort)
+            diagnostic=_margin_diagnostic(deltas,cohort,allocation_review)
+            if diagnostic["conditional_randomization_distribution"] is None:holds.append(diagnostic["status"])
+        out["practical_margin_review"]=dict(protocol="goal5_g3_consolidated_practical_margin_review_v1",
+            status="HELD" if holds else "CONDITIONAL_DIAGNOSTIC_ONLY",holds=holds,
+            consolidated_review_route=route,design_fingerprint=cohort["design_fingerprint"],
+            consolidated_comparison_fingerprint=None if comparison is None else _fingerprint(comparison),
+            allocation_review_fingerprint=None if allocation_review is None else allocation_review["recorded_assignment_review_fingerprint"],
+            diagnostic=diagnostic,actual_receipts_authenticated=False,assignment_authenticated=False,
+            statistical_superiority_proven=False,commercial_superiority_proven=False,best_proven=False,
+            execution_authorized=False,authority=NOT_AUTHORIZED,
+            limitation="Conditional sharp constant additive declared-margin diagnostic only, using the existing consolidated "
+            "comparison and exact recorded allocation. Nested record-only arithmetic cannot override a hold. "
+            "Missing source context and independent assignment, expense, outcome and guardrail review remain required. "
+            "No average-effect confidence bound, significance decision, commercial superiority or authority.")
     return dict(out,cohort_evidence_review_fingerprint=_fingerprint(out))

@@ -128,9 +128,81 @@ def run_practical_margin(repeats=5):
                    "and tails are neither general average-effect inference nor a decision or commercial superiority proof.")
 
 
+def run_joined_practical_margin(repeats=5):
+    """Compare current public separate replay vs one consolidated G3 call."""
+    from unittest.mock import patch
+    import execution_workbench_allocation as allocation
+    import execution_workbench_cohort as cohort_module
+    import execution_workbench_paired_inference as inference
+    from execution_workbench_g3 import review_g3_cohort_evidence
+    from execution_intelligence import _fingerprint
+    from test_execution_workbench_paired_inference import case
+    from test_execution_workbench_cohort import END
+    if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeat count")
+    fixtures=[
+        ("SYNTHETIC_SERVICE_COST",[300,300,300,1,1,1],"100","Fixture service fulfillment","Fixture fixed service terms"),
+        ("SYNTHETIC_FULFILLMENT_COST",[101]*8,"100","Fixture separate delivery","Fixture per-order payment"),
+        ("SYNTHETIC_SUBSCRIPTION_DELTA",[0,-4,10,6,5,8,3,4,0,-3,5,5],"4","Fixture recurring delivery","Fixture periodic payment"),
+    ];reports=[]
+    for i,(label,deltas,margin,fulfillment,payment) in enumerate(fixtures):
+        p,c,seed,pin,e,d,rows=case(deltas,margin=margin,scope_overrides=dict(plan_id="fixture-margin-"+str(i),
+            business=label,fulfillment=fulfillment,payment=payment))
+        context=dict(commitment=c,seed_hex=seed,expected_commitment_fingerprint=pin)
+        scope=dict(project_id="fixture-project-"+str(i),bindings=[dict(unit_id=r["unit_id"],
+            opportunity_id="fixture-opp-"+r["unit_id"],binding_receipt_id="binding-"+r["unit_id"],contact_action_ids=[])
+            for r in d["assignments"]])
+        args=(p,e,d,scope,[],[],[],[],rows)
+        def baseline():
+            joined=review_g3_cohort_evidence(*args,allocation_context=context,include_paired_diagnostics=True)
+            assert joined["conditional_comparison"] is not None and joined["allocation_review"]["recorded_design_exact"]
+            standalone=inference.diagnose(p,c,seed,pin,e,d,rows,observed_through=END,include_practical_margin_diagnostic=True)
+            return joined,standalone["practical_margin_diagnostic"]
+        def direct():
+            return review_g3_cohort_evidence(*args,allocation_context=context,include_practical_margin_diagnostic=True)
+        def verify(old,new):
+            checked,margin_result=old;m=new["practical_margin_review"]
+            assert m["diagnostic"]==margin_result and m["status"]=="CONDITIONAL_DIAGNOSTIC_ONLY"
+            untouched={k:v for k,v in new.items() if k not in ("practical_margin_review","cohort_evidence_review_fingerprint")}
+            assert dict(untouched,cohort_evidence_review_fingerprint=_fingerprint(untouched))==checked
+        times={False:[],True:[]}
+        for j in range(repeats):
+            for refined in ((False,True) if j%2==0 else (True,False)):
+                t=perf_counter()
+                if refined:new=direct()
+                else:old=baseline()
+                times[refined].append((perf_counter()-t)*1000)
+            verify(old,new)
+        counts={}
+        for fn in (baseline,direct):
+            with patch.object(allocation,"review_recorded_assignment",wraps=allocation.review_recorded_assignment) as a1,                 patch.object(inference,"review_recorded_assignment",wraps=inference.review_recorded_assignment) as a2,                 patch.object(cohort_module,"compare",wraps=cohort_module.compare) as c1,                 patch.object(inference,"compare",wraps=inference.compare) as c2:
+                actual=fn()
+            verify(actual,new) if fn is baseline else verify(old,actual)
+            counts[fn.__name__]=dict(allocation_reviews=a1.call_count+a2.call_count,outcome_comparisons=c1.call_count+c2.call_count)
+        assert counts==dict(baseline=dict(allocation_reviews=2,outcome_comparisons=2),direct=dict(allocation_reviews=1,outcome_comparisons=1))
+        held=review_g3_cohort_evidence(*args[:-1],rows[:-1],allocation_context=context,include_practical_margin_diagnostic=True)
+        assert held["conditional_comparison"] is None and held["practical_margin_review"]["diagnostic"] is None
+        m=new["practical_margin_review"]["diagnostic"]
+        reports.append(dict(scope=label,pair_count=m["pair_count"],retained_source_requests=len(new["source_requests"]),
+            exact_margin=m["conditional_randomization_distribution"],allocation_and_comparison_calls=counts,
+            baseline_median_wall_ms=round(median(times[False]),3),direct_median_wall_ms=round(median(times[True]),3),
+            missing_unit_control_held=True))
+    return dict(protocol="goal5_joined_g3_practical_margin_offline_benchmark_v1",origin="FIXTURE",repeats=repeats,
+        fixture_count=len(reports),exact_baseline_matches=len(reports),missing_unit_controls_held=len(reports),
+        baseline_allocation_reviews=sum(r["allocation_and_comparison_calls"]["baseline"]["allocation_reviews"] for r in reports),
+        direct_allocation_reviews=sum(r["allocation_and_comparison_calls"]["direct"]["allocation_reviews"] for r in reports),
+        baseline_outcome_comparisons=sum(r["allocation_and_comparison_calls"]["baseline"]["outcome_comparisons"] for r in reports),
+        direct_outcome_comparisons=sum(r["allocation_and_comparison_calls"]["direct"]["outcome_comparisons"] for r in reports),
+        case_results=reports,actual_receipts_authenticated=False,actual_commercial_improvement_proven=False,execution_authorized=False,
+        limitation="Synthetic joined G3 review with explicit fixture bindings but no original source exports. Exact conditional "
+                   "public replay parity, no duplicated assignment or outcome comparison. All missing source requirements retained. "
+                   "Local CPU only; no real human time, actual commercial outcome, independent assignment/receipt or superiority proof.")
+
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--practical-margin",action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--practical-margin",action="store_true")
+    mode.add_argument("--joined-g3-margin",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(run_practical_margin() if args.practical_margin else run(),indent=2,sort_keys=True))
+    print(json.dumps(run_joined_practical_margin() if args.joined_g3_margin else run_practical_margin() if args.practical_margin else run(),indent=2,sort_keys=True))

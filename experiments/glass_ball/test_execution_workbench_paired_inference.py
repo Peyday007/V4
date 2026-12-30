@@ -10,8 +10,11 @@ from execution_workbench_allocation import prepare,reveal
 from execution_workbench_cohort import GUARDRAIL_METRICS
 
 
-def case(deltas,*,margin=None):
+def case(deltas,*,margin=None,scope_overrides=None):
     p,e,o,r=inputs(len(deltas))
+    if scope_overrides is not None:
+        from execution_intelligence import research_packet
+        p=research_packet(dict(p["scope"],**scope_overrides))
     if margin is not None:o["minimum_effect"]=margin
     o["conversion_basis"]="GROSS_CUSTOMER_PAYMENT"
     o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]

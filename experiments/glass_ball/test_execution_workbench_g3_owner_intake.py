@@ -135,6 +135,47 @@ class OwnerIntakeTests(unittest.TestCase):
             self.assertIsNone(r["conditional_comparison"])
             self.assertTrue(r["project_cost_row_review"]["asserted_context_contradiction"])
 
+    def test_opt_in_margin_uses_bound_owner_projection_and_existing_join(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,REFERENCE_IDENTITY_PROJECTION
+        from execution_workbench_g3_owner_intake import review_owner_projection_receipts
+        from test_execution_workbench_g3 import G3AllocationContextTests
+        from test_execution_workbench_g3_owner_exports import CAPTURE
+        f=G3AllocationContextTests();p,a,g3,ctx=f.case();e,d=a["experiment"],a["design"]
+        records=f.rows(d)
+        next(r for r in records if r["unit_id"]=="c1")["receipt_ids"].append("alloc-cost-c1")
+        allocations=[alloc("cost","c1",200)]
+        for revision in REVISIONS:
+            scope=dict(g3,source_revision=revision,reference_identity_projection=REFERENCE_IDENTITY_PROJECTION)
+            plan=prepare_g3_cohort_review(p,e,d,scope)
+            q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+            row=dict(native("cost","COST","opp-one","fixture-cost"),amountCents=200)
+            batch=project_owner_money_exports(p,e,d,scope,[dict(request_id=q["request_id"],native_rows=[row],
+                captured_at=CAPTURE,claimed_complete_history=True)])
+            m=dict(protocol="goal5_owner_local_projection_file_v1",operation="project_owner_money_exports",input_sha256="3"*64,result=batch)
+            expected=review_g3_cohort_evidence(p,e,d,scope,batch["money_exports"],allocations,[],[],records,
+                allocation_context=ctx,include_practical_margin_diagnostic=True)
+            actual=review_owner_projection_receipts(p,e,d,scope,allocations,records,money_receipt=raw(m),
+                allocation_context=ctx,include_practical_margin_diagnostic=True)
+            self.assertEqual(actual["review"],expected)
+            self.assertEqual(actual["review"]["practical_margin_review"]["status"],"CONDITIONAL_DIAGNOSTIC_ONLY")
+            self.assertFalse(actual["execution_authorized"]);self.assertFalse(actual["actual_receipts_authenticated"])
+            held=review_owner_projection_receipts(p,e,d,scope,allocations,records[:-1],money_receipt=raw(m),
+                allocation_context=ctx,include_practical_margin_diagnostic=True)
+            self.assertEqual(held["review"]["practical_margin_review"]["holds"],["CONSOLIDATED_G3_COMPARISON_HELD"])
+            self.assertIsNone(held["review"]["practical_margin_review"]["diagnostic"])
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);main=root/"in.json";money=root/"money.json";target=root/"out.json"
+            md=raw_write(money,m)
+            pin=raw_write(main,dict(operation="review_owner_projection_receipts",packet=p,experiment=e,design=d,g3_scope=scope,
+                allocations=allocations,records=records,allocation_context=ctx,include_practical_margin_diagnostic=True))
+            cmd=[sys.executable,str(CLI),"--input",str(main),"--sha256",pin,"--output",str(target),
+                "--money-projection",str(money),"--money-sha256",md]
+            proc=subprocess.run(cmd,capture_output=True,text=True,timeout=10)
+            self.assertEqual(proc.returncode,0,proc.stderr);self.assertEqual(proc.stdout+proc.stderr,"")
+            self.assertEqual(json.loads(target.read_bytes())["result"],actual)
+            self.assertEqual(stat.S_IMODE(target.stat().st_mode),0o600)
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True,timeout=10).returncode,0)
+
     @unittest.skipUnless(all(hasattr(os,k) for k in ("O_NOFOLLOW","O_NONBLOCK","geteuid")),"POSIX")
     def test_cli_exact_private_files_and_no_clobber(self):
         p,e,d,s,records,m,j=context(REVISIONS[0])
