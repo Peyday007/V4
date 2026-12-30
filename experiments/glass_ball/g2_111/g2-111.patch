@@ -1,0 +1,60 @@
+diff --git a/server/services/planning/sessionPlanning.ts b/server/services/planning/sessionPlanning.ts
+index 765b633..6fb63a0 100644
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2117,19 +2117,41 @@ export async function planningState(goalId: string) {
+       }
+     }
+   }
++  let latePlanningStateUnverified = false;
+   // Qualification and independent-review policy reads above await live state. Recheck the saved
+   // evidence basis at the read-side boundary too, before reporting an otherwise current qualifying final.
+   if (final?.basis && final.qualification?.qualifies && current && final.revisionId === current.revisionId &&
+       final.digest === current.digest && contract && final.contractDigest === contract.digest && changed.length === 0) {
+     changed.push(...await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast)
+       .catch(() => ['the published evidence basis could not be rechecked; qualification is unverified']));
++    if (changed.length === 0) {
++      // A source fingerprint alone cannot see a newly saved check, revision, contract or independent dissent.
++      // Reuse the authoritative scoped history and review rules; do not expose the earlier check as usable
++      // if the late read disagrees or is unavailable. This is a read boundary, not a database transaction.
++      const fresh = await Promise.all([currentContract(goalId), revisions(goalId), events(goalId, PLANNING_EVENTS.check), events(goalId, PLANNING_EVENTS.review)]).catch(() => null);
++      if (!fresh) latePlanningStateUnverified = true;
++      else {
++        const [freshContract, freshRevisions, freshChecks, freshReviewRows] = fresh;
++        const freshRevision = freshRevisions.at(-1);
++        const freshCheckRow = freshChecks.filter((e) => e.detail['revisionId'] === current.revisionId).at(-1);
++        const freshCheck = freshCheckRow ? checkedEvent(freshCheckRow) : null;
++        const freshReviews = freshReviewRows.map(recordedReview);
++        const freshRefused = refusedPassesFrom(freshReviewRows);
++        const active = checkedIndependentReviews(freshReviews, current, freshCheck, freshRefused);
++        latePlanningStateUnverified = freshContract?.digest !== contract.digest || freshRevision?.revisionId !== current.revisionId ||
++          freshRevision?.digest !== current.digest || reviewCheckProblem(final.review, current, freshCheck) !== null ||
++          !active.some((r) => r.verdict === 'PASS' && r.reviewer.id === final.review.reviewer.id && r.at === final.review.at) ||
++          active.some((r) => r.verdict === 'REVISE');
++      }
++      if (latePlanningStateUnverified) changed.push('the current contract, revision, exact check or independent review changed or could not be reread; refresh planning state');
++    }
+   }
+   const current_ = final && current && final.revisionId === current.revisionId && contract && final.contractDigest === contract.digest && changed.length === 0;
+   return {
+     contract,
+     revisions: revs,
+     current,
+-    currentCheck,
++    currentCheck: latePlanningStateUnverified ? null : currentCheck,
+     reviews,
+     // A final built on a superseded revision, an old contract or a basis that has since changed is history, not the plan.
+     final: current_ ? final : null,
+@@ -2373,7 +2395,11 @@ export async function refusedPassDefects(goalId: string, revisionId: string): Pr
+ 
+ /** Reviews recorded as PASS that the instruction gate refused (a structurally incomplete plan approved), keyed `revisionId|at`. */
+ export async function refusedPasses(goalId: string): Promise<Set<string>> {
+-  return new Set((await events(goalId, PLANNING_EVENTS.review))
++  return refusedPassesFrom(await events(goalId, PLANNING_EVENTS.review));
++}
++
++function refusedPassesFrom(rows: Awaited<ReturnType<typeof events>>): Set<string> {
++  return new Set(rows
+     .filter((e) => (e.detail['review'] as PlanReview | undefined)?.verdict === 'PASS' && (e.detail['intent'] as { verdict?: string } | null | undefined)?.verdict === 'REFUSE')
+     .map((e) => `${(e.detail['review'] as PlanReview).revisionId}|${(e.detail['review'] as PlanReview).at}`));
+ }
