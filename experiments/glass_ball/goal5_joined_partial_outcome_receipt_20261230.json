@@ -1,0 +1,40 @@
+{
+  "actual_commercial_improvement_established": false,
+  "actual_receipts_authenticated": false,
+  "claim": 8204976298,
+  "execution_authorized": false,
+  "independent": {
+    "blocking_defects": 0,
+    "focused_passed": 56,
+    "manual_controls": [
+      "mixed complete subcent rejected precision 28,3,1; valid complete/partial and partial subcent whole fingerprint parity",
+      "unique completion and 4 original task IDs exactly mapped",
+      "cross-unit allocation/exposure reference and contextual binding distinctions"
+    ],
+    "valid_parent_exact_parity_combinations": 4
+  },
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "77f878e5df85ab547980eac014054f32b2001d15",
+  "protocol": "goal5_offline_joined_partial_outcome_receipt_v1",
+  "root": {
+    "compile": "PASS",
+    "focused_passed": 5,
+    "parent_expected_missing_keyword_errors": 4,
+    "preexisting_subcent_precision_regression_red": 1,
+    "reconstructed_passed": 468
+  },
+  "source_files": {
+    "execution_workbench_cli.py": {
+      "git_blob": "502fd425dc2a7c7a47a489cbc220ee22a14d507b",
+      "sha256": "cea50c83bdce011e9f6fc6e6a50c6f732fcf98ad38cab38198ee94d337095054"
+    },
+    "execution_workbench_g3.py": {
+      "git_blob": "3d008c9e47405e756fdef817703c197217acd8a3",
+      "sha256": "e5f1d9f6d9409c998dc29363c2671ed2b6963a185a095182fc1535fbf3ea7a7c"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "693a538cf453ac5bf6d9e947715aefbbbe50cc66",
+      "sha256": "28c489e1865d8e18fde3fd238e348b5ea7910aae3b2413d008f9796da0e9e1d4"
+    }
+  }
+}

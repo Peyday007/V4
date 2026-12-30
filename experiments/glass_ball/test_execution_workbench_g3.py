@@ -545,3 +545,126 @@ class G3AllocationContextTests(unittest.TestCase):
         for invalid in (None,[],{},dict(context,unexpected=True),dict(context,seed_hex="00"*32),
                         dict(context,expected_commitment_fingerprint="00"*32)):
             with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,allocation_context=invalid)
+
+
+class G3PartialOutcomeContextTests(unittest.TestCase):
+    def case(self):
+        p,e,o,d,g3=setup()
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        return p,e,d,g3,rows
+
+    def test_partial_known_context_replaces_no_observation_without_duplicate_completion(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_partial_outcomes import review
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,d,g3,rows=self.case()
+        args=(p,e,d,g3,[],[],[],[],rows[:1])
+        partials=[partial("c2","control",claim("paid_costs","3","cost"),claim("complaints",None,"unknown"))]
+        baseline=review_g3_cohort_evidence(*args)
+        joined=review_g3_cohort_evidence(*args,partial_outcome_records=partials)
+        self.assertEqual(joined["partial_outcome_review"],review(p,e,d,rows[:1],partials,observed_through=END))
+        self.assertEqual(joined["record_review"],baseline["record_review"])
+        self.assertEqual(joined["source_requests"],baseline["source_requests"])
+        self.assertEqual(joined["review_route"],"COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS")
+        self.assertIsNone(joined["conditional_comparison"])
+        complete=[t for t in joined["review_tasks"] if t["action"]=="COMPLETE_ELIGIBLE_UNIT_RECORD"]
+        self.assertEqual(len(complete),3)
+        c2=next(t for t in complete if t["consumer_unit_ids"]==["c2"])
+        self.assertTrue(c2["scope"]["partial_record_fingerprint"])
+        self.assertIn("partial",c2["reason"].lower())
+        self.assertNotIn("No observation supplied",c2["reason"])
+        self.assertEqual([t for t in complete if t["consumer_unit_ids"]!=["c2"]],
+                         [t for t in baseline["review_tasks"] if t["action"]=="COMPLETE_ELIGIBLE_UNIT_RECORD" and t["consumer_unit_ids"]!=["c2"]])
+        nested_ids={t["task_id"] for t in joined["partial_outcome_review"]["review_tasks"] if t["consumer_unit_ids"]==["c2"]}
+        self.assertEqual({t["scope"]["original_partial_task_id"] for t in joined["review_tasks"]
+                          if "original_partial_task_id" in t["scope"]},nested_ids)
+        self.assertFalse(joined["execution_authorized"])
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows[:1],partial_outcome_records=partials)
+        self.assertEqual(dispatch(env),joined)
+        explicit_empty=review_g3_cohort_evidence(*args,partial_outcome_records=[])
+        self.assertEqual(explicit_empty["review_tasks"],baseline["review_tasks"])
+        for invalid in (None,{},[partial("c1","control",claim("paid_costs","1","ref"))]):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,partial_outcome_records=invalid)
+
+    def test_partial_cash_context_uses_exact_cents_and_keeps_uncovered_unknowns(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,d,g3,rows=self.case();plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        ex=money_export(mq,[money_row("cost","COST",333)]);allocations=[alloc("cost","c2",333)]
+        args=(p,e,d,g3,[ex],allocations,[],[],rows[:1])
+        part=[partial("c2","control",claim("paid_costs","3.33","alloc-cost-c2"),
+                       claim("unpaid_cost_commitments","2","held"),claim("settled_receipts","0","settled"))]
+        out=review_g3_cohort_evidence(*args,partial_outcome_records=part)
+        fs={f["field"]:f for f in out["partial_money_field_reviews"]}
+        self.assertEqual(fs["paid_costs"]["assertions"][0]["declared_cents"],333)
+        self.assertEqual(fs["paid_costs"]["assertions"][0]["status"],"MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED")
+        self.assertEqual(fs["settled_receipts"]["assertions"][0]["status"],"ZERO_NEEDS_INDEPENDENT_COMPLETENESS")
+        self.assertEqual(fs["unpaid_cost_commitments"]["assertions"][0]["status"],"G3_OBLIGATION_REVIEW_REQUIRED")
+        self.assertEqual(out["partial_receipt_reference_reviews"][0]["status"],"SAME_UNIT_SHARED_PARTIAL_CONTEXT_REVIEW")
+        for value,status in (("3.32","CONTEXT_EXCEEDS_PARTIAL_DECLARATION"),("3.333","NOT_EXACT_CENTS_FOR_G3_CONTEXT")):
+            out=review_g3_cohort_evidence(*args,partial_outcome_records=[
+                partial("c2","control",claim("paid_costs",value,"alloc-cost-c2"))])
+            self.assertEqual(out["partial_money_field_reviews"][0]["assertions"][0]["status"],status)
+            self.assertEqual(out["review_route"],"RECONCILE_PARTIAL_OUTCOME_CONTEXT")
+            self.assertIsNone(out["conditional_comparison"])
+
+    def test_cross_unit_allocated_and_exposure_receipts_from_missing_units_hold_context(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows=self.case();plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        ex=money_export(mq,[money_row("cost","COST",200)]);allocations=[alloc("cost","c1",200)]
+        args=(p,e,d,g3,[ex],allocations,[],[],[])
+        exposures=[record("v1",[ev("other","variant")])]
+        for receipt,kind in (("alloc-cost-c1","G3_ALLOCATION"),("ev-other","EXPOSURE_EVENT"),("history-v1","EXPOSURE_HISTORY")):
+            out=review_g3_cohort_evidence(*args,partial_outcome_records=[
+                partial("c2","control",claim("paid_costs","2",receipt))],exposure_records=exposures)
+            self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+            self.assertIsNone(out["conditional_comparison"])
+            ref=out["partial_receipt_reference_reviews"][0]
+            self.assertEqual(ref["status"],"FOREIGN_UNIT_PARTIAL_ALLOCATION_OR_EXPOSURE_REFERENCE")
+            self.assertIn(kind,{c["kind"] for c in ref["linked_contexts"]})
+            self.assertFalse(ref["independent_corroboration_proven"])
+        out=review_g3_cohort_evidence(*args,partial_outcome_records=[
+            partial("c2","control",claim("paid_costs","1","bind-c1"))])
+        self.assertEqual(out["partial_receipt_reference_reviews"][0]["status"],"FOREIGN_UNIT_PARTIAL_BINDING_CONTEXT_REVIEW")
+        self.assertEqual(out["review_route"],"COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS")
+
+    def test_partial_context_does_not_override_existing_source_or_allocation_hold(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        from test_execution_workbench_allocation import recorded
+        p,e,d,g3,rows=self.case()
+        p,a,g3,context=G3AllocationContextTests().case()
+        changed=[dict(r,arm="control" if r["arm"]=="variant" else "variant") for r in a["design"]["assignments"]]
+        e,d=recorded(p,a,assignments=changed)
+        uid=d["assignments"][0]["unit_id"];arm=d["assignments"][0]["arm"]
+        args=(p,e,d,g3,[],[],[],[],[])
+        out=review_g3_cohort_evidence(*args,allocation_context=context,partial_outcome_records=[
+            partial(uid,arm,claim("paid_costs","1","a"),claim("paid_costs","2","b"))])
+        self.assertEqual(out["review_route"],"RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES")
+        self.assertEqual(out["partial_outcome_review"]["review_route"],"RECONCILE_PARTIAL_OUTCOME_CONTEXT")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertFalse(out["allocation_review"]["assignment_content_matches"])
+
+    def test_mixed_complete_partial_amounts_never_round_in_caller_decimal_context(self):
+        from decimal import localcontext
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,d,g3,rows=self.case()
+        raw=[partial("c2","control",claim("paid_costs","3.333","subcent"))]
+        valid_rows=[dict(rows[0],paid_costs="1.23")]
+        invalid_rows=[dict(rows[0],paid_costs="1.234")]
+        valid=(p,e,d,g3,[],[],[],[],valid_rows)
+        invalid=(p,e,d,g3,[],[],[],[],invalid_rows)
+        expected=review_g3_cohort_evidence(*valid,partial_outcome_records=raw)
+        for precision in (28,3,1):
+            with localcontext() as ctx:
+                ctx.prec=precision
+                with self.assertRaises(ValueError):
+                    review_g3_cohort_evidence(*invalid,partial_outcome_records=raw)
+                self.assertEqual(review_g3_cohort_evidence(*valid,partial_outcome_records=raw),expected)

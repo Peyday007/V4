@@ -227,6 +227,14 @@ def _cents(value):
     return value
 
 
+def _exact_amount_cents(value):
+    """No Decimal-context rounding of an amount to a native cent value."""
+    from execution_intelligence import _amount
+    numerator,denominator=_amount(value).as_integer_ratio()
+    amount,remainder=divmod(numerator*100,denominator)
+    return None if remainder else amount
+
+
 def _export_summary(ex,requests,seen,row_count,cutoff):
     from execution_intelligence import _time
     _fields(ex,("request_id","source_revision","source_blob","captured_at","cutoff","claimed_complete_history","rows","export_fingerprint"))
@@ -372,7 +380,6 @@ def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocatio
 
 
 def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,include_paired_diagnostics=False):
-    from execution_intelligence import _amount
     from execution_workbench_cohort import _validate_record,compare
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
         raise ValueError("G3 review requires explicit gross-payment v3 design")
@@ -383,9 +390,9 @@ def _review_cohort_records(packet,experiment,cohort,money,records,g3_scope,*,inc
     used=set(initial)
     fields={"customer_payments":"CUSTOMER_PAYMENT","settled_receipts":"SETTLEMENT","paid_costs":"COST","paid_refunds":"REFUND"}
     def cents(value):
-        n=_amount(value)*100
-        if n!=n.to_integral_value():raise ValueError("G3 context uses exact cents, not rounded amounts")
-        return int(n)
+        n=_exact_amount_cents(value)
+        if n is None:raise ValueError("G3 context uses exact cents, not rounded amounts")
+        return n
     for row in records:
         _,_,ids=_validate_record(row,True,initial)
         uid=_ids([row["unit_id"]])[0]
@@ -953,16 +960,10 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 
 _EXPOSURE_NOT_SUPPLIED=object()
 _ALLOCATION_NOT_SUPPLIED=object()
+_PARTIAL_OUTCOMES_NOT_SUPPLIED=object()
 
 
-def _review_g3_exposure_references(exposure,money,records,g3_scope):
-    """Retain exact cross-role reference context, not receipt authentication.
-
-    Per-unit outcome and allocated cost references are asserted distinct;
-    an exposure assertion for another unit citing one needs reconciliation.
-    Shared same-unit context is not independent corroboration. Binding
-    references may be contextual, consistent with the existing G3 rule.
-    """
+def _g3_unit_receipt_contexts(money,records,g3_scope):
     from copy import deepcopy
     index=defaultdict(list)
     for row in records:
@@ -978,6 +979,19 @@ def _review_g3_exposure_references(exposure,money,records,g3_scope):
         if binding["binding_receipt_id"] is not None:
             index[binding["binding_receipt_id"]].append(dict(kind="G3_BINDING",unit_id=binding["unit_id"],
                                                            binding=deepcopy(binding)))
+    return index
+
+
+def _review_g3_exposure_references(exposure,money,records,g3_scope):
+    """Retain exact cross-role reference context, not receipt authentication.
+
+    Per-unit outcome and allocated cost references are asserted distinct;
+    an exposure assertion for another unit citing one needs reconciliation.
+    Shared same-unit context is not independent corroboration. Binding
+    references may be contextual, consistent with the existing G3 rule.
+    """
+    from copy import deepcopy
+    index=_g3_unit_receipt_contexts(money,records,g3_scope)
     reviews=[]
     for unit in exposure["units"]:
         uid=unit["unit_id"]
@@ -998,10 +1012,90 @@ def _review_g3_exposure_references(exposure,money,records,g3_scope):
     return reviews
 
 
+def _partial_g3_reference_reviews(partial,money,g3_scope,exposure):
+    """Link supplied partial assertion references, never admit new evidence."""
+    from copy import deepcopy
+    # Complete/partial and preassignment scope is already reviewed in the
+    # standalone partial packet. Extend only to distinct G3/exposure owners.
+    index=_g3_unit_receipt_contexts(money,[],g3_scope)
+    if exposure is not None:
+        for unit in exposure["units"]:
+            for ref in unit["history_receipt_ids"]:
+                index[ref].append(dict(kind="EXPOSURE_HISTORY",unit_id=unit["unit_id"],
+                                       record_fingerprint=unit["record_fingerprint"]))
+            for item in unit["events"]:
+                for ref in item["event"]["receipt_ids"]:
+                    index[ref].append(dict(kind="EXPOSURE_EVENT",unit_id=unit["unit_id"],
+                        record_fingerprint=unit["record_fingerprint"],event_fingerprint=item["event_fingerprint"]))
+    result=[]
+    for row in partial["receipt_reference_reviews"]:
+        ref=row["receipt_id"];contexts=index.get(ref,[])
+        if not contexts:continue
+        by_unit=defaultdict(list)
+        for context in row["contexts"]:
+            if context["kind"]=="PARTIAL_OUTCOME":by_unit[context["unit_id"]].append(context)
+        for uid,assertions in by_unit.items():
+            foreign=[c for c in contexts if c["unit_id"]!=uid]
+            status=("FOREIGN_UNIT_PARTIAL_ALLOCATION_OR_EXPOSURE_REFERENCE"
+                    if any(c["kind"]!="G3_BINDING" for c in foreign) else
+                    "FOREIGN_UNIT_PARTIAL_BINDING_CONTEXT_REVIEW" if foreign else
+                    "SAME_UNIT_SHARED_PARTIAL_CONTEXT_REVIEW")
+            result.append(dict(receipt_id=ref,unit_id=uid,status=status,partial_assertion_contexts=deepcopy(assertions),
+                               linked_contexts=deepcopy(contexts),receipt_authenticated=False,independent_corroboration_proven=False))
+    return result
+
+
+def _partial_g3_money_fields(partial,money):
+    """Exact asserted cutoff totals against existing incomplete native context.
+
+    Never construct a complete record or combine conflicting assertions.
+    Sub-cent amounts remain visible and unresolved rather than rounded.
+    """
+    kinds={"customer_payments":"CUSTOMER_PAYMENT","settled_receipts":"SETTLEMENT","paid_costs":"COST","paid_refunds":"REFUND",
+           "unpaid_cost_commitments":None,"outstanding_refund_obligations":None}
+    units={u["unit_id"]:u for u in money["units"]}
+    indexed={r["row_id"]:r for r in money["row_reviews"]}
+    review=[]
+    for unit in partial["units"]:
+        if unit["status"]!="PARTIAL_ASSERTIONS_SUPPLIED":continue
+        uid=unit["unit_id"];money_unit=units[uid]
+        for field,group in unit["fields"].items():
+            if field not in kinds:continue
+            kind=kinds[field]
+            assessed=[]
+            context=None if kind is None else money_unit["context_allocated_cents"][kind]
+            held=None if kind is None else money_unit["held_allocated_cents"][kind]
+            related=[rid for rid in money_unit["unallocated_related_row_ids"] if indexed[rid]["kind"]==kind]
+            linked=[rid for rid in money_unit["allocated_row_ids"] if indexed[rid]["kind"]==kind]
+            refs=sorted({a["allocation_receipt_id"] for rid in linked if not indexed[rid]["flags"]
+                         for a in indexed[rid]["allocations"] if a["unit_id"]==uid})
+            for item in group["assertions"]:
+                if item["window_status"]!="AT_CUTOFF":continue
+                a=item["assertion"];cents=_exact_amount_cents(a["value"])
+                missing_refs=sorted(set(refs)-set(a["receipt_ids"]))
+                if cents is None:status="NOT_EXACT_CENTS_FOR_G3_CONTEXT"
+                elif kind is None:status="G3_OBLIGATION_REVIEW_REQUIRED"
+                elif context is not None and context>cents:status="CONTEXT_EXCEEDS_PARTIAL_DECLARATION"
+                elif held is not None or related:status="HELD_SOURCE_CONTEXT_REVIEW"
+                elif missing_refs:status="ALLOCATION_REFERENCE_NOT_IN_PARTIAL_ASSERTION"
+                elif context is None and cents==0:status="ZERO_NEEDS_INDEPENDENT_COMPLETENESS"
+                elif context is None or context<cents:status="PARTIAL_DECLARATION_NOT_COVERED"
+                elif money_unit["source_status"]!="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED":status="PARTIAL_MATCH_REVIEW_REQUIRED"
+                else:status="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+                assessed.append(dict(assertion_id=item["assertion_id"],asserted_value=a["value"],declared_cents=cents,
+                    status=status,missing_allocation_receipt_ids=missing_refs,receipt_authenticated=False))
+            if assessed:
+                review.append(dict(unit_id=uid,field=field,kind=kind,partial_record_fingerprint=unit["partial_record_fingerprint"],
+                    money_review_fingerprint=money["money_review_fingerprint"],source_status=money_unit["source_status"],
+                    context_cents=context,held_cents=held,unallocated_related_row_ids=related,allocated_row_ids=linked,
+                    assertions=assessed,receipt_authenticated=False))
+    return review
+
+
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None,
                               include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED,
-                              allocation_context=_ALLOCATION_NOT_SUPPLIED):
+                              allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED):
     """One replayable review packet for G3; no real authority or new reader."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
@@ -1019,6 +1113,15 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
     proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
                                     include_paired_diagnostics=include_paired_diagnostics)
+    partial_review=None;partial_units={};partial_completion={};partial_money=[]
+    if partial_outcome_records is not _PARTIAL_OUTCOMES_NOT_SUPPLIED:
+        from execution_workbench_partial_outcomes import review as review_partial_outcomes
+        partial_review=review_partial_outcomes(packet,experiment,cohort,records,partial_outcome_records,
+                                               observed_through=experiment["closes_at"])
+        partial_units={u["unit_id"]:u for u in partial_review["units"] if u["status"]=="PARTIAL_ASSERTIONS_SUPPLIED"}
+        partial_completion={t["consumer_unit_ids"][0]:t for t in partial_review["review_tasks"]
+                            if t["action"]=="VERIFY_WHOLE_RECORD_COMPLETENESS" and t["consumer_unit_ids"][0] in partial_units}
+        partial_money=_partial_g3_money_fields(partial_review,money)
     mrows={r["row_id"]:r for r in money["row_reviews"]}
     jrows={(r["function"],r["row_id"]):r for r in journey["row_reviews"]}
     coverage=_project_cost_owner_coverage(plan)
@@ -1536,7 +1639,15 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     for unit in proposed["unit_reviews"]:
         uid=unit["unit_id"]
         if not unit["record_present"]:
-            task("COMPLETE_ELIGIBLE_UNIT_RECORD",dict(unit_id=uid),[uid],"No observation supplied; not a zero or no-sale.")
+            if uid in partial_units:
+                entry=partial_completion[uid]
+                task("COMPLETE_ELIGIBLE_UNIT_RECORD",dict(unit_id=uid,
+                    partial_record_fingerprint=partial_units[uid]["partial_record_fingerprint"],
+                    partial_outcome_review_fingerprint=partial_review["partial_outcome_review_fingerprint"],
+                    original_partial_task_id=entry["task_id"],original_scope_fingerprint=_fingerprint(entry["scope"])),[uid],
+                    "Partial source-bound observations supplied; independently complete every required outcome, "
+                    "including unknown and contradictory fields. No partial observation is a complete, zero or no-sale row.")
+            else:task("COMPLETE_ELIGIBLE_UNIT_RECORD",dict(unit_id=uid),[uid],"No observation supplied; not a zero or no-sale.")
         for field,check in unit["field_reviews"].items():
             if check["status"]!="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED":
                 task("REVIEW_DECLARED_FIELD",dict(unit_id=uid,field=field,field_review=check),[uid],check["status"])
@@ -1670,6 +1781,37 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             assignment_authenticated=False,actual_exposure_authenticated=False),eligible,
             "Independently verify complete actual assignment, exposure, timing and provenance for every eligible unit. "
             "Cash arithmetic remains descriptive by original assignment and cannot prove causal superiority.")
+    partial_hold=False;partial_refs=[]
+    if partial_review is not None:
+        partial_hold=partial_review["review_route"]=="RECONCILE_PARTIAL_OUTCOME_CONTEXT" or any(
+            a["status"] in ("CONTEXT_EXCEEDS_PARTIAL_DECLARATION","NOT_EXACT_CENTS_FOR_G3_CONTEXT")
+            for field in partial_money for a in field["assertions"])
+        partial_refs=_partial_g3_reference_reviews(partial_review,money,g3_scope,exposure) if partial_units else []
+        partial_money_links={(f["unit_id"],f["field"]):_fingerprint(f) for f in partial_money}
+        for entry in partial_review["review_tasks"]:
+            consumers=entry["consumer_unit_ids"]
+            if (entry["action"]=="VERIFY_WHOLE_RECORD_COMPLETENESS" or
+                    not any(uid in partial_units for uid in consumers)):
+                # Whole record completion uses the existing G3 task;
+                # leave no-observation tasks for entirely absent units.
+                continue
+            selected=entry["scope"].get("fields",[])
+            money_refs=[partial_money_links[(uid,field)] for uid in consumers for field in selected
+                        if (uid,field) in partial_money_links]
+            task("REVIEW_G3_PARTIAL_OUTCOME_CONTEXT",dict(
+                partial_outcome_review_fingerprint=partial_review["partial_outcome_review_fingerprint"],
+                original_partial_task_id=entry["task_id"],original_scope_fingerprint=_fingerprint(entry["scope"]),
+                original_action=entry["action"],partial_money_field_review_fingerprints=money_refs),consumers,
+                "Review exact original partial field assertions, unknowns, timing, and receipt scope with G3. "
+                "Reconcile supplied native monetary context without converting partial assertions into complete records.")
+        for ref in partial_refs:
+            if ref["status"]=="FOREIGN_UNIT_PARTIAL_ALLOCATION_OR_EXPOSURE_REFERENCE":contradictions=True
+            consumers=list(dict.fromkeys([ref["unit_id"],*(c["unit_id"] for c in ref["linked_contexts"])]))
+            task("RECONCILE_G3_PARTIAL_REFERENCE_SCOPE",dict(
+                partial_outcome_review_fingerprint=partial_review["partial_outcome_review_fingerprint"],
+                reference_review_fingerprint=_fingerprint(ref),receipt_id=ref["receipt_id"],status=ref["status"]),consumers,
+                "Independently reconcile exact allocation, exposure or binding context and partial assertion references. "
+                "No attribution or independent corroboration is inferred from a shared reference.")
     allocation_hold=False
     if allocation_review is not None:
         allocation_hold=not allocation_review["assignment_content_matches"]
@@ -1687,15 +1829,21 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     # Every original independent evidence requirement retained in proposed review;
     # a comparison is merely conditional diagnostics even if all supplied links match.
     route=("RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else
-           "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES" if allocation_hold else proposed["review_route"])
+           "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES" if allocation_hold else
+           "RECONCILE_PARTIAL_OUTCOME_CONTEXT" if partial_hold and proposed["review_route"]=="COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS"
+           else proposed["review_route"])
     out=dict(protocol="goal5_g3_cohort_evidence_review_v1",design_fingerprint=cohort["design_fingerprint"],
         source_requests=plan["source_requests"]+journey["dependent_event_requests"],
         money_review=money,journey_review=journey,record_review=proposed,reference_reviews=references,review_tasks=tasks,
-        review_route=route,conditional_comparison=None if contradictions or allocation_hold else proposed["conditional_comparison"],
+        review_route=route,conditional_comparison=None if contradictions or allocation_hold or partial_hold else proposed["conditional_comparison"],
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
     if allocation_review is not None:out["allocation_review"]=allocation_review
+    if partial_review is not None:
+        out["partial_outcome_review"]=partial_review
+        out["partial_money_field_reviews"]=partial_money
+        out["partial_receipt_reference_reviews"]=partial_refs
     if exposure is not None:
         out["exposure_review"]=exposure
         out["exposure_receipt_reference_reviews"]=exposure_refs
