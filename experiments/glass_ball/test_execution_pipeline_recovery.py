@@ -160,6 +160,21 @@ class PipelineRecovery(unittest.TestCase):
                 expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],
                 expected_recovery_capture_fingerprint=artifact["recovery_capture_fingerprint"])
             self.assertEqual(run(review,"review.json"),reviewed)
+            compact=dict(common,operation="recovery_checkpoint",recovery_plan=expected,
+                expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],recovery_capture=artifact,
+                expected_recovery_capture_fingerprint=artifact["recovery_capture_fingerprint"],recovery_review=reviewed,
+                expected_recovery_review_fingerprint=reviewed["recovery_review_fingerprint"])
+            checkpoint=run(compact,"compact.json")
+            replay=dict(common,operation="recovery_replay",recovery_checkpoint=checkpoint,
+                expected_recovery_checkpoint_fingerprint=checkpoint["recovery_checkpoint_fingerprint"])
+            restored=run(replay,"replayed.json")
+            self.assertEqual(restored["plan"],expected)
+            self.assertEqual(restored["capture"],artifact)
+            self.assertEqual(restored["review"],reviewed)
+            run(dict(replay,expected_recovery_checkpoint_fingerprint="0"*64),"bad_replay.json",code=1)
+            self.assertFalse((d/"bad_replay.json").exists())
+            run(replay,"replayed.json",code=2)
+
             broken=copy.deepcopy(review);broken["submissions"][0]["notes"][0]["quote"]="Not in original source."
             result=run(broken,"review_partial.json",code=1)
             self.assertEqual(result["intake_error_count"],1)
@@ -287,3 +302,43 @@ class PipelineRecovery(unittest.TestCase):
         forged=copy.deepcopy(cap);forged["worksheet"]["groups"][0]["text"]="Changed body"
         forged["recovery_capture_fingerprint"]=r._fingerprint({k:v for k,v in forged.items() if k!="recovery_capture_fingerprint"})
         with self.assertRaises(ValueError):apply(cap_=forged)
+
+    def test_compact_recovery_checkpoint_exact_replay_complete_and_partial(self):
+        from test_execution_workbench_source_population import captures
+        import json
+        b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+        common=dict(expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"])
+        pp=pl["recovery_plan_fingerprint"]
+        for missing in (False,True):
+            vals={g["url"]:BODY for g in pl["source_plan"]["groups"]}
+            if missing:vals[pl["source_plan"]["groups"][-1]["url"]]=None
+            cap=r.import_pipeline_recovery_snapshots(b,c,v["journal"],pl,captures(pl["source_plan"],Reader(vals)),
+                **common,expected_recovery_plan_fingerprint=pp,captured_at="2026-12-26T15:00:00Z")
+            subs=[dict(n,recheck_by=NEW_DEADLINE) for n in submissions(cap["population"])]
+            cp=cap["recovery_capture_fingerprint"]
+            review=r.apply_pipeline_recovery_reviews(b,c,v["journal"],pl,cap,subs,**common,
+                expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp)
+            rp=review["recovery_review_fingerprint"]
+            checkpoint=r.prepare_pipeline_recovery_checkpoint(b,c,v["journal"],pl,cap,review,**common,
+                expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp,expected_recovery_review_fingerprint=rp)
+            def replay(ch=checkpoint,pin=None):
+                return r.replay_pipeline_recovery_checkpoint(b,c,v["journal"],ch,**common,
+                    expected_recovery_checkpoint_fingerprint=pin or checkpoint["recovery_checkpoint_fingerprint"])
+            restored=replay()
+            self.assertEqual(restored["plan"],pl)
+            self.assertEqual(restored["capture"],cap)
+            self.assertEqual(restored["review"],review)
+            self.assertFalse(restored["execution_authorized"])
+            self.assertEqual(restored["source_reads"],0)
+            self.assertEqual(sum(len(x["pending_question_ids"]) for x in restored["review"]["cases"]),20)
+            raw=lambda o:len(json.dumps(o,sort_keys=True,separators=(",",":")).encode())
+            self.assertLess(raw(checkpoint),sum(map(raw,(pl,cap,review)))/4)
+            with self.assertRaises(ValueError):replay(pin="0"*64)
+            forged=copy.deepcopy(checkpoint);forged["recovery_review_fingerprint"]="0"*64
+            forged["recovery_checkpoint_fingerprint"]=r._fingerprint({k:v for k,v in forged.items() if k!="recovery_checkpoint_fingerprint"})
+            with self.assertRaises(ValueError):replay(forged,forged["recovery_checkpoint_fingerprint"])
+            forged_review=copy.deepcopy(review);forged_review["execution_authorized"]=True
+            with self.assertRaises(ValueError):r.prepare_pipeline_recovery_checkpoint(b,c,v["journal"],pl,cap,forged_review,
+                **common,expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp,expected_recovery_review_fingerprint=rp)
+            self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+            print("RECOVERY_CHECKPOINT_BYTES",missing,raw(checkpoint),sum(map(raw,(pl,cap,review))))

@@ -337,18 +337,24 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
-            _rebuild_recovery_capture,_apply_recovery_reviews)
+            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
-            (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","submissions"))
+            (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","submissions") if operation=="recovery_review" else
+            (*common,"recovery_plan","expected_recovery_plan_fingerprint","recovery_capture","expected_recovery_capture_fingerprint","recovery_review","expected_recovery_review_fingerprint") if operation=="recovery_checkpoint" else
+            (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint"))
         _exact_fields(case,fields)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         if operation=="recovery_handoff":artifact=_handoff(state)
         elif operation=="recovery_plan":
             artifact=_recovery_population(state,case["handoff"],case["choices"],case["expected_recovery_fingerprint"],case["recovery_as_of"])
+        elif operation=="recovery_checkpoint":
+            artifact=_prepare_checkpoint(state,case["recovery_plan"],case["recovery_capture"],case["recovery_review"],case["expected_recovery_plan_fingerprint"],case["expected_recovery_capture_fingerprint"],case["expected_recovery_review_fingerprint"])
+        elif operation=="recovery_replay":
+            artifact=_replay_checkpoint(state,case["recovery_checkpoint"],case["expected_recovery_checkpoint_fingerprint"])
         else:
             plan=_rebuild_recovery_plan(state,case["recovery_plan"],case["expected_recovery_plan_fingerprint"])
             if operation=="recovery_import":artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])

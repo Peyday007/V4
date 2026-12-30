@@ -283,3 +283,70 @@ def apply_pipeline_recovery_reviews(ledger_bytes,cases,journal,plan,capture,subm
     rebuilt=_rebuild_recovery_plan(state,plan,expected_recovery_plan_fingerprint)
     verified=_rebuild_recovery_capture(state,rebuilt,capture,expected_recovery_capture_fingerprint)
     return _apply_recovery_reviews(state,rebuilt,verified,submissions)
+
+
+def _compact_checkpoint(state,plan,capture,review):
+    out=dict(protocol="goal5_pinned_pipeline_recovery_checkpoint_v1",
+        journal_fingerprint=state["journal"]["journal_fingerprint"],
+        recovery_as_of=plan["recovery_as_of"],choices=deepcopy(plan["choices"]),
+        captured_at=capture["captured_at"],snapshots=deepcopy(capture["population"]["snapshot_results"]),
+        submissions=deepcopy(review["submissions"]),
+        recovery_plan_fingerprint=plan["recovery_plan_fingerprint"],
+        recovery_capture_fingerprint=capture["recovery_capture_fingerprint"],
+        recovery_review_fingerprint=review["recovery_review_fingerprint"],
+        case_count=review["case_count"],context_count=review["context_count"],
+        missing_group_count=review["missing_group_count"],intake_error_count=review["intake_error_count"],
+        provisional_case_count=review["provisional_case_count"],awaiting_review_count=review["awaiting_review_count"],
+        source_reads=0,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,recovery_checkpoint_fingerprint=_fingerprint(out))
+
+
+def _prepare_checkpoint(state,plan,capture,review,plan_pin,capture_pin,review_pin):
+    rebuilt=_rebuild_recovery_plan(state,plan,plan_pin)
+    verified=_rebuild_recovery_capture(state,rebuilt,capture,capture_pin)
+    if not isinstance(review,dict) or "submissions" not in review:
+        raise ValueError("exact recovery review required")
+    reconstructed=_apply_recovery_reviews(state,rebuilt,verified,review["submissions"])
+    if reconstructed!=review or reconstructed["recovery_review_fingerprint"]!=review_pin:
+        raise ValueError("changed or out-of-scope exact recovery review")
+    return _compact_checkpoint(state,rebuilt,verified,reconstructed)
+
+
+def prepare_pipeline_recovery_checkpoint(ledger_bytes,cases,journal,plan,capture,review,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_recovery_plan_fingerprint,expected_recovery_capture_fingerprint,
+        expected_recovery_review_fingerprint):
+    """Persist raw recovery inputs once; all derived stages must replay exactly."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_checkpoint(state,plan,capture,review,expected_recovery_plan_fingerprint,
+        expected_recovery_capture_fingerprint,expected_recovery_review_fingerprint)
+
+
+def _replay_checkpoint(state,checkpoint,pin):
+    if not isinstance(checkpoint,dict) or checkpoint.get("recovery_checkpoint_fingerprint")!=pin:
+        raise ValueError("exact pinned recovery checkpoint required")
+    try:
+        raw={k:v for k,v in checkpoint.items() if k!="recovery_checkpoint_fingerprint"}
+        if _fingerprint(raw)!=pin or checkpoint["journal_fingerprint"]!=state["journal"]["journal_fingerprint"]:
+            raise ValueError("changed recovery checkpoint or journal")
+        h=_handoff(state)
+        plan=_recovery_population(state,h,checkpoint["choices"],h["recovery_fingerprint"],checkpoint["recovery_as_of"])
+        capture=_import_recovery_snapshots(state,plan,checkpoint["snapshots"],checkpoint["captured_at"])
+        review=_apply_recovery_reviews(state,plan,capture,checkpoint["submissions"])
+    except (KeyError,TypeError) as exc:
+        raise ValueError("invalid exact recovery checkpoint inputs") from exc
+    rebuilt=_compact_checkpoint(state,plan,capture,review)
+    if rebuilt!=checkpoint or rebuilt["recovery_checkpoint_fingerprint"]!=pin:
+        raise ValueError("recovery checkpoint replay mismatch")
+    return dict(protocol="goal5_pinned_pipeline_recovery_replay_v1",checkpoint=rebuilt,journal_fingerprint=rebuilt["journal_fingerprint"],
+        plan=plan,capture=capture,review=review,case_count=review["case_count"],
+        context_count=review["context_count"],missing_group_count=review["missing_group_count"],
+        intake_error_count=review["intake_error_count"],provisional_case_count=review["provisional_case_count"],
+        awaiting_review_count=review["awaiting_review_count"],source_reads=0,execution_authorized=False,
+        authority=NOT_AUTHORIZED)
+
+
+def replay_pipeline_recovery_checkpoint(ledger_bytes,cases,journal,checkpoint,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_recovery_checkpoint_fingerprint):
+    """Rebuild original stages including failures without any source transport."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _replay_checkpoint(state,checkpoint,expected_recovery_checkpoint_fingerprint)
