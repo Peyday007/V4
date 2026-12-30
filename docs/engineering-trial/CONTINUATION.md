@@ -1,0 +1,17 @@
+# Brain supervisor on V4
+
+This is the V4 port of the recovery, finish, evidence, judge and independent label paths from Peyday007/V5 at 63515aad14ac5a2fa40a9b55f3544b6167cf998d. V4 issue 2 coordinates work. Preserve the existing assignment and acceptance requirements in V5 issue 2024. The private records repository stays in place. Never create a replacement intake, copy private records into this checkout, or report rollout from test results.
+
+Use Node 24, Git and authenticated gh. Run the isolated regression with
+`node --test tests/v4-supervisor.test.mjs`. No V5 service, GPU or deployment is needed for this test.
+The V4 CLI is `node scripts/engineering-trial.ts`. For the finish checker use `node .claude/hooks/finish-job.mjs`.
+The legacy hook directory is a library used by Codex. No Claude service is required.
+
+## Live recovery
+
+1. Use one reviewed, trusted V4 checkout. The existing scheduled launcher must start a fresh session with native project hooks trusted, its real CODEX_THREAD_ID, ENGINEERING_TRIAL_CHECKPOINTS=1 and the original ENGINEERING_TRIAL_PRIVATE_REPO and ENGINEERING_TRIAL_PRIVATE_REPO_ID. Never set a test store, replay a prompt as an event or assign an identity yourself. Ordinary sessions leave this hook inactive.
+2. Run the CLI with status in private. Confirm the original registered assignment is still interrupted and unheld. Run continue with its explicit origin only from the untouched scheduled ledger. Do not publish the output. If restoration fails after acquisition, retry the finish checker with init --continuation only in the actual holder session. Independently read back the lease, checkpoint version and restored requirements before acting. If a different holder appears, stop.
+3. Verify the original target and existing actions before resuming. Keep any production action on its own protected release path. Never substitute the V4 checkout for proof of a different target. Require the actual failed verification, reopening, reviewed correction, independent live replay, no duplicate effects and next assignment evidence.
+4. Use due and packet --for judge with the claim ID in a separate eligible session. Use the existing verdict and readings rules. A third eligible blind adjudicator handles packet --for adjudicator and label only when due at least 24 hours from claim. Keep six individual adoption checks open until independently demonstrated.
+
+A schedule timestamp, hook installation, or local test alone proves no live recovery.
