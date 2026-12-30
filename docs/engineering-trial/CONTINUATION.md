@@ -15,3 +15,23 @@ The legacy hook directory is a library used by Codex. No Claude service is requi
 4. Use due and packet --for judge with the claim ID in a separate eligible session. Use the existing verdict and readings rules. A third eligible blind adjudicator handles packet --for adjudicator and label only when due at least 24 hours from claim. Keep six individual adoption checks open until independently demonstrated.
 
 A schedule timestamp, hook installation, or local test alone proves no live recovery.
+
+## Target verification during capture
+
+Keep the launcher, native ledger and private store in the reviewed V4 carrier.
+For the registered pilot, point ENGINEERING_TRIAL_TARGET_ROOT to the absolute
+root of a separate, clean target checkout on the saved symbolic branch at the
+original pinned commit. Use a GitHub HTTPS or SSH origin. The CLI reads Git
+directly there and rechecks the checkout during conditional publication.
+The ledger's Git fields cannot redirect this capture.
+
+For a correction following a real independent rejection, set
+ENGINEERING_TRIAL_CORRECTION_PR to the number of the existing reviewed
+correction. Its production merge must postdate that verdict. Use the clean
+production checkout at that exact merge while it is the protected tip.
+The number only selects GitHub evidence. The verifier requires the registered
+base, ancestry, same-repository PR, exact merge and second parent, and the
+existing independent judge's approval on the PR head. Missing or ambiguous
+review evidence fails closed. Nothing here changes the saved assignment,
+grants a lease or attests to the relevance or outcome of the correction.
+The independent judge must still verify the original operation and its effects.

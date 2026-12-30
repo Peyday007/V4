@@ -19,6 +19,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { inspectCheckout, reviewedMerge } from './engineering-trial-target.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -461,10 +462,39 @@ function sameRegisteredRequirement(checkpoint: AssignmentCheckpoint, claim: Pick
   return isDeepStrictEqual(checkpoint.owner, claim.owner) && isDeepStrictEqual(checkpoint.requirements, claim.requirements);
 }
 
+// Only capture can supply this evidence. Neither the ledger nor an array of
+// caller-supplied readings can authorize a changed checkout.
+function correctionEvidence(target: AssignmentCheckpoint, head: string) {
+  const number = Number(process.env['ENGINEERING_TRIAL_CORRECTION_PR']);
+  if (target.repo !== 'Peyday007/V5' || target.branch !== 'production' ||
+      !Number.isSafeInteger(number) || number < 1 || !/^[0-9a-f]{40}$/.test(target.headSha ?? '') ||
+      process.env['ENGINEERING_TRIAL_OFFLINE'] === '1') return null;
+  const get = (suffix: string) => {
+    const r = ghApiTimed(['--hostname','github.com',`repos/${target.repo}/${suffix}`], 3500);
+    return r.ok ? r.json : null;
+  };
+  return reviewedMerge(target, head, number, {
+    compare:get(`compare/${target.headSha}...${head}`), commit:get(`commits/${head}`),
+    pr:get(`pulls/${number}`), reviews:get(`pulls/${number}/reviews?per_page=100`),
+    branch:get('branches/production'),
+  });
+}
+
+type VerifiedTarget = { checkout: NonNullable<ReturnType<typeof inspectCheckout>>;
+  correction: ReturnType<typeof correctionEvidence> };
+
 /** Publish the claim and its own findings in one tree, conditional on that tree's live assignment lease. */
 export function admitClaim(
   s: Store, made: ClaimRecord, readings: Reading[], fpId: string | null,
   now: () => string, checkpointRequired = false, expectedVersion?: string | null, allowCheckpointRaw = true,
+): ClaimRecord | null {
+  return publishClaim(s, made, readings, fpId, now, checkpointRequired, expectedVersion, allowCheckpointRaw, null);
+}
+
+function publishClaim(
+  s: Store, made: ClaimRecord, readings: Reading[], fpId: string | null, now: () => string,
+  checkpointRequired: boolean, expectedVersion: string | null | undefined, allowCheckpointRaw: boolean,
+  verified: VerifiedTarget | null,
 ): ClaimRecord | null {
   const origin = made.continuation?.origin ?? made.sessionId;
   let admitted: ClaimRecord | null = null;
@@ -475,8 +505,23 @@ export function admitClaim(
     if ((checkpointRequired || record?.checkpoint) && !allowCheckpointRaw) return null;
     if (!claimLeaseAllows(record, made.sessionId, now(), checkpointRequired)) return null;
     const target = record?.checkpoint;
-    if (made.sessionId !== origin && target?.repo &&
-        (made.repo !== target.repo || made.branch !== target.branch || made.headSha !== target.headSha)) return null;
+    if (made.sessionId !== origin && target?.repo) {
+      if (made.repo !== target.repo || made.branch !== target.branch) return null;
+      if (target.sourceRecord && !verified) return null;
+      const holder = record?.leases.at(-1);
+      if (holder?.checkpointId && (holder.checkpointId !== target.id ||
+          holder.checkpointVersion !== recordVersion(target))) return null;
+      if (verified) {
+        const current = inspectCheckout(verified.checkout.cwd, target);
+        if (!current || !isDeepStrictEqual(current, verified.checkout) || current.head !== made.headSha ||
+            !claimLeaseAllows(record, made.sessionId, now(), checkpointRequired)) return null;
+      }
+      if (made.headSha !== target.headSha) {
+        const proof = verified?.correction;
+        if (!target.sourceRecord || !record?.terminalClaim || !proof ||
+            proof.head !== made.headSha || proof.base !== target.headSha) return null;
+      }
+    }
     const sourceRecord = record?.checkpoint?.sourceRecord;
     if (record?.checkpoint && sourceRecord) {
       const selected = record.leases.at(-1)?.checkpointId;
@@ -493,6 +538,8 @@ export function admitClaim(
         if (verdict?.claimId !== prior.id || !['REJECT', 'INSUFFICIENT_EVIDENCE'].includes(verdict.word) ||
             !verdict.judgeSession || verdict.judgeSession === origin || verdict.judgeSession === prior.session ||
             record.leases.some(lease => lease.session === verdict.judgeSession)) return null;
+        if (verified?.correction && !(verdictAt < Date.parse(verified.correction.mergedAt) &&
+            Date.parse(verified.correction.mergedAt) <= claimedAt)) return null;
         // A fresh correction lease starts from the returned claim. A continuing holder keeps its original parent.
         if (!selected) {
           const previous: ClaimRecord | null = JSON.parse(get(claimPath(prior.id)) ?? 'null');
@@ -744,12 +791,21 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     if (!claimLeaseAllows(assignment, me, now(), checkpointRequired)) {
       return { code: 1, out: 'claim refused: assignment lease is absent, expired, held elsewhere or cancelled' };
     }
-    const made = claimFrom(l, owner, l.git ?? { repo: null, branch: null, head: null, canonical: null, canonicalHead: null }, now());
     const target = assignment?.checkpoint;
-    if (me !== origin && target?.repo &&
-        (made.repo !== target.repo || made.branch !== target.branch || made.headSha !== target.headSha)) {
-      return { code: 1, out: 'claim refused: verify the saved target in its exact checkout before capture' };
+    let verified: VerifiedTarget | null = null;
+    let git = l.git;
+    if (me !== origin && target?.repo) {
+      const checkout = inspectCheckout(process.env['ENGINEERING_TRIAL_TARGET_ROOT'] ?? root, target);
+      if (!checkout) return { code: 1, out: 'claim refused: clean saved target checkout required' };
+      const changed = checkout.head !== target.headSha;
+      const correction = changed && assignment?.terminalClaim && target.sourceRecord && !argv.includes('--no-readings')
+        ? correctionEvidence(target, checkout.head) : null;
+      if (changed && !correction) return { code: 1, out: 'claim refused: missing reviewed corrective merge' };
+      verified = {checkout, correction};
+      git = {repo:checkout.repo, branch:checkout.branch, head:checkout.head,
+        canonical:target.sourceRecord ? target.branch : null, canonicalHead:correction ? checkout.head : null};
     }
+    const made = claimFrom(l, owner, git ?? { repo: null, branch: null, head: null, canonical: null, canonicalHead: null }, now());
     // Readings use the exact claim's scope, not a later claim's. Neither the claim nor its evidence
     // is visible until the same-base conditional transaction commits both.
     const source = assignment?.checkpoint?.sourceRecord;
@@ -777,9 +833,12 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
       if (returned !== prior?.id) return { code: 1, out: 'claim refused: registered correction does not match the latest claim' };
     }
     const fpId = fp && !source ? `${l.sessionId}-${fp.slice(0, 12)}` : null;
-    const readings = argv.includes('--no-readings') || process.env['ENGINEERING_TRIAL_OFFLINE'] === '1' ? [] : takeReadings(made, root, now);
-    const claim = admitClaim(s, made, readings, fpId, now, checkpointRequired,
-      checkpointRequired || assignment?.checkpoint ? recordVersion(assignment) : undefined, recordAuthorized);
+    const readings = argv.includes('--no-readings') || process.env['ENGINEERING_TRIAL_OFFLINE'] === '1' ? [] : takeReadings(made, verified?.checkout.cwd ?? root, now, verified?.correction ? 26000 : 45000);
+    if (verified?.correction) readings.push({id:`T${readings.length + 1}`, source:'github',
+      request:`repos/${made.repo}/pulls/${verified.correction.number} reviewed merge`,
+      observedAt:made.claimedAt, ok:true, value:verified.correction});
+    const claim = publishClaim(s, made, readings, fpId, now, checkpointRequired,
+      checkpointRequired || assignment?.checkpoint ? recordVersion(assignment) : undefined, recordAuthorized, verified);
     if (!claim) return { code: 1, out: 'claim refused: assignment lease or verdict changed before atomic admission' };
     return { code: 0, out: `captured ${claim.id} (${claim.word}, ${claim.requirements.length} requirements, ${readings.length} readings)` };
   }

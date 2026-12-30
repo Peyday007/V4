@@ -81,3 +81,78 @@ for(const checkpointId of ['origin-checkpoint','saved']) test(checkpointId+' V4 
   assert.ok(admit({...claim,...target,canonicalBranch:'production'}));
   assert.equal(JSON.parse(s.get('claims/'+claim.id+'/claim.json')).repo,target.repo);
 });
+
+test('capture opens the assigned checkout and ignores the target tuple in stdin',async t=>{
+  const {dirStore}=await import('../scripts/engineering-trial.mts');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v4-checkout-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const cwd=path.join(dir,'target');
+  fs.mkdirSync(cwd);
+  const git=(...args)=>{
+    const r=spawnSync('git',args,{cwd,encoding:'utf8',env:{PATH:process.env.PATH,HOME:dir}});
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout.trim();
+  };
+  git('init','-b','production');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-m','target');
+  const head=git('rev-parse','HEAD');
+  git('remote','add','origin','https://github.com/fixture/V4.git');
+  const env={PATH:process.env.PATH,HOME:dir,ENGINEERING_TRIAL_STORE:path.join(dir,'records'),
+    ENGINEERING_TRIAL_TARGET_ROOT:cwd,CODEX_THREAD_ID:'fixture-worker',ENGINEERING_TRIAL_CHECKPOINTS:'1'};
+  const s=dirStore(env.ENGINEERING_TRIAL_STORE);
+  const at=new Date().toISOString(),owner=[{at,text:'Check fixture'}];
+  const requirements=[{id:'R1',source:'owner fixture',text:owner[0].text}];
+  const target={repo:'fixture/V5',branch:'production',headSha:head};
+  const checkpoint={id:'saved',at,owner,requirements,...target,sourceRecord:{canonicalHead:head}};
+  const key='continuations/fixture-origin.json';
+  s.put(key,JSON.stringify({origin:'fixture-origin',checkpoint,leases:[{session:'fixture-worker',at,
+    until:new Date(Date.now()+3600000).toISOString(),checkpointId:'saved',
+    checkpointVersion:createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex')}]}),'fixture');
+  const capture=gitInfo=>spawnSync(process.execPath,['scripts/engineering-trial.mts','capture','--ledger','-','--no-readings'],
+    {cwd:root,env,encoding:'utf8',input:JSON.stringify({sessionId:'fixture-worker',owner,requirements,
+      continuation:{origin:'fixture-origin',claimId:'saved'},lastCheck:{word:'DONE',rows:[]},git:gitInfo})});
+  const spoof={...target,head};
+  const refused=()=>{const r=capture(spoof);assert.equal(r.status,1);assert.match(r.stdout,/claim refused:/);assert.deepEqual(s.list('claims'),[])};
+  refused();
+  git('remote','set-url','origin','git@github.com:fixture/V5.git');
+  git('switch','-c','other');
+  refused();
+  git('switch','production');
+  fs.writeFileSync(path.join(cwd,'dirty'),'x');
+  refused();
+  fs.unlinkSync(path.join(cwd,'dirty'));
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-m','unreviewed');
+  refused();
+  git('reset','--soft',head);
+  const r=capture({repo:'fixture/V4',branch:'carrier',head:'b'.repeat(40)});
+  assert.equal(r.status,0,r.stdout+r.stderr);
+  const [id]=s.list('claims');
+  assert.equal(JSON.parse(s.get('claims/'+id+'/claim.json')).repo,target.repo);
+  assert.equal(JSON.parse(s.get(key)).checkpoint.headSha,head);
+});
+
+test('review must cover the actual second parent of the protected production merge',async()=>{
+  const {reviewedMerge}=await import('../scripts/engineering-trial-target.mjs');
+  const base='a'.repeat(40),head='b'.repeat(40),feature='c'.repeat(40);
+  const target={repo:'Peyday007/V5',branch:'production',headSha:base,sourceRecord:{canonicalHead:base}};
+  const repo={full_name:target.repo};
+  const data={branch:{name:'production',protected:true,commit:{sha:head}},
+    compare:{status:'ahead',base_commit:{sha:base},merge_base_commit:{sha:base}},
+    commit:{sha:head,parents:[{sha:base},{sha:feature}]},
+    pr:{number:12,merged:true,merged_at:'2026-01-01T02:00:00Z',merge_commit_sha:head,user:{login:'author'},
+      base:{ref:'production',repo},head:{repo,sha:feature}},
+    reviews:[{id:1,user:{login:'tonycapecod'},state:'APPROVED',commit_id:feature,submitted_at:'2026-01-01T01:00:00Z'}]};
+  assert.equal(reviewedMerge(target,head,12,data).reviewedHead,feature);
+  for(const edit of [
+    d=>d.branch.protected=false,d=>d.branch.commit.sha=feature,d=>d.compare.status='diverged',
+    d=>d.compare.merge_base_commit.sha=feature,d=>d.pr.merged=false,d=>d.pr.number=14,
+    d=>d.pr.base.ref='main',d=>d.pr.head.repo={full_name:'other/V5'},d=>d.pr.merge_commit_sha=feature,
+    d=>d.commit.parents[1].sha=base,d=>d.reviews[0].commit_id=head,d=>d.reviews[0].user.login='author',
+    d=>d.reviews[0].state='DISMISSED',d=>d.reviews.push({...d.reviews[0],state:'CHANGES_REQUESTED'}),
+    d=>d.reviews=[],d=>d.reviews=Array(100).fill(d.reviews[0]),d=>d.pr.user.login='tonycapecod'
+  ]){
+    const d=structuredClone(data);
+    edit(d);
+    assert.equal(reviewedMerge(target,head,12,d),null,String(edit));
+  }
+});
