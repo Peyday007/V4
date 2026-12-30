@@ -179,6 +179,13 @@ class PipelineJournal(unittest.TestCase):
                 expected_journal_fingerprint=j3["journal_fingerprint"],expected_intake_fingerprint=view["intake"]["intake_fingerprint"])
             self.assertEqual(j4,expected["journal"])
             self.assertEqual(j4["events"][:3],j3["events"])
+            _,pending=run(dict(operation="pending_review",cases=cases,expected_journal_fingerprint=j4["journal_fingerprint"]),
+                          "pending.json",d/"resume.json",compact=False)
+            self.assertEqual(pending,p.prepare_pipeline_pending_review(b,cases,j4,expected_ledger_sha256=sha(b),
+                expected_journal_fingerprint=j4["journal_fingerprint"]))
+            run(dict(operation="pending_review",cases=cases,expected_journal_fingerprint=j4["journal_fingerprint"]),
+                "wrong_pending.json",d/"resume.json",compact=True,expected=2)
+            self.assertFalse((d/"wrong_pending.json").exists())
             run(dict(manifest,expected_intake_fingerprint="0"*64),"wrong_resume.json",f,expected=1)
             self.assertFalse((d/"wrong_resume.json").exists())
 
@@ -314,3 +321,64 @@ class PipelineJournal(unittest.TestCase):
         with self.assertRaises(ValueError):
             sp.apply_source_population_review(bridge["source_cases"],bridge["source_plan"],forged,ws,merged,
                 expected_population_fingerprint=forged["population_fingerprint"],expected_worksheet_fingerprint=ws["worksheet_fingerprint"])
+
+    def test_pending_only_worksheet_exact_scope_partition_and_no_repeated_body(self):
+        b,cases,h,selections=setup()
+        a=start(b,cases,h,selections)
+        a=append_snap(b,cases,a,snapshot_rows(a,Reader({g["url"]:BODY for g in a["bridge"]["source_plan"]["groups"]})))
+        first_url=a["worksheet"]["groups"][0]["url"]
+        subs=[]
+        for case in a["population"]["cases"]:
+            notes=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",
+                        classification="SUPPORTS_CONTEXT",claim="Fixture",decision_effect="Retain scope")
+                   for i in case["collection"]["review_items"] if i["url"]==first_url]
+            subs.append(dict(case_id=case["case_id"],notes=notes,recheck_by=RECHECK))
+        v=p.append_pipeline_reviews(b,cases,a["journal"],subs,expected_ledger_sha256=sha(b),
+             expected_journal_fingerprint=a["journal_fingerprint"])
+        out=p.prepare_pipeline_pending_review(b,cases,v["journal"],expected_ledger_sha256=sha(b),
+             expected_journal_fingerprint=v["journal_fingerprint"])
+        reviewed={(r["case_id"],i["review_id"]) for r in v["intake"]["cases"] for i in r["result"]["source_review"]["reviewed"]}
+        baseline=[dict(g,obligations=[i for i in g["obligations"] if (i["case_id"],i["review_id"]) not in reviewed])
+                  for g in a["worksheet"]["groups"]]
+        baseline=[g for g in baseline if g["obligations"]]
+        self.assertEqual(out["groups"],baseline)
+        self.assertEqual((out["pending_review_obligation_count"],out["omitted_reviewed_obligation_count"]), (3,8))
+        self.assertEqual(len(out["groups"]),1)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in out["cases"]),20)
+        self.assertTrue(all(r["accepted_recheck_by"]==RECHECK for r in out["cases"]))
+        self.assertFalse(out["execution_authorized"])
+        self.assertEqual(out["source_reads"],0)
+        self.assertEqual(out["journal_fingerprint"],v["journal_fingerprint"])
+
+    def test_pending_only_missing_and_omitted_case_dont_disappear(self):
+        b,cases,h,selections=setup(partial=True)
+        a=start(b,cases,h,selections)
+        values={g["url"]:BODY for g in a["bridge"]["source_plan"]["groups"]}
+        values[a["bridge"]["source_plan"]["groups"][-1]["url"]]=None
+        a=append_snap(b,cases,a,snapshot_rows(a,Reader(values)))
+        out=p.prepare_pipeline_pending_review(b,cases,a["journal"],expected_ledger_sha256=sha(b),
+             expected_journal_fingerprint=a["journal_fingerprint"])
+        self.assertEqual(out["groups"],a["worksheet"]["groups"])
+        self.assertEqual(out["missing_obligation_count"],a["worksheet"]["missing_obligation_count"])
+        self.assertEqual(out["unassigned_pending_task_count"],a["worksheet"]["unassigned_pending_task_count"])
+        self.assertEqual([r["status"] for r in out["cases"]][-2:],["AWAITING_EXPLICIT_SELECTION"]*2)
+        self.assertEqual(sum(len(r["pending_question_ids"]) for r in out["cases"]),20)
+        with self.assertRaises(ValueError):
+            p.prepare_pipeline_pending_review(b,cases,a["journal"],expected_ledger_sha256=sha(b),expected_journal_fingerprint="0"*64)
+
+    def test_pending_normalizes_existing_accepted_note_id_without_changing_raw_history(self):
+        b,cases,h,selections=setup()
+        a=start(b,cases,h,selections)
+        a=append_snap(b,cases,a,snapshot_rows(a,Reader({g["url"]:BODY for g in a["bridge"]["source_plan"]["groups"]})))
+        sub=submissions(a["population"])[0]
+        original=sub["notes"][0]["review_id"]
+        sub["notes"][0].update(review_id="  "+original+" ",classification="OUT_OF_SCOPE")
+        v=p.append_pipeline_reviews(b,cases,a["journal"],[sub],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=a["journal_fingerprint"])
+        self.assertEqual(v["intake"]["cases"][0]["status"],"PROVISIONAL_CONTEXT")
+        w=p.prepare_pipeline_pending_review(b,cases,v["journal"],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=v["journal_fingerprint"])
+        self.assertEqual(w["omitted_reviewed_obligation_count"],1)
+        self.assertEqual(w["cases"][0]["accepted_review_ids"],["  "+original+" "])
+        self.assertFalse(any(i["case_id"]==sub["case_id"] and i.get("review_id")==original
+                             for g in w["groups"] for i in g["obligations"]))

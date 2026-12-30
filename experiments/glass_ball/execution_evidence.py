@@ -1087,6 +1087,8 @@ def main():
         from execution_research_pipeline import dispatch_pipeline
         journal=(_exact_json(args.pipeline_journal.read_bytes(),args.pipeline_journal_sha256)
                  if args.pipeline_journal is not None else None)
+        if args.pipeline_journal_only and isinstance(case,dict) and case.get("operation")=="pending_review":
+            p.error("pending review mode publishes the exact pending worksheet, not a new journal")
         result=dispatch_pipeline(b,case,journal,expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
     elif args.workbench_handoff_source_population:
         result=prepare_handoff_source_population(b,case["cases"],case["handoff"],case["selections"],
@@ -1116,7 +1118,8 @@ def main():
             result=(_route_review_from_rebuild(request,case["review"],request,args.ledger_sha256,
                                                args.as_of) if "review" in case else request)
     try:
-        receipt=result["journal"] if args.pipeline_journal_only else result
+        receipt=(result["pending_review"] if args.workbench_pipeline and case.get("operation")=="pending_review"
+                 else result["journal"] if args.pipeline_journal_only else result)
         _publish_private_receipt(args.output,(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))

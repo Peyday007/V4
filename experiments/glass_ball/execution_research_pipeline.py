@@ -253,6 +253,67 @@ def resume_pipeline_reviews(ledger_bytes,cases,journal,submissions,*,expected_le
     return _view(state)
 
 
+def _pending_review_from_state(state):
+    """Project only still-reviewable source slots from one verified replay.
+
+    Prior decisions remain in the journal and original intake; the pending
+    worksheet does not re-present accepted note slots or their unused bodies.
+    Missing sources, unassigned tasks and original questions are never dropped.
+    """
+    view=_view(state)
+    ws=view["worksheet"]
+    if ws is None:
+        raise ValueError("pending source review requires an exact imported snapshot population")
+    intake=view["intake"]
+    accepted={r["case_id"]:r["result"] for r in intake["cases"]
+              if r["status"]=="PROVISIONAL_CONTEXT"} if intake else {}
+    # The existing canonical quote intake accepts normalized review IDs while
+    # retaining raw note text. Match only the canonical ID, preserve raw history.
+    used={(cid,n["review_id"].strip()) for cid,result in accepted.items()
+          for n in result["source_review"]["reviewed"]}
+    groups=[]
+    for group in ws["groups"]:
+        obligations=[o for o in group["obligations"] if o["status"]!="UNREVIEWED"
+                     or (o["case_id"],o["review_id"]) not in used]
+        if obligations:groups.append(dict(deepcopy(group),obligations=deepcopy(obligations)))
+    rows=[]
+    for case in view["cases"]:
+        cid=case["case_id"];prior=accepted.get(cid)
+        pend=case.get("pending_source_obligations",{})
+        row={k:deepcopy(v) for k,v in case.items() if k!="pending_source_obligations"}
+        row.update(accepted_recheck_by=prior["recheck_by"] if prior else None,
+            accepted_review_ids=[n["review_id"] for n in prior["source_review"]["reviewed"]] if prior else [],
+            pending_review_obligation_count=pend.get("review_obligation_count",0),
+            missing_obligation_count=pend.get("missing_obligation_count",0),
+            unassigned_pending_tasks=deepcopy(pend.get("unassigned_pending_tasks",[])),
+            provisional_findings=deepcopy(prior["findings"]) if prior else [],
+            provisional_unresolved=deepcopy(prior["unresolved"]) if prior else [])
+        rows.append(row)
+    remaining=sum(o["status"]=="UNREVIEWED" for g in groups for o in g["obligations"])
+    missing=sum(o["status"]=="MISSING_SOURCE" for g in groups for o in g["obligations"])
+    if (remaining+len(used)!=ws["review_obligation_count"] or missing!=ws["missing_obligation_count"]
+            or remaining!=sum(r["pending_review_obligation_count"] for r in rows)
+            or missing!=sum(r["missing_obligation_count"] for r in rows)):
+        raise ValueError("pending source worksheet does not partition exact original obligations")
+    out=dict(protocol="goal5_pipeline_pending_review_worksheet_v1",stage=view["stage"],
+        journal_fingerprint=view["journal_fingerprint"],worksheet_fingerprint=ws["worksheet_fingerprint"],
+        intake_fingerprint=intake["intake_fingerprint"] if intake else None,
+        groups=groups,cases=rows,pending_review_obligation_count=remaining,
+        omitted_reviewed_obligation_count=len(used),missing_obligation_count=missing,
+        unassigned_pending_task_count=sum(len(r["unassigned_pending_tasks"]) for r in rows),
+        missing_group_count=view["missing_group_count"],case_count=view["case_count"],
+        awaiting_selection_count=view["awaiting_selection_count"],intake_error_count=view["intake_error_count"],
+        next_action=view["next_action"],source_reads=0,selection=None,source_context_authenticated=False,
+        independent_review_authenticated=False,qualification_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Only exact outstanding source-note slots are shown. Accepted provisional notes and any contrary/unknown findings remain in the original journal. Missing sources and unassigned/selection holds require separately scoped follow-up; no source access is authorized.")
+    return dict(out,pending_review_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_pending_review(ledger_bytes,cases,journal,*,expected_ledger_sha256,expected_journal_fingerprint):
+    return _pending_review_from_state(_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint))
+
+
 def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
     """CLI manifest dispatcher; inputs and output still use the exact-byte gate."""
     if not isinstance(case,dict) or "operation" not in case:
@@ -272,6 +333,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
     if operation=="inspect":
         _exact_fields(case,common)
         return inspect_research_pipeline(ledger_bytes,case["cases"],journal,**kw)
+    if operation=="pending_review":
+        _exact_fields(case,common)
+        state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
+        return dict(_view(state),pending_review=_pending_review_from_state(state))
     if operation=="import_snapshots":
         _exact_fields(case,(*common,"snapshots","captured_at"))
         return append_pipeline_snapshots(ledger_bytes,case["cases"],journal,case["snapshots"],
