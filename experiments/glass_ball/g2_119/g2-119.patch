@@ -1,0 +1,212 @@
+diff --git a/server/services/goals/portfolio.ts b/server/services/goals/portfolio.ts
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -1145,8 +1145,57 @@
+   if (!inf || inf.tier === 'MECHANISM') return null;
+   return { low: inf.p10, high: inf.p90, own: established(c) };
+ }
+ 
++/**
++ * Conservative finite edge for a funding counterfactual. A draw may extend
++ * beyond its summary bounds; missing endpoints and percentiles are not proof
++ * that a full advance covers every modelled outlay.
++ */
++function fundingEdge(input: ModelInput, side: 'LOW' | 'HIGH'): number | null {
++  const values: number[] = [];
++  const field = side === 'LOW' ? input.low : input.high;
++  if (input.value !== null) values.push(input.value);
++  if (field !== null) values.push(field);
++  const d = input.distribution;
++  if (d?.kind === 'FIXED') values.push(d.value);
++  else if (d?.kind === 'EMPIRICAL' && d.values.length > 0) {
++    for (const v of d.values) values.push(v);
++  } else if (d?.kind === 'RANGE' || d?.kind === 'TRIANGULAR' || d?.kind === 'NORMAL') {
++    if (!Number.isFinite(d.min) || !Number.isFinite(d.max) || d.min > d.max) return null;
++    values.push(side === 'LOW' ? d.min : d.max);
++  }
++  if (input.low !== null && input.high !== null && input.low > input.high) return null;
++  if (values.length === 0 || values.some((v) => !Number.isFinite(v) || v < 0)) return null;
++  return values.reduce((a, v) => side === 'LOW' ? Math.min(a, v) : Math.max(a, v));
++}
++
++/** Full funding needs held costs, not a sweep from nothing. */
++function fullAdvanceCovers(one: ModelledOpportunity, allExposure: boolean): boolean {
++  const price = fundingEdge(one.price, 'LOW');
++  const cost = costHeldOf(one);
++  const costHigh = fundingEdge(one.directCost, 'HIGH');
++  if (price === null || price <= 0 || !cost || costHigh === null ||
++      !Number.isFinite(cost.low) || !Number.isFinite(cost.high) || cost.low < 0 || cost.low > cost.high) return false;
++  let needed = Math.max(cost.high, costHigh);
++  if (allExposure) {
++    const capital = capitalHeldOf(one);
++    const capitalHigh = fundingEdge(one.capital, 'HIGH');
++    if (!capital || capitalHigh === null || !Number.isFinite(capital.low) || !Number.isFinite(capital.high) ||
++        capital.low < 0 || capital.low > capital.high) return false;
++    // These may overlap, but can also be separately due (e.g. setup).
++    // Do not waive both on one receipt without a scoped overlap proof.
++    needed += Math.max(capital.high, capitalHigh);
++  }
++  return Number.isFinite(needed) && price >= needed;
++}
++
++/** Conditional whole-funding lever only: buyer must actually agree to full
++ * usable advance before supplier/setup outlays. Timing alone is not coverage. */
++export function conditionalBuyerFunding(one: ModelledOpportunity): boolean {
++  return one.agreedValue === 0 && modelledTiming(one).timing === 'PREPAID' && fullAdvanceCovers(one, true);
++}
++
+ /** The cash structure that carries an estimate over a limit: always an assumption, set only where a reconstruction stated it (`fundedByBuyer`). */
+ export const BUYER_FUNDED = 'ASSUMPTION: the buyer pays before the supplier is paid, so nothing of ours is tied up first';
+ 
+ const overLimit = (held: { low: number; high: number }, limit: number, what: string): string =>
+@@ -1486,9 +1535,14 @@
+     const replied = measuredRates && applied !== 'AS_IS_FLOOR_ONLY' ? withMeasuredReply(card, measuredRates, applied) : card;
+     // The market's own historical record, acquired from the research and outcomes the project holds.
+     const knowledge = input.causal === false ? null : knowledgeFor(replied.opportunity.projectId);
+     const history = knowledge ? acquireMarketHistory(knowledge, replied.opportunity) : null;
+-    const held = withHistoryClose(replied, history);
++    const current = withHistoryClose(replied, history);
++    // Repricing, partner fees and transaction shapes may have changed the
++    // financing basis since the lever was selected. Preserve the input; only
++    // withdraw the unsupported exemption in this current portfolio reading.
++    const held = current.fundedByBuyer && !conditionalBuyerFunding(current)
++      ? { ...current, fundedByBuyer: false } : current;
+     const id = held.opportunity.id;
+     const capital = capitalAtStart(held);
+     /*
+      * The goal's stake, put to work (rehearsal, 2026-11-18): a line whose own
+@@ -1606,9 +1660,14 @@
+             floorHeld = capitalAfter;
+           }
+           // Paid in full first and covering the whole cost: its cost is the buyer's money, outside the ceiling, as for `fundedByBuyer`.
+           const share = prepaid?.share ?? answered?.share ?? 0;
+-          if (share >= 1 && (costAfter?.high ?? 0) <= 1e-9) one = { ...one, fundedByBuyer: true };
++          // This local flag exempts the direct cost only; residual capital
++          // remains allocated above. Missing or merely percentile cost is not
++          // zero, and supplier terms are not additional buyer cash.
++          if (share >= 1 && costAfter !== null && costAfter.high <= 1e-9 && fullAdvanceCovers(one, false)) {
++            one = { ...one, fundedByBuyer: true };
++          }
+         } else {
+           heldOut = capitalLimits.length > 0 ? overLimit(heldCapital!, capitalLimits[0]![0], capitalLimits[0]![1]) : overSpend(heldCost!, spendCeiling!);
+           restructureFor = capitalLimits.length > 0
+             ? { kind: 'CAPITAL', exposure: heldCapital!, limit: Math.min(...capitalLimits.map((l) => l[0])) }
+diff --git a/server/services/goals/reconstruction.ts b/server/services/goals/reconstruction.ts
+--- a/server/services/goals/reconstruction.ts
++++ b/server/services/goals/reconstruction.ts
+@@ -40,9 +40,9 @@
+  */
+ import { losesMoneyPerDeal, priceSupported, type ModelInput, type ModelledOpportunity } from '../cash/goalScenario.ts';
+ import { FULFILMENT_COST_SHARE, fulfilmentRoute, type FulfilmentReading } from './fulfilment.ts';
+ import { modelledTiming, type PaymentTimingReading } from '../cash/paymentTiming.ts';
+-import { evaluateGoalPortfolio, type GateInput, type GoalPortfolio, type PlannedOpening } from './portfolio.ts';
++import { conditionalBuyerFunding, evaluateGoalPortfolio, type GateInput, type GoalPortfolio, type PlannedOpening } from './portfolio.ts';
+ import { ACQUISITION_LEVERS, DAYS_TO_FIRST_PROOF, PARTNER_TERMS, budgetsAllowed, purchaseCapacity, buyInbound, dailyVolumePlan, type AcquisitionLever, type VolumePlan } from './acquisitionLevers.ts';
+ import { CONVERSION_BOUNDS, MATERIAL_SHARE, SHAPE_MULTIPLES } from './pathways.ts';
+ import { createHash } from 'node:crypto';
+ import { sharedEvaluator, type Evaluator } from './reasoning/evaluatorPool.ts';
+@@ -1213,20 +1213,20 @@
+         };
+       },
+     });
+   }
+-  // Financing: the buyer prepays, so a supplier's cost is paid from the buyer's money, not the owner's — only
+-  // for buyers whose terms or evidence show them paying before delivery (`prepaymentEligible`).
+-  operators.push({
+-    dimension: 'CAPITAL',
+-    key: 'capital:prepaid-fulfilment',
+-    apply: (s) => {
+-      const touched = s.openings.filter((o) => o.agreedValue === 0 && !o.fundedByBuyer && (o.directCost.high ?? o.directCost.value ?? 0) > 0 && prepaymentEligible(o).eligible);
+-      if (touched.length === 0) return null;
+-      return {
+-        ...s,
+-        openings: s.openings.map((o) => (touched.includes(o) ? { ...o, fundedByBuyer: true } : o)),
+-        changes: [...s.changes, { dimension: 'CAPITAL', op: 'capital:prepaid-fulfilment', label: 'prepaid-fulfilment', detail: `the buyer pays in full before the supplier is paid, so ${touched.length} opening(s)' direct costs come from the buyer's money, not the ${money(allowed.ceiling)} limit — they still leave the cash kept; their buyers are shown paying before delivery (${touched.map((o) => modelledTiming(o).basis).join('; ').slice(0, 300)}), full prepayment assumed`, cost: 0, basis: 'ASSUMPTION', startDay: { low: 0, high: 0 } }],
++  // Financing: test a full usable advance only where timing and conservative
++  // held bounds cover the whole exposure. Partial stated offsets remain separate.
++  operators.push({
++    dimension: 'CAPITAL',
++    key: 'capital:prepaid-fulfilment',
++    apply: (s) => {
++      const touched = s.openings.filter((o) => !o.fundedByBuyer && (o.directCost.high ?? o.directCost.value ?? 0) > 0 && conditionalBuyerFunding(o));
++      if (touched.length === 0) return null;
++      return {
++        ...s,
++        openings: s.openings.map((o) => (touched.includes(o) ? { ...o, fundedByBuyer: true } : o)),
++        changes: [...s.changes, { dimension: 'CAPITAL', op: 'capital:prepaid-fulfilment', label: 'prepaid-fulfilment', detail: `conditional full usable advance for ${touched.length} opening(s) before supplier and setup outlays; the conservative price floor covers both upper outlays, so direct costs still reduce cash kept but do not consume the ${money(allowed.ceiling)} owner limit; buyers shown paying before delivery (${touched.map((o) => modelledTiming(o).basis).join('; ').slice(0, 300)}); buyer acceptance and usable timing still require validation`, cost: 0, basis: 'ASSUMPTION', startDay: { low: 0, high: 0 } }],
+       };
+     },
+   });
+   // Fulfilment: engage a cheaper supplier route for the same deliverable, where the opening's own evidence shows one
+@@ -1311,14 +1311,15 @@
+   const costly = openings.filter((o) => o.agreedValue === 0 && (o.directCost.high ?? o.directCost.value ?? 0) > 0);
+   const read = costly.map((o) => prepaymentEligible(o).reading);
+   const count = (t: PaymentTimingReading['timing']) => read.filter((r) => r.timing === t).length;
+   const arrears = read.filter((r) => r.timing === 'ARREARS').map((r) => r.basis);
+-  return {
+-    assumption: 'Buyers pay before suppliers must be paid',
+-    status: count('PREPAID') > 0 ? 'ASSUMPTION' : 'UNTESTED',
+-    testedBy: 'CAPITAL',
+-    finding:
+-      `of ${costly.length} opening(s) with a direct cost: ${count('PREPAID')} shown paying before delivery (prepaid fulfilment tried${best ? `: ${pct(best.reach)}` : ''}), ` +
++  const covered = costly.filter((o) => !o.fundedByBuyer && conditionalBuyerFunding(o)).length;
++  return {
++    assumption: 'Buyers pay before suppliers must be paid',
++    status: covered > 0 ? 'ASSUMPTION' : 'UNTESTED',
++    testedBy: 'CAPITAL',
++    finding:
++      `of ${costly.length} opening(s) with a direct cost: ${count('PREPAID')} shown paying before delivery (${covered} with bounded full-advance coverage${best && covered > 0 ? `: ${pct(best.reach)}` : ''}; ${count('PREPAID') - covered} require price/cost/working-cash validation, not full exemption), ` +
+       `${count('ARREARS')} paying in arrears, not tried${arrears.length ? ` (${arrears.slice(0, 2).join('; ')})` : ''}, ` +
+       `${count('UNKNOWN')} with terms nobody stated, not tried — research asks how these buyers pay`,
+   };
+ }
+diff --git a/tests/prepaidFulfilmentEvidence.test.ts b/tests/prepaidFulfilmentEvidence.test.ts
+--- a/tests/prepaidFulfilmentEvidence.test.ts
++++ b/tests/prepaidFulfilmentEvidence.test.ts
+@@ -12,9 +12,9 @@
+  * evidence states. The plausibility critic reads one deal's kept cash against
+  * the money behind the plan (SCALE), so such a deal cannot carry the plan.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { evaluateGoalPortfolio, statedPrepayment } from '../server/services/goals/portfolio.ts';
++import { conditionalBuyerFunding, evaluateGoalPortfolio, statedPrepayment } from '../server/services/goals/portfolio.ts';
+ import { prepaymentEligible, reconstructPlan, RETURN_BOUND } from '../server/services/goals/reconstruction.ts';
+ import { combineTimings, modelledTiming, openingTiming, timingOfText } from '../server/services/cash/paymentTiming.ts';
+ import { buyerTermsOf, type Primitive } from '../server/services/cash/construct.ts';
+ import { inheritedTerms, type ModelInput, type ModelledOpportunity } from '../server/services/cash/goalScenario.ts';
+@@ -152,9 +152,9 @@
+ 
+   it('the critic flags one deal keeping more than the bound times the money behind the plan', async () => {
+     // Before the fix the lever made exactly this reading; force it in by funding the deal outright.
+     // Days to cash swept 3–30, 3–60 until 2026-11-20: at 3–60 the deal settles in the 30 days only on its unknown fast tail, which invariant 39 no longer counts, so no reading rested on it.
+-    const gov = { ...bureaus(null, { daysToCash: swept(3, 30) }), fundedByBuyer: true };
++    const gov = { ...bureaus('paid in full at checkout', { daysToCash: swept(3, 30), capital: fixed(0) }), fundedByBuyer: true }; // controlled financing; price is still unsupported
+     const r = await reconstruct([...held, gov]);
+     const withGov = [r.baseline, ...tried(r)].filter((t) => t.members.includes(BUREAU));
+     expect(withGov.length).toBeGreaterThan(0);
+     for (const t of withGov) {
+@@ -166,13 +166,19 @@
+ 
+   it('a buyer with evidenced prepayment still gets the lever', async () => {
+     const supplied = one('gifts', 3, {
+       opportunity: { id: 'gifts', title: 'Corporate gifts, supplier drop-ships', paymentTerms: 'paid in full at checkout before the supplier ships' } as unknown as ModelledOpportunity['opportunity'],
+-      price: swept(690, 3450),
+-      directCost: swept(550, 3000),
+-      capital: swept(0, 300),
+-    });
+-    expect(prepaymentEligible(supplied).eligible).toBe(true);
++      price: fixed(4000),
++      directCost: fixed(3000),
++      capital: fixed(300),
++    });
++    expect(prepaymentEligible(supplied).eligible).toBe(true);
++    expect(conditionalBuyerFunding(supplied)).toBe(true);
++    // Original overlapping-range control: before-delivery timing does not cover the whole exposure.
++    expect(conditionalBuyerFunding({ ...supplied, price: swept(690, 3450), directCost: swept(550, 3000), capital: swept(0, 300) })).toBe(false);
++    expect(conditionalBuyerFunding({ ...supplied, price: fixed(3200) })).toBe(false);
++    expect(conditionalBuyerFunding({ ...supplied, price: fixed(3300) })).toBe(true);
++    expect(conditionalBuyerFunding({ ...supplied, price: fixed(2000), fundedByBuyer: true })).toBe(false);
+     const r = await reconstruct([...held, supplied, bureaus(null)]);
+     const prepaid = tried(r).find((t) => t.key.includes('prepaid-fulfilment'));
+     expect(prepaid).toBeTruthy();
+     const change = prepaid!.changes.find((c) => c.op === 'capital:prepaid-fulfilment')!;

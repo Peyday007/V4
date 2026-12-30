@@ -1,0 +1,187 @@
+{
+  "classification": "controlled native source slices; typed timing and evidence predicates injected; historical original gift fixture amounts retained; actual market receipt not claimed; no native CI",
+  "passed": 30,
+  "total": 30,
+  "cases": [
+    {
+      "name": "lever bounded full",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "lever conditional conversion of stated deposit",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "lever exact combined coverage",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "lever historical native gifts overlapping swept",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever price below cost",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever price below capital",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever two separately due upper exposures",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever unknown cost",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever unknown capital",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever no bounds",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever nonfinite capital",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever unknown timing",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever arrears award",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever existing agreement",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever inferred bounded",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "lever distribution extends cost beyond summary",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever empirical price downside",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "lever established no direct cost",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "portfolio unchanged",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "portfolio reprice after funding",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "portfolio partner discount",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "portfolio bundle cost",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "portfolio terms invalidated",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "portfolio original never flagged",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "automatic unknown cost",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "automatic actual partial",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "automatic full cost-only offset with residual capital",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "automatic cost exceeds price despite supplier offset",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "automatic distribution costs exceed actual advance",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "automatic nonzero cost remainder",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    }
+  ]
+}
