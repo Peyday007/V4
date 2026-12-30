@@ -11,6 +11,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import os
+import tempfile
 
 
 SCOPE_FIELDS = ("plan_id", "business", "buyer", "offer", "geography", "channel",
@@ -368,6 +370,59 @@ def compare(packet, experiment, records, *, observed_through):
         }
 
 
+def _publish_private_receipt(path,raw):
+    """Publish complete private bytes atomically; never clobber a destination.
+
+    A process interruption during serialization/write may leave a private
+    same-directory staging file, never a partial authoritative output. Like
+    fixture journal initialization, require a local filesystem with atomic
+    no-clobber hard links and directory sync. After a successful link an
+    uncertain sync/cleanup outcome requires readback, not deletion/reset.
+    """
+    path=Path(path)
+    dirfd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+    staged=None;published=False;primary=None
+    try:
+        fd,name=tempfile.mkstemp(prefix=".goal5-private-receipt-",dir=path.parent)
+        staged=Path(name)
+        try:
+            handle=os.fdopen(fd,"wb")
+        except BaseException:
+            os.close(fd)
+            raise
+        with handle:
+            if handle.write(raw)!=len(raw):
+                raise OSError("incomplete private receipt write")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(staged,path)
+        published=True
+        try:
+            os.fsync(dirfd)
+        except OSError as exc:
+            raise OSError("private receipt may already be published; inspect exact output before retry") from exc
+    except BaseException as exc:
+        primary=exc
+        raise
+    finally:
+        cleanup=[]
+        try:
+            if staged is not None:staged.unlink(missing_ok=True)
+        except OSError as exc:
+            cleanup.append(exc)
+        try:
+            os.close(dirfd)
+        except OSError as exc:
+            cleanup.append(exc)
+        if cleanup:
+            message=("private receipt already published; inspect exact output before retry" if published
+                     else "private receipt staging cleanup failed")
+            if primary is None:
+                raise OSError(message) from cleanup[0]
+            if hasattr(primary,"add_note"):
+                primary.add_note(message)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     mode = p.add_mutually_exclusive_group(required=True)
@@ -395,7 +450,10 @@ def main():
             gb1_result_bytes=args.gb1_result.read_bytes() if args.gb1_result else None,
             expected_gb1_sha256=args.gb1_sha256)
         packet = result["packet"]
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    try:
+        _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    except OSError as exc:
+        p.error(str(exc))
     print(json.dumps({"scope_fingerprint": packet["scope_fingerprint"],
                       "levers": len(packet["research"]), "next": packet["next_research_levers"],
                       "execution_authorized": False}))

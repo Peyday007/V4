@@ -1,0 +1,91 @@
+{
+  "protocol": "goal5_offline_legacy_cli_receipt_publication_v1",
+  "baseline_commit": "339223d0216665b608c7bdf6c162db959eeea528",
+  "baseline_blobs": {
+    "execution_workbench_cli.py": "a74c8f08e9647fd73053c62df9b296b12a98db37",
+    "execution_workbench.py": "417a945fd9ba6bd77238fdce6e8056ca46180f58",
+    "execution_intelligence.py": "f35ea15b7c1ebd22cf1957736eb6776ebd86dd17"
+  },
+  "cases": 3,
+  "baseline_owner_private": 0,
+  "candidate_owner_private": 3,
+  "baseline_visible_partial": 3,
+  "candidate_visible_partial": 0,
+  "baseline_existing_output_preserved": 1,
+  "candidate_existing_output_preserved": 3,
+  "normal_receipt_bytes_exact": 3,
+  "median_baseline_normal_ms": 29.813,
+  "median_candidate_normal_ms": 34.727,
+  "limitation": "Actual local subprocess interruption, synthetic source and scope material only. No market outcome, actual receipts, independent commercial superiority, or external research time measured.",
+  "rows": [
+    {
+      "mode": "workbench",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 1,
+        "existing_output_preserved": true,
+        "median_normal_ms": 34.88
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 42.888
+      },
+      "normal_bytes_exact": true,
+      "normal_receipt_sha256": "fb18c2b1ed995f60c037ec85f187ee89461ca0dd35c557331132dfdc1f308994",
+      "output_bytes": 22654,
+      "external_actions": 0
+    },
+    {
+      "mode": "scope",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 6433,
+        "existing_output_preserved": false,
+        "median_normal_ms": 29.813
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 30.324
+      },
+      "normal_bytes_exact": true,
+      "normal_receipt_sha256": "1e1d393c40e1973258a25cfaddcc7e8469b9ecaf4884ee47aa50317cc66ffd06",
+      "output_bytes": 12867,
+      "external_actions": 0
+    },
+    {
+      "mode": "ledger",
+      "baseline": {
+        "receipt_mode": "0o644",
+        "owner_private": false,
+        "visible_partial": true,
+        "partial_bytes": 10936,
+        "existing_output_preserved": false,
+        "median_normal_ms": 29.227
+      },
+      "candidate": {
+        "receipt_mode": "0o600",
+        "owner_private": true,
+        "visible_partial": false,
+        "partial_bytes": 0,
+        "existing_output_preserved": true,
+        "median_normal_ms": 34.727
+      },
+      "normal_bytes_exact": true,
+      "normal_receipt_sha256": "3358da7727a16256a55c63867e60afb65ba13eb612776eead775a5afa51171a1",
+      "output_bytes": 21872,
+      "external_actions": 0
+    }
+  ]
+}

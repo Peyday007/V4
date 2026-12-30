@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from execution_intelligence import (
-    NOT_AUTHORIZED, _fingerprint, _ids, _text, _time, research_packet,
+    NOT_AUTHORIZED, _fingerprint, _ids, _text, _time, research_packet, _publish_private_receipt,
 )
 
 ORIGINS = {"OWNER_SUPPLIED", "GB1_SUPPLIED", "FIXTURE"}
@@ -223,9 +223,8 @@ def main():
             return output
         request = json.loads(args.request.read_text(), object_pairs_hook=no_duplicate_keys)
         report = build(request)
-        with args.output.open("x", encoding="utf-8") as handle:
-            json.dump(report, handle, indent=2, ensure_ascii=False, allow_nan=False)
-            handle.write("\n")
+        raw=(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n").encode("utf-8")
+        _publish_private_receipt(args.output,raw)
     except (ValueError, TypeError, OSError) as exc:
         parser.error(str(exc))
 

@@ -9,10 +9,9 @@ import argparse
 import json
 import os
 import stat
-import tempfile
 from pathlib import Path
 
-from execution_intelligence import _exact_json
+from execution_intelligence import _exact_json, _publish_private_receipt
 from execution_workbench import _fields, build
 from execution_workbench_scope_adjudication import (prepare_scope_adjudication,prepare_scope_research_round,
     preview_scope_research_search_receipt,capture_scope_research_search,start_scope_research_round,complete_scope_research_round)
@@ -738,59 +737,6 @@ def _load_local_joint_checkpoint_file(path,expected_sha256):
     if raw!=_canonical(checkpoint):
         raise ValueError("expected standalone canonical checkpoint file")
     return checkpoint
-
-
-def _publish_private_receipt(path,raw):
-    """Publish complete private bytes atomically; never clobber a destination.
-
-    A process interruption during serialization/write may leave a private
-    same-directory staging file, never a partial authoritative output. Like
-    fixture journal initialization, require a local filesystem with atomic
-    no-clobber hard links and directory sync. After a successful link an
-    uncertain sync/cleanup outcome requires readback, not deletion/reset.
-    """
-    path=Path(path)
-    dirfd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
-    staged=None;published=False;primary=None
-    try:
-        fd,name=tempfile.mkstemp(prefix=".goal5-private-receipt-",dir=path.parent)
-        staged=Path(name)
-        try:
-            handle=os.fdopen(fd,"wb")
-        except BaseException:
-            os.close(fd)
-            raise
-        with handle:
-            if handle.write(raw)!=len(raw):
-                raise OSError("incomplete private receipt write")
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.link(staged,path)
-        published=True
-        try:
-            os.fsync(dirfd)
-        except OSError as exc:
-            raise OSError("private receipt may already be published; inspect exact output before retry") from exc
-    except BaseException as exc:
-        primary=exc
-        raise
-    finally:
-        cleanup=[]
-        try:
-            if staged is not None:staged.unlink(missing_ok=True)
-        except OSError as exc:
-            cleanup.append(exc)
-        try:
-            os.close(dirfd)
-        except OSError as exc:
-            cleanup.append(exc)
-        if cleanup:
-            message=("private receipt already published; inspect exact output before retry" if published
-                     else "private receipt staging cleanup failed")
-            if primary is None:
-                raise OSError(message) from cleanup[0]
-            if hasattr(primary,"add_note"):
-                primary.add_note(message)
 
 
 def main():
