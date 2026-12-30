@@ -98,3 +98,50 @@ def _assert_partition_closes_round(records,round_):
     keys=("request","directives","collection","expected_fingerprint","recheck_by")
     if len(block)!=len(expected) or any(any(a[k]!=b[k] for k in keys) for a,b in zip(block,expected)):
         raise ValueError("exact original collection deadline partition required before continuation")
+
+
+def preview_round_deadlines(round_,*,expected_round_fingerprint,recheck_by):
+    """Preflight exact collected work before spending judgment on review notes.
+
+    Inspect only the retained original, not callbacks or claimed review
+    results. A compatible deadline is not a semantic or execution approval.
+    """
+    from execution_workbench_round import _validate_collected_round,_continuation_references
+    from execution_workbench_continuation import _prior_leads
+    from execution_workbench_retention import _validate_history,_extend_validated_wave
+    from execution_workbench_archive import MAX_RETAINED_WAVES
+
+    _validate_collected_round(round_)
+    if round_["round_fingerprint"]!=expected_round_fingerprint:
+        raise ValueError("exact original round fingerprint required")
+    _continuation_references(round_)
+    _prior_leads(round_)
+    waves,mappings=_partition_round_waves(round_,[],recheck_by)
+    prior_count=len(round_["prior_waves"])
+    if prior_count+len(waves)>MAX_RETAINED_WAVES:
+        raise ValueError("bounded retained waves; all exact deadline groups required")
+    validated=_validate_history(round_["prior_waves"])
+    groups=[]
+    for w in waves:
+        validated=_extend_validated_wave(validated,w)
+        c=w["collection"]
+        groups.append(dict(recheck_by=w["recheck_by"],directives=w["directives"],
+            collection_fingerprint=c["collection_fingerprint"],
+            reused_pages=c.get("reused_pages",[]),missing_reads=c["missing_reads"],
+            metrics=c["metrics"]))
+    original=round_["collection"]
+    roots=original.get("reused_pages",[])
+    earliest=min((r["original_recheck_by"] for r in roots),key=lambda s:(_time(s),s),default=None)
+    compatible=earliest is None or _time(recheck_by)<=_time(earliest)
+    preview=dict(protocol="goal5_untrusted_round_deadline_preview_v1",
+        round_fingerprint=expected_round_fingerprint,
+        original_collection_fingerprint=original["collection_fingerprint"],
+        requested_recheck_by=recheck_by,earliest_original_recheck_by=earliest,
+        legacy_deadline_compatible=compatible,
+        completion_arguments=dict(recheck_by=recheck_by,separate_deadlines=True),
+        prior_wave_count=prior_count,additional_wave_count=len(waves),
+        retained_wave_limit=MAX_RETAINED_WAVES,groups=groups,review_mappings=mappings,
+        additional_reader_calls=0,additional_search_calls=0,
+        review_notes_validated=False,source_context_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False)
+    return dict(deepcopy(preview),preview_fingerprint=_fingerprint(preview))

@@ -1,0 +1,55 @@
+{
+  "protocol": "goal5_heldout_collected_deadline_preflight_v1",
+  "repeats": 3,
+  "results": [
+    {
+      "case": "optical-pattern-cutouts",
+      "manual_associations": 2,
+      "preview_associations": 2,
+      "exact_manual_cutoffs": true,
+      "exact_later_completion": true,
+      "detected_legacy_conflict_before_notes": true,
+      "manual_extra_source_callbacks": 0,
+      "preview_extra_source_callbacks": 0,
+      "preview_median_cpu_ms": 2.759994
+    },
+    {
+      "case": "thermal-sample-insert-kits",
+      "manual_associations": 2,
+      "preview_associations": 2,
+      "exact_manual_cutoffs": true,
+      "exact_later_completion": true,
+      "detected_legacy_conflict_before_notes": true,
+      "manual_extra_source_callbacks": 0,
+      "preview_extra_source_callbacks": 0,
+      "preview_median_cpu_ms": 2.812622
+    },
+    {
+      "case": "group-cue-sequence-handoff",
+      "manual_associations": 2,
+      "preview_associations": 2,
+      "exact_manual_cutoffs": true,
+      "exact_later_completion": true,
+      "detected_legacy_conflict_before_notes": true,
+      "manual_extra_source_callbacks": 0,
+      "preview_extra_source_callbacks": 0,
+      "preview_median_cpu_ms": 2.816588
+    },
+    {
+      "case": "loop-return-capsule-exchange",
+      "manual_associations": 2,
+      "preview_associations": 2,
+      "exact_manual_cutoffs": true,
+      "exact_later_completion": true,
+      "detected_legacy_conflict_before_notes": true,
+      "manual_extra_source_callbacks": 0,
+      "preview_extra_source_callbacks": 0,
+      "preview_median_cpu_ms": 2.819091
+    }
+  ],
+  "actual_provider_calls": 0,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "note": "Manual cutoff inspection is not equivalent to full canonical history/group validation; no comparison of CPU cost.",
+  "execution_authorized": false
+}

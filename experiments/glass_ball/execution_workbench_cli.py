@@ -735,6 +735,11 @@ def dispatch(envelope):
         _fields(envelope,("operation","round","results","selections")+options)
         return complete_window_review_round(envelope["round"],envelope["results"],envelope["selections"],
                                             **{k:envelope[k] for k in options})
+    if op == "preview_round_deadlines":
+        from execution_workbench_round_deadlines import preview_round_deadlines
+        _fields(envelope, ("operation", "round", "expected_round_fingerprint", "recheck_by"))
+        return preview_round_deadlines(envelope["round"],expected_round_fingerprint=envelope["expected_round_fingerprint"],
+                                       recheck_by=envelope["recheck_by"])
     if op == "complete_round":
         _fields(envelope, ("operation", "round", "notes", "recheck_by")+
                 (("separate_deadlines",) if "separate_deadlines" in envelope else ()))

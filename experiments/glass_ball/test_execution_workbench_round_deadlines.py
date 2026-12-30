@@ -140,3 +140,95 @@ class RoundDeadlineTests(unittest.TestCase):
         self.assertEqual(sum(len(w["collection"]["review_items"]) for w in result["waves"][1:]),3)
         self.assertEqual(sum(w["collection"]["metrics"]["reader_calls"] for w in result["waves"][1:]),1)
         plan_continuation(result["next_request"],result["waves"],multi,**NEXT)
+
+
+class CollectedDeadlinePreviewTests(unittest.TestCase):
+    def preview(self,r,cutoff=LONG):
+        from execution_workbench_round_deadlines import preview_round_deadlines
+        return preview_round_deadlines(r,expected_round_fingerprint=r["round_fingerprint"],recheck_by=cutoff)
+
+    def assert_matches_completion(self,r,p):
+        final=complete(r,notes(r),**p["completion_arguments"])
+        partition=final["deadline_partition"]
+        self.assertEqual(p["review_mappings"],partition["review_mappings"])
+        self.assertEqual([x["collection_fingerprint"] for x in p["groups"]],partition["group_collection_fingerprints"])
+        for group,w in zip(p["groups"],final["waves"][len(r["prior_waves"]):]):
+            self.assertEqual(group["recheck_by"],w["recheck_by"])
+            self.assertEqual(group["directives"],w["directives"])
+            for k in ("metrics","missing_reads"):
+                self.assertEqual(group[k],w["collection"][k])
+            self.assertEqual(group["reused_pages"],w["collection"].get("reused_pages",[]))
+        self.assertFalse(p["review_notes_validated"])
+        self.assertFalse(p["execution_authorized"])
+        self.assertFalse(p["independent_review_authenticated"])
+        self.assertEqual(p["preview_fingerprint"],_fingerprint({k:v for k,v in p.items() if k!="preview_fingerprint"}))
+
+    def test_mixed_direct_preview_matches_exact_completion_and_cli(self):
+        from execution_workbench_cli import dispatch
+        req,old,ds=fixture();reader=Reader({B:"Fixture B"})
+        r=start(req,[old],ds,**OPTS,source_reader=reader);original=copy.deepcopy(r)
+        p=self.preview(r)
+        self.assertFalse(p["legacy_deadline_compatible"])
+        self.assertEqual(p["earliest_original_recheck_by"],SHORT)
+        self.assertEqual([g["recheck_by"] for g in p["groups"]],[SHORT,LONG])
+        self.assertEqual(p["additional_wave_count"],2)
+        self.assertEqual(p["additional_reader_calls"],0)
+        self.assertEqual(p["additional_search_calls"],0)
+        self.assert_matches_completion(r,p)
+        self.assertEqual(p,dispatch(dict(operation="preview_round_deadlines",round=r,expected_round_fingerprint=r["round_fingerprint"],recheck_by=LONG)))
+        self.assertEqual(reader.reads,[B])
+        self.assertEqual(r,original)
+        p["groups"][0]["directives"][0]["urls"].clear()
+        self.assertEqual(r,original)
+
+    def test_search_equal_deadlines_and_all_missing(self):
+        from test_execution_workbench_continuation import SearchRows
+        req,old,ds=fixture();search=SearchRows([[A,B]])
+        reader=Reader({B:None})
+        r=start(req,[old],[],**dict(OPTS,max_queries=1),search_reader=search,source_reader=reader)
+        p=self.preview(r);self.assertFalse(p["legacy_deadline_compatible"])
+        self.assertEqual(sum(len(g["missing_reads"]) for g in p["groups"]),1)
+        self.assert_matches_completion(r,p)
+        p=self.preview(r,"2027-01-01T00:00:00.000Z")
+        self.assertTrue(p["legacy_deadline_compatible"])
+        self.assertEqual(p["additional_wave_count"],1)
+        self.assert_matches_completion(r,p)
+        self.assertEqual(len(search.calls),1);self.assertEqual(reader.reads,[B])
+        r=start(req,[],[dict(ds[0],urls=[A,B])],**OPTS,source_reader=Reader({A:None,B:None}))
+        p=self.preview(r);self.assertTrue(p["legacy_deadline_compatible"])
+        self.assertIsNone(p["earliest_original_recheck_by"])
+        self.assertEqual(p["review_mappings"],[])
+        self.assertEqual(len(p["groups"][0]["missing_reads"]),2)
+        self.assert_matches_completion(r,p)
+
+    def test_no_false_compatible_all_retained_one_group(self):
+        req,old,ds=fixture();r=start(req,[old],[ds[0]],**OPTS,source_reader=Reader({}))
+        p=self.preview(r)
+        self.assertFalse(p["legacy_deadline_compatible"])
+        self.assertEqual(p["additional_wave_count"],1)
+        self.assertEqual(p["groups"][0]["recheck_by"],SHORT)
+        self.assert_matches_completion(r,p)
+
+    def test_rejects_wrong_exact_identity_forged_work_and_lineage(self):
+        from execution_workbench_round_deadlines import preview_round_deadlines
+        req,old,ds=fixture()
+        r=start(req,[old],ds,**OPTS,source_reader=Reader({B:"Fixture B"}))
+        with self.assertRaises(ValueError):preview_round_deadlines(r,expected_round_fingerprint="wrong",recheck_by=LONG)
+        with self.assertRaises(ValueError):self.preview(r,req["as_of"])
+        for target in ("workbench","history","lineage"):
+            bad=copy.deepcopy(r)
+            if target=="workbench":bad["workbench"]["tasks"].pop()
+            elif target=="history":bad["prior_waves"]=[]
+            else:
+                c=bad["collection"];c["reused_pages"][0]["original_recheck_by"]=LONG
+                c["collection_fingerprint"]=_fingerprint({k:v for k,v in c.items() if k!="collection_fingerprint"})
+            bad["round_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="round_fingerprint"})
+            with self.assertRaises(ValueError):self.preview(bad)
+
+    def test_all_groups_must_fit_archive(self):
+        from execution_workbench_archive import MAX_RETAINED_WAVES
+        req,old,ds=fixture()
+        r=start(req,[old]*(MAX_RETAINED_WAVES-1),ds,**OPTS,source_reader=Reader({B:"Fixture B"}))
+        with self.assertRaisesRegex(ValueError,"all exact deadline groups required"):self.preview(r)
+        p=self.preview(r,SHORT)
+        self.assertEqual(p["prior_wave_count"]+p["additional_wave_count"],MAX_RETAINED_WAVES)
