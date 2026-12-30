@@ -808,6 +808,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
             lineage=dict(protocol="goal5_bound_query_anchor_lineage_v1",
                 active_request_fingerprint=_fingerprint(preview["active_request"]),original_round_fingerprints=plan["prior_round_fingerprints"],
                 explicit_anchor_selections=selected,anchors=lines)
+            # Literal selected origin rows belong to the caller. Commit the
+            # checked lineage privately before any search/source callback,
+            # rather than let a callback rewrite the already agreed origin.
+            from execution_workbench_round import _isolate
+            lineage=_isolate(lineage)
             result["bound_query_anchor_lineage"]=dict(lineage,lineage_fingerprint=_fingerprint(lineage))
     return dict(result,progress_fingerprint=_fingerprint(result)),prepared,validated
 

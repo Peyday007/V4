@@ -188,6 +188,56 @@ class SearchCheckpoint(unittest.TestCase):
                 self.assertEqual(pending.exception.capture,cap)
                 attempted.assert_not_called()
 
+    def test_no_callback_round_receipts_preserve_replan_and_review_after_caller_mutation(self):
+        from copy import deepcopy
+        from execution_workbench_round import complete
+        from execution_workbench import build
+        from execution_intelligence import _fingerprint
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_sources import inputs,A
+        from test_execution_workbench_round import OPTIONS,notes
+        for mechanism in ("Synthetic device lease","Synthetic staffed support","Synthetic scheduled supply"):
+            for mode in ("no_hit","cache_only","held","no_query"):
+                with self.subTest(mechanism=mechanism,mode=mode):
+                    req,_=inputs();req["scope"]["business"]=mechanism
+                    tid=next(t["task_id"] for t in build(req)["next_tasks"] if t["lever"]=="permissions")
+                    ds=[dict(task_id=tid,alternative="Owned",urls=[A])]
+                    if mode=="cache_only":
+                        first=start(req,[],ds,**OPTIONS,source_reader=Reader({A:"Retained synthetic original body"}))
+                        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+                        active=done["next_request"];waves=done["waves"];hits=[dict(kind="web",url=A)]
+                    else:active=req;waves=[];hits=[]
+                    if mode in ("no_hit","cache_only"):
+                        cap=start(active,waves,[],**OPTIONS,search_reader=Search(hits),capture_search_only=True)
+                        self.assertEqual(cap["round_preview"]["fresh_source_urls"],[])
+                        sr=deepcopy(cap["search_result"])
+                        result=start(active,waves,[],**OPTIONS,search_result=sr)
+                    else:
+                        opt=dict(OPTIONS,max_queries=0)
+                        if mode=="held":
+                            opt.update(max_fresh_reads=0,lead_policy="BOUNDED_PRIORITY_COVERAGE")
+                        result=start(active,waves,ds if mode=="held" else [],**opt)
+                    pristine=deepcopy(result);original_active=deepcopy(active);original_waves=deepcopy(waves)
+                    if mode=="cache_only":
+                        self.assertEqual(result["collection"]["metrics"]["reader_calls"],0)
+                        expected=complete(pristine,notes(pristine),recheck_by="2027-01-01T00:00:00Z")
+                    else:
+                        self.assertIsNone(result["collection"])
+                        if mode=="no_hit":
+                            expected=progress.prepare_query_progress(original_active,original_waves,[pristine],
+                                max_queries=3,max_urls_per_association=1,max_unique_urls=2)
+                    if mode in ("no_hit","cache_only"):sr["queries"][0]["phrase"]="Changed caller query"
+                    if mode=="held":ds[0]["urls"].append("https://fixture.example/caller-added")
+                    active["scope"]["objective"]="Changed caller objective"
+                    if waves:waves[0]["request"]["scope"]["business"]="Changed caller archive"
+                    self.assertEqual(result,pristine)
+                    self.assertEqual(result["round_fingerprint"],_fingerprint({k:v for k,v in result.items() if k!="round_fingerprint"}))
+                    if mode=="cache_only":
+                        self.assertEqual(complete(result,notes(result),recheck_by="2027-01-01T00:00:00Z"),expected)
+                    elif mode=="no_hit":
+                        self.assertEqual(progress.prepare_query_progress(original_active,original_waves,[result],
+                            max_queries=3,max_urls_per_association=1,max_unique_urls=2),expected)
+
     def test_capture_checkpoints_detach_original_receipt_and_input(self):
         from copy import deepcopy
         from execution_workbench_round import SearchReceiptPending

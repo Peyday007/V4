@@ -824,15 +824,14 @@ def _collect_ready(p,*,source_reader,source_capture_origin,cache):
     """Only a prepared invocation whose deterministic prerequisites passed."""
     residual=p.get("prepared_residual_plan_fingerprint") is not None
     if residual:_assert_prepared_residual_plan(p)
-    if residual or (p["picked"] and source_reader is not None):
-        # The caller may retain references to literal anchors, request fields
-        # or an imported receipt and mutate them inside a source callback.
-        # Preserve the checked packet before any read, without copying/replaying
-        # the already private validated wave archive.
-        keys=("current","work","picked","query_plan","routed","unresolved","search_result","retained_plan")
-        memo={}
-        p={**p,**_isolate({k:p[k] for k in keys},memo)}
-        cache=_isolate(cache,memo)
+    # Every returned round is an exact original, including no-hit, held,
+    # and cache-only rounds with no callback. Keep mutable result fields
+    # independent of the caller before collection/return, sharing only the
+    # already private validated wave archive (no extra history replay/copy).
+    keys=("current","work","picked","query_plan","routed","unresolved","search_result","retained_plan","direct_allocation")
+    memo={}
+    p={**p,**_isolate({k:p[k] for k in keys},memo)}
+    cache=_isolate(cache,memo)
     waves=p["waves"];current=p["current"];work=p["work"];picked=p["picked"]
     collection=None
     if picked:

@@ -103,6 +103,53 @@ class ChangedAnchorProgressTests(unittest.TestCase):
         qp['query_plan_fingerprint']=_fingerprint({k:v for k,v in qp.items() if k!='query_plan_fingerprint'})
         fake['round_fingerprint']=_fingerprint({k:v for k,v in fake.items() if k!='round_fingerprint'})
         with self.assertRaises(ValueError):prepare_query_progress(q,[],[old,fake],**BUDGET)
+    def test_bound_lineage_pinned_before_search_and_page_callbacks(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from execution_intelligence import _fingerprint
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        for case in CASES:
+            for phase in ("search","page"):
+                with self.subTest(case=case[0],phase=phase):
+                    q,ids,opts,old,_=first(case);same=dict(q,as_of=old["active_request"]["as_of"])
+                    changed_round,_,_=changed(same,ids,opts,outcome="error")
+                    sel=dict(task_id=ids["first_gate"],alternative=None,origin_round_fingerprint=changed_round["round_fingerprint"])
+                    orig=deepcopy(sel);options=dict(BUDGET,anchor_selections=[sel])
+                    p=prepare_query_progress(q,[],[old,changed_round],**options)
+                    outcome="error" if phase=="search" else "hit"
+                    control=Reader(outcome)
+                    class Mutating(Reader):
+                        def search(self,item):
+                            if phase=="search":sel["origin_round_fingerprint"]="0"*64
+                            return super().search(item)
+                        def read(self,item,parse):
+                            if phase=="page":sel["origin_round_fingerprint"]="0"*64
+                            return super().read(item,parse)
+                    t=Mutating(outcome)
+                    with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                        baseline=start_query_progress(q,[],[old,changed_round],expected_fingerprint=p["progress_fingerprint"],
+                            search_reader=control,source_reader=control,**options)
+                        frozen=deepcopy(baseline)
+                        result=start_query_progress(q,[],[old,changed_round],expected_fingerprint=p["progress_fingerprint"],
+                            search_reader=t,source_reader=t,**options)
+                    self.assertEqual(sel["origin_round_fingerprint"],"0"*64)
+                    self.assertEqual(t.searches,control.searches);self.assertEqual(t.reads,control.reads)
+                    self.assertEqual(result,frozen);self.assertEqual(baseline,frozen)
+                    line=result["query_anchor_lineage"]
+                    self.assertEqual(line["explicit_anchor_selections"],[orig])
+                    self.assertEqual(line["lineage_fingerprint"],_fingerprint({k:v for k,v in line.items()
+                        if k not in ("lineage_fingerprint","bound_progress_fingerprint")}))
+                    self.assertEqual(result["round_fingerprint"],_fingerprint({k:v for k,v in result.items() if k!="round_fingerprint"}))
+                    if phase=="page":
+                        completed=complete(result,notes(result),recheck_by="2027-01-04T12:00:00Z")
+                        control_completed=complete(frozen,notes(frozen),recheck_by="2027-01-04T12:00:00Z")
+                        self.assertEqual(completed,control_completed)
+                        self.assertEqual(prepare_query_progress(completed["next_request"],completed["waves"],[old,changed_round,result],**BUDGET),
+                            prepare_query_progress(control_completed["next_request"],control_completed["waves"],[old,changed_round,frozen],**BUDGET))
+                    else:
+                        self.assertEqual(prepare_query_progress(q,[],[old,changed_round,result],**BUDGET),
+                            prepare_query_progress(q,[],[old,changed_round,frozen],**BUDGET))
+
     def test_cli_exact_selection_preview_and_snapshot_parity(self):
         from execution_workbench_cli import dispatch
         q,ids,opts,old,_=first(CASES[0]);same=dict(q,as_of=old['active_request']['as_of']);r,new,_=changed(same,ids,opts,outcome='error')
