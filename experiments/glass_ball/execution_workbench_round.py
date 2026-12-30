@@ -417,11 +417,12 @@ def _prepare_active_source_refresh(request,waves,directives,*,max_urls_per_assoc
     if p["picked"]!=directives:
         raise ValueError("exact active refresh requires all selected links; resolve retained blockers first")
     p["phase"]="EXPLICIT_ACTIVE_SOURCE_REFRESH"
-    preview=_preview_prepared(p,validated)
+    cache=_cache_plan(p,validated) if p["picked"] and p["waves"] else None
+    preview=_preview_prepared(p,validated,cache)
     out=dict(protocol="goal5_explicit_active_source_refresh_v1",history_fingerprint=_fingerprint(validated[0]),
         round_preview=preview,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit early refresh of exact active reviewed links only; supplied new bodies and times are untrusted and require independent review.")
-    return dict(out,manifest_fingerprint=_fingerprint(out)),p,validated
+    return dict(out,manifest_fingerprint=_fingerprint(out)),p,validated,cache
 
 
 def prepare_active_source_refresh(request,waves,directives,*,max_urls_per_association,max_unique_urls):
@@ -433,7 +434,7 @@ def prepare_active_source_refresh(request,waves,directives,*,max_urls_per_associ
 def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,max_urls_per_association,
                                 max_unique_urls,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
     """Collect only bound fresh exact URLs using the existing review-round owner."""
-    manifest,p,validated=_prepare_active_source_refresh(request,waves,directives,
+    manifest,p,validated,cache=_prepare_active_source_refresh(request,waves,directives,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
     if expected_fingerprint!=manifest["manifest_fingerprint"]:
         raise ValueError("exact current active source refresh fingerprint required")
@@ -443,7 +444,7 @@ def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,
             any(source_reader.prepared_page({"kind":"web","url":u}) is not None
                 for u in manifest["round_preview"]["fresh_source_urls"])):
         raise ValueError("native prepared body cannot satisfy explicit fresh refresh; provide a fresh reader or exact imported snapshot")
-    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
+    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
 
 
 def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset(),*,prior_waves=None,prepared_residual=False):
@@ -568,12 +569,15 @@ def _start_with_projection(retained,request,validated,directives,/,*,max_queries
 
 
 def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_urls,search_reader,source_reader,
-                  search_capture_origin,source_capture_origin):
+                  search_capture_origin,source_capture_origin,*,cache=None):
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
         result=_search_prepared(p,reader=search_reader,capture_origin=search_capture_origin)
         _attach_result(p,result,max_urls_per_association,max_unique_urls)
+        # Search routing may choose different associations or URLs. Never
+        # reuse a pre-attachment source plan for that changed selection.
+        cache=None
     if source_reader is None and p["picked"] and p["search_result"] is not None:
         preview=_preview_prepared(p,validated)
         if preview["fresh_source_urls"]:
@@ -581,7 +585,7 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
                 query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=preview,
                 source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
             raise SearchReceiptPending(dict(captured,checkpoint_fingerprint=_fingerprint(captured)))
-    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
+    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
 
 
 def _attach_result(p,result,max_urls_per_association,max_unique_urls):
@@ -627,6 +631,13 @@ def _collection_prerequisites(p,validated,source_reader,cache=None):
     if p["picked"]:
         if p["waves"]:
             if cache is None:cache=_cache_plan(p,validated)
+            else:
+                # Reuse only a private invocation-local plan. Even if a
+                # preview reader/policy hook intervened, verify the exact
+                # prepared request and unchanged fresh-read budget first.
+                _assert_prepared_request(p)
+                if p["max_fresh_reads"] is not None and len(cache["fresh_urls"])>p["max_fresh_reads"]:
+                    raise ValueError("fresh read budget exceeded after exact retained-body validation")
             if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
         else:
             _cache_plan(p,validated)

@@ -141,7 +141,7 @@ class ScopeReplayCost(unittest.TestCase):
                     reader=Reader({URL:BODY})
                     search=Search([dict(kind="web",url=URL)])
                     with patch("execution_workbench_sources.datetime",FixedCaptureTime),patch("execution_workbench_queries.datetime",FixedCaptureTime):
-                        with patch.object(round_impl,"_prepare",wraps=round_impl._prepare) as prep,patch.object(round_impl,"_project_history",wraps=round_impl._project_history) as projection:
+                        with patch.object(round_impl,"_prepare",wraps=round_impl._prepare) as prep,patch.object(round_impl,"_project_history",wraps=round_impl._project_history) as projection,patch.object(round_impl,"_cache_plan",wraps=round_impl._cache_plan) as cache:
                             out=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],
                                                           source_reader=reader,search_reader=search,**opts)
                         expected=start(p["request"],args[1],p["directives"],search_reader=Search([dict(kind="web",url=URL)]),
@@ -152,8 +152,30 @@ class ScopeReplayCost(unittest.TestCase):
                     self.assertEqual(len(search.calls),int(mode=="query"))
                     self.assertEqual(prep.call_count,1)
                     self.assertEqual(projection.call_count,1)
+                    self.assertEqual(cache.call_count,1)
                     out["round"]["unresolved"].append({"reason":"caller modification"})
                     self.assertEqual(out["preparation"],p)
+
+    def test_retained_body_plan_reused_without_reader_or_cutoff_extension(self):
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                args,a=inputs(case,"retrieve")
+                opts=retrieval(args,a)
+                retained=args[1][0]["collection"]["pages"][0]["url"]
+                opts["directives"][0]["urls"]=[retained]
+                opts["max_fresh_reads"]=0
+                p=prepare_scope_research_round(*args,a,**opts)
+                self.assertEqual(p["round_preview"]["fresh_source_urls"],[])
+                self.assertEqual(p["round_preview"]["reused_source_urls"],[retained])
+                with patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    with patch.object(round_impl,"_cache_plan",wraps=round_impl._cache_plan) as cache:
+                        out=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],**opts)
+                    expected=start(p["request"],args[1],p["directives"],**p["round_options"])
+                self.assertEqual(cache.call_count,1)
+                self.assertEqual(out["preparation"],p)
+                self.assertEqual(out["round"],expected)
+                self.assertEqual(out["round"]["collection"]["metrics"]["reader_calls"],0)
+                self.assertEqual(out["round"]["prior_waves"],args[1])
 
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")

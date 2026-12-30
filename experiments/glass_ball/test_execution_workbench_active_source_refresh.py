@@ -1,5 +1,6 @@
 """Controlled earlier-than-cutoff primary-source refresh, no live transport."""
 import unittest
+from unittest.mock import patch
 from execution_workbench_round import start,complete,preview
 import execution_workbench_round as rounds
 from execution_workbench_cli import dispatch
@@ -20,8 +21,10 @@ class ActiveSourceRefresh(unittest.TestCase):
         self.assertEqual(m["round_preview"]["reused_source_urls"],[])
         self.assertEqual(m["round_preview"]["search_phrases"],[])
         reader=Reader({A:"New controlled original body"})
-        r=rounds.start_active_source_refresh(req,waves,ds,expected_fingerprint=m["manifest_fingerprint"],
-            source_reader=reader,**BUDGET)
+        with patch.object(rounds,"_cache_plan",wraps=rounds._cache_plan) as cache:
+            r=rounds.start_active_source_refresh(req,waves,ds,expected_fingerprint=m["manifest_fingerprint"],
+                source_reader=reader,**BUDGET)
+        self.assertEqual(cache.call_count,1)
         self.assertEqual(reader.reads,[A])
         self.assertEqual(r["prior_waves"],waves)
         self.assertEqual(r["directives"],ds)

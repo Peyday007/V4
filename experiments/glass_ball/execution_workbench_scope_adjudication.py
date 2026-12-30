@@ -243,7 +243,7 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
     # external validation token or a projection for a changed request.
     from execution_workbench import build
     from execution_workbench_decisions import _pending_recovery_from_challenge
-    from execution_workbench_round import _prepare,_preview_prepared
+    from execution_workbench_round import _prepare,_preview_prepared,_cache_plan
     merged=_project_history(request,validated) if validated[0] else None
     worksheet=_prepare_scope_adjudication(request,validated,task_id,criteria,mappings,assessments,retained=merged,
                                parent_candidate_reviews=parent_candidate_reviews,numeric_measures=numeric_measures)
@@ -325,7 +325,8 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
                  max_fresh_reads=max_fresh_reads)
     if rechecks:options["recheck_associations"]=rechecks
     prepared=_prepare(current,validated,directives,**options) if allowed else None
-    planned=_preview_prepared(prepared,validated) if prepared is not None else None
+    cache=_cache_plan(prepared,validated) if prepared is not None and prepared["waves"] and prepared["picked"] else None
+    planned=_preview_prepared(prepared,validated,cache) if prepared is not None else None
     out=dict(protocol="goal5_exact_scope_research_round_v1",scope_worksheet=worksheet,
              selected_cell_ids=selected,request=current,criterion_links=links,
              held_retrieval_cells=held,other_associations_retained=deferrals,
@@ -337,7 +338,7 @@ def _prepare_scope_research_round(request,validated,task_id,criteria,mappings,as
         # Keep the exact reviewed preparation separate from execution state
         # and any caller-owned references available to reader callbacks.
         from execution_workbench_round import _isolate
-        return _isolate(report),prepared
+        return _isolate(report),prepared,cache
     return report
 
 
@@ -345,7 +346,7 @@ def start_scope_research_round(request,waves,task_id,criteria,mappings,assessmen
                                expected_fingerprint,search_reader=None,source_reader=None,**options):
     from execution_workbench_round import _finish_start
     validated=_validate_history(waves)
-    p,prepared=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,
+    p,prepared,cache=_prepare_scope_research_round(request,validated,task_id,criteria,mappings,assessments,
                                              _return_prepared=True,**options)
     if p["scope_research_fingerprint"]!=expected_fingerprint:
         raise ValueError("scope research preparation changed; review exact current work first")
@@ -355,5 +356,5 @@ def start_scope_research_round(request,waves,task_id,criteria,mappings,assessmen
     # plan; original receipts were validated before preparing it.
     o=p["round_options"]
     r=_finish_start(prepared,validated,None,o["max_urls_per_association"],o["max_unique_urls"],
-                    search_reader,source_reader,"CALLER_SUPPLIED_SEARCH_READER","CALLER_SUPPLIED_READER")
+                    search_reader,source_reader,"CALLER_SUPPLIED_SEARCH_READER","CALLER_SUPPLIED_READER",cache=cache)
     return dict(preparation=p,round=r,execution_authorized=False)
