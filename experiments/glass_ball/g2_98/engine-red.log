@@ -1,0 +1,99 @@
+FAIL revenueRange 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL revenueRange refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL revenueRange 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS revenueRange genuine settlement frees key
+PASS revenueRange empty fact does not settle or duplicate
+FAIL directCosts 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL directCosts refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL directCosts 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS directCosts genuine settlement frees key
+PASS directCosts empty fact does not settle or duplicate
+FAIL requiredCapital 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL requiredCapital refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL requiredCapital 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS requiredCapital genuine settlement frees key
+PASS requiredCapital empty fact does not settle or duplicate
+FAIL timeToFirstCash 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL timeToFirstCash refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL timeToFirstCash 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS timeToFirstCash genuine settlement frees key
+PASS timeToFirstCash empty fact does not settle or duplicate
+FAIL buyerVolume 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL buyerVolume refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL buyerVolume 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS buyerVolume genuine settlement frees key
+PASS buyerVolume empty fact does not settle or duplicate
+FAIL conversionRates 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL conversionRates refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL conversionRates 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS conversionRates genuine settlement frees key
+PASS conversionRates empty fact does not settle or duplicate
+FAIL hours 12 refused closures retain cap Expected values to be strictly equal:
+
+13 !== 12
+
+FAIL hours refused closure retains existing key Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL hours 11 refused plus one successful frees precisely one slot Expected values to be strictly equal:
+
+13 !== 12
+
+PASS hours genuine settlement frees key
+PASS hours empty fact does not settle or duplicate
+{"pass":14,"fail":21}

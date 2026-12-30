@@ -1,0 +1,36 @@
+PASS revenueRange 12 refused closures retain cap
+PASS revenueRange refused closure retains existing key
+PASS revenueRange 11 refused plus one successful frees precisely one slot
+PASS revenueRange genuine settlement frees key
+PASS revenueRange empty fact does not settle or duplicate
+PASS directCosts 12 refused closures retain cap
+PASS directCosts refused closure retains existing key
+PASS directCosts 11 refused plus one successful frees precisely one slot
+PASS directCosts genuine settlement frees key
+PASS directCosts empty fact does not settle or duplicate
+PASS requiredCapital 12 refused closures retain cap
+PASS requiredCapital refused closure retains existing key
+PASS requiredCapital 11 refused plus one successful frees precisely one slot
+PASS requiredCapital genuine settlement frees key
+PASS requiredCapital empty fact does not settle or duplicate
+PASS timeToFirstCash 12 refused closures retain cap
+PASS timeToFirstCash refused closure retains existing key
+PASS timeToFirstCash 11 refused plus one successful frees precisely one slot
+PASS timeToFirstCash genuine settlement frees key
+PASS timeToFirstCash empty fact does not settle or duplicate
+PASS buyerVolume 12 refused closures retain cap
+PASS buyerVolume refused closure retains existing key
+PASS buyerVolume 11 refused plus one successful frees precisely one slot
+PASS buyerVolume genuine settlement frees key
+PASS buyerVolume empty fact does not settle or duplicate
+PASS conversionRates 12 refused closures retain cap
+PASS conversionRates refused closure retains existing key
+PASS conversionRates 11 refused plus one successful frees precisely one slot
+PASS conversionRates genuine settlement frees key
+PASS conversionRates empty fact does not settle or duplicate
+PASS hours 12 refused closures retain cap
+PASS hours refused closure retains existing key
+PASS hours 11 refused plus one successful frees precisely one slot
+PASS hours genuine settlement frees key
+PASS hours empty fact does not settle or duplicate
+{"pass":35,"fail":0}

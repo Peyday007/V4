@@ -1,0 +1,19 @@
+--- a/server/services/cash/operate.ts
++++ b/server/services/cash/operate.ts
+@@ -1019,12 +1019,15 @@
+     if (!engineKeys.has(field) || need.requestKey !== questionKey(need.opportunityId, field)) continue;
+     const fact = await cardFact(need.opportunityId, field);
+     if (!fact) continue;
+-    await closeNeed({
++    const closed = await closeNeed({
+       needId: need.id,
+       to: 'RESOLVED',
+       resolution: `The ${field} is now on the card, so this is answered.`,
+       actorUserId: BRAIN,
+     });
++    // A card fact may be stale or the need may have changed concurrently.
++    // A refused current readback has not freed a research slot or its key.
++    if (!closed.ok) continue;
+     keys.delete(need.requestKey);
+     need.state = 'RESOLVED';
+   }
