@@ -358,9 +358,13 @@ _NEXT_OPTIONAL=("defer_associations","lead_policy","max_fresh_reads","query_poli
 
 def _prepare_recovery_next(state,checkpoint,pin,choices):
     """Project explicitly selected native next rounds from verified recovery roots."""
+    return _native_next_from_replay(state,_replay_checkpoint(state,checkpoint,pin),choices)
+
+
+def _native_next_from_replay(state,replay,choices,*,chain=None):
     from execution_workbench_round import preview
-    replay=_replay_checkpoint(state,checkpoint,pin)
     review,plan,capture=replay["review"],replay["plan"],replay["capture"]
+    pin=replay["checkpoint"]["recovery_checkpoint_fingerprint"]
     original={x["case_id"]:x for x in _handoff(state)["cases"]}
     source_cases={x["case_id"]:x for x in plan["source_cases"]}
     capture_rows={x["case_id"]:x for x in capture["cases"]}
@@ -421,6 +425,9 @@ def _prepare_recovery_next(state,checkpoint,pin,choices):
         source_reads=0,selection=None,source_context_authenticated=False,qualification_authenticated=False,
         independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Only explicit ready case round previews, from the pinned original journal and compact recovery checkpoint. Retained review, fresh candidates, and all held or unresolved original obligations are provisional research tasks, not permission or selection.")
+    if chain is not None:
+        out.update(review_delta_chain_fingerprint=chain["review_delta_chain_fingerprint"],
+            root_checkpoint_fingerprint=chain["root_checkpoint_fingerprint"],review_delta_event_count=chain["event_count"])
     return dict(out,recovery_next_fingerprint=_fingerprint(out))
 
 
@@ -545,3 +552,77 @@ def replay_pipeline_recovery_review_deltas(ledger_bytes,cases,journal,chain,*,ex
     """Verify immutable prior events and reconstruct current native context."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _replay_review_deltas(state,chain,expected_chain_fingerprint)
+
+
+def _prepare_delta_next(state,chain,pin,choices):
+    exact,current=_restore_review_delta_chain(state,chain,pin)
+    return _native_next_from_replay(state,current,choices,chain=exact)
+
+
+def prepare_pipeline_recovery_delta_next(ledger_bytes,cases,journal,chain,choices,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_chain_fingerprint):
+    """Native next round from the full immutable recovery delta chain."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_delta_next(state,chain,expected_chain_fingerprint,choices)
+
+
+def _prepare_recovery_pending(state,prior,pin):
+    from execution_research_pipeline import _partition_pending_review_groups,MAX_RESUMES
+    if isinstance(prior,dict) and prior.get("protocol")==_DELTA_PROTOCOL:
+        chain,current=_restore_review_delta_chain(state,prior,pin)
+        root_pin=chain["root_checkpoint_fingerprint"]
+    else:
+        chain=None;current=_replay_checkpoint(state,prior,pin);root_pin=pin
+    review,capture=current["review"],current["capture"]
+    ws,intake=capture["worksheet"],review["intake"]
+    groups,accepted,used,remaining,missing=_partition_pending_review_groups(ws,intake)
+    by_original={r["case_id"]:r for r in _handoff(state)["cases"]}
+    rows=[]
+    for result in review["cases"]:
+        cid=result["case_id"];old=by_original[cid];sub=result["source_intake"];previous=accepted.get(cid)
+        pend=sub["pending"] if sub is not None else {}
+        merged=result["merged"]
+        rows.append(dict(case_id=cid,original_status=result["original_status"],original_error=result["original_error"],
+            recovery_status=result["status"],recovery_error=result["error"],pending_question_ids=deepcopy(result["pending_question_ids"]),
+            original_links=deepcopy(old["links"]),original_prior_wave_status=old["prior_wave_status"],
+            source_intake_status=sub["status"] if sub is not None else None,
+            accepted_recheck_by=previous["recheck_by"] if previous else None,
+            accepted_review_ids=[n["review_id"] for n in previous["source_review"]["reviewed"]] if previous else [],
+            pending_review_obligation_count=pend.get("review_obligation_count",0),
+            missing_obligation_count=pend.get("missing_obligation_count",0),
+            unassigned_pending_tasks=deepcopy(pend.get("unassigned_pending_tasks",[])),
+            retained_unresolved=deepcopy(merged["unresolved"] if merged else []),
+            retained_findings=deepcopy(merged["next_request"]["findings"] if merged else []),
+            history_fingerprint=_fingerprint(result["waves"])))
+    if (remaining!=sum(r["pending_review_obligation_count"] for r in rows)
+            or missing!=sum(r["missing_obligation_count"] for r in rows)):
+        raise ValueError("pending recovery worksheet does not partition all exact obligations")
+    remaining_capacity=MAX_RESUMES-(chain["event_count"] if chain else 0)
+    next_action=("REVIEW_DELTA_CAPACITY_EXHAUSTED_RETAIN_PENDING" if remaining and not remaining_capacity else
+        "APPLY_EXPLICIT_PENDING_REVIEW_DELTA" if remaining else
+        "EXPLICIT_MISSING_SOURCE_RETRY_OR_HELD_REVIEW" if missing else
+        "REVIEW_HELD_CASES_OR_PREPARE_NATIVE_NEXT")
+    out=dict(protocol="goal5_pinned_recovery_pending_review_worksheet_v1",
+        journal_fingerprint=state["journal"]["journal_fingerprint"],root_checkpoint_fingerprint=root_pin,
+        recovery_checkpoint_fingerprint=current["checkpoint"]["recovery_checkpoint_fingerprint"],
+        review_delta_chain_fingerprint=chain["review_delta_chain_fingerprint"] if chain else None,
+        review_delta_event_count=chain["event_count"] if chain else 0,remaining_delta_capacity=remaining_capacity,
+        recovery_review_fingerprint=review["recovery_review_fingerprint"],intake_fingerprint=intake["intake_fingerprint"],
+        worksheet_fingerprint=ws["worksheet_fingerprint"],groups=groups,cases=rows,case_count=len(rows),
+        context_count=review["context_count"],intake_error_count=review["intake_error_count"],
+        missing_group_count=review["missing_group_count"],provisional_case_count=review["provisional_case_count"],
+        awaiting_review_count=review["awaiting_review_count"],pending_review_obligation_count=remaining,
+        omitted_reviewed_obligation_count=len(used),missing_obligation_count=missing,
+        unassigned_pending_task_count=sum(len(r["unassigned_pending_tasks"]) for r in rows),
+        next_action=next_action,source_reads=0,selection=None,source_context_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Only exact outstanding later capture review slots displayed; prior accepted notes, failed attempts, missing and held obligations remain in the pinned root and delta chain. No source access or execution permission.")
+    return dict(out,pending_recovery_review_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_pending_review(ledger_bytes,cases,journal,prior,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint):
+    """Read-free outstanding exact source review worksheet from root or delta chain."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_recovery_pending(state,prior,expected_prior_fingerprint)

@@ -191,6 +191,19 @@ class PipelineRecovery(unittest.TestCase):
             self.assertEqual(current["chain"],chain)
             self.assertEqual(current["capture"],artifact)
             self.assertEqual(current["plan"],expected)
+            pending_manifest=dict(common,operation="recovery_pending_review",prior=chain,expected_prior_fingerprint=chain["review_delta_chain_fingerprint"])
+            pending_result=run(pending_manifest,"pending_delta.json")
+            self.assertEqual(pending_result["review_delta_chain_fingerprint"],chain["review_delta_chain_fingerprint"])
+            self.assertEqual(pending_result["omitted_reviewed_obligation_count"],4)
+            next_manifest=dict(common,operation="recovery_delta_next",review_delta_chain=chain,
+                expected_chain_fingerprint=chain["review_delta_chain_fingerprint"],choices=next_options(current["review"]))
+            chain_next=run(next_manifest,"next_delta.json")
+            self.assertEqual(chain_next["review_delta_chain_fingerprint"],chain["review_delta_chain_fingerprint"])
+            self.assertEqual(chain_next["context_count"],3)
+            run(next_manifest,"next_delta.json",code=2)
+            run(pending_manifest,"no_pending_delta.json",code=2,extra=["--pipeline-journal-only"])
+            self.assertFalse((d/"no_pending_delta.json").exists())
+
             run(delta_replay,"delta_replay.json",code=2)
             run(append,"no_delta.json",code=2,extra=["--pipeline-journal-only"])
             self.assertFalse((d/"no_delta.json").exists())
@@ -522,3 +535,83 @@ class RecoveryReviewDelta(unittest.TestCase):
         a=copy.deepcopy(second_delta);a[0]["notes"][0]["quote"]="missing quote"
         with self.assertRaises(ValueError):
             append(first,first["review_delta_chain_fingerprint"],result["review"]["recovery_review_fingerprint"],a)
+
+
+class RecoveryPending(unittest.TestCase):
+    def test_root_and_delta_pending_partition_and_native_next_lineage(self):
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"]
+        pending=r.prepare_pipeline_recovery_pending_review(b,c,v["journal"],ch,**common,expected_prior_fingerprint=pin)
+        original={(o["case_id"],o["review_id"]) for g in cap["worksheet"]["groups"] for o in g["obligations"]
+            if o["status"]=="UNREVIEWED"}
+        used={(rr["case_id"],n["review_id"]) for rr in review["intake"]["cases"] if rr["result"]
+            for n in rr["result"]["source_review"]["reviewed"]}
+        def ids(worksheet):
+            return {(o["case_id"],o["review_id"]) for g in worksheet["groups"] for o in g["obligations"]
+                if o["status"]=="UNREVIEWED"}
+        self.assertEqual(ids(pending),original-used)
+        self.assertEqual(pending["pending_review_obligation_count"],2)
+        self.assertEqual(pending["omitted_reviewed_obligation_count"],3)
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in pending["cases"]),20)
+        self.assertIsNone(pending["review_delta_chain_fingerprint"])
+        self.assertEqual(pending["root_checkpoint_fingerprint"],pin)
+        row=next(x for x in pending["cases"] if x["pending_review_obligation_count"])
+        rid=next(i for cid,i in ids(pending) if cid==row["case_id"])
+        delta=[dict(case_id=row["case_id"],notes=[dict(review_id=rid,quote="Synthetic operator terms.",
+            classification="UNKNOWN",claim="Fixture",decision_effect="Retain unknown")],recheck_by=row["accepted_recheck_by"])]
+        chain=r.append_pipeline_recovery_review_delta(b,c,v["journal"],ch,delta,**common,
+            expected_prior_fingerprint=pin,expected_current_review_fingerprint=review["recovery_review_fingerprint"])
+        chainpin=chain["review_delta_chain_fingerprint"]
+        restored=r.replay_pipeline_recovery_review_deltas(b,c,v["journal"],chain,**common,expected_chain_fingerprint=chainpin)
+        remaining=r.prepare_pipeline_recovery_pending_review(b,c,v["journal"],chain,**common,expected_prior_fingerprint=chainpin)
+        self.assertEqual(ids(remaining),ids(pending)-{(row["case_id"],rid)})
+        self.assertEqual(remaining["omitted_reviewed_obligation_count"],4)
+        self.assertEqual(remaining["review_delta_chain_fingerprint"],chainpin)
+        self.assertEqual(remaining["root_checkpoint_fingerprint"],pin)
+        self.assertEqual(remaining["review_delta_event_count"],1)
+        from unittest.mock import patch
+        with patch.object(p,"MAX_RESUMES",1):
+            capped=r.prepare_pipeline_recovery_pending_review(b,c,v["journal"],chain,**common,expected_prior_fingerprint=chainpin)
+            self.assertEqual(capped["next_action"],"REVIEW_DELTA_CAPACITY_EXHAUSTED_RETAIN_PENDING")
+            self.assertEqual(ids(capped),ids(remaining))
+            self.assertEqual(capped["remaining_delta_capacity"],0)
+        for row in remaining["cases"]:
+            rr=next(x for x in restored["review"]["cases"] if x["case_id"]==row["case_id"])
+            self.assertEqual(row["retained_findings"],rr["merged"]["next_request"]["findings"] if rr["merged"] else [])
+        self.assertTrue(any(f["status"]=="CONFLICT" for row in remaining["cases"] for f in row["retained_findings"]))
+
+        opts=next_options(restored["review"],all_cases=True)
+        nxt=r.prepare_pipeline_recovery_delta_next(b,c,v["journal"],chain,opts,**common,expected_chain_fingerprint=chainpin)
+        manual=r.prepare_pipeline_recovery_next(b,c,v["journal"],restored["current_checkpoint"],opts,**common,
+            expected_recovery_checkpoint_fingerprint=restored["current_checkpoint"]["recovery_checkpoint_fingerprint"])
+        self.assertEqual(nxt["cases"],manual["cases"])
+        self.assertEqual(nxt["recovery_checkpoint_fingerprint"],manual["recovery_checkpoint_fingerprint"])
+        self.assertEqual(nxt["review_delta_chain_fingerprint"],chainpin)
+        self.assertEqual(nxt["root_checkpoint_fingerprint"],pin)
+        self.assertEqual(nxt["review_delta_event_count"],1)
+        self.assertFalse(nxt["execution_authorized"])
+        self.assertEqual(nxt["source_reads"],0)
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+        with self.assertRaises(ValueError):
+            r.prepare_pipeline_recovery_pending_review(b,c,v["journal"],chain,**common,expected_prior_fingerprint=pin)
+        with self.assertRaises(ValueError):
+            r.prepare_pipeline_recovery_delta_next(b,c,v["journal"],chain,opts,**common,expected_chain_fingerprint="0"*64)
+
+    def test_missing_source_not_reviewable_and_original_held(self):
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture(missing=True,omit=True)
+        out=r.prepare_pipeline_recovery_pending_review(b,c,v["journal"],ch,**common,
+            expected_prior_fingerprint=ch["recovery_checkpoint_fingerprint"])
+        expected_missing={(o["case_id"],o["task_id"],o["url"]) for g in cap["worksheet"]["groups"]
+            for o in g["obligations"] if o["status"]=="MISSING_SOURCE"}
+        actual={(o["case_id"],o["task_id"],o["url"]) for g in out["groups"]
+            for o in g["obligations"] if o["status"]=="MISSING_SOURCE"}
+        self.assertEqual(actual,expected_missing)
+        self.assertEqual(out["missing_obligation_count"],4)
+        self.assertEqual(out["pending_review_obligation_count"],0)
+        self.assertEqual(out["omitted_reviewed_obligation_count"],1)
+        self.assertEqual(out["missing_group_count"],1)
+        self.assertEqual(out["next_action"],"EXPLICIT_MISSING_SOURCE_RETRY_OR_HELD_REVIEW")
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in out["cases"]),20)
+        self.assertEqual(len(out["cases"]),4)
+        self.assertTrue(all(g["text"] is None for g in out["groups"]))
+        self.assertEqual(out["source_reads"],0)

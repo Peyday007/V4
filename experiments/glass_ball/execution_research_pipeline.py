@@ -264,6 +264,26 @@ def resume_pipeline_reviews(ledger_bytes,cases,journal,submissions,*,expected_le
     return _view(state)
 
 
+def _partition_pending_review_groups(ws,intake):
+    """Exact original-body/association partition shared by both journals."""
+    accepted={r["case_id"]:r["result"] for r in intake["cases"]
+              if r["status"]=="PROVISIONAL_CONTEXT"} if intake else {}
+    # The existing canonical quote intake accepts normalized review IDs while
+    # retaining raw note text. Match only the canonical ID, preserve raw history.
+    used={(cid,n["review_id"].strip()) for cid,result in accepted.items()
+          for n in result["source_review"]["reviewed"]}
+    groups=[]
+    for group in ws["groups"]:
+        obligations=[o for o in group["obligations"] if o["status"]!="UNREVIEWED"
+                     or (o["case_id"],o["review_id"]) not in used]
+        if obligations:groups.append(dict(deepcopy(group),obligations=deepcopy(obligations)))
+    remaining=sum(o["status"]=="UNREVIEWED" for g in groups for o in g["obligations"])
+    missing=sum(o["status"]=="MISSING_SOURCE" for g in groups for o in g["obligations"])
+    if remaining+len(used)!=ws["review_obligation_count"] or missing!=ws["missing_obligation_count"]:
+        raise ValueError("pending source worksheet does not partition exact original obligations")
+    return groups,accepted,used,remaining,missing
+
+
 def _pending_review_from_state(state):
     """Project only still-reviewable source slots from one verified replay.
 
@@ -276,17 +296,7 @@ def _pending_review_from_state(state):
     if ws is None:
         raise ValueError("pending source review requires an exact imported snapshot population")
     intake=view["intake"]
-    accepted={r["case_id"]:r["result"] for r in intake["cases"]
-              if r["status"]=="PROVISIONAL_CONTEXT"} if intake else {}
-    # The existing canonical quote intake accepts normalized review IDs while
-    # retaining raw note text. Match only the canonical ID, preserve raw history.
-    used={(cid,n["review_id"].strip()) for cid,result in accepted.items()
-          for n in result["source_review"]["reviewed"]}
-    groups=[]
-    for group in ws["groups"]:
-        obligations=[o for o in group["obligations"] if o["status"]!="UNREVIEWED"
-                     or (o["case_id"],o["review_id"]) not in used]
-        if obligations:groups.append(dict(deepcopy(group),obligations=deepcopy(obligations)))
+    groups,accepted,used,remaining,missing=_partition_pending_review_groups(ws,intake)
     rows=[]
     for case in view["cases"]:
         cid=case["case_id"];prior=accepted.get(cid)
@@ -300,10 +310,7 @@ def _pending_review_from_state(state):
             provisional_findings=deepcopy(prior["findings"]) if prior else [],
             provisional_unresolved=deepcopy(prior["unresolved"]) if prior else [])
         rows.append(row)
-    remaining=sum(o["status"]=="UNREVIEWED" for g in groups for o in g["obligations"])
-    missing=sum(o["status"]=="MISSING_SOURCE" for g in groups for o in g["obligations"])
-    if (remaining+len(used)!=ws["review_obligation_count"] or missing!=ws["missing_obligation_count"]
-            or remaining!=sum(r["pending_review_obligation_count"] for r in rows)
+    if (remaining!=sum(r["pending_review_obligation_count"] for r in rows)
             or missing!=sum(r["missing_obligation_count"] for r in rows)):
         raise ValueError("pending source worksheet does not partition exact original obligations")
     out=dict(protocol="goal5_pipeline_pending_review_worksheet_v1",stage=view["stage"],
@@ -348,9 +355,9 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
-            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas)
+            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
@@ -359,7 +366,9 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint") if operation=="recovery_replay" else
             (*common,"recovery_checkpoint","expected_recovery_checkpoint_fingerprint","choices") if operation=="recovery_next" else
             (*common,"prior","expected_prior_fingerprint","submissions","expected_current_review_fingerprint") if operation=="recovery_review_delta" else
-            (*common,"review_delta_chain","expected_chain_fingerprint"))
+            (*common,"review_delta_chain","expected_chain_fingerprint") if operation=="recovery_review_delta_replay" else
+            (*common,"prior","expected_prior_fingerprint") if operation=="recovery_pending_review" else
+            (*common,"review_delta_chain","expected_chain_fingerprint","choices"))
         _exact_fields(case,fields)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         if operation=="recovery_handoff":artifact=_handoff(state)
@@ -375,6 +384,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_append_review_delta(state,case["prior"],case["expected_prior_fingerprint"],case["submissions"],case["expected_current_review_fingerprint"])
         elif operation=="recovery_review_delta_replay":
             artifact=_replay_review_deltas(state,case["review_delta_chain"],case["expected_chain_fingerprint"])
+        elif operation=="recovery_pending_review":
+            artifact=_prepare_recovery_pending(state,case["prior"],case["expected_prior_fingerprint"])
+        elif operation=="recovery_delta_next":
+            artifact=_prepare_delta_next(state,case["review_delta_chain"],case["expected_chain_fingerprint"],case["choices"])
         else:
             plan=_rebuild_recovery_plan(state,case["recovery_plan"],case["expected_recovery_plan_fingerprint"])
             if operation=="recovery_import":artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])
