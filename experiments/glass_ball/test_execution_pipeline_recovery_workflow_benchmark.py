@@ -56,6 +56,9 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertEqual(s["native_final_chain_bytes"],s["catalog_final_chain_bytes"])
             self.assertLess(s["catalog_assertion_bytes"],s["separate_scoped_assertion_bytes"])
             self.assertTrue(s["compact_review_exact_reconstruction"])
+            self.assertTrue(s["referenced_review_exact_reconstruction"])
+            self.assertEqual(s["current_body_reference_count"],0)
+            self.assertEqual(s["materialized_current_case_count"],3)
             self.assertLess(s["compact_review_artifact_bytes"],s["catalog_review_artifact_bytes"])
             self.assertEqual(s["call_counts"]["catalog_prepare"],dict(restores=1,native_next_views=1))
             self.assertEqual(s["call_counts"]["catalog_append"],dict(restores=1,native_next_views=3))
@@ -63,3 +66,14 @@ class HeldoutRecoveryWorkflow(unittest.TestCase):
             self.assertEqual(s["call_counts"]["native_append"],dict(restores=7,native_next_views=16))
         self.assertEqual(x["real_source_reads"],0)
         self.assertFalse(x["actual_superiority_proven"]);self.assertFalse(x["execution_authorized"])
+
+    def test_catalog_body_reference_benchmark_varied_payloads_and_versions(self):
+        x=evaluate_catalog(repeats=1,reference_payloads=True)
+        self.assertEqual(x["matched_native_rounds"],6);self.assertEqual(x["matched_completed_cases"],6)
+        self.assertEqual([s["current_body_reference_count"] for s in x["scenarios"]],[3,5])
+        for s in x["scenarios"]:
+            self.assertEqual(s["materialized_current_case_count"],3)
+            self.assertTrue(s["referenced_review_exact_reconstruction"])
+            self.assertLess(s["referenced_review_artifact_bytes"],s["compact_review_artifact_bytes"])
+            self.assertEqual(s["fresh_unavailable_count"],1)
+        self.assertFalse(x["actual_superiority_proven"]);self.assertEqual(x["real_source_reads"],0)

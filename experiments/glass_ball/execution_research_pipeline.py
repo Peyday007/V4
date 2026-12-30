@@ -355,7 +355,7 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_expand_review","recovery_catalog_append"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete","recovery_retained_append","recovery_retained_replay","recovery_retained_next","recovery_fresh_batch","recovery_fresh_append","recovery_action_worksheet","recovery_grouped_fresh_batch","recovery_capture_windows","recovery_window_fresh_batch","recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review","recovery_catalog_expand_review","recovery_catalog_append"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
             _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next,_prepare_retained_batch,_complete_retained_batch,_append_retained_completion,_replay_retained_chain,_prepare_retained_next,_prepare_fresh_batch,_append_fresh_completion,_prepare_recovery_action_worksheet,_prepare_grouped_fresh_batch,_prepare_capture_windows,_prepare_window_fresh_batch,_prepare_catalog_batches,_append_catalog_completions,_prepare_compact_catalog_review,_expand_compact_catalog_review)
         fields=(common if operation=="recovery_handoff" else
@@ -375,7 +375,7 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             (*common,"retained_chain","expected_chain_fingerprint") if operation=="recovery_retained_replay" else
             (*common,"prior","expected_prior_fingerprint","selection","group_snapshots","expected_action_worksheet_fingerprint") if operation=="recovery_grouped_fresh_batch" else
             (*common,"prior","expected_prior_fingerprint","selection","window_snapshots","expected_capture_window_plan_fingerprint") if operation=="recovery_window_fresh_batch" else
-            (*common,"prior","expected_prior_fingerprint","choices","selections","observations") if operation in ("recovery_catalog_batches","recovery_catalog_compact_review") else
+            (*common,"prior","expected_prior_fingerprint","choices","selections","observations") if operation in ("recovery_catalog_batches","recovery_catalog_compact_review","recovery_catalog_reference_review") else
             (*common,"prior","expected_prior_fingerprint","compact_review","expected_compact_catalog_review_fingerprint") if operation=="recovery_catalog_expand_review" else
             (*common,"prior","expected_prior_fingerprint","catalog_plan","completions","expected_catalog_plan_fingerprint") if operation=="recovery_catalog_append" else
             (*common,"prior","expected_prior_fingerprint","choices") if operation in ("recovery_action_worksheet","recovery_capture_windows") else
@@ -421,8 +421,8 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_prepare_window_fresh_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"],case["window_snapshots"],case["expected_capture_window_plan_fingerprint"])
         elif operation=="recovery_catalog_batches":
             artifact=_prepare_catalog_batches(state,case["prior"],case["expected_prior_fingerprint"],case["choices"],case["selections"],case["observations"])
-        elif operation=="recovery_catalog_compact_review":
-            artifact=_prepare_compact_catalog_review(state,case["prior"],case["expected_prior_fingerprint"],case["choices"],case["selections"],case["observations"])
+        elif operation in ("recovery_catalog_compact_review","recovery_catalog_reference_review"):
+            artifact=_prepare_compact_catalog_review(state,case["prior"],case["expected_prior_fingerprint"],case["choices"],case["selections"],case["observations"],reference_fresh_bodies=operation=="recovery_catalog_reference_review")
         elif operation=="recovery_catalog_expand_review":
             artifact=_expand_compact_catalog_review(state,case["prior"],case["expected_prior_fingerprint"],case["compact_review"],case["expected_compact_catalog_review_fingerprint"])
         elif operation=="recovery_catalog_append":

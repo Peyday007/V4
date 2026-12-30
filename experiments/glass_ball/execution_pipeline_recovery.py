@@ -1566,43 +1566,146 @@ def append_pipeline_recovery_catalog_completions(ledger_bytes,cases,journal,prio
     return _append_catalog_completions(state,prior,expected_prior_fingerprint,catalog_plan,expected_catalog_plan_fingerprint,completions)
 
 
-def _compact_catalog_review(full):
+_COMPACT_CATALOG_V1="goal5_pinned_recovery_catalog_compact_review_v1"
+_COMPACT_CATALOG_V2="goal5_pinned_recovery_catalog_compact_review_v2"
+
+
+def _reference_catalog_bodies(projection,assignment,observations_by_key):
+    """Only exact current fresh pages, never cached bodies or unavailable rows."""
+    import json
+    collection=projection["collection"];origin=projection["active_request"]["origin"]
+    captured=collection["captured_at"];reused={r["url"] for r in collection.get("reused_pages",[])}
+    assigned=set(assignment["observation_ids"]);count=0
+    if captured!=assignment["captured_at"]:
+        raise ValueError("exact catalog collection and assignment capture time required")
+    for page in collection["pages"]:
+        if page["url"] in reused:continue
+        entry=observations_by_key.get((origin,page["url"],captured))
+        if entry is None:continue
+        index,identity,shot=entry
+        if (identity not in assigned or shot["error"] is not None or
+                shot["text"]!=page["text"] or shot["text_sha256"]!=page["text_sha256"]):
+            continue
+        replacement={k:v for k,v in page.items() if k!="text"}
+        replacement["text_reference"]=dict(observation_index=index,observation_id=identity)
+        # Avoid inflating short inline bodies. Measure the serialized field
+        # representation itself, not predicted human work or acquisition cost.
+        size=lambda x:len(json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode("utf-8"))
+        if size(replacement)<size(page):
+            page.clear();page.update(replacement);count+=1
+    return count
+
+
+def _compact_catalog_review(full,*,reference_fresh_bodies=False):
     """Current review material only; exact retained waves remain in the pinned prior."""
-    rows=[]
+    if type(reference_fresh_bodies) is not bool:raise ValueError("explicit boolean catalog reference mode required")
+    rows=[];reference_count=0
+    plan=full["catalog_plan"]
+    assignments={a["case_id"]:a for a in plan["assignments"]}
+    by_key={(s["origin"],s["url"],s["captured_at"]):(i,_fingerprint(s),s) for i,s in enumerate(plan["observations"])} if reference_fresh_bodies else {}
     for batch in full["review_batches"]:
         native=batch["round"];waves=native["prior_waves"]
+        projection={k:deepcopy(v) for k,v in native.items() if k!="prior_waves"}
+        if reference_fresh_bodies:
+            reference_count+=_reference_catalog_bodies(projection,assignments[batch["case_id"]],by_key)
         rows.append(dict(case_id=batch["case_id"],expected_round_fingerprint=batch["expected_round_fingerprint"],
             initial_fresh_batch_fingerprint=batch["initial_fresh_batch_fingerprint"],
-            current_round_projection={k:deepcopy(v) for k,v in native.items() if k!="prior_waves"},
-            prior_waves_reference=dict(wave_count=len(waves),history_fingerprint=_fingerprint(waves))))
+            current_round_projection=projection,prior_waves_reference=dict(wave_count=len(waves),history_fingerprint=_fingerprint(waves))))
     out={k:deepcopy(v) for k,v in full.items() if k not in ("protocol","review_batches","catalog_review_batches_fingerprint","limitation")}
-    out.update(protocol="goal5_pinned_recovery_catalog_compact_review_v1",review_batches=rows,
+    out.update(protocol=_COMPACT_CATALOG_V1,review_batches=rows,
         full_catalog_review_batches_fingerprint=full["catalog_review_batches_fingerprint"],
         limitation="Current round projection only, not a native collected round. Full prior waves require exact original ledger, journal and prior receipt. Current source bodies, review associations and unknowns remain intact. Reconstruct and verify full native rounds when historical context is needed. No source access, authentication or execution authority.")
+    if reference_fresh_bodies:
+        out.update(protocol=_COMPACT_CATALOG_V2,current_body_reference_count=reference_count,
+            limitation="Current round projection only, not a native collected round. Exact selected fresh bodies may be referenced by catalog observation index and ID; resolve using the same receipt. Cached bodies, unavailable dispositions, review associations and unknowns remain intact. Full prior waves require exact original ledger, journal and prior receipt; expand for exact native replay. No source access, authentication or execution authority.")
     return dict(out,compact_catalog_review_fingerprint=_fingerprint(out))
 
 
-def _prepare_compact_catalog_review(state,prior,pin,choices,selections,observations):
-    return _compact_catalog_review(_prepare_catalog_batches(state,prior,pin,choices,selections,observations))
+def _prepare_compact_catalog_review(state,prior,pin,choices,selections,observations,*,reference_fresh_bodies=False):
+    return _compact_catalog_review(_prepare_catalog_batches(state,prior,pin,choices,selections,observations),reference_fresh_bodies=reference_fresh_bodies)
 
 
 def prepare_pipeline_recovery_compact_catalog_review(ledger_bytes,cases,journal,prior,choices,selections,observations,*,
-        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint):
-    """Optional smaller private review handoff, retaining current review context."""
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,reference_fresh_bodies=False):
+    """Optional smaller private review handoff; default v1 retains inline current bodies."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
-    return _prepare_compact_catalog_review(state,prior,expected_prior_fingerprint,choices,selections,observations)
+    return _prepare_compact_catalog_review(state,prior,expected_prior_fingerprint,choices,selections,observations,reference_fresh_bodies=reference_fresh_bodies)
 
 
-def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
-    if (not isinstance(compact,dict) or compact.get("protocol")!="goal5_pinned_recovery_catalog_compact_review_v1"
+def _require_compact_catalog_pin(compact,compact_pin):
+    if (not isinstance(compact,dict) or compact.get("protocol") not in (_COMPACT_CATALOG_V1,_COMPACT_CATALOG_V2)
             or compact.get("compact_catalog_review_fingerprint")!=compact_pin
             or _fingerprint({k:v for k,v in compact.items() if k!="compact_catalog_review_fingerprint"})!=compact_pin):
         raise ValueError("exact pinned compact catalog review required")
+
+
+def materialize_catalog_review_current_case(compact,case_id,*,expected_compact_catalog_review_fingerprint):
+    """Resolve one current review projection locally. This does not verify the original root."""
+    from execution_workbench_sources import _page_digest,review as validate_current_collection
+    if not isinstance(case_id,str) or not case_id:raise ValueError("explicit selected catalog case ID required")
+    _require_compact_catalog_pin(compact,expected_compact_catalog_review_fingerprint)
+    plan=compact.get("catalog_plan")
+    if (not isinstance(plan,dict) or plan.get("protocol")!="goal5_pinned_recovery_observation_catalog_v1"
+            or plan.get("catalog_plan_fingerprint")!=_fingerprint({k:v for k,v in plan.items() if k!="catalog_plan_fingerprint"})):
+        raise ValueError("exact compact catalog plan required")
+    try:
+        rows=[r for r in compact["review_batches"] if r["case_id"]==case_id]
+        assignments=[a for a in plan["assignments"] if a["case_id"]==case_id]
+        if len(rows)!=1 or len(assignments)!=1:raise ValueError("explicit unique selected catalog case required")
+        row=rows[0];assignment=assignments[0];projection=deepcopy(row["current_round_projection"])
+        request=projection["active_request"];collection=projection["collection"]
+        if (_fingerprint(request)!=assignment["active_request_fingerprint"] or collection["captured_at"]!=assignment["captured_at"]
+                or projection["round_fingerprint"]!=row["expected_round_fingerprint"] or "prior_waves" in projection
+                or compact.get("execution_authorized") is not False or projection.get("execution_authorized") is not False
+                or projection.get("source_context_authenticated") is not False or projection.get("independent_review_authenticated") is not False):
+            raise ValueError("exact scoped current catalog review projection required")
+        # Validates all bounded physical assertions, incl. exact body digest
+        # and duplicate origin/URL/instant. It does not fetch or authenticate.
+        observations=plan["observations"];_catalog_observations(observations)
+        reused={r["url"] for r in collection.get("reused_pages",[])}
+        assigned=set(assignment["observation_ids"])
+        seen=set()
+        for page in collection["pages"]:
+            if page["url"] in seen:raise ValueError("duplicate current catalog page")
+            seen.add(page["url"])
+            if "text_reference" not in page:
+                _exact_fields(page,("url","text","text_sha256"))
+                if not isinstance(page["text"],str) or _page_digest(page["text"])!=page["text_sha256"]:
+                    raise ValueError("inline current source body identity mismatch")
+                continue
+            _exact_fields(page,("url","text_sha256","text_reference"))
+            ref=page["text_reference"];_exact_fields(ref,("observation_index","observation_id"))
+            i=ref["observation_index"]
+            if (compact["protocol"]!=_COMPACT_CATALOG_V2 or type(i) is not int or not 0<=i<len(observations)
+                    or page["url"] in reused):
+                raise ValueError("exact fresh catalog reference required")
+            shot=observations[i];identity=_fingerprint(shot)
+            if (identity!=ref["observation_id"] or identity not in assigned or shot["origin"]!=request["origin"]
+                    or shot["url"]!=page["url"] or shot["captured_at"]!=collection["captured_at"]
+                    or shot["error"] is not None or shot["text"] is None or shot["text_sha256"]!=page["text_sha256"]):
+                raise ValueError("catalog reference outside exact current scoped observation")
+            page.pop("text_reference");page["text"]=shot["text"]
+        # Reuse the native deterministic route/collection gate after hydration.
+        # Do not admit any semantic notes or claim the omitted root was replayed.
+        validate_current_collection(request,projection["directives"],collection,[],expected_fingerprint=collection["collection_fingerprint"])
+    except (TypeError,KeyError,IndexError,AttributeError) as exc:
+        raise ValueError("invalid compact catalog review projection") from exc
+    return dict(protocol="goal5_compact_catalog_current_case_projection_v1",case_id=case_id,
+        compact_catalog_review_fingerprint=expected_compact_catalog_review_fingerprint,
+        expected_round_fingerprint=row["expected_round_fingerprint"],prior_waves_reference=deepcopy(row["prior_waves_reference"]),
+        current_round_projection=projection,source_reads=0,source_context_authenticated=False,source_freshness_authenticated=False,
+        qualification_authenticated=False,independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller-pinned current projection with exact local body references resolved; original root and full native round have not been replayed. Use expand for full replay, not this projection as a native completion.")
+
+
+def _expand_compact_catalog_review(state,prior,pin,compact,compact_pin):
+    _require_compact_catalog_pin(compact,compact_pin)
     plan=compact.get("catalog_plan")
     if not isinstance(plan,dict) or plan.get("prior_fingerprint")!=pin or not all(k in plan for k in ("choices","selections","observations")):
         raise ValueError("exact original catalog and prior required")
     full=_prepare_catalog_batches(state,prior,pin,plan["choices"],plan["selections"],plan["observations"])
-    if _compact_catalog_review(full)!=compact:raise ValueError("exact compact catalog review replay mismatch")
+    if _compact_catalog_review(full,reference_fresh_bodies=compact["protocol"]==_COMPACT_CATALOG_V2)!=compact:
+        raise ValueError("exact compact catalog review replay mismatch")
     return full
 
 

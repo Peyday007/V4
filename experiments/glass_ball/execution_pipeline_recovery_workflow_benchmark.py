@@ -349,13 +349,14 @@ CATALOG_CASES=(
 )
 
 
-def evaluate_catalog(repeats=3):
+def evaluate_catalog(repeats=3,*,reference_payloads=False):
     """Compare public per-case native workflow against the exact catalog path.
 
     Two synthetic scenario topologies (one shared instant vs two distinct
     instants and changed source versions); both use competent local indexing.
     """
     if type(repeats) is not int or not 1<=repeats<=10:raise ValueError("bounded repeat count")
+    if type(reference_payloads) is not bool:raise ValueError("explicit boolean reference benchmark mode required")
     from execution_workbench_retention import merge_context
     results=[]
     for index,cases in enumerate(CATALOG_CASES):
@@ -382,6 +383,11 @@ def evaluate_catalog(repeats=3):
             for url in pv["fresh_source_urls"]:
                 key=(request["origin"],url,at)
                 body=None if url==missing else "Synthetic source version at "+at
+                if reference_payloads and body is not None:
+                    # Varied short/large payloads and exact version text; both
+                    # arms consume the same deterministic observation index.
+                    if url==shared:body+=(" Synthetic source context with distinct captured version."*(120 if at==NEW_DEADLINE else 180))
+                    elif index:body+=" Additional synthetic detail."*60
                 shot=dict(origin=key[0],url=url,captured_at=at,text=body,text_sha256=_page_digest(body) if body else None,
                     error=None if body else "Predeclared unavailable fixture")
                 if key in observations:assert observations[key]==shot
@@ -412,7 +418,7 @@ def evaluate_catalog(repeats=3):
         completions=[];review_ids=set()
         for selection,batch in zip(selections,native_review,strict=True):
             collection=batch["round"]["collection"]
-            notes=[dict(review_id=i["review_id"],quote=next(s["text"] for s in collection["pages"] if s["url"]==i["url"]),
+            notes=[dict(review_id=i["review_id"],quote=next(s["text"] for s in collection["pages"] if s["url"]==i["url"])[:120],
                 classification="UNKNOWN",claim="Predeclared fixture disposition",decision_effect="Remain unresolved") for i in collection["review_items"]]
             ids={n["review_id"] for n in notes};assert not ids&review_ids;review_ids.update(ids)
             completions.append(dict(case_id=selection["case_id"],expected_round_fingerprint=batch["round"]["round_fingerprint"],
@@ -421,6 +427,16 @@ def evaluate_catalog(repeats=3):
         expanded=recovery.expand_pipeline_recovery_compact_catalog_review(b,c,journal,prior,compact,**kw,
             expected_prior_fingerprint=pin,expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])
         assert expanded==catalog_review and _size(compact)<_size(catalog_review)
+        references=recovery.prepare_pipeline_recovery_compact_catalog_review(b,c,journal,prior,opts,selections,obs,**kw,
+            expected_prior_fingerprint=pin,reference_fresh_bodies=True)
+        ref_pin=references["compact_catalog_review_fingerprint"]
+        ref_expanded=recovery.expand_pipeline_recovery_compact_catalog_review(b,c,journal,prior,references,**kw,
+            expected_prior_fingerprint=pin,expected_compact_catalog_review_fingerprint=ref_pin)
+        hydrated=[recovery.materialize_catalog_review_current_case(references,x["case_id"],expected_compact_catalog_review_fingerprint=ref_pin)["current_round_projection"] for x in references["review_batches"]]
+        assert ref_expanded==catalog_review and hydrated==[x["current_round_projection"] for x in compact["review_batches"]]
+        expected_refs=(3 if not index else 5) if reference_payloads else 0
+        assert references["current_body_reference_count"]==expected_refs
+        if reference_payloads:assert _size(references)<_size(compact)
         cp=catalog_review["catalog_plan"]
         def native_append():
             head=prior;head_pin=pin;choices=opts
@@ -456,11 +472,13 @@ def evaluate_catalog(repeats=3):
             catalog_assertion_bytes=_size(obs),separate_scoped_assertion_bytes=_size(scoped_input),
             native_review_artifact_bytes=_size(native_review),catalog_review_artifact_bytes=_size(catalog_review),
             compact_review_artifact_bytes=_size(compact),compact_review_exact_reconstruction=expanded==catalog_review,
+            referenced_review_artifact_bytes=_size(references),current_body_reference_count=references["current_body_reference_count"],
+            referenced_review_exact_reconstruction=ref_expanded==catalog_review,materialized_current_case_count=len(hydrated),
             native_final_chain_bytes=_size(chain),catalog_final_chain_bytes=_size(returned["chain"]),
             fresh_unavailable_count=returned["fresh_unavailable_count"],call_counts=counts,
             median_wall_ns={k:int(median(v)) for k,v in timings.items()}))
     assert all(x["original_questions"]==20 and x["matched_completed_cases"]==3 for x in results)
-    return dict(protocol="goal5_heldout_observation_catalog_comparison_v1",scenarios=results,
+    return dict(protocol="goal5_heldout_observation_catalog_comparison_v1",reference_payloads=reference_payloads,scenarios=results,
         matched_native_rounds=sum(x["matched_native_rounds"] for x in results),
         matched_completed_cases=sum(x["matched_completed_cases"] for x in results),
         real_source_reads=0,actual_human_minutes=None,actual_cash=None,actual_superiority_proven=False,execution_authorized=False,
@@ -473,5 +491,6 @@ if __name__=="__main__":
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--compatible-windows",action="store_true")
     mode.add_argument("--catalog",action="store_true")
+    mode.add_argument("--catalog-references",action="store_true")
     args=p.parse_args()
-    print(json.dumps(evaluate_catalog() if args.catalog else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))
+    print(json.dumps(evaluate_catalog(reference_payloads=args.catalog_references) if args.catalog or args.catalog_references else evaluate_compatible_windows() if args.compatible_windows else evaluate(),sort_keys=True,indent=2))

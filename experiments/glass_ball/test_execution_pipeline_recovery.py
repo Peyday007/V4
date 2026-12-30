@@ -1558,6 +1558,111 @@ class RecoveryObservationCatalog(unittest.TestCase):
                 self.assertEqual(json.loads(op.read_bytes()),artifact);self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
                 self.assertEqual(subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True).returncode,2)
 
+    def test_fresh_catalog_body_reference_exact_and_private(self):
+        from execution_workbench_sources import _page_digest
+        b,c,v,review,prior,kw,opts,sels,obs=self.inputs()
+        # One large shared body, one short body and an unavailable assertion.
+        body="Explicit synthetic large source context. "*190
+        obs[0]=dict(obs[0],text=body,text_sha256=_page_digest(body))
+        pin=prior["recovery_checkpoint_fingerprint"];journal=v["journal"]
+        args=(b,c,journal,prior);pins=dict(kw,expected_prior_fingerprint=pin)
+        full=r.prepare_pipeline_recovery_catalog_batches(*args,opts,sels,obs,**pins)
+        inline=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins)
+        compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=True)
+        compact_pin=compact["compact_catalog_review_fingerprint"]
+        self.assertEqual(compact["current_body_reference_count"],3);self.assertLess(len(raw(compact)),len(raw(inline))-20000)
+        self.assertEqual(compact["catalog_plan"],inline["catalog_plan"])
+        self.assertEqual(compact["fresh_unavailable_count"],full["fresh_unavailable_count"])
+        self.assertEqual(raw(r.expand_pipeline_recovery_compact_catalog_review(*args,compact,**pins,expected_compact_catalog_review_fingerprint=compact_pin)),raw(full))
+        for projected,native in zip(compact["review_batches"],inline["review_batches"],strict=True):
+            cid=projected["case_id"]
+            materialized=r.materialize_catalog_review_current_case(compact,cid,expected_compact_catalog_review_fingerprint=compact_pin)
+            self.assertEqual(materialized["current_round_projection"],native["current_round_projection"])
+            self.assertFalse(materialized["execution_authorized"]);self.assertFalse(materialized["source_context_authenticated"])
+            self.assertNotIn("prior_waves",materialized["current_round_projection"])
+            page=next(p for p in projected["current_round_projection"]["collection"]["pages"] if p["url"]==obs[0]["url"])
+            self.assertNotIn("text",page);self.assertEqual(page["text_reference"],dict(observation_index=0,observation_id=r._fingerprint(obs[0])))
+            for short in (p for p in projected["current_round_projection"]["collection"]["pages"] if p["url"]==obs[1]["url"]):
+                self.assertEqual(short["text"],obs[1]["text"]);self.assertNotIn("text_reference",short)
+        def repin(x):
+            x["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in x.items() if k!="compact_catalog_review_fingerprint"})
+            return x["compact_catalog_review_fingerprint"]
+        for update in (dict(observation_index=1,observation_id=r._fingerprint(obs[1])),
+                       dict(observation_index=2,observation_id=r._fingerprint(obs[2])),
+                       dict(observation_index=True),dict(observation_index=-1),dict(observation_id="0"*64)):
+            bad=copy.deepcopy(compact);row=bad["review_batches"][0]
+            page=next(p for p in row["current_round_projection"]["collection"]["pages"] if "text_reference" in p)
+            page["text_reference"].update(update)
+            badpin=repin(bad)
+            with self.assertRaises(ValueError):r.materialize_catalog_review_current_case(bad,row["case_id"],expected_compact_catalog_review_fingerprint=badpin)
+            with self.assertRaisesRegex(ValueError,"replay mismatch"):
+                r.expand_pipeline_recovery_compact_catalog_review(*args,bad,**pins,expected_compact_catalog_review_fingerprint=badpin)
+        # Rehashing the outer artifact (even plus its collection) must not
+        # make a mismatched inline source body or old native review IDs valid.
+        for rehash_collection in (False,True):
+            bad=copy.deepcopy(compact);row=bad["review_batches"][0];collection=row["current_round_projection"]["collection"]
+            page=next(p for p in collection["pages"] if "text_reference" not in p)
+            page["text"]="Fabricated short inline content";page["text_sha256"]=_page_digest(page["text"])
+            if rehash_collection:collection["collection_fingerprint"]=r._fingerprint({k:v for k,v in collection.items() if k!="collection_fingerprint"})
+            badpin=repin(bad)
+            with self.assertRaises(ValueError):r.materialize_catalog_review_current_case(bad,row["case_id"],expected_compact_catalog_review_fingerprint=badpin)
+        with self.assertRaises(ValueError):r.materialize_catalog_review_current_case(compact,"fixture-0",expected_compact_catalog_review_fingerprint=compact_pin)
+        with self.assertRaises(ValueError):r.materialize_catalog_review_current_case(compact,sels[0]["case_id"],expected_compact_catalog_review_fingerprint="0"*64)
+        with self.assertRaises(ValueError):r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies="yes")
+        base=dict(cases=c,expected_journal_fingerprint=v["journal_fingerprint"],prior=prior,expected_prior_fingerprint=pin)
+        man=dict(base,operation="recovery_catalog_reference_review",choices=opts,selections=sels,observations=obs)
+        man2=dict(base,operation="recovery_catalog_expand_review",compact_review=compact,expected_compact_catalog_review_fingerprint=compact_pin)
+        import json,pathlib,stat,subprocess,sys,tempfile
+        import execution_evidence as evidence
+        with tempfile.TemporaryDirectory() as td:
+            d=pathlib.Path(td);ledger=d/"ledger.json";ledger.write_bytes(b);jf=d/"journal.json";jf.write_bytes(raw(journal))
+            for i,(manifest,artifact) in enumerate(((man,compact),(man2,full))):
+                self.assertEqual(p.dispatch_pipeline(b,manifest,journal,expected_ledger_sha256=sha(b),as_of=journal["as_of"])["recovery_artifact"],artifact)
+                cp=d/f"input{i}.json";cp.write_bytes(raw(manifest));op=d/f"output{i}.json"
+                cmd=[sys.executable,str(pathlib.Path(evidence.__file__).resolve()),"--ledger",str(ledger),"--ledger-sha256",sha(b),"--case",str(cp),"--case-sha256",sha(cp.read_bytes()),"--as-of",journal["as_of"],"--workbench-pipeline","--pipeline-journal",str(jf),"--pipeline-journal-sha256",sha(jf.read_bytes()),"--output",str(op)]
+                proc=subprocess.run(cmd,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,1,proc.stderr);self.assertEqual(stat.S_IMODE(op.stat().st_mode),0o600)
+                self.assertEqual(json.loads(op.read_bytes()),artifact);self.assertFalse(json.loads(proc.stdout)["execution_authorized"])
+                self.assertEqual(subprocess.run(cmd+["--pipeline-journal-only"],capture_output=True).returncode,2)
+
+    def test_cached_same_body_and_url_is_not_replaced_by_sibling_fresh_assertion(self):
+        from unittest.mock import patch
+        from execution_workbench_sources import _page_digest
+        body="Synthetic operator terms. Context only. "+"Long retained synthetic context. "*180
+        with patch("test_execution_pipeline_recovery.BODY",body):
+            b,c,v,pl,cap,review,prior,kw=checkpoint_fixture()
+        opts=next_options(review,all_cases=True);reqs={x["case_id"]:x["request"] for x in pl["source_cases"]}
+        cache="https://new.example/terms";fresh="https://bodyref.example/fresh";sels=[]
+        for o in opts:
+            cid=o["case_id"]
+            if cid not in ("fixture-1","fixture-2"):continue
+            rr=next(x for x in review["cases"] if x["case_id"]==cid)
+            t=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+            o["directives"]=[dict(task_id=t["task_id"],alternative=(t["alternatives"] or [None])[0],urls=[cache,fresh])]
+            sels.append(dict(case_id=cid,captured_at=reqs[cid]["as_of"]))
+        obs=[dict(origin="FIXTURE",url=url,captured_at=sels[0]["captured_at"],text=body,text_sha256=_page_digest(body),error=None) for url in (cache,fresh)]
+        args=(b,c,v["journal"],prior);pins=dict(kw,expected_prior_fingerprint=prior["recovery_checkpoint_fingerprint"])
+        inline=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins)
+        compact=r.prepare_pipeline_recovery_compact_catalog_review(*args,opts,sels,obs,**pins,reference_fresh_bodies=True)
+        self.assertEqual(compact["current_body_reference_count"],3)
+        rows={row["case_id"]:row for row in compact["review_batches"]}
+        col=rows["fixture-1"]["current_round_projection"]["collection"]
+        reused=next(p for p in col["pages"] if p["url"]==cache)
+        self.assertEqual(reused["text"],body);self.assertNotIn("text_reference",reused)
+        self.assertEqual([x["url"] for x in col["reused_pages"]],[cache])
+        sibling=next(p for p in rows["fixture-2"]["current_round_projection"]["collection"]["pages"] if p["url"]==cache)
+        self.assertEqual(sibling["text_reference"],dict(observation_index=0,observation_id=r._fingerprint(obs[0])))
+        for row in inline["review_batches"]:
+            restored=r.materialize_catalog_review_current_case(compact,row["case_id"],expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])
+            self.assertEqual(restored["current_round_projection"],row["current_round_projection"])
+        bad=copy.deepcopy(compact)
+        page=next(p for p in bad["review_batches"][0]["current_round_projection"]["collection"]["pages"] if p["url"]==cache)
+        page.pop("text");page["text_reference"]=sibling["text_reference"]
+        bad["compact_catalog_review_fingerprint"]=r._fingerprint({k:v for k,v in bad.items() if k!="compact_catalog_review_fingerprint"})
+        with self.assertRaises(ValueError):r.materialize_catalog_review_current_case(bad,"fixture-1",expected_compact_catalog_review_fingerprint=bad["compact_catalog_review_fingerprint"])
+        full=r.prepare_pipeline_recovery_catalog_batches(*args,opts,sels,obs,**pins)
+        self.assertEqual(raw(full),raw(r.expand_pipeline_recovery_compact_catalog_review(*args,compact,**pins,expected_compact_catalog_review_fingerprint=compact["compact_catalog_review_fingerprint"])))
+
     def test_catalog_restarts_from_retained_prefix_and_preserves_it(self):
         b,c,v,review,prior,kw,opts,sels,obs=self.inputs();journal=v["journal"]
         pin=prior["recovery_checkpoint_fingerprint"]
