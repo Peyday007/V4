@@ -36,7 +36,7 @@ def cases():
     q,waves,_,_,r,_=origin("Synthetic license","permissions","error")
     yield "prepare_query_progress",dict(operation="prepare_query_progress",request=q,waves=waves,prior_rounds=[r],options=QUERY_OPTIONS)
 
-def invoke(root,name,command,mode="normal",parent_path=None):
+def invoke(root,name,command,mode="normal",parent_path=None,setup=""):
     source=root/(name+".json");dst=root/(name+".out")
     raw=json.dumps(command).encode();source.write_bytes(raw)
     script=PATCHES[mode]
@@ -46,7 +46,7 @@ def invoke(root,name,command,mode="normal",parent_path=None):
         prelude=("import sys, importlib.util; spec=importlib.util.spec_from_file_location('cli_parent',"+repr(str(parent_path))+"); "
                  "module=importlib.util.module_from_spec(spec); sys.modules['cli_parent']=module; spec.loader.exec_module(module)\n")
     else:prelude=""
-    p=subprocess.run([sys.executable,"-c","import os; os.umask(0o022)\n"+prelude+script,"--input",str(source),
+    p=subprocess.run([sys.executable,"-c","import os; os.umask(0o022)\n"+prelude+setup+script,"--input",str(source),
         "--sha256",hashlib.sha256(raw).hexdigest(),"--output",str(dst)],cwd=ROOT,
         capture_output=True,text=True,timeout=30)
     return p,dst
@@ -86,5 +86,132 @@ class GeneralReceiptCLI(unittest.TestCase):
                 self.assertIn("inspect exact output before retry",p.stderr)
                 self.assertEqual(out.read_bytes(),normal.read_bytes())
                 self.assertEqual(out.stat().st_mode&0o777,0o600)
+
+
+# These are controlled source packets, never commercial investigations.
+FIXED_CLOCK="""
+import execution_workbench_queries as query_module
+import execution_workbench_sources as source_module
+from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+query_module.datetime=FixedCaptureTime
+source_module.datetime=FixedCaptureTime
+"""
+NO_PAGE="""
+def unexpected_page(*a,**kw):raise AssertionError("page callback before exact source key validation")
+source_module.ExactRoundSnapshotReader.read=unexpected_page
+"""
+NO_SEARCH="""
+def unexpected_search(*a,**kw):raise AssertionError("repeat search after checkpoint recovery")
+query_module._read_search_capture=unexpected_search
+"""
+PENDING_URL="https://fixture.example/cli-private-pending"
+PENDING_BODY="Synthetic exact source body"
+def pending_cases():
+    from execution_workbench_round import preview
+    from test_execution_workbench_round import OPTIONS
+    def envelope(core,phrases):
+        return dict(core,search_snapshots={p:[dict(kind="web",url=PENDING_URL)] for p in phrases},
+                    source_snapshots={PENDING_URL:PENDING_BODY})
+    for name in ("Synthetic equipment lease","Synthetic service coordination","Synthetic supply schedule"):
+        q=request(name,"Fixture buyer","Fixture offer")
+        core=dict(operation="research_round_snapshot",request=q,waves=[],directives=[],options=OPTIONS)
+        yield "ordinary",envelope(core,preview(q,[],[],**OPTIONS)["search_phrases"])
+    from test_execution_workbench_query_progress_bound import CASES,first,BUDGETS
+    from execution_workbench_query_progress import prepare_query_progress
+    for case in CASES:
+        q,h,r,_,_=first(case)
+        p=prepare_query_progress(q,h,[r],**BUDGETS)
+        core=dict(operation="query_progress_round_snapshot",request=q,waves=h,prior_rounds=[r],
+                  options=BUDGETS,expected_fingerprint=p["progress_fingerprint"])
+        yield "bound",envelope(core,p["round_preview"]["search_phrases"])
+    from test_execution_workbench_scope_replay_cost import CASES as SCOPE_CASES,inputs,OPTIONS as SCOPE_OPTIONS
+    from execution_workbench_scope_adjudication import prepare_scope_research_round
+    for case in SCOPE_CASES:
+        args,a=inputs(case,"retrieve")
+        base=prepare_scope_research_round(*args,a,**SCOPE_OPTIONS)
+        link=base["criterion_links"][0]
+        question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+        opts=dict(SCOPE_OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,anchors=[dict(
+            task_id=link["task_id"],alternative=link["alternative"],scope_anchor=args[0]["scope"]["business"],
+            alternative_anchor=link["alternative"],intent=question)])
+        p=prepare_scope_research_round(*args,a,**opts)
+        core=dict(operation="scope_research_round_snapshot",**dict(zip(("request","waves","task_id","criteria","mappings"),args)),
+                  assessments=a,options=opts,expected_fingerprint=p["scope_research_fingerprint"])
+        yield "scope",envelope(core,p["round_preview"]["search_phrases"])
+    from test_execution_workbench_gb1 import upstream,prepared,raw
+    from execution_workbench_gb1 import start_gb1_checks
+    from test_execution_workbench_queries import Search
+    from unittest.mock import patch
+    from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+    original=upstream();b,d=raw(original);q=prepared(original)["workbench_request"];cid="local:price"
+    empty=dict(max_queries=0,max_urls_per_association=1,max_unique_urls=1,anchors=[],association_key="GB1_CHECK_ID")
+    blank=start_gb1_checks(b,d,q,[],[cid],directives=[],options=empty)
+    tid=blank["checks"][cid]["task_id"];current=blank["round"]["active_request"]
+    task=next(t for t in build(current)["tasks"] if t["task_id"]==tid)
+    anchor=dict(check_id=cid,scope_anchor=current["scope"]["business"],intent=task["question"].split()[0])
+    opts=dict(empty,max_queries=3,anchors=[anchor]);search=Search([dict(kind="web",url=PENDING_URL)])
+    with patch("execution_workbench_queries.datetime",FixedCaptureTime):
+        start_gb1_checks(b,d,q,[],[cid],directives=[],options=opts,search_reader=search,capture_search_only=True)
+    core=dict(operation="gb1_check_round_snapshot",gb1_request_json=b.decode(),gb1_request_sha256=d,
+              request=q,waves=[],check_ids=[cid],directives=[],options=opts)
+    yield "selected",envelope(core,[x["phrase"] for x in search.calls])
+
+
+class PendingSearchReceiptCLI(unittest.TestCase):
+    def test_subprocess_preserves_exact_pending_search_and_resumes_without_second_search(self):
+        from unittest.mock import patch
+        from execution_workbench_cli import dispatch
+        from execution_workbench_round import SearchReceiptPending
+        from test_execution_workbench_scope_replay_cost import FixedCaptureTime
+        for index,(route,valid) in enumerate(pending_cases()):
+            with self.subTest(route=route,index=index),TemporaryDirectory() as tmp:
+                root=Path(tmp);broken=dict(valid,source_snapshots={}) if index%2==0 else dict(valid,
+                    source_snapshots={**valid["source_snapshots"],"https://fixture.example/unrequested":"Unrequested fixture"})
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    with self.assertRaises(SearchReceiptPending) as original:dispatch(broken)
+                    expected=dispatch(valid)
+                p,out=invoke(root,"pending",broken,setup=FIXED_CLOCK+NO_PAGE)
+                self.assertEqual(p.returncode,1,p.stderr)
+                self.assertTrue(out.is_file(),"completed exact search must survive the process boundary")
+                self.assertEqual(out.stat().st_mode&0o777,0o600)
+                pending=json.loads(out.read_bytes())
+                self.assertEqual(pending["protocol"],"goal5_offline_pending_search_receipt_v1")
+                self.assertEqual(pending["operation"],broken["operation"])
+                self.assertEqual(pending["input_sha256"],hashlib.sha256((root/"pending.json").read_bytes()).hexdigest())
+                self.assertEqual(pending["status"],"SOURCE_COLLECTION_PENDING")
+                self.assertFalse(pending["execution_authorized"]);self.assertNotIn("result",pending)
+                self.assertEqual(pending["capture"],original.exception.capture)
+                self.assertEqual(pending["reason"],original.exception.reason)
+                self.assertEqual(pending["capture"]["round_preview"]["fresh_source_urls"],[PENDING_URL])
+                self.assertNotIn(PENDING_URL,p.stderr);self.assertNotIn(PENDING_BODY,p.stderr);self.assertEqual(p.stdout,"")
+                # An imported exact receipt must go back through the same checked operation.
+                imported=dict(valid,search_result=pending["capture"]["search_result"])
+                if route in ("ordinary","selected"):imported["search_snapshots"]={}
+                else:imported.pop("search_snapshots")
+                resumed,receipt=invoke(root,"resume",imported,setup=FIXED_CLOCK+NO_SEARCH)
+                self.assertEqual(resumed.returncode,0,resumed.stderr)
+                self.assertEqual(json.loads(receipt.read_bytes())["result"],expected)
+                # A never-executed/invalid search is an ordinary failure, not a pending receipt.
+                invalid=dict(valid,search_snapshots={})
+                fail,absent=invoke(root,"invalid",invalid,setup=FIXED_CLOCK+NO_SEARCH+NO_PAGE)
+                self.assertEqual(fail.returncode,2,fail.stderr);self.assertFalse(absent.exists())
+
+    def test_pending_receipt_atomic_failure_paths_do_not_publish_false_completion(self):
+        _,valid=next(pending_cases());broken=dict(valid,source_snapshots={})
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);p,normal=invoke(root,"normal",broken,setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,1,p.stderr);exact=normal.read_bytes()
+            for mode,exit_code in (("midwrite",47),("afterlink",48),("race",2),("dirsync",2)):
+                with self.subTest(mode=mode):
+                    p,out=invoke(root,mode,broken,mode,setup=FIXED_CLOCK+NO_PAGE)
+                    self.assertEqual(p.returncode,exit_code,p.stderr)
+                    if mode=="midwrite":self.assertFalse(out.exists())
+                    elif mode=="race":self.assertEqual(out.read_bytes(),b"independent competing receipt")
+                    else:
+                        self.assertEqual(out.read_bytes(),exact)
+                        self.assertEqual(out.stat().st_mode&0o777,0o600)
+                        if mode=="dirsync":self.assertIn("inspect exact output before retry",p.stderr)
+            p,out=invoke(root,"normal",broken,setup=FIXED_CLOCK+NO_PAGE)
+            self.assertEqual(p.returncode,2,p.stderr);self.assertEqual(out.read_bytes(),exact)
 
 if __name__=="__main__":unittest.main()

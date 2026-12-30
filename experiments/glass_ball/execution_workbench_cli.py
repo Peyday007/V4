@@ -43,7 +43,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context, SnapshotReader, ExactRoundSnapshotReader
 from execution_workbench_queries import ExactRoundSearchSnapshotReader
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_residual_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
-from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
+from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round, SearchReceiptPending
 from execution_workbench_query_progress import prepare_query_progress, start_query_progress, capture_query_progress_search
 from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
 
@@ -902,9 +902,25 @@ def main():
                 if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode)&0o077 or (
                     hasattr(os,"geteuid") and info.st_uid!=os.geteuid()):
                     raise ValueError("existing fixture journal must be an owner-private regular file")
-        result = dispatch(envelope)
-        output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
-                  "input_sha256": args.sha256, "result": result}
+        pending_search = False
+        try:
+            result = dispatch(envelope)
+        except SearchReceiptPending as exc:
+            # The checked adapter has already completed an exact search.
+            # Preserve the original checkpoint across the process boundary
+            # without advertising collection success or publishing private
+            # evidence to stdout/stderr. Invalid/uncaptured searches still
+            # follow the ordinary error path. No second capture or replay.
+            if journal_command or args.checkpoint_only or args.recovery_manifest_only or args.checkpoint_file is not None:
+                raise ValueError("pending search requires a normal offline receipt") from exc
+            pending_search = True
+            output = {"protocol": "goal5_offline_pending_search_receipt_v1",
+                      "operation": op, "input_sha256": args.sha256,
+                      "status": "SOURCE_COLLECTION_PENDING", "reason": exc.reason,
+                      "capture": exc.capture, "execution_authorized": False}
+        else:
+            output = {"protocol": "goal5_offline_command_result_v1", "operation": op,
+                      "input_sha256": args.sha256, "result": result}
         if args.checkpoint_file is not None:
             output["attached_checkpoint_file_sha256"]=args.checkpoint_sha256
         if args.checkpoint_only:
@@ -935,6 +951,8 @@ def main():
                     raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
                 raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
             raise
+        if pending_search:
+            parser.exit(1,"Source collection pending; exact search checkpoint published to the requested private output. Correct source configuration and resume with the captured search receipt.\n")
         if op in ("prepare_source_population","import_source_population_snapshots",
                   "prepare_source_population_review","apply_source_population_review") and (
                 result["intake_error_count"] or result.get("missing_group_count",0) or result.get("review_error_count",0)):
