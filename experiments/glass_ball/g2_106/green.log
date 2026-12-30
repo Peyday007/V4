@@ -1,0 +1,13 @@
+PASS historical negative payer retained on selected precedent
+PASS historical negative payer retained on selected related opening
+PASS historical negative payer retained on selected demand
+PASS historical negative payer retained on selected need
+PASS historical negative payer retained on selected supply
+PASS implicit native same-buyer member exposes historical rate misread
+PASS selected related member RES-6 denial without expired claim
+PASS unselected arrangement does not poison selected unrelated one
+PASS selected missing and foreign members held without foreign fact use
+PASS member removal changes model identity and clears specific stale hold
+PASS current valid member mapping changes identity even with same watermark and numeric inputs
+PASS direct selected card behavior still holds
+{"pass":12,"fail":0}

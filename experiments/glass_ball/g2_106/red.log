@@ -1,0 +1,15 @@
+FAIL historical negative payer retained on selected precedent []
+FAIL historical negative payer retained on selected related opening []
+FAIL historical negative payer retained on selected demand []
+FAIL historical negative payer retained on selected need []
+FAIL historical negative payer retained on selected supply []
+FAIL implicit native same-buyer member exposes historical rate misread []
+FAIL selected related member RES-6 denial without expired claim []
+PASS unselected arrangement does not poison selected unrelated one
+FAIL selected missing and foreign members held without foreign fact use []
+FAIL member removal changes model identity and clears specific stale hold []
+FAIL current valid member mapping changes identity even with same watermark and numeric inputs Expected "actual" to be strictly unequal to:
+
+'d21406604b4591616087bce48a984408acbe09be4214b7f07814c306296312fc'
+PASS direct selected card behavior still holds
+{"pass":2,"fail":10}

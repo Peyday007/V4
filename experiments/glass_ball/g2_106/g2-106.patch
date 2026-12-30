@@ -1,0 +1,57 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -846,7 +846,7 @@
+ export async function loadRevisionModel(revision: PlanRevisionInput, contract: GoalContract): Promise<RevisionModel> {
+   const { getWorkstream } = await import('../../repos/register.ts');
+   const { readTarget } = await import('../goals/target.ts');
+-  const { composeGoalModel } = await import('../cash/goalScenario.ts');
++  const { composeGoalModel, arrangementTarget, ARRANGEMENT_ID_PREFIX } = await import('../cash/goalScenario.ts');
+   const { loadCashKnowledge, forgetKnowledge } = await import('../quant/knowledge.ts');
+   const goal = await getWorkstream(revision.goalId);
+   const target = goal ? await readTarget(goal) : null;
+@@ -907,7 +907,25 @@
+   // selected current cards in one existing scoped batch; never feed their
+   // RECOMMENDATION rows into the quantitative evidence pool.
+   const { cardFactsForMany } = await import('../../repos/cashCardFacts.ts');
+-  const selectedOpenings = new Map([...knowledge.opportunities].filter(([id]) => ids.includes(id)));
++  // Constructed arrangements are not stored as cash openings. Include the
++  // actual scoped openings their selected composition consumes: the direct
++  // parts, transferred precedent and the canonical same-buyer context.
++  // Reuse arrangementTarget rather than recreate its payer normalization.
++  const arrangementMembers = arrangements.filter(a => ids.includes(ARRANGEMENT_ID_PREFIX + a.key)).map(a => {
++    const arrangementId = ARRANGEMENT_ID_PREFIX + a.key;
++    const one = composed.find(o => o.opportunity.id === arrangementId);
++    const sameBuyer = one ? arrangementTarget(a, knowledge, one.price, contract.terms.currency).sameBuyer ?? [] : [];
++    const memberIds = [...new Set([
++      ...(a.relatedOpenings ?? []), ...sameBuyer,
++      ...(a.precedent ? [a.precedent.opportunityId] : []),
++      ...[a.demand, a.need, a.supply].flatMap(part => part?.from === 'OPENING' ? [part.ref] : []),
++    ])].sort();
++    const unresolved = memberIds.filter(id => knowledge.opportunities.get(id)?.projectId !== target.projectId);
++    return { arrangementId, memberIds, unresolved };
++  }).sort((a, b) => a.arrangementId.localeCompare(b.arrangementId));
++  const selectedIds = new Set([...ids, ...arrangementMembers.flatMap(a => a.memberIds)]);
++  const selectedOpenings = new Map([...knowledge.opportunities].filter(([id, o]) =>
++    selectedIds.has(id) && o.projectId === target.projectId));
+   const selectedCards = [...(await cardFactsForMany([...selectedOpenings.keys()], target.projectId)).values()].flat();
+   const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(target.projectId, selectedOpenings,
+     selectedCards, profileById, evidenceSources, ordinaryEconomicField, COLUMN, now);
+@@ -966,6 +984,9 @@
+   const interval = judged ? measuredReplyInterval(judged) : null;
+   const grounds: GroundedGap[] = [];
+   const gap = (one: GroundedGap) => grounds.push(one);
++  for (const a of arrangementMembers) if (a.unresolved.length) {
++    gap(grounded('MISSING_EVIDENCE', `${a.arrangementId}: selected construction references missing or out-of-scope openings; re-establish its current dependencies before executable planning`));
++  }
+   for (const hold of heldProjectionWitnesses) {
+     gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained obsolete ${hold.root.field} evidence — ${hold.reason}; correct or independently re-establish the affected card facts before executable planning`));
+   }
+@@ -1016,7 +1037,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, arrangementMembers, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
