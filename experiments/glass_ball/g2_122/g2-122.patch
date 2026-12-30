@@ -1,0 +1,185 @@
+diff --git a/server/services/goals/portfolioNeeds.ts b/server/services/goals/portfolioNeeds.ts
+--- a/server/services/goals/portfolioNeeds.ts
++++ b/server/services/goals/portfolioNeeds.ts
+@@ -258,8 +258,8 @@
+ /** A held-out opening's restructuring mechanisms in the shape the needs owner takes: the subject names the mechanism, never a figure. */
+ export function restructureNeedsOf(d: Pick<DemandEstimate, 'title' | 'restructure'>): Need[] {
+   return (d.restructure?.mechanisms ?? []).map((m) => ({
+-    subject: `whether "${d.title.slice(0, 120)}" can be restructured within the goal's limit: ${mechanismWords(m.mechanism)}`,
+-    question: m.question.slice(0, 900),
++    subject: `whether "${d.title.slice(0, 120)}"${m.contested ? " has conflicting evidence to resolve before it" : ""} can be restructured within the goal's limit: ${mechanismWords(m.mechanism)}`,
++    question: (m.contested ? m.question.replace("?", "? Reconcile the conflicting accepted sources for the same named payer or supplier, account eligibility, deliverable, geography, date, amount and full-bill timing; identify governing terms or state unresolved. ") : m.question).slice(0, 900),
+     route: 'RESEARCH',
+     permissions: [],
+   }));
+@@ -373,6 +373,23 @@
+   return { refused: `an answer about ${mechanismWords(mechanism)} is not yet read as a figure the plan can use` };
+ }
+ 
++// A refusal is not itself contrary evidence. Keep only explicit, role-bound
++// denials from the same accepted scope, alongside its favorable answers.
++const SUPPLIER_TERMS_DENIAL = /^(?:[\w-]+\s+){0,6}?(?:suppliers?|vendors?|distributors?|wholesalers?|manufacturers?)\s+(?:(?:do|does)\s+not|never)\s+(?:extend|offer|provide|grant|allow|give)\s+(?:any\s+)?(?:(?:payment|credit|trade|invoice|net)\s+)?terms(?:\s+(?:to|for)\s+new\s+(?:(?:commercial|business)\s+)?(?:accounts?|customers?))?$/i;
++const BUYER_ADVANCE_DENIAL = /^(?:the\s+)?(?:buyers?|customers?|clients?)(?:\s+(?:of|for)\s+[^,;.!?\n]{1,100}?)?\s+(?:(?:(?:do|does)\s+not|never)\s+(?:prepay|pay\s+(?:up[- ]?front|in advance))|pays?\s+no\s+prepayment|pays?\s+(?:(?:the\s+)?(?:full|entire)\s+(?:price|amount)\s+)?only\s+(?:after|upon|on)\s+(?:delivery|completion|acceptance))$/i;
++const BUYER_DEPOSIT_DENIAL = /^(?:the\s+)?(?:buyers?|customers?|clients?)(?:\s+(?:of|for)\s+[^,;.!?\n]{1,100}?)?\s+(?:(?:(?:do|does)\s+not|never)\s+pay\s+(?:an?\s+)?deposit|pays?\s+no\s+deposit)$/i;
++
++function restructureDenialOf(claim: Pick<ResearchClaim, 'id' | 'claim' | 'accepted' | 'sourceUrl'>, mechanism: RestructureMechanism): RestructureEvidence | null {
++  if (!claim.accepted || !claim.sourceUrl) return null;
++  const text = claim.claim.trim();
++  const clause = text.replace(/[.!?]\s*$/, '');
++  if (SEPARATE_CLAUSE.test(clause)) return null;
++  const buyer = mechanism === 'PREPAYMENT' && !SUPPLIER_ROLE.test(clause);
++  const deposit = buyer && BUYER_DEPOSIT_DENIAL.test(clause);
++  const denies = mechanism === 'SUPPLIER_TERMS' ? SUPPLIER_TERMS_DENIAL.test(clause) : buyer && (deposit || BUYER_ADVANCE_DENIAL.test(clause));
++  return denies ? { mechanism, claimId: claim.id, sourceUrl: claim.sourceUrl, basis: text, denies: true, ...(deposit ? { denialScope: 'DEPOSIT' as const } : {}) } : null;
++}
++
+ /**
+  * The accepted, sourced answers to this goal's restructuring questions, by
+  * the opening each question named (§93): claim → orchestration → mission →
+@@ -392,9 +409,10 @@
+     const asked = restructureQuestionOf(goalId, idea);
+     if (!asked) continue;
+     const answer = restructureAnswerOf(claim, asked.mechanism);
+-    if ('refused' in answer) continue;
+-    const list = out.get(asked.opportunityId) ?? [];
+-    list.push(answer);
++    const evidence = 'refused' in answer ? restructureDenialOf(claim, asked.mechanism) : answer;
++    if (!evidence) continue;
++    const list = out.get(asked.opportunityId) ?? [];
++    list.push(evidence);
+     out.set(asked.opportunityId, list);
+   }
+   return out;
+diff --git a/server/services/goals/portfolio.ts b/server/services/goals/portfolio.ts
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -1219,12 +1219,24 @@
+   share?: number;
+   /** SUPPLIER_TERMS: the stated days after its bill the supplier is paid. */
+   termDays?: number;
++  /** Accepted, scoped evidence explicitly denies this funding mechanism. */
++  denies?: true;
++  /** A deposit-specific denial does not disprove distinct full prepayment. */
++  denialScope?: 'DEPOSIT';
+   claimId: string;
+   sourceUrl: string;
+   /** The claim's words, for the plan's line. */
+   basis: string;
+ }
+ 
++/** Do not use a disputed favorable figure until the governing terms are
++ * resolved at this opening's scope. A deposit-specific denial only conflicts
++ * with a claim about deposits, not a distinct non-deposit advance. */
++function deniedRestructuringMechanisms(answers: readonly RestructureEvidence[]): Set<RestructureMechanism> {
++  return new Set(answers.filter((a) => a.denies && (a.denialScope !== 'DEPOSIT' ||
++    answers.some((b) => b.mechanism === a.mechanism && b.share !== undefined && /\bdeposits?\b/i.test(b.basis)))).map((a) => a.mechanism));
++}
++
+ /**
+  * What the accepted answers to an opening's restructuring questions take off
+  * the money it ties up and the cost it puts on us first (§93), each part with
+@@ -1245,6 +1257,7 @@
+ export function evidencedRestructuring(one: PlannedOpening): { offset: number; advance: number; deferred: number; share: number | null; termDays: number | null; basis: string } | null {
+   const answers = one.restructureEvidence ?? [];
+   if (answers.length === 0) return null;
++  const denied = deniedRestructuringMechanisms(answers);
+   const parts: string[] = [];
+   let advance = 0;
+   let deferred = 0;
+@@ -1252,7 +1265,7 @@
+   let termDays: number | null = null;
+   const prepaid = answers.filter((a) => a.mechanism === 'PREPAYMENT' && a.share !== undefined && Number.isFinite(a.share) && a.share > 0 && a.share <= 1);
+   const price = fundingEdge(one.price, 'LOW');
+-  if (prepaid.length > 0 && modelledTiming(one).timing === 'UNKNOWN' && price !== null && price > 0) {
++  if (prepaid.length > 0 && !denied.has('PREPAYMENT') && modelledTiming(one).timing === 'UNKNOWN' && price !== null && price > 0) {
+     const least = prepaid.reduce((a, b) => (b.share! < a.share! ? b : a));
+     share = least.share!;
+     advance = share * price;
+@@ -1261,7 +1274,7 @@
+   const terms = answers.filter((a) => a.mechanism === 'SUPPLIER_TERMS' && a.termDays !== undefined && Number.isFinite(a.termDays) && a.termDays > 0);
+   const slowest = one.daysToCash.high ?? one.daysToCash.value;
+   const cost = costHeldOf(one);
+-  if (terms.length > 0 && slowest !== null && cost && cost.low > 0) {
++  if (terms.length > 0 && !denied.has('SUPPLIER_TERMS') && slowest !== null && cost && cost.low > 0) {
+     const shortest = terms.reduce((a, b) => (b.termDays! < a.termDays! ? b : a));
+     // Supplier credit is timing relief on its bill, not another buyer receipt.
+     // Once a deposit is allocated, only the remaining price can fund a later bill.
+@@ -1299,7 +1312,7 @@
+   floor: number;
+   /** Whether an answer could change the plan: below the floor nothing is asked (invariant 43). */
+   material: boolean;
+-  mechanisms: Array<{ mechanism: RestructureMechanism; label: string; question: string }>;
++  mechanisms: Array<{ mechanism: RestructureMechanism; label: string; question: string; contested?: true }>;
+ }
+ 
+ const whole = (n: number): string => String(Math.round(n));
+@@ -1384,10 +1397,15 @@
+   const price = one.price.low ?? one.price.value;
+   const needed = price !== null && price > 0 ? gap / price : null;
+   // A mechanism an accepted, sourced answer already settled is not asked again: its answer was read (`evidencedRestructuring`).
+-  const answered = new Set((one.restructureEvidence ?? []).filter((a) => a.share !== undefined || a.termDays !== undefined).map((a) => a.mechanism));
++  const answers = one.restructureEvidence ?? [];
++  const denied = deniedRestructuringMechanisms(answers);
++  const numeric = answers.filter((a) => a.share !== undefined || a.termDays !== undefined);
++  const contested = new Set(numeric.filter((a) => denied.has(a.mechanism)).map((a) => a.mechanism));
++  const answered = new Set(numeric.filter((a) => !denied.has(a.mechanism)).map((a) => a.mechanism));
+   if (timing.timing !== 'ARREARS' && !(timing.timing === 'PREPAID' && timing.share) && !answered.has('PREPAYMENT') && (needed === null || needed <= 1 + 1e-9)) {
+     mechanisms.push({
+       mechanism: 'PREPAYMENT',
++      ...(contested.has('PREPAYMENT') ? { contested: true as const } : {}),
+       label: `the buyer's prepayment or deposit${needed !== null ? ` (at least ${percentOf(needed)} of the price before delivery)` : ''}`,
+       question:
+         `Do buyers of ${title} pay a deposit or prepay before it is delivered, and what share of the price? ${decides} ` +
+@@ -1399,6 +1417,7 @@
+   if (costly && !answered.has('SUPPLIER_TERMS')) {
+     mechanisms.push({
+       mechanism: 'SUPPLIER_TERMS',
++      ...(contested.has('SUPPLIER_TERMS') ? { contested: true as const } : {}),
+       label: 'supplier terms (net terms, pay on collection, consignment)',
+       question:
+         `Do suppliers of what ${title} delivers extend payment terms to a new account (net 30 or 60, pay on collection, consignment, or drop-shipping paid after the buyer pays), and on what conditions? ${decides} ` +
+diff --git a/tests/restructureAnswerLands.test.ts b/tests/restructureAnswerLands.test.ts
+--- a/tests/restructureAnswerLands.test.ts
++++ b/tests/restructureAnswerLands.test.ts
+@@ -242,6 +242,41 @@
+     // Both mechanisms are answered, so neither is asked again; the rest still are.
+     expect(d.restructure!.mechanisms.map((m) => m.mechanism)).toEqual(['STAGED_DELIVERY', 'BROKER_ROLE', 'CHEAPER_FULFILMENT']);
+   });
++
++  it('keeps both accepted contradictory supplier receipts, holds disputed credit, and asks one scoped clarification', async () => {
++    const ideas = await askRestructuring();
++    const positive = await answer(ideas.get('supplier terms')!, 'Restaurant equipment distributors invoice new commercial accounts on net 30 terms.');
++    expect((await nextRead()).d.capitalAtStart).toBe(1_700);
++    const denial = await answer(ideas.get('supplier terms')!, 'Suppliers do not extend terms to new accounts.');
++    const evidence = (await restructureEvidenceOf(projectId, GOAL)).get(ID)!;
++    expect(evidence).toEqual(expect.arrayContaining([
++      expect.objectContaining({ claimId: positive, termDays: 30 }),
++      expect.objectContaining({ claimId: denial, denies: true, sourceUrl: 'https://example.org/terms' }),
++    ]));
++    const { p, d } = await nextRead();
++    expect(d.heldOut).toMatch(/^held out of every combination/);
++    expect(members(p)).not.toContain(ID);
++    const need = restructureNeedsOf(d).find(n => n.subject.endsWith('supplier terms'))!;
++    expect(need.subject).toContain('conflicting evidence');
++    expect(need.question).toContain('Reconcile the conflicting accepted sources');
++    const [first] = await sendNeeds({ projectId, actorRef: ownerId, graphScope: goalGraphScope(GOAL, ID), needs: [need] });
++    const [second] = await sendNeeds({ projectId, actorRef: ownerId, graphScope: goalGraphScope(GOAL, ID), needs: [need] });
++    expect(first?.ref).toBeTruthy();
++    expect(second?.ref).toBe(first?.ref);
++    // A separate, accepted buyer advance still has its own supported limit.
++    await answer(ideas.get('prepayment')!, 'Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.');
++    expect((await nextRead()).d.capitalAtStart).toBe(2_200);
++    await answer(ideas.get('prepayment')!, 'Buyers pay no deposit.');
++    expect((await nextRead()).d.heldOut).toMatch(/^held out of every combination/);
++  });
++
++  it('does not convert a deposit-specific denial into a denial of distinct full prepayment', async () => {
++    const ideas = await askRestructuring();
++    await answer(ideas.get('prepayment')!, 'Buyers prepay 100% of the price before delivery.');
++    await answer(ideas.get('prepayment')!, 'Buyers pay no deposit.');
++    expect((await nextRead()).d.heldOut).toBeNull();
++    expect((await nextRead()).d.capitalAtStart).toBe(200);
++  });
+ });
+ 
+ describe('the question and the answer are read from Brain\'s own wording', () => {
