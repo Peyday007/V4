@@ -65,7 +65,7 @@ KINDS=("CUSTOMER_PAYMENT","SETTLEMENT","REFUND","COST","UNPAID_COMMITMENT","COMM
 # cannot silently substantiate the declared gross or cleared cohort receipt.
 _RECEIPT_KINDS={"CUSTOMER_PAYMENT","SETTLEMENT"}
 _RECEIPT_WINDOW_FLAGS={"RECEIPT_EVENT_BEFORE_EXPERIMENT_START","CLEARANCE_BEFORE_EXPERIMENT_START",
-    "CLEARANCE_TIME_MISSING","EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE",
+    "CLEARANCE_TIME_MISSING","CLEARANCE_TIME_INVALID","EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE",
     "LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF","CLEARANCE_AFTER_CAPTURE"}
 # Exact native identity collisions are not proof of duplicates or split receipts.
 _RECEIPT_IDENTITY_FLAGS={"DUPLICATE_IDEMPOTENCY_KEY","DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",
@@ -220,6 +220,24 @@ def _native_ledger_time(value,revision):
     except (ValueError,OverflowError):raise ValueError("invalid native money instant") from None
 
 
+def _native_clearance_time(value,revision,kind):
+    """Return a parsed instant or exact bounded unusable native clearance.
+
+    The two inspected as-of writers persist the optional settlement clearance
+    string without canonicalizing it. Retain a timestamp-shaped malformed
+    string only for those exact native settlement rows, never as an instant.
+    All other types, clocks, kinds and historical contracts remain strict.
+    """
+    if value is None:return None,False
+    try:return _native_ledger_time(value,revision),False
+    except ValueError:
+        if (revision in G3_ASOF_CONTRACT_REVISIONS and kind=="SETTLEMENT" and isinstance(value,str)
+            and len(value)<=64 and (value=="" or re.fullmatch(
+                r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt ][0-9]{2}:[0-9]{2}(?::[0-9]{2})?(?:\.[0-9]{1,20})?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})?",value))):
+            return None,True
+        raise
+
+
 def _native_journey_time(value,revision):
     """Preserve exact native projection strings; compare inspected UTC instants.
 
@@ -317,7 +335,7 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
             amount=_native_row_cents(row["amountCents"],q["revision"])
             occurred=_native_ledger_time(row["occurredAt"],q["revision"]);created=_native_ledger_time(row["createdAt"],q["revision"])
             if created>captured:raise ValueError("row could not have been present at supplied capture time")
-            available=_native_ledger_time(row["fundsAvailableAt"],q["revision"]) if row["fundsAvailableAt"] is not None else None
+            available,invalid_clearance=_native_clearance_time(row["fundsAvailableAt"],q["revision"],row["kind"])
             flags=[_ZERO_NATIVE_AMOUNT_FLAG] if amount==0 else []
             if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
             elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
@@ -325,7 +343,8 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations,experiment):
             if row["kind"] in _RECEIPT_KINDS and occurred<start:
                 flags.append("RECEIPT_EVENT_BEFORE_EXPERIMENT_START")
             if row["kind"]=="SETTLEMENT":
-                if available is None:flags.append("CLEARANCE_TIME_MISSING")
+                if invalid_clearance:flags.append("CLEARANCE_TIME_INVALID")
+                elif available is None:flags.append("CLEARANCE_TIME_MISSING")
                 elif available<start:flags.append("CLEARANCE_BEFORE_EXPERIMENT_START")
                 elif available>cutoff:flags.append("CLEARANCE_AFTER_CUTOFF")
                 if available is not None and available>captured:flags.append("CLEARANCE_AFTER_CAPTURE")
@@ -1366,7 +1385,7 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
             occurred_at=r["occurred_at"],created_at=r["created_at"],funds_available_at=r["funds_available_at"],
             balance_reference_sha256=p["verifiedReferenceSha256"],flags=r["flags"],
             allocation_status=r["allocation_status"],unallocated_cents=r["unallocated_cents"])
-    cutoff_flags={"EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE","LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF"}
+    cutoff_flags={"EVENT_AFTER_CUTOFF","EVENT_AFTER_CAPTURE","LATE_RECORDED_CORRECTION_REVIEW","CLEARANCE_AFTER_CUTOFF","CLEARANCE_TIME_INVALID"}
     # At both inspected revisions, native settleSpend writes a positive
     # spent amount as one COST with key settle:<commitment ID> within the
     # settlement transaction. Zero spend writes no such COST. Separate

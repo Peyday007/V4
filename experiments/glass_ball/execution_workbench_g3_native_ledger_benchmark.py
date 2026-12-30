@@ -126,9 +126,10 @@ def projection(q,row):
     return result
 
 
-def joined(module,p,e,d,scope,records,native):
+def joined(module,p,e,d,scope,records,native,*,opportunity="opp-one",allocations=()):
     plan=module.prepare_g3_cohort_review(p,e,d,scope)
-    q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds")
+    q=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and
+           q["args"][0]["opportunityId"]==opportunity)
     empty=module.review_g3_cohort_evidence(p,e,d,scope,[],[],[],[],records)
     coverage=next(t["scope"]["owner_coverage"] for t in empty["review_tasks"]
                   if t["action"]=="RECONCILE_PROJECT_SHARED_COSTS")
@@ -137,7 +138,7 @@ def joined(module,p,e,d,scope,records,native):
         project_id=total["project_id"],currency=total["currency"],cutoff=total["cutoff"],
         captured_at="2027-01-02T12:00:00Z",claimed_complete_as_of=True,totals_by_kind=native["totals"])
     return module.review_g3_cohort_evidence(p,e,d,scope,[money_export(q,[projection(q,r) for r in native["rows"]])],
-        [],[],[],records,project_total_export=dict(payload,export_fingerprint=_fingerprint(payload)),
+        list(allocations),[],[],records,project_total_export=dict(payload,export_fingerprint=_fingerprint(payload)),
         project_row_export=money_export(project,[projection(project,r) for r in native["projectRows"] if r["kind"] in COST_KINDS],complete=False))
 
 
@@ -179,16 +180,80 @@ def evaluate(sources,parent=None):
         production_database_tested=False,real_world_improvement_proven=False)
 
 
+CLEARANCE_CASES=(None,"2026-12-26T07:00:02.123-05:00","2026-12-26T12:00:00",
+                 "2026-12-26T12:00:00+24:00","2026-12-26T12:00:00.1234Z",
+                 "2026-02-30T12:00:00Z","")
+
+
+def evaluate_clearance(sources,parent=None):
+    """Exact native reader of a malformed optional settlement timestamp."""
+    p,e,_,d,g3=setup();_,_,_,rows=fixture()
+    records=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+    results=[]
+    for revision,source in sources.items():
+        scope=dict(g3,source_revision=revision)
+        for i,clearance in enumerate(CLEARANCE_CASES):
+            inputs=inputs_for(None,e["closes_at"])
+            inputs["scoped"]["opportunityId"]="opp-two"
+            for row in inputs["writes"]:
+                if row["opportunityId"]=="opp-one":row["opportunityId"]="opp-two"
+                if row["kind"]=="SETTLEMENT":
+                    row["fundsAvailableAt"]=clearance;row["amountCents"]=5000
+            expected,keys=oracle(inputs)
+            native=native_replay(source,revision,inputs)
+            assert expected==native["totals"] and keys==sorted(r["idempotencyKey"] for r in native["rows"])
+            settlement=next(r for r in native["rows"] if r["kind"]=="SETTLEMENT")
+            cost=next(r for r in native["rows"] if r["idempotencyKey"]=="all-COST")
+            assert settlement["fundsAvailableAt"]==clearance
+            allocations=[dict(row_id=settlement["id"],unit_id="v1",amount_cents=5000,allocation_receipt_id="fixture-settle"),
+                         dict(row_id=cost["id"],unit_id="v1",amount_cents=100,allocation_receipt_id="fixture-cost")]
+            def run(module):
+                return joined(module,p,e,d,scope,records,native,opportunity="opp-two",allocations=allocations)
+            report=run(candidate)
+            assert report["project_cost_total_review"]["supplied_totals_by_kind"]==expected
+            assert report["money_review"]["row_count"]==len(keys)
+            money=report["money_review"];u=next(u for u in money["units"] if u["unit_id"]=="v1")
+            assert u["context_allocated_cents"]["COST"]==100
+            held=next(r for r in money["row_reviews"] if r["row_id"]==settlement["id"])
+            tasks=[t for t in report["review_tasks"] if t["action"]=="RECONCILE_RECEIPT_WINDOW_ATTRIBUTION" and t["scope"]["row_id"]==settlement["id"]]
+            invalid=i>=2
+            if invalid:
+                assert "CLEARANCE_TIME_INVALID" in held["flags"] and held["funds_available_at"]==clearance
+                assert u["held_allocated_cents"]["SETTLEMENT"]==5000 and u["context_allocated_cents"]["SETTLEMENT"] is None
+                assert len(tasks)==1 and report["conditional_comparison"] is None
+            assert not report["actual_receipts_authenticated"] and not report["execution_authorized"]
+            before=None;parity=None
+            if parent is not None:
+                try:prior=run(parent)
+                except ValueError as err:
+                    if not invalid or not any(x in str(err) for x in ("native money instant","native money offset")):raise
+                    before=False
+                else:
+                    before=True;parity=prior==report
+            results.append(dict(revision=revision,case=("missing_control" if i==0 else "valid_offset_control" if i==1 else "invalid_"+str(i)),
+                raw_clearance=clearance,oracle_exact=True,native_scoped_rows=len(keys),native_sql_reads=native["sqlReadCount"],
+                native_local_fixture_writes=native["sqlWriteCount"],parent_accepted=before,current_accepted=True,
+                control_exact=parity,invalid_clearance=invalid,settlement_held=u["held_allocated_cents"]["SETTLEMENT"],
+                window_tasks=len(tasks),comparison_held=report["conditional_comparison"] is None))
+    return dict(protocol="goal5_exact_native_ledger_invalid_clearance_fixture_v1",results=results,
+        actual_provider_calls=0,actual_receipts_authenticated=False,execution_authorized=False,
+        production_database_tested=False,real_world_improvement_proven=False)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old-native",required=True);parser.add_argument("--new-native",required=True)
     parser.add_argument("--parent-module",help="Optional exact pre-change adapter file")
+    parser.add_argument("--mode",choices=("zero","clearance"),default="zero")
     args=parser.parse_args()
     parent=None
     if args.parent_module:
         # Only the inspected immediate parent can be executed here.
-        if blob(Path(args.parent_module).read_bytes())!="4594482bd43dd0ac236477cfed175f297a2d257d":
+        expected_parent={"zero":"4594482bd43dd0ac236477cfed175f297a2d257d",
+                         "clearance":"60ae72afba10fca64a128fb580fe2c9ac9d6ee7a"}[args.mode]
+        if blob(Path(args.parent_module).read_bytes())!=expected_parent:
             raise ValueError("exact inspected parent adapter required")
         spec=importlib.util.spec_from_file_location("g5_native_parent",args.parent_module)
         parent=importlib.util.module_from_spec(spec);spec.loader.exec_module(parent)
-    print(json.dumps(evaluate(dict(zip(PINS,[args.old_native,args.new_native])),parent),indent=2))
+    evaluate_mode=evaluate if args.mode=="zero" else evaluate_clearance
+    print(json.dumps(evaluate_mode(dict(zip(PINS,[args.old_native,args.new_native])),parent),indent=2))
