@@ -1,0 +1,1312 @@
+{
+  "classification": "Controlled exact source slices; native retained kitchen fixture + adversarial input transport, stub scope DB and capital adapters; not native PG/CI or actual market proof",
+  "readerAndQuestions": {
+    "passed": 34,
+    "total": 34,
+    "checks": [
+      {
+        "name": "supplier positive",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c1",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "supplier contradictory",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c2",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c3",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers do not extend terms to new accounts.",
+            "denies": true
+          }
+        ]
+      },
+      {
+        "name": "same contradiction reversed",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c4",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers do not extend terms to new accounts.",
+            "denies": true
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c5",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "buyer positive",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c6",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          }
+        ]
+      },
+      {
+        "name": "buyer contradictory",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c7",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c8",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers pay only after delivery.",
+            "denies": true
+          }
+        ]
+      },
+      {
+        "name": "deposit specific contradictory",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c9",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c10",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers pay no deposit.",
+            "denies": true,
+            "denialScope": "DEPOSIT"
+          }
+        ]
+      },
+      {
+        "name": "supplier contradicted, buyer alone remains",
+        "expected": 3,
+        "actual": 3,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c11",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c12",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers do not extend terms to new accounts.",
+            "denies": true
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c13",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          }
+        ]
+      },
+      {
+        "name": "buyer contradicted, supplier alone remains",
+        "expected": 3,
+        "actual": 3,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c14",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c15",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers pay only after delivery.",
+            "denies": true
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c16",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "both denied",
+        "expected": 4,
+        "actual": 4,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c17",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c18",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers pay only after delivery.",
+            "denies": true
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c19",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c20",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers do not extend terms to new accounts.",
+            "denies": true
+          }
+        ]
+      },
+      {
+        "name": "negative only",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c21",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers do not extend terms to new accounts.",
+            "denies": true
+          }
+        ]
+      },
+      {
+        "name": "unaccepted contrary",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c22",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "unsourced contrary",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c24",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "wrong role denial",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c26",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "foreign scope denial",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c28",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "foreign opening denial",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c30",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "exact term restricted to established accounts",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c32",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c33",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers offer net 30 only to established accounts.",
+            "denies": true,
+            "denialTermDays": 30
+          }
+        ]
+      },
+      {
+        "name": "bare no number not denial",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c34",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "two positive lower",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c36",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c37",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Distributors invoice on net 5 terms.",
+            "termDays": 5
+          }
+        ]
+      },
+      {
+        "name": "two positive higher",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c38",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c39",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers invoice net 45.",
+            "termDays": 45
+          }
+        ]
+      },
+      {
+        "name": "distinct full advance and no deposit",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c40",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers prepay 100% of the price before delivery.",
+            "share": 1
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c41",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers pay no deposit.",
+            "denies": true,
+            "denialScope": "DEPOSIT"
+          }
+        ]
+      },
+      {
+        "name": "refuted positive grants nothing",
+        "expected": 0,
+        "actual": 0,
+        "pass": true,
+        "answers": []
+      },
+      {
+        "name": "refuted denial leaves supported terms",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c43",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "refuted both",
+        "expected": 0,
+        "actual": 0,
+        "pass": true,
+        "answers": []
+      },
+      {
+        "name": "invalidation removes positive",
+        "expected": 0,
+        "actual": 0,
+        "pass": true,
+        "answers": []
+      },
+      {
+        "name": "invalidation removes denial",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c48",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "distinct net45 vs net30 restriction",
+        "expected": 2,
+        "actual": 2,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c50",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers invoice new accounts on net 45 terms.",
+            "termDays": 45
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c51",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers offer net 30 only to established accounts.",
+            "denies": true,
+            "denialTermDays": 30
+          }
+        ]
+      },
+      {
+        "name": "restricted supplier plus buyer deposit",
+        "expected": 3,
+        "actual": 3,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c52",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          },
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c53",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Suppliers offer net 30 only to established accounts.",
+            "denies": true,
+            "denialTermDays": 30
+          },
+          {
+            "mechanism": "PREPAYMENT",
+            "claimId": "c54",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.",
+            "share": 0.5
+          }
+        ]
+      },
+      {
+        "name": "foreign restriction ignored",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c55",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "compound condition not categorical",
+        "expected": 1,
+        "actual": 1,
+        "pass": true,
+        "answers": [
+          {
+            "mechanism": "SUPPLIER_TERMS",
+            "claimId": "c57",
+            "sourceUrl": "https://example.org/terms",
+            "basis": "Restaurant equipment distributors invoice new commercial accounts on net 30 terms.",
+            "termDays": 30
+          }
+        ]
+      },
+      {
+        "name": "supplier conflict clarification",
+        "pass": true,
+        "subject": "whether \"Commercial kitchen equipment install\" has conflicting evidence to resolve before it can be restructured within the goal's limit: supplier terms",
+        "marked": true
+      },
+      {
+        "name": "buyer conflict clarification",
+        "pass": true,
+        "subject": "whether \"Commercial kitchen equipment install\" has conflicting evidence to resolve before it can be restructured within the goal's limit: prepayment",
+        "marked": true
+      },
+      {
+        "name": "positive remains settled",
+        "pass": true,
+        "subject": null,
+        "marked": false
+      },
+      {
+        "name": "negative alone ordinary question",
+        "pass": true,
+        "subject": "whether \"Commercial kitchen equipment install\" can be restructured within the goal's limit: supplier terms",
+        "marked": false
+      },
+      {
+        "name": "separate full advance remains settled",
+        "pass": true,
+        "subject": null,
+        "marked": false
+      }
+    ]
+  },
+  "consumer": {
+    "classification": "controlled exact source-slice gate replay on retained native fixture and adversarial variations; explicit TS erasure and typed timing/established adapters; not native portfolio/PG or market acceptance",
+    "passed": 49,
+    "total": 49,
+    "cases": [
+      {
+        "name": "native accepted deposit 50%",
+        "actual": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "expected": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "native accepted net30",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "native insufficient deposit/net5 held",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "no answer stays held",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "native own stated 75%",
+        "actual": [
+          false,
+          1200,
+          1000,
+          false
+        ],
+        "expected": [
+          false,
+          1200,
+          1000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "native own stated full only residual capital",
+        "actual": [
+          false,
+          200,
+          0,
+          false
+        ],
+        "expected": [
+          false,
+          200,
+          0,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "one 2000 advance cannot meet separate 1500+800 gaps",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "exact dual lower gap 1200+800 can be covered once",
+        "actual": [
+          false,
+          3000,
+          2800,
+          false
+        ],
+        "expected": [
+          false,
+          3000,
+          2800,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "separate 1000+1500 needs more than 2000",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "single cost limit does not reuse advance in capital",
+        "actual": [
+          false,
+          600,
+          500,
+          false
+        ],
+        "expected": [
+          false,
+          600,
+          500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "supplier bill relief reserved for cost on dual gate",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "combined advance/deferral cap remaining price",
+        "actual": 4000,
+        "expected": 4000,
+        "pass": true
+      },
+      {
+        "name": "stated advance plus later term uses balance not full bill",
+        "actual": 1000,
+        "expected": 1000,
+        "pass": true
+      },
+      {
+        "name": "full advance has no further unallocated buyer balance",
+        "actual": null,
+        "expected": null,
+        "pass": true
+      },
+      {
+        "name": "one-time pre-deal setup not paid by later supplier terms",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "price draw lower tail bounds deposit",
+        "actual": 1000,
+        "expected": 1000,
+        "pass": true
+      },
+      {
+        "name": "supplier terms without finite price hold",
+        "actual": null,
+        "expected": null,
+        "pass": true
+      },
+      {
+        "name": "short supplier timing never credits",
+        "actual": null,
+        "expected": null,
+        "pass": true
+      },
+      {
+        "name": "small deposit native gate remains held",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "distinct later buyer balance covers supplier due then remaining advance cap",
+        "actual": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "expected": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "supplier positive",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "supplier contradictory",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "same contradiction reversed",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "buyer positive",
+        "actual": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "expected": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "buyer contradictory",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "deposit specific contradictory",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "supplier contradicted, buyer alone remains",
+        "actual": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "expected": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "buyer contradicted, supplier alone remains",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "both denied",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "negative only",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "unaccepted contrary",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "unsourced contrary",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "wrong role denial",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "foreign scope denial",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "foreign opening denial",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "exact term restricted to established accounts",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "bare no number not denial",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "two positive lower",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "two positive higher",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "distinct full advance and no deposit",
+        "actual": [
+          false,
+          200,
+          0,
+          false
+        ],
+        "expected": [
+          false,
+          200,
+          0,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "refuted positive grants nothing",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "refuted denial leaves supported terms",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "refuted both",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "invalidation removes positive",
+        "actual": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "expected": [
+          true,
+          4200,
+          4000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "invalidation removes denial",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "distinct net45 vs net30 restriction",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "restricted supplier plus buyer deposit",
+        "actual": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "expected": [
+          false,
+          2200,
+          2000,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "foreign restriction ignored",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      },
+      {
+        "name": "compound condition not categorical",
+        "actual": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "expected": [
+          false,
+          1700,
+          1500,
+          false
+        ],
+        "pass": true
+      }
+    ]
+  }
+}

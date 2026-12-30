@@ -1,0 +1,106 @@
+diff --git a/server/services/goals/portfolioNeeds.ts b/server/services/goals/portfolioNeeds.ts
+--- a/server/services/goals/portfolioNeeds.ts
++++ b/server/services/goals/portfolioNeeds.ts
+@@ -384,6 +384,11 @@
+   const text = claim.claim.trim();
+   const clause = text.replace(/[.!?]\s*$/, '');
+   if (SEPARATE_CLAUSE.test(clause)) return null;
++  // Terms only for established accounts do not establish new-account credit.
++  const restricted = mechanism === 'SUPPLIER_TERMS' &&
++    /\bonly\s+(?:to|for)\s+established\s+(?:(?:commercial|business)\s+)?(?:accounts?|customers?)$/i.test(clause)
++    ? boundSupplierTerms(clause) : null;
++  if (restricted !== null) return { mechanism, claimId: claim.id, sourceUrl: claim.sourceUrl, basis: text, denies: true, denialTermDays: restricted };
+   const buyer = mechanism === 'PREPAYMENT' && !SUPPLIER_ROLE.test(clause);
+   const deposit = buyer && BUYER_DEPOSIT_DENIAL.test(clause);
+   const denies = mechanism === 'SUPPLIER_TERMS' ? SUPPLIER_TERMS_DENIAL.test(clause) : buyer && (deposit || BUYER_ADVANCE_DENIAL.test(clause));
+@@ -406,6 +411,8 @@
+   const read = deps.claimsAnsweringScope ?? claimsAnsweringScope;
+   const out = new Map<string, RestructureEvidence[]>();
+   for (const { claim, idea } of await read(projectId, goalGraphScope(goalId, ''))) {
++    // Keep historical rows, but read only currently admissible answers.
++    if (claim.contradictionState === 'REFUTED' || claim.invalidationMetAt) continue;
+     const asked = restructureQuestionOf(goalId, idea);
+     if (!asked) continue;
+     const answer = restructureAnswerOf(claim, asked.mechanism);
+diff --git a/server/services/goals/portfolio.ts b/server/services/goals/portfolio.ts
+--- a/server/services/goals/portfolio.ts
++++ b/server/services/goals/portfolio.ts
+@@ -1223,6 +1223,8 @@
+   denies?: true;
+   /** A deposit-specific denial does not disprove distinct full prepayment. */
+   denialScope?: 'DEPOSIT';
++  /** Established-account-only terms deny this duration for a new account. */
++  denialTermDays?: number;
+   claimId: string;
+   sourceUrl: string;
+   /** The claim's words, for the plan's line. */
+@@ -1233,8 +1235,9 @@
+  * resolved at this opening's scope. A deposit-specific denial only conflicts
+  * with a claim about deposits, not a distinct non-deposit advance. */
+ function deniedRestructuringMechanisms(answers: readonly RestructureEvidence[]): Set<RestructureMechanism> {
+-  return new Set(answers.filter((a) => a.denies && (a.denialScope !== 'DEPOSIT' ||
+-    answers.some((b) => b.mechanism === a.mechanism && b.share !== undefined && /\bdeposits?\b/i.test(b.basis)))).map((a) => a.mechanism));
++  return new Set(answers.filter((a) => a.denies &&
++    (a.denialTermDays === undefined || answers.some((b) => b.mechanism === a.mechanism && b.termDays === a.denialTermDays)) &&
++    (a.denialScope !== 'DEPOSIT' || answers.some((b) => b.mechanism === a.mechanism && b.share !== undefined && /\bdeposits?\b/i.test(b.basis)))).map((a) => a.mechanism));
+ }
+ 
+ /**
+diff --git a/tests/restructureAnswerLands.test.ts b/tests/restructureAnswerLands.test.ts
+--- a/tests/restructureAnswerLands.test.ts
++++ b/tests/restructureAnswerLands.test.ts
+@@ -103,7 +103,7 @@
+ }
+ 
+ /** Research run on one idea, and one claim it produced. */
+-async function answer(candidateId: string, text: string, gate: { sourceUrl?: string | null; accepted?: boolean } = {}): Promise<string> {
++async function answer(candidateId: string, text: string, gate: { sourceUrl?: string | null; accepted?: boolean; invalidatedBy?: string } = {}): Promise<string> {
+   const run = await createRun({ projectId, layerId: layer.id, runType: 'FOUNDATION', status: 'PLANNED', provider: 'WORKER', prompt: 'restructure' });
+   const orchestration = await createOrchestration({ projectId, layerId: layer.id, runId: run.id, title: 'Restructure', assignment: 'restructure', provider: 'WORKER', autoApprove: false });
+   const [fragment] = await createFragments([
+@@ -122,7 +122,7 @@
+       claim: text, claimType: 'SOURCED_FACT' as const, sourceUrl: gate.sourceUrl === undefined ? 'https://example.org/terms' : gate.sourceUrl, sourceTitle: 'Terms',
+       sourcePublisher: 'A distributor', sourceDate: '2026-11-01', evidenceExcerpt: text, evidenceLocator: 'terms', evidenceLane: 'economics',
+       retrievedAt: '2026-11-20T10:00:00.000Z', confidence: 0.8, validationState: 'SOURCED' as const, validationDetail: null,
+-      sourced: true, accepted: gate.accepted ?? true, rejectionReason: null, contentHash: `restructure:${Math.random()}:${text}`,
++      sourced: true, accepted: gate.accepted ?? true, invalidatedBy: gate.invalidatedBy ?? null, rejectionReason: null, contentHash: `restructure:${Math.random()}:${text}`,
+       structuralFinding: null, structuralSubject: null, structuralQualifier: null, structuralAmountCents: null,
+     },
+   ]);
+@@ -270,6 +270,36 @@
+     expect((await nextRead()).d.heldOut).toMatch(/^held out of every combination/);
+   });
+ 
++  it('re-reads refuted or explicitly invalidated terms without erasing history', async () => {
++    const { getClaim, markContradiction, recordClaimInvalidationMet } = await import('../server/repos/research.ts');
++    const ideas = await askRestructuring();
++    const positive = await answer(ideas.get('supplier terms')!, 'Restaurant equipment distributors invoice new commercial accounts on net 30 terms.', { invalidatedBy: 'New commercial account terms withdrawn' });
++    expect((await nextRead()).d.capitalAtStart).toBe(1700);
++    const denial = await answer(ideas.get('supplier terms')!, 'Suppliers do not extend terms to new accounts.');
++    expect((await nextRead()).d.heldOut).toMatch(/^held out of every combination/);
++    await markContradiction(denial, 'REFUTED', 'Controlled governing terms review');
++    expect((await nextRead()).d.capitalAtStart).toBe(1700);
++    expect(await getClaim(denial)).toMatchObject({ accepted: true, contradictionState: 'REFUTED' });
++    await recordClaimInvalidationMet(positive, 'Controlled terms withdrawal');
++    expect((await nextRead()).d.heldOut).toMatch(/^held out of every combination/);
++    expect(await getClaim(positive)).toMatchObject({ accepted: true, invalidationMetAt: expect.any(String) });
++    expect((await restructureEvidenceOf(projectId, GOAL)).get(ID)).toBeUndefined();
++  });
++
++  it('retains a same-duration new-account eligibility exclusion', async () => {
++    const ideas = await askRestructuring();
++    await answer(ideas.get('supplier terms')!, 'Restaurant equipment distributors invoice new commercial accounts on net 30 terms.');
++    expect((await nextRead()).d.capitalAtStart).toBe(1700);
++    const restricted = await answer(ideas.get('supplier terms')!, 'Suppliers offer net 30 only to established accounts.');
++    expect((await restructureEvidenceOf(projectId, GOAL)).get(ID)).toEqual(expect.arrayContaining([expect.objectContaining({ claimId: restricted, denies: true, denialTermDays: 30 })]));
++    const { d, p } = await nextRead();
++    expect(d.heldOut).toMatch(/^held out of every combination/);
++    expect(members(p)).not.toContain(ID);
++    expect(restructureNeedsOf(d).find(n => n.subject.endsWith('supplier terms'))?.subject).toContain('conflicting evidence');
++    await answer(ideas.get('prepayment')!, 'Buyers of commercial kitchen installs pay a 50% deposit at order, the balance on completion.');
++    expect((await nextRead()).d.capitalAtStart).toBe(2200);
++  });
++
+   it('does not convert a deposit-specific denial into a denial of distinct full prepayment', async () => {
+     const ideas = await askRestructuring();
+     await answer(ideas.get('prepayment')!, 'Buyers prepay 100% of the price before delivery.');
