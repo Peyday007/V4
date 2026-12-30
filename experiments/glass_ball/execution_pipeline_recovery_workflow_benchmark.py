@@ -51,7 +51,7 @@ def evaluate(repeats=3):
     reqs={x["case_id"]:x["request"] for x in pl["source_cases"]}
     waves={x["case_id"]:x["waves"] for x in review["cases"] if x["waves"]}
     original={x["case_id"]:x["pending_question_ids"] for x in review["cases"]}
-    records=[];fixture_captures={};base_times=[];sheet_times=[];presented_fields=0;selected_fields=0
+    records=[];fixture_captures={};group_captures={};base_times=[];sheet_times=[];native_batch_times=[];grouped_batch_times=[];presented_fields=0;selected_fields=0
     def choices():return next_options(review,all_cases=True)
     def native_choice(opts,cid,**changes):
         row=next(x for x in opts if x["case_id"]==cid);row.update(changes);return row
@@ -127,7 +127,43 @@ def evaluate(repeats=3):
                 snapshots.append(fixture_captures[key])
             original_round=import_round_snapshots(request,waves[cid],choice["directives"],snapshots,
                 **choice["round_options"],expected_preview_fingerprint=pv["preview_fingerprint"],captured_at=request["as_of"])
-            batch=recovery.prepare_pipeline_recovery_fresh_batch(b,c,journal,prior,sel,snapshots,**kw,expected_prior_fingerprint=pin,captured_at=request["as_of"])
+            def direct():
+                return recovery.prepare_pipeline_recovery_fresh_batch(b,c,journal,prior,sel,snapshots,**kw,expected_prior_fingerprint=pin,captured_at=request["as_of"])
+            if kind=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS":
+                # Separate physical observation index for the workbench arm.
+                # The snapshot bytes come from the same predeclared fixture
+                # disposition, not from the reference's native snapshot list.
+                shots=[];reused=0
+                for g in work["fresh_capture_groups"]:
+                    if not any(x["case_id"]==cid and x["eligible"] for x in g["consumers"]):continue
+                    gid=g["group_id"]
+                    shot=dict(group_id=gid,captured_at=request["as_of"],text=snapshot_text,
+                        text_sha256=_page_digest(snapshot_text) if snapshot_text else None,
+                        error=None if snapshot_text else "Predeclared fixture unavailable")
+                    if gid in group_captures:
+                        assert group_captures[gid]==shot
+                        reused+=1
+                    else:group_captures[gid]=shot
+                    shots.append(group_captures[gid])
+                def grouped():
+                    return recovery.prepare_pipeline_recovery_grouped_fresh_batch(b,c,journal,prior,sel,shots,**kw,
+                        expected_prior_fingerprint=pin,expected_action_worksheet_fingerprint=work["action_worksheet_fingerprint"])
+                for i in range(repeats):
+                    for fn,series in ((direct,native_batch_times),(grouped,grouped_batch_times)) if i%2==0 else ((grouped,grouped_batch_times),(direct,native_batch_times)):
+                        t=perf_counter_ns();out=fn();series.append(perf_counter_ns()-t)
+                        if fn is direct:reference=out
+                        else:grouped_out=out
+                batch=grouped_out["native_fresh_batch"]
+                assert batch==reference and grouped_out["source_reads"]==0 and not grouped_out["execution_authorized"]
+                payload=grouped_out["append_payload"]
+                assert payload==dict(selection=sel,snapshots=snapshots,captured_at=request["as_of"],
+                    expected_fresh_batch_fingerprint=reference["fresh_batch_fingerprint"])
+                records[-1].update(grouped_batch_exact=True,grouped_capture_references=len(shots),
+                    grouped_reused_observation_references=reused)
+            else:
+                batch=direct()
+                payload=dict(selection=sel,snapshots=snapshots,captured_at=request["as_of"],
+                    expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"])
         assert batch["round"]==original_round
         collection=original_round["collection"]
         notes=[dict(review_id=i["review_id"],quote=next(p["text"] for p in collection["pages"] if p["url"]==i["url"]),
@@ -143,8 +179,8 @@ def evaluate(repeats=3):
         else:
             deadline=NEW_DEADLINE if kind=="REVIEW_REUSED_SOURCE_ASSOCIATIONS" else UNTIL
             done=complete(original_round,notes,recheck_by=deadline)
-            chain=recovery.append_pipeline_recovery_fresh_completion(b,c,journal,prior,sel,snapshots,notes,**kw,
-                expected_prior_fingerprint=pin,captured_at=request["as_of"],expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],recheck_by=deadline)
+            chain=recovery.append_pipeline_recovery_fresh_completion(b,c,journal,prior,notes=notes,**payload,**kw,
+                expected_prior_fingerprint=pin,recheck_by=deadline)
         assert done["waves"][:-1]==waves[cid]
         reqs[cid]=done["next_request"];waves[cid]=done["waves"]
         prior=chain;pin=chain["retained_chain_fingerprint"];root=False
@@ -178,20 +214,25 @@ def evaluate(repeats=3):
     s["round_options"]["search_result"]=result
     w,n=project(o);finish(w,n,SEARCH,"IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS","UNKNOWN",BODY)
     total=lambda key:sum(row.get(key,0) for row in records)
-    assert prior["event_count"]==6 and len(fixture_captures)==3
-    return dict(protocol="goal5_heldout_recovery_workflow_comparison_v1",fixture_mechanisms=[CASES[i][0] for i in (1,2,3)],
+    assert prior["event_count"]==6 and len(fixture_captures)==len(group_captures)==3
+    return dict(protocol="goal5_heldout_recovery_workflow_comparison_v2",fixture_mechanisms=[CASES[i][0] for i in (1,2,3)],
         held_original_cases=1,stages=records,matched_completions=total("completion_exact"),
         exact_task_rows_across_stages=total("tasks"),original_question_rows_across_stages=total("original_questions"),
         native_preview_bytes=total("native_preview_bytes"),worksheet_bytes=total("worksheet_bytes"),
         competent_group_requests=total("competent_group_requests"),generated_group_requests=total("generated_group_requests"),
         grouped_requests_avoided_vs_separate=total("grouped_requests_avoided_vs_separate"),
-        physical_fixture_observations=len(fixture_captures),semantic_review_associations=total("review_associations"),
+        physical_fixture_observations=len(fixture_captures),grouped_batch_count=len(native_batch_times)//repeats,
+        grouped_batch_exact=total("grouped_batch_exact"),grouped_distinct_observation_count=len(group_captures),
+        grouped_capture_references=total("grouped_capture_references"),
+        grouped_reused_observation_references=total("grouped_reused_observation_references"),
+        native_median_fresh_batch_wall_ns=int(median(native_batch_times)),grouped_median_fresh_batch_wall_ns=int(median(grouped_batch_times)),
+        semantic_review_associations=total("review_associations"),
         unavailable_associations=total("unavailable_associations"),selector_fields_prepopulated_across_presented_actions=presented_fields,
         selected_action_selector_fields_prepopulated=selected_fields,shared_choices_attachment_still_required=True,
         native_median_projection_wall_ns=int(median(base_times)),worksheet_median_projection_wall_ns=int(median(sheet_times)),
         native_completion_bytes=_size({cid:{"request":reqs[cid],"waves":waves[cid]} for cid in waves}),
         compact_chain_bytes=_size(prior),real_source_reads=0,actual_human_minutes=None,actual_cash=None,
         actual_superiority_proven=False,execution_authorized=False,
-        limitation="Offline synthetic exact parity only. Competent baseline caches exact physical keys and retains current state; no real research speed, economic improvement, source accuracy or independently reviewed commercial outcomes proven. Group counts are per projection, not executed reads; the supplied fixture observations are deduplicated separately. Selector field counts describe deterministic address assembly, not observed human effort. Chain and native history sizes are artifact-only; replay still needs pinned original ledger, cases and journal. New synthetic scope vector and composed path inherit the existing fixture topology; not independent market validation.")
+        limitation="Offline synthetic exact parity only. Competent baseline caches exact physical keys and retains current state; no real research speed, economic improvement, source accuracy or independently reviewed commercial outcomes proven. Group counts are per projection, not executed reads; the supplied fixture observations are deduplicated separately. Both arms have the same three physical fixture observations; grouped fanout produces and consumes exact append payloads without caller-native snapshot assembly. Batch timing includes local pinned preparation only, not caller assembly or measured human effort. Selector field counts describe deterministic address assembly, not observed human effort. Chain and native history sizes are artifact-only; replay still needs pinned original ledger, cases and journal. New synthetic scope vector and composed path inherit the existing fixture topology; not independent market validation.")
 
 if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))
