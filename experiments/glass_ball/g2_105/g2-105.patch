@@ -1,0 +1,102 @@
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -1398,6 +1398,40 @@
+ }
+ 
+ /**
++ * Read-side counterpart of RES-6 withdrawal. Missing ownership proof can
++ * leave the original projection intact; that does not make it deliverable.
++ * Use the same exact legacy literals and current delivery reading as the
++ * correction writer. Never infer authority to erase a raw or PERSON value.
++ */
++export async function heldDeliveryProjectionWitnesses(
++  projectId: string, openings: ReadonlyMap<string, CashOpportunity>,
++  cardRows: readonly CashCardFact[],
++) {
++  const candidates = new Map<string, CashCardFact[]>();
++  for (const fact of cardRows) {
++    if (fact.projectId !== projectId || fact.kind !== 'RECOMMENDATION' || fact.decidedBy !== BRAIN) continue;
++    const opening = openings.get(fact.opportunityId);
++    if (!opening || opening.projectId !== projectId || opening.id !== fact.opportunityId) continue;
++    const retained = (fact.field === 'delivery' && opening.deliveryMethod === fact.value &&
++        RESEARCH_ONLY_DELIVERY.includes(fact.value)) ||
++      (fact.field === 'fulfillment' && opening.fulfillmentOwner === fact.value &&
++        RESEARCH_ONLY_FULFILMENT.includes(fact.value));
++    if (!retained) continue;
++    const rows = candidates.get(opening.id) ?? [];
++    rows.push(fact);
++    candidates.set(opening.id, rows);
++  }
++  const holds = [];
++  for (const [id, facts] of [...candidates].sort(([a], [b]) => a.localeCompare(b))) {
++    const reading = await deliveryReading(openings.get(id)!);
++    if (reading.kind === 'WITHHOLD') holds.push({
++      opportunityId: id, facts: facts.sort((a, b) => a.id.localeCompare(b.id)), reading,
++    });
++  }
++  return holds;
++}
++
++/**
+  * Brain's commercial proposal for one opportunity.
+  *
+  * Deterministic and derived from the card's own evidence, which is deliberate:
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -902,7 +902,7 @@
+   const executionFacts = knowledge.facts.filter((f) => isExecutionField(f.field) && f.kind === 'EVIDENCE');
+   const profileById = new Map(profileClaims.map((x) => [x.id, x]));
+   const { ordinaryEconomicField } = await import('../cash/conditions.ts');
+-  const { COLUMN } = await import('../cash/answers.ts');
++  const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
+   // The quantitative cache intentionally holds EVIDENCE only. Read the
+   // selected current cards in one existing scoped batch; never feed their
+   // RECOMMENDATION rows into the quantitative evidence pool.
+@@ -911,6 +911,7 @@
+   const selectedCards = [...(await cardFactsForMany([...selectedOpenings.keys()], target.projectId)).values()].flat();
+   const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(target.projectId, selectedOpenings,
+     selectedCards, profileById, evidenceSources, ordinaryEconomicField, COLUMN, now);
++  const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(target.projectId, selectedOpenings, selectedCards);
+   // The quantitative reader parses CARD_FACT.value, not today's claim text.
+   // If a claim ID backs a mismatched ordinary card body, the model's claim-only
+   // lineage cannot distinguish that use from a legitimate one. Hold affected
+@@ -968,6 +969,9 @@
+   for (const hold of heldProjectionWitnesses) {
+     gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained obsolete ${hold.root.field} evidence — ${hold.reason}; correct or independently re-establish the affected card facts before executable planning`));
+   }
++  for (const hold of heldDeliveryWitnesses) {
++    gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained RES-6 delivery recommendation lacks current support — ${hold.reading.because}; correct or independently re-establish delivery before executable planning`));
++  }
+   const json = <T>(id: string, field: string, valid: (v: any) => boolean): T | null => {
+     const f = admittedFacts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
+     if (!f || !validSource(f.claimId)) return null;
+@@ -1012,7 +1016,7 @@
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, heldProjectionWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ goal: goal.intent, contract: contract.digest, facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+@@ -1070,9 +1074,10 @@
+   });
+   const now = Date.now();
+   const { ordinaryEconomicField } = await import('../cash/conditions.ts');
+-  const { COLUMN } = await import('../cash/answers.ts');
++  const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
+   const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(projectId,
+     new Map(openingRows.map(o => [o.id, o])), cardRows, claimById, sources, ordinaryEconomicField, COLUMN, now);
++  const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(projectId, new Map(openingRows.map(o => [o.id, o])), cardRows);
+   // Do not include the raw clock: that would make every persisted check stale on the next
+   // read. Bind the exact expiry/future-date transition and thereafter the elapsed age day
+   // and the quant engine's own displayed information-weight precision. Old observations
+@@ -1088,7 +1093,7 @@
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, heldProjectionWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {

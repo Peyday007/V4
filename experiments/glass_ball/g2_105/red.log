@@ -1,0 +1,25 @@
+FAIL historical RES-6 delivery retained raw under missing production proof []
+FAIL historical RES-6 fulfillment retained raw under missing production proof []
+FAIL current CAPABILITY_NOT_PRESENT hold (no expired source) []
+FAIL current CAPABILITY_NOT_PRESENT hold (no expired source) []
+FAIL current UNRECORDED hold (no expired source) []
+FAIL current UNALLOCATED hold (no expired source) []
+FAIL current PHYSICAL hold (no expired source) []
+FAIL both legacy fields share one current read per loader/fingerprint Expected values to be strictly equal:
+
+0 !== 1
+
+PASS valid present capability may propose exact fulfillment literal, no false hold
+FAIL same-watermark denial and recovery bind both identities and leave old fact untouched []
+FAIL same denial with changed recommendation body/snapshot changes both witnesses []
+PASS PERSON not mistaken for retained RES-6 projection
+PASS EVIDENCE not mistaken for retained RES-6 projection
+PASS other actor not mistaken for retained RES-6 projection
+PASS foreign fact project not mistaken for retained RES-6 projection
+PASS other opening not mistaken for retained RES-6 projection
+PASS changed literal not mistaken for retained RES-6 projection
+PASS raw changed not mistaken for retained RES-6 projection
+PASS raw cleared not mistaken for retained RES-6 projection
+PASS no matching fact: raw literal alone not retroactively assigned
+FAIL current reader failure cannot silently clear a retained recommendation Missing expected rejection.
+{"pass":10,"fail":11}
