@@ -177,6 +177,41 @@ class ScopeReplayCost(unittest.TestCase):
                 self.assertEqual(out["round"]["collection"]["metrics"]["reader_calls"],0)
                 self.assertEqual(out["round"]["prior_waves"],args[1])
 
+    def test_query_retained_only_dispatch_reuses_post_attachment_plan(self):
+        for case in CASES:
+            with self.subTest(case=case[0]):
+                args,a=inputs(case,"retrieve")
+                base=prepare_scope_research_round(*args,a,**OPTIONS)
+                link=base["criterion_links"][0]
+                question=next(c["criterion"]["question"] for c in base["scope_worksheet"]["cells"] if c["cell_id"]==link["cell_id"])
+                opts=dict(OPTIONS,cell_ids=[link["cell_id"]],max_queries=1,max_fresh_reads=0,
+                    anchors=[dict(task_id=link["task_id"],alternative=link["alternative"],
+                        scope_anchor=args[0]["scope"]["business"],alternative_anchor=link["alternative"],intent=question)])
+                retained=args[1][0]["collection"]["pages"][0]["url"]
+                p=prepare_scope_research_round(*args,a,**opts)
+                search=Search([dict(kind="web",url=retained)])
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    with patch.object(round_impl,"_cache_plan",wraps=round_impl._cache_plan) as cache:
+                        out=start_scope_research_round(*args,a,expected_fingerprint=p["scope_research_fingerprint"],search_reader=search,**opts)
+                    expected=start(p["request"],args[1],p["directives"],search_reader=Search([dict(kind="web",url=retained)]),**p["round_options"])
+                self.assertEqual(out["round"],expected)
+                self.assertEqual(out["preparation"],p)
+                self.assertEqual(out["round"]["collection"]["metrics"]["reader_calls"],0)
+                self.assertEqual(out["round"]["prior_waves"],args[1])
+                self.assertEqual(len(search.calls),1)
+                self.assertEqual(cache.call_count,1)
+                # A fresh URL without a source reader must still yield the
+                # exact resumable search checkpoint rather than collection.
+                fresh_opts=dict(opts,max_fresh_reads=1)
+                fresh_p=prepare_scope_research_round(*args,a,**fresh_opts)
+                fresh_search=Search([dict(kind="web",url=URL)])
+                with patch("execution_workbench_queries.datetime",FixedCaptureTime),patch("execution_workbench_sources.datetime",FixedCaptureTime):
+                    with self.assertRaises(round_impl.SearchReceiptPending) as pending:
+                        start_scope_research_round(*args,a,expected_fingerprint=fresh_p["scope_research_fingerprint"],
+                                                   search_reader=fresh_search,**fresh_opts)
+                    self.assertEqual(pending.exception.capture["round_preview"]["fresh_source_urls"],[URL])
+                    self.assertEqual(len(fresh_search.calls),1)
+
     def test_empty_packed_history_equivalent_to_empty_list_but_invalid_archive_rejected(self):
         args,_=inputs(CASES[0],"review")
         args[1]=[];args[4]=[]

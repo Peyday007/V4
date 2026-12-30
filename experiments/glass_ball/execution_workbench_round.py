@@ -579,7 +579,11 @@ def _finish_start(p,validated,search_result,max_urls_per_association,max_unique_
         # reuse a pre-attachment source plan for that changed selection.
         cache=None
     if source_reader is None and p["picked"] and p["search_result"] is not None:
-        preview=_preview_prepared(p,validated)
+        # The post-attachment route is now exact. A retained-only result
+        # can collect without a fresh reader using the very same plan
+        # that proves there is no fresh source prerequisite.
+        if cache is None and p["waves"]:cache=_cache_plan(p,validated)
+        preview=_preview_prepared(p,validated,cache)
         if preview["fresh_source_urls"]:
             captured=dict(protocol="goal5_round_search_checkpoint_v1",search_result=p["search_result"],
                 query_plan_fingerprint=query_plan["query_plan_fingerprint"],round_preview=preview,

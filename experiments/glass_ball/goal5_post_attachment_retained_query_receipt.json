@@ -1,0 +1,203 @@
+{
+  "protocol": "goal5_post_attachment_retained_query_plan_reuse_offline_v1",
+  "fixture_only": true,
+  "exact_parent": "a1527d49927047a1c3227f86a5a958c9c126392b",
+  "iterations_per_case_per_implementation": 16,
+  "alternating_order": true,
+  "results": [
+    {
+      "fixture": "Fixture shared equipment access",
+      "mode": "retained",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 2,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.523,
+        "candidate": 7.484
+      }
+    },
+    {
+      "fixture": "Fixture shared equipment access",
+      "mode": "fresh_pending",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.031,
+        "candidate": 7.05
+      }
+    },
+    {
+      "fixture": "Fixture recurring invoice conversion",
+      "mode": "retained",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 2,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.731,
+        "candidate": 7.666
+      }
+    },
+    {
+      "fixture": "Fixture recurring invoice conversion",
+      "mode": "fresh_pending",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.218,
+        "candidate": 7.109
+      }
+    },
+    {
+      "fixture": "Fixture specialist inspection intake",
+      "mode": "retained",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 2,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 8.061,
+        "candidate": 8.491
+      }
+    },
+    {
+      "fixture": "Fixture specialist inspection intake",
+      "mode": "fresh_pending",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.47,
+        "candidate": 7.458
+      }
+    },
+    {
+      "fixture": "Fixture course seat allocation",
+      "mode": "retained",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 2,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.994,
+        "candidate": 7.833
+      }
+    },
+    {
+      "fixture": "Fixture course seat allocation",
+      "mode": "fresh_pending",
+      "exact_output_parity": true,
+      "measurements": {
+        "parent": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        },
+        "candidate": {
+          "cache_plan_calls": 1,
+          "original_receipt_checks": 2,
+          "search_calls": 1,
+          "source_reads": 0
+        }
+      },
+      "median_ms": {
+        "parent": 7.065,
+        "candidate": 7.143
+      }
+    }
+  ],
+  "aggregate": {
+    "cases": 8,
+    "parent_median_sum_ms": 60.093,
+    "candidate_median_sum_ms": 60.234,
+    "cache_plan_calls_parent": 12,
+    "cache_plan_calls_candidate": 8
+  },
+  "external_research_requests": 0,
+  "real_world_commercial_gain_demonstrated": false,
+  "independent_real_world_review": false
+}
