@@ -1,0 +1,190 @@
+diff --git a/server/services/cash/paymentTiming.ts b/server/services/cash/paymentTiming.ts
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -17,8 +17,8 @@
+  *   PREPAID — the terms or the evidence say money arrives before delivery
+  *             (in full, or a deposit / at-order share of it);
+  *   ARREARS — they say it arrives after delivery or acceptance, or the money
+- *             is won by competing for an award (RFP, tender, grant …), which
+- *             is paid on the award's completion;
++ *             is still won by competing for an award (RFP, tender, grant …),
++ *             so no usable advance is established before award;
+  *   UNKNOWN — nothing stated decides it. A question, not a prepayment.
+  * Where evidence says both, ARREARS holds: a conflicting term is never read
+  * in the plan's favour.
+@@ -28,10 +28,24 @@
+  * would be an import cycle).
+  */
+ 
++import { paymentNatureOf } from '../../domain/paymentNature.ts';
++
+ /** Words that name money won by competing for an award: a bid, a tender, a solicitation, a grant. */
+ export const COMPETITIVE_AWARD = /\b(rfp|rfq|rfi|rfx|tender|solicitation|bids?|bidding|grants?|cooperative agreements?|procurement|sam\.gov|notice of funding|funding opportunity|nofo)\b/i;
++/** The same award-service disambiguation used by the goal model. */
++const AWARD_SERVICE = /\b(?:rfp|rfq|rfi|rfx|tender|solicitation|bids?|bidding|grants?|procurement)(?:\s+(?:and\s+)?(?!(?:for|to|of|from|by|with|on|in|at|the|a|an|under|via)\b)[a-z-]+){0,2}?\s+(?:research|writ(?:ing|ers?)|prep(?:aration)?|estimat(?:es?|ing|ion|or|ors)|takeoffs?|consult(?:ing|ancy|ants?)?|support|management|services?|assistance|responses?|retainers?|packages?|help|review|tracking|alerts?|software|tools?|templates?|coaching|training|readiness|strategy|drafting|database|lists?|leads?|monitoring|subscriptions?|reports?)\b/gi;
++function competitiveAwardCue(text: string): string | null {
++  const scoped = text.replace(AWARD_SERVICE, ' ');
++  const word = COMPETITIVE_AWARD.exec(scoped)?.[0];
++  if (word) return word;
++  const nature = paymentNatureOf(scoped);
++  return nature.nature === 'CONTINGENT_REWARD' ? nature.cue ?? 'contingent reward' : null;
++}
++export function isCompetitiveAward(o: { title: string; source?: string | null; buyingSignal?: string | null; offerScope?: string | null }): boolean {
++  return competitiveAwardCue([o.title, o.source, o.buyingSignal].filter(Boolean).join(' ')) !== null;
++}
+ /** The whole price is paid before the work is delivered. */
+-export const PREPAID_TERMS = /\b(pre-?paid|prepay(?:ment)?|up-?front|in advance|paid (?:at|on) (?:order|booking|checkout)|before (?:work|delivery|fulfil+ment) (?:starts|begins)?)/i;
++export const PREPAID_TERMS = /\b(pre-?paid|prepay(?:ment)?|up[- ]?front|in advance|paid (?:in full )?(?:at|on) (?:order|booking|checkout)|before (?:work|delivery|fulfil+ment) (?:starts|begins)?)/i;
+ /** A share of the price is paid before delivery: a deposit, a retainer, a payment at order or signing. */
+ export const PART_BEFORE_DELIVERY = /\b(deposits?|retainers?|(?:at|on) (?:order|booking|checkout|signing))\b/i;
+ /** Payment falls due only once the work is delivered or accepted. */
+@@ -54,7 +68,7 @@
+ 
+ /** A stated share of the price paid before delivery: "50% deposit", "a deposit of 30%", "25% up front", "40% paid before delivery". */
+ const SHARE_BEFORE_DELIVERY =
+-  /\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up-?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up-?front payments?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/i;
++  /\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up[- ]?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up[- ]?front payments?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/i;
+ 
+ /**
+  * How much of the price a stated text says arrives before delivery: a stated
+@@ -81,7 +95,7 @@
+ 
+ // Explicit negation or an optional/conditional advance cannot fund a mandatory
+ // cash schedule. Leave ambiguous mixed advance statements unestablished.
+-const NON_BINDING_ADVANCE = /\b(?:no|without|not(?:\s+requiring)?)\s+(?:a\s+|any\s+|mandatory\s+|required\s+|full\s+)?(?:pre-?payment|pre-?paid|up-?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\b|\b(?:pre-?payment|up-?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\s+(?:(?:is|are)\s+)?(?:optional|not required|not guaranteed|may be waived|waived)\b/i;
++const NON_BINDING_ADVANCE = /\b(?:no|without|not(?:\s+requiring)?)\s+(?:a\s+|any\s+|mandatory\s+|required\s+|full\s+)?(?:pre-?payment|pre-?paid|up[- ]?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\b|\b(?:pre-?payment|up[- ]?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\s+(?:(?:is|are)\s+)?(?:optional|not required|not guaranteed|may be waived|waived)\b|\b(?:not|never)\s+(?:paid|due|payable)\s+(?:in full\s+)?(?:(?:at|on)\s+(?:order|booking|checkout)|up[- ]?front|in advance)\b|\b(?:may|might|can|could)\s+(?:be\s+)?(?:made\s+|paid\s+|pay\s+)?(?:in advance|up[- ]?front|pre-?paid|at checkout)\b/i;
+ 
+ 
+ /**
+@@ -93,11 +107,11 @@
+   const t = (text ?? '').trim();
+   if (!t) return UNKNOWN_READING;
+   const after = AFTER_DELIVERY_TERMS.exec(t);
+-  const awarded = award ? COMPETITIVE_AWARD.exec(t) : null;
++  const awarded = award ? competitiveAwardCue(t) : null;
+   const before = PREPAID_TERMS.exec(t) ?? PART_BEFORE_DELIVERY.exec(t);
+-  // A text naming an award is paid on the award's completion whatever else it says. Otherwise any money stated
++  // For a competitive opening no usable pre-award advance is established by descriptive words. Otherwise money stated
+   // before delivery — in full, or a deposit with the balance on delivery — shows these buyers pay ahead of the work.
+-  if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded[0]}"): paid after it is won and the work delivered` };
++  if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded}"): no usable pre-award advance is established` };
+   if (before && NON_BINDING_ADVANCE.test(t)) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
+   if (before) return { timing: 'PREPAID', basis: `${basis} states payment before delivery ("${before[0]}")`, share: statedPrepaidShare(t) };
+   if (after) return { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}")` };
+@@ -118,25 +132,28 @@
+ }
+ 
+ /**
+- * An opening's own stated timing: its payment terms first, then whether it is
+- * won by award (title, source, signal — the words `isCompetitiveAward` reads).
++ * An unresolved award is not funded by descriptive terms. The construction
++ * reader has no accepted award or scoped advance contract witness; it cannot
++ * carry generic advance language into a new arrangement. Ordinary sales,
++ * including services to bidders, still use their own stated terms.
+  */
+ export function openingTiming(o: TimingFields, basis: string): PaymentTimingReading {
+-  const terms = timingOfText(o.paymentTerms, `${basis} terms`, false);
+-  if (terms.timing !== 'UNKNOWN') return terms;
+   const words = [o.title, o.source, o.buyingSignal].filter(Boolean).join(' ');
+-  const awarded = COMPETITIVE_AWARD.exec(words);
+-  return awarded ? { timing: 'ARREARS', basis: `${basis} is won by competitive award ("${awarded[0]}"): paid after it is won and the work delivered` } : UNKNOWN_READING;
++  const awarded = competitiveAwardCue(words);
++  if (awarded) return { timing: 'ARREARS', basis: `${basis} is won by competitive award ("${awarded}"): no usable pre-award advance is established` };
++  return timingOfText(o.paymentTerms, `${basis} terms`, false);
+ }
+ 
+ /**
+  * A modelled opening's timing, as the reconstruction's financing lever reads
+- * it: its stated terms (a constructed arrangement's are inherited from its
+- * buyers' evidence), then whether it is a competitive award.
++ * it: the native model's unresolved competitive-award flag holds before
++ * descriptive terms. A separate awarded/accepted contract is not categorically
++ * barred; its actual scoped advance and usable cash still require evidence.
+  */
+ export function modelledTiming(one: { opportunity: TimingFields & { id: string; paymentTerms?: string | null }; competitiveAward: boolean }): PaymentTimingReading {
+-  const terms = timingOfText(one.opportunity.paymentTerms, `"${one.opportunity.title.slice(0, 60)}"`, false);
++  const basis = `"${one.opportunity.title.slice(0, 60)}"`;
++  if (one.competitiveAward) return { timing: 'ARREARS', basis: `${basis} is a competitive award: no usable pre-award advance is established` };
++  const terms = timingOfText(one.opportunity.paymentTerms, basis, false);
+   if (terms.timing !== 'UNKNOWN') return terms;
+-  if (one.competitiveAward) return { timing: 'ARREARS', basis: `"${one.opportunity.title.slice(0, 60)}" is a competitive award: paid after it is won and the work delivered` };
+-  return { timing: 'UNKNOWN', basis: `"${one.opportunity.title.slice(0, 60)}" states no payment terms` };
++  return { timing: 'UNKNOWN', basis: `${basis} states no payment terms` };
+ }
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -48,3 +48,3 @@
+ import { STRUCTURES } from './properties.ts';
+-import { COMPETITIVE_AWARD } from './paymentTiming.ts';
++import { COMPETITIVE_AWARD, isCompetitiveAward } from './paymentTiming.ts';
+ import { PROVIDER_PAYOUT_DAYS } from './money.ts';
+@@ -2286,20 +2286,3 @@
+  */
+-export { COMPETITIVE_AWARD };
+-
+-/**
+- * An award word naming the work sold to those who compete, never an award to the seller:
+- * "grant research and application retainer", "bid estimate", "RFP response writing". A
+- * nonprofit pays its grant writer whether or not the grant comes, and a contractor pays its
+- * estimator for the takeoff before it bids (planner residuals, 2026-11-25: both read as
+- * competitive awards, so neither opening was sold and each plan was a lone "sell to
+- * measure" step with no delivery or collection). Only the award word directly followed by
+- * a word for a service (optionally after "and <word>") is read this way.
+- */
+-const AWARD_SERVICE = /\b(?:rfp|rfq|rfi|rfx|tender|solicitation|bids?|bidding|grants?|procurement)(?:\s+(?:and\s+)?(?!(?:for|to|of|from|by|with|on|in|at|the|a|an|under|via)\b)[a-z-]+){0,2}?\s+(?:research|writ(?:ing|ers?)|prep(?:aration)?|estimat(?:es?|ing|ion|or|ors)|takeoffs?|consult(?:ing|ancy|ants?)?|support|management|services?|assistance|responses?|retainers?|packages?|help|review|tracking|alerts?|software|tools?|templates?|coaching|training|readiness|strategy|drafting|database|lists?|leads?|monitoring|subscriptions?|reports?)\b/gi;
+-
+-export function isCompetitiveAward(o: { title: string; source: string | null; buyingSignal: string | null; offerScope?: string | null }): boolean {
+-  const text = [o.title, o.source, o.buyingSignal].filter(Boolean).join(' ').replace(AWARD_SERVICE, ' ');
+-  // A bounty, prize or contest is won like a tender and paid after it is judged (audit 2026-11-23: GitHub's bug bounty was modelled as a buyer paying on agreement).
+-  return COMPETITIVE_AWARD.test(text) || paymentNatureOf(text).nature === 'CONTINGENT_REWARD';
+-}
++export { COMPETITIVE_AWARD, isCompetitiveAward };
+ 
+diff --git a/tests/prepaidFulfilmentEvidence.test.ts b/tests/prepaidFulfilmentEvidence.test.ts
+--- a/tests/prepaidFulfilmentEvidence.test.ts
++++ b/tests/prepaidFulfilmentEvidence.test.ts
+@@ -13,7 +13,7 @@
+  * the money behind the plan (SCALE), so such a deal cannot carry the plan.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { evaluateGoalPortfolio } from '../server/services/goals/portfolio.ts';
++import { evaluateGoalPortfolio, statedPrepayment } from '../server/services/goals/portfolio.ts';
+ import { prepaymentEligible, reconstructPlan, RETURN_BOUND } from '../server/services/goals/reconstruction.ts';
+ import { combineTimings, modelledTiming, openingTiming, timingOfText } from '../server/services/cash/paymentTiming.ts';
+ import { buyerTermsOf, type Primitive } from '../server/services/cash/construct.ts';
+@@ -83,6 +83,34 @@
+     // Conflicting evidence about one buyer is never read in the plan's favour.
+     expect(combineTimings([timingOfText('deposit at order', 'a'), timingOfText(RFP_CLAIM, 'b')]).timing).toBe('ARREARS');
+     expect(openingTiming({ title: 'RFP: utility review services', source: null, buyingSignal: null, paymentTerms: null }, 'opening o1').timing).toBe('ARREARS');
++  });
++
++  it('holds descriptive advances for an unresolved award before construction or funding', () => {
++    const terms = ['100% paid in advance', '25% deposit before award', 'payment may be made in advance'];
++    for (const paymentTerms of terms) {
++      const opening = { title: 'RFP: technical utility review services', source: RFP_CLAIM, buyingSignal: null, paymentTerms };
++      expect(openingTiming(opening, 'opening').timing).toBe('ARREARS');
++      const gov = bureaus(paymentTerms, { competitiveAward: true });
++      expect(modelledTiming(gov).timing).toBe('ARREARS');
++      expect(prepaymentEligible(gov).eligible).toBe(false);
++      expect(statedPrepayment(gov)).toBeNull();
++      const inherited = buyerTermsOf({ name: 'bureaus', from: 'INDUSTRY_MAP', ref: 'node1' } as Primitive, [opening as unknown as CashOpportunity]);
++      expect(inherited.buyerTerms?.timing).toBe('ARREARS');
++      expect(modelledTiming(bureaus(inheritedTerms(inherited))).timing).toBe('ARREARS');
++    }
++    // Buying proposal preparation is a sale to the bidder, not the award itself.
++    const service = { title: 'RFP response writing', source: null, buyingSignal: null, paymentTerms: '50% deposit at signing, balance on delivery' };
++    expect(openingTiming(service, 'service')).toMatchObject({ timing: 'PREPAID', share: 0.5 });
++    expect(timingOfText('Paid in full up front at checkout', 'terms', false)).toMatchObject({ timing: 'PREPAID', share: 1 });
++    expect(timingOfText('50% up front, balance on delivery', 'terms', false)).toMatchObject({ timing: 'PREPAID', share: 0.5 });
++    for (const text of ['payment may be made in advance', 'not paid in full at checkout']) {
++      expect(timingOfText(text, 'terms', false).timing).toBe('UNKNOWN');
++    }
++    expect(timingOfText('150% up front', 'terms', false).share).toBeNull();
++    // Native flag is false once an agreement exists. This is a controlled terms
++    // reading, not proof the payment was received or usable.
++    const awarded = bureaus('15% paid in advance, balance on acceptance', { competitiveAward: false });
++    expect(modelledTiming(awarded)).toMatchObject({ timing: 'PREPAID', share: 0.15 });
+   });
+ 
+   it('a constructed arrangement inherits its buyers\' evidenced terms (RFP → arrears), and none stated stays unknown', () => {

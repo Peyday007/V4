@@ -1,0 +1,441 @@
+{
+  "classification": "controlled diagnostic on exact source slices; historical RFP original retained; modified terms/price not real receipts; no native DB/portfolio/reconstruction integration",
+  "passed": 15,
+  "total": 27,
+  "cases": [
+    {
+      "name": "award original unknown",
+      "actual": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "expected": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "construction original unknown",
+      "actual": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "expected": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "pass": true
+    },
+    {
+      "name": "award asserted full",
+      "actual": [
+        [
+          "PREPAID",
+          1
+        ],
+        [
+          "PREPAID",
+          1
+        ],
+        true,
+        1000000
+      ],
+      "expected": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "pass": false
+    },
+    {
+      "name": "construction asserted full",
+      "actual": [
+        "PREPAID",
+        "PREPAID"
+      ],
+      "expected": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "pass": false
+    },
+    {
+      "name": "award asserted before award share",
+      "actual": [
+        [
+          "PREPAID",
+          0.25
+        ],
+        [
+          "PREPAID",
+          0.25
+        ],
+        true,
+        250000
+      ],
+      "expected": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "pass": false
+    },
+    {
+      "name": "construction asserted before award share",
+      "actual": [
+        "PREPAID",
+        "PREPAID"
+      ],
+      "expected": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "pass": false
+    },
+    {
+      "name": "award possible advance",
+      "actual": [
+        [
+          "PREPAID",
+          1
+        ],
+        [
+          "PREPAID",
+          1
+        ],
+        true,
+        1000000
+      ],
+      "expected": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "pass": false
+    },
+    {
+      "name": "construction possible advance",
+      "actual": [
+        "PREPAID",
+        "PREPAID"
+      ],
+      "expected": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "pass": false
+    },
+    {
+      "name": "award arrears",
+      "actual": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "expected": [
+        [
+          "ARREARS",
+          null
+        ],
+        [
+          "ARREARS",
+          null
+        ],
+        false,
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "construction arrears",
+      "actual": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "expected": [
+        "ARREARS",
+        "ARREARS"
+      ],
+      "pass": true
+    },
+    {
+      "name": "ordinary full",
+      "actual": [
+        false,
+        [
+          "PREPAID",
+          null
+        ],
+        [
+          "PREPAID",
+          null
+        ],
+        true,
+        null
+      ],
+      "expected": [
+        false,
+        [
+          "PREPAID",
+          1
+        ],
+        [
+          "PREPAID",
+          1
+        ],
+        true,
+        1000000
+      ],
+      "pass": false
+    },
+    {
+      "name": "ordinary deposit",
+      "actual": [
+        false,
+        [
+          "PREPAID",
+          0.75
+        ],
+        [
+          "PREPAID",
+          0.75
+        ],
+        true,
+        750000
+      ],
+      "expected": [
+        false,
+        [
+          "PREPAID",
+          0.75
+        ],
+        [
+          "PREPAID",
+          0.75
+        ],
+        true,
+        750000
+      ],
+      "pass": true
+    },
+    {
+      "name": "paid bid preparation",
+      "actual": [
+        false,
+        [
+          "PREPAID",
+          0.5
+        ],
+        [
+          "PREPAID",
+          0.5
+        ],
+        true,
+        500000
+      ],
+      "expected": [
+        false,
+        [
+          "PREPAID",
+          0.5
+        ],
+        [
+          "PREPAID",
+          0.5
+        ],
+        true,
+        500000
+      ],
+      "pass": true
+    },
+    {
+      "name": "paid grant writer",
+      "actual": [
+        false,
+        [
+          "PREPAID",
+          0.5
+        ],
+        [
+          "PREPAID",
+          0.5
+        ],
+        true,
+        500000
+      ],
+      "expected": [
+        false,
+        [
+          "PREPAID",
+          0.5
+        ],
+        [
+          "PREPAID",
+          0.5
+        ],
+        true,
+        500000
+      ],
+      "pass": true
+    },
+    {
+      "name": "source-only RFP claim",
+      "actual": [
+        "ARREARS",
+        null
+      ],
+      "expected": [
+        "ARREARS",
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "source-only paid service",
+      "actual": [
+        "ARREARS",
+        null
+      ],
+      "expected": [
+        "PREPAID",
+        0.5
+      ],
+      "pass": false
+    },
+    {
+      "name": "contingent reward opening with asserted advance",
+      "actual": [
+        "PREPAID",
+        null
+      ],
+      "expected": [
+        "ARREARS",
+        null
+      ],
+      "pass": false
+    },
+    {
+      "name": "post-award native flag false controlled terms only",
+      "actual": [
+        "PREPAID",
+        0.15
+      ],
+      "expected": [
+        "PREPAID",
+        0.15
+      ],
+      "pass": true
+    },
+    {
+      "name": "G2-54 no prepayment required",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 prepayment optional",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 150% upfront",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 1000% upfront",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 150% up front",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 not paid in full at checkout",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "G2-54 payment may be made in advance",
+      "actual": 1,
+      "expected": null,
+      "pass": false
+    },
+    {
+      "name": "explicit spaced full prepayment",
+      "actual": [
+        "PREPAID",
+        null
+      ],
+      "expected": [
+        "PREPAID",
+        1
+      ],
+      "pass": false
+    },
+    {
+      "name": "explicit spaced partial",
+      "actual": [
+        "ARREARS",
+        null
+      ],
+      "expected": [
+        "PREPAID",
+        0.5
+      ],
+      "pass": false
+    }
+  ]
+}
