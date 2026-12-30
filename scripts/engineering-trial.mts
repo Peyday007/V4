@@ -227,7 +227,7 @@ interface LedgerLike {
   status?: string;
   requirements: { id: string; text: string; source: string; block?: { code: string; detail: string } | null }[];
   autoMarks?: Record<string, { block?: { code: string; detail: string } | null }>;
-  lastCheck?: { word: string; rows: { id: string; status: string; detail: string }[] } | null;
+  lastCheck?: { word: string; revision?: string | null; rows: { id: string; status: string; detail: string }[] } | null;
   continuation?: { origin?: unknown; claimId?: unknown } | null;
   trialPrivateDestinationId?: string;
   trial?: { returned?: { claimId: string } | null };
@@ -479,6 +479,29 @@ function correctionEvidence(target: AssignmentCheckpoint, head: string) {
     pr:get(`pulls/${number}`), reviews:get(`pulls/${number}/reviews?per_page=100`),
     branch:get('branches/production'),
   });
+}
+
+// Only use the existing carrier record. Publication repeats checkout, review and lease checks.
+export function evidenceCheckout(record: Continuation, session: string, readRec: (path: string) => any) {
+  const target = record.checkpoint;
+  if (!target || !Array.isArray(record.leases) || !claimLeaseAllows(record, session, new Date().toISOString(), true)) return null;
+  const lease = record.leases.at(-1)!;
+  if ((lease.checkpointId != null || lease.checkpointVersion != null) &&
+      (lease.checkpointId !== target.id || lease.checkpointVersion !== recordVersion(target))) return null;
+  const checkout = inspectCheckout(process.env['ENGINEERING_TRIAL_TARGET_ROOT'], target);
+  if (!checkout || checkout.head === target.headSha) return checkout;
+  const prior = record.terminalClaim;
+  if (!target.sourceRecord || !prior) return null;
+  const saved = readRec(claimPath(prior.id));
+  // Allow rechecking an already admitted correction after production has advanced.
+  if (prior.session === session && saved?.id === prior.id && saved.repo === target.repo &&
+      saved.branch === target.branch && saved.headSha === checkout.head) return checkout;
+  const verdict = readRec(`claims/${prior.id}/verdict.json`);
+  if (verdict?.claimId !== prior.id || !['REJECT','INSUFFICIENT_EVIDENCE'].includes(verdict.word) ||
+      !verdict.judgeSession || verdict.judgeSession === record.origin ||
+      record.leases.some(lease => lease.session === verdict.judgeSession)) return null;
+  const proof = correctionEvidence(target, checkout.head);
+  return proof && Date.parse(verdict.at) < Date.parse(proof.mergedAt) ? checkout : null;
 }
 
 type VerifiedTarget = { checkout: NonNullable<ReturnType<typeof inspectCheckout>>;
@@ -798,6 +821,9 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     if (me !== origin && target?.repo) {
       const checkout = inspectCheckout(process.env['ENGINEERING_TRIAL_TARGET_ROOT'] ?? root, target);
       if (!checkout) return { code: 1, out: 'claim refused: clean saved target checkout required' };
+      if (checkpointRequired && l.lastCheck?.revision !== checkout.head) {
+        return { code: 1, out: 'claim refused: evidence revision differs from assigned checkout' };
+      }
       const changed = checkout.head !== target.headSha;
       verified = {checkout, correction:null};
       git = {repo:checkout.repo, branch:checkout.branch, head:checkout.head,

@@ -83,7 +83,7 @@ for(const checkpointId of ['origin-checkpoint','saved']) test(checkpointId+' V4 
 });
 
 test('capture opens the assigned checkout and ignores the target tuple in stdin',async t=>{
-  const {dirStore}=await import('../scripts/engineering-trial.mts');
+  const {dirStore,evidenceCheckout}=await import('../scripts/engineering-trial.mts');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v4-checkout-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const cwd=path.join(dir,'target');
@@ -108,9 +108,9 @@ test('capture opens the assigned checkout and ignores the target tuple in stdin'
   s.put(key,JSON.stringify({origin:'fixture-origin',checkpoint,leases:[{session:'fixture-worker',at,
     until:new Date(Date.now()+3600000).toISOString(),checkpointId:'saved',
     checkpointVersion:createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex')}]}),'fixture');
-  const capture=(gitInfo,returned=null)=>spawnSync(process.execPath,['scripts/engineering-trial.mts','capture','--ledger','-',...(returned?[]:['--no-readings'])],
+  const capture=(gitInfo,returned=null,revision=git('rev-parse','HEAD'))=>spawnSync(process.execPath,['scripts/engineering-trial.mts','capture','--ledger','-',...(returned?[]:['--no-readings'])],
     {cwd:root,env,encoding:'utf8',input:JSON.stringify({sessionId:'fixture-worker',owner,requirements,
-      continuation:{origin:'fixture-origin',claimId:'saved'},trial:{returned},lastCheck:{word:'DONE',rows:[]},git:gitInfo})});
+      continuation:{origin:'fixture-origin',claimId:'saved'},trial:{returned},lastCheck:{word:'DONE',revision,rows:[]},git:gitInfo})});
   const spoof={...target,head};
   const refused=()=>{const r=capture(spoof);assert.equal(r.status,1);assert.match(r.stdout,/claim refused:/);assert.deepEqual(s.list('claims'),[])};
   refused();
@@ -124,6 +124,25 @@ test('capture opens the assigned checkout and ignores the target tuple in stdin'
   git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-m','unreviewed');
   refused();
   git('reset','--soft',head);
+  const originalRoot=process.env.ENGINEERING_TRIAL_TARGET_ROOT;
+  try {
+    process.env.ENGINEERING_TRIAL_TARGET_ROOT=cwd;
+    const original=JSON.parse(s.get(key));
+    const inspect=(record,session='fixture-worker')=>evidenceCheckout(record,session,()=>null);
+    assert.equal(inspect(original).head,head);
+    assert.equal(inspect(original,'other'),null);
+    assert.equal(inspect({...original,leases:[]}),null);
+    assert.equal(inspect({...original,checkpoint:{...checkpoint,id:'changed'}}),null);
+    assert.equal(inspect({...original,checkpoint:{...checkpoint,requirements:[]}}),null);
+    assert.equal(inspect({...original,leases:[{...original.leases[0],until:at}]}),null);
+  } finally {
+    if(originalRoot===undefined) delete process.env.ENGINEERING_TRIAL_TARGET_ROOT;
+    else process.env.ENGINEERING_TRIAL_TARGET_ROOT=originalRoot;
+  }
+  for(const revision of [null,'a'.repeat(40)]) {
+    assert.match(capture(null,null,revision).stdout,/evidence revision differs/);
+    assert.deepEqual(s.list('claims'),[]);
+  }
   const r=capture({repo:'fixture/V4',branch:'carrier',head:'b'.repeat(40)});
   assert.equal(r.status,0,r.stdout+r.stderr);
   const [id]=s.list('claims');

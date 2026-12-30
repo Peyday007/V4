@@ -35,3 +35,13 @@ existing independent judge's approval on the PR head. Missing or ambiguous
 review evidence fails closed. Nothing here changes the saved assignment,
 grants a lease or attests to the relevance or outcome of the correction.
 The independent judge must still verify the original operation and its effects.
+
+## Evidence scope
+
+On a supervised check, keep relative files, commands, pull requests and
+workflow evidence in the assigned target. A matching file or pull request
+number in the carrier cannot prove the target outcome. The carrier owns
+the ledger, lease and private record reads. The writer checks the observed
+revision against the clean checkout again before acknowledging any claim.
+Run both isolated suites on a reviewed revision with Node 24
+`node --test tests/v4-supervisor.test.mjs tests/v4-supervisor-terminal.test.mjs`.

@@ -37,6 +37,8 @@
  * Usage: `npm run finish -- <status|check|evidence|withdraw|wait|block|clear|add|init|dismiss|deadline> …`
  * Hook:  `node finish-job.mjs hook` (UserPromptSubmit, PreToolUse, SessionStart).
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { evidenceCheckout } from '../../scripts/engineering-trial.mts';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -354,13 +356,27 @@ function continuePrompt(l, verdict, shift = false) {
 
 // ---------------------------------------------------------------- the world
 
+// Only repository observations switch roots. Ledger, private records, lease
+// renewal and claim publication stay on the carrier, including nested reads.
+const evidenceScope = new AsyncLocalStorage();
+const evidenceRoot = () => evidenceScope.getStore()?.cwd ?? root();
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, { cwd: root(), encoding: 'utf8', timeout: opts.timeout ?? 60_000, maxBuffer: 32 << 20, ...opts });
+  const target = evidenceScope.getStore();
+  const env = { ...process.env };
+  if (target) {
+    for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES']) delete env[key];
+    env.GH_REPO = target.repo;
+    env.GH_HOST = 'github.com';
+    env.GIT_NO_REPLACE_OBJECTS = '1';
+    env.PWD = target.cwd;
+  }
+  const r = spawnSync(cmd, args, { cwd: evidenceRoot(), env, encoding: 'utf8', timeout: opts.timeout ?? 60_000, maxBuffer: 32 << 20, ...opts });
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${opts.both ? r.stderr ?? '' : ''}`.trim(), status: r.status };
 }
 const git = (...a) => run('git', a);
 
 function repoSlug() {
+  if (evidenceScope.getStore()) return evidenceScope.getStore().repo;
   if (process.env.FINISH_JOB_REPO) return process.env.FINISH_JOB_REPO;
   const m = git('remote', 'get-url', 'origin').out.match(/([^/:]+)\/([^/]+?)(\.git)?$/);
   return m ? `${m[1]}/${m[2]}` : null;
@@ -379,8 +395,9 @@ function gitInfo(fetch = true) {
   if (!git('rev-parse', '--git-dir').ok) return { ok: false };
   let canonical = 'main';
   try {
-    canonical = fs.readFileSync(path.join(root(), '.github/CANONICAL_BRANCH'), 'utf8').trim() || 'main';
+    canonical = fs.readFileSync(path.join(evidenceRoot(), '.github/CANONICAL_BRANCH'), 'utf8').trim() || 'main';
   } catch { /* default */ }
+  if (evidenceScope.getStore()?.registered) canonical = evidenceScope.getStore().branch;
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
   if (fetch) {
     git('fetch', '-q', 'origin', canonical);
@@ -442,7 +459,7 @@ export function repoChecks(g, since = null) {
     detail: merged ? `merged${pr ? ` as PR #${pr.number}` : ''}` : `${files.length} changed file(s) not in origin/${g.canonical}${pr ? `; PR #${pr.number} is ${pr.state}` : '; no PR'}`,
   });
   if (!merged) return items;
-  const wf = (f) => fs.existsSync(path.join(root(), '.github/workflows', f));
+  const wf = (f) => fs.existsSync(path.join(evidenceRoot(), '.github/workflows', f));
   if (wf('postgres-suite.yml')) items.push({ id: 'CI', text: `The full gate passed on the merged ${g.canonical} commit`, ...workflowPassed(g, 'postgres-suite.yml', target) });
   if (wf('deploy.yml') && files.some((f) => !NON_DEPLOY.test(f))) {
     items.push({ id: 'DEPLOY', text: `Deploy released and verified the merged commit (deployable files changed)`, ...workflowPassed(g, 'deploy.yml', target) });
@@ -522,7 +539,7 @@ function verify(ev, l, g, done) {
   switch (ev.kind) {
     case 'cmd': {
       // Judged before it runs and before any cache: evidence attached before this rule, or around the CLI, gets no pass.
-      const judged = commandEvidence(ev.run, { root: root(), sessionFiles: sessionFiles(l, g) });
+      const judged = commandEvidence(ev.run, { root: evidenceRoot(), sessionFiles: sessionFiles(l, g) });
       if (judged.refuse) return { ok: false, detail: `\`${short(ev.run, 80)}\` refused as evidence — ${judged.refuse}` };
       const note = judged.kind === 'ARTIFACT' ? ` [artifact evidence: reads only ${judged.files.join(', ')}, which this assignment wrote — not a test of behaviour]` : '';
       // The world outside the tree is read afresh every check; a tree is keyed by its content, not its status lines.
@@ -551,7 +568,15 @@ function verify(ev, l, g, done) {
       return { ok: r.ok && r.out.includes(ev.expect), detail: `${ev.url} ${r.ok ? (r.out.includes(ev.expect) ? 'contains' : 'lacks') : 'unreachable;'} "${short(ev.expect, 40)}"` };
     }
     case 'file': {
-      const p = path.join(root(), ev.path);
+      const p = path.join(evidenceRoot(), ev.path);
+      if (evidenceScope.getStore()) {
+        try {
+          const real = fs.realpathSync(p);
+          if (!real.startsWith(evidenceRoot() + path.sep) || !fs.statSync(real).isFile()) {
+            return { ok: false, detail: 'file evidence outside assigned checkout' };
+          }
+        } catch { return { ok: false, detail: 'missing target file' }; }
+      }
       const ok = fs.existsSync(p) && (!ev.contains || fs.readFileSync(p, 'utf8').includes(ev.contains));
       return { ok, detail: `${ev.path} ${ok ? 'present' : 'missing or lacks text'}` };
     }
@@ -849,7 +874,7 @@ function treeKey(g) {
   const diff = run('git', ['diff', 'HEAD', '--binary']).out;
   const untracked = git('ls-files', '-o', '--exclude-standard').out.split('\n').filter(Boolean).slice(0, 5000).map((f) => {
     try {
-      const s = fs.statSync(path.join(root(), f));
+      const s = fs.statSync(path.join(evidenceRoot(), f));
       return `${f}:${s.size}:${s.mtimeMs}`;
     } catch {
       return f;
@@ -1124,7 +1149,7 @@ export function ownerRequest(rows) {
  */
 /** Evidence as the gate must see it: a command that only reads text this assignment wrote is a file, not a test or a probe. */
 function gateEvidence(evidence, l) {
-  const ctx = { root: root(), sessionFiles: sessionFiles(l, gitInfo(false)) };
+  const ctx = { root: evidenceRoot(), sessionFiles: sessionFiles(l, gitInfo(false)) };
   return evidence.map((e) => {
     if (e.kind !== 'cmd') return e;
     const j = commandEvidence(e.run ?? '', ctx);
@@ -1233,11 +1258,37 @@ function pendingTerminalCapture(l) {
     detail: `NOT DONE: ${detail}. Reconcile the capture failure; repeated failures back off before retry.`, results: [] };
 }
 
+function assignedEvidenceTarget(l) {
+  const rec = trialRecords(l);
+  const origin = l.continuation.origin;
+  const assignment = rec?.readRec(`continuations/${origin}.json`);
+  const target = assignment?.origin === origin && evidenceCheckout(assignment, l.sessionId, rec.readRec);
+  return target ? { ...target, registered: !!assignment.checkpoint.sourceRecord } : null;
+}
+
 export function check(l, { fetch = true } = {}) {
-  const g = gitInfo(fetch);
   l.checks += 1;
   pullReturned(l, { force: true });
   keepLease(l);
+  if (!requiresTerminalCapture(l)) return checkEvidence(l, gitInfo(fetch));
+  const target = assignedEvidenceTarget(l);
+  if (target) {
+    const result = evidenceScope.run(target, () => {
+      const g = gitInfo(fetch && process.env.ENGINEERING_TRIAL_OFFLINE !== '1');
+      if (g.ok && g.branch === target.branch && g.head === target.head && !g.dirty) return checkEvidence(l, g);
+    });
+    if (result) return result;
+  }
+  const row = { ...pendingTerminalCapture(l), detail: 'NOT DONE: verify the live lease and clean assigned target before checking evidence' };
+  const verdict = { open: [row], waiting: [], blocked: [], done: [] };
+  l.status = 'ACTIVE';
+  l.lastCheck = { at: new Date().toISOString(), word: 'CONTINUE', rows: [row] };
+  arm(l, continuePrompt(l, verdict));
+  saveLedger(l);
+  return { word: 'CONTINUE', verdict, rows: [row], shift: false };
+}
+
+function checkEvidence(l, g) {
   const rows = [];
   const done = new Set();
   // Asked at most once a check, and only when something would put a question to the owner.
@@ -2489,7 +2540,7 @@ function transcriptFor(sid) {
 
 export function cli(argv) {
   const { pos, flags } = args(argv);
-  const [cmd, id] = pos;
+  const [cmd] = pos;
   const sid = currentSid(flags);
   if (!sid) return { code: 1, out: 'FINISH-JOB: no session id (set CLAUDE_CODE_SESSION_ID or pass --session).' };
   let l = loadLedger(sid);
@@ -2579,6 +2630,21 @@ export function cli(argv) {
     const res = check(l);
     return { code: res.word === 'DONE' ? 0 : 1, out: report(l, res) };
   }
+  // Withdrawal re-executes proof. It must see the same repository as check.
+  const scoped = cmd === 'owner-gate' || cmd === 'withdraw' ||
+    (cmd === 'evidence' && typeof flags.cmd === 'string') ||
+    (cmd === 'block' && flags.code === 'MISSING_AUTHORITY');
+  const edit = () => editEvidence(l, sid, pos, flags, fail);
+  if (scoped && requiresTerminalCapture(l)) {
+    const target = assignedEvidenceTarget(l);
+    if (!target) return fail('verify the live lease and assigned target before evaluating evidence');
+    return evidenceScope.run(target, edit);
+  }
+  return edit();
+}
+
+function editEvidence(l, sid, pos, flags, fail) {
+  const [cmd, id] = pos;
   if (cmd === 'owner-gate') {
     // Read-only: whether the owner may be asked to land this branch's open pull request now (§131). Exit 0 only when
     // the forge shows all four conditions; 1 when it is returned for correction; 2 when no pull request awaits.
@@ -2634,7 +2700,7 @@ export function cli(argv) {
     let ev;
     if (typeof flags.cmd === 'string') {
       if (TRIVIAL.test(flags.cmd) || !/[a-z]/i.test(flags.cmd)) return fail('that command passes whatever the world looks like; give one that can fail.');
-      const judged = commandEvidence(flags.cmd, { root: root(), sessionFiles: sessionFiles(l, gitInfo(false)) });
+      const judged = commandEvidence(flags.cmd, { root: evidenceRoot(), sessionFiles: sessionFiles(l, gitInfo(false)) });
       if (judged.refuse) return fail(`that command cannot establish the outcome. ${judged.refuse}`);
       ev = { kind: 'cmd', run: flags.cmd, ...(flags.timeout ? { timeoutSec: Number(flags.timeout) } : {}) };
     } else if (typeof flags.workflow === 'string') ev = { kind: 'workflow', workflow: flags.workflow, pr: flags.pr ? Number(flags.pr) : undefined, sha: flags.sha };
@@ -2689,6 +2755,9 @@ export function cli(argv) {
 
 /** Read the configured trial data branch and locate this session's live continuation lease. */
 function continuationRecords(sid) {
+  return evidenceScope.run(undefined, () => carrierRecords(sid));
+}
+function carrierRecords(sid) {
   // The same ref the trial's store writes and reads (scripts/engineering-trial.mts gitStore), fetched with an explicit
   // refspec so a single-branch clone sees it too: one copy of the records, not two that can disagree.
   const RECORDS = 'engineering-trial-records';
