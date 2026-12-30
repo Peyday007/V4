@@ -925,3 +925,39 @@ class RecoveryFreshCompletion(unittest.TestCase):
         forged["retained_chain_fingerprint"]=r._fingerprint({k:w for k,w in forged.items() if k!="retained_chain_fingerprint"})
         with self.assertRaises(ValueError):r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],forged,**common,expected_chain_fingerprint=forged["retained_chain_fingerprint"])
         self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+
+
+class RecoverySearchReceipt(unittest.TestCase):
+    def test_exact_search_receipt_routes_fresh_snapshot_and_replays_without_transport(self):
+        from unittest.mock import patch
+        from datetime import datetime
+        from execution_workbench_queries import search
+        from test_execution_workbench_queries import Search
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,rev,ch,kw=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"];opts=next_options(rev)
+        choice=opts[0];cid=choice["case_id"];choice["round_options"]["max_queries"]=2;choice["assessment_as_of"]=NEW_DEADLINE
+        def next_(options):return r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,options,**kw,expected_recovery_checkpoint_fingerprint=pin)
+        def row(view):return next(x for x in view["cases"] if x["case_id"]==cid)
+        before=next_(opts);pv=row(before)["preview"];self.assertEqual(pv["next_action"],"IMPORT_EXACT_SEARCH_RESULT")
+        sr=Search([dict(kind="web",url="https://caller.example/fixture")])
+        with patch("execution_workbench_queries.datetime") as clock:
+            clock.now.return_value=datetime.fromisoformat(NEW_DEADLINE.replace("Z","+00:00"))
+            receipt=search(pv["active_request"],pv["query_plan"],reader=sr,capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+        options=copy.deepcopy(opts);options[0]["round_options"]["search_result"]=receipt
+        with patch("execution_workbench_queries._search_checked_plan",side_effect=AssertionError("no search")):
+            after=next_(options);fresh=row(after)["preview"]
+            self.assertEqual(fresh["search_result_fingerprint"],receipt["search_fingerprint"])
+            self.assertEqual(fresh["fresh_source_urls"],["https://caller.example/fixture"])
+            sel=dict(case_id=cid,choices=options,expected_next_fingerprint=after["recovery_next_fingerprint"])
+            sn=[dict(url=u,text=BODY,text_sha256=_page_digest(BODY),error=None) for u in fresh["fresh_source_urls"]]
+            batch=r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],ch,sel,sn,**kw,expected_prior_fingerprint=pin,captured_at=NEW_DEADLINE)
+            self.assertEqual(batch["round"]["search_result"],receipt)
+            chain=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],ch,sel,sn,[],**kw,expected_prior_fingerprint=pin,
+                captured_at=NEW_DEADLINE,expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],recheck_by="2026-12-30T00:00:00Z")
+            replayed=r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],chain,**kw,expected_chain_fingerprint=chain["retained_chain_fingerprint"])
+            self.assertEqual(replayed["chain"],chain);self.assertEqual(chain["source_reads"],0);self.assertFalse(chain["execution_authorized"])
+            for field,value in (("captured_at","2026-12-29T00:00:00Z"),("query_plan_fingerprint","0"*64)):
+                bad=copy.deepcopy(options);sr=bad[0]["round_options"]["search_result"];sr[field]=value
+                sr["search_fingerprint"]=r._fingerprint({k:v for k,v in sr.items() if k!="search_fingerprint"})
+                self.assertEqual(row(next_(bad))["status"],"RECOVERY_NEXT_ERROR")

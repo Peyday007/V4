@@ -353,7 +353,7 @@ def replay_pipeline_recovery_checkpoint(ledger_bytes,cases,journal,checkpoint,*,
 
 
 _NEXT_REQUIRED=("max_queries","max_urls_per_association","max_unique_urls","anchors")
-_NEXT_OPTIONAL=("defer_associations","lead_policy","max_fresh_reads","query_policy","recheck_associations")
+_NEXT_OPTIONAL=("defer_associations","lead_policy","max_fresh_reads","query_policy","recheck_associations","search_result")
 
 
 def _prepare_recovery_next(state,checkpoint,pin,choices):
@@ -418,6 +418,10 @@ def _native_next_from_replay(state,replay,choices,*,chain=None,overlays=None,ret
                             or not options.keys()<=set(_NEXT_REQUIRED+_NEXT_OPTIONAL)):
                         raise ValueError("explicit bounded native round options required")
                     active_request=_next_assessment(request,choice)
+                    receipt=options.get("search_result")
+                    if receipt is not None:
+                        if not isinstance(receipt,dict) or _time(receipt.get("captured_at"))>_time(active_request["as_of"]):
+                            raise ValueError("exact caller search receipt cannot postdate active assessment cutoff")
                     active_merged=merge_context(active_request,waves) if "assessment_as_of" in choice else merged
                     planned=preview(active_request,waves,choice["directives"],**options)
                     if planned["active_request"]!=active_merged["next_request"]:
