@@ -1,0 +1,41 @@
+{
+  "protocol": "goal5_offline_gb1_joint_receipt_preflight_receipt_v1",
+  "parent": "65e76aa29cad7cfa5e1777f55026d592ff032b28",
+  "claim": 8206788098,
+  "capability": "One explicit original byte pool for exact scoped plan review and held work event recovery, unchanged separate native output manifests, cross-family missing worklist with route pointers, distinct address versions held. No receipt retrieval or semantic admission.",
+  "files_sha256": {
+    "execution_workbench_gb1_recovery.py": "c53bb9f6a2104ab04d5de5b7f2c87df64175c737fa9936b592cbc26a4513da90",
+    "execution_workbench_gb1_work_events.py": "e465116b713d9aa48e4df3fb305df1dac8c5752669ccbd62a0dd896e69acea1b",
+    "execution_workbench_gb1_joint_receipts.py": "0b94751b055cdc2a0aebb044bbc1c1eb28afe7baa13b335d0536abb427ee2929",
+    "execution_workbench_cli.py": "46cbb1764c5c5b7d62363fc17c2cde193a6ba2bcfe1f0571a1592fd8b63e7384",
+    "test_execution_workbench_gb1_joint_receipt_recovery.py": "ba543094ec88ee3965816e771feda7c11f701158514ed3ae52bb0586cb60b40f"
+  },
+  "root": {
+    "parent_missing_callable_red": 4,
+    "focused_pass": 4,
+    "reconstructed_pass": 518,
+    "reconstructed_seconds": 9.644,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_pass": 48,
+    "focused_seconds": 3.385,
+    "distinct_controlled_route_shapes": 3,
+    "aggregate_routes": 7,
+    "unique_supplied_originals": 4,
+    "missing_exact_addresses": 123,
+    "exact_parent_and_current_individual_output_parity": true,
+    "baseline_base64_decodes": 7,
+    "joint_base64_decodes": 4,
+    "baseline_raw_receipt_sha256": 7,
+    "joint_raw_receipt_sha256": 4,
+    "baseline_sum_median_ms": 46.4,
+    "joint_sum_median_ms": 46.15,
+    "timing_note": "Three-case median of three local repetitions per shape; essentially parity, no speed superiority.",
+    "receipt_retrieval_calls": 0,
+    "remaining_material_defects": 0
+  },
+  "real_world_gain_demonstrated": false,
+  "source_receipt_authenticated": false,
+  "execution_authorized": false
+}

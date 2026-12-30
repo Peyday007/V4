@@ -53,8 +53,17 @@ def prepare_recovery_manifest(routes, originals, *, origin, as_of):
     and digest. The output routes duplicate bytes only as G2's protocol
     requires. All missing addresses remain explicit; no receipt semantics.
     """
-    _require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36 and
-             isinstance(originals,list) and len(originals)<=4096,"bounded explicit supplied GB1 routes and original bytes required")
+    _require(isinstance(originals,list) and len(originals)<=4096,
+             "bounded explicit supplied GB1 original bytes required")
+    scoped,required=_scope_recovery_routes(routes,origin=origin,as_of=as_of)
+    supplied,size,_=_prepare_original_pool(required,originals)
+    return _render_recovery_manifest(scoped,required,supplied,size)
+
+
+def _scope_recovery_routes(routes,*,origin,as_of):
+    """Private exact current G2 route preflight, before any original byte work."""
+    _require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36,
+             "bounded explicit supplied GB1 routes required")
     required=set();seen=set();scoped=[]
     for route in routes:
         _fields(route,("protected_request_json","protected_request_sha256","resolution_json","resolution_sha256"))
@@ -76,7 +85,11 @@ def prepare_recovery_manifest(routes, originals, *, origin, as_of):
             scoped.append((res,addresses))
         except (KeyError,TypeError,AttributeError,OverflowError) as exc:
             raise ValueError("malformed current protected recovery route") from exc
-    supplied,size,pool_bytes=_prepare_original_pool(required,originals)
+    return scoped,required
+
+
+def _render_recovery_manifest(scoped,required,supplied,size):
+    """Private: use only the newly scoped routes and verified byte pool."""
     entries=[];diagnostics=[];routed_count=missing_count=routed_bytes=0
     for res,addresses in scoped:
         id_fields={k:res[k] for k in ("protected_request_fingerprint","review_receipt_fingerprint","response_fingerprint")}

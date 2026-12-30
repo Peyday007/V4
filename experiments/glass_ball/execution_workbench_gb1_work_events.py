@@ -143,11 +143,19 @@ def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
     semantics, independent authentication and execution. G2 regenerates the
     current declarations and claim reconciliation before validating spans.
     """
+    from execution_workbench_gb1_recovery import _prepare_original_pool
+    require(isinstance(originals,list) and len(originals)<=4096,
+            "bounded explicit current GB1 held originals required")
+    scoped,required=_scope_work_event_routes(routes,origin=origin,as_of=as_of)
+    supplied,size,pool_bytes=_prepare_original_pool(required,originals)
+    return _render_work_event_manifest(scoped,supplied,size,pool_bytes)
+
+
+def _scope_work_event_routes(routes,*,origin,as_of):
+    """Private exact current held G2 route preflight; no receipt byte access."""
     from execution_workbench_gb1_held_work import prepare_held_work
-    from execution_workbench_gb1_recovery import _prepare_original_pool,_missing_original_worklist,MAX_TOTAL_BYTES,MAX_MANIFEST_BYTES
-    from execution_workbench_gb1_resolution import _canonical
-    require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36
-            and isinstance(originals,list) and len(originals)<=4096,"bounded explicit current GB1 held routes and originals required")
+    require(origin in ("FIXTURE","GB1_SUPPLIED") and isinstance(routes,list) and 1<=len(routes)<=36,
+            "bounded explicit current GB1 held routes required")
     scoped=[];seen=set();required=set();invocation=None
     for route in routes:
         _fields(route,("contract_json","contract_sha256","candidate_packet_json","candidate_packet_sha256"))
@@ -167,7 +175,13 @@ def prepare_work_event_recovery_manifest(routes,originals,*,origin,as_of):
         addresses={(x["id"],x["sha256"]):x for x in w["receipt_addresses"]}
         required.update(addresses)
         scoped.append((c["fingerprint"],w,addresses))
-    supplied,size,pool_bytes=_prepare_original_pool(required,originals)
+    return scoped,required
+
+
+def _render_work_event_manifest(scoped,supplied,size,pool_bytes):
+    """Private: use only newly scoped held routes and verified byte pool."""
+    from execution_workbench_gb1_recovery import _missing_original_worklist,MAX_TOTAL_BYTES,MAX_MANIFEST_BYTES
+    from execution_workbench_gb1_resolution import _canonical
     entries=[];diagnostics=[];routed_count=missing_count=routed_bytes=unresolved=0
     held_claim_set=False
     for hold_fp,w,addresses in scoped:

@@ -234,6 +234,11 @@ def dispatch(envelope):
         return prepare_held_work(envelope["contract_json"].encode("utf-8"),envelope["contract_sha256"],
             envelope["candidate_packet_json"].encode("utf-8"),envelope["candidate_packet_sha256"],
             **{k:envelope[k] for k in keys})
+    if op=="prepare_gb1_joint_receipt_recovery_preflight":
+        from execution_workbench_gb1_joint_receipts import prepare_joint_receipt_recovery_preflight
+        _fields(envelope,("operation","plan_routes","work_event_routes","originals","origin","as_of"))
+        return prepare_joint_receipt_recovery_preflight(envelope["plan_routes"],envelope["work_event_routes"],
+            envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
     if op=="prepare_gb1_work_event_receipt_recovery_manifest":
         _fields(envelope,("operation","routes","originals","origin","as_of"))
         return prepare_work_event_recovery_manifest(envelope["routes"],envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
