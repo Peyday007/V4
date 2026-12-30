@@ -171,6 +171,18 @@ class PipelineRecovery(unittest.TestCase):
             self.assertEqual(restored["plan"],expected)
             self.assertEqual(restored["capture"],artifact)
             self.assertEqual(restored["review"],reviewed)
+            nxt=dict(common,operation="recovery_next",recovery_checkpoint=checkpoint,
+                expected_recovery_checkpoint_fingerprint=checkpoint["recovery_checkpoint_fingerprint"],choices=next_options(reviewed))
+            expected_next=r.prepare_pipeline_recovery_next(b,c,v["journal"],checkpoint,nxt["choices"],
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+                expected_recovery_checkpoint_fingerprint=checkpoint["recovery_checkpoint_fingerprint"])
+            self.assertEqual(run(nxt,"next.json"),expected_next)
+            all_cases=run(dict(nxt,choices=next_options(reviewed,all_cases=True)),"next_held.json",code=1)
+            self.assertEqual(all_cases["held_case_count"],1)
+            run(nxt,"next.json",code=2)
+            run(nxt,"no_next.json",code=2,extra=["--pipeline-journal-only"])
+            self.assertFalse((d/"no_next.json").exists())
+
             run(dict(replay,expected_recovery_checkpoint_fingerprint="0"*64),"bad_replay.json",code=1)
             self.assertFalse((d/"bad_replay.json").exists())
             run(replay,"replayed.json",code=2)
@@ -342,3 +354,87 @@ class PipelineRecovery(unittest.TestCase):
                 **common,expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp,expected_recovery_review_fingerprint=rp)
             self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
             print("RECOVERY_CHECKPOINT_BYTES",missing,raw(checkpoint),sum(map(raw,(pl,cap,review))))
+
+
+def checkpoint_fixture(*,missing=False,omit=False):
+    from test_execution_workbench_source_population import captures
+    b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+    common=dict(expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"])
+    pp=pl["recovery_plan_fingerprint"]
+    vals={g["url"]:BODY for g in pl["source_plan"]["groups"]}
+    if missing:vals[pl["source_plan"]["groups"][-1]["url"]]=None
+    cap=r.import_pipeline_recovery_snapshots(b,c,v["journal"],pl,captures(pl["source_plan"],Reader(vals)),
+        **common,expected_recovery_plan_fingerprint=pp,captured_at="2026-12-26T15:00:00Z")
+    subs=[dict(n,recheck_by=NEW_DEADLINE) for n in submissions(cap["population"])]
+    if omit:subs=subs[:1]
+    cp=cap["recovery_capture_fingerprint"]
+    review=r.apply_pipeline_recovery_reviews(b,c,v["journal"],pl,cap,subs,**common,
+        expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp)
+    ch=r.prepare_pipeline_recovery_checkpoint(b,c,v["journal"],pl,cap,review,**common,
+        expected_recovery_plan_fingerprint=pp,expected_recovery_capture_fingerprint=cp,
+        expected_recovery_review_fingerprint=review["recovery_review_fingerprint"])
+    return b,c,v,pl,cap,review,ch,common
+
+
+def next_options(review,*,all_cases=False):
+    return [dict(case_id=x["case_id"],directives=[],
+        round_options=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=6,anchors=[]))
+        for x in review["cases"] if all_cases or x["status"]=="PROVISIONAL_RECOVERY_CONTEXT"]
+
+
+class RecoveryNext(unittest.TestCase):
+    def test_native_preview_parity_and_unselected_original_scope(self):
+        from execution_workbench_round import preview
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        opts=next_options(review,all_cases=True)
+        out=r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,opts,**common,
+            expected_recovery_checkpoint_fingerprint=ch["recovery_checkpoint_fingerprint"])
+        self.assertEqual(out["case_count"],4)
+        self.assertEqual(out["context_count"],3)
+        self.assertEqual(out["held_case_count"],1)
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in out["cases"]),20)
+        self.assertEqual(out["source_reads"],0)
+        self.assertFalse(out["execution_authorized"])
+        by_sc={x["case_id"]:x for x in pl["source_cases"]}
+        by_review={x["case_id"]:x for x in review["cases"]}
+        options={x["case_id"]:x for x in opts}
+        for row in out["cases"]:
+            cid=row["case_id"];rr=by_review[cid]
+            self.assertEqual(row["recovery_status"],rr["status"])
+            self.assertEqual(row["pending_question_ids"],rr["pending_question_ids"])
+            self.assertEqual(row["history_fingerprint"],r._fingerprint(rr["waves"]))
+            if cid in by_sc:
+                sc=by_sc[cid];opt=options[cid]
+                self.assertEqual(row["preview"],preview(sc["request"],rr["waves"],opt["directives"],**opt["round_options"]))
+                self.assertEqual(row["preview"]["active_request"],rr["merged"]["next_request"])
+                self.assertEqual(len(row["preview"]["task_worksheet"]),24)
+            else:
+                self.assertIsNone(row["preview"])
+                self.assertEqual(row["status"],"RECOVERY_NEXT_HELD")
+                self.assertTrue(row["original_links"])
+        self.assertEqual(out["retained_batch_count"],sum(len(x["preview"].get("retained_review_plan",{}).get("batches",[]))
+            for x in out["cases"] if x["preview"]))
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+
+    def test_partial_review_and_bad_options_isolate_and_keep_original_errors(self):
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture(missing=True,omit=True)
+        opts=next_options(review,all_cases=True)
+        ready=next(x for x in opts if next(y for y in review["cases"] if y["case_id"]==x["case_id"])["status"]=="PROVISIONAL_RECOVERY_CONTEXT")
+        ready["round_options"]["max_queries"]=37
+        def call(options=opts,pin=None):
+            return r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,options,**common,
+                expected_recovery_checkpoint_fingerprint=pin or ch["recovery_checkpoint_fingerprint"])
+        out=call()
+        self.assertEqual(out["case_count"],4)
+        self.assertEqual(out["next_error_count"],1)
+        self.assertEqual(out["missing_group_count"],1)
+        for row in out["cases"]:
+            self.assertIsNone(row["preview"])
+            rr=next(x for x in review["cases"] if x["case_id"]==row["case_id"])
+            self.assertEqual(row["recovery_error"],rr["error"])
+            self.assertEqual(row["original_error"],rr["original_error"])
+            self.assertEqual(row["pending_question_ids"],rr["pending_question_ids"])
+        with self.assertRaises(ValueError):call(pin="0"*64)
+        with self.assertRaises(ValueError):call(opts+[opts[0]])
+        with self.assertRaises(ValueError):call([dict(opts[0],case_id="foreign")])
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)

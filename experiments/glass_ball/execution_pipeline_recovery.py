@@ -350,3 +350,82 @@ def replay_pipeline_recovery_checkpoint(ledger_bytes,cases,journal,checkpoint,*,
     """Rebuild original stages including failures without any source transport."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _replay_checkpoint(state,checkpoint,expected_recovery_checkpoint_fingerprint)
+
+
+_NEXT_REQUIRED=("max_queries","max_urls_per_association","max_unique_urls","anchors")
+_NEXT_OPTIONAL=("defer_associations","lead_policy","max_fresh_reads","query_policy","recheck_associations")
+
+
+def _prepare_recovery_next(state,checkpoint,pin,choices):
+    """Project explicitly selected native next rounds from verified recovery roots."""
+    from execution_workbench_round import preview
+    replay=_replay_checkpoint(state,checkpoint,pin)
+    review,plan,capture=replay["review"],replay["plan"],replay["capture"]
+    original={x["case_id"]:x for x in _handoff(state)["cases"]}
+    source_cases={x["case_id"]:x for x in plan["source_cases"]}
+    capture_rows={x["case_id"]:x for x in capture["cases"]}
+    if not isinstance(choices,list) or not 1<=len(choices)<=sp.MAX_CASES:
+        raise ValueError("bounded explicit recovery next-round choices required")
+    requested={}
+    for choice in choices:
+        _exact_fields(choice,("case_id","directives","round_options"))
+        cid=choice["case_id"]
+        if not isinstance(cid,str) or cid not in original or cid in requested:
+            raise ValueError("unknown or duplicate recovery next-round case")
+        requested[cid]=choice
+    rows=[]
+    for result in review["cases"]:
+        cid=result["case_id"];sub=result["source_intake"]
+        row=dict(case_id=cid,original_status=result["original_status"],original_error=result["original_error"],
+            recovery_status=result["status"],recovery_error=result["error"],
+            pending_question_ids=deepcopy(result["pending_question_ids"]),
+            original_links=deepcopy(original[cid]["links"]),original_prior_wave_status=original[cid]["prior_wave_status"],
+            history_fingerprint=_fingerprint(result["waves"]),
+            recovery_pending=deepcopy(sub["pending"] if sub is not None else capture_rows[cid]["pending_source_obligations"]),
+            retained_unresolved=deepcopy(result["merged"]["unresolved"] if result["merged"] else []),
+            status="RECOVERY_NEXT_NOT_REQUESTED",error=None,preview=None)
+        if cid in requested:
+            if result["status"]!="PROVISIONAL_RECOVERY_CONTEXT":
+                # Do not plan around omitted/invalid intake or an unselected
+                # case by rebuilding a history-free request. The exact
+                # original journal and recovery checkpoint remain necessary.
+                row.update(status="RECOVERY_NEXT_HELD",error="exact recovery context not yet available")
+            else:
+                choice=requested[cid];options=choice["round_options"]
+                try:
+                    if (not isinstance(options,dict) or not set(_NEXT_REQUIRED)<=options.keys()
+                            or not options.keys()<=set(_NEXT_REQUIRED+_NEXT_OPTIONAL)):
+                        raise ValueError("explicit bounded native round options required")
+                    planned=preview(source_cases[cid]["request"],result["waves"],choice["directives"],**options)
+                    if planned["active_request"]!=result["merged"]["next_request"]:
+                        raise ValueError("native next preview changed recovered active request")
+                    row.update(status="RECOVERY_NEXT_PREVIEW",preview=planned)
+                except (KeyError,TypeError):
+                    row.update(status="RECOVERY_NEXT_ERROR",error="malformed explicit native round choice")
+                except ValueError as exc:
+                    row.update(status="RECOVERY_NEXT_ERROR",error=str(exc))
+        rows.append(row)
+    count=lambda status:sum(x["status"]==status for x in rows)
+    previews=[x["preview"] for x in rows if x["preview"] is not None]
+    out=dict(protocol="goal5_pinned_pipeline_recovery_next_v1",
+        journal_fingerprint=state["journal"]["journal_fingerprint"],
+        recovery_checkpoint_fingerprint=pin,recovery_review_fingerprint=review["recovery_review_fingerprint"],
+        recovery_as_of=review["recovery_as_of"],choices=deepcopy(choices),cases=rows,case_count=len(rows),
+        context_count=len(previews),recovered_context_count=review["provisional_case_count"],
+        held_case_count=count("RECOVERY_NEXT_HELD"),next_error_count=count("RECOVERY_NEXT_ERROR"),
+        intake_error_count=review["intake_error_count"]+count("RECOVERY_NEXT_ERROR"),
+        missing_group_count=review["missing_group_count"],provisional_case_count=review["provisional_case_count"],
+        awaiting_review_count=review["awaiting_review_count"],
+        retained_batch_count=sum(len(x.get("retained_review_plan",{}).get("batches",[])) for x in previews),
+        fresh_recheck_count=sum(len(x.get("retained_review_plan",{}).get("fresh_rechecks",[])) for x in previews),
+        source_reads=0,selection=None,source_context_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Only explicit ready case round previews, from the pinned original journal and compact recovery checkpoint. Retained review, fresh candidates, and all held or unresolved original obligations are provisional research tasks, not permission or selection.")
+    return dict(out,recovery_next_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_next(ledger_bytes,cases,journal,checkpoint,choices,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_recovery_checkpoint_fingerprint):
+    """Prepare exact native next-research tasks; no source or search readers."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_recovery_next(state,checkpoint,expected_recovery_checkpoint_fingerprint,choices)

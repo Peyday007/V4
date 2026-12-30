@@ -1087,7 +1087,7 @@ def main():
         from execution_research_pipeline import dispatch_pipeline
         journal=(_exact_json(args.pipeline_journal.read_bytes(),args.pipeline_journal_sha256)
                  if args.pipeline_journal is not None else None)
-        if args.pipeline_journal_only and isinstance(case,dict) and case.get("operation") in ("pending_review","recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay"):
+        if args.pipeline_journal_only and isinstance(case,dict) and case.get("operation") in ("pending_review","recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next"):
             p.error("projection mode publishes its exact artifact, not a new journal")
         result=dispatch_pipeline(b,case,journal,expected_ledger_sha256=args.ledger_sha256,as_of=args.as_of)
     elif args.workbench_handoff_source_population:
@@ -1119,20 +1119,21 @@ def main():
                                                args.as_of) if "review" in case else request)
     try:
         receipt=(result["pending_review"] if args.workbench_pipeline and case.get("operation")=="pending_review"
-                 else result["recovery_artifact"] if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay")
+                 else result["recovery_artifact"] if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next")
                  else result["journal"] if args.pipeline_journal_only else result)
         _publish_private_receipt(args.output,(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))
-    if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay"):
+    if args.workbench_pipeline and case.get("operation") in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next"):
         artifact=result["recovery_artifact"]
         summary=dict(protocol=artifact["protocol"],journal_fingerprint=artifact["journal_fingerprint"],
             case_count=artifact["case_count"],original_missing_group_count=result["missing_group_count"],execution_authorized=False)
         if case["operation"]!="recovery_handoff":summary.update(context_count=artifact["context_count"],intake_error_count=artifact["intake_error_count"])
-        if case["operation"] in ("recovery_import","recovery_review","recovery_checkpoint","recovery_replay"):summary["missing_group_count"]=artifact["missing_group_count"]
-        if case["operation"] in ("recovery_review","recovery_checkpoint","recovery_replay"):summary.update(provisional_case_count=artifact["provisional_case_count"],awaiting_review_count=artifact["awaiting_review_count"])
+        if case["operation"] in ("recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next"):summary["missing_group_count"]=artifact["missing_group_count"]
+        if case["operation"] in ("recovery_review","recovery_checkpoint","recovery_replay","recovery_next"):summary.update(provisional_case_count=artifact["provisional_case_count"],awaiting_review_count=artifact["awaiting_review_count"])
+        if case["operation"]=="recovery_next":summary.update(held_case_count=artifact["held_case_count"],next_error_count=artifact["next_error_count"],retained_batch_count=artifact["retained_batch_count"])
         print(json.dumps(summary))
-        if artifact.get("intake_error_count") or artifact.get("missing_group_count"):raise SystemExit(1)
+        if artifact.get("intake_error_count") or artifact.get("missing_group_count") or artifact.get("held_case_count"):raise SystemExit(1)
         return
     if args.workbench_pipeline:
         fields=("stage","journal_fingerprint","case_count","context_count","intake_error_count",
