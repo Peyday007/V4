@@ -1,0 +1,230 @@
+{
+  "protocol": "goal5_synthetic_joined_cohort_review_benchmark_v1",
+  "repeats": 5,
+  "cases": [
+    {
+      "case": "membership",
+      "mode": "exact",
+      "declared_recorded_units": 4,
+      "union_units": 4,
+      "original_review_tasks": 1,
+      "material_unit_differences": 0,
+      "material_option_differences": 0,
+      "exact_comparison_parity": true,
+      "exact_task_scope_parity": true,
+      "exact_denominator_parity": true,
+      "baseline_caller_review_invocations": 2,
+      "integrated_caller_review_invocations": 1,
+      "baseline_caller_task_links": 1,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0,
+      "consolidated_comparison_present": true,
+      "review_route": "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED",
+      "local_wall_ns_samples": {
+        "baseline": [
+          3911638,
+          3330592,
+          3373306,
+          3116870,
+          3112103
+        ],
+        "integrated": [
+          4271912,
+          3366486,
+          3464344,
+          3175878,
+          3236930
+        ]
+      },
+      "median_local_wall_ns": {
+        "baseline": 3330592,
+        "integrated": 3366486
+      }
+    },
+    {
+      "case": "license",
+      "mode": "order_missing_exposure",
+      "declared_recorded_units": 8,
+      "union_units": 8,
+      "original_review_tasks": 4,
+      "material_unit_differences": 0,
+      "material_option_differences": 0,
+      "exact_comparison_parity": true,
+      "exact_task_scope_parity": true,
+      "exact_denominator_parity": true,
+      "baseline_caller_review_invocations": 2,
+      "integrated_caller_review_invocations": 1,
+      "baseline_caller_task_links": 4,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0,
+      "consolidated_comparison_present": true,
+      "review_route": "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED",
+      "local_wall_ns_samples": {
+        "baseline": [
+          5228844,
+          5367994,
+          5064355,
+          6210254,
+          5219720
+        ],
+        "integrated": [
+          5569768,
+          5767417,
+          5518341,
+          5553604,
+          5540865
+        ]
+      },
+      "median_local_wall_ns": {
+        "baseline": 5228844,
+        "integrated": 5553604
+      }
+    },
+    {
+      "case": "coordination",
+      "mode": "swapped",
+      "declared_recorded_units": 16,
+      "union_units": 16,
+      "original_review_tasks": 17,
+      "material_unit_differences": 16,
+      "material_option_differences": 0,
+      "exact_comparison_parity": true,
+      "exact_task_scope_parity": true,
+      "exact_denominator_parity": true,
+      "baseline_caller_review_invocations": 2,
+      "integrated_caller_review_invocations": 1,
+      "baseline_caller_task_links": 17,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0,
+      "consolidated_comparison_present": false,
+      "review_route": "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES",
+      "local_wall_ns_samples": {
+        "baseline": [
+          9698434,
+          9127643,
+          9177058,
+          9163888,
+          8588240
+        ],
+        "integrated": [
+          9455878,
+          9653276,
+          9641257,
+          9175715,
+          9160382
+        ]
+      },
+      "median_local_wall_ns": {
+        "baseline": 9163888,
+        "integrated": 9455878
+      }
+    },
+    {
+      "case": "shipment",
+      "mode": "option_cross_reference",
+      "declared_recorded_units": 16,
+      "union_units": 16,
+      "original_review_tasks": 2,
+      "material_unit_differences": 0,
+      "material_option_differences": 1,
+      "exact_comparison_parity": true,
+      "exact_task_scope_parity": true,
+      "exact_denominator_parity": true,
+      "baseline_caller_review_invocations": 2,
+      "integrated_caller_review_invocations": 1,
+      "baseline_caller_task_links": 2,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0,
+      "consolidated_comparison_present": false,
+      "review_route": "RECONCILE_CROSS_SOURCE_CONTRADICTIONS",
+      "local_wall_ns_samples": {
+        "baseline": [
+          9124318,
+          8946120,
+          8747880,
+          8142427,
+          8202008
+        ],
+        "integrated": [
+          8592326,
+          8782072,
+          8555491,
+          8236189,
+          8072181
+        ]
+      },
+      "median_local_wall_ns": {
+        "baseline": 8747880,
+        "integrated": 8555491
+      }
+    },
+    {
+      "case": "project",
+      "mode": "new_roster_missing_outcome",
+      "declared_recorded_units": 32,
+      "union_units": 34,
+      "original_review_tasks": 5,
+      "material_unit_differences": 4,
+      "material_option_differences": 0,
+      "exact_comparison_parity": true,
+      "exact_task_scope_parity": true,
+      "exact_denominator_parity": true,
+      "baseline_caller_review_invocations": 2,
+      "integrated_caller_review_invocations": 1,
+      "baseline_caller_task_links": 5,
+      "integrated_caller_task_links": 0,
+      "source_calls": 0,
+      "consolidated_comparison_present": false,
+      "review_route": "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES",
+      "local_wall_ns_samples": {
+        "baseline": [
+          13934902,
+          13182498,
+          13056487,
+          13153633,
+          13718566
+        ],
+        "integrated": [
+          14179225,
+          13693006,
+          13081725,
+          14050255,
+          14176676
+        ]
+      },
+      "median_local_wall_ns": {
+        "baseline": 13182498,
+        "integrated": 14050255
+      }
+    }
+  ],
+  "exact_parity_cases": 5,
+  "totals": {
+    "declared_recorded_units": 76,
+    "union_units": 78,
+    "original_review_tasks": 29,
+    "baseline_caller_review_invocations": 10,
+    "integrated_caller_review_invocations": 5,
+    "baseline_caller_task_links": 29,
+    "integrated_caller_task_links": 0,
+    "source_calls": 0
+  },
+  "limitations": "Controlled offline supplied fixtures only. Baseline is capable and cache-free because no sources are fetched. Invocation and caller link counts measure orchestration, not avoided reviewer reasoning or research calls; local timings are noisy and do not measure human time, live demand or real-world economic improvement.",
+  "actual_superiority_proven": false,
+  "execution_authorized": false,
+  "independent_review": {
+    "focused_tests_passed": 45,
+    "repeat_count": 7,
+    "exact_parity_cases": 5,
+    "recorded_units": 76,
+    "union_units": 78,
+    "caller_invocations_separate": 10,
+    "caller_invocations_joined": 5,
+    "manual_link_assembly_separate": 29,
+    "manual_link_assembly_joined": 0,
+    "source_calls": 0,
+    "sum_per_case_medians_ns_separate": 39921000,
+    "sum_per_case_medians_ns_joined": 40795000,
+    "limitation": "No measured speed gain; controlled synthetic cases are not independently held out. Independent review found no material executable defect."
+  }
+}
