@@ -162,3 +162,58 @@ def prepare_pipeline_recovery_population(ledger_bytes,cases,journal,handoff,choi
                                          expected_journal_fingerprint,expected_recovery_fingerprint,recovery_as_of):
     return _recovery_population(_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint),
                                 handoff,choices,expected_recovery_fingerprint,recovery_as_of)
+
+
+def _rebuild_recovery_plan(state,plan,expected_recovery_plan_fingerprint):
+    """Reconstruct exact plan from original journal and explicit choices."""
+    if not isinstance(plan,dict):
+        raise ValueError("exact original recovery plan required")
+    try:
+        h=_handoff(state)
+        rebuilt=_recovery_population(state,h,plan["choices"],h["recovery_fingerprint"],plan["recovery_as_of"])
+    except KeyError as exc:raise ValueError("incomplete exact recovery plan") from exc
+    if rebuilt!=plan or rebuilt["recovery_plan_fingerprint"]!=expected_recovery_plan_fingerprint:
+        raise ValueError("changed or out-of-scope exact recovery plan")
+    return rebuilt
+
+
+def _import_recovery_snapshots(state,plan,snapshots,captured_at):
+    if not plan["context_count"] or plan["source_plan"] is None:
+        raise ValueError("no exact selected recovery source population")
+    # The original assessment was already a pinned historical checkpoint.
+    # Never relabel prior bytes as a new successful capture. The caller's
+    # timestamp is still unverified; no freshness/authentication implied.
+    if not _time(state["journal"]["as_of"])<_time(captured_at)<=_time(plan["recovery_as_of"]):
+        raise ValueError("recovery capture must postdate original assessment and not exceed new cutoff")
+    source_plan=plan["source_plan"]
+    pop=sp.import_source_population_snapshots(plan["source_cases"],source_plan,snapshots,
+        expected_plan_fingerprint=source_plan["plan_fingerprint"],captured_at=captured_at)
+    ws=sp._worksheet_from_verified_population(source_plan,pop)
+    ws_by={row["case_id"]:row for row in ws["cases"]}
+    rows=[]
+    for item in plan["cases"]:
+        cid=item["case_id"]
+        row=dict(case_id=cid,original_status=item["original_status"],original_error=item["original_error"],
+            pending_question_ids=deepcopy(item["pending_question_ids"]),status=item["status"],error=item["error"],
+            prior_wave_fingerprints=[_fingerprint(w) for w in item["prior_waves"]],pending_source_obligations=None)
+        if row["status"]=="RECOVERY_PLANNED":
+            pending=ws_by[cid]
+            row.update(status="AWAITING_RECOVERY_REVIEW" if pending["status"]=="CONTEXT_ONLY" else pending["status"],
+                error=pending["error"],pending_source_obligations=deepcopy(pending))
+        rows.append(row)
+    out=dict(protocol="goal5_pinned_pipeline_recovery_snapshots_v1",journal_fingerprint=state["journal"]["journal_fingerprint"],
+        recovery_plan_fingerprint=plan["recovery_plan_fingerprint"],recovery_as_of=plan["recovery_as_of"],
+        captured_at=captured_at,population=pop,worksheet=ws,cases=rows,case_count=len(rows),
+        context_count=pop["context_count"],intake_error_count=plan["intake_error_count"]+pop["intake_error_count"],
+        missing_group_count=pop["missing_group_count"],source_reads=0,selection=None,
+        source_context_authenticated=False,source_freshness_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit later snapshot bodies or unavailable dispositions only; original journal and prior waves are unchanged. Each later source association remains subject to its own exact review.")
+    return dict(out,recovery_capture_fingerprint=_fingerprint(out))
+
+
+def import_pipeline_recovery_snapshots(ledger_bytes,cases,journal,plan,snapshots,*,expected_ledger_sha256,
+                                       expected_journal_fingerprint,expected_recovery_plan_fingerprint,captured_at):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    rebuilt=_rebuild_recovery_plan(state,plan,expected_recovery_plan_fingerprint)
+    return _import_recovery_snapshots(state,rebuilt,snapshots,captured_at)

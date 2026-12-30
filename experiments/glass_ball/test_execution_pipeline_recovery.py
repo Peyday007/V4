@@ -140,7 +140,65 @@ class PipelineRecovery(unittest.TestCase):
             manifest=dict(common,operation="recovery_plan",handoff=h,choices=cs,
                 expected_recovery_fingerprint=h["recovery_fingerprint"],recovery_as_of=LATER)
             self.assertEqual(run(manifest,"plan.json"),expected)
+            from test_execution_workbench_source_population import captures
+            vals={g["url"]:BODY for g in expected["source_plan"]["groups"]}
+            rows=captures(expected["source_plan"],Reader(vals))
+            cap=dict(common,operation="recovery_import",recovery_plan=expected,
+                expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],
+                snapshots=rows,captured_at="2026-12-26T15:00:00Z")
+            artifact=r.import_pipeline_recovery_snapshots(b,c,v["journal"],expected,rows,
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+                expected_recovery_plan_fingerprint=expected["recovery_plan_fingerprint"],captured_at=cap["captured_at"])
+            self.assertEqual(run(cap,"capture.json"),artifact)
+            vals[expected["source_plan"]["groups"][-1]["url"]]=None
+            partial=run(dict(cap,snapshots=captures(expected["source_plan"],Reader(vals))),"missing.json",code=1)
+            self.assertEqual(partial["missing_group_count"],1)
             run(manifest,"plan.json",code=2)
             run(manifest,"no.json",code=2,extra=["--pipeline-journal-only"])
             self.assertFalse((d/"no.json").exists())
             self.assertEqual(json.loads(journal.read_bytes()),v["journal"])
+
+    def test_recovery_capture_exact_snapshot_and_original_scope_parity(self):
+        from test_execution_workbench_source_population import captures
+        b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+        reader=Reader({g["url"]:BODY for g in pl["source_plan"]["groups"]})
+        snapshots=captures(pl["source_plan"],reader)
+        at="2026-12-26T15:00:00Z"
+        result=r.import_pipeline_recovery_snapshots(b,c,v["journal"],pl,snapshots,
+            expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+            expected_recovery_plan_fingerprint=pl["recovery_plan_fingerprint"],captured_at=at)
+        manual=sp.import_source_population_snapshots(pl["source_cases"],pl["source_plan"],snapshots,
+            expected_plan_fingerprint=pl["source_plan"]["plan_fingerprint"],captured_at=at)
+        self.assertEqual(result["population"],manual)
+        self.assertEqual(result["worksheet"],sp.prepare_source_population_review(pl["source_cases"],pl["source_plan"],manual,
+            expected_population_fingerprint=manual["population_fingerprint"]))
+        self.assertEqual(result["recovery_plan_fingerprint"],pl["recovery_plan_fingerprint"])
+        self.assertEqual(sum(len(x["pending_question_ids"]) for x in result["cases"]),20)
+        self.assertEqual(result["case_count"],4)
+        self.assertEqual(result["context_count"],3)
+        self.assertEqual(result["source_reads"],0)
+        self.assertFalse(result["execution_authorized"])
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],expected_ledger_sha256=sha(b),
+            expected_journal_fingerprint=v["journal_fingerprint"]),v)
+
+    def test_recovery_capture_rejects_stale_forged_or_wrong_group_and_retains_new_failure(self):
+        from test_execution_workbench_source_population import captures
+        b,c,v=mixed();h=handoff(b,c,v);pl=plan(b,c,v,h,choices_for(h))
+        values={g["url"]:BODY for g in pl["source_plan"]["groups"]}
+        values[pl["source_plan"]["groups"][-1]["url"]]=None
+        snapshots=captures(pl["source_plan"],Reader(values))
+        def attempt(plan_=pl,rows=snapshots,at="2026-12-26T15:00:00Z",pin=None):
+            return r.import_pipeline_recovery_snapshots(b,c,v["journal"],plan_,rows,
+                expected_ledger_sha256=sha(b),expected_journal_fingerprint=v["journal_fingerprint"],
+                expected_recovery_plan_fingerprint=pin or plan_["recovery_plan_fingerprint"],captured_at=at)
+        for at in (CAPTURED,v["journal"]["as_of"],"2026-12-26T17:00:00Z"):
+            with self.assertRaises(ValueError):attempt(at=at)
+        with self.assertRaises(ValueError):attempt(pin="0"*64)
+        with self.assertRaises(ValueError):attempt(rows=snapshots[:-1])
+        forged=copy.deepcopy(pl);forged["source_cases"][0]["request"]["scope"]["objective"]="different"
+        forged["recovery_plan_fingerprint"]=r._fingerprint({k:v for k,v in forged.items() if k!="recovery_plan_fingerprint"})
+        with self.assertRaises(ValueError):attempt(plan_=forged)
+        receipt=attempt()
+        self.assertEqual(receipt["missing_group_count"],1)
+        self.assertGreater(receipt["worksheet"]["missing_obligation_count"],0)
+        self.assertEqual(receipt["case_count"],4)
