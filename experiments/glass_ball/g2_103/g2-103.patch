@@ -1,0 +1,323 @@
+--- a/server/repos/cashPortfolio.ts
++++ b/server/repos/cashPortfolio.ts
+@@ -13,6 +13,7 @@
+  * load-bearing position; what must never happen is a blank being read as a
+  * favourable assumption, which is why there are no defaults on any of them.
+  */
++import { cashEventsOfKind, recordCashEvent } from './cashMode.ts';
+ import { getDb } from '../db/database.ts';
+ import type { SqlParam } from '../db/types.ts';
+ import { buildUpdate, newId, nowIso, parseJson, toJson } from './util.ts';
+@@ -477,6 +478,27 @@
+  * `COLLECTED` in the same call that filled in its price, with nothing checking
+  * the order.
+  */
++// Any writer that sets a projected raw card column must leave a durable
++// mutation witness, including same-value and same-clock writes. No values
++// (or inferred owner identity) are copied to this audit receipt.
++export const RAW_PROJECTION_COLUMNS: ReadonlySet<string> = new Set([
++  'payer', 'reachable_channel', 'offer_scope', 'acceptance_condition', 'price_cents',
++  'delivery_method', 'fulfillment_owner', 'economics_note', 'next_action', 'peak_funding_cents',
++]);
++
++export async function rawProjectionEditIds(opportunityId: string, projectId: string): Promise<string[]> {
++  const events = await cashEventsOfKind(opportunityId, 'CASH_PROJECTION_RAW_EDITED');
++  return events.filter(event => event.projectId === projectId && event.opportunityId === opportunityId)
++    .map(event => event.id).sort();
++}
++
++async function noteRawProjectionEdit(opening: CashOpportunity, fields: string[]): Promise<void> {
++  await recordCashEvent({ projectId: opening.projectId, opportunityId: opening.id,
++    kind: 'CASH_PROJECTION_RAW_EDITED', actorRef: 'BRAIN',
++    summary: 'A raw card column was explicitly written; earlier proposal ownership must be rechecked.',
++    detail: { fields } });
++}
++
+ export async function updateOpportunity(
+   id: string,
+   patch: Partial<{
+@@ -522,12 +544,21 @@
+ ): Promise<CashOpportunity | null> {
+   const { clause, values } = buildUpdate(patch);
+   if (!clause) return getOpportunity(id);
+-  await getDb().run(`UPDATE cash_opportunities SET ${clause}, updated_at = ? WHERE id = ?`, [
+-    ...(values as SqlParam[]),
+-    portfolioNow(),
+-    id,
+-  ]);
+-  return getOpportunity(id);
++  const db = getDb();
++  const projected = Object.entries(patch).filter(([key, value]) =>
++    value !== undefined && RAW_PROJECTION_COLUMNS.has(key)).map(([key]) => key);
++  const write = async () => {
++    const changed = await db.run(`UPDATE cash_opportunities SET ${clause}, updated_at = ? WHERE id = ?`, [
++      ...(values as SqlParam[]), portfolioNow(), id,
++    ]);
++    const opening = await getOpportunity(id);
++    if (changed.changes === 1 && projected.length) {
++      if (!opening) throw new Error('Raw projection mutation lost its opening');
++      await noteRawProjectionEdit(opening, projected);
++    }
++    return opening;
++  };
++  return projected.length ? db.transaction(write) : write();
+ }
+ 
+ /**
+@@ -612,13 +643,20 @@
+     params.push(value);
+   }
+   params.push(input.id, ...input.from);
+-  const result = await getDb().run(
+-    `UPDATE cash_opportunities
+-        SET ${sets.join(', ')}
+-      WHERE id = ? AND state IN (${input.from.map(() => '?').join(', ')})`,
+-    params,
+-  );
+-  return result.changes === 1;
++  const db = getDb();
++  const write = async () => {
++    const result = await db.run(
++      `UPDATE cash_opportunities
++          SET ${sets.join(', ')}
++        WHERE id = ? AND state IN (${input.from.map(() => '?').join(', ')})`, params);
++    if (result.changes === 1 && input.nextAction !== undefined) {
++      const opening = await getOpportunity(input.id);
++      if (!opening) throw new Error('Raw projection transition lost its opening');
++      await noteRawProjectionEdit(opening, ['next_action']);
++    }
++    return result.changes === 1;
++  };
++  return input.nextAction !== undefined ? db.transaction(write) : write();
+ }
+ 
+ /**
+--- a/server/repos/cashCardFacts.ts
++++ b/server/repos/cashCardFacts.ts
+@@ -12,6 +12,8 @@
+  * change it. PERSON is somebody's decision, and nothing re-proposes over one.
+  */
+ import { inReadScope, scopedRead } from './readScope.ts';
++import { cashEventsOfKind } from './cashMode.ts';
++import { RAW_PROJECTION_COLUMNS, rawProjectionEditIds } from './cashPortfolio.ts';
+ import { getDb } from '../db/database.ts';
+ import { newId, nowIso } from './util.ts';
+ import type { CashCardFact, CashCardFactRow } from '../domain/types.ts';
+@@ -405,3 +407,61 @@
+   );
+   return result.changes > 0;
+ }
++
++
++/** Checked under the caller's opening lock/transaction; legacy receipts are
++ * deliberately not ownership proof. Compare the complete event ID set, not
++ * timestamps, so even an identical same-millisecond raw write invalidates it. */
++export interface OwnedRecommendationProjection {
++  fact: CashCardFact; column: string; value: string | number; receiptId: string;
++}
++export async function ownedRecommendationProjection(
++  fact: CashCardFact, column: string,
++): Promise<OwnedRecommendationProjection | null> {
++  if (!RAW_PROJECTION_COLUMNS.has(column) || fact.kind !== 'RECOMMENDATION' ||
++      fact.decidedBy !== 'BRAIN' || fact.claimId !== null || fact.needId !== null) return null;
++  const keys = ['id', 'projectId', 'opportunityId', 'field', 'kind', 'value', 'claimId', 'needId',
++    'basis', 'assumptions', 'uncertainty', 'decidedBy', 'createdAt', 'updatedAt'] as const;
++  const matches: OwnedRecommendationProjection[] = [];
++  const editIds = await rawProjectionEditIds(fact.opportunityId, fact.projectId);
++  const events = await cashEventsOfKind(fact.opportunityId, 'CASH_TERMS_PROPOSED');
++  for (const event of events) {
++    if (event.projectId !== fact.projectId || event.opportunityId !== fact.opportunityId ||
++        event.actorRef !== 'BRAIN' || event.detail.projectionOwnership !== 'RAW_EDIT_EVENT_V1' ||
++        !Array.isArray(event.detail.rawEditIds) || JSON.stringify(event.detail.rawEditIds) !== JSON.stringify(editIds) ||
++        !Array.isArray(event.detail.projections)) continue;
++    for (const item of event.detail.projections as Array<{ fact?: CashCardFact; column?: unknown; value?: unknown } | null>) {
++      if (!item?.fact || item.column !== column || !keys.every(key => item.fact![key] === fact[key]) ||
++          (typeof item.value !== 'number' && typeof item.value !== 'string')) continue;
++      matches.push({ fact, column, value: item.value, receiptId: event.id });
++    }
++  }
++  if (matches.length !== 1) return null;
++  const match = matches[0]!;
++  const raw = await getDb().all<{ value: string | number | null }>(
++    `SELECT ${column} AS value FROM cash_opportunities WHERE id = ? AND project_id = ?`,
++    [fact.opportunityId, fact.projectId]);
++  return raw[0]?.value === match.value ? match : null;
++}
++
++export async function withdrawOwnedRecommendationProjection(proof: OwnedRecommendationProjection): Promise<void> {
++  const { fact, column, value } = proof;
++  // Recheck right before destructive use. Failure throws to roll back the
++  // earlier correction, not a partial success.
++  const current = await ownedRecommendationProjection(fact, column);
++  if (!current || current.receiptId !== proof.receiptId || current.value !== value)
++    throw new Error('Recommendation projection ownership changed');
++  const db = getDb();
++  const removed = await db.run(
++    `DELETE FROM cash_card_facts WHERE id = ? AND project_id = ? AND opportunity_id = ? AND field = ?
++       AND kind = 'RECOMMENDATION' AND value = ? AND decided_by = ? AND created_at = ? AND updated_at = ?
++       AND claim_id IS NULL AND need_id IS NULL AND basis IS NOT DISTINCT FROM ?
++       AND assumptions IS NOT DISTINCT FROM ? AND uncertainty IS NOT DISTINCT FROM ?`,
++    [fact.id, fact.projectId, fact.opportunityId, fact.field, fact.value, fact.decidedBy,
++      fact.createdAt, fact.updatedAt, fact.basis, fact.assumptions, fact.uncertainty]);
++  if (removed.changes !== 1) throw new Error('Recommendation fact changed during correction');
++  const cleared = await db.run(
++    `UPDATE cash_opportunities SET ${column} = NULL WHERE id = ? AND project_id = ? AND ${column} = ?`,
++    [fact.opportunityId, fact.projectId, value]);
++  if (cleared.changes !== 1) throw new Error('Recommendation projection changed during correction');
++}
+--- a/server/services/cash/answers.ts
++++ b/server/services/cash/answers.ts
+@@ -66,14 +66,16 @@
+ import { getDb } from '../../db/database.ts';
+ import { getMission } from '../../repos/russellMissions.ts';
+ import { missionsForRounds } from '../russell/roundMissions.ts';
+-import { getOpportunity, listOpportunities, portfolioNow, updateOpportunity } from '../../repos/cashPortfolio.ts';
++import { getOpportunity, listOpportunities, portfolioNow, rawProjectionEditIds, updateOpportunity } from '../../repos/cashPortfolio.ts';
+ import { getNeed, listNeeds } from '../../repos/cashPortfolio.ts';
+ import { cashEventsOfKind, cashEventsOfKindInProject, recordCashEvent } from '../../repos/cashMode.ts';
+ import {
+   cardFact,
+   cardFactMap,
+   cardFactsFor,
+-  clearColumnIfStill,
++  ownedRecommendationProjection,
++  withdrawOwnedRecommendationProjection,
++  type OwnedRecommendationProjection,
+   mayReplace,
+   recordEvidenceFact,
+   recordRecommendationFact,
+@@ -897,16 +899,19 @@
+       // decision: matching the old number is not proof Brain owns it.
+       // Hold a divergent replacement instead of clearing/overwriting it.
+       if (input.field === 'hours' && opening.humanHours !== null && (!stated || opening.humanHours !== stated.high)) return 'OUTRANKED';
+-      // The original withdrawal owner clears projected columns separately.
+-      // Do not orphan a dependent projected value or erase a person's column
+-      // by guessing which proposal created it. This path can correct only
+-      // card-only dependent recommendations; others require that owner.
+       const projectedFields = Object.keys(COLUMN);
+-      if ((await cardFactsFor(opening.id)).some(f => f.kind === 'RECOMMENDATION' && projectedFields.includes(f.field) &&
+-          (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(old.claim.id))) return 'OUTRANKED';
++      const owned: OwnedRecommendationProjection[] = [];
++      for (const f of await cardFactsFor(opening.id)) {
++        if (f.projectId !== opening.projectId || f.kind !== 'RECOMMENDATION' || !projectedFields.includes(f.field) ||
++            !(f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(old.claim.id)) continue;
++        const proof = await ownedRecommendationProjection(f, COLUMN[f.field]!);
++        if (!proof) return 'OUTRANKED';
++        owned.push(proof);
++      }
+       if (!(await replaceEvidenceFactIfStill({ previous: refresh, value, claimId: current.id, needId: input.needId }))) return 'OUTRANKED';
+-      const withdrawnRecommendations: CashCardFact[] = [];
+-      await withdrawRecommendationsResting({ opportunityId: opening.id, claimId: old.claim.id, receipts: withdrawnRecommendations,
++      for (const proof of owned) await withdrawOwnedRecommendationProjection(proof);
++      const withdrawnRecommendations: CashCardFact[] = owned.map(proof => proof.fact);
++      await withdrawRecommendationsResting({ opportunityId: opening.id, projectId: opening.projectId, claimId: old.claim.id, receipts: withdrawnRecommendations,
+         skipFields: projectedFields });
+       await recordCashEvent({ projectId: opening.projectId, opportunityId: opening.id,
+         kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: BRAIN,
+@@ -916,7 +921,7 @@
+           sourceUrl: old.claim.sourceUrl, sourceDate: old.claim.sourceDate, validUntil: old.claim.validUntil ?? null,
+           invalidationMetAt: old.claim.invalidationMetAt ?? null, replacingClaimId: current.id, replacingNeedId: input.needId,
+           replacingValue: value, boundary: old.boundary, authority: 'ORDINARY_EXPLICIT_TEMPORAL_REFRESH_NOT_PLAN_APPROVAL',
+-          withdrawnRecommendations } });
++          withdrawnRecommendations, withdrawnProjections: owned } });
+     } else if (!(await recordEvidenceFact({ projectId: opening.projectId, opportunityId: opening.id,
+       field: input.field, value, claimId: current.id, needId: input.needId, requireWrite: true }))) return 'OUTRANKED';
+     if (stated && opening.humanHours === null) await updateOpportunity(opening.id, { human_hours: stated.high });
+@@ -1795,8 +1800,20 @@
+        * withdraws nothing.
+        */
+       const retracted: string[] = [];
++      const withdrawnProjections: OwnedRecommendationProjection[] = [];
+       for (const withheld of proposal.withheld) {
+         for (const value of withheld.retracts ?? []) {
++          const column = COLUMN[withheld.field];
++          if (column) {
++            const fact = await cardFact(opening.id, withheld.field);
++            if (!fact || fact.projectId !== opening.projectId || fact.value !== value) continue;
++            const proof = await ownedRecommendationProjection(fact, column);
++            if (!proof) continue;
++            await withdrawOwnedRecommendationProjection(proof);
++            withdrawnProjections.push(proof);
++            retracted.push(withheld.field);
++            continue;
++          }
+           if (
+             await withdrawRecommendationValue({
+               opportunityId: opening.id,
+@@ -1804,8 +1821,6 @@
+               value,
+             })
+           ) {
+-            const column = COLUMN[withheld.field];
+-            if (column) await clearColumnIfStill({ opportunityId: opening.id, column, value });
+             retracted.push(withheld.field);
+           }
+         }
+@@ -1820,7 +1835,7 @@
+             `Brain withdrew its proposal for ${retracted.join(' and ')}: it rested only on being ` +
+             'able to research a question, which is not being able to deliver this.',
+           detail: {
+-            fields: retracted,
++            fields: retracted, withdrawnProjections,
+             because: proposal.withheld.find((one) => retracted.includes(one.field))?.because,
+           },
+         });
+@@ -1833,7 +1848,8 @@
+           kind: 'CASH_TERMS_PROPOSED',
+           actorRef: BRAIN,
+           summary: `Brain proposed ${written.length} term${written.length === 1 ? '' : 's'}.`,
+-          detail: { fields: written, withheld: proposal.withheld.map((one) => one.field), projections },
++          detail: { fields: written, withheld: proposal.withheld.map((one) => one.field), projections,
++            projectionOwnership: 'RAW_EDIT_EVENT_V1', rawEditIds: await rawProjectionEditIds(opening.id, opening.projectId) },
+         });
+       }
+       return written;
+--- a/server/services/cash/validation.ts
++++ b/server/services/cash/validation.ts
+@@ -71,6 +71,9 @@
+   mayReplace,
+   recordEvidenceFact,
+   recordRecommendationFact,
++  ownedRecommendationProjection,
++  withdrawOwnedRecommendationProjection,
++  type OwnedRecommendationProjection,
+   withdrawEvidenceFact,
+   withdrawRecommendationsResting,
+   cardFactMap,
+@@ -2720,10 +2723,14 @@
+     if (!claim || claim.id !== fact.claimId ||
+         (fact.value !== claim.claim && fact.value !== clampText(claim.claim, 600))) return false;
+     const projectedFields = Object.keys(COLUMN);
+-    // As for ordinary-source corrections, an old projected recommendation
+-    // with unclear ownership must not be orphaned or independently cleared.
+-    if (all.some(one => one.projectId === projectId && one.kind === 'RECOMMENDATION' &&
+-        projectedFields.includes(one.field) && (one.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(claim.id))) return false;
++    const owned: OwnedRecommendationProjection[] = [];
++    for (const one of all) {
++      if (one.projectId !== projectId || one.kind !== 'RECOMMENDATION' || !projectedFields.includes(one.field) ||
++          !(one.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(claim.id)) continue;
++      const proof = await ownedRecommendationProjection(one, COLUMN[one.field]!);
++      if (!proof) return false;
++      owned.push(proof);
++    }
+     let column: 'payer' | 'price_cents';
+     let raw: string | number | null;
+     let summary: string;
+@@ -2747,13 +2754,15 @@
+         [opening.id, projectId, raw]);
+       if (cleared.changes !== 1) throw new Error('Legacy fact withdrawal lost its guarded projection');
+     }
+-    const receipts: CashCardFact[] = [];
++    for (const proof of owned) await withdrawOwnedRecommendationProjection(proof);
++    const receipts: CashCardFact[] = owned.map(proof => proof.fact);
+     const composed = await withdrawRecommendationsResting({ opportunityId: opening.id, projectId, claimId: claim.id,
+       receipts, skipFields: projectedFields });
+     await recordCashEvent({
+       projectId, opportunityId: opening.id, kind: 'CASH_CARD_FACT_WITHDRAWN', actorRef: 'BRAIN', summary,
+       detail: { field: fact.field, claimId: claim.id, value: fact.value, ...(fact.field === 'price' ? { priceCents: opportunity.priceCents } : {}),
+-        withdrawnRecommendations: composed, oldFact: fact, withdrawnRecommendationFacts: receipts },
++        withdrawnRecommendations: [...composed, ...owned.map(proof => proof.fact.field)], oldFact: fact,
++        withdrawnRecommendationFacts: receipts, withdrawnProjections: owned },
+     });
+     return true;
+   });

@@ -1,0 +1,21 @@
+PASS price actual false-answer correction with uniquely owned dependent
+PASS price holds legacy
+PASS price holds badRaw
+PASS price holds duplicate
+PASS price identical generic raw setter invalidates unique receipt
+PASS price away then back generic raw setter
+PASS price identical transition nextAction invalidates receipt
+PASS price unrelated nonprojected write preserves proof
+PASS price marker append fails and transaction rolls back
+PASS price withdrawal append failure rolls back both primary/dependent
+PASS payer actual false-answer correction with uniquely owned dependent
+PASS payer holds legacy
+PASS payer holds badRaw
+PASS payer holds duplicate
+PASS payer identical generic raw setter invalidates unique receipt
+PASS payer away then back generic raw setter
+PASS payer identical transition nextAction invalidates receipt
+PASS payer unrelated nonprojected write preserves proof
+PASS payer marker append fails and transaction rolls back
+PASS payer withdrawal append failure rolls back both primary/dependent
+{"pass":20,"fail":0}

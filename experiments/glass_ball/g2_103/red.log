@@ -1,0 +1,51 @@
+FAIL price actual false-answer correction with uniquely owned dependent The expression evaluated to a falsy value:
+
+  assert(!h.fact())
+
+PASS price holds legacy
+PASS price holds badRaw
+PASS price holds duplicate
+FAIL price identical generic raw setter invalidates unique receipt Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL price away then back generic raw setter Expected values to be strictly equal:
+
+0 !== 2
+
+FAIL price identical transition nextAction invalidates receipt Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL price unrelated nonprojected write preserves proof The expression evaluated to a falsy value:
+
+  assert(!h.fact())
+
+FAIL price marker append fails and transaction rolls back Missing expected rejection.
+FAIL price withdrawal append failure rolls back both primary/dependent Missing expected rejection.
+FAIL payer actual false-answer correction with uniquely owned dependent The expression evaluated to a falsy value:
+
+  assert(!h.fact())
+
+PASS payer holds legacy
+PASS payer holds badRaw
+PASS payer holds duplicate
+FAIL payer identical generic raw setter invalidates unique receipt Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL payer away then back generic raw setter Expected values to be strictly equal:
+
+0 !== 2
+
+FAIL payer identical transition nextAction invalidates receipt Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL payer unrelated nonprojected write preserves proof The expression evaluated to a falsy value:
+
+  assert(!h.fact())
+
+FAIL payer marker append fails and transaction rolls back Missing expected rejection.
+FAIL payer withdrawal append failure rolls back both primary/dependent Missing expected rejection.
+{"pass":6,"fail":14}
