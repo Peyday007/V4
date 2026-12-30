@@ -1,0 +1,45 @@
+{
+  "protocol": "goal5_offline_explicit_numeric_unknown_receipt_v1",
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "915f52de15150298c98ae05e2c57e08c0509319e",
+  "claim": 8205590433,
+  "root": {
+    "parent_red_errors": 4,
+    "focused_passed": 4,
+    "reconstructed_passed": 482,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_passed": 70,
+    "blocking_defects": 0,
+    "controls": [
+      "Exact parent known-input output parity",
+      "All six native money fields plus human minutes: null, zero, subcent and exact cents distinctly retained",
+      "Known 333 native allocated cents not turned into declared amount",
+      "Precision 28/3/1 exact whole result",
+      "Foreign receipt scope remains hold",
+      "Complete gate unchanged, transitions retain exact history"
+    ]
+  },
+  "source_files": {
+    "execution_workbench_partial_outcomes.py": {
+      "git_blob": "06e46f4ef8702a0c01ff06362f1e9befe3b5387f",
+      "sha256": "b4276b435146313ec1eb552f8b064a89b7f37e2659ae388422edec5033d60601"
+    },
+    "execution_workbench_g3.py": {
+      "git_blob": "5efb4b0e6ba3c20a1ab4a42c849979603ccc5663",
+      "sha256": "1a1fcaca2fdb2d0c6ee94708b4c5ce451218c115db9fbe217b4a5c47a325f55f"
+    },
+    "test_execution_workbench_partial_outcomes.py": {
+      "git_blob": "3b24d23db8c6d57ac6716acf7c95c9b45ab5f2ed",
+      "sha256": "4237688f73cee1452eddd586cdba35e2c1406d33750d5e170e5f7cdedf07c248"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "a3d6972d446bbe79d02a3fd29d8d0481f16e354a",
+      "sha256": "006de403d813d7d312245afe51ff00b22ae86ceb5cd3f8987e1945c0fb227fef"
+    }
+  },
+  "actual_receipts_authenticated": false,
+  "actual_commercial_improvement_established": false,
+  "execution_authorized": false
+}

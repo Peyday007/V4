@@ -763,3 +763,30 @@ class G3OutcomeTransitionContextTests(unittest.TestCase):
         out=review_g3_cohort_evidence(*args,prior_outcome_context=prior,exposure_records=exp)
         self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
         self.assertFalse(out["prior_outcome_reference_reviews"])
+
+
+class G3ExplicitUnknownNumericOutcomeTests(unittest.TestCase):
+    case=G3PartialOutcomeContextTests.case
+    def test_explicit_unknown_native_amount_does_not_become_subcent_or_zero(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence,prepare_g3_cohort_review
+        from execution_workbench_partial_outcomes import review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,d,g3,rows=self.case();plan=prepare_g3_cohort_review(p,e,d,g3)
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        ex=money_export(mq,[money_row("cost","COST",333)]);allocations=[alloc("cost","c2",333)]
+        args=(p,e,d,g3,[ex],allocations,[],[],rows[:1])
+        raw=[partial("c2","control",claim("paid_costs",None,"alloc-cost-c2"),claim("settled_receipts",None,"unknown-settlement"),
+                     claim("unpaid_cost_commitments",None,"unknown-commitment"),claim("human_minutes",None,"unknown-minutes"))]
+        out=review_g3_cohort_evidence(*args,partial_outcome_records=raw)
+        fields={f["field"]:f for f in out["partial_money_field_reviews"]}
+        self.assertEqual(fields["paid_costs"]["context_cents"],333)
+        for k in ("paid_costs","settled_receipts","unpaid_cost_commitments"):
+            a=fields[k]["assertions"][0]
+            self.assertIsNone(a["declared_cents"]);self.assertIsNone(a["asserted_value"])
+            self.assertEqual(a["status"],"EXPLICIT_AMOUNT_UNKNOWN")
+        self.assertEqual(out["review_route"],"COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["partial_receipt_reference_reviews"][0]["status"],"SAME_UNIT_SHARED_PARTIAL_CONTEXT_REVIEW")
+        self.assertTrue(any("original_partial_task_id" in t["scope"] and
+                            t["scope"].get("original_action")=="COMPLETE_MISSING_OR_UNRESOLVED_FIELDS" and
+                            len(t["scope"]["partial_money_field_review_fingerprints"])==3 for t in out["review_tasks"]))

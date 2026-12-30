@@ -1090,9 +1090,10 @@ def _partial_g3_money_fields(partial,money):
                          for a in indexed[rid]["allocations"] if a["unit_id"]==uid})
             for item in group["assertions"]:
                 if item["window_status"]!="AT_CUTOFF":continue
-                a=item["assertion"];cents=_exact_amount_cents(a["value"])
+                a=item["assertion"];cents=None if item["value_explicit_unknown"] else _exact_amount_cents(a["value"])
                 missing_refs=sorted(set(refs)-set(a["receipt_ids"]))
-                if cents is None:status="NOT_EXACT_CENTS_FOR_G3_CONTEXT"
+                if item["value_explicit_unknown"]:status="EXPLICIT_AMOUNT_UNKNOWN"
+                elif cents is None:status="NOT_EXACT_CENTS_FOR_G3_CONTEXT"
                 elif kind is None:status="G3_OBLIGATION_REVIEW_REQUIRED"
                 elif context is not None and context>cents:status="CONTEXT_EXCEEDS_PARTIAL_DECLARATION"
                 elif held is not None or related:status="HELD_SOURCE_CONTEXT_REVIEW"

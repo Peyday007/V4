@@ -239,3 +239,60 @@ class PartialOutcomeTransitionTests(unittest.TestCase):
                             and r["status"]=="MATCHES_CURRENT_CUTOFF_ASSERTION_CONTEXT"
                             and "current_cutoff_context" not in r for r in u["prior_assertion_reviews"]))
         self.assertFalse(u["material_difference"])
+
+
+class ExplicitUnknownNumericOutcomeTests(unittest.TestCase):
+    def test_all_numeric_partial_unknowns_have_exact_receipt_and_no_zero_or_consistency_inference(self):
+        from execution_workbench_partial_outcomes import review
+        from execution_workbench_cohort import MONEY_FIELDS
+        p,e,d,rows=case()
+        fields=(*MONEY_FIELDS,"customer_payments","human_minutes")
+        raw=[partial("c2","control",*[claim(k,None,"ref-"+k) for k in fields],
+                     claim("sale_status","PAID","sale"))]
+        out=review(p,e,d,rows[:1],raw,observed_through=END)
+        u=next(u for u in out["units"] if u["unit_id"]=="c2")
+        self.assertEqual(out["eligible_count"],4)
+        for k in fields:
+            f=u["fields"][k]
+            self.assertEqual(f["status"],"UNKNOWN_CUTOFF_CONTEXT")
+            self.assertEqual(f["distinct_concrete_cutoff_value_count"],0)
+            self.assertTrue(f["explicit_unknown_cutoff_assertion"])
+            self.assertEqual(f["assertions"][0]["assertion"]["receipt_ids"],["ref-"+k])
+            self.assertIsNone(f["assertions"][0]["assertion"]["value"])
+            self.assertIn(k,u["unresolved_cutoff_fields"])
+        self.assertFalse(u["cutoff_consistency_issues"])
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertTrue(any(t["action"]=="COMPLETE_MISSING_OR_UNRESOLVED_FIELDS" and
+                            set(fields)<=set(t["scope"]["fields"]) for t in out["review_tasks"]))
+
+    def test_mixed_unknown_known_zero_distinct_and_complete_gate_unchanged(self):
+        from execution_workbench_partial_outcomes import review
+        p,e,d,rows=case()
+        raw=[partial("c2","control",claim("paid_costs",None,"unknown"),claim("paid_costs","0","zero"),
+                     claim("human_minutes",None,"unknown-minutes"),claim("human_minutes",0,"zero-minutes"))]
+        out=review(p,e,d,[],raw,observed_through=END)
+        u=next(u for u in out["units"] if u["unit_id"]=="c2")
+        for k in ("paid_costs","human_minutes"):
+            self.assertEqual(u["fields"][k]["status"],"ASSERTED_AND_UNKNOWN_CUTOFF_CONTEXT")
+            self.assertEqual(u["fields"][k]["distinct_concrete_cutoff_value_count"],1)
+        for k in ("paid_costs","human_minutes","customer_payments"):
+            with self.assertRaises(ValueError):review(p,e,d,[dict(rows[0],**{k:None})],[],observed_through=END)
+        for field,value in (("paid_costs","UNKNOWN"),("paid_costs",False),("human_minutes","0"),("compliance",None)):
+            with self.assertRaises(ValueError):review(p,e,d,[],[partial("c2","control",claim(field,value,"invalid"))],observed_through=END)
+
+    def test_known_to_explicit_unknown_and_unknown_to_complete_preserve_original_context(self):
+        from execution_workbench_partial_outcomes import review,review_completion_transition
+        p,e,d,rows=case()
+        def trans(before,after_complete,after_partial):
+            fp=review(p,e,d,[],before,observed_through=END)["partial_outcome_review_fingerprint"]
+            return review_completion_transition(p,e,d,[],before,fp,after_complete,after_partial,observed_through=END)
+        unknown=[partial("c2","control",claim("paid_costs",None,"unknown-money"),claim("human_minutes",None,"unknown-work"))]
+        known=[partial("c2","control",claim("paid_costs","2","money"),claim("human_minutes",3,"work"))]
+        out=trans(known,[],unknown);u=next(u for u in out["unit_transitions"] if u["unit_id"]=="c2")
+        self.assertEqual({r["status"] for r in u["prior_assertion_reviews"]},{"PREVIOUS_ASSERTION_NOW_UNKNOWN"})
+        self.assertTrue(out["retained_reconciliation_required"])
+        out=trans(unknown,rows,[]);u=next(u for u in out["unit_transitions"] if u["unit_id"]=="c2")
+        self.assertEqual({r["status"] for r in u["prior_assertion_reviews"]},{"PREVIOUS_UNKNOWN_NOW_ASSERTED"})
+        self.assertEqual(set(u["prior_receipts_absent_from_current"]),{"unknown-money","unknown-work"})
+        self.assertFalse(out["retained_reconciliation_required"])
+        self.assertFalse(out["actual_receipts_authenticated"])

@@ -21,6 +21,11 @@ def outcome_fields(cohort):
 
 def _value_key(field,value):
     """Exact semantic comparison key, preserving original input separately."""
+    # A source can explicitly state that a numeric amount or time is
+    # unknown; keep that exact assertion distinct from absence and zero.
+    # Complete rows are still validated by _validate_record before use.
+    if value is None and field in (*MONEY_FIELDS,"customer_payments","human_minutes"):
+        return None
     if field in (*MONEY_FIELDS,"customer_payments"):
         if type(value) not in (int,str):raise ValueError("explicit JSON integer or decimal string required")
         n=_amount(value)
