@@ -8,6 +8,7 @@ execution_workbench_sources.collect with the existing G1 public reader.
 import argparse
 import json
 import os
+import stat
 from pathlib import Path
 
 from execution_intelligence import _exact_json
@@ -612,6 +613,30 @@ def dispatch(envelope):
     raise ValueError("unsupported offline workbench operation")
 
 
+def _load_local_joint_checkpoint_file(path,expected_sha256):
+    """Read only an explicitly named private canonical local checkpoint file."""
+    from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
+    from execution_workbench_gb1_resolution import _canonical
+    # The checkpoint body has the native 90 MiB bound; allow only the small
+    # pinned fingerprint field overhead. Reject symlinks/nonregular inputs
+    # before reading, and do not block on a named pipe.
+    limit=MAX_MANIFEST_BYTES+256
+    if not all(hasattr(os,k) for k in ("O_NOFOLLOW","O_NONBLOCK","geteuid")):
+        raise ValueError("private checkpoint file mode requires POSIX no-follow ownership controls")
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as handle:
+        info=os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or stat.S_IMODE(info.st_mode)&0o077:
+            raise ValueError("checkpoint input must be a private owner-held regular file")
+        if info.st_size>limit:raise ValueError("checkpoint file exceeds byte bound")
+        raw=handle.read(limit+1)
+        if len(raw)>limit:raise ValueError("checkpoint file exceeds byte bound")
+    checkpoint=_exact_json(raw,expected_sha256)
+    if raw!=_canonical(checkpoint):
+        raise ValueError("expected standalone canonical checkpoint file")
+    return checkpoint
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path)
@@ -619,10 +644,28 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--recovery-manifest-only",action="store_true",
                         help="Write the exact standalone local G2 receipt recovery carrier (no wrapper); refuses absent routes.")
+    parser.add_argument("--checkpoint-only",action="store_true",
+                        help="Write only the canonical private joint receipt checkpoint for start/append.")
+    parser.add_argument("--checkpoint-file",type=Path,
+                        help="Explicit private canonical joint checkpoint file for a delta append or native export.")
+    parser.add_argument("--checkpoint-sha256",help="Exact SHA-256 of the separately supplied checkpoint file.")
     args = parser.parse_args()
     try:
         envelope = _exact_json(args.input.read_bytes(), args.sha256)
-        recovery=envelope.get("operation") in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
+        op=envelope.get("operation")
+        if args.checkpoint_only and (args.recovery_manifest_only or op not in
+                ("start_gb1_joint_receipt_checkpoint","append_gb1_joint_receipt_checkpoint")):
+            raise ValueError("checkpoint-only requires start/append and cannot be combined with manifest-only")
+        if (args.checkpoint_file is None)!=(args.checkpoint_sha256 is None):
+            raise ValueError("explicit checkpoint file and exact file SHA-256 must be supplied together")
+        if args.checkpoint_file is not None:
+            if op=="append_gb1_joint_receipt_checkpoint":
+                _fields(envelope,("operation","checkpoint_fingerprint","originals"))
+            elif op=="export_gb1_joint_receipt_checkpoint_manifest":
+                _fields(envelope,("operation","checkpoint_fingerprint","family"))
+            else:raise ValueError("separate checkpoint file requires explicit delta append or native export")
+            envelope=dict(envelope,checkpoint=_load_local_joint_checkpoint_file(args.checkpoint_file,args.checkpoint_sha256))
+        recovery=op in ("prepare_gb1_receipt_recovery_manifest","prepare_gb1_work_event_receipt_recovery_manifest")
         checkpoint_export=envelope.get("operation")=="export_gb1_joint_receipt_checkpoint_manifest"
         receipt_local=recovery or checkpoint_export or envelope.get("operation") in (
             "prepare_gb1_joint_receipt_recovery_preflight","start_gb1_joint_receipt_checkpoint",
@@ -632,7 +675,14 @@ def main():
         result = dispatch(envelope)
         output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
                   "input_sha256": args.sha256, "result": result}
-        if args.recovery_manifest_only:
+        if args.checkpoint_file is not None:
+            output["attached_checkpoint_file_sha256"]=args.checkpoint_sha256
+        if args.checkpoint_only:
+            from execution_workbench_gb1_resolution import _canonical
+            from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
+            raw=_canonical(result["checkpoint"])
+            if len(raw)>MAX_MANIFEST_BYTES+256:raise ValueError("checkpoint file exceeds byte bound")
+        elif args.recovery_manifest_only:
             from execution_workbench_gb1_resolution import _canonical
             from execution_workbench_gb1_recovery import MAX_MANIFEST_BYTES
             if checkpoint_export and not result["raw_manifest_allowed"]:

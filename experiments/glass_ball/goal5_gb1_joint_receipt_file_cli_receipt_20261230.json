@@ -1,0 +1,76 @@
+{
+  "protocol": "goal5_offline_joint_receipt_file_cli_receipt_v1",
+  "origin": "CONTROLLED_G2_FIXTURES_AND_SYNTHETIC_ADDRESS_VARIANTS_ONLY",
+  "parent": "6a0d658ca22ab4da8beca4844fd7c0156834226b",
+  "claim_comment": 8207218814,
+  "root": {
+    "expected_red_before_implementation": 2,
+    "negative_controls_already_fail_closed": 2,
+    "focused_pass": 18,
+    "reconstructed_pass": 532,
+    "final_focused_pass": 4,
+    "compile_pass": true
+  },
+  "independent": {
+    "focused_pass": 62,
+    "actual_private_temporary_cli_geometries": 3,
+    "all_exact_output_parity": true,
+    "case_rows": [
+      {
+        "shape": "split docs",
+        "append_inline": 300838,
+        "append_delta": 5743,
+        "retained_prior": 295081,
+        "old_wrapped_output": 384109,
+        "compact_checkpoint": 300731,
+        "export_inline": 300919,
+        "export_delta": 174,
+        "retained_next": 300731
+      },
+      {
+        "shape": "staged omitted fee",
+        "append_inline": 369991,
+        "append_delta": 4815,
+        "retained_prior": 365162,
+        "old_wrapped_output": 449049,
+        "compact_checkpoint": 369885,
+        "export_inline": 370073,
+        "export_delta": 174,
+        "retained_next": 369885
+      },
+      {
+        "shape": "mixed distinct version",
+        "append_inline": 578876,
+        "append_delta": 5945,
+        "retained_prior": 572917,
+        "old_wrapped_output": 690215,
+        "compact_checkpoint": 578769,
+        "export_inline": 578957,
+        "export_delta": 174,
+        "retained_next": 578769
+      }
+    ],
+    "append_inline_input_bytes": 1249705,
+    "append_delta_command_bytes": 16503,
+    "append_retained_file_bytes": 1233160,
+    "append_total_new_input_bytes": 1249663,
+    "export_inline_input_bytes": 1249949,
+    "export_delta_command_bytes": 522,
+    "export_retained_file_bytes": 1249385,
+    "export_total_new_input_bytes": 1249907,
+    "old_checkpoint_wrapper_bytes": 1523373,
+    "new_compact_checkpoint_output_bytes": 1249385,
+    "output_size_reduction_percentage": 18,
+    "append_sum_case_median_cli_ms_baseline": 394.55,
+    "append_sum_case_median_cli_ms_new": 429.66,
+    "export_sum_case_median_cli_ms_baseline": 365.09,
+    "export_sum_case_median_cli_ms_new": 385.59,
+    "exact_file_and_internal_pin": true,
+    "private_regular_no_follow_nonblocking_canonical_bounds": true,
+    "exact_held_raw_refusal": true
+  },
+  "limitation": "Command envelope bytes exclude separately retained input file; total input bytes virtually unchanged (42 bytes fewer across 3 shapes for each operation). Compact output reduction includes canonical serialization and intentionally omits reproducible preflight wrapper; full manifest and diagnostics still recoverable by revalidation. CLI wall time slower. Local caller handling and artifact size only; no real commercial or privacy authority gain.",
+  "actual_private_receipt_accesses": 0,
+  "actual_coordinator_invocations": 0,
+  "actual_commercial_outcomes": 0
+}
