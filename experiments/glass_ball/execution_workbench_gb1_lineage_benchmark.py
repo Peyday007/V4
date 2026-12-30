@@ -77,7 +77,14 @@ def run_arm(arm,archive,rounds,links,current):
             assert indexed["current_claims"]==current["resolution"]["checks"] and not indexed["missing_lineage_wave_fingerprints"]
             result=[(r["wave_fingerprint"],r["lineage_status"],r["context_note_check_ids"],r["check_review_queue"]) for r in indexed["waves"]]
         elapsed=process_time_ns()-t
-        return result,{"history_validation_calls":calls.call_count,"archived_review_replays":reviews.call_count,"cpu_ns":elapsed}
+        # Empty preparations are actual calls, but do not replay the archive.
+        # Record all calls and distinguish expensive nonempty validation.
+        lengths=[len(w.get("order",[])) if isinstance(w,dict) else len(w)
+                 for (w,),_ in calls.call_args_list]
+        return result,{"history_validation_calls":calls.call_count,
+            "nonempty_history_validation_calls":sum(bool(n) for n in lengths),
+            "history_wave_inputs":sum(lengths),
+            "archived_review_replays":reviews.call_count,"cpu_ns":elapsed}
 
 def evaluate(repeats=3):
     if type(repeats) is not int or not 1<=repeats<=20:raise ValueError("bounded repeat count required")
@@ -100,13 +107,18 @@ def evaluate(repeats=3):
                 assert [x[1] for x in results["index"]]==[expected_status,"CURRENT_RESOLUTION_CONTEXT_ONLY"]
                 assert [x[2] for x in results["index"]]==[[first],[second]]
                 assert all(not q["resolved"] for x in results["index"] for q in x[3].values())
-            assert counts["index"]=={"history_validation_calls":1,"archived_review_replays":2}
+            assert counts["index"]=={"history_validation_calls":4,"nonempty_history_validation_calls":1,
+                                     "history_wave_inputs":2,"archived_review_replays":2}
+            assert counts["full_recompletion"]=={"history_validation_calls":4,"nonempty_history_validation_calls":3,
+                                                "history_wave_inputs":4,"archived_review_replays":4}
+            assert counts["metadata_checklist"]=={"history_validation_calls":0,"nonempty_history_validation_calls":0,
+                                                "history_wave_inputs":0,"archived_review_replays":0}
             rows.append(dict(case=name,origin="FIXTURE",linked_waves=2,matched_reviewed_check_associations=2,
                 initial_fixture_reads=1,repeat_fixture_reads=0,exact_lineage_projection_equal=True,
                 counts=counts,median_cpu_ns={a:int(median(timings[a])) for a in arms}))
-    return dict(protocol="goal5_controlled_gb1_lineage_benchmark_v1",repeats=repeats,cases=rows,
-        totals={a:{k:sum(r["counts"][a][k] for r in rows) for k in ("history_validation_calls","archived_review_replays")} for a in arms},
+    return dict(protocol="goal5_controlled_gb1_lineage_benchmark_v2",repeats=repeats,cases=rows,
+        totals={a:{k:sum(r["counts"][a][k] for r in rows) for k in ("history_validation_calls","nonempty_history_validation_calls","history_wave_inputs","archived_review_replays")} for a in arms},
         sum_case_median_cpu_ns={a:sum(r["median_cpu_ns"][a] for r in rows) for a in arms},
         external_provider_calls=0,execution_authorized=False,real_world_improvement_proven=False,
-        limitation="Four previously used, synthetic upstream fixture structures, not independent held-out businesses. All arms use retained exact inputs and project identical selected notes/lineage. Metadata checklist trusts stored links; index verifies archive and selected claim associations, not the exact original round fingerprint's content. Full recompletion additionally verifies original round scope and contents, so different assurance. Counts are per pass; CPU is local overhead, not research time.")
+        limitation="Four previously used, synthetic upstream fixture structures, not independent held-out businesses. All arms use retained exact inputs and project identical selected notes/lineage. Metadata checklist trusts stored links; index verifies archive and selected claim associations, not the exact original round fingerprint's content. Full recompletion additionally verifies original round scope and contents, so different assurance. Counts are per pass; total calls include empty validations, nonempty calls and wave inputs distinguish archived work. CPU is local overhead, not research time.")
 if __name__=="__main__":print(json.dumps(evaluate(),indent=2,sort_keys=True))

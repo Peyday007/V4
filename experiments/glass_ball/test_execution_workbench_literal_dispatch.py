@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from unittest.mock import patch
 
 import execution_workbench_priority_round as owner
-import execution_workbench_decisions as decision
+import execution_workbench_numeric as numeric
 import execution_workbench_sources as sources
 import execution_workbench_queries as queries
 from execution_intelligence import _fingerprint
@@ -33,11 +33,11 @@ def replay():
                 fixtures.append((scope[0]+":"+mode,args[:6],policy,{},{}))
         for label,args,policy,urls,bodies in fixtures:
             s1,s2=Search(urls),Search(urls);r1,r2=Reader(bodies),Reader(bodies)
-            with patch.object(decision,"_validate_history",wraps=decision._validate_history) as d,patch.object(owner,"_validate_history",wraps=owner._validate_history) as p:
+            with patch.object(numeric,"_validate_history",wraps=numeric._validate_history) as d,patch.object(owner,"_validate_history",wraps=owner._validate_history) as p:
                 extraction=extract_numeric_observations(*args)
                 old=owner.start_priority(*args,extraction["observations"],policy,directives=[],options=OPTIONS,search_reader=s1,source_reader=r1)
                 old_calls=d.call_count+p.call_count
-            with patch.object(decision,"_validate_history",wraps=decision._validate_history) as d,patch.object(owner,"_validate_history",wraps=owner._validate_history) as p:
+            with patch.object(numeric,"_validate_history",wraps=numeric._validate_history) as d,patch.object(owner,"_validate_history",wraps=owner._validate_history) as p:
                 new=owner.start_literal_priority(*args,policy,directives=[],options=OPTIONS,search_reader=s2,source_reader=r2)
                 new_calls=d.call_count+p.call_count
             reconstructed={**new["literal_priority"]["preparation"],**new["dispatch"]}

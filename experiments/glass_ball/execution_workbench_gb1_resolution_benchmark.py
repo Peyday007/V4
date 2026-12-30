@@ -83,7 +83,7 @@ def workflow(case,ids,public,eligible,mode,arm):
               query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",
               max_fresh_reads=1,association_key="GB1_CHECK_ID")
     kwargs=dict(origin="FIXTURE",as_of=AS_OF,focus={},check_ids=ids,waves=[])
-    with patch.object(resolution,"prepare_checks",wraps=gb1.prepare_checks) as a, patch.object(gb1,"prepare_checks",wraps=gb1.prepare_checks) as b:
+    with patch.object(resolution,"_prepare_checks",wraps=gb1._prepare_checks) as a, patch.object(gb1,"_prepare_checks",wraps=gb1._prepare_checks) as b:
         if arm=="two_call":
             p=resolution.prepare_resolution(w,wd,r,rd,**kwargs)
             orig=p["prepared_selected_checks"]["original_gb1_request"]

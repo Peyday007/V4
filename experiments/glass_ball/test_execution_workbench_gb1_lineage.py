@@ -33,7 +33,10 @@ class ResolutionLineageTests(unittest.TestCase):
         from unittest.mock import patch
         import execution_workbench_retention as retention
         with patch.object(retention,'_validate_history',wraps=retention._validate_history) as history_replay:
-            result=self.index();self.assertEqual(history_replay.call_count,1)
+            result=self.index()
+            lengths=[len(w.get("order",[])) if isinstance(w,dict) else len(w)
+                     for (w,),_ in history_replay.call_args_list]
+            self.assertEqual(lengths,[0,2,0,0])
         rows=result['waves']
         self.assertEqual([r['lineage_status'] for r in rows],['PRIOR_RESOLUTION_CONTEXT_ONLY','CURRENT_RESOLUTION_CONTEXT_ONLY'])
         self.assertEqual([r['wave_fingerprint'] for r in rows],self.archive['order'])
@@ -103,7 +106,10 @@ class ResolutionLineageTests(unittest.TestCase):
                 archive=pack(completed["completed_context"]["waves"])
                 bindings=[self.binding(self.prior,done),self.binding(self.prior,completed)]
                 with patch.object(retention,"_validate_history",wraps=retention._validate_history) as replay:
-                    index=self.index(bindings,archive);self.assertEqual(replay.call_count,1)
+                    index=self.index(bindings,archive)
+                    lengths=[len(w.get("order",[])) if isinstance(w,dict) else len(w)
+                             for (w,),_ in replay.call_args_list]
+                    self.assertEqual(lengths,[0,2,0,0])
                 self.assertEqual(index["waves"][1]["check_review_queue"]["local:price"]["route"],expected)
                 self.assertFalse(index["execution_authorized"])
                 bad=copy.deepcopy(bindings[1]);c=bad["completion"]

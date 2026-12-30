@@ -201,11 +201,11 @@ def compare_entry_paths(repeats=7):
             order=("task_id","check_id") if i%2==0 else ("check_id","task_id")
             outputs={}
             for arm in order:
-                with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as calls, patch(__name__+".prepare_checks",wraps=prepare_checks) as explicit_calls:
+                with patch.object(gb1,"_prepare_checks",wraps=gb1._prepare_checks) as calls:
                     start=process_time_ns()
                     outputs[arm]=workbench(name,r,raw,digest,check_keyed=arm=="check_id")
                     timings[arm].append(process_time_ns()-start)
-                    count=calls.call_count+explicit_calls.call_count
+                    count=calls.call_count
                     if arm in counts:assert counts[arm]==count
                     counts[arm]=count
             assert outputs["task_id"]==outputs["check_id"]==reference(name,r)
@@ -236,11 +236,11 @@ def evaluate_current(repeats=7):
             order=arm_names[i%3:]+arm_names[:i%3]
             outputs={}
             for arm in order:
-                with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as calls, patch(__name__+".prepare_checks",wraps=prepare_checks) as explicit_calls:
+                with patch.object(gb1,"_prepare_checks",wraps=gb1._prepare_checks) as calls:
                     t=process_time_ns()
                     outputs[arm]=(reference(name,r) if arm=="reference" else workbench(name,r,raw,digest,check_keyed=arm=="check_id"))
                     timings[arm].append(process_time_ns()-t)
-                    count=calls.call_count+explicit_calls.call_count
+                    count=calls.call_count
                     if arm in counts:assert counts[arm]==count
                     counts[arm]=count
             assert outputs["reference"]==outputs["task_id"]==outputs["check_id"]
