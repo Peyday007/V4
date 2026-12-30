@@ -43,6 +43,10 @@ def _exact_query_captures(work,anchors,prior_rounds):
         # clean recovery for this exact association.
         routes={(x["query_id"],x["task_id"],x["alternative"]):x
                 for x in r["lead_routing"]["lead_routing"]}
+        rejected=defaultdict(list)
+        for lead in r["lead_routing"]["rejected_leads"]:
+            if lead["reason"]=="UNSUPPORTED_OR_UNSAFE_URL":
+                rejected[lead["query_id"]].append(lead["lead"])
         for query,row in zip(qp["queries"],sr["queries"]):
             meta=row.get("acquisition") or {}
             if meta.get("id"):
@@ -59,7 +63,10 @@ def _exact_query_captures(work,anchors,prior_rounds):
                         search_fingerprint=sr["search_fingerprint"],query_id=query["query_id"],
                         phrase=query["phrase"],captured_at=sr["captured_at"],error=row["error"],
                         invalid_row_count=row["invalid_row_count"],overflow_count=row["overflow_count"],
-                        returned_hits=len(row["hits"]),_usable_hit=usable, _explicit_ready_recheck=key in ready_requested, acquisition_id=meta.get("id"),
+                        returned_hits=len(row["hits"]),_usable_hit=usable, _explicit_ready_recheck=key in ready_requested,
+                        _rejected_only=bool(row["hits"]) and not usable and rejected[query["query_id"]]==row["hits"],
+                        _rejected_fingerprint=_fingerprint(row["hits"]) if key in ready_requested and row["hits"] and not usable else None,
+                        acquisition_id=meta.get("id"),
                         acquisition_mode=meta.get("mode"),result_fingerprint=meta.get("result_fingerprint")))
     return captures,identities,first_seen
 
@@ -85,48 +92,56 @@ def _incomplete_captures(history,identities,first_seen,*,allow_clean_empty=False
     return [] if clean else [{k:v for k,v in x.items() if not k.startswith("_")} for x in partial]
 
 
-def _incomplete_ready_rechecks(capture_index,ready_latest,prior_failed):
-    """Recover partial explicit READY checks even when every visible hit is reviewed.
+def _failed_ready_rechecks(capture_index,ready_keys):
+    """One acquisition-aware history for all explicit READY failure classes.
 
-    Preserve existing no-lead retry behavior separately. A distinct later
-    acquired clean usable/empty result clears the transport issue only;
-    cache recapture, unsafe-only results and conflicting identities do not.
+    Cached/unobserved results do not clear a failed explicit check or consume
+    a fresh invocation. Only a distinct, later, nonconflicting acquired clean
+    usable/empty result supersedes it. Preserve every exact failure receipt,
+    including no-lead failures, without inferring commercial evidence.
     """
     captures,identities,first_seen=capture_index
     holds=[]
-    previous={(x["task_id"],x["alternative"]):x for x in prior_failed}
-    for key in ready_latest:
+    def observed_at(row):
+        identity=row["acquisition_id"];at=_time(row["captured_at"])
+        return first_seen.get((identity,row["result_fingerprint"]),at) if identity and len(identities[identity])==1 else at
+    for key in ready_keys:
         history=[x for x in captures.get(key,[]) if x["_explicit_ready_recheck"]]
-        if not any(x["_usable_hit"] and (x["error"] is not None or x["invalid_row_count"] or x["overflow_count"])
-                   for x in history):continue
-        partial=_incomplete_captures(history,identities,first_seen,allow_clean_empty=True)
-        if not partial:continue
-        rows=[]
-        for x in partial:
-            rows.append(dict(origin_round_fingerprints=[x["origin_round_fingerprint"]],
+        failures=[x for x in history if x["error"] is not None or x["invalid_row_count"]
+                  or x["overflow_count"] or x["_rejected_only"]]
+        if not failures:continue
+        failed_ids={x["acquisition_id"] for x in failures}
+        cutoff=max(observed_at(x) for x in failures)
+        recovery=any(x["acquisition_mode"]=="ACQUIRED" and x["acquisition_id"] not in failed_ids
+            and len(identities[x["acquisition_id"]])==1
+            and (x["_usable_hit"] or not x["returned_hits"])
+            and x["error"] is None and not x["invalid_row_count"] and not x["overflow_count"]
+            and observed_at(x)>cutoff for x in history)
+        if recovery:continue
+        groups={}
+        for x in sorted(failures,key=lambda row:(_time(row["captured_at"]),row["search_fingerprint"])):
+            identity=x["acquisition_id"];fp=x["result_fingerprint"]
+            # Preserve distinct conflicting bodies separately, never count
+            # their shared identity as an observed invocation.
+            group=(("acquisition",identity,fp) if identity else ("unobserved",x["query_id"],fp)
+                   if x["acquisition_mode"] is not None else ("receipt",x["search_fingerprint"],x["query_id"]))
+            outcomes=[kind for kind,flag in (("TRANSPORT_ERROR",x["error"] is not None),
+                ("INVALID_ROWS",x["invalid_row_count"]),("OVERFLOW",x["overflow_count"]),
+                ("REJECTED_LEADS",x["_rejected_only"])) if flag]
+            row=groups.setdefault(group,dict(origin_round_fingerprints=[],
                 search_fingerprint=x["search_fingerprint"],query_id=x["query_id"],phrase=x["phrase"],
-                captured_at=x["captured_at"],outcomes=[kind for kind,flag in
-                    (("TRANSPORT_ERROR",x["error"] is not None),("INVALID_ROWS",x["invalid_row_count"]),
-                     ("OVERFLOW",x["overflow_count"])) if flag],
-                **(dict(acquisition_id=x["acquisition_id"],acquisition_modes=[x["acquisition_mode"]],
-                        result_fingerprint=x["result_fingerprint"],origin_search_fingerprints=[x["search_fingerprint"]])
-                   if x["acquisition_mode"] is not None else {})))
-        # A later no-lead failure remains part of the repair history, not
-        # replaced by the earlier partial usable result. Do not double-count
-        # identical receipts or cached invocations.
-        seen={(x["search_fingerprint"],x["query_id"]) for x in rows}
-        for row in previous.get(key,{}).get("attempts",[]):
-            fingerprints=row.get("origin_search_fingerprints",[row["search_fingerprint"]])
-            for existing in rows:
-                if existing["query_id"]==row["query_id"] and existing["search_fingerprint"] in fingerprints:
-                    # One exact partial receipt may also have wholly rejected
-                    # URLs. Preserve both diagnostics without duplicating it.
-                    existing["outcomes"]=list(dict.fromkeys(existing["outcomes"]+row["outcomes"]))
-                    for field in ("rejected_lead_count","rejected_leads_fingerprint"):
-                        if field in row:existing[field]=row[field]
-            if not all((fp,row["query_id"]) in seen for fp in fingerprints):
-                rows.append(row)
-                seen.update((fp,row["query_id"]) for fp in fingerprints)
+                captured_at=x["captured_at"],outcomes=outcomes,
+                **(dict(rejected_lead_count=x["returned_hits"],rejected_leads_fingerprint=x["_rejected_fingerprint"])
+                   if x["_rejected_only"] else {})))
+            if x["origin_round_fingerprint"] not in row["origin_round_fingerprints"]:
+                row["origin_round_fingerprints"].append(x["origin_round_fingerprint"])
+            if x["acquisition_mode"] is not None:
+                row.setdefault("acquisition_id",identity);row.setdefault("result_fingerprint",fp)
+                modes=row.setdefault("acquisition_modes",[])
+                if x["acquisition_mode"] not in modes:modes.append(x["acquisition_mode"])
+                receipts=row.setdefault("origin_search_fingerprints",[])
+                if x["search_fingerprint"] not in receipts:receipts.append(x["search_fingerprint"])
+        rows=list(groups.values())
         observed={x["acquisition_id"] for x in rows if "ACQUIRED" in x.get("acquisition_modes",[])
                   and x.get("acquisition_id") and len(identities[x["acquisition_id"]])==1}
         holds.append(dict(task_id=key[0],alternative=key[1],attempts=rows,
@@ -265,37 +280,14 @@ def _spent_empty_queries(work,anchors,prior_rounds,excluded):
             if (t,a) not in uncertain]
 
 
-def _latest_ready_rechecks(work,anchors,prior_rounds,excluded):
-    """Exact latest independently requested READY-query capture per association.
-
-    Ordinary pending history and old successful rechecks do not spend a new
-    explicit recheck. A later exact successful/empty result supersedes the
-    failed capture; ties retain every receipt, never invent an ordering.
-    The original rounds have already passed structural replay.
-    """
-    tasks={t["task_id"]:t for t in work["review_queue"]}
-    latest={}
-    for r in prior_rounds:
-        qp,sr=r["query_plan"],r["search_result"]
-        if qp is None or sr is None:continue
-        originally_ready={t["task_id"] for t in qp["workbench"]["review_queue"]}
-        requested={(a["task_id"],a["alternative"]) for a in qp.get("recheck_associations",[])
-                   if a["task_id"] in originally_ready}
-        bound={(a["task_id"],a["alternative"]):a for a in qp["anchors"]}
-        for query in qp["queries"]:
-            for a in query["associations"]:
-                key=(a["task_id"],a["alternative"])
-                if (key not in requested or key in excluded or key[0] not in tasks
-                        or key[1] not in (tasks[key[0]]["alternatives"] or [None])
-                        or bound.get(key)!=anchors.get(key)
-                        or not _current_query_match(query,work,tasks,key,bound.get(key))):continue
-                at=_time(sr["captured_at"])
-                if key not in latest or latest[key][0]<at:latest[key]=(at,set())
-                if latest[key][0]==at:latest[key][1].add(r["round_fingerprint"])
-    return {key:ids for key,(_,ids) in latest.items()}
+def _ready_recheck_keys(work,capture_index,excluded):
+    """Exact previously requested READY associations that remain READY."""
+    allowed={(t["task_id"],a) for t in work["review_queue"] for a in t["alternatives"] or [None]}
+    return [key for key,rows in capture_index[0].items() if key in allowed and key not in excluded
+            and any(x["_explicit_ready_recheck"] for x in rows)]
 
 
-def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_candidates=False,ready_latest=None):
+def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_candidates=False):
     """After an initial no-lead failure and one retry, route untouched work.
 
     Count observed route invocations, not new timestamps on cached results.
@@ -309,7 +301,6 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
     evidence or permanent deferral.
     """
     pending={(t["task_id"],a) for t in work["next_tasks"] for a in t["alternatives"] or [None]}
-    ready_latest=ready_latest or {}
     tasks={t["task_id"]:t for t in work["tasks"]}
     attempts=defaultdict(dict);uncertain=set()
     lineage_bodies={};conflicting_ids=set()
@@ -337,9 +328,7 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
                             and type(overflow) is int and overflow>=0)
             for a in query["associations"]:
                 key=(a["task_id"],a["alternative"])
-                if key in ready_latest:
-                    if r["round_fingerprint"] not in ready_latest[key]:continue
-                elif key not in pending:continue
+                if key not in pending:continue
                 if key in excluded or bound.get(key)!=anchors.get(key) or not _current_query_match(query,work,tasks,key,bound.get(key)):continue
                 ledger=allocations.get((qid,*key))
                 # _prior_leads has independently replayed the rejection list
@@ -371,16 +360,6 @@ def _spent_failed_searches(work,anchors,prior_rounds,excluded,*,include_refresh_
         rows=list(groups.values())
         if (t,a) in uncertain or not any(r["outcomes"]!=["CLEAN_EMPTY"] for r in rows):continue
         tagged=[r for r in rows if "acquisition_modes" in r]
-        if (t,a) in ready_latest:
-            # This is deliberately not an automatic retry budget. An explicit
-            # READY recheck was requested already; only another caller-bound
-            # refresh can reopen it, including a transport failure with no ID.
-            if any(r["acquisition_id"] in conflicting_ids for r in tagged):continue
-            if any(r["outcomes"]==["CLEAN_EMPTY"] for r in rows):continue
-            holds.append(dict(task_id=t,alternative=a,attempts=rows,
-                observed_route_invocations=sum("ACQUIRED" in r["acquisition_modes"] for r in tagged),
-                hold_reason="EXPLICIT_READY_RECHECK_RETRY_REQUIRED"))
-            continue
         if not tagged:
             if len(rows)>=2:holds.append(dict(task_id=t,alternative=a,attempts=rows))
             continue
@@ -671,13 +650,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # check visible, but never add READY scope to an ordinary new search.
         ready_excluded=set(explicit)|ambiguous|missing_keys|{(x["task_id"],x["alternative"])
             for x in temporary+conflict_holds+exclusion_holds+empty_holds}
-        ready_latest=_latest_ready_rechecks(work,anchors,prior_rounds,ready_excluded)
+        ready_keys=_ready_recheck_keys(work,capture_index,ready_excluded)
         prior_failed_searches=_spent_failed_searches(
-            work,anchors,prior_rounds,failed_excluded-set(ready_latest),
-            include_refresh_candidates=retry_failed_searches,ready_latest=ready_latest)
-        incomplete_ready=_incomplete_ready_rechecks(capture_index,ready_latest,prior_failed_searches)
-        incomplete_keys={(x["task_id"],x["alternative"]) for x in incomplete_ready}
-        prior_failed_searches=[x for x in prior_failed_searches if (x["task_id"],x["alternative"]) not in incomplete_keys]+incomplete_ready
+            work,anchors,prior_rounds,failed_excluded,
+            include_refresh_candidates=retry_failed_searches)
+        prior_failed_searches+=_failed_ready_rechecks(capture_index,ready_keys)
         ready_failures=[x for x in prior_failed_searches if x.get("hold_reason")=="EXPLICIT_READY_RECHECK_RETRY_REQUIRED"]
         retry_ready={(x["task_id"],x["alternative"]) for x in ready_failures} if retry_failed_searches else set()
         if retry_ready:

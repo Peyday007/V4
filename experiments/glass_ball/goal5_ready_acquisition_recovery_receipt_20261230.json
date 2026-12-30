@@ -1,0 +1,240 @@
+{
+  "protocol": "goal5_offline_ready_acquisition_recovery_v1",
+  "baseline_commit": "ec8b6d944e9faf6c8ad3ec97b3646eb569c12d5e",
+  "baseline_blob": "95466dc3c7311fbd152ee99627bd459c134526a7",
+  "candidate_blob": "f32183159e066e11dee205f168d185f47ddbf462",
+  "fixture_count": 12,
+  "baseline_exact_retry": 0,
+  "candidate_exact_retry": 12,
+  "baseline_only_exact_phrase": 0,
+  "candidate_only_exact_phrase": 12,
+  "all_no_execution_authority": true,
+  "root_final_full_tests": 663,
+  "root_final_seconds": 36.127,
+  "independent_focused_tests": 54,
+  "independent_seconds": 2.99,
+  "independent_single_manifest_parity": 24,
+  "independent_paired_controls": 24,
+  "independent_paired_baseline_correct": 0,
+  "independent_paired_candidate_correct": 24,
+  "independent_extra_control": "no-ID NO_ROUTE and CACHE_UNOBSERVED identical body grouped, both mode and receipt refs, observed invocations zero; distinct later ACQUIRED clean clears",
+  "limitations": "Labeled synthetic exact replay only: caller-recorded acquisition provenance, not actual provider authenticity, commercial value or execution authority.",
+  "rows": [
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic rental",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic rental",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic service",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic service",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic service",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic service",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic service",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic service",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic service",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic service",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic license",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic license",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic license",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic license",
+        "failure": "transport",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic license",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic license",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_empty",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    },
+    {
+      "before": {
+        "fixture": "Synthetic license",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": false,
+        "only_exact_phrase": false,
+        "unauthorized": true
+      },
+      "after": {
+        "fixture": "Synthetic license",
+        "failure": "REJECTED_LEADS",
+        "later_receipt": "CACHE_REPLAY_clean",
+        "exact_retry": true,
+        "only_exact_phrase": true,
+        "unauthorized": true
+      }
+    }
+  ]
+}
