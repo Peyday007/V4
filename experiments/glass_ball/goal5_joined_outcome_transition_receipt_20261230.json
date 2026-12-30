@@ -1,0 +1,41 @@
+{
+  "protocol": "goal5_offline_joined_outcome_transition_receipt_v1",
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "620c2d47247980f30e6ae29176fe0e44e3ba1a9b",
+  "claim": 8205313247,
+  "root": {
+    "parent_expected_missing_argument_errors": 3,
+    "focused_passed": 4,
+    "reconstructed_passed": 477,
+    "compile": "PASS"
+  },
+  "independent": {
+    "focused_passed": 65,
+    "blocking_defects": 0,
+    "initial_defect": "Prior complete outcome receipt linked to foreign current allocation or exposure escaped comparison hold; fixed and verified.",
+    "manual_controls": [
+      "4/4 exact parent output parity",
+      "prior/current partial snapshot review exactly two calls",
+      "identical reference tasks deduplicated",
+      "retained complete foreign allocation and exposure holds",
+      "still-current same-unit receipt no duplicate historical review"
+    ]
+  },
+  "source_files": {
+    "execution_workbench_g3.py": {
+      "git_blob": "caff2bab27385dfa291323c5a4bcd0db12d25682",
+      "sha256": "cf406d792e7393b08d45524c1d8f59162f50e95ba9b1b850ac82e24466883381"
+    },
+    "execution_workbench_cli.py": {
+      "git_blob": "c4d95595a44eaabb0bb7b1ef8df4206d3667bbd2",
+      "sha256": "dd77d9443a6e28729a7b7338ee6b24547cf3a46b97646f3b563a93d56183b901"
+    },
+    "test_execution_workbench_g3.py": {
+      "git_blob": "7bf04124b0c70d84688fdf0db581322fe20ca090",
+      "sha256": "7a43f68069b3d4adf0cb7cd16f094897777153e23f71cb797ab590b7c03b432c"
+    }
+  },
+  "actual_commercial_improvement_established": false,
+  "actual_receipts_authenticated": false,
+  "execution_authorized": false
+}

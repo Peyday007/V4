@@ -961,6 +961,7 @@ def _review_project_cost_total(plan,coverage,money,export,project_rows=None):
 _EXPOSURE_NOT_SUPPLIED=object()
 _ALLOCATION_NOT_SUPPLIED=object()
 _PARTIAL_OUTCOMES_NOT_SUPPLIED=object()
+_PRIOR_OUTCOME_NOT_SUPPLIED=object()
 
 
 def _g3_unit_receipt_contexts(money,records,g3_scope):
@@ -1012,7 +1013,7 @@ def _review_g3_exposure_references(exposure,money,records,g3_scope):
     return reviews
 
 
-def _partial_g3_reference_reviews(partial,money,g3_scope,exposure):
+def _partial_g3_reference_reviews(partial,money,g3_scope,exposure,*,prior_complete_records=(),current_complete_records=()):
     """Link supplied partial assertion references, never admit new evidence."""
     from copy import deepcopy
     # Complete/partial and preassignment scope is already reviewed in the
@@ -1042,6 +1043,24 @@ def _partial_g3_reference_reviews(partial,money,g3_scope,exposure):
                     "SAME_UNIT_SHARED_PARTIAL_CONTEXT_REVIEW")
             result.append(dict(receipt_id=ref,unit_id=uid,status=status,partial_assertion_contexts=deepcopy(assertions),
                                linked_contexts=deepcopy(contexts),receipt_authenticated=False,independent_corroboration_proven=False))
+    # Earlier complete assertions can also own references no longer present
+    # on current rows. Current same-unit references are already reviewed by
+    # the ordinary complete-record path; keep historical-only ones here.
+    current={(r["unit_id"],ref) for r in current_complete_records for ref in r["receipt_ids"]}
+    for row in prior_complete_records:
+        uid=row["unit_id"];fp=_fingerprint(row)
+        for ref in row["receipt_ids"]:
+            if (uid,ref) in current:continue
+            contexts=index.get(ref,[])
+            if not contexts:continue
+            foreign=[c for c in contexts if c["unit_id"]!=uid]
+            status=("FOREIGN_UNIT_RETAINED_COMPLETE_ALLOCATION_OR_EXPOSURE_REFERENCE"
+                    if any(c["kind"]!="G3_BINDING" for c in foreign) else
+                    "FOREIGN_UNIT_RETAINED_COMPLETE_BINDING_CONTEXT_REVIEW" if foreign else
+                    "SAME_UNIT_SHARED_RETAINED_COMPLETE_CONTEXT_REVIEW")
+            result.append(dict(receipt_id=ref,unit_id=uid,status=status,
+                prior_complete_record_fingerprint=fp,linked_contexts=deepcopy(contexts),
+                receipt_authenticated=False,independent_corroboration_proven=False))
     return result
 
 
@@ -1095,7 +1114,8 @@ def _partial_g3_money_fields(partial,money):
 def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records,
                               *,project_total_export=None,project_row_export=None,project_commitment_export=None,
                               include_paired_diagnostics=False,exposure_records=_EXPOSURE_NOT_SUPPLIED,
-                              allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED):
+                              allocation_context=_ALLOCATION_NOT_SUPPLIED,partial_outcome_records=_PARTIAL_OUTCOMES_NOT_SUPPLIED,
+                              prior_outcome_context=_PRIOR_OUTCOME_NOT_SUPPLIED):
     """One replayable review packet for G3; no real authority or new reader."""
     if type(include_paired_diagnostics) is not bool:
         raise ValueError("explicit boolean paired diagnostics option required")
@@ -1113,11 +1133,21 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
     proposed=_review_cohort_records(packet,experiment,cohort,money,records,g3_scope,
                                     include_paired_diagnostics=include_paired_diagnostics)
-    partial_review=None;partial_units={};partial_completion={};partial_money=[]
+    partial_review=None;partial_units={};partial_completion={};partial_money=[];outcome_transition=None
+    if prior_outcome_context is not _PRIOR_OUTCOME_NOT_SUPPLIED:
+        _fields(prior_outcome_context,("prior_complete_records","prior_partial_records","expected_prior_review_fingerprint"))
+        from execution_workbench_partial_outcomes import review_completion_transition
+        outcome_transition=review_completion_transition(packet,experiment,cohort,
+            prior_outcome_context["prior_complete_records"],prior_outcome_context["prior_partial_records"],
+            prior_outcome_context["expected_prior_review_fingerprint"],records,
+            [] if partial_outcome_records is _PARTIAL_OUTCOMES_NOT_SUPPLIED else partial_outcome_records,
+            observed_through=experiment["closes_at"])
     if partial_outcome_records is not _PARTIAL_OUTCOMES_NOT_SUPPLIED:
-        from execution_workbench_partial_outcomes import review as review_partial_outcomes
-        partial_review=review_partial_outcomes(packet,experiment,cohort,records,partial_outcome_records,
-                                               observed_through=experiment["closes_at"])
+        if outcome_transition is None:
+            from execution_workbench_partial_outcomes import review as review_partial_outcomes
+            partial_review=review_partial_outcomes(packet,experiment,cohort,records,partial_outcome_records,
+                                                   observed_through=experiment["closes_at"])
+        else:partial_review=outcome_transition["current_review"]
         partial_units={u["unit_id"]:u for u in partial_review["units"] if u["status"]=="PARTIAL_ASSERTIONS_SUPPLIED"}
         partial_completion={t["consumer_unit_ids"][0]:t for t in partial_review["review_tasks"]
                             if t["action"]=="VERIFY_WHOLE_RECORD_COMPLETENESS" and t["consumer_unit_ids"][0] in partial_units}
@@ -1812,6 +1842,35 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
                 reference_review_fingerprint=_fingerprint(ref),receipt_id=ref["receipt_id"],status=ref["status"]),consumers,
                 "Independently reconcile exact allocation, exposure or binding context and partial assertion references. "
                 "No attribution or independent corroboration is inferred from a shared reference.")
+    transition_hold=False;prior_outcome_refs=[]
+    if outcome_transition is not None:
+        transition_hold=outcome_transition["retained_reconciliation_required"]
+        transition_fp=outcome_transition["partial_outcome_transition_fingerprint"]
+        for entry in outcome_transition["review_tasks"]:
+            task("REVIEW_G3_RETAINED_OUTCOME_TRANSITION",dict(
+                outcome_transition_fingerprint=transition_fp,original_transition_task_id=entry["task_id"],
+                original_scope_fingerprint=_fingerprint(entry["scope"]),original_action=entry["action"]),
+                entry["consumer_unit_ids"],
+                "Independently reconcile exact retained prior and current outcome assertions and original receipt history; "
+                "a later complete record cannot erase conflicting or missing previous evidence.")
+        prior_partial=outcome_transition["prior_review"]
+        if prior_partial["partial_record_count"] or prior_partial["complete_record_count"]:
+            # New G3 allocation/exposure context may reference an earlier
+            # partial assertion no longer in the current complete row. Keep
+            # that historical ownership visible and never auto-reassign it.
+            prior_outcome_refs=_partial_g3_reference_reviews(prior_partial,money,g3_scope,exposure,
+                prior_complete_records=prior_outcome_context["prior_complete_records"],current_complete_records=records)
+            current_ref_ids={_fingerprint(r) for r in partial_refs}
+            for ref in prior_outcome_refs:
+                ref_fp=_fingerprint(ref)
+                if ref["status"] in ("FOREIGN_UNIT_PARTIAL_ALLOCATION_OR_EXPOSURE_REFERENCE",
+                                     "FOREIGN_UNIT_RETAINED_COMPLETE_ALLOCATION_OR_EXPOSURE_REFERENCE"):contradictions=True
+                if ref_fp in current_ref_ids:continue
+                consumers=list(dict.fromkeys([ref["unit_id"],*(c["unit_id"] for c in ref["linked_contexts"])]))
+                task("RECONCILE_G3_RETAINED_OUTCOME_REFERENCE_SCOPE",dict(outcome_transition_fingerprint=transition_fp,
+                    reference_review_fingerprint=ref_fp,receipt_id=ref["receipt_id"],status=ref["status"]),consumers,
+                    "Reconcile retained prior outcome receipt scope against current allocation, exposure or binding context. "
+                    "No attribution or independent corroboration inferred from shared references.")
     allocation_hold=False
     if allocation_review is not None:
         allocation_hold=not allocation_review["assignment_content_matches"]
@@ -1830,16 +1889,21 @@ def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,al
     # a comparison is merely conditional diagnostics even if all supplied links match.
     route=("RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else
            "RECONCILE_RECORDED_ASSIGNMENT_DIFFERENCES" if allocation_hold else
-           "RECONCILE_PARTIAL_OUTCOME_CONTEXT" if partial_hold and proposed["review_route"]=="COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS"
+           "RECONCILE_PARTIAL_OUTCOME_CONTEXT" if partial_hold and proposed["review_route"]=="COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" else
+           "RECONCILE_RETAINED_OUTCOME_DIFFERENCES" if transition_hold and proposed["review_route"] in
+               ("COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS","INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
            else proposed["review_route"])
     out=dict(protocol="goal5_g3_cohort_evidence_review_v1",design_fingerprint=cohort["design_fingerprint"],
         source_requests=plan["source_requests"]+journey["dependent_event_requests"],
         money_review=money,journey_review=journey,record_review=proposed,reference_reviews=references,review_tasks=tasks,
-        review_route=route,conditional_comparison=None if contradictions or allocation_hold or partial_hold else proposed["conditional_comparison"],
+        review_route=route,conditional_comparison=None if contradictions or allocation_hold or partial_hold or transition_hold else proposed["conditional_comparison"],
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
     if allocation_review is not None:out["allocation_review"]=allocation_review
+    if outcome_transition is not None:
+        out["outcome_transition_review"]=outcome_transition
+        out["prior_outcome_reference_reviews"]=prior_outcome_refs
     if partial_review is not None:
         out["partial_outcome_review"]=partial_review
         out["partial_money_field_reviews"]=partial_money

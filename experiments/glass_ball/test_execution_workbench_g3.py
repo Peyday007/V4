@@ -668,3 +668,98 @@ class G3PartialOutcomeContextTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     review_g3_cohort_evidence(*invalid,partial_outcome_records=raw)
                 self.assertEqual(review_g3_cohort_evidence(*valid,partial_outcome_records=raw),expected)
+
+
+class G3OutcomeTransitionContextTests(unittest.TestCase):
+    def case(self,value):
+        from execution_workbench_partial_outcomes import review
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,o,d,g3=setup();_,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        before=[partial("c2","control",claim("paid_costs",value,"prior-cost"))]
+        original=review(p,e,d,[],before,observed_through=END)
+        prior=dict(prior_complete_records=[],prior_partial_records=before,
+                   expected_prior_review_fingerprint=original["partial_outcome_review_fingerprint"])
+        return p,e,d,g3,rows,prior
+
+    def test_restatement_conflict_holds_current_complete_comparison_without_overwriting_record(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_cli import dispatch
+        p,e,d,g3,rows,prior=self.case("3")
+        args=(p,e,d,g3,[],[],[],[],rows)
+        ordinary=review_g3_cohort_evidence(*args,include_paired_diagnostics=True)
+        self.assertIsNotNone(ordinary["conditional_comparison"])
+        out=review_g3_cohort_evidence(*args,include_paired_diagnostics=True,prior_outcome_context=prior)
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_DIFFERENCES")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["record_review"],ordinary["record_review"])
+        self.assertEqual(out["source_requests"],ordinary["source_requests"])
+        self.assertEqual(out["review_tasks"][:len(ordinary["review_tasks"])],ordinary["review_tasks"])
+        t=out["outcome_transition_review"]
+        self.assertTrue(t["retained_reconciliation_required"])
+        self.assertEqual({q["scope"]["original_transition_task_id"] for q in out["review_tasks"] if "original_transition_task_id" in q["scope"]},
+                         {q["task_id"] for q in t["review_tasks"]})
+        self.assertFalse(out["best_proven"]);self.assertFalse(out["execution_authorized"])
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[],allocations=[],journey_exports=[],event_exports=[],records=rows,include_paired_diagnostics=True,
+            prior_outcome_context=prior)
+        self.assertEqual(dispatch(env),out)
+
+    def test_matching_transition_preserves_comparison_and_reuses_current_partial_review(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_partial_outcomes import review_completion_transition
+        from test_execution_workbench_partial_outcomes import partial,claim
+        p,e,d,g3,rows,prior=self.case("2.00");args=(p,e,d,g3,[],[],[],[],rows)
+        baseline=review_g3_cohort_evidence(*args)
+        out=review_g3_cohort_evidence(*args,prior_outcome_context=prior)
+        self.assertEqual(out["review_route"],baseline["review_route"])
+        self.assertEqual(out["conditional_comparison"],baseline["conditional_comparison"])
+        self.assertNotIn("partial_outcome_review",out)
+        self.assertFalse(out["outcome_transition_review"]["retained_reconciliation_required"])
+        part=[partial("c2","control",claim("paid_costs","2","new-cost"))]
+        args=(p,e,d,g3,[],[],[],[],rows[:1])
+        out=review_g3_cohort_evidence(*args,partial_outcome_records=part,prior_outcome_context=prior)
+        self.assertEqual(out["partial_outcome_review"],out["outcome_transition_review"]["current_review"])
+        self.assertEqual(out["review_route"],"COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS")
+        for invalid in (None,{},dict(prior,expected_prior_review_fingerprint="0"*64)):
+            with self.assertRaises(ValueError):review_g3_cohort_evidence(*args,prior_outcome_context=invalid)
+
+    def test_prior_exposure_reference_hold_and_existing_cross_source_precedence(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows,prior=self.case("2")
+        args=(p,e,d,g3,[],[],[],[],rows)
+        exposures=[record("v1",[dict(ev("other","variant"),receipt_ids=["prior-cost"])])]
+        out=review_g3_cohort_evidence(*args,prior_outcome_context=prior,exposure_records=exposures)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertEqual(out["prior_outcome_reference_reviews"][0]["status"],"FOREIGN_UNIT_PARTIAL_ALLOCATION_OR_EXPOSURE_REFERENCE")
+        # A prior amount discrepancy must not override an already existing
+        # cross-source contradiction in the current record/exposure review.
+        p,e,d,g3,rows,prior=self.case("3");args=(p,e,d,g3,[],[],[],[],rows)
+        exposures=[record("v1",[dict(ev("other","variant"),receipt_ids=rows[0]["receipt_ids"])])]
+        out=review_g3_cohort_evidence(*args,prior_outcome_context=prior,exposure_records=exposures)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertTrue(out["outcome_transition_review"]["retained_reconciliation_required"])
+
+    def test_prior_complete_receipt_cannot_be_reassigned_when_current_row_replaces_it(self):
+        from execution_workbench_g3 import review_g3_cohort_evidence
+        from execution_workbench_partial_outcomes import review
+        from test_execution_workbench_exposure import record,ev
+        p,e,d,g3,rows,_=self.case("2")
+        before=[dict(rows[0],receipt_ids=["old-complete-c1"])]
+        prior=dict(prior_complete_records=before,prior_partial_records=[],
+            expected_prior_review_fingerprint=review(p,e,d,before,[],observed_through=END)["partial_outcome_review_fingerprint"])
+        args=(p,e,d,g3,[],[],[],[],rows)
+        exp=[record("v1",[dict(ev("other","variant"),receipt_ids=["old-complete-c1"])])]
+        out=review_g3_cohort_evidence(*args,prior_outcome_context=prior,exposure_records=exp)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(out["conditional_comparison"])
+        ref=out["prior_outcome_reference_reviews"][0]
+        self.assertEqual(ref["status"],"FOREIGN_UNIT_RETAINED_COMPLETE_ALLOCATION_OR_EXPOSURE_REFERENCE")
+        self.assertEqual(ref["unit_id"],rows[0]["unit_id"])
+        self.assertFalse(ref["receipt_authenticated"])
+        # No duplicate historical-only reference for a still-current record.
+        args=(p,e,d,g3,[],[],[],[],[before[0],*rows[1:]])
+        out=review_g3_cohort_evidence(*args,prior_outcome_context=prior,exposure_records=exp)
+        self.assertEqual(out["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertFalse(out["prior_outcome_reference_reviews"])
