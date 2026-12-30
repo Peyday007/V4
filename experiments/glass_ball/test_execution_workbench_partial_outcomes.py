@@ -137,3 +137,105 @@ class PartialOutcomeTests(unittest.TestCase):
             constrained=review(p,e,d,[],raw,observed_through=END)
         self.assertEqual(ordinary,constrained)
         self.assertEqual(constrained["review_route"],"RECONCILE_PARTIAL_OUTCOME_CONTEXT")
+
+
+class PartialOutcomeTransitionTests(unittest.TestCase):
+    def review_transition(self,p,e,d,before_complete,before_partial,after_complete,after_partial):
+        from execution_workbench_partial_outcomes import review,review_completion_transition
+        original=review(p,e,d,before_complete,before_partial,observed_through=END)
+        return review_completion_transition(p,e,d,before_complete,before_partial,original["partial_outcome_review_fingerprint"],
+                                            after_complete,after_partial,observed_through=END)
+
+    def test_completion_matches_cutoff_context_without_dropping_prior_unknowns_or_chronology(self):
+        from execution_workbench_partial_outcomes import review
+        from execution_workbench_cli import dispatch
+        p,e,d,rows=case()
+        before=[partial("c2","control",claim("paid_costs","2.00","old-cost"),
+            claim("customer_payments","1","early",START),claim("complaints",None,"old-unknown"))]
+        original=review(p,e,d,rows[:1],before,observed_through=END)
+        out=self.review_transition(p,e,d,rows[:1],before,rows,[])
+        self.assertEqual(out["prior_review"],original)
+        self.assertEqual(out["current_review"]["complete_record_count"],4)
+        unit=next(r for r in out["unit_transitions"] if r["unit_id"]=="c2")
+        self.assertEqual(unit["transition"],"PARTIAL_TO_COMPLETE_ASSERTION")
+        self.assertEqual({r["field"]:r["status"] for r in unit["prior_assertion_reviews"]},
+            {"paid_costs":"MATCHES_CURRENT_CUTOFF_ASSERTION_CONTEXT","customer_payments":"OTHER_SNAPSHOT_CONTEXT_ONLY",
+             "complaints":"PREVIOUS_UNKNOWN_NOW_ASSERTED"})
+        self.assertEqual(unit["prior_receipts_absent_from_current"],["early","old-cost","old-unknown"])
+        self.assertEqual(out["review_route"],"INDEPENDENT_OUTCOME_TRANSITION_REVIEW_REQUIRED")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertFalse(out["actual_receipts_authenticated"])
+        env=dict(operation="review_partial_outcome_transition",packet=p,experiment=e,design=d,
+            prior_complete_records=rows[:1],prior_partial_records=before,
+            expected_prior_review_fingerprint=original["partial_outcome_review_fingerprint"],
+            current_complete_records=rows,current_partial_records=[],observed_through=END)
+        self.assertEqual(dispatch(env),out)
+        for t in out["review_tasks"]:
+            spec={k:v for k,v in t.items() if k!="task_id"}
+            self.assertEqual(t["task_id"],_fingerprint({"design":d["design_fingerprint"],
+                "prior_review":original["partial_outcome_review_fingerprint"],"task":spec}))
+
+    def test_new_complete_record_does_not_silently_choose_one_prior_conflicting_assertion(self):
+        p,e,d,rows=case()
+        before=[partial("c2","control",claim("paid_costs","2","a"),claim("paid_costs","3","b"),
+                        claim("reliability","MET","r"))]
+        after=copy.deepcopy(rows);after[1]["reliability"]="UNKNOWN"
+        out=self.review_transition(p,e,d,[],before,after,[])
+        u=next(r for r in out["unit_transitions"] if r["unit_id"]=="c2")
+        self.assertEqual([x["status"] for x in u["prior_assertion_reviews"]],
+            ["MATCHES_CURRENT_CUTOFF_ASSERTION_CONTEXT","CUTOFF_DECLARATION_DIFFERS","PREVIOUS_ASSERTION_NOW_UNKNOWN"])
+        self.assertTrue(u["material_difference"])
+        self.assertTrue(out["retained_reconciliation_required"])
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_DIFFERENCES")
+        self.assertIsNone(out["conditional_comparison"])
+        self.assertTrue(any(t["action"]=="REVIEW_RETAINED_PRIOR_CONFLICTS" for t in out["review_tasks"]))
+
+    def test_changed_removed_complete_records_and_cross_snapshot_references_remain_visible(self):
+        p,e,d,rows=case()
+        before=[partial("v1","variant",claim("paid_costs","8","old-v1"))]
+        after=[dict(rows[0],paid_costs="3",receipt_ids=["old-v1"]),rows[3]]
+        out=self.review_transition(p,e,d,rows[:2],before,after,[])
+        by={u["unit_id"]:u for u in out["unit_transitions"]}
+        self.assertEqual(by["c1"]["transition"],"COMPLETE_ASSERTION_CHANGED")
+        self.assertEqual(by["c1"]["prior_complete_record"],rows[0])
+        self.assertEqual(by["c1"]["current_complete_record"],after[0])
+        self.assertEqual(by["c2"]["transition"],"PREVIOUS_COMPLETE_RECORD_REMOVED")
+        self.assertEqual(by["v1"]["transition"],"PREVIOUS_PARTIAL_CONTEXT_REMOVED")
+        self.assertEqual(out["receipt_transition_reviews"][0]["receipt_id"],"old-v1")
+        self.assertEqual(out["receipt_transition_reviews"][0]["status"],"CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE_REVIEW")
+        self.assertEqual(out["current_review"]["missing_complete_record_count"],2)
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_DIFFERENCES")
+
+    def test_continued_partial_conflict_and_expected_prior_pin(self):
+        from execution_workbench_partial_outcomes import review,review_completion_transition
+        p,e,d,rows=case()
+        before=[partial("c2","control",claim("paid_costs","1.234","prior"),claim("reliability","UNKNOWN","unk"))]
+        after=[partial("c2","control",claim("paid_costs","1.233","current"),claim("reliability","MET","new"))]
+        original=review(p,e,d,[],before,observed_through=END)
+        args=(p,e,d,[],before,original["partial_outcome_review_fingerprint"],[],after)
+        out=review_completion_transition(*args,observed_through=END)
+        self.assertEqual(out["review_route"],"RECONCILE_RETAINED_OUTCOME_DIFFERENCES")
+        self.assertEqual(out["current_review"]["partial_record_count"],1)
+        from decimal import localcontext
+        with localcontext() as ctx:
+            ctx.prec=1
+            self.assertEqual(review_completion_transition(*args,observed_through=END),out)
+        for altered in (("0"*64,before),(original["partial_outcome_review_fingerprint"],after)):
+            with self.assertRaises(ValueError):
+                review_completion_transition(p,e,d,[],altered[1],altered[0],[],after,observed_through=END)
+
+    def test_many_assertions_link_one_current_cutoff_context_not_cartesian_copies(self):
+        p,e,d,rows=case()
+        before=[partial("c2","control",*[claim("paid_costs","2.00","prior-"+str(i)) for i in range(120)])]
+        after=[partial("c2","control",*[claim("paid_costs","2","current-"+str(i)) for i in range(120)])]
+        out=self.review_transition(p,e,d,[],before,[],after)
+        u=next(r for r in out["unit_transitions"] if r["unit_id"]=="c2")
+        context=u["current_cutoff_contexts"]["paid_costs"]
+        self.assertEqual(len(context["assertions"]),120)
+        self.assertEqual(context["distinct_concrete_value_count"],1)
+        self.assertEqual(context["context_fingerprint"],_fingerprint({k:v for k,v in context.items() if k!="context_fingerprint"}))
+        self.assertEqual(len(u["prior_assertion_reviews"]),120)
+        self.assertTrue(all(r["current_cutoff_context_fingerprint"]==context["context_fingerprint"]
+                            and r["status"]=="MATCHES_CURRENT_CUTOFF_ASSERTION_CONTEXT"
+                            and "current_cutoff_context" not in r for r in u["prior_assertion_reviews"]))
+        self.assertFalse(u["material_difference"])

@@ -1,0 +1,39 @@
+{
+  "actual_commercial_improvement_established": false,
+  "actual_receipts_authenticated": false,
+  "claim": 8205174383,
+  "execution_authorized": false,
+  "independent": {
+    "blocking_defects": 0,
+    "focused_passed": 61,
+    "manual_controls": [
+      "prior same-cutoff known->unknown or changed exact decimal under prec28/3/1 whole parity",
+      "later same-value observation does not satisfy cutoff, equivalent spellings preserve receipt history",
+      "cross-snapshot reference moves units",
+      "250 prior/current same-field assertions one exact 250-record field context, 253 links including missing/unknown/noncutoff, mutation isolation"
+    ]
+  },
+  "label": "CONTROLLED_SYNTHETIC_ONLY",
+  "parent": "05b6341d59477f2de2fd525052670f3868efff25",
+  "protocol": "goal5_offline_outcome_transition_receipt_v1",
+  "root": {
+    "compile": "PASS",
+    "focused_passed": 5,
+    "parent_expected_missing_callable_errors": 4,
+    "reconstructed_passed": 473
+  },
+  "source_files": {
+    "execution_workbench_cli.py": {
+      "git_blob": "d679178e468f8a67c7d49a63d8c46a33dfc9c9cd",
+      "sha256": "4c1ef4e902e81d2b8a0c6567c35c83dd43e3a13f1a57f0e4d891ca508f1c95c7"
+    },
+    "execution_workbench_partial_outcomes.py": {
+      "git_blob": "a82773c4df544be8b40083284b831ce6be25e303",
+      "sha256": "3338bc5850006eddccbc4a53e48c66b1764eb9e5d689cef3c1177d2426001554"
+    },
+    "test_execution_workbench_partial_outcomes.py": {
+      "git_blob": "eac44bfb99437fd75526a31fd396d758a93ae9fa",
+      "sha256": "4bd4754ecf1b0f51b4e69b5b28f1dc90eacacf9f0ac61e62fce393d1b1bf40cb"
+    }
+  }
+}

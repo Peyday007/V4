@@ -190,3 +190,157 @@ def review(packet,experiment,cohort,complete_records,partial_records,*,observed_
                     "Different snapshots do not establish cutoff completeness. No partial assertions are converted to complete records, "
                     "unknowns are not zero, shared references are not independent corroboration, and no partial totals or actual superiority are inferred.")
     return dict(out,partial_outcome_review_fingerprint=_fingerprint(out))
+
+
+def _snapshot_receipts(complete_records,partial_records):
+    index=defaultdict(list)
+    for row in complete_records:
+        fp=_fingerprint(row)
+        for ref in row["receipt_ids"]:
+            index[ref].append(dict(unit_id=row["unit_id"],kind="COMPLETE_OUTCOME",record_fingerprint=fp))
+    for row in partial_records:
+        fp=_fingerprint(row)
+        for a in row["assertions"]:
+            aid=_fingerprint({"unit_id":row["unit_id"],"assertion":a})
+            for ref in a["receipt_ids"]:
+                index[ref].append(dict(unit_id=row["unit_id"],kind="PARTIAL_OUTCOME",record_fingerprint=fp,
+                                       field=a["field"],assertion_id=aid))
+    return index
+
+
+def review_completion_transition(packet,experiment,cohort,prior_complete_records,prior_partial_records,
+                                 expected_prior_review_fingerprint,current_complete_records,current_partial_records,
+                                 *,observed_through):
+    """Reconcile independently retained previous snapshot with current assertions.
+
+    Same design and cutoff only. Reconstruct both exact review packets and
+    require explicit expected prior digest. This checks local supplied
+    identity, not authentic chronology, receipt admissibility or completion.
+    """
+    prior=review(packet,experiment,cohort,prior_complete_records,prior_partial_records,observed_through=observed_through)
+    prior_fp=prior["partial_outcome_review_fingerprint"]
+    if not isinstance(expected_prior_review_fingerprint,str) or expected_prior_review_fingerprint!=prior_fp:
+        raise ValueError("exact independently retained prior review fingerprint required")
+    current=review(packet,experiment,cohort,current_complete_records,current_partial_records,observed_through=observed_through)
+    end=_time(experiment["closes_at"]);fields=outcome_fields(cohort)
+    pc={r["unit_id"]:r for r in prior_complete_records};pp={r["unit_id"]:r for r in prior_partial_records}
+    cc={r["unit_id"]:r for r in current_complete_records};cp={r["unit_id"]:r for r in current_partial_records}
+    units=[];tasks=[];hold=False
+    def task(action,consumers,scope):
+        spec=dict(action=action,consumer_unit_ids=consumers,scope=deepcopy(scope))
+        tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"prior_review":prior_fp,"task":spec})))
+    def record_receipts(complete,partial):
+        return set(complete["receipt_ids"]) if complete is not None else {
+            ref for a in partial["assertions"] for ref in a["receipt_ids"]} if partial is not None else set()
+    def fp(x):return _fingerprint(x) if x is not None else None
+
+    for assignment in cohort["assignments"]:
+        uid=assignment["unit_id"];old_full,old_partial=pc.get(uid),pp.get(uid)
+        new_full,new_partial=cc.get(uid),cp.get(uid)
+        old=old_full if old_full is not None else old_partial
+        new=new_full if new_full is not None else new_partial
+        old_receipts=record_receipts(old_full,old_partial);new_receipts=record_receipts(new_full,new_partial)
+        absent_refs=sorted(old_receipts-new_receipts)
+        added_refs=sorted(new_receipts-old_receipts)
+        assertions=[];field_diffs=[];current_contexts={};material=False
+        if old_full is not None:
+            if new_full is None:
+                transition="PREVIOUS_COMPLETE_RECORD_REMOVED";material=True
+            elif old_full==new_full:transition="EXACT_COMPLETE_ASSERTION_RETAINED"
+            else:
+                transition="COMPLETE_ASSERTION_CHANGED"
+                for field in fields:
+                    before,after=old_full[field],new_full[field]
+                    if type(before) is type(after) and before==after:continue
+                    b,n=_value_key(field,before),_value_key(field,after)
+                    status=("EQUIVALENT_REPRESENTATION" if b==n else "PREVIOUS_UNKNOWN_NOW_ASSERTED" if b is None else
+                            "PREVIOUS_ASSERTION_NOW_UNKNOWN" if n is None else "CUTOFF_DECLARATION_DIFFERS")
+                    material=material or status in ("PREVIOUS_ASSERTION_NOW_UNKNOWN","CUTOFF_DECLARATION_DIFFERS")
+                    field_diffs.append(dict(field=field,prior_value=deepcopy(before),current_value=deepcopy(after),status=status))
+        elif old_partial is not None:
+            transition=("PARTIAL_TO_COMPLETE_ASSERTION" if new_full is not None else "PARTIAL_CONTEXT_CONTINUED" if new_partial is not None
+                        else "PREVIOUS_PARTIAL_CONTEXT_REMOVED")
+            material=new is None
+            current_cutoff=defaultdict(list)
+            if new_partial is not None:
+                for a in new_partial["assertions"]:
+                    if _time(a["as_of"])==end:
+                        current_cutoff[a["field"]].append(dict(assertion_id=_fingerprint({"unit_id":uid,"assertion":a}),
+                            value=deepcopy(a["value"]),receipt_ids=list(a["receipt_ids"])))
+            # Index each current cutoff field once. Prior assertions reference
+            # one exact field context rather than copying/scanning its entire
+            # candidate list for every previous observation.
+            field_keys={}
+            full_fp=fp(new_full)
+            for field in dict.fromkeys(a["field"] for a in old_partial["assertions"] if _time(a["as_of"])==end):
+                candidates=([dict(complete_record_fingerprint=full_fp,value=deepcopy(new_full[field]),
+                                  record_receipt_ids=list(new_full["receipt_ids"]))] if new_full is not None else
+                            current_cutoff.get(field,[]))
+                keys=[_value_key(field,c["value"]) for c in candidates]
+                known={v for v in keys if v is not None}
+                context=dict(field=field,assertions=candidates,distinct_concrete_value_count=len(known),
+                             explicit_unknown_assertion_count=sum(v is None for v in keys))
+                current_contexts[field]=dict(context,context_fingerprint=_fingerprint(context))
+                field_keys[field]=known
+            for a in old_partial["assertions"]:
+                field=a["field"];before=_value_key(field,a["value"])
+                aid=_fingerprint({"unit_id":uid,"assertion":a})
+                if _time(a["as_of"])!=end:
+                    assertions.append(dict(field=field,prior_assertion_id=aid,status="OTHER_SNAPSHOT_CONTEXT_ONLY",
+                                           current_cutoff_context_fingerprint=None));continue
+                context=current_contexts[field];known=field_keys[field]
+                if before is None:status="PREVIOUS_UNKNOWN_NOW_ASSERTED" if known else "PREVIOUS_UNKNOWN_UNRESOLVED"
+                elif not context["assertions"]:status="PREVIOUS_CUTOFF_ASSERTION_NOT_CARRIED"
+                elif not known:status="PREVIOUS_ASSERTION_NOW_UNKNOWN"
+                elif len(known)>1 or before not in known:status="CUTOFF_DECLARATION_DIFFERS"
+                else:status="MATCHES_CURRENT_CUTOFF_ASSERTION_CONTEXT"
+                material=material or status in ("PREVIOUS_CUTOFF_ASSERTION_NOT_CARRIED","PREVIOUS_ASSERTION_NOW_UNKNOWN","CUTOFF_DECLARATION_DIFFERS")
+                assertions.append(dict(field=field,prior_assertion_id=aid,status=status,
+                                       current_cutoff_context_fingerprint=context["context_fingerprint"]))
+        else:
+            transition="NEW_COMPLETE_ASSERTION" if new_full is not None else "NEW_PARTIAL_ASSERTION" if new_partial is not None else "NO_OUTCOME_CONTEXT"
+        row=dict(unit_id=uid,arm=assignment["arm"],transition=transition,prior_record_fingerprint=fp(old),current_record_fingerprint=fp(new),
+                 prior_assertion_reviews=assertions,current_cutoff_contexts=current_contexts,complete_field_differences=field_diffs,
+                 prior_receipts_absent_from_current=absent_refs,current_receipts_not_in_prior=added_refs,material_difference=material)
+        if old_full is not None and old_full!=new_full:row["prior_complete_record"]=deepcopy(old_full)
+        if new_full is not None and old_full!=new_full:row["current_complete_record"]=deepcopy(new_full)
+        units.append(row);hold=hold or material
+        if material:
+            task("RECONCILE_RETAINED_UNIT_OUTCOME_DIFFERENCE",[uid],dict(unit_id=uid,unit_transition_fingerprint=_fingerprint(row)))
+        elif old is not None and old!=new:
+            task("INDEPENDENT_UNIT_OUTCOME_TRANSITION_REVIEW",[uid],dict(unit_id=uid,unit_transition_fingerprint=_fingerprint(row)))
+        if absent_refs:
+            task("REVIEW_RETAINED_RECEIPT_LINKS",[uid],dict(unit_id=uid,prior_receipts_absent_from_current=absent_refs,
+                                                          unit_transition_fingerprint=_fingerprint(row)))
+    # Actual source chronology and receipt uniqueness are not established by
+    # equality across caller-supplied snapshots. Cross-unit reuse of an exact
+    # previous outcome reference still needs explicit review after completion.
+    pi=_snapshot_receipts(prior_complete_records,prior_partial_records);ci=_snapshot_receipts(current_complete_records,current_partial_records)
+    receipt_reviews=[]
+    for ref in sorted(pi.keys()&ci.keys()):
+        prior_units={r["unit_id"] for r in pi[ref]};current_units={r["unit_id"] for r in ci[ref]}
+        if len(prior_units|current_units)<=1:continue
+        row=dict(receipt_id=ref,status="CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE_REVIEW",
+            prior_contexts=deepcopy(pi[ref]),current_contexts=deepcopy(ci[ref]),
+            receipt_authenticated=False,independent_corroboration_proven=False)
+        receipt_reviews.append(row);hold=True
+        task("RECONCILE_CROSS_SNAPSHOT_OUTCOME_RECEIPT_SCOPE",sorted(prior_units|current_units),
+             dict(receipt_id=ref,receipt_transition_fingerprint=_fingerprint(row)))
+    prior_conflicts=[t for t in prior["review_tasks"] if t["action"].startswith("RECONCILE_")]
+    if prior_conflicts:
+        hold=True
+        task("REVIEW_RETAINED_PRIOR_CONFLICTS",sorted({uid for t in prior_conflicts for uid in t["consumer_unit_ids"]}),
+             dict(prior_conflict_task_ids=[t["task_id"] for t in prior_conflicts]))
+    if current["review_route"]=="RECONCILE_PARTIAL_OUTCOME_CONTEXT":hold=True
+    if hold:route="RECONCILE_RETAINED_OUTCOME_DIFFERENCES"
+    elif current["missing_complete_record_count"]:route="COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS"
+    else:route="INDEPENDENT_OUTCOME_TRANSITION_REVIEW_REQUIRED"
+    result=dict(protocol="goal5_untrusted_partial_outcome_transition_v1",design_fingerprint=cohort["design_fingerprint"],
+        prior_review_fingerprint=prior_fp,current_review_fingerprint=current["partial_outcome_review_fingerprint"],
+        prior_review=prior,current_review=current,unit_transitions=units,receipt_transition_reviews=receipt_reviews,
+        retained_reconciliation_required=hold,review_tasks=tasks,review_route=route,conditional_comparison=None,
+        actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitations="Caller-supplied previous and current snapshots at one declared cutoff; retained digest is exact identity, "
+                    "not independent authenticity or chronology. No previous conflicting assertion or missing original reference "
+                    "is invalidated by a newer complete record, no unknown is treated as zero, and no comparison or actual superiority is inferred.")
+    return dict(result,partial_outcome_transition_fingerprint=_fingerprint(result))
