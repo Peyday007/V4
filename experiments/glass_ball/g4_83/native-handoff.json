@@ -1,0 +1,105 @@
+{
+  "observedAt": "2026-12-30T06:16:44Z",
+  "ownedParent": "b77865749eaeeec8c05a45cb802fe93013563495",
+  "priorCheckpoint": "b1a6722183b9d1a6ba490d12c9abc18a9fe62e6f",
+  "canonicalV5": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+  "G1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "claim": "https://github.com/Peyday007/V5/issues/2024#issuecomment-8209789933",
+  "pr": {
+    "number": 2079,
+    "state": "open",
+    "merged": false,
+    "head": "7bd300673e038d3092a55fd7247a855422470352",
+    "worker": "31ad645a84ac8c903831248a90d8821c82041c13",
+    "test": "f2152a2b624e9713a9ae440799699d6bb77f323b",
+    "review": {
+      "id": 6555360086,
+      "reviewer": "tonycapecod",
+      "state": "APPROVED",
+      "commitId": "7bd300673e038d3092a55fd7247a855422470352",
+      "at": "2026-12-30T04:29:35Z"
+    }
+  },
+  "impactedPg": {
+    "run": 52679118193,
+    "conclusion": "success",
+    "shards": [
+      {
+        "jobId": 163028771875,
+        "summary": [
+          "2026-12-30T04:28:57.4721388Z  Test Files  4 passed (4)"
+        ]
+      },
+      {
+        "jobId": 163028771877,
+        "summary": [
+          "2026-12-30T04:30:34.7607302Z  Test Files  1 passed (1)"
+        ]
+      },
+      {
+        "jobId": 163028771899,
+        "summary": [
+          "2026-12-30T04:29:20.7553893Z  Test Files  4 passed (4)"
+        ]
+      },
+      {
+        "jobId": 163028771911,
+        "summary": [
+          "2026-12-30T04:29:00.4665081Z  Test Files  1 passed (1)"
+        ]
+      },
+      {
+        "jobId": 163028771915,
+        "summary": [
+          "2026-12-30T04:30:40.7694510Z  Test Files  4 passed (4)"
+        ]
+      },
+      {
+        "jobId": 163028771938,
+        "summary": [
+          "2026-12-30T04:29:26.9347590Z  Test Files  1 passed (1)"
+        ]
+      },
+      {
+        "jobId": 163028771980,
+        "summary": [
+          "2026-12-30T04:29:43.2028302Z  Test Files  9 passed (9)"
+        ]
+      },
+      {
+        "jobId": 163028772039,
+        "summary": [
+          "2026-12-30T04:29:06.3632207Z  Test Files  4 passed (4)"
+        ]
+      }
+    ],
+    "focusedJob": 163028772039,
+    "focusedProof": "2026-12-30T04:28:55.3539875Z  ✓ tests/freeLaneStandingCompletion.test.ts (19 tests) 55ms"
+  },
+  "actualBaseline": {
+    "closeout": 52653920548,
+    "artifact": 18200217166,
+    "reportSha256": "139289de98495540f3365185fcce1352c8a4827c56088e596cdf91aed28b7600",
+    "stored": 1,
+    "accepted": 0,
+    "mandatoryDemand": "MISSING",
+    "matchedProducerRows": 14,
+    "preferredCheckerUnfit": 11,
+    "lengthEmpty": 18,
+    "fitted": 8000,
+    "reportedCompletionPerEmpty": 4096,
+    "reportedCompletionTotal": 73728,
+    "actualAcceptedElapsed": null,
+    "recentBroadLane": 52661082020,
+    "conclusion": "cancelled",
+    "artifacts": 0,
+    "routeSnapshot": {
+      "availabilityMaskedHttp": 350,
+      "releasedEmpty": 121,
+      "retryableEmpty": 80,
+      "cutoff": 7
+    },
+    "limitation": "Old deployed revision, no comparable post-change result. Masked status/general lane not attributed to standing packet."
+  },
+  "decision": "G4-81 includes G4-80, scoped G4-82 standing commercial 429 uses existing refund/cooldown, 503/network recovery retained, blank retries entire packet. No duplicate composition. Sole supervisor owns release, new authorized post-release observation needed."
+}
