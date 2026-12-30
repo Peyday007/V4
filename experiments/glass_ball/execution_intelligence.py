@@ -5,6 +5,7 @@ references, NOT authenticated evidence, commercial qualification or authority.
 The GB1 plan gate and Goal 3's verified feedback remain authoritative.
 """
 import argparse
+import copy
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, localcontext
 import hashlib
@@ -150,6 +151,45 @@ def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
     no source is admitted as a matched execution term or proof of superiority.
     """
     state = _exact_json(ledger_bytes, expected_ledger_sha256)
+    return _ledger_research_intake_from_state(state,candidate,
+        expected_ledger_sha256=expected_ledger_sha256,
+        gb1_result_bytes=gb1_result_bytes,expected_gb1_sha256=expected_gb1_sha256)
+
+
+def _gb1_research_context(expected_ledger_sha256,gb1_result_bytes,expected_gb1_sha256):
+    gb1 = None
+    objective = "No GB1 objective supplied; research only"
+    if gb1_result_bytes is not None or expected_gb1_sha256 is not None:
+        audit = _exact_json(gb1_result_bytes, expected_gb1_sha256)
+        integration = audit.get("gb2_integration")
+        if (audit.get("role") != "GB1_STRUCTURAL_PLANNING_INTELLIGENCE"
+                or audit.get("execution_authorized") is not False
+                or audit.get("commercially_supported") is not False
+                or not isinstance(integration, dict)
+                or integration.get("protocol") != "gb2_gb1_plan_binding_v1"
+                or integration.get("ledger_sha256") != expected_ledger_sha256
+                or integration.get("status") != "NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+                or "selected_plan" not in integration or integration["selected_plan"] is not None
+                or type(integration.get("authenticated_qualified_count")) is not int
+                or integration["authenticated_qualified_count"] != 0
+                or not isinstance(audit.get("objective_contract"), dict)):
+            raise ValueError("not the exact current GB1 unqualified research boundary; authorized selection adapter required")
+        packets = integration.get("review_packets")
+        pending = integration.get("review_pending_count")
+        if not isinstance(packets, list) or type(pending) is not int or pending != len(packets):
+            raise ValueError("inconsistent GB1 review queue")
+        gb1 = {"result_sha256": expected_gb1_sha256, "objective_contract": audit["objective_contract"],
+               "selected_plan": None, "review_pending_count_as_reported": pending,
+               "authenticated_qualified_count_as_reported": 0,
+               "authority": "GB1_DECLARED_CONTEXT_ONLY_NOT_AUTHENTICATED"}
+        objective = "GB1 supplied objective contract, research context only; exact result SHA-256 " + expected_gb1_sha256
+    return gb1, objective
+
+
+def _ledger_research_intake_from_state(state,candidate,*,expected_ledger_sha256,
+                                       gb1_result_bytes=None,expected_gb1_sha256=None,
+                                       gb1_prepared=None):
+    """Private invocation-local projection; never accept external parsed state."""
     candidate = _ids([candidate])[0]
     try:
         book = state["investigations"]
@@ -159,6 +199,7 @@ def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
         if not isinstance(dossiers, list) or not dossiers:
             raise ValueError("candidate has no retained investigation")
         latest = dossiers[-1]
+        latest_verdict=_text(latest["verdict"])
         frame = latest["frame"]
         business, buyer, offer = (_text(frame[k]) for k in ("business", "customer", "job"))
         for dossier in dossiers:
@@ -192,32 +233,9 @@ def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
                     "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"})
     except (KeyError, TypeError, AttributeError, IndexError) as exc:
         raise ValueError("incomplete or malformed candidate dossier") from exc
-    gb1 = None
-    objective = "No GB1 objective supplied; research only"
-    if gb1_result_bytes is not None or expected_gb1_sha256 is not None:
-        audit = _exact_json(gb1_result_bytes, expected_gb1_sha256)
-        integration = audit.get("gb2_integration")
-        if (audit.get("role") != "GB1_STRUCTURAL_PLANNING_INTELLIGENCE"
-                or audit.get("execution_authorized") is not False
-                or audit.get("commercially_supported") is not False
-                or not isinstance(integration, dict)
-                or integration.get("protocol") != "gb2_gb1_plan_binding_v1"
-                or integration.get("ledger_sha256") != expected_ledger_sha256
-                or integration.get("status") != "NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
-                or "selected_plan" not in integration or integration["selected_plan"] is not None
-                or type(integration.get("authenticated_qualified_count")) is not int
-                or integration["authenticated_qualified_count"] != 0
-                or not isinstance(audit.get("objective_contract"), dict)):
-            raise ValueError("not the exact current GB1 unqualified research boundary; authorized selection adapter required")
-        packets = integration.get("review_packets")
-        pending = integration.get("review_pending_count")
-        if not isinstance(packets, list) or type(pending) is not int or pending != len(packets):
-            raise ValueError("inconsistent GB1 review queue")
-        gb1 = {"result_sha256": expected_gb1_sha256, "objective_contract": audit["objective_contract"],
-               "selected_plan": None, "review_pending_count_as_reported": pending,
-               "authenticated_qualified_count_as_reported": 0,
-               "authority": "GB1_DECLARED_CONTEXT_ONLY_NOT_AUTHENTICATED"}
-        objective = "GB1 supplied objective contract, research context only; exact result SHA-256 " + expected_gb1_sha256
+    gb1, objective = (gb1_prepared if gb1_prepared is not None else
+                      _gb1_research_context(expected_ledger_sha256,
+                                            gb1_result_bytes, expected_gb1_sha256))
     latest_sha = _fingerprint(latest)
     scope = {"plan_id": "research_only_" + candidate + "_" + latest_sha[:16],
              "business": business, "buyer": buyer, "offer": offer,
@@ -228,11 +246,53 @@ def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
              "objective": objective}
     return {"protocol": "goal5_ledger_research_intake_v1", "ledger_sha256": expected_ledger_sha256,
             "candidate": candidate, "latest_dossier_sha256": latest_sha,
-            "latest_verdict": _text(latest["verdict"]), "history_count": len(dossiers),
-            "original_frame": frame, "source_references": refs, "gb1_context": gb1,
+            "latest_verdict": latest_verdict, "history_count": len(dossiers),
+            "original_frame": frame, "source_references": refs, "gb1_context": copy.deepcopy(gb1),
             "packet": research_packet(scope, [r["finding_id"] for r in refs]),
             "qualification_authenticated": False, "execution_authorized": False,
             "authority": NOT_AUTHORIZED}
+
+
+def ledger_research_intake_batch(ledger_bytes,candidates,*,expected_ledger_sha256,
+                                 gb1_result_bytes=None,expected_gb1_sha256=None):
+    """Reuse exact parsed bytes within one explicit bounded research batch.
+
+    No selection, ranking, inference, or external reads. Every explicit case
+    returns its canonical single-intake packet or a visible intake error.
+    Shared malformed ledger/GB1 input fails the entire invocation. A failed
+    case is not a commercial rejection; all other explicit cases remain.
+    """
+    ids=list(_ids(candidates))
+    if not 1<=len(ids)<=128 or len(ids)!=len(set(ids)):
+        raise ValueError("explicit unique batch of 1 to 128 retained case IDs required")
+    state=_exact_json(ledger_bytes,expected_ledger_sha256)
+    book=state.get("investigations")
+    if (not isinstance(book,dict) or not isinstance(book.get("candidates"),dict)
+            or not isinstance(book.get("dossiers"),dict)):
+        raise ValueError("malformed shared ledger investigation index")
+    gb1_prepared=_gb1_research_context(expected_ledger_sha256,
+                                        gb1_result_bytes,expected_gb1_sha256)
+    rows=[]
+    for candidate in ids:
+        try:
+            result=_ledger_research_intake_from_state(state,candidate,
+                expected_ledger_sha256=expected_ledger_sha256,gb1_prepared=gb1_prepared)
+        except ValueError as exc:
+            rows.append(dict(candidate=candidate,status="INTAKE_ERROR",result=None,
+                             error=str(exc)))
+        else:
+            rows.append(dict(candidate=candidate,status="CONTEXT_ONLY",result=result,error=None))
+    contexts=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
+    out=dict(protocol="goal5_explicit_ledger_research_batch_v1",
+             status=("CONTEXT_ONLY" if contexts==len(ids) else
+                     "PARTIAL_INTAKE" if contexts else "NO_CASE_CONTEXT"),
+             context_count=contexts,intake_error_count=len(ids)-contexts,
+             ledger_sha256=expected_ledger_sha256,
+             gb1_result_sha256=expected_gb1_sha256,
+             case_count=len(ids),cases=rows,selection=None,
+             qualification_authenticated=False,execution_authorized=False,
+             authority=NOT_AUTHORIZED)
+    return dict(out,batch_fingerprint=_fingerprint(out))
 
 
 def _verify_plan(packet):
@@ -429,34 +489,57 @@ def main():
     mode.add_argument("--scope", type=Path, help="JSON exact scope, not an execution grant")
     mode.add_argument("--ledger", type=Path, help="Exact GB2 ledger for research-only intake")
     p.add_argument("--ledger-sha256")
-    p.add_argument("--candidate")
+    case_mode=p.add_mutually_exclusive_group()
+    case_mode.add_argument("--candidate")
+    case_mode.add_argument("--batch-candidates",type=Path,help="Exact JSON object with explicit candidate IDs")
+    p.add_argument("--batch-candidates-sha256")
     p.add_argument("--gb1-result", type=Path)
     p.add_argument("--gb1-sha256")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    for source in (args.scope, args.ledger, args.gb1_result):
+    for source in (args.scope, args.ledger, args.gb1_result,args.batch_candidates):
         if source and (source.resolve() == args.output.resolve()
                        or (args.output.exists() and source.exists() and args.output.samefile(source))):
             p.error("output must not overwrite any input")
     if args.scope:
-        if any((args.ledger_sha256, args.candidate, args.gb1_result, args.gb1_sha256)):
+        if any((args.ledger_sha256, args.candidate, args.gb1_result, args.gb1_sha256,
+                args.batch_candidates,args.batch_candidates_sha256)):
             p.error("ledger/GB1 arguments require --ledger")
         packet = result = research_packet(json.loads(args.scope.read_text()))
     else:
-        if not args.ledger_sha256 or not args.candidate or bool(args.gb1_result) != bool(args.gb1_sha256):
-            p.error("ledger intake requires exact ledger hash and candidate; GB1 result and hash must pair")
-        result = ledger_research_intake(args.ledger.read_bytes(), args.candidate,
-            expected_ledger_sha256=args.ledger_sha256,
-            gb1_result_bytes=args.gb1_result.read_bytes() if args.gb1_result else None,
-            expected_gb1_sha256=args.gb1_sha256)
-        packet = result["packet"]
+        if (not args.ledger_sha256 or not (args.candidate or args.batch_candidates)
+                or bool(args.gb1_result)!=bool(args.gb1_sha256)
+                or bool(args.batch_candidates)!=bool(args.batch_candidates_sha256)):
+            p.error("ledger intake requires exact ledger hash and explicit case(s); GB1 and batch files require hashes")
+        ledger_bytes=args.ledger.read_bytes()
+        kwargs=dict(expected_ledger_sha256=args.ledger_sha256,
+                    gb1_result_bytes=args.gb1_result.read_bytes() if args.gb1_result else None,
+                    expected_gb1_sha256=args.gb1_sha256)
+        if args.batch_candidates:
+            manifest=_exact_json(args.batch_candidates.read_bytes(),args.batch_candidates_sha256)
+            if set(manifest)!={"candidates"}:
+                p.error("explicit batch candidate manifest must contain exactly candidates")
+            result=ledger_research_intake_batch(ledger_bytes,manifest["candidates"],**kwargs)
+            packet=None
+        else:
+            result=ledger_research_intake(ledger_bytes,args.candidate,**kwargs)
+            packet=result["packet"]
     try:
         _publish_private_receipt(args.output,(json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except OSError as exc:
         p.error(str(exc))
-    print(json.dumps({"scope_fingerprint": packet["scope_fingerprint"],
-                      "levers": len(packet["research"]), "next": packet["next_research_levers"],
-                      "execution_authorized": False}))
+    if packet is None:
+        print(json.dumps({"status":result["status"],"case_count":result["case_count"],
+                          "intake_errors":result["intake_error_count"],
+                          "batch_fingerprint":result["batch_fingerprint"],"execution_authorized":False}))
+        # A complete private partial receipt is available for inspection;
+        # nonzero exit prevents an unattended consumer treating it as all-green.
+        if result["intake_error_count"]:
+            raise SystemExit(1)
+    else:
+        print(json.dumps({"scope_fingerprint": packet["scope_fingerprint"],
+                          "levers": len(packet["research"]), "next": packet["next_research_levers"],
+                          "execution_authorized": False}))
 
 
 if __name__ == "__main__":
