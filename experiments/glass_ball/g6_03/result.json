@@ -1,0 +1,25 @@
+{
+  "base": "0c902a05d1070aa0a0303f077faac36d2cbff28d",
+  "head": "01593088f7ed3f2663c074961e3ecc755c5ce1b3",
+  "before": [
+    null,
+    null
+  ],
+  "after": [
+    {
+      "category": "provider availability",
+      "httpStatus": 429
+    },
+    {
+      "category": "provider availability",
+      "httpStatus": 503
+    }
+  ],
+  "callbackDropsFailure": [
+    null,
+    null
+  ],
+  "controlledCallsPerVariant": 2,
+  "providerCalls": 0,
+  "dbActions": 0
+}

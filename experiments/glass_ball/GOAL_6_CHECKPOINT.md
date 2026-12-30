@@ -19,3 +19,9 @@ The reader in [g6_02](g6_02/README.md) keeps changes, outstanding items and rece
 3. Record a matched real operational improvement and independent outcome check before crediting any gain. Preserve failed comparisons. Separate each goal's supervisor proof from branch activity. Only the original supervisor owns pilot admission, release, and activation.
 
 No live adoption is established by this checkpoint.
+
+## G6-03 · Check the actual GB2 failure callback before another release
+
+The independent reviewer of V5 #2076 asked whether the production caller retains the new failure fields. [Replay](g6_03/standing-caller-2076.mjs) and [result](g6_03/result.json) exercise the pinned discovery and extraction call sites, meter, callback, item event and reader in memory. Under two controlled provider errors, the old worker with the new reader did not recover either status. The candidate preserved both statuses without the message in the reported measures. An intentional callback omission lost both. The statuses are fixture values only. Existing records without the per-call property cannot be repaired by this reader.
+
+The replay takes the original and candidate worker and the candidate report source as arguments, or reads their pinned Git blobs in a V5 checkout. It covers source slices on the actual path. It omits network, database persistence, production execution and commercial acceptance. The original supervisor still owns the protected release and actual packet verification.
