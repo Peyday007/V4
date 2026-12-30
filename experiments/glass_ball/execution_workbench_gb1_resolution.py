@@ -4,6 +4,7 @@ G2 owns receipt authentication, response validation and commercial decisions.
 The two supplied artifacts and their digests only bind caller-provided bytes.
 Never recover or trust a protected receipt, send a response or execute here.
 """
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -349,8 +350,8 @@ def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolu
 
 
 def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolution_sha256,resolution_round,notes,*,
-                               expected_resolution_round_fingerprint,recheck_by):
-    """Replay exact selection and append one reviewed context wave with lineage.
+                               expected_resolution_round_fingerprint,recheck_by,separate_deadlines=False):
+    """Replay exact selection and append reviewed context waves with lineage.
 
     The generic archive record is unchanged. The returned sidecar binds the
     new wave fingerprint to this supplied protected request/resolution and
@@ -384,12 +385,12 @@ def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,res
         _require(all(a["task_id"] in allowed and a["alternative"] is None
                      for q in (rnd["query_plan"] or {}).get("queries",[]) for a in q["associations"]),
                  "round contains outside-resolution query scope")
-        completed=complete(rnd,notes,recheck_by=recheck_by)
-        last=completed["waves"][-1]
-        wave_identity=_fingerprint(last)
-        exact_entries=[entry for entry in completed["history"] if entry["wave_fingerprint"]==wave_identity]
-        _require(len(exact_entries)==1,"completed context wave missing from validated history")
-        routed=exact_entries[0]["review"]
+        completed=complete(rnd,notes,recheck_by=recheck_by,separate_deadlines=separate_deadlines)
+        added=completed["waves"][len(rnd["prior_waves"]):]
+        wave_ids=[_fingerprint(w) for w in added]
+        by_id={e["wave_fingerprint"]:e for e in completed["history"]}
+        _require(wave_ids and len(set(wave_ids))==len(wave_ids) and all(k in by_id for k in wave_ids),
+                 "completed context waves missing from validated history")
         queue={}
         for cid in context["selected_check_ids"]:
             check=context["checks"][cid]
@@ -397,24 +398,27 @@ def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,res
                         "original_decisive_next_check":check["original_claim"]["decisive_next_check"],
                         "route":check["route"],"new_reviewed_context":[],"new_unreviewed_context":[],
                         "new_missing_reads":[],"independent_review_authenticated":False,"resolved":False}
-        for field,name in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),
-                           ("missing_reads","new_missing_reads")):
-            for item in routed[field]:
-                _require(item["task_id"] in allowed,"review notes lost selected resolution association")
-                queue[allowed[item["task_id"]]][name].append(item)
-        body={"protocol":"goal5_gb1_resolution_completion_v1",
+        for key in wave_ids:
+            for field,name in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),
+                               ("missing_reads","new_missing_reads")):
+                for item in by_id[key]["review"][field]:
+                    _require(item["task_id"] in allowed,"review notes lost selected resolution association")
+                    queue[allowed[item["task_id"]]][name].append(item)
+        body={"protocol":"goal5_gb1_resolution_completion_v2" if separate_deadlines else "goal5_gb1_resolution_completion_v1",
               "protected_request_sha256":protected_sha256,"resolution_sha256":resolution_sha256,
               "protected_request_fingerprint":context["original_protected_request"]["fingerprint"],
               "response_fingerprint":context["original_resolution"]["response_fingerprint"],
               "original_hold_status":context["status"],"original_resolution":context["original_resolution"],
               "selected_check_ids":context["selected_check_ids"],"checks":context["checks"],
               "resolution_round_fingerprint":expected_resolution_round_fingerprint,
-              "round_fingerprint":rnd["round_fingerprint"],"wave_fingerprint":wave_identity,
-              "collection_fingerprint":last["expected_fingerprint"],
+              "round_fingerprint":rnd["round_fingerprint"],
+              "collection_fingerprint":rnd["collection"]["collection_fingerprint"],
               "context_note_check_ids":sorted(cid for cid,q in queue.items() if q["new_reviewed_context"]),
               "check_review_queue":queue,
               "completed_context":completed,"source_context_authenticated":False,"independent_review_authenticated":False,
               "plan_approved":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+        if separate_deadlines:body["wave_fingerprints"]=wave_ids
+        else:body["wave_fingerprint"]=wave_ids[0]
         return dict(body,completion_fingerprint=_gb1_digest(body))
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed exact resolution completion") from exc
@@ -433,12 +437,13 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
     from execution_intelligence import _fingerprint
     from execution_workbench import build
     from execution_workbench_gb1 import _scope,_context_route
-    from execution_workbench_archive import unpack,MAX_RETAINED_WAVES
+    from execution_workbench_archive import _decode,MAX_RETAINED_WAVES
     from execution_workbench_retention import _validate_history,_project_history
     try:
         _require(isinstance(archive,dict) and archive.get("archive_fingerprint")==expected_archive_fingerprint,
                  "exact pinned wave archive required")
-        waves=unpack(archive)
+        waves,originals=_decode(archive)
+        by_round={r["round_fingerprint"]:r for r in originals or []}
         _require(isinstance(sidecars,list) and len(sidecars)<=MAX_RETAINED_WAVES,
                  "bounded completion link catalog required")
         # The current claim and local/receipt requirements are validated once;
@@ -450,35 +455,62 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
         history=(_project_history(current["prepared_selected_checks"]["request"],validated)["history"]
                  if waves else [])
         history_by_id={h["wave_fingerprint"]:h for h in history}
-        links={}
+        links={};has_grouped=False;checked_originals=set()
         for supplied in sidecars:
             _fields(supplied,("protected_request_json","resolution_json","completion","expected_completion_fingerprint"))
             c=supplied["completion"]
+            grouped=isinstance(c,dict) and c.get("protocol")=="goal5_gb1_resolution_completion_v2"
             _fields(c,("protocol","protected_request_sha256","resolution_sha256","protected_request_fingerprint",
                        "response_fingerprint","original_hold_status","original_resolution","selected_check_ids","checks",
-                       "resolution_round_fingerprint","round_fingerprint","wave_fingerprint","collection_fingerprint",
+                       "resolution_round_fingerprint","round_fingerprint","collection_fingerprint",
                        "context_note_check_ids","check_review_queue","completed_context","source_context_authenticated",
-                       "independent_review_authenticated","plan_approved","execution_authorized","authority","completion_fingerprint"))
-            _require(c["protocol"]=="goal5_gb1_resolution_completion_v1" and c["authority"]==NOT_AUTHORIZED and
+                       "independent_review_authenticated","plan_approved","execution_authorized","authority","completion_fingerprint")+
+                       (("wave_fingerprints",) if grouped else ("wave_fingerprint",)))
+            _require(c["protocol"] in ("goal5_gb1_resolution_completion_v1","goal5_gb1_resolution_completion_v2") and c["authority"]==NOT_AUTHORIZED and
                      all(c[k] is False for k in ("source_context_authenticated","independent_review_authenticated","plan_approved","execution_authorized")) and
                      c["completion_fingerprint"]==supplied["expected_completion_fingerprint"] and
                      c["completion_fingerprint"]==_gb1_digest({k:v for k,v in c.items() if k!="completion_fingerprint"}) and
-                     all(_sha(c[k]) for k in ("resolution_round_fingerprint","round_fingerprint","wave_fingerprint","collection_fingerprint")),
+                     all(_sha(c[k]) for k in ("resolution_round_fingerprint","round_fingerprint","collection_fingerprint")),
                      "invalid or unpinned claimed completion link")
-            key=c["wave_fingerprint"]
-            _require(key in checked and key not in links,"orphan or ambiguous wave completion link")
-            wave,routed=checked[key]
-            # A completed wave belongs to the supplied immutable archive prefix.
-            # Duplicate wave positions are represented by the archive, not extra links.
+            keys=c["wave_fingerprints"] if grouped else [c["wave_fingerprint"]]
+            _require(isinstance(keys,list) and 1<=len(keys)<=MAX_RETAINED_WAVES and
+                     all(_sha(k) and k in checked and k not in links for k in keys) and len(set(keys))==len(keys),
+                     "orphan or ambiguous wave completion link")
+            wave=checked[keys[0]][0]
+            # Exact contiguous suffix of pinned completion prefix, and never
+            # reclassify a later group using the earlier groups of this round.
             prefix=c["completed_context"]["waves"]
-            _require(isinstance(prefix,list) and prefix and len(prefix)<=len(waves) and
-                     _same(prefix,waves[:len(prefix)]) and _fingerprint(prefix[-1])==key and
-                     c["collection_fingerprint"]==wave["expected_fingerprint"] and
+            _require(isinstance(prefix,list) and len(keys)<=len(prefix)<=len(waves) and
+                     _same(prefix,waves[:len(prefix)]) and [_fingerprint(w) for w in prefix[-len(keys):]]==keys and
                      c["round_fingerprint"]==c["completed_context"]["round_fingerprint"] and
                      c["completed_context"]["execution_authorized"] is False,
                      "completion wave or archive prefix lost its identity")
-            entries=[h for h in c["completed_context"]["history"] if h["wave_fingerprint"]==key]
-            _require(len(entries)==1 and _same(entries[0]["review"],routed),"completion review differs from archived exact wave")
+            prior_count=len(prefix)-len(keys)
+            if grouped:
+                from execution_workbench_round_deadlines import _partition_round_waves,_partition_receipt
+                original=by_round.get(c["round_fingerprint"])
+                _require(original is not None and _same(original["prior_waves"],prefix[:prior_count]) and
+                         c["collection_fingerprint"]==original["collection"]["collection_fingerprint"],
+                         "grouped resolution completion requires exact archived original collection and prefix")
+                if c["round_fingerprint"] not in checked_originals:
+                    # The archive decoder checks digests, not canonical lead
+                    # preparation. Reuse the existing original-round validator.
+                    from execution_workbench_continuation import _prior_leads
+                    _prior_leads(original)
+                    checked_originals.add(c["round_fingerprint"])
+                part=c["completed_context"]["deadline_partition"]
+                derived,mapping=_partition_round_waves(original,part["original_notes"],part["requested_recheck_by"])
+                _require(_same(derived,prefix[prior_count:]) and
+                         _same(part,_partition_receipt(original,part["original_notes"],part["requested_recheck_by"],derived,mapping)),
+                         "grouped resolution completion lost exact original partition")
+                has_grouped=True
+            else:
+                _require(c["collection_fingerprint"]==wave["expected_fingerprint"],
+                         "completion collection lost exact wave identity")
+            for key in keys:
+                entries=[h for h in c["completed_context"]["history"] if h["wave_fingerprint"]==key]
+                _require(len(entries)==1 and _same(entries[0]["review"],checked[key][1]),
+                         "completion review differs from archived exact wave")
             previous_origin=wave["request"]["origin"]
             selected=_ids(c["selected_check_ids"])
             # Rebuild the exact selected task catalog once. The preparer already
@@ -499,14 +531,16 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
                      "completion must retain exact selection and all original claims")
             _require(_same(wave["request"].get("supplemental",[]),previous["prepared_selected_checks"]["request"].get("supplemental",[])),
                      "archived task definitions do not match exact selected request")
-            tasks={t.get("key"):t["task_id"] for t in build(wave["request"])["tasks"]}
+            current_work=build(wave["request"])
+            tasks={t.get("key"):t["task_id"] for t in current_work["tasks"]}
             # Reproduce the historical route from the exact preceding archive
             # positions, NOT all later waves or a caller-selected route label.
             # Reuse the already reviewed records; only project their scoped
             # context at the original request's time and task catalog.
-            prior_order=archive["order"][:len(prefix)-1]
+            prior_order=archive["order"][:prior_count]
             prior_ids=set(prior_order)
             historical_tasks={};active_review_ids=set()
+            expected_request=previous["prepared_selected_checks"]["request"]
             if prior_order:
                 prior_checked=[entry for entry in validated[1] if entry[1] in prior_ids]
                 _require(all(lineage["original_wave_fingerprint"] in prior_ids
@@ -514,6 +548,7 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
                          "historical prefix missing original retained body")
                 projected=_project_history(previous["prepared_selected_checks"]["request"],
                     (validated[0][:len(prior_order)],prior_checked,len(prior_order)-len(prior_checked)))
+                expected_request=projected["next_request"]
                 historical_tasks={t["task_id"]:t for t in projected["workbench"]["tasks"]}
                 active_review_ids={n["task_id"] for h in projected["history"] if h["status"]=="ACTIVE"
                                    for n in h["review"]["reviewed"]}
@@ -538,21 +573,42 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
                                 "original_decisive_next_check":claim["decisive_next_check"],"route":row["route"],
                                 "new_reviewed_context":[],"new_unreviewed_context":[],"new_missing_reads":[],
                                 "independent_review_authenticated":False,"resolved":False}
-            for field,target in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),("missing_reads","new_missing_reads")):
-                for item in routed[field]:
-                    _require(item["task_id"] in allowed,"archived notes have no exact selected check")
-                    queue[allowed[item["task_id"]]][target].append(item)
+            if grouped:
+                _require(_same(original["active_request"],expected_request),
+                         "grouped archived original active request differs from exact preceding scoped projection")
+                pending={t["task_id"] for t in current_work["next_tasks"]}
+                public={tid for tid,cid in allowed.items() if tid in pending and c["checks"][cid]["route"] in
+                        ("RETRIEVE_EXACT_PUBLIC_CONTEXT","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")}
+                _require(all(d["task_id"] in public and d["alternative"] is None for d in original["directives"]) and
+                         all(a["task_id"] in public and a["alternative"] is None
+                             for q in (original["query_plan"] or {}).get("queries",[]) for a in q["associations"]),
+                         "grouped original contains outside-resolution pending public query/read scope")
+            group_queues={};empty_queue=deepcopy(queue)
+            for key in keys:
+                part_queue=deepcopy(empty_queue)
+                for field,target in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),("missing_reads","new_missing_reads")):
+                    for item in checked[key][1][field]:
+                        _require(item["task_id"] in allowed,"archived notes have no exact selected check")
+                        cid=allowed[item["task_id"]]
+                        queue[cid][target].append(item)
+                        part_queue[cid][target].append(item)
+                group_queues[key]=part_queue
             note_ids=sorted(cid for cid,q in queue.items() if q["new_reviewed_context"])
             _require(_same(queue,c["check_review_queue"]) and _same(note_ids,c["context_note_check_ids"]),
-                     "completion note associations diverge from original archived wave")
+                     "completion note associations diverge from original archived waves")
             current_request_match=c["protected_request_sha256"]==protected_sha256
             status=("CURRENT_RESOLUTION_CONTEXT_ONLY" if current_request_match and c["resolution_sha256"]==resolution_sha256 else
                     "PRIOR_RESOLUTION_CONTEXT_ONLY" if current_request_match else "OTHER_PROTECTED_REQUEST_CONTEXT_ONLY")
-            links[key]={"lineage_status":status,"completion_fingerprint":c["completion_fingerprint"],
-                        "protected_request_sha256":c["protected_request_sha256"],"resolution_sha256":c["resolution_sha256"],
-                        "protected_request_fingerprint":c["protected_request_fingerprint"],"response_fingerprint":c["response_fingerprint"],
-                        "original_hold_status":c["original_hold_status"],"context_note_check_ids":note_ids,
-                        "selected_check_ids":selected,"check_review_queue":queue}
+            for position,key in enumerate(keys):
+                part_queue=group_queues[key]
+                links[key]={"lineage_status":status,"completion_fingerprint":c["completion_fingerprint"],
+                            "protected_request_sha256":c["protected_request_sha256"],"resolution_sha256":c["resolution_sha256"],
+                            "protected_request_fingerprint":c["protected_request_fingerprint"],"response_fingerprint":c["response_fingerprint"],
+                            "original_hold_status":c["original_hold_status"],
+                            "context_note_check_ids":sorted(cid for cid,q in part_queue.items() if q["new_reviewed_context"]),
+                            "selected_check_ids":selected,"check_review_queue":part_queue}
+                if grouped:links[key].update(completion_group_position=position,completion_group_count=len(keys),
+                                             completion_group_start_position=prior_count,original_round_fingerprint=c["round_fingerprint"])
         rows=[];missing=[];first_positions={}
         for i,key in enumerate(archive["order"]):
             link=links.get(key);first=first_positions.setdefault(key,i)
@@ -562,7 +618,7 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
             display=(link if first==i else {k:link[k] for k in ("lineage_status","completion_fingerprint")}) if link else {"lineage_status":"NO_COMPLETION_SIDECAR_SUPPLIED"}
             rows.append({"position":i,"wave_fingerprint":key,"duplicate_of_position":None if first==i else first,
                          "retained_context_status":history_by_id[key]["status"],**display})
-        return {"protocol":"goal5_gb1_resolution_completion_index_v1","archive_fingerprint":expected_archive_fingerprint,
+        return {"protocol":"goal5_gb1_resolution_completion_index_v2" if has_grouped else "goal5_gb1_resolution_completion_index_v1","archive_fingerprint":expected_archive_fingerprint,
                 "protected_request_sha256":protected_sha256,"current_resolution_sha256":resolution_sha256,
                 "current_hold_status":current["status"],"current_claims":current["original_resolution"]["checks"],
                 "waves":rows,"unique_waves_validated":len(checked),"duplicate_wave_positions":validated[2],

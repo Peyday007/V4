@@ -1,0 +1,140 @@
+{
+  "protocol": "goal5_resolution_deadline_variants_fixture_v1",
+  "repeats": 3,
+  "results": [
+    {
+      "case_variant": "complete_declarations_unresolved",
+      "selected_checks": [
+        "local:price",
+        "local:fee_rate",
+        "local:buyer"
+      ],
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "exact_manual_waves_per_wave_review_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 107.285843,
+        "grouped": 169.92011,
+        "mixed": 157.483562
+      }
+    },
+    {
+      "case_variant": "complete_declarations_unresolved",
+      "selected_checks": [
+        "source:acquisition",
+        "source:fulfillment",
+        "source:payment"
+      ],
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "exact_manual_waves_per_wave_review_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 107.651261,
+        "grouped": 170.750948,
+        "mixed": 162.678577
+      }
+    },
+    {
+      "case_variant": "shared_counter_and_support",
+      "selected_checks": [
+        "local:buyer",
+        "local:fee_rate",
+        "source:price"
+      ],
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "exact_manual_waves_per_wave_review_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 76.184758,
+        "grouped": 126.761965,
+        "mixed": 113.779776
+      }
+    },
+    {
+      "case_variant": "shared_counter_and_support",
+      "selected_checks": [
+        "source:acquisition",
+        "source:obligations",
+        "source:payment"
+      ],
+      "manual": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "grouped": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 0,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "previous_mixed": {
+        "first_source_callbacks": 1,
+        "later_source_callbacks": 1,
+        "reviewed_group_associations": 2,
+        "reviewed_later_associations": 1
+      },
+      "exact_manual_waves_per_wave_review_and_later_completion": true,
+      "local_median_cpu_ms": {
+        "manual": 76.374653,
+        "grouped": 120.749996,
+        "mixed": 120.689985
+      }
+    }
+  ],
+  "distinct_independent_mechanisms": false,
+  "local_cpu_scope": "manual per-wave review links vs automated full scoped index",
+  "actual_provider_calls": 0,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "execution_authorized": false
+}

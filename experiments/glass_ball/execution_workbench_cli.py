@@ -676,10 +676,12 @@ def dispatch(envelope):
             separate_deadlines=envelope.get("separate_deadlines",False))
     if op=="complete_gb1_resolution_round":
         _fields(envelope,("operation","protected_request_json","protected_request_sha256","resolution_json",
-                          "resolution_sha256","resolution_round","notes","expected_resolution_round_fingerprint","recheck_by"))
+                          "resolution_sha256","resolution_round","notes","expected_resolution_round_fingerprint","recheck_by")+
+                (("separate_deadlines",) if "separate_deadlines" in envelope else ()))
         return complete_resolution_checks(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
             envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],envelope["resolution_round"],envelope["notes"],
-            expected_resolution_round_fingerprint=envelope["expected_resolution_round_fingerprint"],recheck_by=envelope["recheck_by"])
+            expected_resolution_round_fingerprint=envelope["expected_resolution_round_fingerprint"],recheck_by=envelope["recheck_by"],
+            separate_deadlines=envelope.get("separate_deadlines",False))
     if op == "complete_archived_round":
         _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint")+
                 (("separate_deadlines",) if "separate_deadlines" in envelope else ()))
