@@ -229,7 +229,7 @@ def collect_retained_version(request,directives,waves,selections):
     return _collect_selected_versions(request,directives,validated,merged,selections)
 
 
-def _collect_selected_versions(request,directives,validated,merged,selections,*,current_work=None):
+def _collect_selected_versions(request,directives,validated,merged,selections,*,current_work=None,projection_at=None):
     from execution_workbench_sources import _prepare_from_work
     work=prepare(request,directives) if current_work is None else _prepare_from_work(request,directives,current_work)
     urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
@@ -256,8 +256,16 @@ def _collect_selected_versions(request,directives,validated,merged,selections,*,
     # external reader exists on this route, including on unexpected misses.
     class NoReader:
         def read(self,item,parse):raise RuntimeError("unexpected non-retained version request")
-    return _collect_from_plan(request,directives,dict(work=work,hits=hits,fresh_urls=[]),
+    if projection_at is not None and projection_at!=request["as_of"]:
+        raise ValueError("retained projection time must equal exact current assessment cutoff")
+    collected=_collect_from_plan(request,directives,dict(work=work,hits=hits,fresh_urls=[]),
                               reader=NoReader(),capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+    if projection_at is not None:
+        # This is the declared local review projection, not a physical capture.
+        # Each original source timestamp and body digest remain unchanged.
+        collected["captured_at"]=projection_at
+        collected["collection_fingerprint"]=_fingerprint({k:v for k,v in collected.items() if k!="collection_fingerprint"})
+    return collected
 
 
 def _collect_from_plan(request,directives,plan,*,reader,capture_origin):

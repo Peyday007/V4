@@ -355,9 +355,9 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
         _exact_fields(case,common)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         return dict(_view(state),pending_review=_pending_review_from_state(state))
-    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next"):
+    if operation in ("recovery_handoff","recovery_plan","recovery_import","recovery_review","recovery_checkpoint","recovery_replay","recovery_next","recovery_review_delta","recovery_review_delta_replay","recovery_pending_review","recovery_delta_next","recovery_retained_batch","recovery_retained_complete"):
         from execution_pipeline_recovery import (_handoff,_recovery_population,_rebuild_recovery_plan,_import_recovery_snapshots,
-            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next)
+            _rebuild_recovery_capture,_apply_recovery_reviews,_prepare_checkpoint,_replay_checkpoint,_prepare_recovery_next,_append_review_delta,_replay_review_deltas,_prepare_recovery_pending,_prepare_delta_next,_prepare_retained_batch,_complete_retained_batch)
         fields=(common if operation=="recovery_handoff" else
             (*common,"handoff","choices","expected_recovery_fingerprint","recovery_as_of") if operation=="recovery_plan" else
             (*common,"recovery_plan","expected_recovery_plan_fingerprint","snapshots","captured_at") if operation=="recovery_import" else
@@ -368,7 +368,9 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             (*common,"prior","expected_prior_fingerprint","submissions","expected_current_review_fingerprint") if operation=="recovery_review_delta" else
             (*common,"review_delta_chain","expected_chain_fingerprint") if operation=="recovery_review_delta_replay" else
             (*common,"prior","expected_prior_fingerprint") if operation=="recovery_pending_review" else
-            (*common,"review_delta_chain","expected_chain_fingerprint","choices"))
+            (*common,"review_delta_chain","expected_chain_fingerprint","choices") if operation=="recovery_delta_next" else
+            (*common,"prior","expected_prior_fingerprint","selection") if operation=="recovery_retained_batch" else
+            (*common,"prior","expected_prior_fingerprint","selection","notes","expected_retained_batch_fingerprint"))
         _exact_fields(case,fields)
         state=_replay(ledger_bytes,case["cases"],journal,expected_ledger_sha256,kw["expected_journal_fingerprint"])
         if operation=="recovery_handoff":artifact=_handoff(state)
@@ -388,6 +390,10 @@ def dispatch_pipeline(ledger_bytes,case,journal,*,expected_ledger_sha256,as_of):
             artifact=_prepare_recovery_pending(state,case["prior"],case["expected_prior_fingerprint"])
         elif operation=="recovery_delta_next":
             artifact=_prepare_delta_next(state,case["review_delta_chain"],case["expected_chain_fingerprint"],case["choices"])
+        elif operation=="recovery_retained_batch":
+            artifact=_prepare_retained_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"])
+        elif operation=="recovery_retained_complete":
+            artifact=_complete_retained_batch(state,case["prior"],case["expected_prior_fingerprint"],case["selection"],case["notes"],case["expected_retained_batch_fingerprint"])
         else:
             plan=_rebuild_recovery_plan(state,case["recovery_plan"],case["expected_recovery_plan_fingerprint"])
             if operation=="recovery_import":artifact=_import_recovery_snapshots(state,plan,case["snapshots"],case["captured_at"])

@@ -200,6 +200,23 @@ class PipelineRecovery(unittest.TestCase):
             chain_next=run(next_manifest,"next_delta.json")
             self.assertEqual(chain_next["review_delta_chain_fingerprint"],chain["review_delta_chain_fingerprint"])
             self.assertEqual(chain_next["context_count"],3)
+            selected=next(x for x in chain_next["cases"] if x["preview"] and x["preview"].get("retained_review_plan",{}).get("batches"))
+            sel=dict(case_id=selected["case_id"],choices=next_manifest["choices"],expected_next_fingerprint=chain_next["recovery_next_fingerprint"],
+                batch_fingerprint=selected["preview"]["retained_review_plan"]["batches"][0]["batch_fingerprint"])
+            start_manifest=dict(common,operation="recovery_retained_batch",prior=chain,
+                expected_prior_fingerprint=chain["review_delta_chain_fingerprint"],selection=sel)
+            batch=run(start_manifest,"retained_batch.json")
+            bn=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",
+                claim="Fixture",decision_effect="Keep unknown") for i in batch["round"]["collection"]["review_items"]]
+            finish_manifest=dict(start_manifest,operation="recovery_retained_complete",notes=bn,
+                expected_retained_batch_fingerprint=batch["retained_batch_fingerprint"])
+            completed=run(finish_manifest,"retained_complete.json")
+            self.assertEqual(completed["review_delta_chain_fingerprint"],chain["review_delta_chain_fingerprint"])
+            self.assertEqual(completed["completed"]["waves"][:-1],batch["round"]["prior_waves"])
+            run(finish_manifest,"retained_complete.json",code=2)
+            run(start_manifest,"no_batch.json",code=2,extra=["--pipeline-journal-only"])
+            self.assertFalse((d/"no_batch.json").exists())
+
             run(next_manifest,"next_delta.json",code=2)
             run(pending_manifest,"no_pending_delta.json",code=2,extra=["--pipeline-journal-only"])
             self.assertFalse((d/"no_pending_delta.json").exists())
@@ -615,3 +632,63 @@ class RecoveryPending(unittest.TestCase):
         self.assertEqual(len(out["cases"]),4)
         self.assertTrue(all(g["text"] is None for g in out["groups"]))
         self.assertEqual(out["source_reads"],0)
+
+
+class RecoveryRetainedBatch(unittest.TestCase):
+    def test_exact_start_complete_native_batch_from_root_and_chain(self):
+        from execution_workbench_round import start_retained_review_round,complete
+        b,c,v,pl,cap,review,ch,common=checkpoint_fixture()
+        rootpin=ch["recovery_checkpoint_fingerprint"]
+        # Use a different exact case to append a note so a retained batch is
+        # still pending in the chain; both prior forms must be supported.
+        pending=next(x for x in review["intake"]["cases"] if x["result"]["source_review"]["unreviewed"])
+        item=pending["result"]["source_review"]["unreviewed"][0]
+        note=dict(review_id=item["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Retain")
+        chain=r.append_pipeline_recovery_review_delta(b,c,v["journal"],ch,
+            [dict(case_id=pending["case_id"],notes=[note],recheck_by=NEW_DEADLINE)],**common,
+            expected_prior_fingerprint=rootpin,expected_current_review_fingerprint=review["recovery_review_fingerprint"])
+        cp=chain["review_delta_chain_fingerprint"]
+        current=r.replay_pipeline_recovery_review_deltas(b,c,v["journal"],chain,**common,expected_chain_fingerprint=cp)
+        for prior,pin,rr,is_chain in [(ch,rootpin,review,False),(chain,cp,current["review"],True)]:
+            opts=next_options(rr)
+            if is_chain:
+                view=r.prepare_pipeline_recovery_delta_next(b,c,v["journal"],prior,opts,**common,expected_chain_fingerprint=pin)
+            else:
+                view=r.prepare_pipeline_recovery_next(b,c,v["journal"],prior,opts,**common,expected_recovery_checkpoint_fingerprint=pin)
+            rows=[x for x in view["cases"] if x["preview"] and x["preview"].get("retained_review_plan",{}).get("batches")]
+            self.assertTrue(rows)
+            for row in rows:
+                cid=row["case_id"];ws=row["preview"]["retained_review_plan"];batch=ws["batches"][0]
+                sel=dict(case_id=cid,choices=opts,expected_next_fingerprint=view["recovery_next_fingerprint"],batch_fingerprint=batch["batch_fingerprint"])
+                def start(sel_=sel,pin_=pin):
+                    return r.prepare_pipeline_recovery_retained_batch(b,c,v["journal"],prior,sel_,**common,expected_prior_fingerprint=pin_)
+                out=start()
+                sc=next(x for x in pl["source_cases"] if x["case_id"]==cid)
+                rec=next(x for x in rr["cases"] if x["case_id"]==cid)
+                native=start_retained_review_round(sc["request"],rec["waves"],ws,batch["batch_fingerprint"],projection_at=sc["request"]["as_of"])
+                self.assertEqual(out["round"],native)
+                self.assertEqual(start(),out)
+                self.assertEqual(native["collection"]["captured_at"],sc["request"]["as_of"])
+                with self.assertRaises(ValueError):start_retained_review_round(sc["request"],rec["waves"],ws,batch["batch_fingerprint"],projection_at="2026-12-27T00:00:00Z")
+                self.assertEqual(out["source_reads"],0)
+                self.assertFalse(out["execution_authorized"])
+                self.assertEqual(sum(len(x["pending_question_ids"]) for x in out["cases"]),20)
+                self.assertEqual(out["review_delta_chain_fingerprint"],cp if is_chain else None)
+                notes=[dict(review_id=i["review_id"],quote="Synthetic operator terms.",classification="UNKNOWN",claim="Fixture",decision_effect="Retain")
+                    for i in native["collection"]["review_items"]]
+                def finish(notes_=notes,pin_=out["retained_batch_fingerprint"]):
+                    return r.complete_pipeline_recovery_retained_batch(b,c,v["journal"],prior,sel,notes_,**common,
+                        expected_prior_fingerprint=pin,expected_retained_batch_fingerprint=pin_)
+                finished=finish()
+                self.assertEqual(finished["completed"],complete(native,notes,recheck_by=batch["recheck_by"]))
+                self.assertEqual(finished["completed"]["waves"][:-1],rec["waves"])
+                self.assertEqual(finished["completed"]["waves"][-1]["recheck_by"],batch["recheck_by"])
+                self.assertEqual(finished["review_delta_chain_fingerprint"],cp if is_chain else None)
+                self.assertEqual(finished["source_reads"],0)
+                with self.assertRaises(ValueError):start(dict(sel,batch_fingerprint="0"*64))
+                with self.assertRaises(ValueError):start(dict(sel,expected_next_fingerprint="0"*64))
+                with self.assertRaises(ValueError):start(dict(sel,case_id="fixture-0"))
+                with self.assertRaises(ValueError):finish(pin_="0"*64)
+                bad=copy.deepcopy(notes);bad[0]["quote"]="not in captured text"
+                with self.assertRaises(ValueError):finish(bad)
+        self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)

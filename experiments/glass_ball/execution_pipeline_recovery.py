@@ -626,3 +626,83 @@ def prepare_pipeline_recovery_pending_review(ledger_bytes,cases,journal,prior,*,
     """Read-free outstanding exact source review worksheet from root or delta chain."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_recovery_pending(state,prior,expected_prior_fingerprint)
+
+
+def _prepare_retained_batch(state,prior,pin,selection):
+    """Rebuild the exact chosen native retained review round, no source transport."""
+    from execution_workbench_round import start_retained_review_round
+    _exact_fields(selection,("case_id","choices","expected_next_fingerprint","batch_fingerprint"))
+    if isinstance(prior,dict) and prior.get("protocol")==_DELTA_PROTOCOL:
+        chain,current=_restore_review_delta_chain(state,prior,pin)
+        root=chain["root_checkpoint_fingerprint"]
+    else:
+        chain=None;current=_replay_checkpoint(state,prior,pin);root=pin
+    next_view=_native_next_from_replay(state,current,selection["choices"],chain=chain)
+    if next_view["recovery_next_fingerprint"]!=selection["expected_next_fingerprint"]:
+        raise ValueError("changed or out-of-scope exact recovery next preview")
+    cid=selection["case_id"]
+    matched=[x for x in next_view["cases"] if x["case_id"]==cid and x["status"]=="RECOVERY_NEXT_PREVIEW"]
+    if len(matched)!=1 or "retained_review_plan" not in matched[0]["preview"]:
+        raise ValueError("explicit ready case with exact retained review worksheet required")
+    original=next(x for x in current["plan"]["source_cases"] if x["case_id"]==cid)
+    reviewed=next(x for x in current["review"]["cases"] if x["case_id"]==cid)
+    round_=start_retained_review_round(original["request"],reviewed["waves"],
+        matched[0]["preview"]["retained_review_plan"],selection["batch_fingerprint"],projection_at=original["request"]["as_of"])
+    rows=[dict(case_id=x["case_id"],original_status=x["original_status"],original_error=x["original_error"],
+        recovery_status=x["recovery_status"],recovery_error=x["recovery_error"],next_status=x["status"],
+        next_error=x["error"],selected=x["case_id"]==cid,pending_question_ids=deepcopy(x["pending_question_ids"]),
+        original_links=deepcopy(x["original_links"]),history_fingerprint=x["history_fingerprint"],
+        preview_fingerprint=x["preview"]["preview_fingerprint"] if x["preview"] else None)
+        for x in next_view["cases"]]
+    out=dict(protocol="goal5_pinned_recovery_retained_batch_v1",journal_fingerprint=state["journal"]["journal_fingerprint"],
+        prior_fingerprint=pin,root_checkpoint_fingerprint=root,
+        recovery_checkpoint_fingerprint=current["checkpoint"]["recovery_checkpoint_fingerprint"],
+        review_delta_chain_fingerprint=chain["review_delta_chain_fingerprint"] if chain else None,
+        review_delta_event_count=chain["event_count"] if chain else 0,
+        recovery_next_fingerprint=next_view["recovery_next_fingerprint"],selection=deepcopy(selection),
+        round=round_,cases=rows,case_count=len(rows),context_count=1,
+        intake_error_count=next_view["intake_error_count"],missing_group_count=next_view["missing_group_count"],
+        provisional_case_count=next_view["provisional_case_count"],awaiting_review_count=next_view["awaiting_review_count"],
+        source_reads=0,source_context_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit selected retained original body only. Other native preview work and original obligations remain bound by the exact prior/next pins. No transport, independent evidence or action permission.")
+    return dict(out,retained_batch_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_retained_batch(ledger_bytes,cases,journal,prior,selection,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint):
+    """Collect exact already-retained source versions for one explicit review batch."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_retained_batch(state,prior,expected_prior_fingerprint,selection)
+
+
+def _complete_retained_batch(state,prior,pin,selection,notes,expected_batch):
+    from execution_workbench_round import complete
+    prepared=_prepare_retained_batch(state,prior,pin,selection)
+    if prepared["retained_batch_fingerprint"]!=expected_batch:
+        raise ValueError("exact previously prepared retained review batch required")
+    # The native retained-review path inherits the exact original cutoff;
+    # never accept a later caller-supplied deadline.
+    result=complete(prepared["round"],notes)
+    out=dict(protocol="goal5_pinned_recovery_retained_completion_v1",
+        journal_fingerprint=prepared["journal_fingerprint"],prior_fingerprint=pin,
+        root_checkpoint_fingerprint=prepared["root_checkpoint_fingerprint"],
+        recovery_checkpoint_fingerprint=prepared["recovery_checkpoint_fingerprint"],
+        review_delta_chain_fingerprint=prepared["review_delta_chain_fingerprint"],
+        review_delta_event_count=prepared["review_delta_event_count"],
+        recovery_next_fingerprint=prepared["recovery_next_fingerprint"],retained_batch_fingerprint=expected_batch,
+        selection=deepcopy(selection),notes=deepcopy(notes),completed=deepcopy(result),
+        cases=deepcopy(prepared["cases"]),case_count=prepared["case_count"],context_count=1,
+        intake_error_count=prepared["intake_error_count"],missing_group_count=prepared["missing_group_count"],
+        provisional_case_count=prepared["provisional_case_count"],awaiting_review_count=prepared["awaiting_review_count"],
+        source_reads=0,source_context_authenticated=False,qualification_authenticated=False,
+        independent_review_authenticated=False,best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Native caller-note completion of one exact retained batch. The original journal and root/chain remain separately necessary immutable lineage. Replan current native waves; no claim of qualification or independent proof.")
+    return dict(out,retained_completion_fingerprint=_fingerprint(out))
+
+
+def complete_pipeline_recovery_retained_batch(ledger_bytes,cases,journal,prior,selection,notes,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint,expected_retained_batch_fingerprint):
+    """Reconstruct the exact batch and ingest only supplied scoped notes."""
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _complete_retained_batch(state,prior,expected_prior_fingerprint,selection,notes,expected_retained_batch_fingerprint)

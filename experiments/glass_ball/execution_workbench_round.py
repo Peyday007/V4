@@ -826,7 +826,7 @@ class ResearchRoundSession:
             return result
 
 
-def start_retained_review_round(request,waves,worksheet,batch_fingerprint):
+def start_retained_review_round(request,waves,worksheet,batch_fingerprint,*,projection_at=None):
     """Rebuild a current generated worksheet, then collect only its selected local batch.
 
     A caller's fingerprint is an integrity selector, not independent authority.
@@ -853,10 +853,10 @@ def start_retained_review_round(request,waves,worksheet,batch_fingerprint):
     plan=_pending_review_plan(current,validated,merged,max_batches=worksheet.get("max_batches"),excluded=excluded)
     if plan!=worksheet:
         raise ValueError("retained review worksheet no longer matches current request, history and deferrals")
-    return _collect_retained_review_batch(validated,merged,plan,batch_fingerprint)
+    return _collect_retained_review_batch(validated,merged,plan,batch_fingerprint,projection_at=projection_at)
 
 
-def _collect_retained_review_batch(validated,merged,plan,batch_fingerprint):
+def _collect_retained_review_batch(validated,merged,plan,batch_fingerprint,*,projection_at=None):
     """Collect only an invocation-local generated/verified exact worksheet.
 
     Public callers must regenerate and bind the worksheet before this helper.
@@ -872,7 +872,7 @@ def _collect_retained_review_batch(validated,merged,plan,batch_fingerprint):
     if len(batches)!=1:
         raise ValueError("one exact currently admitted worksheet batch required")
     b=batches[0]
-    collected=_collect_selected_versions(current,b["directives"],validated,merged,b["selections"],current_work=work)
+    collected=_collect_selected_versions(current,b["directives"],validated,merged,b["selections"],current_work=work,projection_at=projection_at)
     unresolved=[dict(task_id=t,alternative=a,reason="EXPLICIT_RESEARCH_DEFERRAL_RETAINED")
                 for t,a in sorted(excluded,key=lambda k:(k[0],str(k[1])))]
     unresolved.extend(dict(reason="RETAINED_REVIEW_BATCH_PENDING",batch_fingerprint=x["batch_fingerprint"],
