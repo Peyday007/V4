@@ -21,6 +21,7 @@ EVIDENCE_KINDS = {"ADVERTISED_TERMS", "PRIMARY_RULE_CONTEXT", "OBSERVATION_UNAUT
                   "CONTROLLED_OUTCOME_UNAUTHENTICATED", "SECONDARY_CONTEXT", "UNKNOWN"}
 RELATIONS = {"SUPPORTS", "CONTRADICTS", "PARTIAL"}
 SCOPE_STATUSES = {"ALTERNATIVE_CONTEXT", "OUT_OF_SCOPE", "UNKNOWN_SCOPE"}
+ASSOCIATION_REVIEW_V2 = "goal5_alternative_source_review_decisions_v2"
 
 
 def _exact_fields(row, fields):
@@ -220,7 +221,12 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     """Private exact rebuild comparison; no public validation token."""
     if request != rebuilt:
         raise ValueError("stale or changed exact review request")
-    _exact_fields(review, ("request_fingerprint", "reviewed_at", "decisions"))
+    # V1 remains byte-compatible. The opt-in V2 carrier requires one scoped
+    # judgment per (exact retained occurrence, explicitly URL-linked alternative).
+    # A source with no declared alternative membership has a sole null association.
+    association_mode = isinstance(review, dict) and review.get("protocol") == ASSOCIATION_REVIEW_V2
+    fields = ("request_fingerprint", "reviewed_at", "decisions")
+    _exact_fields(review, (*fields, "protocol") if association_mode else fields)
     if review["request_fingerprint"] != request["request_fingerprint"]:
         raise ValueError("review is for a different request")
     now, reviewed_at = _time(as_of), _time(review["reviewed_at"])
@@ -230,11 +236,25 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     qs = {q["id"]: q for q in request["questions"]}
     refs = {s["reference_key"]: s["reference"] for s in request["sources"]}
     decisions, by_q = {}, {qid: [] for qid in qs}
+    memberships = {}
+    if association_mode:
+        by_url = {}
+        for aid, alt in alts.items():
+            for url in alt["source_urls"]:
+                by_url.setdefault(url, []).append(aid)
+        memberships = {key: by_url.get(ref["url"], [None]) for key, ref in refs.items()}
     for row in review["decisions"]:
         _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
         key, status, aid = row["reference_key"], row["scope_status"], row["alternative_id"]
-        if not isinstance(key, str) or key not in refs or key in decisions or not isinstance(status, str) or status not in SCOPE_STATUSES:
+        if (not isinstance(key, str) or key not in refs or not isinstance(status, str)
+                or status not in SCOPE_STATUSES):
             raise ValueError("unknown, duplicate or invalid routed source")
+        if association_mode and ((aid is not None and not isinstance(aid, str))
+                                 or aid not in memberships[key]):
+            raise ValueError("review association must match the exact declared alternative URL boundary")
+        decision_key = (key, aid) if association_mode else key
+        if decision_key in decisions:
+            raise ValueError("duplicate routed source association")
         _text(row["reason"])
         recorded_at = refs[key]["as_recorded_at"]
         # Dossier timestamps were produced with either UTC Z or explicit offset.
@@ -257,7 +277,7 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
                 not isinstance(aid, str) or aid not in alts or not links or
                 refs[key]["url"] not in alts[aid]["source_urls"])):
             raise ValueError("matched context requires exact alternative source boundary and question links")
-        if status != "ALTERNATIVE_CONTEXT" and (aid is not None or links):
+        if status != "ALTERNATIVE_CONTEXT" and (links or (not association_mode and aid is not None)):
             raise ValueError("unmatched context cannot support any alternative")
         linked = set()
         for link in links:
@@ -273,13 +293,21 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
             by_q[qid].append({"reference_key": key, "relation": link["relation"],
                               "evidence_kind": link["evidence_kind"], "reason": link["reason"],
                               "review_window": window, "source_admission_authenticated": False})
-        decisions[key] = {**row, "review_window": window}
+        decisions[decision_key] = {**row, "review_window": window}
+    def unreviewed(key, aid):
+        return {"reference_key": key, "scope_status": "UNREVIEWED",
+                "alternative_id": aid, "reason": "No review judgment supplied",
+                "recheck_at": None, "links": [], "review_window": "EXPIRY_UNKNOWN"}
     routing = []
     for key, ref in refs.items():
-        row = decisions.get(key, {"reference_key": key, "scope_status": "UNREVIEWED",
-                                  "alternative_id": None, "reason": "No review judgment supplied",
-                                  "recheck_at": None, "links": [], "review_window": "EXPIRY_UNKNOWN"})
-        routing.append({**row, "reference": ref, "source_admission_authenticated": False})
+        if association_mode:
+            scoped = [{**decisions.get((key, aid), unreviewed(key, aid)),
+                       "source_admission_authenticated": False} for aid in memberships[key]]
+            routing.append({"reference_key": key, "reference": ref, "association_reviews": scoped,
+                            "source_admission_authenticated": False})
+        else:
+            row = decisions.get(key, unreviewed(key, None))
+            routing.append({**row, "reference": ref, "source_admission_authenticated": False})
     evaluated = []
     for qid, q in qs.items():
         linked = by_q[qid]
@@ -305,13 +333,15 @@ def _route_review_from_rebuild(request,review,rebuilt,expected_ledger_sha256,as_
     for q in evaluated:
         if not q["depends_on"]:
             selected.setdefault(q["alternative_id"], q)
-    return {"protocol": "goal5_alternative_source_routing_v1", "request_fingerprint": request["request_fingerprint"],
+    out = {"protocol": ("goal5_alternative_source_routing_v2" if association_mode else
+                        "goal5_alternative_source_routing_v1"), "request_fingerprint": request["request_fingerprint"],
             "review_fingerprint": _fingerprint(review), "candidate": request["candidate"],
             "ledger_sha256": expected_ledger_sha256, "as_of": as_of, "alternatives": request["alternatives"],
             "source_routing": routing, "questions": evaluated, "next_questions": list(selected.values()),
             "all_levers": request["all_levers"], "source_admission_authenticated": False,
             "candidate_rejected": False, "qualification_authenticated": False,
             "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+    return deepcopy(out) if association_mode else out
 
 
 def prepare_workbench_handoff(ledger_bytes,request,review,*,expected_ledger_sha256,scope,origin,as_of):
