@@ -1,0 +1,113 @@
+test_a_failed_call_is_a_failure_not_an_answer (test_gpu_session.Exam.test_a_failed_call_is_a_failure_not_an_answer) ... ok
+test_keys_pass_themselves_and_never_reach_a_prompt (test_gpu_session.Exam.test_keys_pass_themselves_and_never_reach_a_prompt) ... ok
+test_null_is_right_only_where_the_facts_do_not_settle_it (test_gpu_session.Exam.test_null_is_right_only_where_the_facts_do_not_settle_it) ... ok
+test_the_sample_keys_are_what_the_exact_binomial_says (test_gpu_session.Exam.test_the_sample_keys_are_what_the_exact_binomial_says) ... ok
+test_a_rewritten_record_is_refused (test_gpu_session.Ledger.test_a_rewritten_record_is_refused) ... ok
+test_divergent_sessions_keep_both_histories (test_gpu_session.Ledger.test_divergent_sessions_keep_both_histories) ... ok
+test_a_different_model_is_never_accepted (test_gpu_session.Transport.test_a_different_model_is_never_accepted) ... ok
+test_ask_uses_the_pod_and_retries_a_truncated_answer (test_gpu_session.Transport.test_ask_uses_the_pod_and_retries_a_truncated_answer) ... ok
+test_only_an_own_pod_is_an_address (test_gpu_session.Transport.test_only_an_own_pod_is_an_address) ... ok
+test_the_uploading_runner_can_read_what_the_container_wrote (test_gpu_session.Upload.test_the_uploading_runner_can_read_what_the_container_wrote) ... ok
+test_a_cost_with_the_wrong_sign_is_refused (test_investigation.Arithmetic.test_a_cost_with_the_wrong_sign_is_refused) ... ok
+test_a_market_fact_cannot_be_passed_off_as_a_choice (test_investigation.Arithmetic.test_a_market_fact_cannot_be_passed_off_as_a_choice) ... ok
+test_a_number_the_quote_does_not_state_is_refused (test_investigation.Arithmetic.test_a_number_the_quote_does_not_state_is_refused) ... ok
+test_a_percent_range_states_both_ends (test_investigation.Arithmetic.test_a_percent_range_states_both_ends) ... ok
+test_a_share_kept_is_income_and_a_share_paid_is_not (test_investigation.Arithmetic.test_a_share_kept_is_income_and_a_share_paid_is_not) ... ok
+test_an_unknown_cost_leaves_no_worst_case_and_gets_a_pass_mark (test_investigation.Arithmetic.test_an_unknown_cost_leaves_no_worst_case_and_gets_a_pass_mark) ... ok
+test_ranges_are_computed_at_their_worst_and_best_ends (test_investigation.Arithmetic.test_ranges_are_computed_at_their_worst_and_best_ends) ... ok
+test_the_operators_own_asking_price_is_not_a_published_one (test_investigation.Arithmetic.test_the_operators_own_asking_price_is_not_a_published_one) ... ok
+test_a_near_copy_keeps_the_pages_own_words (test_investigation.Evidence.test_a_near_copy_keeps_the_pages_own_words) ... ok
+test_curly_typography_is_the_same_quote (test_investigation.Evidence.test_curly_typography_is_the_same_quote) ... ok
+test_only_what_the_page_says_is_kept (test_investigation.Evidence.test_only_what_the_page_says_is_kept) ... ok
+test_searches_lose_the_words_no_page_title_has (test_investigation.Evidence.test_searches_lose_the_words_no_page_title_has) ... ok
+test_a_second_look_that_learns_less_keeps_the_earlier_sum (test_investigation.Loop.test_a_second_look_that_learns_less_keeps_the_earlier_sum) ... ok
+test_an_earlier_sum_without_its_cost_list_is_put_right (test_investigation.Loop.test_an_earlier_sum_without_its_cost_list_is_put_right) ... ok
+test_an_older_reckoning_does_not_settle_a_candidate (test_investigation.Loop.test_an_older_reckoning_does_not_settle_a_candidate) ... ok
+test_choice_never_returns_a_settled_candidate (test_investigation.Loop.test_choice_never_returns_a_settled_candidate) ... ok
+test_one_whole_investigation (test_investigation.Loop.test_one_whole_investigation) ... ok
+test_a_billed_rate_is_not_a_wage (test_investigation.SharedCosts.test_a_billed_rate_is_not_a_wage) ... ok
+test_a_homeowners_price_is_not_a_landlords (test_investigation.SharedCosts.test_a_homeowners_price_is_not_a_landlords) ... ok
+test_a_kind_challenger_proves_nothing (test_investigation.SharedCosts.test_a_kind_challenger_proves_nothing) ... ok
+test_a_payment_fee_does_not_show_when_the_buyer_pays (test_investigation.SharedCosts.test_a_payment_fee_does_not_show_when_the_buyer_pays) ... ok
+test_a_price_nobody_published_is_sent_back (test_investigation.SharedCosts.test_a_price_nobody_published_is_sent_back) ... ok
+test_a_profit_competitors_would_not_allow_is_not_worth_a_check (test_investigation.SharedCosts.test_a_profit_competitors_would_not_allow_is_not_worth_a_check) ... ok
+test_a_profit_with_a_cost_left_out_is_only_a_ceiling (test_investigation.SharedCosts.test_a_profit_with_a_cost_left_out_is_only_a_ceiling) ... ok
+test_a_published_range_is_used_whole (test_investigation.SharedCosts.test_a_published_range_is_used_whole) ... ok
+test_a_small_job_lives_only_on_repeat_orders (test_investigation.SharedCosts.test_a_small_job_lives_only_on_repeat_orders) ... ok
+test_a_sum_competitors_would_not_allow_is_asked_about (test_investigation.SharedCosts.test_a_sum_competitors_would_not_allow_is_asked_about) ... ok
+test_a_v5_loss_stays_settled_and_a_v5_hope_does_not (test_investigation.SharedCosts.test_a_v5_loss_stays_settled_and_a_v5_hope_does_not) ... ok
+test_a_worked_example_measures_nothing (test_investigation.SharedCosts.test_a_worked_example_measures_nothing) ... ok
+test_an_earlier_sum_is_reckoned_again_by_todays_rules (test_investigation.SharedCosts.test_an_earlier_sum_is_reckoned_again_by_todays_rules) ... ok
+test_an_objection_too_small_to_matter_does_not_block (test_investigation.SharedCosts.test_an_objection_too_small_to_matter_does_not_block) ... ok
+test_an_unpriced_material_is_assumed_by_name_and_never_free (test_investigation.SharedCosts.test_an_unpriced_material_is_assumed_by_name_and_never_free) ... ok
+test_every_candidate_carries_the_same_measured_overheads (test_investigation.SharedCosts.test_every_candidate_carries_the_same_measured_overheads) ... ok
+test_standing_costs_are_read_by_pattern_and_say_when_they_are_stale (test_investigation.SharedCosts.test_standing_costs_are_read_by_pattern_and_say_when_they_are_stale) ... ok
+test_the_price_including_something_does_not_make_it_free (test_investigation.SharedCosts.test_the_price_including_something_does_not_make_it_free) ... ok
+test_a_loop_is_recognised_and_ordinary_text_is_not (test_investigation.SourcesAndTransport.test_a_loop_is_recognised_and_ordinary_text_is_not) ... ok
+test_a_phrase_with_the_buyer_in_it_still_finds_the_job (test_investigation.SourcesAndTransport.test_a_phrase_with_the_buyer_in_it_still_finds_the_job) ... ok
+test_a_popular_page_is_not_an_answer (test_investigation.SourcesAndTransport.test_a_popular_page_is_not_an_answer) ... ERROR
+test_a_refusing_site_is_not_read (test_investigation.SourcesAndTransport.test_a_refusing_site_is_not_read) ... ok
+test_jobs_are_offered_with_their_figures (test_investigation.SourcesAndTransport.test_jobs_are_offered_with_their_figures) ... ok
+test_proposals_come_from_pages_that_state_a_price (test_investigation.SourcesAndTransport.test_proposals_come_from_pages_that_state_a_price) ... ok
+test_sessions_that_diverged_keep_both_dossiers (test_investigation.SourcesAndTransport.test_sessions_that_diverged_keep_both_dossiers) ... ok
+test_the_index_matches_the_subject_not_the_word_cost (test_investigation.SourcesAndTransport.test_the_index_matches_the_subject_not_the_word_cost) ... ok
+test_what_the_broken_search_shelved_is_looked_at_again (test_investigation.SourcesAndTransport.test_what_the_broken_search_shelved_is_looked_at_again) ... ok
+test_a_blocker_needs_evidence_and_the_challenge (test_investigation.Verdicts.test_a_blocker_needs_evidence_and_the_challenge) ... ok
+test_a_loss_at_the_best_published_figures_ends_it (test_investigation.Verdicts.test_a_loss_at_the_best_published_figures_ends_it) ... ok
+test_an_ordinary_job_that_loses_by_both_reckonings_is_dropped (test_investigation.Verdicts.test_an_ordinary_job_that_loses_by_both_reckonings_is_dropped) ... ok
+test_ready_needs_every_gate (test_investigation.Verdicts.test_ready_needs_every_gate) ... ok
+test_startup_counts_only_priced_items (test_investigation.Verdicts.test_startup_counts_only_priced_items) ... ok
+test_the_challengers_figures_decide_whether_an_objection_matters (test_investigation.Verdicts.test_the_challengers_figures_decide_whether_an_objection_matters) ... ok
+test_prefetched_pages_are_reused_without_model_or_network_retrieval (test_preflight_qualification.Preflight.test_prefetched_pages_are_reused_without_model_or_network_retrieval) ... ok
+test_saved_questions_dedup_and_settled_candidates_excluded (test_preflight_qualification.Preflight.test_saved_questions_dedup_and_settled_candidates_excluded) ... ok
+test_established_model_cannot_be_requalified (test_preflight_qualification.Qualification.test_established_model_cannot_be_requalified) ... ok
+test_formal_status_surfaces_review_due_without_granting_qualification (test_preflight_qualification.Qualification.test_formal_status_surfaces_review_due_without_granting_qualification) ... ok
+test_preflight_must_match_current_ledger_and_contain_retrieved_pages (test_preflight_qualification.Qualification.test_preflight_must_match_current_ledger_and_contain_retrieved_pages) ... ok
+test_ready_dossier_creates_review_packet_not_qualification (test_preflight_qualification.Qualification.test_ready_dossier_creates_review_packet_not_qualification) ... ok
+test_review_intake_is_fingerprint_and_evidence_bound_and_not_an_identity_assertion (test_preflight_qualification.Qualification.test_review_intake_is_fingerprint_and_evidence_bound_and_not_an_identity_assertion) ... ok
+test_unknown_cost_or_stale_challenge_never_enters_review (test_preflight_qualification.Qualification.test_unknown_cost_or_stale_challenge_never_enters_review) ... ok
+test_an_evaluation_asks_without_the_newer_answers_and_nothing_else_may (test_codex_focus.Focus.test_an_evaluation_asks_without_the_newer_answers_and_nothing_else_may) ... ok
+test_exact_scope_retains_full_index_without_requiring_old_price_gate (test_codex_focus.Focus.test_exact_scope_retains_full_index_without_requiring_old_price_gate) ... ok
+test_review_question_fits_exact_protected_export (test_codex_focus.Focus.test_review_question_fits_exact_protected_export) ... ok
+test_source_lead_actually_collected_even_when_search_empty (test_codex_focus.Focus.test_source_lead_actually_collected_even_when_search_empty) ... ok
+test_unknown_name_and_nonpublic_lead_refused (test_codex_focus.Focus.test_unknown_name_and_nonpublic_lead_refused) ... ok
+test_wider_cpu_and_review_bounded_focus (test_codex_focus.Focus.test_wider_cpu_and_review_bounded_focus) ... ok
+test_costs_are_settled_at_the_ceiling_before_a_volume_price_is_sought (test_decision_search.DecisionSearch.test_costs_are_settled_at_the_ceiling_before_a_volume_price_is_sought) ... ok
+test_decisive_query_survives_source_adapter_length_limit (test_decision_search.DecisionSearch.test_decisive_query_survives_source_adapter_length_limit) ... ok
+test_live_investigation_executes_the_same_decisive_query_before_secondary_work (test_decision_search.DecisionSearch.test_live_investigation_executes_the_same_decisive_query_before_secondary_work) ... ok
+test_mixed_buyer_query_keeps_the_volume_buyer_instead_of_homeowners (test_decision_search.DecisionSearch.test_mixed_buyer_query_keeps_the_volume_buyer_instead_of_homeowners) ... ok
+test_parked_wrong_buyer_can_get_one_new_decisive_check_but_not_repeat_it (test_decision_search.DecisionSearch.test_parked_wrong_buyer_can_get_one_new_decisive_check_but_not_repeat_it) ... ok
+test_preflight_researches_actual_buyer_price_before_disposal (test_decision_search.DecisionSearch.test_preflight_researches_actual_buyer_price_before_disposal) ... ok
+test_price_is_not_always_highest_priority_when_a_cost_drives_uncertainty (test_decision_search.DecisionSearch.test_price_is_not_always_highest_priority_when_a_cost_drives_uncertainty) ... ok
+test_empty_or_invalid_model_selection_still_reads_and_admits_only_real_quotes (test_evidence_pipeline.EvidencePipeline.test_empty_or_invalid_model_selection_still_reads_and_admits_only_real_quotes) ... ok
+test_extraction_error_is_not_a_negative_market_finding (test_evidence_pipeline.EvidencePipeline.test_extraction_error_is_not_a_negative_market_finding) ... ok
+test_real_empty_selection_pattern_gets_one_recovery_not_infinite_retries (test_evidence_pipeline.EvidencePipeline.test_real_empty_selection_pattern_gets_one_recovery_not_infinite_retries) ... ok
+test_recovery_has_priority_over_unrelated_new_work (test_evidence_pipeline.EvidencePipeline.test_recovery_has_priority_over_unrelated_new_work) ... ok
+test_unreadable_and_empty_sources_have_distinct_receipts_and_fallback (test_evidence_pipeline.EvidencePipeline.test_unreadable_and_empty_sources_have_distinct_receipts_and_fallback) ... ok
+test_body_topic_and_question_can_pass_screen_not_admission (test_goal4_readiness.ReadinessScreen.test_body_topic_and_question_can_pass_screen_not_admission) ... ok
+test_dedup_query_keeps_distinct_candidate_question_identity (test_goal4_readiness.ReadinessScreen.test_dedup_query_keeps_distinct_candidate_question_identity) ... ok
+test_six_unrelated_nonempty_pages_are_transport_only (test_goal4_readiness.ReadinessScreen.test_six_unrelated_nonempty_pages_are_transport_only) ... ok
+test_invalid_bundle_and_body (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_invalid_bundle_and_body) ... ok
+test_keep_unreviewed_and_bound_initial (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_keep_unreviewed_and_bound_initial) ... ok
+test_mismatch_does_not_route (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_mismatch_does_not_route) ... ok
+test_scoped_priority_and_exact_snapshot (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_scoped_priority_and_exact_snapshot) ... ok
+test_untrusted_summary_not_routed (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_untrusted_summary_not_routed) ... ok
+test_wrong_question_and_missing_candidate_membership (test_goal4_reviewed_source_priority.ReviewRoutingTest.test_wrong_question_and_missing_candidate_membership) ... ok
+
+======================================================================
+ERROR: test_a_popular_page_is_not_an_answer (test_investigation.SourcesAndTransport.test_a_popular_page_is_not_an_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a7b973be068c/g4-native-handoff-2e264345/composed/experiments/glass_ball/test_investigation.py", line 226, in test_a_popular_page_is_not_an_answer
+    self.assertEqual([r['url'] for r in market_sources.web_search('concrete paver unit price bid',lambda u:rss)],['https://example.com/a'])
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a7b973be068c/g4-native-handoff-2e264345/composed/experiments/glass_ball/market_sources.py", line 232, in web_search
+    for item in web.rss_document(raw).findall('.//item'):
+                ^^^^^^^^^^^^^^^^
+AttributeError: module 'public_discovery' has no attribute 'rss_document'
+
+----------------------------------------------------------------------
+Ran 95 tests in 0.210s
+
+FAILED (errors=1)
+G4_NATIVE_RESULT {"blocked_effects": [], "errors": ["test_investigation.SourcesAndTransport.test_a_popular_page_is_not_an_answer"], "failures": [], "skipped": [], "tests": 95}

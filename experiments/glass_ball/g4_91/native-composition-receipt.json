@@ -1,0 +1,80 @@
+{
+  "protocol": "G4-91-native-consolidation-regression-v1",
+  "owner_parent": "2e264345c4f64a9da7bcbc5a14619e4266e58ad3",
+  "goal1_base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "base_blob_shas": {
+    "baseline.py": "6e3ba6db9d814472736336c5b44af9480c474f22",
+    "brain_handoff.py": "35044762f8c786df950ba316f3a7aae7de9642a7",
+    "candidate_quality.py": "b76de99fbc041e50e02995d4c9faf69a232371d0",
+    "commercial_exam.py": "7895c64c56816b566d77076ad82602da7661bc40",
+    "commercial_screen.py": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "discover.py": "f9453a3a3a558d50247b79925b5f5d006aed8af0",
+    "goal4_bundled_cost.py": "e3b80d497909d6318de1ee9699580bdc80bc118d",
+    "goal4_focus_dispatch.py": "1e21c8b859207137ce6dece8dd009d08215f6c04",
+    "goal4_permit_carry.py": "6fa93d2664e030a8dfbcaa38013cb01fed5f0290",
+    "goal4_tier_proxy.py": "1cabc80b3144f1afc55d8e3a78aa0dd4f44b218d",
+    "gpu_session.py": "8ae9eb48169e2bedcf286882619a8f14eac384b8",
+    "intake.py": "3ed5c4e55d884669d2bc46553d4c7b709ce212b0",
+    "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+    "market_sources.py": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+    "paid_workload.py": "e7c72746d90f5d86b1b3d36ae6ecab840b2b99d2",
+    "planning.py": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60",
+    "public_discovery.py": "6e8deea6b359d34910f4c54534a42ba75d18fb1b",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "research_policy.py": "d22c8c98c5ba9d8deec0ace06798d4b6e59254ae",
+    "research_preflight.py": "4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b",
+    "review_authority.py": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "reviewed_source_priority.py": "1b61f3dec7fea1d8ba93f64c81b71b8d9f9bf7ea",
+    "runtime.py": "d1211743f298ba32414542bf34c8a9d19cded40e",
+    "self_hosted.py": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+    "test_codex_focus.py": "b741969974f4a36565b76d830330dc42e16a6c82",
+    "test_decision_search.py": "326360c0140b01c0c218c88ac94b9e804ac7c4db",
+    "test_evidence_pipeline.py": "fcd7b607e5a67aa3a61bfdf3560047f424533342",
+    "test_goal4_readiness.py": "a32f1a0b2a35383b082267087db71c07d51c4751",
+    "test_goal4_reviewed_source_priority.py": "3fde8e340cb1ca8dc09fe4ad947ac27662c9e501",
+    "test_gpu_session.py": "bd299bc910fb03ffdd7ba4998d13d8b5b31ad910",
+    "test_investigation.py": "0222819cbaf0b8642db15cda75fe829abb5784a2",
+    "test_preflight_qualification.py": "d152c0326e4daa332a3f288452f546ef0b2b9e1b",
+    "unit_economics.py": "988c25b23d86aadccbd8e06de904ba47cc8d8565"
+  },
+  "python": "3.12.16",
+  "patch_original_sha256": "604c31c4cd916dc01b9a57ec2994f2d58eb697b41b1daea1e596dfe0520b34e5",
+  "patch_replacement_sha256": "579bab59d3255d8c4636f0bbf56f764b9a545f0916ba3e213cf5f297d0d1765f",
+  "post_blobs": {
+    "gpu_session.py": "f4474458ef7efa8ead4fd8cae5298c2a8377d4a1",
+    "investigation.py": "f8504b2f79627db86b07d28bedb8e618c43f21b7",
+    "market_sources.py": "6ebaedbc1a3c24f4c623d610dc0927b07da9c3f6",
+    "research_preflight.py": "8a7526af951d960ba3092c6bacd8f0461ec71b94",
+    "public_discovery.py": "b4fc5f4f18c22ed86fbb528a25ac97a4e2fc27be"
+  },
+  "guard_sha256": "67b9ea9c488c6b34c3ad054f2206f3f478c4cc025a4a9985de4f1e456227b604",
+  "runs": [
+    {
+      "name": "base",
+      "passed": 95,
+      "total": 95,
+      "exit": 0,
+      "blocked_effects": 0,
+      "log_sha256": "0e95a6cb0dbfebdb86189d688287716a0cbb9872ae61a7dda21c8772f180b797"
+    },
+    {
+      "name": "composed",
+      "passed": 94,
+      "total": 95,
+      "exit": 1,
+      "blocked_effects": 0,
+      "log_sha256": "c39e7b3d798ae41e90d82baa75341d30a7689f01d873534aa8efa8dd9aae5a57",
+      "error": "test_investigation.SourcesAndTransport.test_a_popular_page_is_not_an_answer: AttributeError module public_discovery has no attribute rss_document"
+    },
+    {
+      "name": "repaired",
+      "passed": 95,
+      "total": 95,
+      "exit": 0,
+      "blocked_effects": 0,
+      "log_sha256": "4d7f62105df64cd96c921038aaf45d28f0030ad0e8e09fc71680314165e60d9d"
+    }
+  ],
+  "validation": "each base file Git blob hash; exact original patch hash; exact post hashes; replacement patch forward and reverse check and byte parity; native stdlib unittest on unchanged repository fixture tests under empty credential env with audit hook blocking network/subprocess. No private ledger, no model or network, no full repo suite or qualification.",
+  "next_action": "G1 owner review ONE five-file replacement; it supersedes G4-69 four-file patch and incorporates exact previously verified G4-39 public helper only. Existing supervisor sole release. Do not stack old patch."
+}
