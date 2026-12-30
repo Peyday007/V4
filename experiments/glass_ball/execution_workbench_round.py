@@ -419,6 +419,23 @@ def _check_imported_search_time(request,receipt):
         raise ValueError("exact caller search receipt cannot postdate active assessment cutoff")
 
 
+def _latest_physical_capture_times(waves,scope_fingerprint,origin,urls):
+    """Exact original page/error observations, not local cache projections."""
+    wanted=set(urls); latest={}
+    for wave in waves:
+        prior=wave["collection"]
+        if prior["scope_fingerprint"]!=scope_fingerprint or wave["request"]["origin"]!=origin:
+            continue
+        reused={x["url"] for x in prior.get("reused_pages",[])}
+        physical={x["url"] for x in prior["pages"] if x["url"] not in reused}
+        physical.update(x["url"] for x in prior["retrieval_errors"])
+        at=prior["captured_at"]
+        for url in physical & wanted:
+            if url not in latest or _time(at)>_time(latest[url]):
+                latest[url]=at
+    return latest
+
+
 def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview_fingerprint,captured_at,
         max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,search_result=None,
         lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED",recheck_associations=None):
@@ -453,17 +470,10 @@ def import_round_snapshots(request,waves,directives,snapshots,*,expected_preview
     if captured>_time(current["as_of"]):
         raise ValueError("snapshot cannot postdate active assessment cutoff")
     packet=cache["work"] if cache is not None else _prepare_from_work(current,p["picked"],p["work"])
-    # A retry must be a new observation, not a silently relabeled older
-    # original or missing result. Ignore local retained projection timestamps.
-    for wave in validated[0]:
-        prior=wave["collection"]
-        if prior["scope_fingerprint"]!=packet["scope_fingerprint"] or wave["request"]["origin"]!=current["origin"]:
-            continue
-        reused={x["url"] for x in prior.get("reused_pages",[])}
-        physical={x["url"] for x in prior["pages"] if x["url"] not in reused}
-        physical.update(x["url"] for x in prior["retrieval_errors"])
-        if physical.intersection(fresh) and captured<=_time(prior["captured_at"]):
-            raise ValueError("fresh retry capture must postdate exact earlier physical observation")
+    # A retry must be an actual new observation, not a cache projection.
+    latest=_latest_physical_capture_times(validated[0],packet["scope_fingerprint"],current["origin"],fresh)
+    if any(captured<=_time(at) for at in latest.values()):
+        raise ValueError("fresh retry capture must postdate exact earlier physical observation")
     if not isinstance(snapshots,list) or len(snapshots)!=len(fresh):
         raise ValueError("one exact snapshot or unavailable disposition per planned fresh URL required")
     by_url={};size=0

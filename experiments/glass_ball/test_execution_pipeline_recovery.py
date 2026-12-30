@@ -1032,3 +1032,95 @@ class RecoveryCachedAssociation(unittest.TestCase):
         forged["retained_chain_fingerprint"]=r._fingerprint({k:w for k,w in forged.items() if k!="retained_chain_fingerprint"})
         with self.assertRaises(ValueError):r.replay_pipeline_recovery_retained_chain(b,c,v["journal"],forged,**common,expected_chain_fingerprint=forged["retained_chain_fingerprint"])
         self.assertEqual(p.inspect_research_pipeline(b,c,v["journal"],**common),v)
+
+
+class RecoveryActionWorksheet(unittest.TestCase):
+    def test_lossless_tasks_exact_actions_and_physical_group_identity(self):
+        from execution_workbench_sources import _page_digest
+        b,c,v,pl,cap,review,ch,kw=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"]
+        opts=next_options(review,all_cases=True)
+        for row in opts:
+            rr=next(x for x in review["cases"] if x["case_id"]==row["case_id"])
+            if rr["waves"]:
+                task=next(t for t in rr["merged"]["workbench"]["next_tasks"] if t["lever"]=="buyer")
+                row.update(assessment_as_of=NEW_DEADLINE,directives=[dict(task_id=task["task_id"],
+                    alternative=(task["alternatives"] or [None])[0],urls=["https://shared.example/fixture"])])
+        def sheet(choices=opts,prior=ch,priorpin=pin):
+            return r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],prior,choices,**kw,expected_prior_fingerprint=priorpin)
+        q=sheet()
+        base=r.prepare_pipeline_recovery_next(b,c,v["journal"],ch,opts,**kw,expected_recovery_checkpoint_fingerprint=pin)
+        self.assertEqual(q["recovery_next_fingerprint"],base["recovery_next_fingerprint"])
+        self.assertEqual(q["native_task_count"],sum(len(x["preview"]["task_worksheet"]) for x in base["cases"] if x["preview"]))
+        for a,z in zip(q["cases"],base["cases"]):
+            self.assertEqual({k:w for k,w in a.items() if k!="native"},{k:w for k,w in z.items() if k!="preview"})
+            if z["preview"] is None:
+                self.assertIsNone(a["native"]);continue
+            n=a["native"];tasks=copy.deepcopy(n["task_worksheet"])
+            for t in tasks:
+                if t.pop("question_uses_scope_suffix",False):t["question"]+=n["question_scope_suffix"]
+            self.assertEqual(tasks,z["preview"]["task_worksheet"])
+            self.assertEqual(n["unresolved"],z["preview"]["unresolved"])
+            self.assertEqual(n["directives"],z["preview"]["directives"])
+            self.assertEqual(n["preview_fingerprint"],z["preview"]["preview_fingerprint"])
+            self.assertEqual([x["batch"] for x in n["actions"] if "batch" in x],z["preview"].get("retained_review_plan",{}).get("batches",[]))
+        self.assertEqual(q["eligible_fresh_capture_group_count"],1)
+        self.assertEqual(q["avoided_duplicate_capture_requests"],2)
+        g=q["fresh_capture_groups"][0];self.assertEqual(len(g["consumers"]),3)
+        self.assertEqual(len({x["associations"][0]["task_id"] for x in g["consumers"]}),3)
+        first=next(x for x in q["cases"] if x["native"])
+        action=next(a for a in first["native"]["actions"] if a["kind"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS")
+        selection=dict(action["selection"],choices=q["choices"])
+        snapshots=[dict(url=g["url"],text=None,text_sha256=None,error="Fixture unavailable")]
+        batch=r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],ch,selection,snapshots,**kw,
+            expected_prior_fingerprint=pin,captured_at=NEW_DEADLINE)
+        chain=r.append_pipeline_recovery_fresh_completion(b,c,v["journal"],ch,selection,snapshots,[],**kw,
+            expected_prior_fingerprint=pin,captured_at=NEW_DEADLINE,expected_fresh_batch_fingerprint=batch["fresh_batch_fingerprint"],
+            recheck_by="2026-12-30T00:00:00Z")
+        retry=copy.deepcopy(opts);next(x for x in retry if x["case_id"]==first["case_id"]).pop("assessment_as_of")
+        y=sheet(retry,chain,chain["retained_chain_fingerprint"])
+        group=y["fresh_capture_groups"][0];self.assertEqual(group["eligible_consumer_count"],2)
+        held=next(x for x in y["cases"] if x["case_id"]==first["case_id"])
+        a=next(x for x in held["native"]["actions"] if x["kind"]=="IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS")
+        self.assertEqual(a["status"],"ADVANCE_ASSESSMENT_REQUIRED");self.assertFalse(a["append_allowed"])
+        self.assertEqual(a["capture_after_exclusive_by_url"],{g["url"]:NEW_DEADLINE})
+        with self.assertRaisesRegex(ValueError,"postdate"):
+            r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],chain,dict(a["selection"],choices=y["choices"]),snapshots,**kw,
+                expected_prior_fingerprint=chain["retained_chain_fingerprint"],captured_at=NEW_DEADLINE)
+        retry[-1]["assessment_as_of"]="2026-12-29T00:00:00Z"
+        split=sheet(retry,chain,chain["retained_chain_fingerprint"])
+        self.assertEqual(split["eligible_fresh_capture_group_count"],2)
+        self.assertEqual(split["avoided_duplicate_capture_requests"],0)
+        from unittest.mock import patch
+        search_choices=copy.deepcopy(retry)
+        search_choice=search_choices[-1];search_choice["directives"]=[];search_choice["round_options"]["max_queries"]=2
+        with patch("execution_research_pipeline.MAX_RESUMES",1):
+            exhausted=sheet(search_choices,chain,chain["retained_chain_fingerprint"])
+            search_case=next(x["native"] for x in exhausted["cases"] if x["case_id"]==search_choice["case_id"])
+            sa=next(x for x in search_case["actions"] if x["kind"]=="IMPORT_EXACT_SEARCH_RESULT")
+            self.assertEqual(sa["status"],"CHAIN_CAPACITY_EXHAUSTED");self.assertFalse(sa["append_allowed"])
+
+        self.assertFalse(q["execution_authorized"]);self.assertEqual(q["source_reads"],0)
+        manifest=dict(operation="recovery_action_worksheet",cases=c,expected_journal_fingerprint=v["journal_fingerprint"],
+            prior=ch,expected_prior_fingerprint=pin,choices=opts)
+        self.assertEqual(p.dispatch_pipeline(b,manifest,v["journal"],expected_ledger_sha256=sha(b),as_of=v["journal"]["as_of"])["recovery_artifact"],q)
+
+    def test_search_and_cache_only_worksheet_routes_preserve_explicit_choices(self):
+        b,c,v,pl,cap,review,ch,kw=checkpoint_fixture()
+        pin=ch["recovery_checkpoint_fingerprint"];opts=next_options(review)
+        rr=next(x for x in review["cases"] if x["case_id"]==opts[0]["case_id"])
+        task=next(x for x in rr["merged"]["workbench"]["next_tasks"] if x["lever"]=="buyer")
+        url=rr["waves"][-1]["collection"]["pages"][0]["url"]
+        opts[0]["directives"]=[dict(task_id=task["task_id"],alternative=(task["alternatives"] or [None])[0],urls=[url])]
+        opts[1]["round_options"]["max_queries"]=2;opts[1]["assessment_as_of"]=NEW_DEADLINE
+        q=r.prepare_pipeline_recovery_action_worksheet(b,c,v["journal"],ch,opts,**kw,expected_prior_fingerprint=pin)
+        cache=next(x["native"] for x in q["cases"] if x["case_id"]==opts[0]["case_id"])
+        a=next(a for a in cache["actions"] if a["kind"]=="REVIEW_REUSED_SOURCE_ASSOCIATIONS")
+        self.assertEqual(a["exact_snapshot_urls"],[]);self.assertEqual(a["captured_at_exact"],cache["as_of"])
+        batch=r.prepare_pipeline_recovery_fresh_batch(b,c,v["journal"],ch,dict(a["selection"],choices=q["choices"]),[],**kw,
+            expected_prior_fingerprint=pin,captured_at=a["captured_at_exact"])
+        self.assertEqual(batch["source_batch_kind"],"REUSED_ASSOCIATIONS_ONLY")
+        sr=next(x["native"] for x in q["cases"] if x["case_id"]==opts[1]["case_id"])
+        self.assertEqual(sr["next_action"],"IMPORT_EXACT_SEARCH_RESULT")
+        self.assertEqual(len(sr["query_plan"]["queries"]),2)
+        self.assertEqual(q["eligible_fresh_capture_group_count"],0)

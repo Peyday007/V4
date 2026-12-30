@@ -1005,3 +1005,92 @@ def prepare_pipeline_recovery_retained_next(ledger_bytes,cases,journal,chain,cho
     """Continue native research from all exact completed waves, not the old root."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _prepare_retained_next(state,chain,expected_chain_fingerprint,choices)
+
+
+def _prepare_recovery_action_worksheet(state,prior,pin,choices):
+    """One exact projection of current native choices, without transport or review."""
+    from execution_workbench_round import _latest_physical_capture_times
+    from execution_intelligence import research_packet
+    exact,current,chain,overlays=_fresh_prior(state,prior,pin)
+    nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
+    allowed=nxt.get("retained_append_allowed",True)
+    reviewed={x["case_id"]:x for x in current["review"]["cases"]}
+    rows=[];groups={}
+    for original in nxt["cases"]:
+        row={k:deepcopy(v) for k,v in original.items() if k!="preview"}
+        rows.append(row)
+        pv=original["preview"]
+        if pv is None:
+            row["native"]=None
+            continue
+        cid=row["case_id"];req=pv["active_request"];scope=req["scope"]
+        scope_packet=research_packet(scope)
+        suffix=" Business:"+scope_packet["research"][0]["question"].partition(" Business:")[2]
+        tasks=deepcopy(pv["task_worksheet"])
+        for task in tasks:
+            if task["question"].endswith(suffix):
+                task["question"]=task["question"][:-len(suffix)]
+                task["question_uses_scope_suffix"]=True
+        action=pv["next_action"]
+        native=dict(phase=pv["phase"],preview_fingerprint=pv["preview_fingerprint"],
+            active_request_fingerprint=_fingerprint(req),scope=deepcopy(scope),origin=req["origin"],as_of=req["as_of"],
+            question_scope_suffix=suffix,task_worksheet=tasks,unresolved=deepcopy(pv["unresolved"]),
+            metrics=deepcopy(pv["metrics"]),next_action=action,changed_source_urls=deepcopy(pv["changed_source_urls"]),
+            fresh_source_urls=deepcopy(pv["fresh_source_urls"]),reused_source_urls=deepcopy(pv["reused_source_urls"]),
+            directives=deepcopy(pv["directives"]),lead_routing=deepcopy(pv["lead_routing"]),actions=[])
+        row["native"]=native
+        selector=dict(case_id=cid,expected_next_fingerprint=nxt["recovery_next_fingerprint"])
+        if pv["query_plan"] is not None:
+            qp=pv["query_plan"]
+            native["query_plan"]=dict(query_plan_fingerprint=qp["query_plan_fingerprint"],
+                queries=deepcopy(qp["queries"]),deferred_associations=deepcopy(qp["deferred_associations"]))
+        if action=="IMPORT_EXACT_SEARCH_RESULT":
+            native["actions"].append(dict(kind=action,operation="recovery_action_worksheet",
+                required_result="exact native search result in round_options.search_result",choice_case_id=cid,
+                status="CALLER_INPUT_REQUIRED" if allowed else "CHAIN_CAPACITY_EXHAUSTED",append_allowed=allowed))
+        if action in ("IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS","REVIEW_REUSED_SOURCE_ASSOCIATIONS"):
+            fresh=pv["fresh_source_urls"];waves=overlays[cid]["waves"] if cid in overlays else reviewed[cid]["waves"]
+            lower=_latest_physical_capture_times(waves,scope_packet["scope_fingerprint"],req["origin"],fresh)
+            impossible=any(_time(at)>=_time(req["as_of"]) for at in lower.values())
+            eligible=allowed and not impossible
+            status="ADVANCE_ASSESSMENT_REQUIRED" if impossible else "CHAIN_CAPACITY_EXHAUSTED" if not allowed else "CALLER_INPUT_REQUIRED"
+            native["actions"].append(dict(kind=action,operation="recovery_fresh_batch",append_operation="recovery_fresh_append",
+                selection=deepcopy(selector),status=status,append_allowed=eligible,
+                captured_at_exact=req["as_of"] if not fresh else None,captured_at_at_most=req["as_of"],
+                capture_after_exclusive_by_url=lower,exact_snapshot_urls=deepcopy(fresh)))
+            for url in fresh:
+                identity=dict(origin=req["origin"],as_of=req["as_of"],url=url)
+                key=_fingerprint(identity)
+                group=groups.setdefault(key,dict(group_id=key,**identity,consumers=[]))
+                group["consumers"].append(dict(case_id=cid,preview_fingerprint=pv["preview_fingerprint"],
+                    capture_after_exclusive=lower.get(url),eligible=eligible,
+                    associations=[dict(task_id=d["task_id"],alternative=d["alternative"]) for d in pv["directives"] if url in d["urls"]]))
+        if "retained_review_plan" in pv:
+            retained=pv["retained_review_plan"]
+            native["retained_review_plan"]={k:deepcopy(v) for k,v in retained.items() if k not in ("active_request","batches")}
+            for batch in retained["batches"]:
+                native["actions"].append(dict(kind="START_EXACT_RETAINED_REVIEW_ROUND",operation="recovery_retained_batch",
+                    append_operation="recovery_retained_append",selection=dict(selector,batch_fingerprint=batch["batch_fingerprint"]),
+                    status="CALLER_INPUT_REQUIRED" if allowed else "CHAIN_CAPACITY_EXHAUSTED",append_allowed=allowed,
+                    batch=deepcopy(batch)))
+        native["search_result_fingerprint"]=pv["search_result_fingerprint"]
+    for g in groups.values():
+        eligible=[c for c in g["consumers"] if c["eligible"]]
+        bounds=[c["capture_after_exclusive"] for c in eligible if c["capture_after_exclusive"] is not None]
+        g.update(eligible_consumer_count=len(eligible),capture_after_exclusive=max(bounds,key=_time) if bounds else None,
+            capture_at_most=g["as_of"],independent_review_per_association=True)
+    usable=[g for g in groups.values() if g["eligible_consumer_count"]]
+    out={k:deepcopy(v) for k,v in nxt.items() if k not in ("protocol","cases","limitation")}
+    out.update(protocol="goal5_pinned_recovery_action_worksheet_v1",prior_fingerprint=pin,
+        cases=rows,fresh_capture_groups=list(groups.values()),
+        eligible_fresh_capture_group_count=len(usable),
+        avoided_duplicate_capture_requests=sum(g["eligible_consumer_count"]-1 for g in usable),
+        native_task_count=sum(len(r["native"]["task_worksheet"]) for r in rows if r["native"]),
+        limitation="Exact native next choices, not a selection or permission. Restore a factored task question by appending question_scope_suffix only when question_uses_scope_suffix is true. For a batch selection insert the top-level choices verbatim. Groups share asserted physical captures only, never semantic reviews; each append requires regenerated current pins. No reader or external action.")
+    return dict(out,action_worksheet_fingerprint=_fingerprint(out))
+
+
+def prepare_pipeline_recovery_action_worksheet(ledger_bytes,cases,journal,prior,choices,*,expected_ledger_sha256,
+        expected_journal_fingerprint,expected_prior_fingerprint):
+    state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
+    return _prepare_recovery_action_worksheet(state,prior,expected_prior_fingerprint,choices)
