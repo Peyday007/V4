@@ -1,0 +1,157 @@
+{
+  "receipt_version": 1,
+  "recorded_at_utc": "2026-12-31T07:14:50Z",
+  "purpose": "G4 independent focused local native check on exact changed V4 PR #4; not approval or activation",
+  "scope": "controlled native recovery fixtures only",
+  "repository": "Peyday007/V4",
+  "pr": 4,
+  "head": "a4e87b0d534d4a462bd6539270be6aa34cb2a6b7",
+  "base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "review_requested": [
+    "Peyday007"
+  ],
+  "state": "open",
+  "merged": false,
+  "mergeable": true,
+  "draft": false,
+  "prior_handoff": "https://github.com/Peyday007/V4/issues/2#issuecomment-8246296935",
+  "native_checkout_receipt": "https://github.com/Peyday007/V4/issues/2#issuecomment-8244185379",
+  "source_hashes": [
+    {
+      "path": "tests/v4-supervisor.test.mjs",
+      "expected": "2ffeb97eeecb7d8054a2a2833d3521c5a6ed2aa2",
+      "actual": "2ffeb97eeecb7d8054a2a2833d3521c5a6ed2aa2",
+      "ok": true
+    },
+    {
+      "path": ".codex/hooks/finish-job.mjs",
+      "expected": "a0a690f76aae63cb26945bd1a4e1efcbe77b6205",
+      "actual": "a0a690f76aae63cb26945bd1a4e1efcbe77b6205",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/canonical.mjs",
+      "expected": "fe10bdabd367975e08f9b1d6c6cbdbbfae4ef187",
+      "actual": "fe10bdabd367975e08f9b1d6c6cbdbbfae4ef187",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial-target.mjs",
+      "expected": "b22897209c4234b0bcddc67f5fc4897883c9dd66",
+      "actual": "b22897209c4234b0bcddc67f5fc4897883c9dd66",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/restore-objective.mjs",
+      "expected": "34fc0dab89f54857ab25771e4d249389c21d7acb",
+      "actual": "34fc0dab89f54857ab25771e4d249389c21d7acb",
+      "ok": true
+    },
+    {
+      "path": "scripts/merge-judge.mjs",
+      "expected": "780f9f6357cc4cb30da3699d0b1010fff1f35d8d",
+      "actual": "780f9f6357cc4cb30da3699d0b1010fff1f35d8d",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial.mts",
+      "expected": "92d4966237d1827fefde7cb429f5924119df7d7f",
+      "actual": "92d4966237d1827fefde7cb429f5924119df7d7f",
+      "ok": true
+    },
+    {
+      "path": "server/domain/engineeringTrial.mts",
+      "expected": "e6366e5f0cfce29a27f5cadfe8e1e9b07d4230df",
+      "actual": "e6366e5f0cfce29a27f5cadfe8e1e9b07d4230df",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/engineering-guard.mjs",
+      "expected": "86c5f43c88363debddad4260c42c03ae2505169b",
+      "actual": "86c5f43c88363debddad4260c42c03ae2505169b",
+      "ok": true
+    },
+    {
+      "path": "server/domain/instructionFidelity.mts",
+      "expected": "8cbed1f8f1c95c5727a2e95ea80324189c4668a4",
+      "actual": "8cbed1f8f1c95c5727a2e95ea80324189c4668a4",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/finish-job.mjs",
+      "expected": "f1500e114839d746cb84c52608d64c37447e9a35",
+      "actual": "f1500e114839d746cb84c52608d64c37447e9a35",
+      "ok": true
+    },
+    {
+      "path": "server/domain/ownerAsk.mts",
+      "expected": "b9d1913ff38df87d3b8fbe1d152b69c8cc79f31e",
+      "actual": "b9d1913ff38df87d3b8fbe1d152b69c8cc79f31e",
+      "ok": true
+    },
+    {
+      "path": "tests/v4-supervisor-terminal.test.mjs",
+      "expected": "3d2ae2e46ef1b65ce68ae74c16f6de4c03e1ce9d",
+      "actual": "3d2ae2e46ef1b65ce68ae74c16f6de4c03e1ce9d",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial-destination.mjs",
+      "expected": "fe66775f249b6fa70fb1f8ae467c28ca5297cc37",
+      "actual": "fe66775f249b6fa70fb1f8ae467c28ca5297cc37",
+      "ok": true
+    },
+    {
+      "path": "server/domain/deadlinePlan.mts",
+      "expected": "e7eddb9677a198aa2c76de9fb1ee95f5e3c18a13",
+      "actual": "e7eddb9677a198aa2c76de9fb1ee95f5e3c18a13",
+      "ok": true
+    }
+  ],
+  "execution": {
+    "node": "v24.24.0",
+    "command": "node --test tests/v4-supervisor.test.mjs tests/v4-supervisor-terminal.test.mjs",
+    "isolated_environment": "env -i local HOME, PATH guards, GIT_ALLOW_PROTOCOL=file, native mock gh and fixture stores; no denied external command logged; no private storage or credentials supplied",
+    "exit": 0,
+    "pass": 22,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 15582.700987,
+    "log_sha256": "8c65511f1b50222f394b4e12c1a62d79fab309dd12116fbab38d79f826276126",
+    "launch_correction": "Initial env-isolated PATH omitted the available Node executable, so no test ran; corrected by invoking absolute Node executable and adding its containing directory; suite executed once."
+  },
+  "new_control": "Supervised BLOCKED cannot stop without durable capture, including old locally BLOCKED ledgers; ordinary checkpoint-disabled BLOCKED retains NOT DONE and native inactivity. Existing 20 controls retained.",
+  "review_submissions": 0,
+  "exact_head_pr_actions": 0,
+  "known_dependencies": [
+    "trusted original scheduled startup, checkout/runtime binding",
+    "authenticated exact independent review",
+    "original protected continuation and all six independent adoption closure receipts",
+    "base branch unprotected; owner-only protection/review dependency documented in https://github.com/Peyday007/V4/issues/2#issuecomment-8246555347"
+  ],
+  "decision": "Independent native control passed. Authenticated exact review, protected base, trusted original scheduled startup and continuation, and six adoption closure remain NOT_PROVEN. Named dependencies; no evidence of missed eligible transition, no repeat missed-step alert.",
+  "g4": {
+    "starting_head": "75cea54eb7f395c423eeda8cc3b8d8fcf6eb7270",
+    "previous_checkpoint_blob": "5a790e9419f5ec868000c8a8e208c57b0543d0db",
+    "g1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "g1_status": "0c30274b8b7bb06224ecf8f4f6518fc816fb475f",
+    "v5_protected": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "qualified": 0,
+    "authenticated": 0,
+    "pr2072": {
+      "head": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+      "state": "open/unmerged"
+    },
+    "pr2079": {
+      "head": "7bd300673e038d3092a55fd7247a855422470352",
+      "state": "open/unmerged"
+    },
+    "native_g4_91": "95/95 repaired exact five-file replacement remains unadopted",
+    "last_scheduled_cheap_lane": "52866849536 unchanged success/no artifacts previously verified",
+    "most_recent_verified_targeted_closeout": "52653920548 artifact 18200217166 retained1/admitted0 mandatory demand missing",
+    "actual_gain": "NOT_PROVEN",
+    "next": "Existing G1 owner review/adopt repaired exact G4-91 replacement; sole protected owner integrate after review; independently compare matching actual item/route/checker/source/latency/qualification. No duplicate producer, repeat unchanged tests, new campaign or paid effects."
+  }
+}

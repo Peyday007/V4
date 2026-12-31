@@ -1,0 +1,30 @@
+✔ explicit CLI candidate DONE remains ACTIVE and nonzero when terminal publication fails; recovers once target is valid (1195.682257ms)
+✔ normal native Stop and old locally DONE fast path refuse an absent durable capture (1275.561614ms)
+✔ capped capture failures cannot release a stop; after cooldown one attempt recovers and stale local receipt cannot mask failed re-read (2656.484313ms)
+✔ ordinary checkpoint-disabled native Stop remains inactive (187.820379ms)
+✔ stale closed continuation missing a terminal check is reclassified ACTIVE and refused (564.239151ms)
+✔ opted-in legacy continuation terminal re-read cannot move its claim time or replace evidence (1203.719479ms)
+✔ old locally DONE candidate cannot mint a first claim from proof that no longer passes (199.162801ms)
+✔ unchanged command proof revalidates its exact durable receipt, while disappeared command proof cannot release (1106.387313ms)
+✔ carrier file and command cannot satisfy the same failing target evidence (425.706557ms)
+✔ no evidence command runs on an absent, dirty or wrong repository checkout (1081.712403ms)
+✔ same-number PR evidence follows the verified repository and its production branch (831.935908ms)
+✔ workflow evidence requires a successful target release job even when the run succeeded (747.525033ms)
+✔ registered deployment proof cannot borrow a descendant release or select another SHA (427.562581ms)
+✔ supervised BLOCKED cannot release Stop without a durable receipt, including old locally BLOCKED ledgers (3074.871441ms)
+✔ ordinary checkpoint-disabled BLOCKED retains its NOT DONE report and native inactivity (498.781839ms)
+✔ requires private storage and an untouched scheduled ledger (244.779166ms)
+✔ one V4 carrier recovers an expired legacy checkpoint and rejects a replaced version (824.7475ms)
+✔ ordinary V4 sessions stay untouched and a mismatched Codex session cannot finish (282.353137ms)
+✔ origin-checkpoint V4 heartbeat preserves the assigned repository and only accepts its exact terminal target (5.061011ms)
+✔ saved V4 heartbeat preserves the assigned repository and only accepts its exact terminal target (3.215948ms)
+✔ capture opens the assigned checkout and ignores the target tuple in stdin (5543.457108ms)
+✔ review must cover the actual second parent of the protected production merge (1.560053ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15582.700987
