@@ -1,0 +1,52 @@
+{
+  "classification": "controlled native legacy retained-evidence, recall and cost guard regressions only; no market outcome, review, approval or actual candidate throughput",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "g4_102_parent": "6942f70155583f46daf3c98e6e795ce1a99a0add",
+  "g4_101_replacement_sha256": "dfd2b8a6ba6bcefa786a36cabfb5832476293fb851463cfe2f5ff768cea818f7",
+  "verified_local_manifest_blobs_per_tree": 70,
+  "results": {
+    "base": {
+      "allowed": [],
+      "children": 0,
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 5,
+      "log_sha256": "58f4a14907163563ddd3581dbd586f3717579547a9822a2f3eb984db5c691d36",
+      "audit_sha256": "44f7d09e85d22d3b8e6788e1307a99efa2acd5f5763240a7e0e498765d9f9de9"
+    },
+    "repaired": {
+      "allowed": [],
+      "children": 0,
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 5,
+      "log_sha256": "58f4a14907163563ddd3581dbd586f3717579547a9822a2f3eb984db5c691d36",
+      "audit_sha256": "44f7d09e85d22d3b8e6788e1307a99efa2acd5f5763240a7e0e498765d9f9de9"
+    }
+  },
+  "actual_ledger": {
+    "path": "experiments/glass_ball/public-research-state.json",
+    "exact_blob": "a1f58010b97751f90114a7ad4436552d6de11d88",
+    "status": "not retrieved: both full file and blob connector routes returned Transport closed; not a ledger result, no raw data stored",
+    "catalog_blob": "baff60a6d2140ecd9a23588df6802cb00f24a432",
+    "remaining_test_count": 5,
+    "remaining_selection": [
+      "test_legacy_reuse.LegacyReuse.test_actual_ledger_adopts_old_evidence_and_preserves_refinement",
+      "test_legacy_reuse.LegacyReuse.test_actual_unpriced_hypothesis_earns_one_transaction_specific_probe",
+      "test_legacy_reuse.LegacyReuse.test_actual_retained_general_search_strings_are_not_lost",
+      "test_unit_economics.Loop.test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate",
+      "test_batch_scope_guard.SharedBatchControl.test_actual_retained_shared_mailing_has_inconsistent_unit"
+    ]
+  },
+  "prior_focused_native_supervisor_head": "a4e87b0d534d4a462bd6539270be6aa34cb2a6b7",
+  "prior_focused_native_supervisor_result": "22/22, 15.583s, sha256 8c65511f1b50222f394b4e12c1a62d79fab309dd12116fbab38d79f826276126, unchanged head not rerun",
+  "protected_v5": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+  "latest_scoped_scheduled": "52922827737 completed/cancelled",
+  "last_matching_actual_targeted": "52653920548 artifact 18200217166 retained1/admitted0",
+  "run_command": "from exact tree experiments/glass_ball: env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=$S/home TMPDIR=$S/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$W/guard G4_GUARD_SANDBOX=$S G4_GUARD_TREE=$T G4_GUARD_RUNNER=$W/guarded-legacy.py python3 $W/guarded-legacy.py",
+  "guard": "reuse exact g4_102/guard/sitecustomize.py; no permitted subprocess invoked"
+}

@@ -1,0 +1,11 @@
+test_adopt_retains_transaction_identity_for_existing_hypothesis (test_legacy_reuse.LegacyReuse.test_adopt_retains_transaction_identity_for_existing_hypothesis) ... ok
+test_reserved_capacity_prevents_starvation_even_when_model_selects_only_new (test_legacy_reuse.LegacyReuse.test_reserved_capacity_prevents_starvation_even_when_model_selects_only_new) ... ok
+test_only_exact_retained_quotes_can_be_retyped_and_provenance_preserved (test_legacy_reuse.LegacyReuse.test_only_exact_retained_quotes_can_be_retyped_and_provenance_preserved) ... ok
+test_general_cost_model_refuses_omitted_categories (test_legacy_reuse.LegacyReuse.test_general_cost_model_refuses_omitted_categories) ... ok
+test_inherited_transaction_is_computed_from_saved_quotes_before_new_search (test_legacy_reuse.LegacyReuse.test_inherited_transaction_is_computed_from_saved_quotes_before_new_search) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+OK
+G4_LEGACY_RESULT {"allowed": [], "children": 0, "denied": [], "errors": [], "failures": [], "skipped": [], "tests": 5}
