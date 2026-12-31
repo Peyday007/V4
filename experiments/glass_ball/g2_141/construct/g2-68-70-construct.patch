@@ -1,0 +1,123 @@
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -247,6 +247,8 @@
+     observations: number;
+     /** The lineage of the observations the value was reconstructed from (`claim:…`, `fact:…`, `opp:…`): its provenance. */
+     sources?: string[];
++    /** Exact selected observation IDs, distinct from upstream lineage. Absent in legacy rows. */
++    observationIds?: string[];
+     /**
+      * Present only when the reconstruction justifies a distribution (F2, 2026-11-17): the
+      * engine's draw of what these buyers pay and the evidence it is worth, exported the one way
+@@ -277,7 +279,7 @@
+    * never does (quant/pool.ts), so it is swept over its range as bounds.
+    * Absent, nothing filed bears on it.
+    */
+-  conversion?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  conversion?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /**
+    * A pooled design's fixed cost of one shared run, reconstructed from what
+    * supply was observed charging for a whole run (`fixed_cost_per_run`, B1j)
+@@ -285,7 +287,7 @@
+    * Absent, no run cost is filed for these buyers. A cost, never value: it
+    * lowers the contribution and raises nothing.
+    */
+-  fixedCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[] };
++  fixedCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[] };
+   /**
+    * What one deal pays its supplier, for a design that is not pooled and pays
+    * supply per deal (a MARGIN design: SUBCONTRACT, POOL with a single buyer),
+@@ -297,7 +299,7 @@
+    * market fact unless DIRECT and justified (invariant 39). Absent, the plan
+    * keeps its blind sweep.
+    */
+-  supplyCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  supplyCost?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /**
+    * A BROKER or REFERRAL design's take: the share of these buyers' price an
+    * intermediary keeps, reconstructed from the take rates filed for these
+@@ -308,7 +310,7 @@
+    * nothing filed bears on it, and the plan sweeps it conservatively as an
+    * assumption (invariant 39: an unknown commission is never read as 100%).
+    */
+-  commission?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
++  commission?: Pick<Estimate, 'tier' | 'p10' | 'p50' | 'p90'> & { observations: number; sources: string[]; observationIds?: string[]; evidence?: NonNullable<ConstructedArrangement['value']['evidence']> };
+   /** Parts nothing establishes yet: what the research round asks. */
+   unknownParts: string[];
+   /** Openings sharing this buyer, for the novelty check and the value evidence. */
+@@ -1109,7 +1111,7 @@
+     (await claimsByIds([...new Set(facts.flatMap((one) => one.sourceClaimId ? [one.sourceClaimId] : []))])).map((one) => [one.id, one]),
+   );
+   const moneyFacts = facts.filter((one) => [...FACT_PRICE_KEYS, ...FACT_COST_KEYS, ...FACT_RUN_COST_KEYS].includes(one.key) && one.sourceClaimId);
+-  const contexts = await claimFactContexts(input.projectId, moneyFacts.map((one) => one.sourceClaimId!));
++  const contexts = await claimFactContexts(input.projectId, moneyFacts.map((one) => one.sourceClaimId!), all);
+   for (const fact of facts) {
+     // This also protects paysFor, which bypasses quant's numeric pooling.
+     // Expired but correctly dated evidence still enters the ordinary aging path.
+@@ -1224,7 +1226,7 @@
+     if (constructionClaimFactIssue(fact, claim, node.name)) continue;
+     let contexts = contextsOf.get(fact.projectId!);
+     if (!contexts) {
+-      contexts = await claimFactContexts(fact.projectId!, claimsOf.get(fact.projectId!) ?? []);
++      contexts = await claimFactContexts(fact.projectId!, claimsOf.get(fact.projectId!) ?? [], [...byId.values()]);
+       contextsOf.set(fact.projectId!, contexts);
+     }
+     if (constructionClaimFactContextIssue(fact, claim, node.name, contexts.get(fact.sourceClaimId!))) continue;
+@@ -2595,6 +2597,11 @@
+   return value.used.length > 0 && value.used.every((id) => byId.get(id)?.unit === 'PARTICIPANT_SHARE');
+ }
+ 
++/** Selected observation identities are not independent sources; the pool already collapsed lineage. */
++function valueObservationIds(value: Estimate): string[] {
++  return [...new Set(value.used)].sort();
++}
++
+ function valueSources(value: Estimate, observations: readonly Observation[]): string[] {
+   const byId = new Map(observations.map((one) => [one.id, one]));
+   return [...new Set(value.used.flatMap((id) => byId.get(id)?.lineage ?? [id]))].sort();
+@@ -2917,14 +2924,18 @@
+   const asked = positionQuestions ? `${question} ${positionDecomposition(positionQuestions)}` : question;
+   const signature = arrangementSignature(design, demand, need, supply);
+   // What research about it depends on, under an identity: the evidence beside the signature.
++  // Preserve the historical digest when no additional distinct evidence is present.
++  // Nonpooled supplier rates and a volume fact also alter the arrangement's economics.
++  const priorIds = [...valueObs, ...riskObs, ...conversionObs, ...buyersObs, ...(pooled ? runCostObs : []), ...commissionObs].filter((one) => !one.broad).map((one) => one.id);
++  const addedIds = [...new Set([...volumeObs, ...(!pooled ? [...unitCostObs, ...runCostObs] : [])].filter((one) => !one.broad).map((one) => one.id))].filter((id) => !priorIds.includes(id));
+   const inputsDigestOf = (identity: string): string =>
+     digestOf([
+       'inputs/v1',
+       identity,
+       [demand, need, supply].map((one) => (one ? [one.ref, one.claimId] : null)),
+       args.precedent?.id ?? null,
+-      // A filed close rate or buyer count is new evidence too, and reopens a refutation (R3); none filed adds nothing.
+-      [...valueObs, ...riskObs, ...conversionObs, ...buyersObs, ...(pooled ? runCostObs : []), ...commissionObs].filter((one) => !one.broad).map((one) => one.id).sort(),
++      // A filed close rate, buyer count, volume or supplier cost is new evidence too; none filed adds nothing.
++      [...priorIds, ...addedIds].sort(),
+     ]);
+   // The signature this arrangement had while Brain's capability was spelt from the whole deliverables list, so a verdict reached under it carries over.
+   const legacySignature =
+@@ -2949,19 +2960,19 @@
+     stress,
+     evidenced,
+     value: value
+-      ? { tier: value.tier, p10: value.p10, p50: value.p50, p90: value.p90, observations: value.used.length, sources: valueSources(value, valueObs), ...valueEvidence(value), ...priceBasisOf(design, value.used.length, participantOnly(value, valueObs)) }
++      ? { tier: value.tier, p10: value.p10, p50: value.p50, p90: value.p90, observations: value.used.length, sources: valueSources(value, valueObs), observationIds: valueObservationIds(value), ...valueEvidence(value), ...priceBasisOf(design, value.used.length, participantOnly(value, valueObs)) }
+       : { tier: 'UNKNOWN', p10: 0, p50: 0, p90: 0, observations: 0 },
+     ...(conversion && conversion.used.length > 0 && conversionObs.length > 0 && conversion.tier !== 'UNKNOWN'
+-      ? { conversion: { tier: conversion.tier, p10: conversion.p10, p50: conversion.p50, p90: conversion.p90, observations: conversion.used.length, sources: valueSources(conversion, conversionObs), ...valueEvidence(conversion) } }
++      ? { conversion: { tier: conversion.tier, p10: conversion.p10, p50: conversion.p50, p90: conversion.p90, observations: conversion.used.length, sources: valueSources(conversion, conversionObs), observationIds: valueObservationIds(conversion), ...valueEvidence(conversion) } }
+       : {}),
+     ...(fixedCost && fixedCost.used.length > 0 && runCostObs.length > 0 && fixedCost.tier !== 'UNKNOWN'
+-      ? { fixedCost: { tier: fixedCost.tier, p10: fixedCost.p10, p50: fixedCost.p50, p90: fixedCost.p90, observations: fixedCost.used.length, sources: valueSources(fixedCost, [...riskObs, ...runCostObs]) } }
++      ? { fixedCost: { tier: fixedCost.tier, p10: fixedCost.p10, p50: fixedCost.p50, p90: fixedCost.p90, observations: fixedCost.used.length, sources: valueSources(fixedCost, [...riskObs, ...runCostObs]), observationIds: valueObservationIds(fixedCost) } }
+       : {}),
+     ...(supplyCost && supplyCost.used.length > 0 && unitCostObs.length + runCostObs.length > 0 && supplyCost.tier !== 'UNKNOWN'
+-      ? { supplyCost: { tier: supplyCost.tier, p10: supplyCost.p10, p50: supplyCost.p50, p90: supplyCost.p90, observations: supplyCost.used.length, sources: valueSources(supplyCost, supplyCostObs), ...valueEvidence(supplyCost) } }
++      ? { supplyCost: { tier: supplyCost.tier, p10: supplyCost.p10, p50: supplyCost.p50, p90: supplyCost.p90, observations: supplyCost.used.length, sources: valueSources(supplyCost, supplyCostObs), observationIds: valueObservationIds(supplyCost), ...valueEvidence(supplyCost) } }
+       : {}),
+     ...(commission && commission.used.length > 0 && commissionObs.length > 0 && commission.tier !== 'UNKNOWN'
+-      ? { commission: { tier: commission.tier, p10: commission.p10, p50: commission.p50, p90: commission.p90, observations: commission.used.length, sources: valueSources(commission, commissionObs), ...valueEvidence(commission) } }
++      ? { commission: { tier: commission.tier, p10: commission.p10, p50: commission.p50, p90: commission.p90, observations: commission.used.length, sources: valueSources(commission, commissionObs), observationIds: valueObservationIds(commission), ...valueEvidence(commission) } }
+       : {}),
+     unknownParts,
+     relatedOpenings: args.related.map((one) => one.id),

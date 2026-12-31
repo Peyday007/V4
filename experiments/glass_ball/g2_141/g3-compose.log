@@ -1,0 +1,5 @@
+Both orders produce identical cumulative projected opportunities; unchanged G2 cash extra patch applies/reverses
+G3 exact b78524fe8dd1f55c9c8e5f8a8b8e36d3df7ecae1, G3 03bz patch ef4a86865e4fe4fd59756c2ad15e0fe528c85b4d.
+G2-140 projected opportunities 3103776ae2ec4463be2b12e53d6c5eb9c566f557 + 03bz opportunities delta -> 243b83c491998fc50b9d6b77e4d61e62a08e5a7f.
+G3 native opportunities 402776a5288e3e8e859c92d792df4b65708533c8 + unchanged G2-138 cash-extra patch 5e67b21adef854fdd6e0204096bcf4718f280f12 -> same projection; validation ceab21db84e2935f0af79b03dc57bdc357799bad unchanged.
+Both reverse byte comparison clean. Linked/unlinked provisional hold/stop/read failure/grant/ceiling/replay controlled native SQLite 17/17 against exact composed G3 authority b82ead6a7fd10e8f0c8007ac8b252e78a5fd588e, cashMode 86679bb81a8c8dbc3c17a8117956ed37a1270e3d and cashAuthority e1c8c4d590c930de7c75ae021b31724745c42e7d. No native PG concurrency or actual market acceptance.

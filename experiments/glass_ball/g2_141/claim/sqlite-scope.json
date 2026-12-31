@@ -1,0 +1,65 @@
+{
+  "classification": "controlled exact extracted native goalPriceIdeasOfClaims/getOpportunity/goalPriceContexts SQL and parser with in-memory SQLite; minimal row model and mapping; not market evidence or PG",
+  "sources": [
+    {
+      "path": "g2-140-claim-owned/before/server/repos/research.ts",
+      "blob": "3ce537dbe7001344798f46114f107677c6eec36a"
+    },
+    {
+      "path": "g2-141-claim-owned/replay-after/server/services/industry/claimFactContext.ts",
+      "blob": "6be56e1639dc890281b1a880ecd0af43040c84be"
+    },
+    {
+      "path": "g2-141-claim-owned/replay-after/server/repos/cashPortfolio.ts",
+      "blob": "17cad89138ea8147d0165e2c26d0b90abe58d439"
+    },
+    {
+      "path": "g2-141-claim-owned/replay-after/server/domain/industry.ts",
+      "blob": "4733847da3bb6090bf5ff0c8f9cb4e79ed5a6893"
+    },
+    {
+      "path": "g2-141-claim-owned/replay-after/server/services/goals/goalWork.ts",
+      "blob": "392a949233901336ecad0395ba486c6056baf509"
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "results": [
+    {
+      "name": "SQL binds original oldest same-project question, not foreign older or later own scope",
+      "pass": true
+    },
+    {
+      "name": "SQL finds explicit legacy need but malformed question is held as known unresolved",
+      "pass": true
+    },
+    {
+      "name": "foreign-only claim does not create a local ask",
+      "pass": true
+    },
+    {
+      "name": "unrelated claim does not create price ask",
+      "pass": true
+    },
+    {
+      "name": "foreign opening held",
+      "pass": true
+    },
+    {
+      "name": "same exact local payer accepts both scoped asks",
+      "pass": true
+    },
+    {
+      "name": "native opening query cached across claims",
+      "pass": true
+    },
+    {
+      "name": "retired map invalidates earlier scope",
+      "pass": true
+    },
+    {
+      "name": "201 native SQL claim lookups use only 200+1 chunks",
+      "pass": true
+    }
+  ]
+}

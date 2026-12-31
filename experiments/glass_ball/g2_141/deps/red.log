@@ -1,0 +1,130 @@
+ACTUAL inputs {"ledger":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","duplicateFindings":["ff97ea14f73","faa51b7cbc7"],"otherFinding":"f6622532c8d","fixtureAuthority":"CONTROLLED_ID_LINEAGE_MAPPING_NOT_QUALIFICATION"}
+PASS actual same-source HVAC findings collapse to one selected population under either input ordering
+FAIL arrangement carries exact selected value Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:ff97ea14f73'
+- ]
+
+FAIL arrangement carries exact selected fixedCost Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:op-p4657'
+- ]
+
+FAIL arrangement carries exact selected supplyCost Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:postage'
+- ]
+
+FAIL arrangement carries exact selected conversion Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:sample'
+- ]
+
+FAIL arrangement carries exact selected commission Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:take'
+- ]
+
+FAIL changing the selected duplicate preserves separate lineage while changing observation identity Expected "actual" not to be strictly deep-equal to:
+
+undefined
+FAIL price evidence remains bound to selected exact source Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:ff97ea14f73'
+- ]
+
+FAIL price retains upstream lineage independently Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-lineage:common-hvac-offer'
+- ]
+
+FAIL pooled run direct cost retains historical documented $4,675 run fact selection Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:op-p4657'
+- ]
+
+FAIL nonpooled supplier cost retains historical postage $0.259 identity Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:postage'
+- ]
+
+FAIL selected conversion source retained Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:sample'
+- ]
+
+FAIL price bound on run cost is explicitly not selected buyer price evidence Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:op-p4657'
+- ]
+
+FAIL commission revenue retains separate price and take selections Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- [
+-   'fixture-fact:ff97ea14f73'
+- ]
+
+PASS scaled volume retains exact selection and existing quantile calculation
+PASS actual distinct grease-trap source is carried without conflating it with HVAC duplicate lineages
+PASS arithmetic model twin key and same population offer key do not split on provenance-only new selected ID
+FAIL actual evaluationKey changes with selected fact identity even when amount and lineage are unchanged Expected "actual" to be strictly unequal to:
+
+'209dc0c48f25e3a77e6e138bb0bb5c92299a5eff0802a38025a084f6362caf31'
+FAIL native same-fact arrangement digest changes on superseded nonpooled contractor rate Expected "actual" to be strictly unequal to:
+
+'4c833a250cd7d63cec2624c23888416e95bdf84bce52501062be1b95f8733402'
+FAIL native same-fact arrangement digest changes on superseded nonpooled run cost Expected "actual" to be strictly unequal to:
+
+'4c833a250cd7d63cec2624c23888416e95bdf84bce52501062be1b95f8733402'
+FAIL native same-fact arrangement digest changes on superseded volume Expected "actual" to be strictly unequal to:
+
+'4c833a250cd7d63cec2624c23888416e95bdf84bce52501062be1b95f8733402'
+PASS additional evidence identity already held is not duplicated in arrangement digest
+FAIL same inference session fields retain selected cost and conversion identity without widening authority The expression evaluated to a falsy value:
+
+  assert(out.find(x=>x.field==='directCosts')?.selectedEvidence?.length)
+
+FAIL audit includes actual portfolio and constructed price, volume and close; exact repeated rows collapse Expected values to be strictly equal:
+
+0 !== 2
+
+PASS legacy unselected arrangement does not invent a fact witness
+PASS unfiled commission never claims a selected commission witness
+PASS new witness IDs never appear in model price, cost, close, commission prose
+PASS controlled price not presented as established transaction or qualified plan
+{"pass":9,"fail":19,"actualLedgerFindings":3,"selectedDuplicateCount":1,"originalLineage":["fixture-lineage:common-hvac-offer"],"originalBounds":[26.391506150545755,30.000000000000004,34.10188091828131]}

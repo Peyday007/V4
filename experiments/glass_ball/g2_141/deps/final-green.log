@@ -1,0 +1,30 @@
+ACTUAL inputs {"ledger":"d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295","duplicateFindings":["ff97ea14f73","faa51b7cbc7"],"otherFinding":"f6622532c8d","fixtureAuthority":"CONTROLLED_ID_LINEAGE_MAPPING_NOT_QUALIFICATION"}
+PASS actual same-source HVAC findings collapse to one selected population under either input ordering
+PASS arrangement carries exact selected value
+PASS arrangement carries exact selected fixedCost
+PASS arrangement carries exact selected supplyCost
+PASS arrangement carries exact selected conversion
+PASS arrangement carries exact selected commission
+PASS changing the selected duplicate preserves separate lineage while changing observation identity
+PASS price evidence remains bound to selected exact source
+PASS price retains upstream lineage independently
+PASS pooled run direct cost retains historical documented $4,675 run fact selection
+PASS nonpooled supplier cost retains historical postage $0.259 identity
+PASS selected conversion source retained
+PASS price bound on run cost is explicitly not selected buyer price evidence
+PASS commission revenue retains separate price and take selections
+PASS scaled volume retains exact selection and existing quantile calculation
+PASS actual distinct grease-trap source is carried without conflating it with HVAC duplicate lineages
+PASS arithmetic model twin key and same population offer key do not split on provenance-only new selected ID
+PASS actual evaluationKey changes with selected fact identity even when amount and lineage are unchanged
+PASS native same-fact arrangement digest changes on superseded nonpooled contractor rate
+PASS native same-fact arrangement digest changes on superseded nonpooled run cost
+PASS native same-fact arrangement digest changes on superseded volume
+PASS additional evidence identity already held is not duplicated in arrangement digest
+PASS same inference session fields retain selected cost and conversion identity without widening authority
+PASS audit includes actual portfolio and constructed price, volume and close; exact repeated rows collapse
+PASS legacy unselected arrangement does not invent a fact witness
+PASS unfiled commission never claims a selected commission witness
+PASS new witness IDs never appear in model price, cost, close, commission prose
+PASS controlled price not presented as established transaction or qualified plan
+{"pass":28,"fail":0,"actualLedgerFindings":3,"selectedDuplicateCount":1,"originalLineage":["fixture-lineage:common-hvac-offer"],"originalBounds":[26.391506150545755,30.000000000000004,34.10188091828131],"inputSelection":["fixture-fact:ff97ea14f73"],"supersedingSelection":["fixture-fact:faa51b7cbc7"]}
