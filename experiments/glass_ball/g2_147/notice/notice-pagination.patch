@@ -1,0 +1,56 @@
+diff --git a/server/services/ownerNotices.ts b/server/services/ownerNotices.ts
+index 1e83efd..b31efe4 100644
+--- a/server/services/ownerNotices.ts
++++ b/server/services/ownerNotices.ts
+@@ -161,20 +161,39 @@ export async function readOwnerNotice(noticeId: string): Promise<OwnerNotice | n
+ export async function undeliveredOwnerNotices(projectIds: string[]): Promise<OwnerNotice[]> {
+   if (projectIds.length === 0) return [];
+   const marks = projectIds.map(() => '?').join(', ');
+-  const rows = await getDb().all<{ entity_id: string }>(
+-    `SELECT entity_id FROM project_events
+-      WHERE project_id IN (${marks}) AND event_type IN (?, ?) AND payload LIKE ?
+-      ORDER BY created_at ASC, id ASC LIMIT 200`,
+-    [...projectIds, OWNER_NOTICE_EVENTS.PLAN_READY, OWNER_NOTICE_EVENTS.IMPROVEMENT, '%"status":"READY"%'],
+-  );
+   const out: OwnerNotice[] = [];
+-  for (const { entity_id } of rows) {
+-    const notice = await readOwnerNotice(entity_id);
+-    if (notice && !notice.deliveredAt && projectIds.includes(notice.projectId)) {
+-      // Preserve historical READY rows, but never offer an unbound or now-stale plan completion.
+-      if (notice.kind === 'PLAN_READY' && !(await planNoticeCurrent(notice))) continue;
+-      out.push(notice);
++  // Cap actual offers, not the first 200 historical READY rows (which may all
++  // be delivered or stale). Page the existing append-only log in stable order.
++  // A fixed upper cursor bounds this pass even as another producer appends.
++  type ReadyCursor = { id: string; created_at: string };
++  const filter = `project_id IN (${marks}) AND event_type IN (?, ?) AND payload LIKE ?`;
++  const params = [...projectIds, OWNER_NOTICE_EVENTS.PLAN_READY, OWNER_NOTICE_EVENTS.IMPROVEMENT, '%"status":"READY"%'];
++  const upper = await getDb().get<ReadyCursor>(
++    `SELECT id, created_at FROM project_events WHERE ${filter} ORDER BY created_at DESC, id DESC LIMIT 1`, params,
++  );
++  const seen = new Set<string>();
++  let after: ReadyCursor | undefined;
++  while (upper && out.length < 200) {
++    const rows: (ReadyCursor & { entity_id: string })[] = await getDb().all(
++      `SELECT entity_id, id, created_at FROM project_events
++        WHERE ${filter} AND (created_at < ? OR (created_at = ? AND id <= ?))
++        ${after ? 'AND (created_at > ? OR (created_at = ? AND id > ?))' : ''}
++        ORDER BY created_at ASC, id ASC LIMIT 200`,
++      [...params, upper.created_at, upper.created_at, upper.id, ...(after ? [after.created_at, after.created_at, after.id] : [])],
++    );
++    for (const { entity_id } of rows) {
++      if (seen.has(entity_id)) continue;
++      seen.add(entity_id);
++      const notice = await readOwnerNotice(entity_id);
++      if (notice && !notice.deliveredAt && projectIds.includes(notice.projectId)) {
++        // Preserve history without offering an unbound or now-stale plan completion.
++        if (notice.kind === 'PLAN_READY' && !(await planNoticeCurrent(notice))) continue;
++        out.push(notice);
++        if (out.length >= 200) break;
++      }
+     }
++    if (rows.length < 200) break;
++    after = rows.at(-1);
+   }
+   // Only the newest hour's report is offered (by its hour, not by when it was written, so a
+   // recovered earlier hour never displaces it): an older one is superseded, never queued.

@@ -1,0 +1,7 @@
+PASS 200 unbound stale READY rows cannot hide current exact qualifying plan; PREPARE independently rechecks
+PASS 200 already-delivered READY rows do not consume undelivered offering cap
+PASS multiple obsolete pages, equal timestamps and duplicate historical row keys cannot starve/double-offer
+PASS offering cap remains 200 actual undelivered notices, oldest first; next becomes eligible after delivery
+PASS unrelated project and stale actual exact binding never surfaced; same valid plan later revalidated
+PASS empty scope and no READY history remain empty, existing report behavior independent
+{"pass":6,"fail":0,"backend":"node:sqlite, actual SQL on controlled in-memory fixtures; no external delivery"}
