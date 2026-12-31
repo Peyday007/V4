@@ -1,0 +1,27 @@
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+index 14411b2..7e4801f 100644
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -432,7 +432,8 @@ export async function forecastExecutionRevision(input: { revision: PlanRevisionI
+       if (!gap) continue;
+       const format = { deliveryCapacity: '{orders,withinDays,ownerHoursPerOrder,recurringCostAfterWindowCents,recurringPayer: OWNER|CLIENT|NONE}', paymentFees: '{basisPoints,fixedCents}', executionFixedCosts: '{costCents,maxContacts,windowDays}', executionSuccess: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_SETTLED_NO_REFUND,withinDays,refundDays}', executionDelivery: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_ON_TIME,withinDays}', executionPayment: '{successes,trials,unit: ORDER,definition: SETTLED_ON_TIME,withinDays}', executionRefund: '{successes,trials,unit: ORDER,definition: NO_REFUND,refundDays}' }[field];
+       const legs = input.revision.execution!.legs.filter((l) => l.opportunityId === id);
+-      const quantity = legs.length === 1 ? executionRequestedQuantity(field, legs[0], input.contract.terms) : null;
++      const leg = legs[0];
++      const quantity = legs.length === 1 && leg ? executionRequestedQuantity(field, leg, input.contract.terms) : null;
+       const { getOpportunity } = await import('../../repos/cashPortfolio.ts');
+       const opening = await getOpportunity(id);
+       const base = `Research ${field}: ${gap}. Accepted sourced fact value format: JSON ${format}. Retain source, exact passage, date and sample; never invent missing fields or zero costs. Comparable/component evidence is admissible when justified by the quantitative engine.`;
+diff --git a/server/services/planning/revisionModel.ts b/server/services/planning/revisionModel.ts
+index b80f1a6..dab1b11 100644
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -336,7 +336,7 @@ export async function executionResearchQuestionCurrent(opening: CashOpportunity,
+   const parts = question.split(EXECUTION_SCOPE_ORIGIN);
+   if (parts.length === 1) return true;
+   if (parts.length !== 2) return false;
+-  const match = /^([a-f0-9]{64})\nExecution research dimensions v1: /.exec(parts[1]);
++  const match = /^([a-f0-9]{64})\nExecution research dimensions v1: /.exec(parts[1] ?? '');
+   if (!match) return false;
+   const origin = await executionResearchOrigin(opening, field, now);
+   return !!origin && match[1] === origin.digest && question.endsWith(origin.declaration);

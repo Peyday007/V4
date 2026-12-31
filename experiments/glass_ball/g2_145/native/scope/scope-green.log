@@ -1,0 +1,8 @@
+PASS matches current delivery/payment/refund scope ACCEPTED
+PASS missing receipt horizon CANDIDATE_ONLY
+PASS explicitly unknown receipt horizon CANDIDATE_ONLY
+PASS obsolete delivery horizon CANDIDATE_ONLY
+PASS obsolete bank horizon CANDIDATE_ONLY
+PASS obsolete refund horizon CANDIDATE_ONLY
+PASS malformed fractional horizon CANDIDATE_ONLY
+RESULT 7/7

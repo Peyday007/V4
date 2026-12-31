@@ -1,0 +1,38 @@
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, executionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -24,6 +24,8 @@
+   capacity: ExecutionCapacity | null;
+   fees: PaymentFees | null;
+   executionSuccess: Estimate | null;
++  /** The exact receipt horizons read by the server loader; legacy/missing scope is not evidence. */
++  operationalScope?: ExecutionOutcomeScope | null;
+   fixedCosts: { costCents: number; maxContacts: number; windowDays: number } | null;
+   sources: string[];
+ }
+@@ -233,6 +235,7 @@
+     if (capacity && capacity.recurringPayer === 'OWNER' && capacity.recurringCostAfterWindowCents > 0) gap('SOFTWARE_LIMITATION', `${l.opportunityId}: ongoing owner obligations require an explicit recurring-cost adapter`);
+     if (capacity && sum(r.steps.filter((s) => s.performer === 'OWNER').map((s) => s.ownerHours ?? 0)) < capacity.ownerHoursPerOrder * l.maxOrders) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: the claimed owner work omits the delivery evidence's required hours`, [`${l.opportunityId}:deliveryCapacity`]);
+     if (!fees) gap('MISSING_EVIDENCE', `${l.opportunityId}: paymentFees evidence is missing, including an explicit zero if applicable`);
++    if (success && !matchesExecutionOutcomeScope(executionOutcomeScope(l, t.windowDays), b.operationalScope)) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess evidence scope does not match the plan's delivery, bank settlement and refund horizons; re-read the scoped outcome evidence`);
+     if (!success?.distributionJustified || !['DIRECT', 'COMPARABLE', 'COMPONENT'].includes(success.tier) || success.contested || (success.events ?? 0) < MIN_EVIDENCE_SAMPLE || !success.samples.length || !success.sources.length || !success.trace.length) gap(success?.contested ? 'ADVERSE_EVIDENCE' : 'MISSING_EVIDENCE', `${l.opportunityId}: executionSuccess needs sized joint evidence, or executionDelivery + executionPayment + executionRefund components, for delivered, accepted, settled and unrefunded orders within the plan's turnaround and refund windows`, success?.contested ? success.sources.map((x) => `${x.kind}:${x.ref}`) : []);
+     const variableCents = costs(l, true);
+     if (!b.fixedCosts || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+--- a/tests/fixtures/revisionForecast.ts
++++ b/tests/fixtures/revisionForecast.ts
+@@ -26,6 +26,6 @@
+   contract.digest = contractDigest(contract); r.contractDigest = contract.digest;
+   const operational = reconstruct({ nodes: [{ key: 'op', label: 'completed orders', unit: 'share', kind: 'RATE', min: 0, max: 1, context: { opportunity: 'o' }, material: [], observations: [{ id: 'record', context: { opportunity: 'o' }, lineage: ['complete-order-record'], source: { kind: 'URL', ref: 'https://fixture.example/orders' }, value: { kind: 'COUNT', successes: 999_999, trials: 1_000_000 } }] }] }, 'op').estimates['op']!;
+   const one = { opportunity: { id: 'o', title: 'Bookkeeping cleanup for dental practices', payer: 'Independent dental practices', reachableChannel: 'email to practice managers', offerScope: 'Year-end bookkeeping cleanup', fulfillmentOwner: 'A quoted bookkeeping contractor', requiredCapabilities: [], buyingSignal: 'practice managers buy bookkeeping cleanup', signalObservedAt: '2026-11-20', paymentTerms: 'prepaid', deliveryMethod: 'remote software delivery' }, index: 1, tier: 'QUALIFIED', agreed: false, agreedDeals: 0, competitiveAward: false, repeatable: true, columns: { payer: 'EVIDENCE', reachableChannel: 'EVIDENCE', offerScope: 'EVIDENCE', fulfillmentOwner: 'EVIDENCE', buyingSignal: 'EVIDENCE' }, fulfilledBy: { value: 'A quoted bookkeeping contractor', provenance: 'EVIDENCE', source: { kind: 'URL', ref: 'https://fixture.example/quote' } }, price: fixed(1000), capital: fixed(0), hours: fixed(0), daysToCash: fixed(2), directCost: fixed(20), volume: fixed(10_000), prospects: 10_000, respond: measuredRateInput({ trials: 100_000, low: 10_000, high: 10_000 }), close: measuredRateInput({ trials: 100_000, low: 50_000, high: 50_000 }), agreedValue: 0 } as unknown as ModelledOpportunity;
+-  const model: RevisionModel = { contactsPerDay: 200, gaps: [], permissionsMissing: [], identity: 'fixture-evidence', legs: [{ model: one, capacity: { orders: 10, withinDays: 5, ownerHoursPerOrder: 0, recurringCostAfterWindowCents: 0, recurringPayer: 'NONE' }, fees: { basisPoints: 290, fixedCents: 30 }, fixedCosts: { costCents: 10_000, maxContacts: 2000, windowDays: 30 }, executionSuccess: operational, sources: ['source-fixture'] }] };
++  const model: RevisionModel = { contactsPerDay: 200, gaps: [], permissionsMissing: [], identity: 'fixture-evidence', legs: [{ model: one, capacity: { orders: 10, withinDays: 5, ownerHoursPerOrder: 0, recurringCostAfterWindowCents: 0, recurringPayer: 'NONE' }, fees: { basisPoints: 290, fixedCents: 30 }, fixedCosts: { costCents: 10_000, maxContacts: 2000, windowDays: 30 }, executionSuccess: operational, operationalScope: { deliveryWithinDays: 10, paymentWithinDays: 5, refundObservationDays: 30 }, sources: ['source-fixture'] }] };
+   return { r, contract, model };
+ }

@@ -1,0 +1,8 @@
+PASS matches current delivery/payment/refund scope ACCEPTED
+FAIL missing receipt horizon ACCEPTED []
+FAIL explicitly unknown receipt horizon ACCEPTED []
+FAIL obsolete delivery horizon ACCEPTED []
+FAIL obsolete bank horizon ACCEPTED []
+FAIL obsolete refund horizon ACCEPTED []
+FAIL malformed fractional horizon ACCEPTED []
+RESULT 1/7
