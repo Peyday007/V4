@@ -1423,8 +1423,8 @@ function checkEvidence(l, g) {
     l.lastParkFp = fp;
   }
   if (due) word = 'DELIVER';
-  const needsReceipt = word === 'DONE' && requiresTerminalCapture(l);
-  // Never persist an apparent completion before the private writer returns.
+  const needsReceipt = ['DONE', 'BLOCKED'].includes(word) && requiresTerminalCapture(l);
+  // Never persist a terminal claim before the private writer returns.
   l.status = word === 'CONTINUE' || word === 'DELIVER' || needsReceipt ? 'ACTIVE' : word;
   if (word === 'DELIVER') arm(l, deliverPrompt(l));
   else if (word === 'CONTINUE') arm(l, continuePrompt(l, verdict, shift), { renew: progressed });
@@ -1436,7 +1436,7 @@ function checkEvidence(l, g) {
   if (word === 'DONE' || word === 'BLOCKED') {
     const captured = captureClaim(l, g);
     if (needsReceipt) {
-      if (captured) { l.status = 'DONE'; disarm(l); }
+      if (captured) { l.status = word; disarm(l); }
       else {
         const row = pendingTerminalCapture(l);
         rows.push(row);

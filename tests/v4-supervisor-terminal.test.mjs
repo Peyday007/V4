@@ -253,3 +253,41 @@ test('registered deployment proof cannot borrow a descendant release or select a
     assert.deepEqual(f.claims(),[]);
   }
 });
+
+test('supervised BLOCKED cannot release Stop without a durable receipt, including old locally BLOCKED ledgers',t=>{
+  for(const status of ['ACTIVE','BLOCKED']){
+    const f=fixture(t,{status});f.env.ENGINEERING_TRIAL_TARGET_ROOT=f.target;
+    const ledger=f.read();ledger.requirements[0].evidence=[];
+    ledger.requirements[0].block={code:'LEGAL_RISK',detail:'Fixture legal risk'};
+    if(status==='BLOCKED') ledger.lastCheck={word:'BLOCKED',rows:[{id:'R1',status:'blocked',detail:'Fixture legal risk'}]};
+    f.write(ledger);
+    const original=fs.readFileSync(f.rec), prior=JSON.parse(original);
+    prior.terminalClaim={id:'fixture-prior',session:'fixture-worker',at:prior.leases[0].at};
+    fs.writeFileSync(f.rec,JSON.stringify(prior));const before=fs.readFileSync(f.rec);
+    const failed=f.run('stop');assert.equal(JSON.parse(failed.stdout).decision,'block',failed.stdout+failed.stderr);
+    const checked=f.run('check');assert.equal(checked.status,1,checked.stdout+checked.stderr);
+    assert.match(checked.stdout,/^FINISH-JOB CONTINUE/);assert.match(checked.stdout,/TRIAL-CAPTURE.*NOT DONE/);
+    assert.equal(f.read().status,'ACTIVE');assert.deepEqual(f.claims(),[]);
+    assert.deepEqual(f.read().trial.captured,[]);assert.deepEqual(fs.readFileSync(f.rec),before);
+    assert.match(f.read().trial.failed.why,/registered correction does not match/);
+    fs.writeFileSync(f.rec,original);
+    const repaired=f.run('stop');assert.deepEqual(JSON.parse(repaired.stdout),{},repaired.stdout+repaired.stderr);
+    assert.equal(f.read().status,'BLOCKED');assert.equal(f.read().lastCheck.word,'BLOCKED');
+    assert.equal(f.claims().length,1);
+    const claim=path.join(f.records,'claims',f.claims()[0],'claim.json'), saved=fs.readFileSync(claim);
+    assert.equal(JSON.parse(saved).word,'BLOCKED');
+    const repeat=f.run('stop');assert.deepEqual(JSON.parse(repeat.stdout),{},repeat.stdout+repeat.stderr);
+    assert.equal(f.read().status,'BLOCKED');assert.equal(f.claims().length,1);assert.deepEqual(fs.readFileSync(claim),saved);
+    const expired=JSON.parse(fs.readFileSync(f.rec));expired.leases[0].checkpointVersion='0'.repeat(64);
+    fs.writeFileSync(f.rec,JSON.stringify(expired));
+    const stale=f.run('stop');assert.equal(JSON.parse(stale.stdout).decision,'block',stale.stdout+stale.stderr);
+    assert.equal(f.read().status,'ACTIVE');assert.equal(f.claims().length,1);assert.deepEqual(fs.readFileSync(claim),saved);
+  }
+});
+test('ordinary checkpoint-disabled BLOCKED retains its NOT DONE report and native inactivity',t=>{
+  const f=fixture(t,{supervised:false});const ledger=f.read();ledger.requirements[0].evidence=[];
+  ledger.requirements[0].block={code:'LEGAL_RISK',detail:'Fixture legal risk'};f.write(ledger);
+  const check=f.run('check');assert.equal(check.status,1,check.stdout+check.stderr);
+  assert.match(check.stdout,/^FINISH-JOB BLOCKED/);assert.equal(f.read().status,'BLOCKED');
+  assert.deepEqual(f.claims(),[]);assert.equal(f.run('stop').stdout,'');
+});
