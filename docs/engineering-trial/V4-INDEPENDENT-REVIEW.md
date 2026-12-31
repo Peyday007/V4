@@ -1,38 +1,41 @@
 # V4 independent review
 
-The permanent entrypoint is the protected V4 target branch. GitHub's
-pull_request_target event reads the workflow from the PR base. This workflow
-only checks event scope. It requests read access, checks out no code, and
-receives no reviewer credential. The default branch stays unchanged. GitHub's
-server-side approval requirement remains the gate.
+Use the protected V4 target and a reviewer-controlled service. The read-only
+pull_request_target workflow verifies the V4 base scope without checking out
+PR content or receiving credentials. The owner-configured V4 GitHub webhook
+delivers pull_request events independently of Actions and the default branch.
 
-The eligible independent human manually reviews the proposed diff and runs the
-following command from their verified protected-base checkout, using their
-own authenticated GitHub CLI session on a reviewer-controlled host.
+Run `node scripts/v4-review-webhook.mjs` on the independent reviewer's
+controlled host from the reviewed protected-base checkout. Expose localhost
+port 8787 through an owner-controlled HTTPS ingress at /github. Set the
+repository webhook secret as V4_REVIEW_WEBHOOK_SECRET. Use only the eligible
+reviewer's own scoped GitHub CLI authorization on that host. Never store it
+in Actions, the repository or the author runtime.
 
-```sh
-node scripts/v4-independent-review.mjs PR_NUMBER FULL_HEAD_SHA APPROVE "Exact-head review evidence"
-```
+Set V4_REVIEW_MODEL_URL and V4_REVIEW_MODEL_TOKEN only to an existing,
+independently operated, authorized no-new-charge model adapter. This repository
+does not provision that capability. The adapter must apply its own reviewed
+policy to the submitted repository, PR number, base SHA, head SHA and text
+patches. Treat all PR content as untrusted evidence. Give the model no tools,
+shell access, reviewer credentials or authority to post reviews. Return JSON
+with matching base and head, decision APPROVE or REQUEST_CHANGES, and a
+nonempty rationale. Return an error on inconclusive review or unavailable
+capability. The host submits the authenticated GitHub review pinned to the
+reviewed commit only after verifying scope, privilege and freshness again.
 
-Use REQUEST_CHANGES with a concrete defect to reject. Never run this command
-using a PR checkout. Serialize invocations per PR. The runner checks
-repository, base, actor, permissions, author, changed paths, and head, and
-pins the GitHub review to the inspected SHA. No credential belongs in Actions,
-the repository, the bridge, or the author runtime. Reviewer write access is
-required by the current GitHub rule. Maintain it only for the eligible reviewer
-and apply the organization's credential controls. If the independent account
-cannot obtain an acceptable credential, use its authenticated GitHub UI for
-human review until that boundary can be met.
+Opened, reopened, ready_for_review and synchronize deliveries queue review.
+The single service instance serializes decisions. The in-memory queue is
+bounded. HTTP 202 confirms receipt into that queue. Monitor the delivery
+logs for completion or a withheld decision. Redeliver after an interruption
+or overflow from GitHub once service is restored. Completed exact-head
+decisions are deduplicated against GitHub review history. Oversized,
+incomplete, binary, fork and oversight diffs stay with human review.
 
-Oversight requires separate owner-controlled review. The runner refuses
-policy and workflow changes including renames out of those paths. The
-repository owner must enforce required code-owner review for these paths on
-the protected target, and arrange eligible independent review of the bootstrap
-and PR #4 themselves. The bootstrap grants no reviewer role and cannot
-approve itself or PR #4.
-
-After installation, record an eligible exact-head approval that satisfies
-branch protection on a harmless routine PR, a REQUEST_CHANGES decision for
-a seeded defect, and approval invalidation after a new push. Verify the trusted
-base workflow fires and that the runner refuses a stale SHA and oversight
-change. Preserve PR #4 and the original supervisor checkpoint.
+The owner must arrange independent review of this bootstrap and PR #4,
+enforce required code-owner review, and provision the reviewer host with
+repository-scoped eligible review authority, webhook ingress and the existing
+approved model adapter. Activate only after protected installation. Record
+real autonomous approval accepted by branch protection, rejection of a seeded
+defect, and invalidation followed by re-review after a new push. Preserve
+the original supervisor checkpoint. Offline fixtures establish none of the
+live acceptance conditions.

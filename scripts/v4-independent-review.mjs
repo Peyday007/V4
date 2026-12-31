@@ -19,20 +19,22 @@ export function verify({ pr, files, actor, permission, number, head, decision, e
       files.some(file => oversight.test(file.filename) || oversight.test(file.previous_filename ?? ''))) {
     throw new Error('Incomplete inventory or oversight change requires separate human review');
   }
-  if (!['APPROVE', 'REQUEST_CHANGES'].includes(decision) || !evidence.trim()) {
+  if (decision !== undefined && (!['APPROVE', 'REQUEST_CHANGES'].includes(decision) || !evidence?.trim())) {
     throw new Error('Explicit independent decision and rationale required');
   }
 }
 
-export async function submit({ api, number, head, decision, evidence }) {
+export async function submit({ api, number, head, decision, evidence, baseSha }) {
   if (!Number.isSafeInteger(number) || number <= 0 || !/^[a-f0-9]{40}$/.test(head)) {
     throw new Error('PR number and full reviewed SHA required');
   }
+  if (decision === undefined) throw new Error('Review decision required');
   const root = `repos/${repository}/pulls/${number}`;
   const actor = (await api('user')).login;
   if (actor !== reviewer) throw new Error('Unexpected authenticated reviewer');
   const permission = (await api(`repos/${repository}/collaborators/${reviewer}/permission`)).permission;
   const before = await api(root);
+  if (baseSha && before.base.sha !== baseSha) throw new Error('Reviewed base advanced');
   const files = await api(`${root}/files?per_page=100`, { paginate: true });
   verify({ pr: before, files, actor, permission, number, head, decision, evidence });
   const reviews = await api(`${root}/reviews?per_page=100`, { paginate: true });
@@ -56,12 +58,12 @@ export async function submit({ api, number, head, decision, evidence }) {
   return { id: result.id, state: result.state };
 }
 
-function api(endpoint, { paginate, body } = {}) {
+export function api(endpoint, { paginate, body } = {}) {
   const args = ['api', '--hostname', 'github.com', endpoint];
   if (paginate) args.push('--paginate', '--slurp');
   if (body) args.push('--method', 'POST', '--input', '-');
   const result = JSON.parse(execFileSync('gh', args, {
-    input: body && JSON.stringify(body), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+    input: body && JSON.stringify(body), encoding: 'utf8', timeout: 15_000, maxBuffer: 32 * 1024 * 1024,
   }));
   return paginate ? result.flat() : result;
 }
