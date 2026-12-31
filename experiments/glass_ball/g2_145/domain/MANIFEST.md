@@ -1,0 +1,16 @@
+# G2-145 independent native domain compiler receipt
+
+- Observed 2026-12-31 20:55–20:57 UTC (actual compiler invocations recorded below; log elapsed is wall time rounded to seconds, not parallel sums). Local-only isolated projection; no sibling/protected write, API/model invocation, live effect, paid action, or credentials used.
+- G2 starting V4 branch eb34552f5811f136ceb22e63d084faf91dc0e411, checkpoint bc533cf23e372d2890e47341f2fcd4bdd355ef7d. Prior controlled historical G2-143 domain projection retained unchanged. Read-only V5 G3 exact head 98779dd8aa5f0eac960c568277a148ab531585c0; latest G1 no qualified. Source identities below independently verified via git hash-object after copying earlier exact G2 projection and fetching immutable G3 source bytes through existing GitHub connector; no stale scaffold modules in this six-file pure domain closure.
+
+## Exact source closure
+
+- G2 projection executionAskTransport.ts fc1dcbb62d7c0e2ab531cac26d3e4f1e2e1825ee, planReady.ts 621ee5c1dfccc51828e659859adea1da2c5bc67b, sessionPlanning.ts 52fa97a0d3f1219245eb2439d609aa0c94496e1c match G2-143 combined identity ledger and current G2 handoff.
+- Current exact G3 V5 imports quant.ts 3355bf99059357d2ab20b1c7d1c401f23374ffc0, scenario.ts e3055f10881d8de40d0440707ddd9616625eb22d, planningAlternatives.ts e51c95d36cee293b061be8d514d09617214b4772.
+- TypeScript 5.9.3 from pre-existing installed dependency path /workspace/scratch/7abed3c67d91/V5/node_modules. Current repository package blob 563f3daa9d9bb32c1f6cb69169f1c70f1a563e0b specifies ^5.7.2 (5.9.3 within range). Exact current repository tsconfig.json blob 122eb2dcdb60ddc116c5f217d2e61adc5991fac6; generated tsconfig.repository-domain.json modifies only include to those three roots, keeping all repository options and excludes, including strict, noUncheckedIndexedAccess, noImplicitOverride, verbatimModuleSyntax, noFallthroughCasesInSwitch and bundler resolution. Local minimal package.json sets type module for separate initial NodeNext syntax/semantic test.
+
+## Actual commands/results
+
+- Initial command wrapper /usr/bin/time absent (exit 127 before compiler); replaced only wrapper with date-based elapsed timestamp. Not a compiler or product failure. Native TS 5.9.3 `./node_modules/.bin/tsc -p tsconfig.json` strict domain roots completed exit 0, zero diagnostics, elapsed 2 seconds.
+- Decision-value stricter check: `./node_modules/.bin/tsc -p tsconfig.repository-domain.json` with actual current repository flags, six exact source files transitive closure, completed exit 0, zero diagnostics, elapsed 2 seconds. No source change required. Files and hash receipts in this directory. This is a real native pure-domain compiler pass of the composed G2 economic math/planning/provenance definitions, not extracted source, parser-only, synthetic fixtures, application services semantic pass, native actual DB/protected adoption, independent commercial review, or actual market outcome.
+- Prior actual controlled G2 chronology/matrix tests and matching G2/G3 scoped receipts retained, not repeated in this slice. Remaining: broad current services application compiler closure (separate G2 native worker), actual PG/protected adoption and genuinely independently authenticated actual GB2 packet(s) for end-to-end objective-specific plan. No market qualification or completion inferred.

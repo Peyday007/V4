@@ -1,0 +1,6 @@
+fc1dcbb62d7c0e2ab531cac26d3e4f1e2e1825ee	server/domain/executionAskTransport.ts
+621ee5c1dfccc51828e659859adea1da2c5bc67b	server/domain/planReady.ts
+e51c95d36cee293b061be8d514d09617214b4772	server/domain/planningAlternatives.ts
+3355bf99059357d2ab20b1c7d1c401f23374ffc0	server/domain/quant.ts
+e3055f10881d8de40d0440707ddd9616625eb22d	server/domain/scenario.ts
+52fa97a0d3f1219245eb2439d609aa0c94496e1c	server/domain/sessionPlanning.ts
