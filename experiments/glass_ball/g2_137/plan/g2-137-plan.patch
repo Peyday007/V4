@@ -1,0 +1,585 @@
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -41,7 +41,8 @@
+ import { newId } from '../../repos/util.ts';
+ import { getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, supersedeLink, workstreamEventsOfKind } from '../../repos/register.ts';
+ import { goalRoutePrefix, isRouteOpening, ROUTE_RANK_FIELD, routeRankOf } from '../../domain/routeOrigin.ts';
+-import { liveOpeningsWithRecordPrefix, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
++import { getOpportunity, liveOpeningsWithRecordPrefix, opportunitiesWithRecordPrefix } from '../../repos/cashPortfolio.ts';
++import { EXECUTION_EVIDENCE_FIELDS, scopeExecutionAsk } from '../planning/revisionModel.ts';
+ import { cardFact, cardFactsForProject } from '../../repos/cashCardFacts.ts';
+ import { readCapabilities } from '../cash/capabilities.ts';
+ import { recordPathwayAsk } from '../cash/answers.ts';
+@@ -82,7 +83,7 @@
+ import { evidenceCard } from '../cash/card.ts';
+ import { agreedToward, costedDeals, costPerDeal, countsNet, perDealToward } from '../cash/towardTarget.ts';
+ import { sameBuyers, sameOffering } from '../cash/duplicates.ts';
+-import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
++import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, measuredReachTimingBounds, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ArrangementSelection, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
+ import { contactsWithin } from '../cash/volume.ts';
+ import { grounded, requiredProbabilityOf, type ContractTerms, type FinancialAcceptance, type PlanRevisionInput, type QuantitativeInference } from '../../domain/sessionPlanning.ts';
+ import { cachedCashKnowledge } from '../quant/knowledge.ts';
+@@ -408,6 +409,8 @@
+    * evidence instead of sweeping blind (§79), with how far it climbed.
+    */
+   inferred: InferredInput[];
++  /** Exact numeric input witnesses, including constructed price/volume and other audit-only fields; not an inference reference or approval. */
++  inferenceEvidence?: InferenceEvidenceReading[];
+   /**
+    * Arrangements in the model whose price is the decision variable over an
+    * observed supply cost (`priceAsVariable`): the break-even and the price the
+@@ -831,6 +834,18 @@
+ 
+ export interface InferredInput extends QuantitativeInference {
+   title: string;
++  selectedEvidence?: ModelInput['selectedEvidence'];
++}
++
++export interface InferenceEvidenceReading {
++  opportunityId: string;
++  field: 'price' | 'capital' | 'hours' | 'daysToCash' | 'close' | 'respond' | 'directCost' | 'volume' | 'contactsPerDay';
++  provenance: ModelInput['provenance'];
++  /** Exact model input values; identity is additional audit data, not evidence of approval. */
++  value: number | null;
++  low: number | null;
++  high: number | null;
++  selectedEvidence: NonNullable<ModelInput['selectedEvidence']>;
+ }
+ 
+ export interface ResearchPriority {
+@@ -1155,8 +1170,15 @@
+ /** When the cash settles (Q2-7): a stated term on evidence, or an evidenced reconstruction whose p90 is inside the time left. */
+ function settlesState(one: ModelledOpportunity, target: TargetReading): { ok: boolean; basis: string } {
+   const days = one.daysToCash;
+-  const evidenced = days.provenance === 'EVIDENCE' || days.provenance === 'HISTORICAL';
+-  if (days.value !== null) return { ok: target.daysLeft !== null && days.value <= target.daysLeft && evidenced, basis: `${days.value} days to usable cash against ${target.daysLeft} left` };
++  if (days.value !== null) {
++    const measured = measuredReachTimingBounds(days);
++    const proven = measured !== null && Number.isFinite(days.value) && days.value >= 0;
++    const clock = `${days.value} days to usable cash against ${target.daysLeft} left`;
++    return {
++      ok: target.daysLeft !== null && measured !== null && Math.max(days.value, measured.high) <= target.daysLeft && proven,
++      basis: proven ? `modeled on stated terms: ${clock}` : `unestablished timing estimate: ${clock}; verify the full sale-to-usable-cash clock`,
++    };
++  }
+   const ev = inputEvidence(days, 'daysToCash');
+   if (ev.establishes && days.inferred) {
+     const ok = target.daysLeft !== null && days.inferred.p90 <= target.daysLeft;
+@@ -3265,9 +3287,12 @@
+       construction: refusedAcceptance.candidate?.source === 'RECONSTRUCTED' ? constructionOf(refusedAcceptance.candidate, null, []) : (refusedAcceptance.construction ?? constructionOf(refusedAcceptance.candidate, null, [])),
+     };
+     const permissions = target.achieved ? [] : await missingPermissions(target.projectId);
+-    const qualify = qualifyTest(model.liveOpenings, model.excluded);
++    const heldFit = !model.portfolio ? conditionalFitTest(model.arrangementSelection) : null;
++    const qualify = heldFit ?? qualifyTest(model.liveOpenings, model.excluded);
+     const refusedModels = arrangementModels(arrangements, model.estimates ?? [], target, undefined, model.arrangementConversions ?? null);
+-    const refusedLead = leadingArrangement(inGoalScope(arrangements, model), { portfolio: model.portfolio, candidateIds: refusedAcceptance.candidate?.opportunityIds ?? [] });
++    // With no evaluated baseline, a retained zero-fit design needs scoped validation,
++    // not the constructor's top-ranked transaction steps (which may be a hard cut).
++    const refusedLead = heldFit ? null : leadingArrangement(inGoalScope(arrangements, model), { portfolio: model.portfolio, candidateIds: refusedAcceptance.candidate?.opportunityIds ?? [] });
+     const refusedSteps = target.achieved || refusedInfeasible
+       ? []
+       : planSteps({ adoption: refusedPlan.adoption, reconstruction: refusedReconstruction, sales: [], nextTest: qualify, permissionsMissing: permissions, arrangement: refusedLead ? { arrangement: refusedLead, context: { ...arrangementStepContext(target, refusedModels.get(refusedLead.key) ?? null, { key: refusedLead.key, portfolio: model.portfolio }), unestimated: unestimatedLead(refusedLead, arrangements.length, refusedModels) } } : null, capital: capitalOf(target), measuredReply: measuredReplyOf(model.portfolio), titles: titlesOf(model), cashDays: cashDaysOf(model), daysLeft: target.daysLeft, capabilities: await readCapabilityInventory() });
+@@ -3303,6 +3328,7 @@
+       // never past its deadline or outcome, and never on a goal arithmetic rules out (C-10).
+       needsMoreOpenings: refusedContinuation.continues,
+       inferred: inferredInputs(model.considered),
++      inferenceEvidence: inferenceEvidenceOf(planOpenings(model)),
+       researchPriority: planResearchPriority({
+         reconstruction: refusedReconstruction,
+         adoption: refusedPlan.adoption,
+@@ -3451,23 +3477,52 @@
+       return { link, ok: checks.every((check) => check.ok), basis: checks.map((check) => check.basis).join(' | ') };
+     });
+     const constraintsFailed: string[] = [];
++    // A modeled breach remains a hold, but is not a measured impossibility.
++    // Keep the cautious model and the approval/chain gate, not the estimate
++    // as the owner's binding answer or the source's favourable floor.
++    const holdConstraint = (link: ChainLink, reason: string) => {
++      const check = links.find((one) => one.link === link);
++      if (check) { check.ok = false; check.basis += `; ${reason}`; }
++    };
+     for (const { one, deals } of members) {
++      // An independently bound funding minimum can exceed the owner's limit
++      // even while its unknown upper requirement leaves the modeled value null.
++      // The lower bound refutes only a selected lot, never proves affordability.
++      if (one.capital.value === null && target.capitalCeilingCents !== null) {
++        const floor = measuredHeldFloor(one.capital, true);
++        const lots = dealsTaken(one, deals) - one.agreedDeals + agreedLots(one);
++        if (floor !== null && lots > 0 && floor > target.capitalCeilingCents / 100) {
++          constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up at least ${floor} ${target.currency}, more than the ${target.capitalCeilingCents / 100} the owner said this goal may commit`);
++        }
++      }
+       if (one.capital.value !== null && one.capital.provenance !== 'UNKNOWN') {
+         const ceiling = target.capitalCeilingCents;
+         // Lots run one after another as their cash settles: the money held at once, never the sum of every lot.
+         const settles = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' ? one.daysToCash.value : null;
+-        const tied = lotsUnderCeiling(dealsTaken(one, deals) - one.agreedDeals + agreedLots(one), settles, target.daysLeft, one.capital.value, ceiling === null ? null : ceiling / 100).atOnce * one.capital.value;
+-        if (ceiling !== null && tied > ceiling / 100) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up ${Math.round(tied)} ${target.currency}, more than the ${ceiling / 100} the owner said this goal may commit, held at once`);
+-      }
+-      if (one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && target.daysLeft !== null && one.daysToCash.value > target.daysLeft) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" settles in ${one.daysToCash.value} days, after the ${target.daysLeft} left`);
++        const lots = dealsTaken(one, deals) - one.agreedDeals + agreedLots(one);
++        const tied = lotsUnderCeiling(lots, settles, target.daysLeft, one.capital.value, ceiling === null ? null : ceiling / 100).atOnce * one.capital.value;
++        if (ceiling !== null && tied > ceiling / 100) {
++          const floor = measuredHeldFloor(one.capital, true);
++          const measuredDays = measuredReachTimingBounds(one.daysToCash)?.low ?? null;
++          const minimum = floor === null || lots <= 0 ? null : measuredDays === null
++            ? floor * Math.min(1, lots)
++            : lotsUnderCeiling(lots, measuredDays, target.daysLeft, floor, ceiling / 100).atOnce * floor;
++          if (minimum !== null && minimum > ceiling / 100) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up at least ${Math.round(minimum)} ${target.currency}, more than the ${ceiling / 100} the owner said this goal may commit, held at once`);
++          else holdConstraint('ECONOMICS', `the modeled capital for "${one.opportunity.title.slice(0, 60)}" exceeds the goal limit; establish its funding and recycling terms`);
++        }
+       }
+-      // Reconstructed from comparable evidence (§79): nine worlds in ten settle too late.
+-      if (one.daysToCash.value === null && one.daysToCash.inferred?.justified && target.daysLeft !== null && one.daysToCash.inferred.p10 > target.daysLeft) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" would settle in at least ${Math.round(one.daysToCash.inferred.p10)} days in nine of ten reconstructed cases (${one.daysToCash.inferred.tier.toLowerCase()} evidence, ${one.daysToCash.inferred.observations} observations), after the ${target.daysLeft} left`);
++      // A late assumed or transferred clock is an unresolved timing link (see
++      // settlesState), not a measured impossibility. Use only the established
++      // favourable floor here; the cautious scenario still uses the adverse clock.
++      const measuredDays = measuredReachTimingBounds(one.daysToCash)?.low ?? null;
++      if (measuredDays !== null && target.daysLeft !== null && measuredDays > target.daysLeft) {
++        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" settles no earlier than ${measuredDays} days on the stated terms, after the ${target.daysLeft} left`);
+       }
+       if (one.price.value !== null && one.directCost.value !== null && one.directCost.provenance !== 'UNKNOWN' && one.price.value <= one.directCost.value) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" costs at least what it pays`);
++        const floor = measuredHeldFloor(one.directCost);
++        const price = priceSupported(one) && !one.price.contested ? one.price.high ?? one.price.value : null;
++        if (floor !== null && price !== null && Number.isFinite(price) && price >= 0 && floor >= price) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" costs at least what it pays`);
++        else holdConstraint('ECONOMICS', `the modeled direct cost for "${one.opportunity.title.slice(0, 60)}" reaches or exceeds its price; establish both terms`);
+       }
+       if (one.opportunity.expiresAt && Date.parse(one.opportunity.expiresAt) < now.getTime()) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" closed on ${one.opportunity.expiresAt.slice(0, 10)}`);
+     }
+@@ -3486,9 +3541,10 @@
+     if (members.length > 0 && awaitingDive.length === members.length) awaitingResearch.set(spec.key, members.map(({ one }) => one));
+     const reachOf = (counting: ReadonlySet<ModelledOpportunity>) =>
+       members.reduce((sum, { one, deals }) => {
+-        const late = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && target.daysLeft !== null && one.daysToCash.value > target.daysLeft;
++        const timing = measuredReachTimingBounds(one.daysToCash);
++        const late = timing !== null && target.daysLeft !== null && timing.low > target.daysLeft;
+         // An award not yet shown to pay in time is not reach: it must be won first.
+-        const unproven = one.competitiveAward && one.daysToCash.provenance !== 'EVIDENCE' && one.daysToCash.provenance !== 'HISTORICAL';
++        const unproven = one.competitiveAward && (timing === null || target.daysLeft === null || timing.high > target.daysLeft);
+         if (late) return sum;
+         // Agreed money is reach. New deals are reach only at a price buyers are
+         // shown to pay — never at a guessed or listed one.
+@@ -3497,7 +3553,8 @@
+         const taken = volumeEstablished(one) && one.repeatable ? Math.min(deals, buyersLeft(one) ?? deals) : deals;
+         const fresh = unproven || !(priceSupported(one) || counting.has(one)) ? 0 : taken;
+         // On a net target the best case is net too: the top price less the lowest cost of each deal, agreed ones included.
+-        const kept = net ? agreedToward(one, true, 'LOW') - fresh * costPerDeal(one, 'LOW') : one.agreedValue;
++        const favourable = optimisticHeldCost(one);
++        const kept = net ? agreedToward(favourable, true, 'LOW') - fresh * costPerDeal(favourable, 'LOW') : one.agreedValue;
+         return sum + kept + fresh * (one.price.high ?? one.price.value ?? 0);
+       }, 0);
+     const best = reachOf(new Set());
+@@ -3545,8 +3602,12 @@
+     if (target.capitalBeforeProofCents !== null && !target.proven) {
+       const test = target.capitalBeforeProofCents / 100;
+       const starters = members.filter(({ one }) => !one.competitiveAward && !(one.capital.value !== null && one.capital.provenance !== 'UNKNOWN' && one.capital.value > test));
+-      if (members.length > 0 && starters.length === 0 && !members.some(({ one }) => one.competitiveAward)) {
+-        constraintsFailed.push(`no step can start with ${test} ${target.currency} or less tied up, which is all the owner allows before money comes in`);
++      if (members.length > 0 && !members.some(({ one }) => one.competitiveAward)) {
++        // Unknown upper funding is not a possible starter when its admitted
++        // lower requirement alone exceeds the owner's before-proof limit.
++        const minimumStarters = members.filter(({ one }) => !one.competitiveAward && !((measuredHeldFloor(one.capital, true) ?? 0) > test));
++        if (minimumStarters.length === 0) constraintsFailed.push(`no step can start with ${test} ${target.currency} or less tied up, which is all the owner allows before money comes in`);
++        else if (starters.length === 0) holdConstraint('ECONOMICS', `no modeled step fits the ${test} ${target.currency} before-proof limit; establish actual money tied up`);
+       }
+     }
+     const cons = conservative(members, target);
+@@ -3559,9 +3620,13 @@
+     if (target.capitalCeilingCents !== null && cons.settled !== null && cons.settled < target.remainingCents / 100) {
+       const unconstrained = conservative(members, { ...target, capitalCeilingCents: null });
+       if (unconstrained.settled !== null && unconstrained.settled >= target.remainingCents / 100) {
+-        constraintsFailed.push(
+-          `run one after another inside the ${target.capitalCeilingCents / 100} ${target.currency} the owner said this goal may commit, the lots that settle before the deadline bring ${Math.round(cons.settled)} of the ${target.remainingCents / 100} still needed; the rest settle after the deadline`,
+-        );
++        // The cautious shortfall is not a measured ceiling. Reuse the
++        // held-market proof, whose favourable bounds can only overstate reach.
++        const limits = { capitalCeiling: target.capitalCeilingCents / 100, daysLeft: target.daysLeft };
++        const ceilings = members.map(({ one }) => heldCeiling(one, net, limits));
++        const ceiling = ceilings.reduce<number>((sum, bound) => sum + (bound ?? Infinity), 0);
++        if (ceiling < target.remainingCents / 100) constraintsFailed.push(`inside the ${limits.capitalCeiling} ${target.currency} the owner said this goal may commit, even the measured favourable lots bring at most ${Math.round(ceiling)} of the ${target.remainingCents / 100} still needed before the deadline`);
++        else holdConstraint('ECONOMICS', `the cautious capital-recycling model settles only ${Math.round(cons.settled)} inside the window; establish funding and timing`);
+       }
+     }
+     /*
+@@ -3572,18 +3637,44 @@
+      */
+     if (target.hoursCeiling !== null) {
+       const agreedHours = members.reduce((sum, { one }) => sum + (one.hours.value !== null && one.hours.provenance !== 'UNKNOWN' ? one.agreedDeals * one.hours.value : 0), 0);
++      const minimumHours = members.reduce((sum, { one }) => sum + one.agreedDeals * (measuredHeldFloor(one.hours) ?? 0), 0);
+       if (agreedHours > target.hoursCeiling + 1e-9) {
+-        constraintsFailed.push(`the agreed deals need ${Math.round(agreedHours * 10) / 10} owner hours, more than the ${Math.round(target.hoursCeiling * 10) / 10} owner hours this goal has`);
++        if (minimumHours > target.hoursCeiling + 1e-9) constraintsFailed.push(`the agreed deals need at least ${Math.round(minimumHours * 10) / 10} owner hours, more than the ${Math.round(target.hoursCeiling * 10) / 10} owner hours this goal has`);
++        else holdConstraint('FULFILMENT', 'the modeled agreed work exceeds the owner hours limit; establish the actual performer and owner hours');
+       }
++      // A nonrepeatable strategy selects actual deals, not prospective offers.
++      // Its measured lot-hour minimum is binding. Repeatable conversion and
++      // unknown work are not counted as an unavoidable minimum here.
++      const chosenMinimum = minimumHours + members.reduce((sum, { one, deals }) => sum + (one.repeatable ? 0 : deals * (measuredHeldFloor(one.hours) ?? 0)), 0);
++      if (chosenMinimum > target.hoursCeiling + 1e-9) constraintsFailed.push('the selected nonrepeatable deals and agreed work exceed the measured owner hours limit');
+     }
+     if (sweep.infeasibleShare === 1) {
+       const run = result?.strategies.find((one) => one.key === spec.key);
+-      constraintsFailed.push(...everyCaseInfeasible(run?.violations, run?.evaluated ?? 0, members, target, { exposure: cons.exposure }));
++      const reasons = everyCaseInfeasible(run?.violations, run?.evaluated ?? 0, members, target, { exposure: cons.exposure });
++      // The tested worlds have finite modeled ranges; unanimity over those
++      // worlds does not prove an unknown input hard-bounded. Preserve the
++      // hold; direct measured limits above still supply hard failures.
++      if (reasons.length > 0) {
++        const hours = (run?.evaluated ?? 0) > 0 && (run?.violations?.hours ?? 0) >= run!.evaluated;
++        if (hours) holdConstraint('FULFILMENT', reasons.join('; '));
++        else holdConstraint('ECONOMICS', reasons.join('; '));
++      }
+     }
+     // Spread over the goal's life: the owner's weekly pace, over the weeks left.
+-    if (target.capitalPerWeekCents !== null && cons.exposure !== null && target.daysLeft !== null) {
++    if (target.capitalPerWeekCents !== null && target.daysLeft !== null) {
+       const room = (target.capitalPerWeekCents / 100) * Math.max(1, Math.ceil(target.daysLeft / 7));
+-      if (cons.exposure > room) constraintsFailed.push(`ties up ${Math.round(cons.exposure)} ${target.currency}, more than ${Math.round(room)} at the owner's weekly pace before the deadline`);
++      const lowerOnlyMinimum = Math.max(0, ...members.filter(({ one, deals }) =>
++        one.capital.value === null && dealsTaken(one, deals) - one.agreedDeals + agreedLots(one) > 0)
++        .map(({ one }) => measuredHeldFloor(one.capital, true) ?? 0));
++      // The cautious run may have no exposure reading at all when the upper
++      // funding remains unknown. A valid lot minimum can still refute the cap.
++      if (lowerOnlyMinimum > room) {
++        constraintsFailed.push(`ties up at least ${lowerOnlyMinimum} ${target.currency}, more than ${room} at the owner's weekly pace before the deadline`);
++      } else if (cons.exposure !== null && cons.exposure > room) {
++        const minimum = Math.max(0, ...members.map(({ one }) => measuredHeldFloor(one.capital, true) ?? 0));
++        if (minimum > room) constraintsFailed.push(`ties up at least ${Math.round(minimum)} ${target.currency}, more than ${Math.round(room)} at the owner's weekly pace before the deadline`);
++        else holdConstraint('ECONOMICS', `the modeled money tied up exceeds ${Math.round(room)} ${target.currency} at the owner's weekly pace; establish actual funding`);
++      }
+     }
+     const missing = links.find((one) => !one.ok);
+     let verdict: PlanVerdict;
+@@ -3953,6 +4044,7 @@
+     // but never past the deadline or a recorded outcome, nor on a goal arithmetic rules out (C-10).
+     needsMoreOpenings: continuation.continues,
+     inferred: inferredInputs(model.considered),
++    inferenceEvidence: inferenceEvidenceOf(planOpenings(model)),
+     // The questions the plan Brain holds needs answered, then the run's own (C-9).
+     researchPriority: [...resolutions.map((one) => one.priority), ...planResearchPriority({
+       reconstruction,
+@@ -4707,6 +4799,22 @@
+ }
+ 
+ /**
++ * A zero-fit reserve without an evaluated baseline cannot enter the portfolio.
++ * Carry its existing evidence-ranked validation question instead, with no
++ * proposed sale, spending, or contribution. Hard cuts never reach this list.
++ */
++export function conditionalFitTest(selection: ArrangementSelection | null | undefined): NextTest | null {
++  const fit = selection?.conditionalFits?.[0];
++  if (!fit) return null;
++  return {
++    link: fit.link,
++    test: `Validate the exact unresolved constraint for "${fit.label}" (buyers: ${fit.buyer}): ${fit.reason}. Find sourced terms for this arrangement that establish whether it fits the stated limit; no sale or spend is authorized. If the source confirms a binding violation, hold the design out and re-plan.`,
++    by: 'BRAIN',
++    blocker: null,
++  };
++}
++
++/**
+  * The next test when nothing could be modelled. With live openings, one must
+  * be qualified — who pays, an offer and a price. With none (every buyer gone,
+  * or none ever found), nobody who pays is known at all, so the decisive
+@@ -4766,6 +4874,18 @@
+   return (target.capitalBeforeProofCents !== null && !target.scope?.capitalAssumed) || target.capitalPerWeekCents !== null;
+ }
+ 
++/** Exact model identities required for adoption: the transaction readers currently
++ * hold the direct opening model only. A synthetic channel/partner clone changes
++ * the route, rate, exposure and sometimes price; the base opening is not that
++ * clone's model. Legacy display titles and partial matches cannot attach the
++ * full reconstruction distribution to a different or incomplete plan.
++ */
++function exactReconstructionRouteIds(reading: Pick<VariantReading, 'members' | 'memberIds'>, titles: ReadonlyMap<string, string>): string[] | null {
++  const ids = reading.memberIds;
++  if (!Array.isArray(ids) || !Array.isArray(reading.members) || ids.length === 0 || ids.length !== reading.members.length || new Set(ids).size !== ids.length) return null;
++  return ids.every((id) => typeof id === 'string' && id.length > 0 && openingOfMember(id) === id && titles.has(id)) ? ids : null;
++}
++
+ /**
+  * Whether the reconstruction's strongest plan becomes THE plan (C-6). Pure.
+  *
+@@ -4795,6 +4915,8 @@
+   if (!r) return { adoption: { source: 'BASELINE', hypothetical: false, reason: 'no reconstruction ran: the plan is accepted, or nothing could be reconstructed' }, candidate: null };
+   const flagged = implausibility(r);
+   const titled = new Map(input.openings.map((o) => [o.opportunity.id, o.opportunity.title]));
++  const exactRoutes = exactReconstructionRouteIds(r.best, titled);
++  if (!exactRoutes) return { adoption: { source: 'BASELINE', hypothetical: true, reason: 'the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption' }, candidate: null };
+   const members = membersOf(r.best, titled);
+   // Only a change on the strongest combination's members is part of the plan (`changeBelongs`).
+   const real = r.best.changes.filter((c) => !c.label.startsWith('test:') && changeBelongs(c, members));
+@@ -4836,6 +4958,10 @@
+   const held = upside ? (r.established ?? null) : r.best;
+   if (!held) return hypothetical(`no reading of the reconstruction without its assumed moves was made, so it is not the plan: ${upside!.sentence}`);
+   if (!held.feasible) return hypothetical(`without its assumed moves the reconstruction does not run inside the limits${held.why ? ` (${held.why})` : ''}; ${upside!.sentence}`);
++  const heldRoutes = exactReconstructionRouteIds(held, titled);
++  if (!heldRoutes || heldRoutes.length !== exactRoutes.length || !heldRoutes.every((id) => exactRoutes.includes(id)) || held.implausible?.length) {
++    return { adoption: { source: 'BASELINE', hypothetical: true, reason: 'the no-assumptions reconstruction does not establish the same complete exact route membership as the proposed plan, or is flagged implausible; its figures cannot be assigned to that plan' }, candidate: null };
++  }
+   // A plan the investment committee finds sounder — fewer critical defects, or more evidenced money — beats the plan as held whatever its reach (§117).
+   const sounder = held === r.best && held.reach > 0 && defectOrder(held, r.baseline) < 0;
+   const beats = sounder || held.reach >= baseReach + MATERIAL_REACH || (held.reach >= baseReach - 1e-9 && held.settledP50 > baseP50 * (1 + MATERIAL_P50) + 1e-9);
+@@ -4846,7 +4972,7 @@
+         : `the reconstruction (${pctOf(r.best.reach)}, p50 ${moneyOf(r.best.settledP50)}) does not beat the plan as held (${pctOf(baseReach)}, p50 ${moneyOf(baseP50)}) materially`,
+     );
+   }
+-  const ids = members.resolved;
++  const ids = exactRoutes;
+   const names = ids.map((id) => (titled.get(id) ?? '').slice(0, 60));
+   if (ids.length === 0) return hypothetical('the reconstruction\'s strongest plan names no opening Brain holds');
+   /*
+@@ -4959,6 +5085,31 @@
+   return { reason, relax, headroomReach: r.headroom.reach, required: input.required, instantOnly };
+ }
+ 
++function measuredHeldFloor(x: ModelInput, funding = false): number | null {
++  // A source-bound minimum constrains favourable reach, not affordability.
++  if (x.fundingMinimum !== undefined) {
++    const { amount, field, sourceKind, sourceRef } = x.fundingMinimum;
++    return funding && !x.inferred && !x.contested && x.provenance === 'ASSUMPTION' && x.value === null &&
++      Number.isFinite(amount) && amount >= 0 && x.low === amount && (field === 'exposure' || field === 'requiredCapital') &&
++      (sourceKind === 'CLAIM' || sourceKind === 'CARD_FACT') && !!sourceRef && x.source?.kind === sourceKind && x.source.ref === sourceRef ? amount : null;
++  }
++  if ((x.provenance !== 'EVIDENCE' && x.provenance !== 'HISTORICAL') || x.inferred || x.contested) return null;
++  // A direct interval is modeled at its adverse high, but that high is
++  // not proof that every settlement is late or that fewer lots can settle.
++  // A malformed/detached bound cannot support an impossibility conclusion.
++  if (x.settlementBounds) {
++    const { low, high } = x.settlementBounds;
++    return Number.isFinite(low) && Number.isFinite(high) && low >= 0 && high >= low && high === x.value && high === x.low && high === x.high ? low : null;
++  }
++  const low = x.low ?? x.value;
++  return low !== null && Number.isFinite(low) && low >= 0 ? low : null;
++}
++
++function optimisticHeldCost(one: ModelledOpportunity): ModelledOpportunity {
++  const value = measuredHeldFloor(one.directCost) ?? 0;
++  return { ...one, directCost: { ...one.directCost, value } };
++}
++
+ /**
+  * What the agreements already held bring toward the target when each settles
+  * at its favourable end: every one whose settlement is unknown or inside the
+@@ -4971,9 +5122,9 @@
+   let sum = 0;
+   for (const one of openings) {
+     if (!(one.agreedValue > 0)) continue;
+-    const days = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' ? one.daysToCash.value : null;
++    const days = measuredHeldFloor(one.daysToCash);
+     if (days !== null && daysLeft !== null && days > daysLeft) continue;
+-    sum += agreedToward(one, net, 'LOW');
++    sum += agreedToward(optimisticHeldCost(one), net, 'LOW');
+   }
+   return sum;
+ }
+@@ -5005,18 +5156,18 @@
+  */
+ export function heldCeiling(one: ModelledOpportunity, net: boolean, limits: HeldLimits | null): number | null {
+   if (one.competitiveAward) return null;
+-  const known = (x: ModelInput): number | null => (x.value !== null && x.provenance !== 'UNKNOWN' ? x.value : null);
++  const favourable = optimisticHeldCost(one);
+   // Only a price buyers are shown to pay measures what a deal brings: a contested or assumed one bounds nothing.
+-  const price = priceSupported(one) ? (one.price.high ?? one.price.value) : null;
+-  const each = price === null ? null : perDealToward(one, price, net, 'LOW');
+-  const agreed = agreedToward(one, net, 'LOW');
++  const price = priceSupported(one) && !one.price.contested ? (one.price.high ?? one.price.value) : null;
++  const each = price === null ? null : perDealToward(favourable, price, net, 'LOW');
++  const agreed = agreedToward(favourable, net, 'LOW');
+   const lots = agreedLots(one);
+   const left = one.repeatable && one.prospects !== null && one.prospects !== undefined ? buyersLeft(one) : null;
+   let bound = left === null ? Infinity : left > 0 && each === null ? Infinity : agreed + left * (each ?? 0);
+   if (limits) {
+-    const days = known(one.daysToCash);
++    const days = measuredHeldFloor(one.daysToCash);
+     if (days !== null && limits.daysLeft !== null && days > limits.daysLeft) return 0;
+-    const capital = known(one.capital);
++    const capital = measuredHeldFloor(one.capital, true);
+     if (capital !== null && capital > 0 && limits.capitalCeiling !== null) {
+       if (capital > limits.capitalCeiling + 1e-9) return 0;
+       if (days !== null && days > 0 && limits.daysLeft !== null) {
+@@ -5066,7 +5217,7 @@
+   const relax: InfeasibleConclusion['relax'] = [];
+   if (!marketShort) {
+     if (limits.capitalCeiling !== null && total({ ...limits, capitalCeiling: null }) >= remaining - 0.5) {
+-      const steps = [...new Set(openings.flatMap((one) => (one.capital.value !== null && one.capital.value > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * one.capital.value!) : [])))]
++      const steps = [...new Set(openings.flatMap((one) => { const cap = measuredHeldFloor(one.capital, true); return cap !== null && cap > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * cap) : []; }))]
+         .filter((c) => c > limits.capitalCeiling! + 1e-9)
+         .sort((a, b) => a - b);
+       const enough = steps.find((c) => total({ ...limits, capitalCeiling: c }) >= remaining - 0.5);
+@@ -5566,24 +5717,28 @@
+         stage: { stage: 'OFFER', costSource: 'NONE_HELD' },
+       });
+       const held = memberIds.map((id) => input.cashDays?.get(id) ?? null).filter((d): d is { span: Span; standing: string } => d !== null);
+-      const cash: Span | null = held.length > 0 ? { low: Math.min(...held.map((d) => d.span.low)), high: Math.max(...held.map((d) => d.span.high)) } : null;
++      // A clock held for only some members does not bound the aggregate
++      // collection. In particular, every known member being late cannot prove
++      // that the unmeasured members pay late as well.
++      const knownCash: Span | null = held.length > 0 ? { low: Math.min(...held.map((d) => d.span.low)), high: Math.max(...held.map((d) => d.span.high)) } : null;
++      const cash = held.length === memberIds.length ? knownCash : null;
+       const lands: Span | null = cash ? { low: Math.round(sellDay.low + cash.low), high: Math.round(sellDay.high + cash.high) } : null;
+       const daysLeft = input.daysLeft ?? null;
+       const late = lands !== null && daysLeft !== null && lands.low > daysLeft;
+       const standing = [...new Set(held.map((d) => d.standing))].join('; ');
+-      const partial = held.length > 0 && held.length < memberIds.length ? ` for the ${held.length} of ${memberIds.length} openings whose days the model holds` : '';
++      const partialClock = knownCash && !cash ? ` Cash timing is held for only ${held.length} of ${memberIds.length} openings (about ${Math.round(knownCash.low)}–${Math.round(knownCash.high)} days after a sale; ${standing}); the remaining members' timing is not established, so the aggregate collection cannot be scheduled.` : '';
+       steps.push({
+         order: steps.length + 1,
+         label: 'Collect payment',
+-        detail: `Collect each buyer's payment or deposit and record it against the goal.${cash ? ` Cash is usable about ${Math.round(cash.low)}–${Math.round(cash.high)} days after a sale${partial} (${standing})${daysLeft !== null && lands ? `, ${lands.high <= daysLeft ? 'inside' : late ? 'OUTSIDE' : 'partly outside'} the ${daysLeft} days left` : ''}.` : ' When cash is usable is not yet established: the first sale measures it.'} ${COLLECTION_COST}`,
++        detail: `Collect each buyer's payment or deposit and record it against the goal.${cash ? ` Cash is usable about ${Math.round(cash.low)}–${Math.round(cash.high)} days after a sale (${standing})${daysLeft !== null && lands ? `, ${lands.high <= daysLeft ? 'inside' : late ? 'OUTSIDE' : 'partly outside'} the ${daysLeft} days left` : ''}.` : partialClock || ' When cash is usable is not yet established: the first sale measures it.'} ${COLLECTION_COST}`,
+         startDay: late ? null : lands,
+         when: late
+           ? `not scheduled: cash would be usable on ${spanText(lands!)} (${standing}), after the ${daysLeft} days left`
+           : lands
+-            ? `${spanText(lands)}: the sale's day plus ${Math.round(cash!.low)}–${Math.round(cash!.high)} days to usable cash${partial} (${standing})`
++            ? `${spanText(lands)}: the sale's day plus ${Math.round(cash!.low)}–${Math.round(cash!.high)} days to usable cash (${standing})`
+             : 'not yet scheduled: set by days to usable cash, which the first sale measures',
+         cost: 0,
+-        basis: held.length > 0 && held.every((d) => d.standing === 'proven') ? 'EVIDENCE' : 'ASSUMPTION',
++        basis: cash && held.every((d) => d.standing === 'proven') ? 'EVIDENCE' : 'ASSUMPTION',
+         owner: 'BRAIN',
+         ownerReason: null,
+         dependsOn: sellOrder,
+@@ -5728,9 +5883,22 @@
+     step.dependsOn = before.length > 0 ? before[before.length - 1]!.order : null;
+   }
+   // A plan that sells without delivering or collecting says so on its selling step, never silently (2026-11-24 investigation).
+-  const lacking = missingTransactionStages(steps);
+-  const seller = lacking.length > 0 ? steps.find((one) => one.stage?.stage === 'OFFER' || one.stage?.stage === 'REACH') : undefined;
+-  if (seller) seller.detail = `${seller.detail} Not yet a whole transaction: the plan holds no step to ${lacking.join(' or ')} for what it sells; ${lacking.length > 1 ? 'they are' : 'it is'} established before a buyer is asked to pay.`;
++  const sayMissing = (seller: PlanStep, lacking: TransactionStage[]) => {
++    seller.detail = `${seller.detail} Not yet a whole transaction: the plan holds no step to ${lacking.join(' or ')} for what it sells; ${lacking.length > 1 ? 'they are' : 'it is'} established before a buyer is asked to pay.`;
++  };
++  let scopedWarning = false;
++  for (const seller of steps) {
++    const lacking = missingScopedTransactionStages(seller, steps);
++    if (lacking.length > 0) {
++      sayMissing(seller, lacking);
++      scopedWarning = true;
++    }
++  }
++  if (!scopedWarning) {
++    const lacking = missingTransactionStages(steps);
++    const seller = lacking.length > 0 ? steps.find((one) => one.stage?.stage === 'OFFER' || one.stage?.stage === 'REACH') : undefined;
++    if (seller) sayMissing(seller, lacking);
++  }
+   return steps;
+ }
+ 
+@@ -5794,16 +5962,40 @@
+  * or say that it does not. Steps that sell nothing (research, a decision) are a
+  * search, not a transaction, and lack nothing here. Pure.
+  */
+-export function missingTransactionStages(steps: readonly Pick<PlanStep, 'stage' | 'executor'>[]): TransactionStage[] {
+-  const op = (s: Pick<PlanStep, 'executor'>) => s.executor?.operation ?? null;
+-  const sells = steps.some((s) => s.stage?.stage === 'OFFER' || s.stage?.stage === 'REACH' || op(s) === 'SEND_OFFER' || op(s) === 'REACH_BUYERS');
++type TransactionStepScope = Pick<PlanStep, 'stage' | 'executor' | 'openings' | 'arrangement'>;
++
++function transactionStageGaps(steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const op = (s: TransactionStepScope) => s.executor?.operation ?? null;
++  const stage = (s: TransactionStepScope) => s.stage?.stage ?? s.arrangement?.stage;
++  const sells = steps.some((s) => stage(s) === 'OFFER' || stage(s) === 'REACH' || op(s) === 'SEND_OFFER' || op(s) === 'REACH_BUYERS');
+   if (!sells) return [];
+   const out: TransactionStage[] = [];
+-  if (!steps.some((s) => s.stage?.stage === 'DELIVER' || op(s) === 'BRAIN_PRODUCES' || op(s) === 'SUPPLIER_DELIVERS')) out.push('deliver');
+-  if (!steps.some((s) => s.stage?.stage === 'COLLECT' || op(s) === 'COLLECT_PAYMENT')) out.push('collect payment');
++  if (!steps.some((s) => stage(s) === 'DELIVER' || op(s) === 'BRAIN_PRODUCES' || op(s) === 'SUPPLIER_DELIVERS')) out.push('deliver');
++  if (!steps.some((s) => stage(s) === 'COLLECT' || op(s) === 'COLLECT_PAYMENT')) out.push('collect payment');
+   return out;
+ }
+ 
++function transactionScopes(step: TransactionStepScope): string[] {
++  if (step.arrangement) return [`arrangement:${step.arrangement.key}`];
++  return (step.openings ?? []).map((id) => `opening:${id}`);
++}
++
++/** An identified sale's stages may not be borrowed from a different opening or arrangement.
++ * A scoped setup/acquisition is not itself a sale; legacy unscoped steps retain the aggregate check. */
++function missingScopedTransactionStages(seller: TransactionStepScope, steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const op = seller.executor?.operation;
++  const stage = seller.stage?.stage ?? seller.arrangement?.stage;
++  if (op ? op !== 'SEND_OFFER' && op !== 'REACH_BUYERS' : stage !== 'OFFER' && stage !== 'REACH') return [];
++  const gaps = new Set(transactionScopes(seller).flatMap((scope) =>
++    transactionStageGaps(steps.filter((step) => transactionScopes(step).includes(scope)))));
++  return (['deliver', 'collect payment'] as const).filter((one) => gaps.has(one));
++}
++
++export function missingTransactionStages(steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const gaps = new Set([...transactionStageGaps(steps), ...steps.flatMap((seller) => missingScopedTransactionStages(seller, steps))]);
++  return (['deliver', 'collect payment'] as const).filter((one) => gaps.has(one));
++}
++
+ /** How many times what remains a figure may stand (`IMPLAUSIBLE_MULTIPLE`, reconstruction.ts, which owns the critic's bounds). */
+ export { IMPLAUSIBLE_MULTIPLE };
+ 
+@@ -5883,6 +6075,7 @@
+     kill,
+     execution,
+     executor: stepExecutor({ operation: 'SEND_OFFER', execution }, inventory),
++    openings: [sale.opportunityId],
+     stage: { stage: 'OFFER', costSource: 'NONE_HELD' },
+   };
+ }
+@@ -6426,6 +6619,29 @@
+   return out;
+ }
+ 
++/**
++ * Retain witnesses for all actually held variants, including constructed and
++ * portfolio inputs omitted by the session's restricted inference-reference list.
++ * Collapse exactly repeated readings, not different evidence under one opening.
++ */
++export function inferenceEvidenceOf(openings: ModelledOpportunity[]): InferenceEvidenceReading[] {
++  const fields = ['price', 'capital', 'hours', 'daysToCash', 'close', 'respond', 'directCost', 'volume'] as const;
++  const rows = new Map<string, InferenceEvidenceReading>();
++  for (const one of openings) {
++    const add = (field: InferenceEvidenceReading['field'], input: ModelInput | undefined) => {
++      if (!input?.selectedEvidence?.length) return;
++      const row: InferenceEvidenceReading = {
++        opportunityId: one.opportunity.id, field, provenance: input.provenance,
++        value: input.value, low: input.low, high: input.high, selectedEvidence: input.selectedEvidence,
++      };
++      rows.set(JSON.stringify(row), row);
++    };
++    for (const field of fields) add(field, one[field]);
++    add('contactsPerDay', one.channel?.perDay);
++  }
++  return [...rows.values()];
++}
++
+ export function inferredInputs(considered: ModelledOpportunity[]): InferredInput[] {
+   const out: InferredInput[] = [];
+   const fields: Array<[InferredInput['field'], keyof ModelledOpportunity]> = [['daysToCash', 'daysToCash'], ['directCosts', 'directCost'], ['requiredCapital', 'capital'], ['close', 'close'], ['respond', 'respond']];
+@@ -6433,7 +6649,7 @@
+     for (const [field, key] of fields) {
+       const input = one[key] as ModelledOpportunity['price'];
+       if (!input.inferred) continue;
+-      out.push({ opportunityId: one.opportunity.id, title: one.opportunity.title, field, tier: input.inferred.tier, justified: input.inferred.justified, p10: input.inferred.p10, p50: input.inferred.p50, p90: input.inferred.p90, observations: input.inferred.observations, unit: field === 'directCosts' || field === 'requiredCapital' ? one.opportunity.currency : input.inferred.unit, sources: input.inferred.sources, trace: input.inferred.trace });
++      out.push({ opportunityId: one.opportunity.id, title: one.opportunity.title, field, tier: input.inferred.tier, justified: input.inferred.justified, p10: input.inferred.p10, p50: input.inferred.p50, p90: input.inferred.p90, observations: input.inferred.observations, unit: field === 'directCosts' || field === 'requiredCapital' ? one.opportunity.currency : input.inferred.unit, sources: input.inferred.sources, trace: input.inferred.trace, ...(input.selectedEvidence?.length ? { selectedEvidence: input.selectedEvidence } : {}) });
+     }
+   }
+   return out;
+@@ -7431,12 +7647,17 @@
+       opened.push(key);
+       continue;
+     }
+-    const question =
++    let question =
+       `Brain constructed a transaction from evidence it already holds: ${move.construct}. ${move.ask} ` +
+       (move.mustHit ? `For it to matter to the goal: ${move.mustHit}. ` : '') +
+       `${exclusionSentence(exclusions)} ` +
+       OPENING_SENTENCE +
+       'Where no source shows buyers pay for this, say so plainly — that refutes the construction and is a useful answer.';
++    if (typeof move.field === 'string' && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(move.field)) {
++      const opening = await getOpportunity(pathway.opportunityId);
++      if (!opening || opening.projectId !== t.projectId) continue;
++      question = scopeExecutionAsk(question, opening, move.field, null);
++    }
+     const round = await openConstructedRound({
+       goal,
+       projectId: t.projectId,

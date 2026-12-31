@@ -1,0 +1,112 @@
+{"name":"bid document fee (documented live audit category)","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"broker fee (documented live audit category)","direction":"ANOTHER_DELIVERABLE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"intermediary cut (controlled)","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"seller ask (historical negative category; controlled generic text)","direction":"ASKING_PRICE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"same-scope unobserved evidence","direction":"NO_EXCHANGE_SHOWN","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"aggregate rejected basis with raw twin (controlled)","direction":"AGGREGATE_VALUE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":true},"reach":0,"supported":false}
+{"name":"valid buyer purchase","direction":"SALE","price":{"low":200,"high":200,"value":200,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"raw unsourced hypothesis","direction":null,"price":{"low":200,"high":200,"value":200,"provenance":"ASSUMPTION","contested":false},"reach":200,"supported":false}
+{"name":"same-scope explicit unobserved proposal","direction":"NO_EXCHANGE_SHOWN","price":{"low":200,"high":200,"value":null,"provenance":"ASSUMPTION","contested":false},"reach":200,"supported":false}
+{"name":"prior G2-113 no-column rejection","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"no-column actual purchase","direction":"SALE","price":{"low":200,"high":200,"value":null,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"seller is actual buyer of this deliverable","direction":"SALE","price":{"low":200,"high":200,"value":200,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"valid price twin contradiction remains contested","direction":"SALE","price":{"low":200,"high":500,"value":null,"provenance":"ASSUMPTION","contested":true},"reach":500,"supported":false}
+PASS 13 focused source/native reach cases
+{"label":"controlled historical role-category replay; no live transaction","candidateCount":8,"negativeCount":6,"negatives":[{"value":250,"industry":"research","mechanism":"SERVICE","payer":"municipal parks department"},{"value":250,"industry":"research","mechanism":"SERVICE","payer":"domain buyers"},{"value":20,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"}],"all":[{"value":250,"industry":"research","mechanism":"SERVICE","payer":"municipal parks department"},{"value":250,"industry":"research","mechanism":"SERVICE","payer":"domain buyers"},{"value":20,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"},{"value":200,"industry":"research","mechanism":"SERVICE","payer":"small businesses"}],"noBound":{"prices":[250,250,20,200,200,200],"scope":"in the same sector (research)"},"validBound":{"prices":[250,250,20,200,200,200,200,200],"scope":"in the same sector (research)"}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'municipal parks department',
++     value: 250
++   },
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'domain buyers',
++     value: 250
++   },
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'small businesses',
++     value: 20
++   },
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'small businesses',
++     value: 200
++   },
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'small businesses',
++     value: 200
++   },
++   {
++     industry: 'research',
++     mechanism: 'SERVICE',
++     payer: 'small businesses',
++     value: 200
++   }
++ ]
+- []
+
+    at file:///workspace/scratch/89a5d07a9bea/g2-137-scenario-owned/replay.mjs:94:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      value: 250,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'municipal parks department'
+    },
+    {
+      value: 250,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'domain buyers'
+    },
+    {
+      value: 20,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'small businesses'
+    },
+    {
+      value: 200,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'small businesses'
+    },
+    {
+      value: 200,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'small businesses'
+    },
+    {
+      value: 200,
+      industry: 'research',
+      mechanism: 'SERVICE',
+      payer: 'small businesses'
+    }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

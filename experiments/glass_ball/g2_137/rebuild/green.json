@@ -1,0 +1,111 @@
+{
+  "classification": "controlled exact native rebuild→persisted plan summary; no actual commercial receipt",
+  "blobs": {
+    "planSet": "afbeb326224d330fc524563240446ab997f8a38b",
+    "plan": "368a15abe6c317bf76a0d4603e237a4183aaa7c6"
+  },
+  "passed": 9,
+  "total": 9,
+  "rows": [
+    {
+      "name": "native persisted rebuild count preserves actual survivor over hypothetical clone",
+      "actual": [
+        1,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "name": "surviving lead retains its own model and signed loss",
+      "actual": [
+        "b-survivor",
+        -130,
+        -130
+      ],
+      "expected": [
+        "b-survivor",
+        -130,
+        -130
+      ],
+      "pass": true
+    },
+    {
+      "name": "distinct untested route must not inherit distribution, floor, cash timing, or funding",
+      "actual": [
+        null,
+        0,
+        null,
+        null,
+        "PROVISIONAL",
+        false,
+        0
+      ],
+      "expected": [
+        null,
+        0,
+        null,
+        null,
+        "PROVISIONAL",
+        false,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "name": "distinct rebuilt provisional remains counted and actual survivor remains",
+      "actual": [
+        1,
+        1,
+        25
+      ],
+      "expected": [
+        1,
+        1,
+        25
+      ],
+      "pass": true
+    },
+    {
+      "name": "folded distinct openings retain both signed balances",
+      "actual": [
+        1,
+        -175,
+        -175
+      ],
+      "expected": [
+        1,
+        -175,
+        -175
+      ],
+      "pass": true
+    },
+    {
+      "name": "different strategies sharing opening count it once in set total",
+      "actual": -130,
+      "expected": -130,
+      "pass": true
+    },
+    {
+      "name": "conflicting historical representations cannot invent positive receipt",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "name": "unrelated opening observations sum",
+      "actual": 75,
+      "expected": 75,
+      "pass": true
+    },
+    {
+      "name": "modelled alternatives not added",
+      "actual": 60,
+      "expected": 60,
+      "pass": true
+    }
+  ]
+}

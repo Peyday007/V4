@@ -1,0 +1,895 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -30,11 +30,11 @@
+ import { breaksOperatingModel, fulfillerParty, goalOwnerLabour, operatingFactsOf, operatingFit } from '../../domain/operatingModel.ts';
+ import { excludedBy, exclusionLabel, goalExclusions, type ExclusionClass } from './exclusions.ts';
+ import { listOpportunities } from '../../repos/cashPortfolio.ts';
+-import { cardFactList, cardFactMap, cardFactsForMany } from '../../repos/cashCardFacts.ts';
++import { cardFactList, cardFactsForMany } from '../../repos/cashCardFacts.ts';
+ import { fulfillerIsATool, marketMismatch, offerShapeContradiction, sourceContradictions, type ContradictionScope, type SourceContradiction } from './sourceFit.ts';
+ import { foldSameOffering, offeringGroups, offeringRecordFoldable, offeringSurvivorFirst } from './duplicates.ts';
+ import { agreementsFor } from '../../repos/cashJourney.ts';
+-import { isOneTimeCost, perDealCostFigures, readMoneyFigures, readSettlementDays, withoutExampleBases } from './figures.ts';
++import { isOneTimeCost, perDealCostFigures, readMoneyFigures, readSettlementBounds, readSettlementDays, withoutExampleBases } from './figures.ts';
+ // The cost reader moved beside the figure reader so card readiness can share it (`engineCard.ts`); still exported here.
+ export { withoutExampleBases };
+ import { cashOutcomeLessons, INBOUND_MIN_VISITORS, LESSON_MIN_SAMPLE } from './journey/learning.ts';
+@@ -46,15 +46,15 @@
+ import { claimsByIds } from '../../repos/research.ts';
+ import { COMPARABLE_DEMAND_FIELD, routeGoalOf } from '../../domain/routeOrigin.ts';
+ import { STRUCTURES } from './properties.ts';
+-import { COMPETITIVE_AWARD } from './paymentTiming.ts';
++import { COMPETITIVE_AWARD, isCompetitiveAward } from './paymentTiming.ts';
+ import { PROVIDER_PAYOUT_DAYS } from './money.ts';
+ import { SCENARIO_LIMITS, type ScenarioModelDefinition, type ScenarioVariable, type SourceRef, type StrategySpec, type VariableProvenance } from '../../domain/scenario.ts';
+ import type { Workstream } from '../../domain/register.ts';
+ import type { TargetReading } from '../goals/target.ts';
+-import { inferCashQuantity, loadCashKnowledge, type CashKnowledge, type CashQuantity, type InferenceTarget } from '../quant/knowledge.ts';
++import { CASH_QUANTITIES, inferCashQuantity, loadCashKnowledge, type CashKnowledge, type CashQuantity, type InferenceTarget } from '../quant/knowledge.ts';
+ import { inputSample, toScenarioInput, toScenarioInputScaled, type InputSample } from '../quant/export.ts';
+ import { CONTACTS_PER_DAY_BOUNDS, evaluateGoalPortfolio, heldEvaluation, measuredRateInput, type GoalPortfolio, type PlannedOpening, type UnpricedPopulation } from '../goals/portfolio.ts';
+-import { SPREAD_FLOOR } from '../quant/pool.ts';
++import { ageOf, observationChronologyIssue, SPREAD_FLOOR } from '../quant/pool.ts';
+ import type { Estimate, EvidenceTier } from '../../domain/quant.ts';
+ import type { VariableSpec } from '../../domain/scenario.ts';
+ import { brainComparablePrices, capabilityPart, composeInvented, fittedDeliverable, provedDeliverable, inventionContext, nextInputQuestion, payerKey, TRANSFER_MATERIAL, type ConstructedArrangement, type InventedDesign } from './construct.ts';
+@@ -128,6 +128,28 @@
+ const STOPPED = new Set(['ARCHIVED', 'DECLINED']);
+ const TIER_ORDER: Record<string, number> = { READY_TO_TEST: 0, QUALIFIED: 1, CANDIDATE: 2, SIGNAL: 3 };
+ 
++/** Exact input identity, not an independent population count or an evidence upgrade. */
++export interface SelectedObservationEvidence {
++  role: 'QUANTITY' | 'COMMISSION' | 'PRICE_BOUND_COST';
++  observationIds: string[];
++  /** Upstream claim/fact lineage where construction has it, distinct from selection. */
++  lineageIds?: string[];
++}
++
++/** Legacy rows without observation IDs cannot claim a selection witness. */
++function selectedObservationEvidence(
++  source: { observationIds?: readonly string[]; sources?: readonly string[] },
++  role: SelectedObservationEvidence['role'] = 'QUANTITY',
++): SelectedObservationEvidence[] {
++  if (!source.observationIds?.length) return [];
++  return [{ role, observationIds: [...new Set(source.observationIds)].sort(), ...(source.sources ? { lineageIds: [...new Set(source.sources)].sort() } : {}) }];
++}
++
++/** Omit rather than invent a witness on legacy/unsized inputs. */
++function selectedEvidenceFields(evidence: SelectedObservationEvidence[]): { selectedEvidence?: SelectedObservationEvidence[] } {
++  return evidence.length ? { selectedEvidence: evidence } : {};
++}
++
+ /** One quantity about one opportunity, with where it came from. */
+ export interface ModelInput {
+   value: number | null;
+@@ -136,6 +158,13 @@
+   provenance: VariableProvenance;
+   source: SourceRef | null;
+   note: string;
++  /** Original admitted current settlement interval; value/low/high retain the adverse planning endpoint.
++   * Only the favorable-bound impossibility proof may use its low, never the conservative forecast. */
++  settlementBounds?: { low: number; high: number };
++  /** Evidence of own minimum only; upper funding remains unestablished. */
++  fundingMinimum?: { amount: number; field: 'exposure' | 'requiredCapital'; sourceKind: 'CLAIM' | 'CARD_FACT'; sourceRef: string };
++  /** Structured audit identity only. Economic equivalence keys deliberately omit it. */
++  selectedEvidence?: SelectedObservationEvidence[];
+   /**
+    * A distribution or narrowed range the quantitative inference engine (§79)
+    * reconstructed for an unknown from comparable or component evidence. `value`
+@@ -575,6 +604,7 @@
+       source: ref,
+       note: `evidenced (${one.value.tier}, ${one.value.observations} obs. of these buyers${from}): p10 ${p10} p50 ${p50} p90 ${p90}`,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(one.value)),
+       inferred: { tier: one.value.tier as EvidenceTier, justified: true, p10, p50, p90, observations: one.value.observations, ...sample },
+     };
+     return arrangementOpening(one, input, evidenced, evidenced.high!, transfer);
+@@ -592,6 +622,7 @@
+     // Swept over the reconstruction's range: an estimate carries no distribution (only evidence may). A price
+     // that is not evidence of these buyers under this design is ASSUMED, never a comparable (GH2): the
+     // reconstruction's tier described its observations, not what they establish here.
++    ...selectedEvidenceFields(selectedObservationEvidence(one.value)),
+     inferred: { tier: notEvidence.length ? 'ASSUMED' : (one.value.tier as EvidenceTier), justified: false, p10, p50, p90, observations: one.value.observations },
+   };
+   return arrangementOpening(one, input, price, high, transfer);
+@@ -682,6 +713,7 @@
+     source: { kind: 'OTHER', ref: `arrangement:${one.key}`, note: `price as the decision variable over an observed run cost${from}` },
+     note: sentence,
+     distribution: { kind: 'EMPIRICAL', values },
++    ...selectedEvidenceFields(selectedObservationEvidence(run, 'PRICE_BOUND_COST')),
+     inferred: { tier: 'ASSUMED', justified: false, p10: low, p50: Math.sqrt(low * high), p90: high, observations: 0 },
+   };
+   const opening = arrangementOpening(one, input, price, high, transferOf(one));
+@@ -882,6 +914,7 @@
+     note: `${sentence}; the buyer's price: ${price.note}`,
+     ...(distribution ? { distribution } : {}),
+     ...(inferred ? { inferred } : {}),
++    ...selectedEvidenceFields([...(price.selectedEvidence ?? []), ...(c && reading.basis !== 'ASSUMPTION' ? selectedObservationEvidence(c, 'COMMISSION') : [])]),
+     takeShare: { low: reading.low, high: reading.high, basis: reading.basis, established: reading.established },
+   };
+   return { revenue, commission: { ...reading, buyerPrice: { low: priceLow, high: priceHigh, provenance: price.provenance }, sentence } };
+@@ -1175,6 +1208,7 @@
+       `one shared run costs p10 ${Math.round(run.p10)} p50 ${Math.round(run.p50)} p90 ${Math.round(run.p90)} (${run.tier}, ${run.observations} obs.${from}); ` +
+       `a participant pays a share of it, and nobody has established how many share one run, so swept log-uniformly ${Math.round(low * 100) / 100}–${Math.round(high)} per deal`,
+     distribution: { kind: 'EMPIRICAL', values },
++    ...selectedEvidenceFields(selectedObservationEvidence(run)),
+     inferred: { tier: 'ASSUMED', justified: false, p10: low, p50: Math.sqrt(low * high), p90: high, observations: run.observations },
+   };
+ }
+@@ -1214,6 +1248,7 @@
+       source,
+       note: `evidenced ${stated}`,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(c)),
+       inferred: { tier: 'DIRECT', justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
+     };
+   }
+@@ -1225,6 +1260,7 @@
+     provenance: 'ASSUMPTION',
+     source,
+     note: `${stated}; reconstructed, not established (${c.tier.toLowerCase()} evidence), so swept over that range`,
++    ...selectedEvidenceFields(selectedObservationEvidence(c)),
+     inferred: { tier: c.tier as EvidenceTier, justified: false, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations },
+   };
+ }
+@@ -1321,6 +1357,7 @@
+       source: ref,
+       note: stated,
+       distribution: { kind: 'EMPIRICAL', values },
++      ...selectedEvidenceFields(selectedObservationEvidence(c)),
+       inferred: { tier: c.tier as EvidenceTier, justified: true, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations, ...sample },
+     };
+   }
+@@ -1332,6 +1369,7 @@
+     provenance: 'ASSUMPTION',
+     source: ref,
+     note: `${stated}; published without a sample, so swept over that range`,
++    ...selectedEvidenceFields(selectedObservationEvidence(c)),
+     inferred: { tier: c.tier as EvidenceTier, justified: false, p10: c.p10, p50: c.p50, p90: c.p90, observations: c.observations },
+   };
+ }
+@@ -1624,6 +1662,8 @@
+    * is never a reason to cut, only a reason to read lower.
+    */
+   misfit: string | null;
++  /** The unresolved constraint a modeled misfit names, never evidence of infeasibility. */
++  fitLink?: 'SETTLES_IN_TIME' | 'ECONOMICS' | 'FULFILMENT';
+   /**
+    * Set when a deal loses money at the middle readings only because its direct
+    * cost is the blind sweep (nothing to 60% of the top price, nobody having
+@@ -1633,7 +1673,7 @@
+   flag: string | null;
+   /** The share of its swept up-front money the goal's capital covers (1 when the goal states no limit). */
+   capitalFit: number;
+-  /** True when it ties money up before buyers commit and the goal's stated capital covers all of it. */
++  /** True when the screen models tied-up money and the whole modeled range fits the stated limit; not funding or action authority. */
+   usesCapital: boolean;
+ }
+ 
+@@ -1738,8 +1778,9 @@
+    * deals those hours cover at an unfavourable reading of hours per deal.
+    * Capital: the share of the swept up-front money the goal's stated capital
+    * covers scales the reading (P(capital ≤ allowed), as `sellingDays` reads
+-   * the deadline), and a design whose worst case the goal's capital covers
+-   * whole is not discounted for exposure — the owner allowed that money.
++   * the deadline), and a design whose modeled bounded range fits the stated
++   * limit is not discounted for exposure in this ranking. It is not verified
++   * coverage of actual funding, nor a grant to spend.
+    */
+   const hoursPerDeal = unfavourableHigh(one.hours);
+   const byHours = input.hours === null || input.hours === undefined ? Infinity : hoursPerDeal > 0 ? input.hours / hoursPerDeal : Infinity;
+@@ -1763,13 +1804,16 @@
+   const daysLow = one.daysToCash.low ?? one.daysToCash.value;
+   const capitalLow = one.capital.low ?? one.capital.value;
+   const hoursLow = one.hours.low ?? one.hours.value;
++  const late = daysLow !== null && daysLow > input.daysLeft;
++  const funding = input.capital !== null && input.capital !== undefined && capitalFit <= 0;
++  const labour = input.hours !== null && input.hours !== undefined && hoursLow !== null && hoursLow > input.hours;
+   const misfit =
+     daysLow !== null && daysLow > input.daysLeft
+-      ? `its money settles no sooner than ${Math.round(daysLow)} days, after the ${input.daysLeft} this goal has left`
++      ? `its modeled cash timing is outside the remaining ${input.daysLeft} days (modeled delay ${Math.round(daysLow)} days); timely usable cash is not established`
+       : input.capital !== null && input.capital !== undefined && capitalFit <= 0
+-        ? `it ties up ${capitalLow !== null && capitalLow > 0 ? `at least ${money(capitalLow)}` : `money (swept ${money(capitalLow ?? 0)}–${money(one.capital.high ?? one.capital.value ?? 0)})`} before money comes in, and this goal allows ${money(input.capital)}`
++        ? `its modeled up-front funding (swept ${money(capitalLow ?? 0)}–${money(one.capital.high ?? one.capital.value ?? 0)}) is outside the goal's stated ${money(input.capital)} capital limit; actual funding requirement is not established by this screen`
+         : input.hours !== null && input.hours !== undefined && hoursLow !== null && hoursLow > input.hours
+-          ? `one deal needs at least ${Math.round(hoursLow)} owner hours, more than the ${Math.round(input.hours)} owner hours this goal has`
++          ? `the modeled owner hours per deal (lower reading ${Math.round(hoursLow)} h) exceed the goal's stated ${Math.round(input.hours)} h; actual capacity is not established by this screen`
+           : null;
+   // A deal losing money at the middle readings: cut when something established its cost; read at the
+   // margin when the cost is only the blind sweep anchored on the top price (production arr_0a5793917577).
+@@ -1779,20 +1823,50 @@
+   const flag = loss && blindCost ? `${loss} (the cost is a blind sweep nobody established), so it is read as keeping nothing at the middle and enters only on its upside` : null;
+   const costMid = middle(one.directCost) ?? 0;
+   const fitNote = [
+-    input.capital !== null && input.capital !== undefined ? `capital: ${Math.round(capitalFit * 100)}% of its swept up-front money within the ${money(input.capital)} allowed${covered ? ', worst case covered' : ''}` : null,
+-    Number.isFinite(byHours) ? `owner hours: at most ${byHours.toFixed(1)} deal(s) in ${Math.round(input.hours!)} h at ${hoursPerDeal.toFixed(1)} h/deal` : null,
++    input.capital !== null && input.capital !== undefined ? `capital: ${Math.round(capitalFit * 100)}% modeled up-front funding fit against the ${money(input.capital)} stated limit${covered ? ', full modeled range treated as fitting for ranking' : ''}` : 'capital: no stated capital limit',
++    'ranking only; actual funding coverage and spending authorization are not established',
++    Number.isFinite(byHours) ? `modeled owner hours: at most ${byHours.toFixed(1)} deal(s) in ${Math.round(input.hours!)} h at ${hoursPerDeal.toFixed(1)} h/deal` : null,
+   ].filter(Boolean);
+   return {
+     value: misfit || lossMisfit || flag ? 0 : read(price),
+     upside: misfit || lossMisfit ? 0 : read(flag ? Math.max(0, Math.max(price, top) - costMid) : Math.max(price, top)),
+     basis: `${deals.toFixed(2)} deal(s) in ${input.daysLeft} days × ${Math.round(price)} (${arrangement.value.tier}: ${Math.round(position * 100)}% of the way from p10 to p50${c ? `, × a ${Math.round(share * 1000) / 10}% commission (${c.basis.toLowerCase()})` : ''}) × ${weight.toFixed(2)} for ${arrangement.stress.exposure.toLowerCase()} exposure; unknown links at their ${Math.round(SCREEN_QUANTILE * 100)}th percentile${fitNote.length ? `; ${fitNote.join('; ')}` : ''}`,
+     misfit: misfit ?? lossMisfit,
++    ...(misfit || lossMisfit ? { fitLink: late ? 'SETTLES_IN_TIME' : funding ? 'ECONOMICS' : labour ? 'FULFILMENT' : 'ECONOMICS' } : {}),
+     flag,
+     capitalFit,
+     usesCapital,
+   };
+ }
+ 
++/**
++ * The screen's modeled zero is not itself proof that the proposal violates a
++ * binding constraint. Only an admitted, uncontested source bound that fails
++ * even at its favourable end can exclude a misfit from conditional review.
++ * Keep this distinct from the numerical screen (including its adverse timing
++ * endpoint). No proof here establishes feasibility, funding or authority.
++ */
++function hardScreenMisfit(one: ModelledOpportunity, input: GoalFit): string | null {
++  const measured = (x: ModelInput) => x.source?.ref ? measuredReachTimingBounds(x) : null;
++  const days = measured(one.daysToCash);
++  if (days && days.low > input.daysLeft) return `the sourced earliest settlement (${days.low} days) exceeds the ${input.daysLeft} days left`;
++  const x = one.capital;
++  const minimum = x.fundingMinimum;
++  const sourceMinimum = minimum && !x.inferred && !x.contested && x.provenance === 'ASSUMPTION' && x.value === null &&
++    Number.isFinite(minimum.amount) && minimum.amount >= 0 && x.low === minimum.amount &&
++    (minimum.field === 'exposure' || minimum.field === 'requiredCapital') &&
++    (minimum.sourceKind === 'CLAIM' || minimum.sourceKind === 'CARD_FACT') &&
++    !!minimum.sourceRef && x.source?.kind === minimum.sourceKind && x.source.ref === minimum.sourceRef ? minimum.amount : null;
++  const capital = minimum === undefined ? measured(x)?.low ?? null : sourceMinimum;
++  if (input.capital != null && capital !== null && capital > input.capital) return `the sourced minimum up-front funding (${capital}) exceeds the stated ${input.capital} limit`;
++  const hours = measured(one.hours);
++  if (input.hours != null && hours && hours.low > input.hours) return `the sourced minimum owner hours (${hours.low}) exceed the stated ${input.hours} limit`;
++  const price = measured(one.price);
++  const cost = measured(one.directCost);
++  if (one.agreedValue === 0 && price && cost && cost.low > 0 && cost.low >= price.high) return `even the sourced lowest direct cost (${cost.low}) leaves no positive margin at the sourced highest price (${price.high})`;
++  return null;
++}
++
+ /** A constructed arrangement that did not take one of the model's slots, and why (S-17). */
+ export interface ArrangementCut {
+   arrangementKey: string;
+@@ -1844,6 +1918,8 @@
+   reasons: Array<{ reason: string; count: number }>;
+   /** The buyer populations of the designs refused for want of a price, most designs first (`UnpricedPopulation`). */
+   unpriced: UnpricedPopulation[];
++  /** The retained reserve's modeled zero-fit designs, in existing reserve order. No estimated reach. */
++  conditionalFits?: Array<{ arrangementKey: string; label: string; buyer: string; link: NonNullable<ArrangementScreen['fitLink']>; reason: string }>;
+ }
+ 
+ /**
+@@ -1913,7 +1989,7 @@
+  * risk, and the three took every design slot their buyers had.
+  */
+ export function modelledTwinKey(one: PlannedOpening): string {
+-  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null } : null);
++  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null, ...(x.settlementBounds ? { settlementBounds: x.settlementBounds } : {}), ...(x.fundingMinimum !== undefined ? { fundingMinimum: x.fundingMinimum } : {}) } : null);
+   const o = one.opportunity;
+   const { arrangementKey: _key, ...estimated } = one.estimated ?? ({ arrangementKey: '' } as NonNullable<ModelledOpportunity['estimated']>);
+   const pv = one.priceVariable;
+@@ -1967,8 +2043,9 @@
+  *      the goal's own terms — its days, what it still needs, and the capital
+  *      and hours it states — and one that cannot fit them (money settling
+  *      only after the deadline, capital beyond what it allows, a deal needing
+- *      more hours than it has, or every deal losing money) is cut with that
+- *      reason, leader or not; the rest are ordered by that reading, then
++ *      more hours than it has, or middle loss) is held out of the initial
++ *      model, leader or not. Only sourced impossibility cuts it from the
++ *      conditional reserve too; the rest are ordered by that reading, then
+  *      evidence tier, observations, exposure and the constructor's own order
+  *      — never by id; when the goal states capital, the strongest design that
+  *      puts it to work takes a `CAPITAL` slot;
+@@ -2015,6 +2092,7 @@
+   type Value = ConstructedArrangement['value'];
+   type Row = { arrangement: ConstructedArrangement; one: PlannedOpening; screen: ArrangementScreen; order: number; population: string; value: Value };
+   const rows: Row[] = [];
++  const conditional: Row[] = [];
+   /*
+    * Production 2026-11-19 (release e1daa132): once comparable pools were held
+    * to one order of magnitude (#1136), ~304 of 307 designs per goal were cut
+@@ -2095,10 +2173,20 @@
+     }
+     // One buyer population is one market however many designs reach it: the engine caps their deals together.
+     const planned: PlannedOpening = { ...one, marketKey: populationMarket(population) };
+-    const screen = screenArrangement(one, { value: screenValue ?? value, stress: arrangement.stress }, { remaining: input.remaining, daysLeft, contactsPerDay, capital: input.capitalAvailable ?? null, hours: input.hoursAvailable ?? null });
+-    // The goal's own terms leave it out, whatever it led with before: recorded with the reason, never a slot.
+-    if (screen.misfit) return void cut.push({ arrangementKey: arrangement.key, label: arrangement.label, population, screen: 0, upside: 0, reason: `it does not fit this goal: ${screen.misfit}` });
+-    rows.push({ arrangement, one: planned, screen, order, population, value });
++    const fit = { remaining: input.remaining, daysLeft, contactsPerDay, capital: input.capitalAvailable ?? null, hours: input.hoursAvailable ?? null };
++    const screen = screenArrangement(one, { value: screenValue ?? value, stress: arrangement.stress }, fit);
++    const row = { arrangement, one: planned, screen, order, population, value };
++    if (screen.misfit) {
++      const hard = hardScreenMisfit(one, fit);
++      cut.push({ arrangementKey: arrangement.key, label: arrangement.label, population, screen: 0, upside: 0, reason: hard
++        ? `it does not fit this goal: ${hard}`
++        : `conditional fit held out of initial model: ${screen.misfit}; modeled zero is not a proven impossibility` });
++      // Never take a ranked/leader/model slot on the unresolved fit, but do
++      // not destroy the design's existing path to an INCLUDE reasoning move.
++      if (!hard) conditional.push(row);
++      return;
++    }
++    rows.push(row);
+   });
+   const byScreen = (a: Row, b: Row) =>
+     b.screen.value - a.screen.value ||
+@@ -2256,9 +2344,30 @@
+     const reason = cutReasonClass(c.reason);
+     reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+   }
++  // Preserve the existing positive-ranked reserve first. Conditional zero
++  // screens may fill only unused reserve slots; no duplicate design/offer or
++  // twin, and no reordering of the ranked model. These are inputs a later
++  // reasoning move must re-evaluate, not a positive cash forecast.
++  const reserve = left.filter((r) => r.screen.value > 0).slice(0, RESERVE_ARRANGEMENTS);
++  const seenDesign = new Set([...picked, ...reserve].map(r => `${r.population}|${designKey(r.arrangement)}`));
++  const seenOffer = new Set([...picked, ...reserve].map(r => samePopulationOfferKey(r.arrangement, r.one)));
++  const seenTwin = new Set([...picked, ...reserve].map(r => modelledTwinKey(r.one)));
++  const conditionalFits: NonNullable<ArrangementSelection['conditionalFits']> = [];
++  for (const r of conditional.sort(byScreen)) {
++    if (reserve.length >= RESERVE_ARRANGEMENTS) break;
++    const design = `${r.population}|${designKey(r.arrangement)}`;
++    const offer = samePopulationOfferKey(r.arrangement, r.one);
++    const twin = modelledTwinKey(r.one);
++    if (seenDesign.has(design) || seenOffer.has(offer) || seenTwin.has(twin)) continue;
++    reserve.push(r);
++    if (r.screen.fitLink && r.screen.misfit) conditionalFits.push({ arrangementKey: r.arrangement.key, label: r.arrangement.label, buyer: r.arrangement.demand.name, link: r.screen.fitLink, reason: r.screen.misfit });
++    seenDesign.add(design);
++    seenOffer.add(offer);
++    seenTwin.add(twin);
++  }
+   return {
+     openings: picked.map((r) => r.one),
+-    reserve: left.filter((r) => r.screen.value > 0).slice(0, RESERVE_ARRANGEMENTS).map((r) => r.one),
++    reserve: reserve.map((r) => r.one),
+     conversions,
+     selection: {
+       considered: arrangements.length,
+@@ -2269,6 +2378,7 @@
+       reasons: [...reasons].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count),
+       // Stable: most designs first, then the constructor's order (a Map keeps insertion order and sort is stable).
+       unpriced: [...unpriced.values()].sort((a, b) => b.designs - a.designs).slice(0, CUT_RECORDED),
++      ...(conditionalFits.length ? { conditionalFits } : {}),
+     },
+   };
+ }
+@@ -2284,24 +2394,7 @@
+  * deliberately narrow: a missed one is treated like any other opening, and a
+  * wrong one only ranks lower and keeps Brain looking.
+  */
+-export { COMPETITIVE_AWARD };
+-
+-/**
+- * An award word naming the work sold to those who compete, never an award to the seller:
+- * "grant research and application retainer", "bid estimate", "RFP response writing". A
+- * nonprofit pays its grant writer whether or not the grant comes, and a contractor pays its
+- * estimator for the takeoff before it bids (planner residuals, 2026-11-25: both read as
+- * competitive awards, so neither opening was sold and each plan was a lone "sell to
+- * measure" step with no delivery or collection). Only the award word directly followed by
+- * a word for a service (optionally after "and <word>") is read this way.
+- */
+-const AWARD_SERVICE = /\b(?:rfp|rfq|rfi|rfx|tender|solicitation|bids?|bidding|grants?|procurement)(?:\s+(?:and\s+)?(?!(?:for|to|of|from|by|with|on|in|at|the|a|an|under|via)\b)[a-z-]+){0,2}?\s+(?:research|writ(?:ing|ers?)|prep(?:aration)?|estimat(?:es?|ing|ion|or|ors)|takeoffs?|consult(?:ing|ancy|ants?)?|support|management|services?|assistance|responses?|retainers?|packages?|help|review|tracking|alerts?|software|tools?|templates?|coaching|training|readiness|strategy|drafting|database|lists?|leads?|monitoring|subscriptions?|reports?)\b/gi;
+-
+-export function isCompetitiveAward(o: { title: string; source: string | null; buyingSignal: string | null; offerScope?: string | null }): boolean {
+-  const text = [o.title, o.source, o.buyingSignal].filter(Boolean).join(' ').replace(AWARD_SERVICE, ' ');
+-  // A bounty, prize or contest is won like a tender and paid after it is judged (audit 2026-11-23: GitHub's bug bounty was modelled as a buyer paying on agreement).
+-  return COMPETITIVE_AWARD.test(text) || paymentNatureOf(text).nature === 'CONTINGENT_REWARD';
+-}
++export { COMPETITIVE_AWARD, isCompetitiveAward };
+ 
+ export interface GoalModel {
+   definition: ScenarioModelDefinition;
+@@ -2447,6 +2540,54 @@
+   return { provenance: 'ASSUMPTION', source: { kind: 'CARD_FACT', ref: fact.id, note: fact.kind === 'PERSON' ? 'a person said so' : "Brain's proposal" } };
+ }
+ 
++/** A numeric exposure fact is not necessarily own pre-collection funding. */
++function modelFundingFact(fact: CashCardFact | null, currency: string, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date, top: number): ModelInput | null {
++  if (!fact || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return null;
++  const figures = readMoneyFigures(fact.value, currency, true);
++  if (figures.length < 1 || figures.length > 2 || figures.some(f => f.perUnit)) return null;
++  const value = figures[0]!.cents / 100;
++  const source = fact.kind === 'EVIDENCE' && fact.claimId ? knowledge?.sources.get(fact.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? fact.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: fact.id, value: { kind: 'POINT', value }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: fact.claimId! }, ...dated }, CASH_QUANTITIES.capitalShare.freshDays, now).pastDays > 0) return null;
++  }
++  const text = figures.reduce((t, f) => t.replace(f.text, '#'), fact.value).trim().replace(/[.!]$/, '');
++  const point = /^(?:(?:(?:minimum|required) )?(?:own )?(?:up[- ]?front|working) capital\s*(?::|is)\s*#|(?:own )?(?:up[- ]?front|working) capital (?:required|needed)\s*(?::|is)\s*#|(?:brain|seller|we|the seller) must pay (?:at least )?# (?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|(?:at least )?# (?:is )?(?:required|payable) (?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|# goes out before (?:the )?(?:buyer|customer) pays)$/i;
++  const max = /^(?:at most|up to|no more than) # (?:out|goes out) before (?:the )?(?:buyer|customer) pays(?: — the highest direct cost the sources publish)?$/i;
++  const interval = /^(?:required )?(?:own )?(?:up[- ]?front|working) capital\s*(?::|is)\s*#\s*(?:-|–|—|to|through)\s*#$/i;
++  const basis = kindToProvenance(fact);
++  if (figures.length === 1 && point.test(text)) {
++    if (!/\b(?:minimum|at least)\b/i.test(text))
++      return known(value, basis.provenance, basis.source, 'stated own money required before collection');
++    return { value: null, low: value, high: Math.max(value, top), provenance: 'ASSUMPTION', source: basis.source, ...(fact.kind === 'EVIDENCE' && (fact.field === 'exposure' || fact.field === 'requiredCapital') ? { fundingMinimum: { amount: value, field: fact.field, sourceKind: fact.claimId ? 'CLAIM' as const : 'CARD_FACT' as const, sourceRef: fact.claimId ?? fact.id } } : {}), note: 'stated lower requirement only; upper funding unestablished and swept at the price, not proof of affordability' };
++  }
++  if (figures.length === 1 && max.test(text))
++    return { value: null, low: 0, high: value, provenance: 'ASSUMPTION', source: basis.source, note: 'stated maximum/proposal only; actual pre-collection requirement unestablished' };
++  if (figures.length === 2 && interval.test(text) && figures[1]!.cents >= figures[0]!.cents)
++    return { value: null, low: value, high: figures[1]!.cents / 100, provenance: 'ASSUMPTION', source: basis.source, note: 'stated funding interval, not a measured complete requirement' };
++  return null;
++}
++
++/** An explicit bad source must not regain authority through generic inference. */
++function selectModelFunding(opportunity: CashOpportunity, currency: string, exposure: CashCardFact | null, required: CashCardFact | null, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date, top: number): ModelInput | null {
++  const peak = opportunity.peakFundingCents;
++  const raw = peak !== null && Number.isSafeInteger(peak) && peak >= 0 ? peak / 100 : null;
++  const held = () => unknown(0, top, 'the recorded funding does not establish current own pre-collection capital; swept pending validation');
++  if (currency !== opportunity.currency || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return held();
++  const a = modelFundingFact(exposure, currency, contests, knowledge, now, top);
++  const b = modelFundingFact(required, currency, contests, knowledge, now, top);
++  if (exposure?.kind === 'EVIDENCE' && (!a || (raw !== null && raw !== a.value && raw !== a.low && raw !== a.high))) return held();
++  if (required?.kind === 'EVIDENCE' && !b) return held();
++  if (exposure?.kind === 'EVIDENCE' && required?.kind === 'EVIDENCE' &&
++      (a!.low !== b!.low || a!.high !== b!.high || a!.value !== b!.value || a!.fundingMinimum?.amount !== b!.fundingMinimum?.amount)) return held();
++  if (required?.kind === 'EVIDENCE' && b) return b;
++  if (a) return a;
++  if (b) return b;
++  if (exposure || required || (peak !== null && raw === null)) return held();
++  return raw !== null ? known(raw, 'ASSUMPTION', { kind: 'CASH_OPPORTUNITY', ref: opportunity.id }, 'unverified money tied up before it pays') : null;
++}
++
+ function known(value: number, provenance: VariableProvenance, source: SourceRef | null, note: string): ModelInput {
+   return { value, low: value, high: value, provenance, source, note };
+ }
+@@ -2473,6 +2614,47 @@
+ }
+ 
+ /**
++ * A complete phrase does not authorize the clock when its own card records
++ * a contradiction or the held claim says its evidence is invalidated, dates
++ * are impossible, or its current validity window has elapsed. Keep the
++ * original card and dated history, but do not use it as a fixed current
++ * bound. Where claim metadata is not held, preserve the existing fact
++ * authority rather than inventing a vintage or invalidation.
++ */
++export function admittedSettlementDays(fact: CashCardFact | null, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date): number | null {
++  if (!fact || contests.some(c => c.scope === 'OPENING' || c.field === 'timeToFirstCash')) return null;
++  const days = readSettlementDays(fact.value);
++  if (days === null) return null;
++  const source = fact.kind === 'EVIDENCE' && fact.claimId ? knowledge?.sources.get(fact.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? fact.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: fact.id, value: { kind: 'POINT', value: days }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: fact.claimId! }, ...dated }, CASH_QUANTITIES.daysToCash.freshDays, now).pastDays > 0) return null;
++  }
++  return days;
++}
++
++/** An explicit timing card that fails complete-clock admission is still an
++ * unresolved dependency. Evidence of other offers (even the same buyers)
++ * cannot resolve it. Preserve only this exact route's own completed ledger
++ * measurement, if the existing scoped reconstruction admits it. */
++function inferRejectedSettlement(knowledge: CashKnowledge | null, opportunity: InferenceTarget, now: Date, fallback: ModelInput): ModelInput {
++  if (!knowledge) return fallback;
++  const opening = knowledge.opportunities.get(opportunity.id);
++  const money = knowledge.routeMoney.get(opportunity.id);
++  if (!opening || opening.duplicateOfId || opening.mechanism !== opportunity.mechanism || opening.currency !== opportunity.currency ||
++      !money || money.routeKey !== opportunity.id) return fallback;
++  const stages = [money.daysLeadToCommitment, money.daysCommitmentToFunds, money.daysFundsToUsableCash];
++  if (stages.some(value => value === null || !Number.isFinite(value) || value < 0) ||
++      stages.reduce<number>((sum, value) => sum + (value ?? 0), 0) > 3650) return fallback;
++  // A memory-only restriction of the existing evidence reads; no new producer,
++  // cache mutation, or reinterpretation of ledger arithmetic.
++  const ownOnly: CashKnowledge = { ...knowledge, facts: [], routeMoney: new Map([[opportunity.id, money]]), estimates: new Map() };
++  const inferred = inferOr(ownOnly, 'daysToCash', opportunity, now, fallback);
++  return inferred.inferred?.tier === 'DIRECT' && inferred.source?.kind === 'LEDGER_ENTRY' && inferred.source.ref === opportunity.id ? inferred : fallback;
++}
++
++/**
+  * The money an opening ties up, inferred only where its own mechanism speaks
+  * (F6, 2026-11-15). An inference resting on other mechanisms' openings (tier
+  * MECHANISM: a grant's outlay read off resale and auction openings) says
+@@ -2501,6 +2683,7 @@
+     source: exported.sources[0] ?? null,
+     note: `inferred${what}: ${exported.note}`,
+     distribution: exported.spec,
++    ...selectedEvidenceFields(selectedObservationEvidence({ observationIds: est.used })),
+     inferred: { tier: est.tier, justified: exported.provenance === 'EVIDENCE', p10: scaled.p10, p50: scaled.p50, p90: scaled.p90, observations: est.used.length, unit: scale === 1 ? est.unit : undefined, sources: est.sources, trace: est.trace, ...inputSample(est) },
+   };
+ }
+@@ -2600,6 +2783,71 @@
+   return 'PER_TRANSACTION';
+ }
+ 
++/** Share no-column price adjudication between modelling and monthly admission. */
++function selectedRangePrice(
++  opportunity: CashOpportunity,
++  currency: string,
++  fact: (field: string) => CashCardFact | null,
++  contests: readonly CardContest[],
++): { price: ModelInput | null; priceNature: ReturnType<typeof paymentNatureOf> | null } {
++  let price: ModelInput | null = null;
++  let priceNature: ReturnType<typeof paymentNatureOf> | null = null;
++  const range = fact('revenueRange');
++  /*
++   * One billing period's price is a whole-deal figure (decisive-10 d09,
++   * 2026-11-25): "$29 per truck per month" is what one small carrier pays a
++   * month, as `priceContradiction` already reads it. Refusing it left a
++   * researched subscription with no price at all.
++   */
++  const whole = range ? readMoneyFigures(range.value, currency).filter((one) => !one.perUnit || one.perPeriod) : [];
++  /*
++   * A price per thing the buyer holds, per period ("$29 per truck per month",
++   * "$8 per driver per month"), is at least what one buyer pays a period:
++   * every buyer holds one. The one-unit figure is the cautious end, and the
++   * range's own top is never scaled up by a fleet size nobody stated.
++   */
++  const perHeld = range && whole.length === 0 ? [...range.value.matchAll(PER_HELD_PER_PERIOD)].map((m) => readMoneyFigures(m[0], currency)[0]).filter((one): one is NonNullable<typeof one> => !!one) : [];
++  const figures = whole.length > 0 ? whole : perHeld;
++  if (range && figures.length > 0) {
++    const values = figures.map((one) => one.cents / 100).sort((a, b) => a - b);
++    const p = kindToProvenance(range);
++    /*
++     * The range is read as a transaction as the card's own price is (glass balls M1, 2026-12-05): a PA DGS contract
++     * total of $1,000,000–$5,000,000 and "PA Preferred" grants of $10,000–$500,000 stood as price bounds wide enough to
++     * "bring it into the leading combination" (wst_a532), because only a card price was ever checked for what it pays.
++     * A total or an award is no price and keeps no bounds.
++     */
++    const reading = readPriceEvidence(range.value, opportunity);
++    priceNature = paymentNatureOf(range.value);
++    const measures = priceMeasure(reading, priceNature, range.value, opportunity.title, currency);
++    // No raw card price exists in this branch: a number for another role or
++    // transaction is not even a bound on this buyer's actual price.
++    // An explicit same-scope unobserved proposal can remain an assumption,
++    // but is never evidence of an exchange or a supported reach.
++    const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN' &&
++      !contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange');
++    price = measures === 'AGGREGATE' || measures === 'AWARD' || (!reading.counts && !proposal)
++      ? { value: null, low: null, high: null, provenance: 'UNKNOWN', source: p.source, note: `not a price per sale: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established`, measures }
++      : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: proposal ? 'proposed range only; no buyer exchange is shown' : 'the revenue range the sources state', measures };
++  }
++  return { price, priceNature };
++}
++
++/** Range-only recurrence is a scope admission, not evidence of demand or collection. */
++function rangePriceRepeats(
++  opportunity: CashOpportunity,
++  facts: readonly CashCardFact[],
++  currency: string,
++  now: Date,
++): boolean {
++  if (opportunity.priceCents !== null && opportunity.priceCents > 0) return false;
++  const { fact, contests } = contestedCard(facts, opportunity, now);
++  if (contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange')) return false;
++  const { price } = selectedRangePrice(opportunity, currency, fact, contests);
++  return price !== null && price.measures === 'PER_PERIOD' && price.provenance !== 'UNKNOWN' &&
++    (price.high !== null || price.value !== null);
++}
++
+ /**
+  * Everything the model needs to know about one opportunity, read from its rows.
+  * Exported so its branches can be driven through the real card-fact read
+@@ -2671,6 +2919,7 @@
+     // Read as a transaction against this opening: who pays whom, for what, and which way the money runs relative to Brain (Task E, 2026-11-24).
+     const reading = priceFact && typeof priceFact.value === 'string' ? readPriceEvidence(priceFact.value, opportunity) : null;
+     price = { ...price, measures: priceMeasure(reading, paidFor, priceFact?.value ?? null, opportunity.title, currency) };
++    let rejectedPriceBasis = false;
+     if (reading && !reading.counts) {
+       const lead = reading.direction === 'PAYOUT' ? 'not a price' : reading.direction === 'AGGREGATE_VALUE' ? 'not a price per sale' : reading.direction === 'OFF_MARKET' ? "not these buyers' price" : reading.direction === 'NO_EXCHANGE_SHOWN' ? 'not shown to be a purchase' : "not this buyer's price for this deliverable";
+       /*
+@@ -2680,8 +2929,13 @@
+        * a funder pays the buyer keeps none either (glass balls M1: an SBIR Phase I award of $150,000 was the price of
+        * writing the proposal, PROVEN): it is money the buyer receives, not a range what the buyer pays falls in.
+        */
+-      const bounded = price.measures !== 'AGGREGATE' && price.measures !== 'AWARD';
+-      price = { ...price, value: null, low: bounded ? (price.low ?? price.value) : null, high: bounded ? (price.high ?? price.value) : null, provenance: 'UNKNOWN', note: `${lead}: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established` };
++      // As with a market range without a card column, another transaction's price cannot bound this one.
++      // A same-scope, explicitly unobserved proposal may remain a stress assumption, never support.
++      const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN' &&
++        !contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange');
++      const bounded = proposal && price.measures !== 'AGGREGATE' && price.measures !== 'AWARD';
++      rejectedPriceBasis = !bounded;
++      price = { ...price, value: null, low: bounded ? (price.low ?? price.value) : null, high: bounded ? (price.high ?? price.value) : null, provenance: bounded ? 'ASSUMPTION' : 'UNKNOWN', note: `${lead}: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established` };
+     }
+     const disagree = twinPrices.filter((one) => one > 0 && (one > card * PRICE_CONTRADICTION_RATIO || one * PRICE_CONTRADICTION_RATIO < card));
+     if (disagree.length > 0 && !price.contested) {
+@@ -2690,45 +2944,15 @@
+       price = {
+         ...price,
+         value: null,
+-        low: Math.min(...all, price.low ?? card),
+-        high: Math.max(...all, price.high ?? card),
++        low: rejectedPriceBasis ? null : Math.min(...all, price.low ?? card),
++        high: rejectedPriceBasis ? null : Math.max(...all, price.high ?? card),
+         provenance: price.provenance === 'UNKNOWN' ? 'UNKNOWN' : 'ASSUMPTION',
+-        note: `contested: this card says ${card}, but ${disagree.length} further record(s) of the same offering state ${[...new Set(disagree)].sort((a, b) => a - b).join(', ')}; settle the price before planning on it`,
++        note: `contested: this card says ${card}, but ${disagree.length} further record(s) of the same offering state ${[...new Set(disagree)].sort((a, b) => a - b).join(', ')}; settle the price before planning on it${rejectedPriceBasis ? `; ${price.note}` : ''}`,
+         contested: { card, stated },
+       };
+     }
+   } else {
+-    const range = fact('revenueRange');
+-    /*
+-     * One billing period's price is a whole-deal figure (decisive-10 d09,
+-     * 2026-11-25): "$29 per truck per month" is what one small carrier pays a
+-     * month, as `priceContradiction` already reads it. Refusing it left a
+-     * researched subscription with no price at all.
+-     */
+-    const whole = range ? readMoneyFigures(range.value, currency).filter((one) => !one.perUnit || one.perPeriod) : [];
+-    /*
+-     * A price per thing the buyer holds, per period ("$29 per truck per month",
+-     * "$8 per driver per month"), is at least what one buyer pays a period:
+-     * every buyer holds one. The one-unit figure is the cautious end, and the
+-     * range's own top is never scaled up by a fleet size nobody stated.
+-     */
+-    const perHeld = range && whole.length === 0 ? [...range.value.matchAll(PER_HELD_PER_PERIOD)].map((m) => readMoneyFigures(m[0], currency)[0]).filter((one): one is NonNullable<typeof one> => !!one) : [];
+-    const figures = whole.length > 0 ? whole : perHeld;
+-    if (range && figures.length > 0) {
+-      const values = figures.map((one) => one.cents / 100).sort((a, b) => a - b);
+-      const p = kindToProvenance(range);
+-      /*
+-       * The range is read as a transaction as the card's own price is (glass balls M1, 2026-12-05): a PA DGS contract
+-       * total of $1,000,000–$5,000,000 and "PA Preferred" grants of $10,000–$500,000 stood as price bounds wide enough to
+-       * "bring it into the leading combination" (wst_a532), because only a card price was ever checked for what it pays.
+-       * A total or an award is no price and keeps no bounds.
+-       */
+-      const reading = readPriceEvidence(range.value, opportunity);
+-      const measures = priceMeasure(reading, paymentNatureOf(range.value), range.value, opportunity.title, currency);
+-      price = measures === 'AGGREGATE' || measures === 'AWARD'
+-        ? { value: null, low: null, high: null, provenance: 'UNKNOWN', source: p.source, note: `not a price per sale: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established`, measures }
+-        : { value: null, low: values[0]!, high: values[values.length - 1]!, provenance: p.provenance, source: p.source, note: 'the revenue range the sources state', measures };
+-    }
++    ({ price, priceNature } = selectedRangePrice(opportunity, currency, fact, contests));
+   }
+   if (!price) return { reason: 'no price on the card and no published revenue figure: research the price first' };
+   const priceContest = contests.find((c) => c.scope === 'OPENING') ?? contests.find((c) => c.field === 'price' || c.field === 'revenueRange');
+@@ -2742,18 +2966,8 @@
+   // Research answers "how much goes out before any comes back" as requiredCapital.
+   const capitalFact = fact('requiredCapital');
+   const capitalFigures = capitalFact ? readMoneyFigures(capitalFact.value, currency).filter((one) => !one.perUnit) : [];
+-  /*
+-   * A route's own capital figure is a hypothesis like its price: where no evidence stands behind the column and research
+-   * established how much goes out before any comes back, the researched figure is the capital (rehearsal, 2026-11-30:
+-   * "$0 goes out before the customer pays", verified, still read "money tied up is assumed").
+-   */
+-  const researchedCapital = kindToProvenance(exposure).provenance !== 'EVIDENCE' && capitalFact?.kind === 'EVIDENCE' && capitalFigures.length > 0;
+-  let capital: ModelInput =
+-    opportunity.peakFundingCents !== null && !researchedCapital
+-      ? known(opportunity.peakFundingCents / 100, kindToProvenance(exposure).provenance === 'UNKNOWN' ? 'ASSUMPTION' : kindToProvenance(exposure).provenance, kindToProvenance(exposure).source ?? ref, 'money tied up before it pays')
+-      : capitalFigures.length > 0
+-        ? known(Math.max(...capitalFigures.map((one) => one.cents)) / 100, kindToProvenance(capitalFact).provenance, kindToProvenance(capitalFact).source, 'the most that goes out before any comes back')
+-        : ownMechanismCapital(inferOr(knowledge, 'capitalShare', opportunity, now, unknown(0, top, 'nobody has established the money tied up; swept from nothing to the whole price'), top, ' as a share of the top price'), top);
++  let capital: ModelInput = selectModelFunding(opportunity, currency, exposure, capitalFact, contests, knowledge, now, top)
++    ?? ownMechanismCapital(inferOr(knowledge, 'capitalShare', opportunity, now, unknown(0, top, 'nobody has established the money tied up; swept from nothing to the whole price'), top, ' as a share of the top price'), top);
+ 
+   const hoursFact = fact('hours');
+   const fulfilmentStated = fact('fulfillment');
+@@ -2766,11 +2980,18 @@
+       : foundOwnerHours(opportunity, delivers, ref, delivery) ?? unknown(1, 40, 'nobody has established the hours; swept from 1 to 40 per deal');
+ 
+   const ttc = fact('timeToFirstCash');
+-  const ttcDays = ttc ? readSettlementDays(ttc.value) : null;
++  const ttcDays = admittedSettlementDays(ttc, contests, knowledge, now);
++  // Reuse the same bounded grammar only after current card/claim admission.
++  // A proposed or rejected clock cannot supply a measured favorable bound.
++  const statedBounds = ttcDays !== null && ttc?.kind === 'EVIDENCE' ? readSettlementBounds(ttc.value) : null;
++  const settlementBounds = statedBounds && statedBounds.high === ttcDays && statedBounds.low < statedBounds.high ? statedBounds : null;
+   const daysToCash =
+     ttcDays !== null
+-      ? known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'days from start to usable cash')
+-      : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
++      ? { ...known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date'),
++          ...(settlementBounds ? { settlementBounds } : {}) }
++      : ttc
++        ? inferRejectedSettlement(knowledge, opportunity, now, unknown(3, 60, 'the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation'))
++        : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
+ 
+   const costFact = fact('directCosts');
+   /*
+@@ -2889,7 +3110,8 @@
+    * count of buyers, a recurring price's deals are the buyers, each holding one
+    * subscription — never the buyers times the service's own frequency.
+    */
+-  const perPeriodPrice = recurringRevenue(fact('price')?.value ?? null, opportunity.title);
++  const perPeriodPrice = recurringRevenue(fact('price')?.value ?? null, opportunity.title) ||
++    (price.measures === 'PER_PERIOD' && price.provenance !== 'UNKNOWN' && (price.high !== null || price.value !== null));
+   const volumeRead =
+     counted && perPeriodPrice && counted.counted === 'BUYERS' && counted.buyers !== null && counted.everyDays !== null && counted.deals > counted.buyers
+       ? { ...counted, deals: counted.buyers, basis: `${counted.buyers} reachable buyers, each holding one subscription at the price per period (its own service frequency is inside that price)` }
+@@ -3056,6 +3278,18 @@
+   return counted ? Math.max(0, one.volume.value - Math.min(one.agreedDeals, one.volume.value)) : one.volume.value;
+ }
+ 
++/** Exact current measured timing range for conditional reach, never a guessed clock.
++ * A separate source bound (when present) must agree with the adverse model scalar.
++ */
++export function measuredReachTimingBounds(input: ModelInput): { low: number; high: number } | null {
++  if ((input.provenance !== 'EVIDENCE' && input.provenance !== 'HISTORICAL') || input.inferred || input.contested) return null;
++  const bounds = input.settlementBounds;
++  if (bounds && (input.value !== bounds.high || input.low !== bounds.high || input.high !== bounds.high)) return null;
++  const low = bounds?.low ?? input.low ?? input.value;
++  const high = bounds?.high ?? input.high ?? input.value;
++  return low !== null && high !== null && Number.isFinite(low) && Number.isFinite(high) && low >= 0 && high >= low ? { low, high } : null;
++}
++
+ /**
+  * `established` counts a repeatable play's deals only up to the volume research
+  * established — one deal when nobody has — so a supported reach never rests on
+@@ -3063,11 +3297,12 @@
+  * could be worth if research confirms the volume.
+  */
+ export function bestCaseReach(one: ModelledOpportunity, remaining: number, daysLeft: number, established = false, net = false): number {
+-  const late = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && one.daysToCash.value > daysLeft;
+-  if (late) return 0;
+-  // An award nobody has shown pays inside the window does not count as reach:
+-  // first it must be won, then delivered, then paid on the buyer's terms.
+-  if (one.competitiveAward && !(one.daysToCash.provenance === 'EVIDENCE' || one.daysToCash.provenance === 'HISTORICAL')) return 0;
++  const timing = measuredReachTimingBounds(one.daysToCash);
++  if (timing !== null && timing.low > daysLeft) return 0;
++  // No hard zero from an assumption or reconstructed/contested clock. This is
++  // conditional reach, not a forecast or permission. An award still needs
++  // established terms through payment inside the window (the adverse bound).
++  if (one.competitiveAward && (timing === null || timing.high > daysLeft)) return 0;
+   const price = one.price.high ?? one.price.value ?? 0;
+   // The best case on a net target is still net: each deal at its top price less its lowest cost.
+   const each = perDealToward(one, price, net, 'LOW');
+@@ -3205,13 +3440,47 @@
+ /** A buyer's own purchase stated on a cadence: "each pays monthly", "they reorder every week". */
+ const REPEAT_PURCHASE = /\b(?:each|they|every one|all)\b[^.;]{0,40}?\b(?:pays?|paid|buys?|orders?|reorders?|renews?|subscribes?|purchases?|books?|retains?)\b|\b(?:pays?|buys?|orders?|reorders?|renews?|purchases?|books?)\s+(?:again\s+)?(?:monthly|weekly|quarterly|every|each|once a|twice a)\b|\b(?:repeat|recurring|retainer|subscription)\b/i;
+ 
++/**
++ * A hard preselection cut needs a current, binding lower bound of own money
++ * owed before receipt. The raw peak column can be a proposal (including the
++ * highest direct cost of a range), not a minimum. Keep uncertain amounts in
++ * the model's ordinary validation path; this does not certify affordability.
++ */
++function admittedArrangementCapital(opportunity: CashOpportunity, facts: readonly CashCardFact[], knowledge: CashKnowledge | null, now: Date): number | null {
++  const peak = opportunity.peakFundingCents;
++  if (peak === null || !Number.isSafeInteger(peak) || peak < 0 || !facts.some(f => f.field === 'exposure' && f.kind === 'EVIDENCE')) return null;
++  const { fact, contests } = contestedCard(facts, opportunity, now);
++  const exposure = fact('exposure');
++  if (exposure?.kind !== 'EVIDENCE' || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return null;
++  const figures = readMoneyFigures(exposure.value, opportunity.currency, true);
++  const figure = figures[0];
++  if (figures.length !== 1 || !figure || figure.perUnit || figure.cents !== peak) return null;
++  // Recognise only a stated requirement in this field, never an upper
++  // bound, estimate, price, rate, uncertain range or conditional amount.
++  const stated = exposure.value.replace(figure.text, '#').trim().replace(/[.!]$/, '');
++  const binding = /^(?:(?:minimum|required)\s+(?:own\s+)?(?:up[- ]?front|working)\s+capital\s*(?::|is)\s*#|(?:own\s+)?(?:up[- ]?front|working)\s+capital\s+(?:required|needed)\s*(?::|is)\s*#|(?:brain|seller|we|the seller)\s+must\s+pay\s+(?:at least\s+)?#\s+(?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|(?:at least\s+)?#\s+(?:is\s+)?(?:required|payable)\s+(?:up[- ]?front|before (?:the )?(?:buyer|customer) pays))$/i;
++  if (!binding.test(stated)) return null;
++  const required = fact('requiredCapital');
++  if (required?.kind === 'EVIDENCE') {
++    const amounts = readMoneyFigures(required.value, opportunity.currency, true);
++    if (amounts.length !== 1 || amounts[0]?.perUnit || amounts[0]?.cents !== peak) return null;
++  }
++  const source = exposure.claimId ? knowledge?.sources.get(exposure.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? exposure.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: exposure.id, value: { kind: 'POINT', value: peak / 100 }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: exposure.claimId! }, ...dated }, CASH_QUANTITIES.capitalShare.freshDays, now).pastDays > 0) return null;
++  }
++  return peak / 100;
++}
++
+ /** What the goal's scope reads of a held opening: its industry, whether its price recurs, and its own stated days to cash. */
+ export interface HeldTerms {
+   industry: string | null;
+   title: string;
+   recurring: boolean;
+   days: number | null;
+-  /** What its own card says one deal ties up before it pays (major units), or null. */
++  /** A binding lower bound of its own current up-front money (major units), or null. */
+   capital: number | null;
+ }
+ 
+@@ -3224,16 +3493,16 @@
+   upFront: number | null = null,
+ ): string | null {
+   /*
+-   * The deadline: what it sells is a held opening whose own card says the
+-   * money takes longer than the days left. Selling it under another design
+-   * does not make the lot arrive sooner (rehearsal, 2026-11-18: a 7-day goal's
++   * The deadline: what it sells is a held opening whose own card timing
++   * does not establish a receipt within the days left. Selling it under
++   * another design does not make the lot arrive sooner (rehearsal, 2026-11-18: a 7-day goal's
+    * plan brought in a fee on a 21-day equipment resale).
+    */
+   const need = arrangement.need?.from === 'OPENING' ? openings.get(arrangement.need.ref) : undefined;
+-  if (daysLeft !== null && need?.days != null && need.days > daysLeft) return `what it sells ("${need.title.slice(0, 60)}") takes ${need.days} days to cash, after the ${daysLeft} left`;
++  if (daysLeft !== null && need?.days != null && need.days > daysLeft) return `what it sells ("${need.title.slice(0, 60)}") has a modeled timing of ${need.days} days to cash; receipt within the ${daysLeft} days left is not established`;
+   // Up-front money: a design in which Brain delivers that need itself buys what the need's own card says it ties up.
+   if (upFront !== null && need?.capital != null && need.capital > upFront && !STRUCTURES[arrangement.design.base].needsSupply) {
+-    return `delivering what it sells ("${need.title.slice(0, 60)}") ties up ${Math.round(need.capital)} before money comes in, more than the ${Math.round(upFront)} this goal allows`;
++    return `delivering what it sells ("${need.title.slice(0, 60)}") requires at least ${need.capital} before money comes in, more than the ${upFront} this goal allows`;
+   }
+   if (!scope) return null;
+   const sources = [arrangement.need, arrangement.demand, arrangement.supply].filter((p): p is NonNullable<typeof p> => !!p && p.from === 'OPENING').map((p) => openings.get(p.ref)).filter((o): o is NonNullable<typeof o> => !!o);
+@@ -3360,11 +3629,23 @@
+   const ownerLabour = goalOwnerLabour({ ...input.goal, target: { resources: target.resources } });
+   // What the goal's own words confine it to (an industry, recurring revenue): this goal's plan only (§105).
+   const scope = target.scope;
++  const scopeNow = input.now ?? new Date();
+   const scoped = new Map<string, HeldTerms>();
+   for (const opportunity of live) {
+-    const fact = await cardFactMap(opportunity.id, opportunity.projectId ?? undefined);
+-    const ttc = fact('timeToFirstCash')?.value;
+-    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring: repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null), days: ttc ? readSettlementDays(ttc) : null, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
++    const facts = await cardFactList(opportunity.id, opportunity.projectId ?? undefined);
++    const byField = new Map(facts.map((f) => [f.field, f]));
++    const fact = (field: string) => byField.get(field) ?? null;
++    // Hard scope exclusion needs the same admitted timing as the model, not a
++    // proposal, a person's assumption, or a stale/contested source.
++    let days: number | null = null;
++    if (fact('timeToFirstCash')?.kind === 'EVIDENCE') {
++      const admitted = contestedCard(facts, opportunity, scopeNow);
++      const timing = admitted.fact('timeToFirstCash');
++      if (timing?.kind === 'EVIDENCE') days = admittedSettlementDays(timing, admitted.contests, knowledge, scopeNow);
++    }
++    const recurring = repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null) ||
++      (scope?.recurring === 'MONTHLY' && rangePriceRepeats(opportunity, facts, target.currency, scopeNow));
++    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days, capital: admittedArrangementCapital(opportunity, facts, knowledge, scopeNow) });
+   }
+   for (const opportunity of ordered) {
+     const tier = tierOf.get(opportunity.id) ?? 'SIGNAL';
+@@ -3407,7 +3688,7 @@
+       continue;
+     }
+     const twinPrices = (twinsOf.get(opportunity.id) ?? []).filter((one) => one.currency === opportunity.currency).map((one) => one.priceCents! / 100);
+-    const modelled = await modelOpportunity(opportunity, 0, tier, target.currency, lessons, knowledge, input.now ?? new Date(), target.daysLeft, input.delivers ?? [], twinPrices);
++    const modelled = await modelOpportunity(opportunity, 0, tier, target.currency, lessons, knowledge, scopeNow, target.daysLeft, input.delivers ?? [], twinPrices);
+     trace(`modelled ${opportunity.id}`);
+     if ('reason' in modelled) {
+       excluded.push({ opportunityId: opportunity.id, title: opportunity.title, reason: modelled.reason });
+@@ -3450,10 +3731,16 @@
+   const upFrontLimit = upFrontCents === null ? null : upFrontCents / 100;
+   const inScope = (input.arrangements ?? []).filter((one) => !arrangementOutOfScope(scope, one, scoped, target.daysLeft, upFrontLimit));
+   if (inScope.length) {
+-    // What construction reads as held prices (`heldEvidence`), from the openings already loaded: no new query.
+-    const ownPrices = live
+-      .filter((one) => one.payer && one.priceCents !== null && one.priceCents > 0 && !excludedBy(`${one.title} ${one.payer ?? ''} ${one.industry ?? ''}`, exclusions))
+-      .map((one) => ({ value: one.priceCents! / 100, industry: one.industry, mechanism: one.mechanism, payer: one.payer }));
++    // Reuse the admitted buyer prices already modelled above: no new query.
++    // A raw card amount can belong to an intermediary, bidder, or aggregate,
++    // even where that opening's own model correctly rejects it.
++    const ownPrices = candidates
++      .filter(({ opportunity: one, price }) => one.payer && one.currency === target.currency &&
++        price.value !== null && Number.isFinite(price.value) && price.value > 0 &&
++        priceSupported({ price }) && !price.contested &&
++        price.measures !== 'AGGREGATE' && price.measures !== 'AWARD' &&
++        !excludedBy(`${one.title} ${one.payer ?? ''} ${one.industry ?? ''}`, exclusions))
++      .map(({ opportunity: one, price }) => ({ value: price.value!, industry: one.industry, mechanism: one.mechanism, payer: one.payer }));
+     const selected = selectEstimatedArrangements(inScope, {
+       projectId: target.projectId,
+       currency: target.currency,
+@@ -3729,8 +4016,14 @@
+         set[`o${one.index}_n`] = 1;
+         gap -= perDealToward(one, price, net);
+       } else {
+-        set[`o${one.index}_n`] = buyersToOffer(one, gap, net);
+-        gap = 0;
++        const offers = buyersToOffer(one, gap, net);
++        set[`o${one.index}_n`] = offers;
++        // Design sizing only, not a forecast. A capped route does not
++        // automatically fill the residual; retain room for a different route.
++        const sizingRate = Math.min(1 / OUTREACH_MULTIPLE, measuredClose(one) ?? 1 / OUTREACH_MULTIPLE);
++        const wholeDeals = Math.floor(offers * sizingRate + 1e-9);
++        const possibleDeals = Math.min(wholeDeals, buyersLeft(one) ?? wholeDeals);
++        gap -= Math.max(0, possibleDeals * perDealToward(one, price, net));
+       }
+       used.push(one);
+     }
+@@ -3818,7 +4111,9 @@
+   const price = one.price.value ?? one.price.low ?? 1;
+   // On a net target a deal adds its price less its cost: the deals needed are the gap ÷ that, never ÷ the price.
+   const each = net && one.directCost ? perDealToward({ directCost: one.directCost }, price, true) : price;
+-  const needed = Math.ceil(gap / Math.max(1, each));
++  // A positive amount below one major currency unit still needs its
++  // actual number of sales. Retain the fallback only for no value.
++  const needed = Math.ceil(gap / (each > 0 ? each : 1));
+   const ceiling = offerCeiling(one);
+   const fixed = Math.min(ceiling, needed * OUTREACH_MULTIPLE);
+   const close = measuredClose(one);
+@@ -3828,7 +4123,8 @@
+   const volume = volumeEstablished(one) && one.volume.value !== null ? Math.floor(one.volume.value) : null;
+   const cap = volume === null ? ceiling : Math.ceil(volume / Math.min(1, close) - 1e-9);
+   // Never fewer than the fixed multiple: the volume link reads the deals a strategy needs back from what it offers.
+-  return Math.max(fixed, Math.min(cap, want));
++  // The measured-rate path must respect the same strategy ceiling.
++  return Math.min(ceiling, Math.max(fixed, Math.min(cap, want)));
+ }
+ 
+ /**

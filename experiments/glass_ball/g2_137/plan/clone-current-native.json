@@ -1,0 +1,318 @@
+{
+  "classification": "Controlled exact native reconstruction object producer + adoption decision source slice; no real market evidence or action",
+  "blobs": {
+    "plan": "bf929139f4a82293a9b39a683f012092c58f62fb",
+    "reconstruction": "d5c9d7e7082f3a94d51ea542efd17c9286adbefc",
+    "directions": "5a3d53511a98a5fe9c33767f0c412c9efe3f5b9d"
+  },
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "name": "native exact two distinct direct members",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.9,
+        "source": "RECONSTRUCTED"
+      },
+      "expected": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.9,
+        "source": "RECONSTRUCTED"
+      },
+      "reason": "the reconstruction reaches 90% (p50 $1,000) against 20% (p50 $200) as held, by price",
+      "pass": true
+    },
+    {
+      "name": "native clone estimate otherwise attaches full channel economics to direct base",
+      "bestMemberIds": [
+        "A~paid"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "native direct plus paid clone duplicate base full economics",
+      "bestMemberIds": [
+        "A",
+        "A~paid"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "native assumed partner removed from actual established producer membership",
+      "bestMemberIds": [
+        "A~partner",
+        "B"
+      ],
+      "heldMemberIds": [
+        "A",
+        "B"
+      ],
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "native model reevaluates established combination after assumed moves stripped",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": [
+        "A"
+      ],
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the no-assumptions reconstruction does not establish the same complete exact route membership as the proposed plan, or is flagged implausible; its figures cannot be assigned to that plan",
+      "pass": true
+    },
+    {
+      "name": "native same exact direct membership remains adoptable with separate modeled upside",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": [
+        "B",
+        "A"
+      ],
+      "actual": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.7,
+        "source": "RECONSTRUCTED"
+      },
+      "expected": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.7,
+        "source": "RECONSTRUCTED"
+      },
+      "reason": "the reconstruction reaches 70% (p50 $800) against 20% (p50 $200) as held, by price; if its 1 unmeasured assumption(s) hold (bundle) it would reach 90% (p50 $1,000): a hypothesis to test by running each one's kill criterion, not evidence",
+      "pass": true
+    },
+    {
+      "name": "unknown exact id cannot fall back to known matching title",
+      "bestMemberIds": [
+        "A",
+        "absent"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "duplicate model member ids cannot attach full economics",
+      "bestMemberIds": [
+        "A",
+        "A"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "legacy title-only membership cannot authenticate exact route",
+      "bestMemberIds": null,
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "malformed membership length cannot attach full economics",
+      "bestMemberIds": [
+        "A"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "blank identity cannot be guessed from display title",
+      "bestMemberIds": [
+        ""
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption",
+      "pass": true
+    },
+    {
+      "name": "native producer direct display title collision keeps exact IDs",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": null,
+      "actual": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.9,
+        "source": "RECONSTRUCTED"
+      },
+      "expected": {
+        "ids": [
+          "A",
+          "B"
+        ],
+        "reach": 0.9,
+        "source": "RECONSTRUCTED"
+      },
+      "reason": "the reconstruction reaches 90% (p50 $1,000) against 20% (p50 $200) as held, by price",
+      "pass": true
+    },
+    {
+      "name": "best exact members cannot conceal unresolved established member",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": [
+        "A",
+        "absent"
+      ],
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the no-assumptions reconstruction does not establish the same complete exact route membership as the proposed plan, or is flagged implausible; its figures cannot be assigned to that plan",
+      "pass": true
+    },
+    {
+      "name": "established no-assumptions critique cannot adopt its figures",
+      "bestMemberIds": [
+        "A",
+        "B"
+      ],
+      "heldMemberIds": [
+        "A",
+        "B"
+      ],
+      "actual": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "expected": {
+        "ids": null,
+        "reach": null,
+        "source": "BASELINE"
+      },
+      "reason": "the no-assumptions reconstruction does not establish the same complete exact route membership as the proposed plan, or is flagged implausible; its figures cannot be assigned to that plan",
+      "pass": true
+    }
+  ]
+}

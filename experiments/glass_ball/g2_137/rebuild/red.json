@@ -1,0 +1,121 @@
+{
+  "classification": "controlled exact native rebuild→persisted plan summary; no actual commercial receipt",
+  "blobs": {
+    "planSet": "c6c50896fb29ce7c7c320ccfa6c5bc707b844593",
+    "plan": "368a15abe6c317bf76a0d4603e237a4183aaa7c6"
+  },
+  "passed": 3,
+  "total": 9,
+  "rows": [
+    {
+      "name": "native persisted rebuild count preserves actual survivor over hypothetical clone",
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   0,\n    1,\n-   0\n  ]\n"
+    },
+    {
+      "name": "surviving lead retains its own model and signed loss",
+      "actual": [
+        "a-broken~direct",
+        0,
+        0
+      ],
+      "expected": [
+        "b-survivor",
+        -130,
+        -130
+      ],
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'a-broken~direct',\n+   0,\n+   0\n-   'b-survivor',\n-   -130,\n-   -130\n  ]\n"
+    },
+    {
+      "name": "distinct untested route must not inherit distribution, floor, cash timing, or funding",
+      "actual": [
+        {
+          "p10": 1000,
+          "p50": 1010,
+          "p90": 1020
+        },
+        12,
+        1,
+        1,
+        "PROVISIONAL",
+        false,
+        0
+      ],
+      "expected": [
+        null,
+        0,
+        null,
+        null,
+        "PROVISIONAL",
+        false,
+        0
+      ],
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   {\n+     p10: 1000,\n+     p50: 1010,\n+     p90: 1020\n+   },\n+   12,\n+   1,\n+   1,\n-   null,\n-   0,\n-   null,\n-   null,\n    'PROVISIONAL',\n    false,\n    0\n  ]\n"
+    },
+    {
+      "name": "distinct rebuilt provisional remains counted and actual survivor remains",
+      "actual": [
+        1,
+        1,
+        25
+      ],
+      "expected": [
+        1,
+        1,
+        25
+      ],
+      "pass": true
+    },
+    {
+      "name": "folded distinct openings retain both signed balances",
+      "actual": [
+        1,
+        -45,
+        -45
+      ],
+      "expected": [
+        1,
+        -175,
+        -175
+      ],
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    1,\n+   -45,\n+   -45\n-   -175,\n-   -175\n  ]\n"
+    },
+    {
+      "name": "different strategies sharing opening count it once in set total",
+      "actual": -260,
+      "expected": -130,
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n\n-260 !== -130\n"
+    },
+    {
+      "name": "conflicting historical representations cannot invent positive receipt",
+      "actual": -40,
+      "expected": 0,
+      "pass": false,
+      "error": "Expected values to be strictly deep-equal:\n\n-40 !== 0\n"
+    },
+    {
+      "name": "unrelated opening observations sum",
+      "actual": 75,
+      "expected": 75,
+      "pass": true
+    },
+    {
+      "name": "modelled alternatives not added",
+      "actual": 60,
+      "expected": 60,
+      "pass": true
+    }
+  ]
+}

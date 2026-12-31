@@ -1,0 +1,114 @@
+diff --git a/server/domain/executionAskTransport.ts b/server/domain/executionAskTransport.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc1dcbb62d7c0e2ab531cac26d3e4f1e2e1825ee
+--- /dev/null
++++ b/server/domain/executionAskTransport.ts
+@@ -0,0 +1,108 @@
++/** The immutable execution-question envelope is data, not permission or evidence.
++ * Keep its bytes intact across compilation, fragment assignment and retry.
++ * The explicit research scope is an original question constraint; it cannot
++ * be inferred from a buyer's name, an opening's observation date or an
++ * envelope's permitted geography. */
++import { createHash } from 'node:crypto';
++
++export const EXECUTION_ASK_SCOPE_MARKER = '\nExecution ask scope v1: ';
++export const EXECUTION_ASK_SCOPE_END = '\nEnd execution ask scope v1.';
++const DIMENSIONS_MARKER = 'Execution research dimensions v1: ';
++const DIMENSIONS_END = '\nEnd execution research dimensions v1.';
++export const EXECUTION_DIMENSIONS = ['geography', 'timeframe', 'population', 'definitions'] as const;
++type Dimensions = Record<(typeof EXECUTION_DIMENSIONS)[number], string>;
++export const EXECUTION_EVIDENCE_FIELDS = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
++/** Existing generic keys remain readable. New forecast occurrences have an
++ * exact goal identity, not a lossy quantity slug or a guessed legacy owner. */
++export function executionNeedKey(opportunityId: string, field: string, goalId: string): string {
++  return `question:${opportunityId}:goal=${encodeURIComponent(goalId)}:${field}`;
++}
++export function executionNeedIdentity(opportunityId: string, requestKey: string | null | undefined):
++  { field: (typeof EXECUTION_EVIDENCE_FIELDS)[number]; goalId: string | null } | null {
++  for (const field of EXECUTION_EVIDENCE_FIELDS) {
++    if (requestKey === `question:${opportunityId}:${field}`) return { field, goalId: null };
++    const prefix = `question:${opportunityId}:goal=`, end = `:${field}`;
++    if (!requestKey?.startsWith(prefix) || !requestKey.endsWith(end)) continue;
++    try {
++      const goalId = decodeURIComponent(requestKey.slice(prefix.length, -end.length));
++      if (goalId && executionNeedKey(opportunityId, field, goalId) === requestKey) return { field, goalId };
++    } catch { return null; }
++  }
++  return null;
++}
++export function executionNeedReserved(requestKey: string | null | undefined): boolean {
++  return /^question:[^:]+:goal=/.test(requestKey ?? '');
++}
++const unknown = /^(?:unknown|null|unresolved|not known|unspecified|unstated|not stated|not applicable|none|n\/?a|any|all|tbd|the market this question names)$/i;
++
++export function mentionsExecutionAsk(question: string): boolean {
++  return question.includes('Execution ask scope v1') || question.includes('End execution ask scope v1');
++}
++
++export function explicitDimensions(question: string): Dimensions | null {
++  if (question.split(DIMENSIONS_MARKER).length !== 2 || question.split(DIMENSIONS_END).length !== 2) return null;
++  const start = question.indexOf(DIMENSIONS_MARKER) + DIMENSIONS_MARKER.length;
++  const end = question.indexOf(DIMENSIONS_END, start);
++  if (end < start) return null;
++  try {
++    const value = JSON.parse(question.slice(start, end));
++    if (!value || typeof value !== 'object' || Array.isArray(value) ||
++        Object.keys(value).length !== EXECUTION_DIMENSIONS.length ||
++        !EXECUTION_DIMENSIONS.every(k => typeof value[k] === 'string' && value[k] === value[k].trim() &&
++          value[k].length > 0 && value[k].length <= 512 && !unknown.test(value[k]) && !/[\r\n]/.test(value[k]))) return null;
++    return Object.fromEntries(EXECUTION_DIMENSIONS.map(k => [k, value[k]])) as Dimensions;
++  } catch { return null; }
++}
++
++/** Serialize only dimensions that survive the same strict parser used by the compiler. */
++export function executionDimensionsDeclaration(value: Dimensions): string | null {
++  const declaration = `\n${DIMENSIONS_MARKER}${JSON.stringify(value)}${DIMENSIONS_END}`;
++  return explicitDimensions(declaration) ? declaration : null;
++}
++
++type ExecutionAsk = { kind: 'ORDINARY' } | { kind: 'INVALID'; reason: string } |
++  { kind: 'SCOPED'; projectId: string; opportunityId: string; field: string; dimensions: Dimensions };
++
++/** Recognize the *same* exact original v1 capture written by the cash producer.
++ * A dimension declaration must already be in the original need/request, not
++ * filled by a reframe, model, verifier or default approval envelope. */
++export function executionAskTransport(question: string): ExecutionAsk {
++  if (!mentionsExecutionAsk(question)) return { kind: 'ORDINARY' };
++  if (question.length > 16_000 || question.split(EXECUTION_ASK_SCOPE_MARKER).length !== 2 ||
++      question.split(EXECUTION_ASK_SCOPE_END).length !== 2) {
++    return { kind: 'INVALID', reason: 'The original execution question has an oversized, incomplete or ambiguous scope capture.' };
++  }
++  const start = question.indexOf(EXECUTION_ASK_SCOPE_MARKER);
++  const body = start + EXECUTION_ASK_SCOPE_MARKER.length;
++  const end = question.indexOf(EXECUTION_ASK_SCOPE_END, body);
++  if (end < body || end + EXECUTION_ASK_SCOPE_END.length !== question.length) return { kind: 'INVALID', reason: 'The execution scope capture is not intact.' };
++  let parsed: any;
++  try { parsed = JSON.parse(question.slice(body, end)); } catch {
++    return { kind: 'INVALID', reason: 'The original execution scope capture is not valid JSON.' };
++  }
++  if (!parsed || !parsed.opening || typeof parsed.opening.id !== 'string' || !parsed.opening.id.trim() ||
++      typeof parsed.opening.projectId !== 'string' || !parsed.opening.projectId.trim() ||
++      !EXECUTION_EVIDENCE_FIELDS.includes(parsed.field) || !(parsed.need === null || (parsed.need &&
++        typeof parsed.need.id === 'string' && parsed.need.id.trim() && typeof parsed.need.nextStep === 'string'))) {
++    return { kind: 'INVALID', reason: 'The execution question does not identify its exact opening, field and original request.' };
++  }
++  const dimensions = explicitDimensions(question.slice(0, start));
++  const original = parsed.need === null ? dimensions : explicitDimensions(parsed.need.nextStep);
++  if (!dimensions || !original || !EXECUTION_DIMENSIONS.every(k => dimensions[k] === original[k])) {
++    return { kind: 'INVALID', reason: 'Clarify the exact execution research geography, observation timeframe, buyer/transaction population and definitions in the original question. ' +
++      'No scope may be inferred from an opening date, payer label or permitted envelope. Record the four in the original question as Execution research dimensions v1: followed by one JSON object with geography, timeframe, population and definitions, then a newline and End execution research dimensions v1.' };
++  }
++  return { kind: 'SCOPED', projectId: parsed.opening.projectId, opportunityId: parsed.opening.id, field: parsed.field, dimensions };
++}
++
++export function executionQuestionMatchesFragment(question: string, fragment: {
++  question: string; geography: string | null; timeframe: string | null; population: string | null; definitions: string | null;
++}): boolean {
++  const original = executionAskTransport(question);
++  return original.kind === 'SCOPED' && fragment.question === question &&
++    EXECUTION_DIMENSIONS.every(k => fragment[k] === original.dimensions[k]);
++}
++
++export function executionQuestionDigest(question: string): string {
++  return createHash('sha256').update(question, 'utf8').digest('hex');
++}

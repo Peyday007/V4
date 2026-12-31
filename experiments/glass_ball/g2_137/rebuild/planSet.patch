@@ -1,0 +1,135 @@
+--- a/server/services/goals/planSet.ts
++++ b/server/services/goals/planSet.ts
+@@ -93,6 +93,8 @@
+   modelled: { p10: number; p50: number; p90: number } | null;
+   /** Money actually collected, major units, from ledger rows; zero when nothing has been. */
+   observedCollections: number;
++  /** Opening-linked observations, preserved across native strategy membership. No new ledger read. */
++  observedByOpening?: ReadonlyArray<{ opportunityId: string; cents: number }>;
+   /** Enforceable commitments (signed, escrowed, guaranteed receivables): the only basis for a floor. */
+   enforceableCommitments: number;
+   /** Money it needs committed before it pays, major units, when known. */
+@@ -361,6 +363,7 @@
+     },
+     modelled: { p10: p.contribution.p10, p50: p.contribution.p50, p90: p.contribution.p90 },
+     observedCollections: extra.observedCollections ?? 0,
++    observedByOpening: [{ opportunityId: p.opportunityId, cents: Math.round((extra.observedCollections ?? 0) * 100) }],
+     enforceableCommitments: extra.enforceableCommitments ?? 0,
+     capitalRequired: typeof p.capital.value === 'number' ? p.capital.value : p.capital.high,
+     daysToCash: typeof p.daysToCash.value === 'number' ? p.daysToCash.value : p.daysToCash.high,
+@@ -464,13 +467,44 @@
+ }
+ 
+ /**
++ * An observed receipt belongs to its opening, not to each model alternative.
++ * Native pathways carry exact cents; a legacy single-opening candidate has
++ * enough identity to retain its amount. Never allocate an unattributed multi-
++ * opening aggregate or manufacture cash from conflicting representations.
++ */
++function observedOpenings(candidates: readonly PlanCandidate[]): { opportunityId: string; cents: number }[] {
++  const values = new Map<string, number | null>();
++  for (const c of candidates) {
++    const ids = new Set(c.opportunityIds);
++    const observations = c.observedByOpening ?? (ids.size === 1 ? [{ opportunityId: [...ids][0]!, cents: Math.round(c.observedCollections * 100) }] : []);
++    for (const o of observations) {
++      if (!ids.has(o.opportunityId) || !Number.isSafeInteger(o.cents)) continue;
++      if (!values.has(o.opportunityId)) values.set(o.opportunityId, o.cents);
++      else if (values.get(o.opportunityId) !== o.cents) values.set(o.opportunityId, null);
++    }
++  }
++  return [...values].flatMap(([opportunityId, cents]) => cents === null ? [] : [{ opportunityId, cents }]);
++}
++function signedObserved(candidates: readonly PlanCandidate[]): number {
++  return observedOpenings(candidates).reduce((sum, o) => sum + o.cents, 0) / 100;
++}
++
++/**
+  * A strategy reading of the reconstruction as a candidate plan: its members'
+  * pathways, combined. Its dimensions are the union of its members' — a reading
+  * whose members are one pathway is that pathway's plan, and collapses into it.
+  */
+ export function candidateFromStrategy(r: VariantReading, pathways: ReadonlyMap<string, PlanCandidate>): PlanCandidate | null {
+-  const members = r.members.map((m) => pathways.get(m)).filter((c): c is PlanCandidate => c !== undefined);
+-  if (members.length === 0) return null;
++  // The native reconstruction stores display titles in members and exact
++  // model identities in memberIds. Do not attach a whole strategy's economics
++  // to a partial, duplicate, or guessed title match. The raw variant remains
++  // in reconstruction for research; a clone needs its own modeled route.
++  const ids = r.memberIds;
++  if (!r.feasible || r.implausible?.length || !ids || ids.length === 0 ||
++      ids.length !== r.members.length || new Set(ids).size !== ids.length) return null;
++  const mapped = ids.map((id) => pathways.get(id));
++  if (mapped.some((c) => !c)) return null;
++  const members = mapped as PlanCandidate[];
+   const union = (pick: (c: PlanCandidate) => string[]): string[] => [...new Set(members.flatMap(pick))];
+   const dims = {} as Record<DistinctnessDimension, string>;
+   for (const d of DISTINCTNESS_DIMENSIONS) dims[d] = [...new Set(members.map((m) => m.dimensions[d]))].sort().join(' + ');
+@@ -495,7 +529,8 @@
+     suppliers: union((c) => c.suppliers),
+     model,
+     modelled: { p10: r.settledP10, p50: r.settledP50, p90: r.settledP90 },
+-    observedCollections: members.reduce((s, m) => s + m.observedCollections, 0),
++    observedCollections: signedObserved(members),
++    observedByOpening: observedOpenings(members),
+     enforceableCommitments: members.reduce((s, m) => s + m.enforceableCommitments, 0),
+     capitalRequired: r.committed,
+     daysToCash: members.reduce<number | null>((a, m) => (m.daysToCash === null ? a : a === null ? m.daysToCash : Math.min(a, m.daysToCash)), null),
+@@ -648,7 +683,10 @@
+ }
+ 
+ export function buildPlanSet(candidates: readonly PlanCandidate[], condition: AcceptanceCondition, calibration: Calibration | null = null): PlanSet {
+-  const ordered = [...candidates].sort((a, b) => richness(b) - richness(a) || a.id.localeCompare(b.id));
++  // A hypothetical reroute must not lead a fold over an actual surviving
++  // candidate, or the rebuild's published surviving/reconstructed counts
++  // and the selected model would describe the hypothesis instead.
++  const ordered = [...candidates].sort((a, b) => Number(a.source === 'RECONSTRUCTED') - Number(b.source === 'RECONSTRUCTED') || richness(b) - richness(a) || a.id.localeCompare(b.id));
+   const groups: { lead: PlanCandidate; members: PlanCandidate[] }[] = [];
+   const collapses: Collapse[] = [];
+   const doubleCounted: PlanSet['doubleCounted'] = [];
+@@ -703,8 +741,8 @@
+       confidence: publishedConfidence(lead.modelled, condition.amount, own),
+       downside: downsideOf(lead, condition.amount),
+       modelled: lead.modelled,
+-      // Cash and customers are counted once per plan: the lead's figures, never a sum of folded members.
+-      observedCollections: Math.max(...members.map((m) => m.observedCollections)),
++      // Unique opening observations, including signed losses; model alternatives are not receipts.
++      observedCollections: signedObserved(members),
+       attempts: { researched: members.some((m) => m.attempts.researched), authorized: members.some((m) => m.attempts.authorized), executed: members.some((m) => m.attempts.executed) },
+       capitalRequired: lead.capitalRequired,
+       daysToCash: lead.daysToCash,
+@@ -736,7 +774,7 @@
+       authorized: plans.filter((p) => p.attempts.authorized).length,
+       executed: plans.filter((p) => p.attempts.executed).length,
+     },
+-    collections: { observed: plans.reduce((s, p) => s + p.observedCollections, 0), modelledP50, modelledOf: leading?.id ?? null },
++    collections: { observed: signedObserved(candidates), modelledP50, modelledOf: leading?.id ?? null },
+     confidence: calibration?.calibrated
+       ? { value: null, withheld: true, reason: 'a set-level probability needs the plans’ joint distribution; read each plan’s own' }
+       : { value: null, withheld: true, reason: 'withheld: the model is not calibrated against resolved outcomes' },
+@@ -829,6 +867,7 @@
+       if (!replacement) continue;
+       const field: ModelFieldKey = isChannel ? 'acquisitionRoute' : 'fulfilmentRoute';
+       const swap = (list: string[]) => [...list.filter((x) => canonical(x) !== canonical(failed)), replacement];
++      const unresolved: ModelField = { value: null, low: null, high: null, status: 'UNKNOWN', basis: 'the alternative route needs its own evidence and economics' };
+       rebuilt.push({
+         ...c,
+         id: `${c.id}~${canonical(replacement).replace(/\s+/g, '-')}`,
+@@ -839,9 +878,17 @@
+         dimensions: { ...c.dimensions, [isChannel ? 'channel' : 'fulfilment']: replacement },
+         channels: isChannel ? swap(c.channels) : c.channels,
+         suppliers: isChannel ? c.suppliers : swap(c.suppliers),
+-        model: { ...c.model, [field]: { value: replacement, low: null, high: null, status: 'UNKNOWN', basis: `rebuilt after “${failed}” failed; ${replacement} is unproven for this plan` } },
++        model: { ...c.model, [field]: { value: replacement, low: null, high: null, status: 'UNKNOWN', basis: `rebuilt after “${failed}” failed; ${replacement} is unproven for this plan` },
++          costs: unresolved, capital: unresolved, timing: unresolved, controls: unresolved, evidence: unresolved },
+         attempts: { researched: false, authorized: false, executed: false },
++        // The replaced route was never measured for this buyer. Do not carry
++        // the failed model's distribution/floor or cash timing/funding into it.
++        modelled: null,
++        enforceableCommitments: 0,
++        capitalRequired: null,
++        daysToCash: null,
+         observedCollections: 0,
++        observedByOpening: [],
+         stopsTransferringWhen: [...c.stopsTransferringWhen, `rebuilt on ${replacement}: its economics for this buyer are not established`],
+       });
+     }
