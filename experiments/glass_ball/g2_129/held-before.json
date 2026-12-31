@@ -1,0 +1,164 @@
+{
+  "controlled": true,
+  "manifest": {
+    "g2-82-owned/after/server/services/goals/plan.ts": "af3559346bdf560a588e058dcb844fdc89825591",
+    "g2-128-owned/projection/server/services/cash/goalScenario.ts": "94cf0c2a7eff33413aae45eb54e369a8940531b8",
+    "g2-129-scope-readonly/towardTarget.ts": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c"
+  },
+  "pass": 10,
+  "total": 20,
+  "results": [
+    {
+      "name": "assumed late",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, deadline: move the deadline to at least 100 days from now, when enough lots have settled; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "assumed unaffordable",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, capital: allow the goal to commit at least $4,000, what the lots that reach the target need at once; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "range may settle within window",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, deadline: move the deadline to at least 15 days from now, when enough lots have settled; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "range may fit capital",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, capital: allow the goal to commit at least $2,000, what the lots that reach the target need at once; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "inferred timing not measured hard floor",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, deadline: move the deadline to at least 100 days from now, when enough lots have settled; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "contradicted term not hard floor",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, capital: allow the goal to commit at least $4,000, what the lots that reach the target need at once; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "established point late",
+      "ceiling": 0,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, deadline: move the deadline to at least 100 days from now, when enough lots have settled; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "established range all late",
+      "ceiling": 0,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, deadline: move the deadline to at least 150 days from now, when enough lots have settled; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "established excess capital",
+      "ceiling": 0,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: inside the goal's own limits the openings held bring at most $0 of the $1,000 still needed, even with every buyer agreeing at the top price. To make it supportable, capital: allow the goal to commit at least $4,000, what the lots that reach the target need at once; or target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "true market ceiling",
+      "ceiling": 200,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: the openings held sell into markets research counted whole: every buyer in them agreeing at the top price brings at most $200, so they cannot reach the $1,000 still needed. To make it supportable, target: lower the target to about $200, the most the openings held bring with every buyer agreeing at the top price. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "assumed net cost not ceiling",
+      "ceiling": 0,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: the openings held sell into markets research counted whole: every buyer in them agreeing at the top price brings at most $0 net of direct costs, so they cannot reach the $1,000 still needed. To make it supportable, target: lower the target: the openings held bring nothing inside the goal's limits even with every buyer agreeing. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "direct cost interval low permits target",
+      "ceiling": 15,
+      "expected": null,
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: the openings held sell into markets research counted whole: every buyer in them agreeing at the top price brings at most $15 net of direct costs, so they cannot reach the $1,000 still needed. To make it supportable, target: lower the target to about $15, the most the openings held bring with every buyer agreeing at the top price. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": false
+    },
+    {
+      "name": "established cost really precludes net goal",
+      "ceiling": 100,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: the openings held sell into markets research counted whole: every buyer in them agreeing at the top price brings at most $100 net of direct costs, so they cannot reach the $1,000 still needed. To make it supportable, target: lower the target to about $100, the most the openings held bring with every buyer agreeing at the top price. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "unknown stays unresolved",
+      "ceiling": null,
+      "expected": null,
+      "actual": null,
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "contested price does not bound market",
+      "ceiling": 1000,
+      "expected": null,
+      "actual": null,
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "price range ceiling still bounds",
+      "ceiling": 200,
+      "expected": "NOT_SUPPORTED",
+      "actual": "NOT_SUPPORTED",
+      "reason": "INFEASIBLE AS STATED: the openings held sell into markets research counted whole: every buyer in them agreeing at the top price brings at most $200, so they cannot reach the $1,000 still needed. To make it supportable, target: lower the target to about $200, the most the openings held bring with every buyer agreeing at the top price. The conclusion covers the openings held; markets nobody has counted are not ruled out, so Brain keeps searching for openings outside them.",
+      "pass": true
+    },
+    {
+      "name": "agreement timing unknown",
+      "expected": 1200,
+      "actual": 1200,
+      "pass": true
+    },
+    {
+      "name": "agreement assumption late",
+      "expected": 1200,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "agreement direct measured late",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "agreement direct interval can fit",
+      "expected": 1200,
+      "actual": 0,
+      "pass": false
+    }
+  ]
+}

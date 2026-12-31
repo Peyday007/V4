@@ -1,0 +1,610 @@
+{
+  "classification": "Controlled native scope assembly + source contests + actual preselection filter. No market observations.",
+  "node": "v24.24.0",
+  "blob": {
+    "scenario": "b336f6c40cef0234778b043a72cec8a204a735c7",
+    "figures": "318024da4450372c4ce7fc28028730eae7411978",
+    "sourceFit": "c648ce9d17858301716cf7f5db7d9a374ed50109",
+    "pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+    "knowledge": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6"
+  },
+  "pass": 27,
+  "total": 27,
+  "rows": [
+    {
+      "label": "historical Lead Smart",
+      "classification": "historical literal, controlled holder and deadline",
+      "kind": "EVIDENCE",
+      "value": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "deadline": 30,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "historical Lugg",
+      "classification": "historical literal, controlled holder and deadline",
+      "kind": "EVIDENCE",
+      "value": "Lugg pays out at the end of every workday, plus tips.",
+      "deadline": 1,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "historical dispatch",
+      "classification": "historical literal, controlled holder and deadline",
+      "kind": "EVIDENCE",
+      "value": "Dispatch fees are invoiced weekly.",
+      "deadline": 7,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "proposal false exclusion",
+      "classification": "controlled fixture",
+      "kind": "RECOMMENDATION",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "person false exclusion",
+      "classification": "controlled fixture",
+      "kind": "PERSON",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "a person said so"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "whole-opening contested source",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [
+        {
+          "field": "buyingEvidence",
+          "scope": "OPENING",
+          "quote": "The source does not match this request."
+        }
+      ],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "closed request stale source column",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [
+        {
+          "field": "buyingEvidence",
+          "scope": "OPENING",
+          "quote": "Proposals were due December 17, 2025."
+        }
+      ],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "wrong offer scope",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [
+        {
+          "field": "offer",
+          "scope": "OPENING",
+          "quote": "The source is not the proposed one-time fixed-price pack."
+        }
+      ],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "unrelated field contradiction preserves timing",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [
+        {
+          "field": "fulfillment",
+          "scope": "FIELD",
+          "quote": "Delivery unknown."
+        }
+      ],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "what it sells (\"Records retrieval\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "label": "complete uncontested late point",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "what it sells (\"Records retrieval\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "label": "complete point at deadline",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 14,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "prior G2-125 adverse upper bound",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 7–14 days.",
+      "deadline": 10,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "what it sells (\"Records retrieval\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "label": "prior adverse upper bound at deadline",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 7–14 days.",
+      "deadline": 14,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "proposal adverse upper bound",
+      "classification": "controlled fixture",
+      "kind": "RECOMMENDATION",
+      "value": "Payouts arrive in 7–14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "prior valid immediate zero",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Customer invoices are paid at checkout.",
+      "deadline": 0,
+      "expectedDays": 0,
+      "days": 0,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "incomplete business day clock",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 5 business days.",
+      "deadline": 3,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "outgoing supplier role",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Supplier invoices are paid at checkout.",
+      "deadline": 1,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "proposal inside deadline not scope evidence",
+      "classification": "controlled fixture",
+      "kind": "RECOMMENDATION",
+      "value": "Payouts arrive in 3 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "no timing",
+      "classification": "controlled fixture",
+      "kind": null,
+      "value": null,
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "invalidated timing claim",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "future observed date",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "expired explicit valid-until",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "elapsed freshness window",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "impossible chronology",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": null,
+      "days": null,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "current valid timing still hard cut",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 10,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "what it sells (\"Records retrieval\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "label": "current valid in-window timing",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 14 days.",
+      "deadline": 14,
+      "expectedDays": 14,
+      "days": 14,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "prior 21 day equipment resale late clock control",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Payouts arrive in 21 days.",
+      "deadline": 7,
+      "expectedDays": 21,
+      "days": 21,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "what it sells (\"Records retrieval\") has a modeled timing of 21 days to cash; receipt within the 7 days left is not established",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index 94cf0c2..b336f6c 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -51,10 +51,10 @@ import { PROVIDER_PAYOUT_DAYS } from './money.ts';
+ import { SCENARIO_LIMITS, type ScenarioModelDefinition, type ScenarioVariable, type SourceRef, type StrategySpec, type VariableProvenance } from '../../domain/scenario.ts';
+ import type { Workstream } from '../../domain/register.ts';
+ import type { TargetReading } from '../goals/target.ts';
+-import { inferCashQuantity, loadCashKnowledge, type CashKnowledge, type CashQuantity, type InferenceTarget } from '../quant/knowledge.ts';
++import { CASH_QUANTITIES, inferCashQuantity, loadCashKnowledge, type CashKnowledge, type CashQuantity, type InferenceTarget } from '../quant/knowledge.ts';
+ import { inputSample, toScenarioInput, toScenarioInputScaled, type InputSample } from '../quant/export.ts';
+ import { CONTACTS_PER_DAY_BOUNDS, evaluateGoalPortfolio, heldEvaluation, measuredRateInput, type GoalPortfolio, type PlannedOpening, type RestructureEvidence, type UnpricedPopulation } from '../goals/portfolio.ts';
+-import { SPREAD_FLOOR } from '../quant/pool.ts';
++import { ageOf, observationChronologyIssue, SPREAD_FLOOR } from '../quant/pool.ts';
+ import type { Estimate, EvidenceTier } from '../../domain/quant.ts';
+ import type { VariableSpec } from '../../domain/scenario.ts';
+ import { brainComparablePrices, capabilityPart, composeInvented, fittedDeliverable, provedDeliverable, inventionContext, nextInputQuestion, payerKey, TRANSFER_MATERIAL, type ConstructedArrangement, type InventedDesign } from './construct.ts';
+@@ -2488,6 +2488,27 @@ function inferOr(knowledge: CashKnowledge | null, quantity: CashQuantity, opport
+   return estimateInput(est, scale, what);
+ }
+ 
++/**
++ * A complete phrase does not authorize the clock when its own card records
++ * a contradiction or the held claim says its evidence is invalidated, dates
++ * are impossible, or its current validity window has elapsed. Keep the
++ * original card and dated history, but do not use it as a fixed current
++ * bound. Where claim metadata is not held, preserve the existing fact
++ * authority rather than inventing a vintage or invalidation.
++ */
++export function admittedSettlementDays(fact: CashCardFact | null, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date): number | null {
++  if (!fact || contests.some(c => c.scope === 'OPENING' || c.field === 'timeToFirstCash')) return null;
++  const days = readSettlementDays(fact.value);
++  if (days === null) return null;
++  const source = fact.kind === 'EVIDENCE' && fact.claimId ? knowledge?.sources.get(fact.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? fact.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: fact.id, value: { kind: 'POINT', value: days }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: fact.claimId! }, ...dated }, CASH_QUANTITIES.daysToCash.freshDays, now).pastDays > 0) return null;
++  }
++  return days;
++}
++
+ /** An explicit timing card that fails complete-clock admission is still an
+  * unresolved dependency. Evidence of other offers (even the same buyers)
+  * cannot resolve it. Preserve only this exact route's own completed ledger
+@@ -2838,12 +2859,12 @@ export async function modelOpportunity(
+       : foundOwnerHours(opportunity, delivers, ref, delivery) ?? unknown(1, 40, 'nobody has established the hours; swept from 1 to 40 per deal');
+ 
+   const ttc = fact('timeToFirstCash');
+-  const ttcDays = ttc ? readSettlementDays(ttc.value) : null;
++  const ttcDays = admittedSettlementDays(ttc, contests, knowledge, now);
+   const daysToCash =
+     ttcDays !== null
+       ? known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date')
+       : ttc
+-        ? inferRejectedSettlement(knowledge, opportunity, now, unknown(3, 60, 'the stated timing does not establish a complete usable-cash clock; swept from 3 to 60 days pending validation'))
++        ? inferRejectedSettlement(knowledge, opportunity, now, unknown(3, 60, 'the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation'))
+         : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
+ 
+   const costFact = fact('directCosts');
+@@ -3446,10 +3467,17 @@ export async function composeGoalModel(input: { goal: Workstream; target: Target
+     const facts = await cardFactList(opportunity.id, opportunity.projectId ?? undefined);
+     const byField = new Map(facts.map((f) => [f.field, f]));
+     const fact = (field: string) => byField.get(field) ?? null;
+-    const ttc = fact('timeToFirstCash')?.value;
++    // Hard scope exclusion needs the same admitted timing as the model, not a
++    // proposal, a person's assumption, or a stale/contested source.
++    let days: number | null = null;
++    if (fact('timeToFirstCash')?.kind === 'EVIDENCE') {
++      const admitted = contestedCard(facts, opportunity, scopeNow);
++      const timing = admitted.fact('timeToFirstCash');
++      if (timing?.kind === 'EVIDENCE') days = admittedSettlementDays(timing, admitted.contests, knowledge, scopeNow);
++    }
+     const recurring = repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null) ||
+       (scope?.recurring === 'MONTHLY' && rangePriceRepeats(opportunity, facts, target.currency, scopeNow));
+-    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days: ttc ? readSettlementDays(ttc) : null, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
++    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
+   }
+   for (const opportunity of ordered) {
+     const tier = tierOf.get(opportunity.id) ?? 'SIGNAL';
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index af35593..d709a4b 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -4847,6 +4847,17 @@ export function judgeFeasibility(input: {
+   return { reason, relax, headroomReach: r.headroom.reach, required: input.required, instantOnly };
+ }
+ 
++function measuredHeldFloor(x: ModelInput): number | null {
++  if ((x.provenance !== 'EVIDENCE' && x.provenance !== 'HISTORICAL') || x.inferred || x.contested) return null;
++  const low = x.low ?? x.value;
++  return low !== null && Number.isFinite(low) && low >= 0 ? low : null;
++}
++
++function optimisticHeldCost(one: ModelledOpportunity): ModelledOpportunity {
++  const value = measuredHeldFloor(one.directCost) ?? 0;
++  return { ...one, directCost: { ...one.directCost, value } };
++}
++
+ /**
+  * What the agreements already held bring toward the target when each settles
+  * at its favourable end: every one whose settlement is unknown or inside the
+@@ -4859,9 +4870,9 @@ export function agreedInReach(openings: ModelledOpportunity[], daysLeft: number
+   let sum = 0;
+   for (const one of openings) {
+     if (!(one.agreedValue > 0)) continue;
+-    const days = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' ? one.daysToCash.value : null;
++    const days = measuredHeldFloor(one.daysToCash);
+     if (days !== null && daysLeft !== null && days > daysLeft) continue;
+-    sum += agreedToward(one, net, 'LOW');
++    sum += agreedToward(optimisticHeldCost(one), net, 'LOW');
+   }
+   return sum;
+ }
+@@ -4893,18 +4904,18 @@ export interface HeldLimits {
+  */
+ export function heldCeiling(one: ModelledOpportunity, net: boolean, limits: HeldLimits | null): number | null {
+   if (one.competitiveAward) return null;
+-  const known = (x: ModelInput): number | null => (x.value !== null && x.provenance !== 'UNKNOWN' ? x.value : null);
++  const favourable = optimisticHeldCost(one);
+   // Only a price buyers are shown to pay measures what a deal brings: a contested or assumed one bounds nothing.
+-  const price = priceSupported(one) ? (one.price.high ?? one.price.value) : null;
+-  const each = price === null ? null : perDealToward(one, price, net, 'LOW');
+-  const agreed = agreedToward(one, net, 'LOW');
++  const price = priceSupported(one) && !one.price.contested ? (one.price.high ?? one.price.value) : null;
++  const each = price === null ? null : perDealToward(favourable, price, net, 'LOW');
++  const agreed = agreedToward(favourable, net, 'LOW');
+   const lots = agreedLots(one);
+   const left = one.repeatable && one.prospects !== null && one.prospects !== undefined ? buyersLeft(one) : null;
+   let bound = left === null ? Infinity : left > 0 && each === null ? Infinity : agreed + left * (each ?? 0);
+   if (limits) {
+-    const days = known(one.daysToCash);
++    const days = measuredHeldFloor(one.daysToCash);
+     if (days !== null && limits.daysLeft !== null && days > limits.daysLeft) return 0;
+-    const capital = known(one.capital);
++    const capital = measuredHeldFloor(one.capital);
+     if (capital !== null && capital > 0 && limits.capitalCeiling !== null) {
+       if (capital > limits.capitalCeiling + 1e-9) return 0;
+       if (days !== null && days > 0 && limits.daysLeft !== null) {
+@@ -4954,7 +4965,7 @@ export function judgeHeldMarkets(input: { openings: ModelledOpportunity[]; remai
+   const relax: InfeasibleConclusion['relax'] = [];
+   if (!marketShort) {
+     if (limits.capitalCeiling !== null && total({ ...limits, capitalCeiling: null }) >= remaining - 0.5) {
+-      const steps = [...new Set(openings.flatMap((one) => (one.capital.value !== null && one.capital.value > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * one.capital.value!) : [])))]
++      const steps = [...new Set(openings.flatMap((one) => { const cap = measuredHeldFloor(one.capital); return cap !== null && cap > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * cap) : []; }))]
+         .filter((c) => c > limits.capitalCeiling! + 1e-9)
+         .sort((a, b) => a - b);
+       const enough = steps.find((c) => total({ ...limits, capitalCeiling: c }) >= remaining - 0.5);
